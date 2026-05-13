@@ -1,0 +1,128 @@
+[
+  {
+    "timestamp": "2026-03-25T03:45:29.714Z",
+    "data": {
+      "roles": [
+        {
+          "id": "1466762351922380853",
+          "name": "@everyone",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 0,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1466762706156523710",
+          "name": "Nexora",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1313493824462524507"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1473293921500135427",
+          "name": "Riezn BOT",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1393316807699599380"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1485645055304663124",
+          "name": "Tejssjja",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1485643479995514881"
+          },
+          "flags": 0
+        }
+      ],
+      "channels": [
+        {
+          "id": "1481486331463995462",
+          "type": 0,
+          "last_message_id": "1486098037754564811",
+          "flags": 0,
+          "guild_id": "1466762351922380853",
+          "name": "gg",
+          "parent_id": null,
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 0,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1485645189929373767",
+          "type": 2,
+          "last_message_id": "1485648677245681959",
+          "flags": 0,
+          "guild_id": "1466762351922380853",
+          "name": "Shhs",
+          "parent_id": null,
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 0,
+          "permission_overwrites": [],
+          "nsfw": false
+        }
+      ],
+      "emojis": [],
+      "categories": []
+    }
+  }
+]

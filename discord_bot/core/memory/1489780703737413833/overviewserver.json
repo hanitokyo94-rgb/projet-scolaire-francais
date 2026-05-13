@@ -1,0 +1,314 @@
+{
+  "stats": {
+    "joins": 5,
+    "leaves": 4,
+    "agent_uses": 136
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-04",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 108
+    },
+    {
+      "date": "2026-04-07",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 6
+    },
+    {
+      "date": "2026-04-13",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 20
+    },
+    {
+      "date": "2026-04-25",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-05-04",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-06",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-07",
+      "joins": 0,
+      "leaves": 3,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-08",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Valor إلى السيرفر",
+      "timestamp": 1778250446827
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر vb_dw السيرفر",
+      "timestamp": 1778162213590
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر t.38. السيرفر",
+      "timestamp": 1778123413692
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر r2bp السيرفر",
+      "timestamp": 1778123408347
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل _v5s إلى السيرفر",
+      "timestamp": 1778034940273
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر mayberx7 السيرفر",
+      "timestamp": 1777892050664
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1777133566774
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث t.38. مع الذكاء الاصطناعي",
+      "timestamp": 1776090502113
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث t.38. مع الذكاء الاصطناعي",
+      "timestamp": 1776090462825
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث t.38. مع الذكاء الاصطناعي",
+      "timestamp": 1776090359253
+    },
+    {
+      "action": "اجراء إرسال إيمبيد",
+      "detail": "كان طلب إرسال إيمبيد للمستخدم t.38.",
+      "timestamp": 1776090315876
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1776090280877
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث t.38. مع الذكاء الاصطناعي",
+      "timestamp": 1776090266532
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث t.38. مع الذكاء الاصطناعي",
+      "timestamp": 1776090265005
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1776090115383
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث t.38. مع الذكاء الاصطناعي",
+      "timestamp": 1776090109027
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1776090063693
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل t.38. إلى السيرفر",
+      "timestamp": 1776089894836
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1775573671596
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1775565183251
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1775563923033
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل r2bp إلى السيرفر",
+      "timestamp": 1775559977689
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1775282514544
+    },
+    {
+      "action": "اجراء إرسال رسالة",
+      "detail": "كان طلب إرسال رسالة للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775282333312
+    },
+    {
+      "action": "اجراء إرسال إيمبيد",
+      "detail": "كان طلب إرسال إيمبيد للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775282299257
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1775282241528
+    },
+    {
+      "action": "اجراء عرض معلومات عضو",
+      "detail": "كان طلب عرض معلومات عضو للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775282173759
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1775282138556
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل mayberx7 إلى السيرفر",
+      "timestamp": 1775281084175
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم vb_dw",
+      "timestamp": 1775270007632
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم vb_dw",
+      "timestamp": 1775269955338
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم vb_dw",
+      "timestamp": 1775269625792
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم vb_dw",
+      "timestamp": 1775269553210
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1775269455573
+    },
+    {
+      "action": "اجراء set_nickname",
+      "detail": "كان طلب set_nickname للمستخدم vb_dw",
+      "timestamp": 1775268599544
+    },
+    {
+      "action": "اجراء ticket_resend",
+      "detail": "كان طلب ticket_resend للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775268578465
+    },
+    {
+      "action": "اجراء ticket_set_image",
+      "detail": "كان طلب ticket_set_image للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775268578465
+    },
+    {
+      "action": "اجراء ticket_add_option",
+      "detail": "كان طلب ticket_add_option للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775268578456
+    },
+    {
+      "action": "اجراء ticket_add_option",
+      "detail": "كان طلب ticket_add_option للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775268578455
+    },
+    {
+      "action": "اجراء ticket_add_option",
+      "detail": "كان طلب ticket_add_option للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775268578445
+    },
+    {
+      "action": "اجراء ticket_add_option",
+      "detail": "كان طلب ticket_add_option للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775268578416
+    },
+    {
+      "action": "اجراء ticket_edit_content",
+      "detail": "كان طلب ticket_edit_content للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775268578415
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775268564395
+    },
+    {
+      "action": "اجراء set_nickname",
+      "detail": "كان طلب set_nickname للمستخدم vb_dw",
+      "timestamp": 1775268514932
+    },
+    {
+      "action": "اجراء set_nickname",
+      "detail": "كان طلب set_nickname للمستخدم vb_dw",
+      "timestamp": 1775268449675
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775266033944
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1775266020209
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم _kingdomofsaudiarabia",
+      "timestamp": 1775265981396
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1775265902910
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _kingdomofsaudiarabia مع الذكاء الاصطناعي",
+      "timestamp": 1775265872314
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-04-13",
+    "count": 1,
+    "limit": 100
+  }
+}

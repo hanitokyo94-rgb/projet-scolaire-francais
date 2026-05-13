@@ -1,0 +1,50 @@
+{
+  "actionsCount": 7,
+  "stats": {
+    "daily": {
+      "2026-04-21": 4,
+      "2026-04-30": 1,
+      "2026-05-01": 1,
+      "2026-05-07": 1
+    },
+    "totalActions": 7
+  },
+  "details": [
+    {
+      "timestamp": 1778174465818,
+      "userId": "1386652339179622504",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1777665238330,
+      "userId": "1081039734182256700",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1777564083773,
+      "userId": "1397613019890061334",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776799482255,
+      "userId": "1133199306145398847",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776799398658,
+      "userId": "416358583220043796",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776799351156,
+      "userId": "1088154684751089664",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776785702634,
+      "userId": "921306862635323432",
+      "type": "leave"
+    }
+  ],
+  "isPro": false
+}

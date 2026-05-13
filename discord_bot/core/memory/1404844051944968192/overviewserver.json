@@ -1,0 +1,22 @@
+{
+  "stats": {
+    "joins": 0,
+    "leaves": 1,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-21",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ksa1110970 السيرفر",
+      "timestamp": 1776799551397
+    }
+  ]
+}

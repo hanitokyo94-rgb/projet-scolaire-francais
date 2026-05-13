@@ -1,0 +1,127 @@
+{
+  "stats": {
+    "joins": 5,
+    "leaves": 8,
+    "agent_uses": 6
+  },
+  "daily_stats": [
+    {
+      "date": "2026-03-01",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 6
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-04",
+      "joins": 3,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-06",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-12",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-07",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر KDD السيرفر",
+      "timestamp": 1778172202772
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Wardon Premium إلى السيرفر",
+      "timestamp": 1776017667841
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Premium_1612 السيرفر",
+      "timestamp": 1776017303096
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Premium_1612 إلى السيرفر",
+      "timestamp": 1776011485924
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Wardon 🌙 السيرفر",
+      "timestamp": 1775485759946
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Wardon Premium السيرفر",
+      "timestamp": 1775485759340
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Wardon Premium إلى السيرفر",
+      "timestamp": 1775336822865
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر fm2424fm السيرفر",
+      "timestamp": 1775295146426
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل fm2424fm إلى السيرفر",
+      "timestamp": 1775295135696
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر fm2424fm السيرفر",
+      "timestamp": 1775295132694
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل fm2424fm إلى السيرفر",
+      "timestamp": 1775294153899
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر QauT & iQwea السيرفر",
+      "timestamp": 1775253274322
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر XL السيرفر",
+      "timestamp": 1775248382538
+    },
+    {
+      "action": "AI_INTERACTION",
+      "detail": "Replied to qaut in #aaa",
+      "timestamp": 1772329125472
+    },
+    {
+      "action": "AI_INTERACTION",
+      "detail": "Replied to qaut in #rules",
+      "timestamp": 1772329094914
+    },
+    {
+      "action": "AI_INTERACTION",
+      "detail": "Replied to qaut in #rules",
+      "timestamp": 1772329067142
+    }
+  ]
+}

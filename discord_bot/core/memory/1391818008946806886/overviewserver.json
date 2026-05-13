@@ -1,0 +1,55 @@
+{
+  "stats": {
+    "joins": 3,
+    "leaves": 1,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-02",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-26",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-11",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر hzp3 السيرفر",
+      "timestamp": 1778538890347
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل af.4.7 إلى السيرفر",
+      "timestamp": 1777234849197
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Xenon إلى السيرفر",
+      "timestamp": 1775761710591
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل n0.va2222 إلى السيرفر",
+      "timestamp": 1775118574511
+    }
+  ]
+}

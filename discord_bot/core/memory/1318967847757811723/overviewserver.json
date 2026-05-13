@@ -1,0 +1,43 @@
+{
+  "stats": {
+    "joins": 1,
+    "leaves": 1,
+    "agent_uses": 2
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-01",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-16",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1776382780168
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل d059604 إلى السيرفر",
+      "timestamp": 1776382691996
+    },
+    {
+      "action": "اجراء عرض نقاط الإدارة",
+      "detail": "كان طلب عرض نقاط الإدارة للمستخدم ut.b",
+      "timestamp": 1775082066429
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-04-01",
+    "count": 1,
+    "limit": 100
+  }
+}

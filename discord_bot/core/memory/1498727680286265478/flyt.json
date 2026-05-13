@@ -1,0 +1,264 @@
+{
+  "actionsCount": 50,
+  "stats": {
+    "daily": {
+      "2026-05-10": 43,
+      "2026-05-11": 2,
+      "2026-05-12": 5
+    },
+    "totalActions": 50
+  },
+  "details": [
+    {
+      "timestamp": 1778612883848,
+      "userId": "1480503976012025899",
+      "type": "join"
+    },
+    {
+      "timestamp": 1778587966920,
+      "userId": "1247945439823527987",
+      "type": "join"
+    },
+    {
+      "timestamp": 1778587946540,
+      "userId": "1247945439823527987",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1778585818032,
+      "userId": "1247945439823527987",
+      "type": "join"
+    },
+    {
+      "timestamp": 1778585178978,
+      "userId": "1478473490226221178",
+      "type": "join"
+    },
+    {
+      "timestamp": 1778530761266,
+      "userId": "1416476948820922551",
+      "type": "join"
+    },
+    {
+      "timestamp": 1778493357052,
+      "userId": "1478473490226221178",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1778449471394,
+      "userId": "1501951380544422140",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1778445026251,
+      "userId": "1501951380544422140",
+      "type": "join"
+    },
+    {
+      "timestamp": 1778441277390,
+      "userId": "1117919454278467665",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1778441194769,
+      "userId": "1117919454278467665",
+      "type": "join"
+    },
+    {
+      "timestamp": 1778437092913,
+      "userId": "1478473490226221178",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778437083505,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778437074885,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778437070954,
+      "userId": "1478473490226221178",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778437036867,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778437027638,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778437011639,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778437004434,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436946694,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436940521,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436888593,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436877931,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436867216,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436861310,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436853927,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436845919,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436813355,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436806290,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436785241,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778436776101,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778435308405,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778435293678,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778435292139,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778435286443,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778435271027,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778435226416,
+      "userId": "1485882278373494927",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778435210232,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778435204134,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778435188236,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778435182431,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778432501596,
+      "userId": "1259036951210623130",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1778432295267,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778432275791,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778432240745,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778432231285,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778432219859,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778432213279,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778432197752,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778432189383,
+      "userId": "1255525481281749044",
+      "type": "agent_use"
+    }
+  ],
+  "isPro": false
+}

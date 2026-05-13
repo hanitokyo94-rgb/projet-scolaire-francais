@@ -1,0 +1,56 @@
+[
+  {
+    "date": "2026-03-11",
+    "userId": "adfb5192-f74b-4ad6-9ad9-8c232f021164",
+    "requests": 2847,
+    "balance": 1250.50,
+    "transactions": 3,
+    "earned": 50.00,
+    "spent": 15.50
+  },
+  {
+    "date": "2026-03-10",
+    "userId": "adfb5192-f74b-4ad6-9ad9-8c232f021164",
+    "requests": 1923,
+    "balance": 1215.50,
+    "transactions": 2,
+    "earned": 150.00,
+    "spent": 100.00
+  },
+  {
+    "date": "2026-03-09",
+    "userId": "adfb5192-f74b-4ad6-9ad9-8c232f021164",
+    "requests": 3102,
+    "balance": 1165.50,
+    "transactions": 4,
+    "earned": 0.00,
+    "spent": 50.00
+  },
+  {
+    "date": "2026-03-08",
+    "userId": "adfb5192-f74b-4ad6-9ad9-8c232f021164",
+    "requests": 2456,
+    "balance": 1215.50,
+    "transactions": 1,
+    "earned": 50.00,
+    "spent": 0.00
+  },
+  {
+    "date": "2026-03-07",
+    "userId": "adfb5192-f74b-4ad6-9ad9-8c232f021164",
+    "requests": 1834,
+    "balance": 1165.50,
+    "transactions": 2,
+    "earned": 0.00,
+    "spent": 200.00
+  },
+  {
+    "date": "2026-03-06",
+    "userId": "adfb5192-f74b-4ad6-9ad9-8c232f021164",
+    "requests": 2567,
+    "balance": 1365.50,
+    "transactions": 3,
+    "earned": 50.00,
+    "spent": 0.00
+  }
+]

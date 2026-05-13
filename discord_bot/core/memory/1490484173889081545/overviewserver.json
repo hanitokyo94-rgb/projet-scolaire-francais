@@ -1,0 +1,257 @@
+{
+  "stats": {
+    "joins": 0,
+    "leaves": 0,
+    "agent_uses": 26
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-05",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 26
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775432375034
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775432059865
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775431567386
+    },
+    {
+      "action": "اجراء إرسال إيمبيد",
+      "detail": "كان طلب إرسال إيمبيد للمستخدم hzp3",
+      "timestamp": 1775431361700
+    },
+    {
+      "action": "اجراء توليد تصميم",
+      "detail": "كان طلب توليد تصميم للمستخدم hzp3",
+      "timestamp": 1775431234185
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775430913644
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775430697794
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775430580143
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم hzp3",
+      "timestamp": 1775430494979
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم hzp3",
+      "timestamp": 1775430494964
+    },
+    {
+      "action": "اجراء توليد تصميم",
+      "detail": "كان طلب توليد تصميم للمستخدم hzp3",
+      "timestamp": 1775430443247
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم hzp3",
+      "timestamp": 1775430443217
+    },
+    {
+      "action": "اجراء حذف قناة",
+      "detail": "كان طلب حذف قناة للمستخدم hzp3",
+      "timestamp": 1775430350167
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430288427
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430288425
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430288425
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430288424
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430288424
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430288423
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430288416
+    },
+    {
+      "action": "اجراء set_afk_channel",
+      "detail": "كان طلب set_afk_channel للمستخدم hzp3",
+      "timestamp": 1775430203952
+    },
+    {
+      "action": "اجراء set_system_channel",
+      "detail": "كان طلب set_system_channel للمستخدم hzp3",
+      "timestamp": 1775430203950
+    },
+    {
+      "action": "اجراء set_verification_level",
+      "detail": "كان طلب set_verification_level للمستخدم hzp3",
+      "timestamp": 1775430203950
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430203949
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430203949
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430203948
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430203947
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430203920
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم hzp3",
+      "timestamp": 1775430203902
+    },
+    {
+      "action": "اجراء create_voice_channel",
+      "detail": "كان طلب create_voice_channel للمستخدم hzp3",
+      "timestamp": 1775430203901
+    },
+    {
+      "action": "اجراء create_voice_channel",
+      "detail": "كان طلب create_voice_channel للمستخدم hzp3",
+      "timestamp": 1775430203901
+    },
+    {
+      "action": "اجراء create_voice_channel",
+      "detail": "كان طلب create_voice_channel للمستخدم hzp3",
+      "timestamp": 1775430203900
+    },
+    {
+      "action": "اجراء create_voice_channel",
+      "detail": "كان طلب create_voice_channel للمستخدم hzp3",
+      "timestamp": 1775430203900
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم hzp3",
+      "timestamp": 1775430203886
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم hzp3",
+      "timestamp": 1775430203885
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم hzp3",
+      "timestamp": 1775430203885
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم hzp3",
+      "timestamp": 1775430203856
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم hzp3",
+      "timestamp": 1775430203836
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم hzp3",
+      "timestamp": 1775430203774
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم hzp3",
+      "timestamp": 1775430203730
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم hzp3",
+      "timestamp": 1775430203730
+    },
+    {
+      "action": "اجراء إنشاء فئة",
+      "detail": "كان طلب إنشاء فئة للمستخدم hzp3",
+      "timestamp": 1775430203724
+    },
+    {
+      "action": "اجراء إنشاء فئة",
+      "detail": "كان طلب إنشاء فئة للمستخدم hzp3",
+      "timestamp": 1775430203689
+    },
+    {
+      "action": "اجراء إنشاء فئة",
+      "detail": "كان طلب إنشاء فئة للمستخدم hzp3",
+      "timestamp": 1775430203686
+    },
+    {
+      "action": "اجراء إنشاء فئة",
+      "detail": "كان طلب إنشاء فئة للمستخدم hzp3",
+      "timestamp": 1775430203568
+    },
+    {
+      "action": "اجراء إنشاء فئة",
+      "detail": "كان طلب إنشاء فئة للمستخدم hzp3",
+      "timestamp": 1775430203567
+    },
+    {
+      "action": "اجراء إنشاء فئة",
+      "detail": "كان طلب إنشاء فئة للمستخدم hzp3",
+      "timestamp": 1775430203561
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-04-05",
+    "count": 7,
+    "limit": 100
+  }
+}

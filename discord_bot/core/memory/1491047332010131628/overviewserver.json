@@ -1,0 +1,344 @@
+{
+  "stats": {
+    "joins": 24,
+    "leaves": 15,
+    "agent_uses": 64
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-07",
+      "joins": 14,
+      "leaves": 9,
+      "agent_uses": 12
+    },
+    {
+      "date": "2026-04-08",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 22
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 4,
+      "leaves": 0,
+      "agent_uses": 10
+    },
+    {
+      "date": "2026-04-10",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 10
+    },
+    {
+      "date": "2026-04-12",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 6
+    },
+    {
+      "date": "2026-04-13",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-16",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-17",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-30",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 4
+    },
+    {
+      "date": "2026-05-07",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-10",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-11",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-13",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل nn9c إلى السيرفر",
+      "timestamp": 1778671678216
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 5ym3 السيرفر",
+      "timestamp": 1778481236592
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .93p_ السيرفر",
+      "timestamp": 1778433032582
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 5y2d. السيرفر",
+      "timestamp": 1778174087109
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777553723193
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777553670090
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل i8dyu إلى السيرفر",
+      "timestamp": 1776417491321
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .s2lx السيرفر",
+      "timestamp": 1776381054197
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل .s2lx إلى السيرفر",
+      "timestamp": 1776381003239
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل x_17a إلى السيرفر",
+      "timestamp": 1776106665617
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر a5_px السيرفر",
+      "timestamp": 1775965407467
+    },
+    {
+      "action": "اجراء تشغيل الموسيقى",
+      "detail": "كان طلب تشغيل الموسيقى للمستخدم a5_px",
+      "timestamp": 1775959506940
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث a5_px مع الذكاء الاصطناعي",
+      "timestamp": 1775959466925
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث a5_px مع الذكاء الاصطناعي",
+      "timestamp": 1775959429002
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775824704189
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث a5_px مع الذكاء الاصطناعي",
+      "timestamp": 1775822198141
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث a5_px مع الذكاء الاصطناعي",
+      "timestamp": 1775822037536
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل a5_px إلى السيرفر",
+      "timestamp": 1775821972117
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر a5_px السيرفر",
+      "timestamp": 1775821937980
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775821937349
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775821864854
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل rip_cenk إلى السيرفر",
+      "timestamp": 1775756777117
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل LunaBot 🌙 إلى السيرفر",
+      "timestamp": 1775753062551
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775752800512
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775742608638
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775736482583
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775736453552
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل au8v إلى السيرفر",
+      "timestamp": 1775735033204
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775717664924
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل _kingdomofsaudiarabia إلى السيرفر",
+      "timestamp": 1775717186542
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775664752711
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل a5_px إلى السيرفر",
+      "timestamp": 1775650850339
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775630810320
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775627371373
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775626959704
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم mayberx7",
+      "timestamp": 1775625255733
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم mayberx7",
+      "timestamp": 1775625255529
+    },
+    {
+      "action": "اجراء إنشاء فئة",
+      "detail": "كان طلب إنشاء فئة للمستخدم mayberx7",
+      "timestamp": 1775625255528
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775625231964
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775625113847
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775625069982
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775625025768
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث mayberx7 مع الذكاء الاصطناعي",
+      "timestamp": 1775624966463
+    },
+    {
+      "action": "اجراء create_voice_channel",
+      "detail": "كان طلب create_voice_channel للمستخدم mayberx7",
+      "timestamp": 1775624906938
+    },
+    {
+      "action": "اجراء إنشاء فئة",
+      "detail": "كان طلب إنشاء فئة للمستخدم mayberx7",
+      "timestamp": 1775624906937
+    },
+    {
+      "action": "اجراء create_voice_channel",
+      "detail": "كان طلب create_voice_channel للمستخدم mayberx7",
+      "timestamp": 1775624906928
+    },
+    {
+      "action": "اجراء إنشاء فئة",
+      "detail": "كان طلب إنشاء فئة للمستخدم mayberx7",
+      "timestamp": 1775624906927
+    },
+    {
+      "action": "اجراء مسح رسائل",
+      "detail": "كان طلب مسح رسائل للمستخدم vb_dw",
+      "timestamp": 1775602423053
+    },
+    {
+      "action": "اجراء steal_emoji",
+      "detail": "كان طلب steal_emoji للمستخدم vb_dw",
+      "timestamp": 1775599179305
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم vb_dw",
+      "timestamp": 1775597589264
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-04-12",
+    "count": 1,
+    "limit": 100
+  }
+}

@@ -1,0 +1,784 @@
+[
+  {
+    "timestamp": "2026-04-02T23:31:01.549Z",
+    "data": {
+      "roles": [
+        {
+          "id": "1478551599830794353",
+          "name": "@everyone",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 0,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478586029056458968",
+          "name": "ktai-test",
+          "description": null,
+          "permissions": "8",
+          "position": 5,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1401240145042083941"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1478586410842980508",
+          "name": "KTAI",
+          "description": null,
+          "permissions": "8",
+          "position": 4,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1321235346247123015"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1478651629048828029",
+          "name": "test-hosting",
+          "description": null,
+          "permissions": "8",
+          "position": 3,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1460260005403033620"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1478884283698511996",
+          "name": ".",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1479781877702328355",
+          "name": "Keep ur eyes on us",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1479781044633735310"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1481042208823054430",
+          "name": "test",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1481041968296493118"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1488709440877363301",
+          "name": "📢 Announcements",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16766720,
+          "colors": {
+            "primary_color": 16766720,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1488709444849242354",
+          "name": "🎫 Support Team",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16729344,
+          "colors": {
+            "primary_color": 16729344,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1488709448141897783",
+          "name": "👤 Member",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 5793266,
+          "colors": {
+            "primary_color": 5793266,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1489031238730911777",
+          "name": "DROX TOP",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1386652339179622504"
+          },
+          "flags": 0
+        }
+      ],
+      "channels": [
+        {
+          "id": "1478552503200125038",
+          "type": 0,
+          "last_message_id": "1489404577139654738",
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "test-per",
+          "parent_id": "1488750070240251986",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 2,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1488750070240251986",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "test",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1489030309918933053",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "🧪・Test Setup",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1489030313018658856",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "👋・welcome",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 3,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030316445274232",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "🎫・open-ticket",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 4,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030319771484351",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "🤖・ai-chat",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 5,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030322979995810",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "💡・feedback",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 6,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030325819412615",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "📢・announcements",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 7,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030329233576068",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "📜・rules",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 8,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030332857716929",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "🛠️・bot-commands",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 9,
+          "permission_overwrites": [],
+          "nsfw": false
+        }
+      ],
+      "emojis": [],
+      "categories": [
+        {
+          "id": "1488750070240251986",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "test",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1489030309918933053",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "🧪・Test Setup",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        }
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-04-02T23:54:02.603Z",
+    "data": {
+      "roles": [
+        {
+          "id": "1478551599830794353",
+          "name": "@everyone",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 0,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478586029056458968",
+          "name": "ktai-test",
+          "description": null,
+          "permissions": "8",
+          "position": 5,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1401240145042083941"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1478586410842980508",
+          "name": "KTAI",
+          "description": null,
+          "permissions": "8",
+          "position": 4,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1321235346247123015"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1478651629048828029",
+          "name": "test-hosting",
+          "description": null,
+          "permissions": "8",
+          "position": 3,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1460260005403033620"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1478884283698511996",
+          "name": ".",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1479781877702328355",
+          "name": "Keep ur eyes on us",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1479781044633735310"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1481042208823054430",
+          "name": "test",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1481041968296493118"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1488709440877363301",
+          "name": "📢 Announcements",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16766720,
+          "colors": {
+            "primary_color": 16766720,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1488709444849242354",
+          "name": "🎫 Support Team",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16729344,
+          "colors": {
+            "primary_color": 16729344,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1488709448141897783",
+          "name": "👤 Member",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 5793266,
+          "colors": {
+            "primary_color": 5793266,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1489411069737701509",
+          "name": "DROX TOP",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1386652339179622504"
+          },
+          "flags": 0
+        }
+      ],
+      "channels": [
+        {
+          "id": "1478552503200125038",
+          "type": 0,
+          "last_message_id": "1489404577139654738",
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "test-per",
+          "parent_id": "1488750070240251986",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 2,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1488750070240251986",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "test",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1489030309918933053",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "🧪・Test Setup",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1489030313018658856",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "👋・welcome",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 3,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030316445274232",
+          "type": 0,
+          "last_message_id": "1489407413051195437",
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "🎫・open-ticket",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 4,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030319771484351",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "🤖・ai-chat",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 5,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030322979995810",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "💡・feedback",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 6,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030325819412615",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "📢・announcements",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 7,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030329233576068",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "📜・rules",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 8,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1489030332857716929",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "🛠️・bot-commands",
+          "parent_id": "1489030309918933053",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 9,
+          "permission_overwrites": [],
+          "nsfw": false
+        }
+      ],
+      "emojis": [],
+      "categories": [
+        {
+          "id": "1488750070240251986",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "test",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1489030309918933053",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1478551599830794353",
+          "name": "🧪・Test Setup",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        }
+      ]
+    }
+  }
+]

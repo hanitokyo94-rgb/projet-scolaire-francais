@@ -1,0 +1,149 @@
+{
+  "actionsCount": 27,
+  "stats": {
+    "daily": {
+      "2026-04-15": 3,
+      "2026-04-16": 16,
+      "2026-04-17": 8
+    },
+    "totalActions": 27
+  },
+  "details": [
+    {
+      "timestamp": 1776428727385,
+      "userId": "1332496934266605663",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776428723062,
+      "userId": "1267919960265724058",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776428717554,
+      "userId": "600488576152633344",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776428712929,
+      "userId": "1389037135440646225",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776428707538,
+      "userId": "1284246383129526337",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776428699090,
+      "userId": "1485314272950091908",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776418154157,
+      "userId": "1437069532291268618",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776405358265,
+      "userId": "1437069532291268618",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776379748722,
+      "userId": "1437069532291268618",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776376114011,
+      "userId": "1437069532291268618",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776343061743,
+      "userId": "1494315313699754185",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776343040565,
+      "userId": "1494315313699754185",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776342886768,
+      "userId": "1284246383129526337",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776342874893,
+      "userId": "1284246383129526337",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776342817033,
+      "userId": "1284246383129526337",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776342806494,
+      "userId": "1284246383129526337",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776342785206,
+      "userId": "1284246383129526337",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776340379243,
+      "userId": "600488576152633344",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776335628491,
+      "userId": "1313122310286475334",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776332618492,
+      "userId": "1313122310286475334",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776332360222,
+      "userId": "1313122310286475334",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776332309076,
+      "userId": "1313122310286475334",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776331847642,
+      "userId": "1485314272950091908",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776305224561,
+      "userId": "1267919960265724058",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776294194791,
+      "userId": "1389037135440646225",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776293870646,
+      "userId": "1332496934266605663",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776293460614,
+      "userId": "976126526586241094",
+      "type": "leave"
+    }
+  ],
+  "isPro": false
+}

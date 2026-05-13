@@ -1,0 +1,95 @@
+{
+  "stats": {
+    "joins": 7,
+    "leaves": 5,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-03-31",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-01",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-02",
+      "joins": 3,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 0,
+      "leaves": 3,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775240983157
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Clover السيرفر",
+      "timestamp": 1775240979629
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Valor السيرفر",
+      "timestamp": 1775239344470
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر q478 السيرفر",
+      "timestamp": 1775157160682
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل q478 إلى السيرفر",
+      "timestamp": 1775154976183
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ud88_ إلى السيرفر",
+      "timestamp": 1775144876746
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ud88_ السيرفر",
+      "timestamp": 1775144212835
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ud88_ إلى السيرفر",
+      "timestamp": 1775144150868
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 69.o. إلى السيرفر",
+      "timestamp": 1775057040032
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل user.t66.ravenpx إلى السيرفر",
+      "timestamp": 1775053612560
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل loly_yy إلى السيرفر",
+      "timestamp": 1774975919098
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 13tb إلى السيرفر",
+      "timestamp": 1774973562967
+    }
+  ]
+}

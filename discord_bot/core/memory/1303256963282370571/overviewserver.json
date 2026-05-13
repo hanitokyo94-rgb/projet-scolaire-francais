@@ -1,0 +1,164 @@
+{
+  "stats": {
+    "joins": 13,
+    "leaves": 14,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-15",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-16",
+      "joins": 10,
+      "leaves": 6,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-17",
+      "joins": 1,
+      "leaves": 7,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر qq6x السيرفر",
+      "timestamp": 1776428727385
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 2xi3 السيرفر",
+      "timestamp": 1776428723063
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر olga_3131 السيرفر",
+      "timestamp": 1776428717554
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر niirt.j السيرفر",
+      "timestamp": 1776428712929
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر f6d4 السيرفر",
+      "timestamp": 1776428707540
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 60rb السيرفر",
+      "timestamp": 1776428699221
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر joj7ra. السيرفر",
+      "timestamp": 1776418154187
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل joj7ra. إلى السيرفر",
+      "timestamp": 1776405358292
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر joj7ra. السيرفر",
+      "timestamp": 1776379748782
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل joj7ra. إلى السيرفر",
+      "timestamp": 1776376114014
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر hfhdh0833 السيرفر",
+      "timestamp": 1776343061743
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل hfhdh0833 إلى السيرفر",
+      "timestamp": 1776343040566
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل f6d4 إلى السيرفر",
+      "timestamp": 1776342886787
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر f6d4 السيرفر",
+      "timestamp": 1776342874895
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل f6d4 إلى السيرفر",
+      "timestamp": 1776342817034
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر f6d4 السيرفر",
+      "timestamp": 1776342806708
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل f6d4 إلى السيرفر",
+      "timestamp": 1776342785254
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل olga_3131 إلى السيرفر",
+      "timestamp": 1776340379256
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 9n6h السيرفر",
+      "timestamp": 1776335628500
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 9n6h إلى السيرفر",
+      "timestamp": 1776332618493
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 9n6h السيرفر",
+      "timestamp": 1776332360223
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 9n6h إلى السيرفر",
+      "timestamp": 1776332309078
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 60rb إلى السيرفر",
+      "timestamp": 1776331847673
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 2xi3 إلى السيرفر",
+      "timestamp": 1776305224679
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل niirt.j إلى السيرفر",
+      "timestamp": 1776294194792
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل qq6x إلى السيرفر",
+      "timestamp": 1776293870649
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر _ezj السيرفر",
+      "timestamp": 1776293460614
+    }
+  ]
+}

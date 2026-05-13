@@ -1,0 +1,33 @@
+{
+  "stats": {
+    "joins": 2,
+    "leaves": 0,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-04",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-05",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 68jc إلى السيرفر",
+      "timestamp": 1775367097001
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Nevada إلى السيرفر",
+      "timestamp": 1775317801074
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "actionsCount": 50,
+  "lastReset": 1770939698169,
+  "isPro": true,
+  "stats": {
+    "daily": {
+      "2026-02-12": 54,
+      "2026-02-13": 74
+    },
+    "weekly": {
+      "2026-02-09": 127
+    },
+    "monthly": {
+      "2026-02": 127
+    },
+    "totalActions": 128
+  }
+}

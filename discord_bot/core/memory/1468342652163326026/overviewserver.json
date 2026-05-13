@@ -1,0 +1,213 @@
+{
+  "stats": {
+    "joins": 16,
+    "leaves": 10,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-01",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-05",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-10",
+      "joins": 1,
+      "leaves": 3,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-11",
+      "joins": 1,
+      "leaves": 3,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-12",
+      "joins": 3,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-14",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-19",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-21",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-26",
+      "joins": 3,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-28",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-08",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل PrimeCredits إلى السيرفر",
+      "timestamp": 1778248942220
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل EMZ Ticket إلى السيرفر",
+      "timestamp": 1777364019544
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Ticket bot إلى السيرفر",
+      "timestamp": 1777227022422
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Security Bot إلى السيرفر",
+      "timestamp": 1777215063161
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل BOT RIVERS إلى السيرفر",
+      "timestamp": 1777214704600
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ًٰNadeko السيرفر",
+      "timestamp": 1776763256303
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ًٰNadeko إلى السيرفر",
+      "timestamp": 1776763241249
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Trozen System إلى السيرفر",
+      "timestamp": 1776623888226
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Lara✨Custom 1 السيرفر",
+      "timestamp": 1776177740856
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Lara✨Custom 1 إلى السيرفر",
+      "timestamp": 1776177738159
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Saudi Flux إلى السيرفر",
+      "timestamp": 1776020186330
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل SuperBot إلى السيرفر",
+      "timestamp": 1776018874776
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Ticket إلى السيرفر",
+      "timestamp": 1775995838169
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Maker Premium السيرفر",
+      "timestamp": 1775934810680
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Maker Premium إلى السيرفر",
+      "timestamp": 1775934728590
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Empire Ticket السيرفر",
+      "timestamp": 1775925851962
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر apply السيرفر",
+      "timestamp": 1775902167085
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Ads السيرفر",
+      "timestamp": 1775792205152
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر PoBot السيرفر",
+      "timestamp": 1775792191383
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر TopStats السيرفر",
+      "timestamp": 1775792170224
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Ads E إلى السيرفر",
+      "timestamp": 1775789715740
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Ads E السيرفر",
+      "timestamp": 1775747455277
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Ads E إلى السيرفر",
+      "timestamp": 1775746991302
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Gold share إلى السيرفر",
+      "timestamp": 1775407190218
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل PoBot إلى السيرفر",
+      "timestamp": 1775403321229
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر بوت صقر السيرفر",
+      "timestamp": 1775044450865
+    }
+  ]
+}

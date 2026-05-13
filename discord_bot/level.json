@@ -1,0 +1,874 @@
+{
+  "1485606212430069872": {
+    "1484614788934795264": {
+      "textXp": 345,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 7,
+      "reactionLevel": 0,
+      "lastTextMsg": 1777401733702,
+      "lastReaction": 1775679311850
+    },
+    "1170686818224705607": {
+      "textXp": 27,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775086559917,
+      "lastReaction": 0
+    },
+    "1405891579679604747": {
+      "textXp": 27,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775101606554,
+      "lastReaction": 0
+    },
+    "1452055338902749367": {
+      "textXp": 22,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775141584714,
+      "lastReaction": 0
+    },
+    "1435171671152525392": {
+      "textXp": 208,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1778678409983,
+      "lastReaction": 0
+    }
+  },
+  "1476536465675780126": {
+    "1224371689689714798": {
+      "textXp": 302,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1776649899303,
+      "lastReaction": 0
+    },
+    "1437069532291268618": {
+      "textXp": 296,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 3,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775223441442,
+      "lastReaction": 1775199789539
+    },
+    "1273679097498701876": {
+      "textXp": 911,
+      "textLevel": 4,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 5,
+      "reactionLevel": 0,
+      "lastTextMsg": 1776653637264,
+      "lastReaction": 1776262031593
+    },
+    "1480300619167305779": {
+      "textXp": 47,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775137293608,
+      "lastReaction": 0
+    },
+    "1031183896416620574": {
+      "textXp": 406,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1776166202576,
+      "lastReaction": 0
+    },
+    "1415012084139167928": {
+      "textXp": 205,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775316555385,
+      "lastReaction": 0
+    },
+    "1388353646483472444": {
+      "textXp": 224,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 1,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775231698348,
+      "lastReaction": 1775160903521
+    },
+    "1435977492824588408": {
+      "textXp": 530,
+      "textLevel": 3,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1776522480898,
+      "lastReaction": 0
+    },
+    "1336378509014077481": {
+      "textXp": 45,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 2,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775139914828,
+      "lastReaction": 1775130994871
+    },
+    "1014563550141878343": {
+      "textXp": 59,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 5,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775587184212,
+      "lastReaction": 1776323572998
+    },
+    "774076620080283658": {
+      "textXp": 5,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775145459935,
+      "lastReaction": 0
+    },
+    "1332496934266605663": {
+      "textXp": 148,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775389060933,
+      "lastReaction": 0
+    },
+    "1170686818224705607": {
+      "textXp": 27,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775595225004,
+      "lastReaction": 0
+    },
+    "1469629173105426579": {
+      "textXp": 52,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775987240333,
+      "lastReaction": 0
+    },
+    "921306862635323432": {
+      "textXp": 58,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775553754585,
+      "lastReaction": 0
+    },
+    "1259288944953262092": {
+      "textXp": 35,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 2,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775571399255,
+      "lastReaction": 1776457760382
+    },
+    "1229105182495739935": {
+      "textXp": 11,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775659450135,
+      "lastReaction": 0
+    },
+    "1076559184776155156": {
+      "textXp": 14,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1776090214522,
+      "lastReaction": 0
+    },
+    "1044838687063679046": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 4,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 1776459008719
+    }
+  },
+  "1453206863758889146": {
+    "1350531070222794804": {
+      "textXp": 119,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775071652662,
+      "lastReaction": 0
+    },
+    "1170686818224705607": {
+      "textXp": 11572,
+      "textLevel": 14,
+      "voiceXp": 1200,
+      "voiceLevel": 5,
+      "reactionXp": 198,
+      "reactionLevel": 1,
+      "lastTextMsg": 1777830093825,
+      "lastReaction": 1777488450295
+    },
+    "1399723389983133756": {
+      "textXp": 4962,
+      "textLevel": 10,
+      "voiceXp": 1500,
+      "voiceLevel": 5,
+      "reactionXp": 39,
+      "reactionLevel": 0,
+      "lastTextMsg": 1778041319336,
+      "lastReaction": 1777527016578
+    },
+    "1346946890524000319": {
+      "textXp": 932,
+      "textLevel": 4,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 8,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775266878700,
+      "lastReaction": 1775191161848
+    },
+    "1255525481281749044": {
+      "textXp": 340,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 11,
+      "reactionLevel": 0,
+      "lastTextMsg": 1778432170754,
+      "lastReaction": 1775332286472
+    },
+    "877518919739523073": {
+      "textXp": 3440,
+      "textLevel": 8,
+      "voiceXp": 660,
+      "voiceLevel": 3,
+      "reactionXp": 7,
+      "reactionLevel": 0,
+      "lastTextMsg": 1778157543614,
+      "lastReaction": 1775423884159
+    },
+    "1090028927830986793": {
+      "textXp": 128,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 5,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775248387725,
+      "lastReaction": 1775234784710
+    },
+    "1390767627584016556": {
+      "textXp": 207,
+      "textLevel": 1,
+      "voiceXp": 2085,
+      "voiceLevel": 6,
+      "reactionXp": 25,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775738623424,
+      "lastReaction": 1775426857515
+    },
+    "1478783792398467342": {
+      "textXp": 396,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775216279604,
+      "lastReaction": 0
+    },
+    "1251047404636078112": {
+      "textXp": 635,
+      "textLevel": 3,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 53,
+      "reactionLevel": 0,
+      "lastTextMsg": 1776030647529,
+      "lastReaction": 1778137312706
+    },
+    "728187055242477681": {
+      "textXp": 1187,
+      "textLevel": 5,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 7,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775330869280,
+      "lastReaction": 1775216052086
+    },
+    "1471427373948735529": {
+      "textXp": 28,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775128635191,
+      "lastReaction": 0
+    },
+    "1071810231392272465": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 2,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 1775155725975
+    },
+    "973392064198873099": {
+      "textXp": 175,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1776152636869,
+      "lastReaction": 0
+    },
+    "1083630381384871986": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 7,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 1775800255463
+    },
+    "1484614788934795264": {
+      "textXp": 104,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 9,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775167385107,
+      "lastReaction": 1775410810547
+    },
+    "1051108947630759996": {
+      "textXp": 76,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775529675225,
+      "lastReaction": 0
+    },
+    "1355165540808790026": {
+      "textXp": 1085,
+      "textLevel": 4,
+      "voiceXp": 915,
+      "voiceLevel": 4,
+      "reactionXp": 6,
+      "reactionLevel": 0,
+      "lastTextMsg": 1778232534032,
+      "lastReaction": 1777653451181
+    },
+    "1395563397650583562": {
+      "textXp": 41,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775189422898,
+      "lastReaction": 0
+    },
+    "1323702047375097898": {
+      "textXp": 168,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 11,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775386444067,
+      "lastReaction": 1777652746421
+    },
+    "534814906109788183": {
+      "textXp": 57,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775212431167,
+      "lastReaction": 0
+    },
+    "936220537540214794": {
+      "textXp": 195,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775248405131,
+      "lastReaction": 0
+    },
+    "1273679097498701876": {
+      "textXp": 107,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 8,
+      "reactionLevel": 0,
+      "lastTextMsg": 1777725285791,
+      "lastReaction": 1777720674420
+    },
+    "475614365748559872": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 60,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 0
+    },
+    "1435977492824588408": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 7,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 1777484960319
+    },
+    "1479400310588969001": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 1,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 1775352595113
+    },
+    "1350226974496522461": {
+      "textXp": 65,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775388660033,
+      "lastReaction": 0
+    },
+    "996741097017573386": {
+      "textXp": 33,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 9,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775501604314,
+      "lastReaction": 1775502351275
+    },
+    "1091463246193643682": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 3,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 1776003880759
+    },
+    "490546502067027968": {
+      "textXp": 66,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1776599470629,
+      "lastReaction": 0
+    },
+    "1435171671152525392": {
+      "textXp": 378,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 9,
+      "reactionLevel": 0,
+      "lastTextMsg": 1778681207498,
+      "lastReaction": 1777802476480
+    },
+    "764180361559146556": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 2,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 1777950257050
+    },
+    "1046437379935834152": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 2,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 1778084548776
+    },
+    "1459617061566287983": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 22,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 1778462254432
+    },
+    "1203073295168311411": {
+      "textXp": 0,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 2,
+      "reactionLevel": 0,
+      "lastTextMsg": 0,
+      "lastReaction": 1778578996365
+    }
+  },
+  "1318967847757811723": {
+    "1046437379935834152": {
+      "textXp": 392,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1776382758965,
+      "lastReaction": 0
+    },
+    "1127027105939599410": {
+      "textXp": 525,
+      "textLevel": 3,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1776382765579,
+      "lastReaction": 0
+    }
+  },
+  "1488879282607624312": {
+    "1255525481281749044": {
+      "textXp": 2409,
+      "textLevel": 7,
+      "voiceXp": 1366,
+      "voiceLevel": 5,
+      "reactionXp": 62,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775483596547,
+      "lastReaction": 1775210296181
+    },
+    "1478473490226221178": {
+      "textXp": 275,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 4,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775096299565,
+      "lastReaction": 1775096536798
+    },
+    "1170686818224705607": {
+      "textXp": 189,
+      "textLevel": 1,
+      "voiceXp": 11,
+      "voiceLevel": 0,
+      "reactionXp": 9,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775145864008,
+      "lastReaction": 1775094154141
+    },
+    "1375358981996019753": {
+      "textXp": 22,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775093139398,
+      "lastReaction": 0
+    },
+    "1471427373948735529": {
+      "textXp": 1921,
+      "textLevel": 6,
+      "voiceXp": 1572,
+      "voiceLevel": 5,
+      "reactionXp": 43,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775508771129,
+      "lastReaction": 1775495715415
+    },
+    "1447976272020901959": {
+      "textXp": 359,
+      "textLevel": 2,
+      "voiceXp": 148,
+      "voiceLevel": 1,
+      "reactionXp": 13,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775126893383,
+      "lastReaction": 1775125773148
+    },
+    "1478783792398467342": {
+      "textXp": 2706,
+      "textLevel": 7,
+      "voiceXp": 1992,
+      "voiceLevel": 6,
+      "reactionXp": 53,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775508934786,
+      "lastReaction": 1775495721162
+    },
+    "1374423280341090381": {
+      "textXp": 69,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775150587787,
+      "lastReaction": 0
+    },
+    "1489136603405357146": {
+      "textXp": 55,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775121139031,
+      "lastReaction": 0
+    },
+    "1446822306319171628": {
+      "textXp": 310,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 15,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775503680587,
+      "lastReaction": 1775151393208
+    },
+    "1483877715680694322": {
+      "textXp": 680,
+      "textLevel": 3,
+      "voiceXp": 1031,
+      "voiceLevel": 4,
+      "reactionXp": 4,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775208756825,
+      "lastReaction": 1775125974750
+    },
+    "983436236658200627": {
+      "textXp": 119,
+      "textLevel": 1,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 8,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775126439377,
+      "lastReaction": 1775126037500
+    },
+    "1460439533962399900": {
+      "textXp": 21,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775127197823,
+      "lastReaction": 0
+    },
+    "1451684655307690048": {
+      "textXp": 10,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775136972639,
+      "lastReaction": 0
+    },
+    "968840525375479819": {
+      "textXp": 11,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775207803337,
+      "lastReaction": 0
+    },
+    "1297078220373364809": {
+      "textXp": 17,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775211872982,
+      "lastReaction": 0
+    },
+    "1464342380286050491": {
+      "textXp": 51,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775469044553,
+      "lastReaction": 0
+    },
+    "1400157314916290560": {
+      "textXp": 315,
+      "textLevel": 2,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775497393137,
+      "lastReaction": 0
+    },
+    "1477809441930743971": {
+      "textXp": 5,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775491397687,
+      "lastReaction": 0
+    },
+    "1466741744518430841": {
+      "textXp": 29,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775495704406,
+      "lastReaction": 0
+    },
+    "1409458598479925249": {
+      "textXp": 33,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775508447222,
+      "lastReaction": 0
+    }
+  },
+  "1478551599830794353": {
+    "1046437379935834152": {
+      "textXp": 620,
+      "textLevel": 3,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 3,
+      "reactionLevel": 0,
+      "lastTextMsg": 1777235418582,
+      "lastReaction": 1775175049380
+    },
+    "1170686818224705607": {
+      "textXp": 56,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 5,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775174677358,
+      "lastReaction": 1775175051825
+    },
+    "1415016277931724840": {
+      "textXp": 71,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 4,
+      "reactionLevel": 0,
+      "lastTextMsg": 1775748743557,
+      "lastReaction": 1775714512991
+    },
+    "402276454152273920": {
+      "textXp": 20,
+      "textLevel": 0,
+      "voiceXp": 0,
+      "voiceLevel": 0,
+      "reactionXp": 0,
+      "reactionLevel": 0,
+      "lastTextMsg": 1777403599915,
+      "lastReaction": 0
+    }
+  }
+}

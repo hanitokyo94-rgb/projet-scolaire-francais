@@ -1,0 +1,48 @@
+{
+  "stats": {
+    "joins": 3,
+    "leaves": 2,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-03-31",
+      "joins": 3,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-01",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775047854704
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Dyno السيرفر",
+      "timestamp": 1775029319047
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل .72e إلى السيرفر",
+      "timestamp": 1774986080072
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل tcivx_6 إلى السيرفر",
+      "timestamp": 1774985966940
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 0.2q إلى السيرفر",
+      "timestamp": 1774979583954
+    }
+  ]
+}

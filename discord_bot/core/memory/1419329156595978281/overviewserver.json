@@ -1,0 +1,75 @@
+{
+  "stats": {
+    "joins": 6,
+    "leaves": 2,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-02",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-05",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-10",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-17",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل slman1222 إلى السيرفر",
+      "timestamp": 1776438670002
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر uftdtx1232 السيرفر",
+      "timestamp": 1776417941680
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل zain_ahmed123 إلى السيرفر",
+      "timestamp": 1775811673379
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل uftdtx1232 إلى السيرفر",
+      "timestamp": 1775810682224
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل voltix8 إلى السيرفر",
+      "timestamp": 1775421581194
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل lastshadw إلى السيرفر",
+      "timestamp": 1775418590513
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر uftdtx1232 السيرفر",
+      "timestamp": 1775131127785
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل uftdtx1232 إلى السيرفر",
+      "timestamp": 1775130644151
+    }
+  ]
+}

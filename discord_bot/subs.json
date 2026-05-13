@@ -1,0 +1,46 @@
+{
+  "subscriptions": [
+    {
+      "id": "3a930bf6-284b-429b-a100-26087ba60aaa",
+      "code": "VMJ-24X3-LB2",
+      "plan": "max_monthly",
+      "durationDays": 365,
+      "price": "$14.00",
+      "guildId": "1415344781940494649",
+      "guildName": "1415344781940494649",
+      "userId": "1046437379935834152",
+      "userName": "1046437379935834152",
+      "activatedAt": "2026-04-05T22:06:13.498Z",
+      "expiresAt": "2027-04-05T22:06:13.498Z",
+      "status": "active"
+    },
+    {
+      "id": "dd01e1a8-e8bf-4809-8f47-c7cf7acaaee6",
+      "code": "YEAR-MAX-2026A",
+      "plan": "max_monthly",
+      "durationDays": 30,
+      "price": "$140.00",
+      "guildId": "1491047332010131628",
+      "guildName": "Veo",
+      "userId": "921306862635323432",
+      "userName": "mayberx7",
+      "activatedAt": "2026-04-07T15:18:57.679Z",
+      "expiresAt": "2027-04-07T15:18:57.679Z",
+      "status": "active"
+    },
+    {
+      "id": "0025dffe-ff67-4446-8a0e-d9572bfd9c72",
+      "code": "SCW-3H4Q-ZYR",
+      "plan": "monthly",
+      "durationDays": 30,
+      "price": "$7.00",
+      "guildId": "1401351655009550377",
+      "guildName": "رُومـو للخَدمات",
+      "userId": "1090028927830986793",
+      "userName": "p._m",
+      "activatedAt": "2026-04-14T23:08:59.601Z",
+      "expiresAt": "2026-05-14T23:08:59.601Z",
+      "status": "active"
+    }
+  ]
+}

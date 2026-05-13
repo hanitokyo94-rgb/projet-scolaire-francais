@@ -1,0 +1,124 @@
+{
+  "stats": {
+    "joins": 9,
+    "leaves": 1,
+    "agent_uses": 6
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-02",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 6
+    },
+    {
+      "date": "2026-04-04",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-05",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-07",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-10",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-23",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-24",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-07",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر TEST1 السيرفر",
+      "timestamp": 1778177515680
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Clyne إلى السيرفر",
+      "timestamp": 1777042113207
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل EpicFreeGames إلى السيرفر",
+      "timestamp": 1776986439050
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Lucky إلى السيرفر",
+      "timestamp": 1775834238354
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل rive إلى السيرفر",
+      "timestamp": 1775832997747
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل IraqBot إلى السيرفر",
+      "timestamp": 1775562949051
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل nixp إلى السيرفر",
+      "timestamp": 1775401111497
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل max إلى السيرفر",
+      "timestamp": 1775291283790
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Vetox إلى السيرفر",
+      "timestamp": 1775168309234
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل TEST1 إلى السيرفر",
+      "timestamp": 1775167680461
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _1ut مع الذكاء الاصطناعي",
+      "timestamp": 1775088580438
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _1ut مع الذكاء الاصطناعي",
+      "timestamp": 1775088424928
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _1ut مع الذكاء الاصطناعي",
+      "timestamp": 1775088402833
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "stats": {
+    "joins": 3,
+    "leaves": 4,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-21",
+      "joins": 3,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-30",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-01",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-07",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1778174465826
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 1.1ll1 السيرفر",
+      "timestamp": 1777665238338
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ia7x السيرفر",
+      "timestamp": 1777564083783
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل h.lp إلى السيرفر",
+      "timestamp": 1776799482277
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Xenon إلى السيرفر",
+      "timestamp": 1776799398658
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 94. إلى السيرفر",
+      "timestamp": 1776799351159
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر mayberx7 السيرفر",
+      "timestamp": 1776785702635
+    }
+  ]
+}

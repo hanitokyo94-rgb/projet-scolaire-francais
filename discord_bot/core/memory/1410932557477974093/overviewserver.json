@@ -1,0 +1,113 @@
+{
+  "stats": {
+    "joins": 6,
+    "leaves": 6,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-04",
+      "joins": 3,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-08",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-11",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-16",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-22",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-27",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-06",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر z5ix السيرفر",
+      "timestamp": 1778091854365
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل z5ix إلى السيرفر",
+      "timestamp": 1778086505048
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل moayed00 إلى السيرفر",
+      "timestamp": 1778081900109
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر n.3e السيرفر",
+      "timestamp": 1777285462724
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر moayed00 السيرفر",
+      "timestamp": 1776879112906
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر fznkm السيرفر",
+      "timestamp": 1776341854451
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل fznkm إلى السيرفر",
+      "timestamp": 1775931132169
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Xenon السيرفر",
+      "timestamp": 1775680700769
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر fznkm السيرفر",
+      "timestamp": 1775306642234
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل fznkm إلى السيرفر",
+      "timestamp": 1775306589820
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل dahoome121200 إلى السيرفر",
+      "timestamp": 1775305751103
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل m99_p_52758 إلى السيرفر",
+      "timestamp": 1775305738120
+    }
+  ]
+}

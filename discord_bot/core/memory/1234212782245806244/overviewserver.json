@@ -1,0 +1,446 @@
+{
+  "stats": {
+    "joins": 44,
+    "leaves": 68,
+    "agent_uses": 54
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-05",
+      "joins": 3,
+      "leaves": 3,
+      "agent_uses": 28
+    },
+    {
+      "date": "2026-04-06",
+      "joins": 5,
+      "leaves": 5,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-07",
+      "joins": 1,
+      "leaves": 3,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 1,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-10",
+      "joins": 6,
+      "leaves": 8,
+      "agent_uses": 4
+    },
+    {
+      "date": "2026-04-11",
+      "joins": 4,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-13",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-14",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-15",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-17",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-18",
+      "joins": 1,
+      "leaves": 3,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-19",
+      "joins": 1,
+      "leaves": 3,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-20",
+      "joins": 1,
+      "leaves": 4,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-21",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-22",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-23",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-24",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-25",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-26",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-27",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-28",
+      "joins": 0,
+      "leaves": 3,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-29",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-01",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-02",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-03",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-05",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-06",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-07",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-10",
+      "joins": 0,
+      "leaves": 3,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-11",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر madara064720 السيرفر",
+      "timestamp": 1778538860192
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر fz5l السيرفر",
+      "timestamp": 1778530381972
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ai4. السيرفر",
+      "timestamp": 1778436278826
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 67m1 السيرفر",
+      "timestamp": 1778410286636
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر jjusjjust السيرفر",
+      "timestamp": 1778385680806
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر wq2k السيرفر",
+      "timestamp": 1778147296836
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .0lx. السيرفر",
+      "timestamp": 1778114377115
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 33bf السيرفر",
+      "timestamp": 1778100314789
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل .0lx. إلى السيرفر",
+      "timestamp": 1778060665733
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 02nj إلى السيرفر",
+      "timestamp": 1778016286551
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر b.onf السيرفر",
+      "timestamp": 1778002482819
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر utt3b السيرفر",
+      "timestamp": 1777782848911
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل utt3b إلى السيرفر",
+      "timestamp": 1777782807529
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل aaa.a3 إلى السيرفر",
+      "timestamp": 1777781757761
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 8.foo إلى السيرفر",
+      "timestamp": 1777744334006
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 1x14 السيرفر",
+      "timestamp": 1777732104396
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .iz3em السيرفر",
+      "timestamp": 1777642877710
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 56.1 إلى السيرفر",
+      "timestamp": 1777425498324
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .mh.m السيرفر",
+      "timestamp": 1777392421065
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر cutriq. السيرفر",
+      "timestamp": 1777391460704
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر _.h.l السيرفر",
+      "timestamp": 1777373939337
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر shdx444 السيرفر",
+      "timestamp": 1777326223693
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 4jc6 السيرفر",
+      "timestamp": 1777274580166
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل s7mh إلى السيرفر",
+      "timestamp": 1777234473483
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر sukuna17389959 السيرفر",
+      "timestamp": 1777204565681
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر o_o4y السيرفر",
+      "timestamp": 1777143554653
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل strix.dz إلى السيرفر",
+      "timestamp": 1777139844575
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر z.x.p السيرفر",
+      "timestamp": 1777021689187
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر f_a35 السيرفر",
+      "timestamp": 1776957708211
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر s7mh السيرفر",
+      "timestamp": 1776895210099
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر o_97 السيرفر",
+      "timestamp": 1776787064442
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 03z5 السيرفر",
+      "timestamp": 1776718173052
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 29tv السيرفر",
+      "timestamp": 1776703244221
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر dabi2300 السيرفر",
+      "timestamp": 1776685387586
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 2tu7 السيرفر",
+      "timestamp": 1776681611376
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 2tu7 إلى السيرفر",
+      "timestamp": 1776681146747
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .ab.06 السيرفر",
+      "timestamp": 1776618650509
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل .ab.06 إلى السيرفر",
+      "timestamp": 1776618609928
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 9kq_ السيرفر",
+      "timestamp": 1776614780751
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر omarthokail السيرفر",
+      "timestamp": 1776612372292
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر p.ms السيرفر",
+      "timestamp": 1776532500501
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 0u75 إلى السيرفر",
+      "timestamp": 1776532077720
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر xxxa7a السيرفر",
+      "timestamp": 1776525038595
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر q_iwi السيرفر",
+      "timestamp": 1776503354089
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر bebo_dav السيرفر",
+      "timestamp": 1776462770901
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل eng_omar77 إلى السيرفر",
+      "timestamp": 1776265580810
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل mazen069915 إلى السيرفر",
+      "timestamp": 1776264026809
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر y1f_ السيرفر",
+      "timestamp": 1776184233295
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر hs3h السيرفر",
+      "timestamp": 1776088311092
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل v8qq. إلى السيرفر",
+      "timestamp": 1775941324207
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-04-05",
+    "count": 1,
+    "limit": 100
+  }
+}

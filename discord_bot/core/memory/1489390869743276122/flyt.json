@@ -1,0 +1,21 @@
+{
+  "actionsCount": 2,
+  "stats": {
+    "daily": {
+      "2026-04-02": 2
+    },
+    "totalActions": 2
+  },
+  "details": [
+    {
+      "timestamp": 1775169139158,
+      "userId": "1484614788934795264",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775169109104,
+      "userId": "1484614788934795264",
+      "type": "agent_use"
+    }
+  ]
+}

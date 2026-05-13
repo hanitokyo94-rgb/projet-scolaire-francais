@@ -1,0 +1,66 @@
+{
+  "trials": {
+    "1476536465675780126": {
+      "code": "TRL-DZR4-TBB",
+      "guildId": "1476536465675780126",
+      "guildName": "solar community",
+      "ownerId": "1273679097498701876",
+      "ownerTag": "_v5s",
+      "usedAt": "2026-03-31T15:29:04.246Z",
+      "activated": false
+    },
+    "1469620341986033829": {
+      "code": "TRL-QH6S-6VL",
+      "guildId": "1469620341986033829",
+      "guildName": "Zenith ghost Community",
+      "ownerId": "1435171671152525392",
+      "ownerTag": "ramivkdhz.",
+      "usedAt": "2026-03-31T16:37:13.173Z",
+      "activated": true,
+      "activatedAt": "2026-04-01T16:29:53.179Z",
+      "activatedBy": "1435171671152525392"
+    },
+    "1478551599830794353": {
+      "code": "TRL-KX3V-B8Z",
+      "guildId": "1478551599830794353",
+      "guildName": "KTAI - Test Server",
+      "ownerId": "1046437379935834152",
+      "ownerTag": "ut.b",
+      "usedAt": "2026-04-01T22:28:37.388Z",
+      "activated": true,
+      "activatedAt": "2026-04-01T22:29:21.372Z",
+      "activatedBy": "1046437379935834152"
+    },
+    "1488879282607624312": {
+      "code": "TRL-L5L7-YRS",
+      "guildId": "1488879282607624312",
+      "guildName": "『💜   𝐑𝐁𝐓 تــيــم| 𝑹𝒊𝒃𝒆𝒓𝒕 𝑻𝒆𝒂𝒎 👑 』",
+      "ownerId": "1255525481281749044",
+      "ownerTag": "ozr.1",
+      "usedAt": "2026-04-02T01:16:08.026Z",
+      "activated": true,
+      "activatedAt": "2026-04-02T01:18:35.644Z",
+      "activatedBy": "1255525481281749044"
+    },
+    "1401351655009550377": {
+      "code": "TRL-LJ5L-QXL",
+      "guildId": "1401351655009550377",
+      "guildName": "# ~ RoMo Host",
+      "ownerId": "845950633533636628",
+      "ownerTag": "_j90",
+      "usedAt": "2026-04-03T18:18:46.782Z",
+      "activated": true,
+      "activatedAt": "2026-04-03T18:20:14.798Z",
+      "activatedBy": "1090028927830986793"
+    },
+    "1451207383211835484": {
+      "code": "TRL-XAPS-K93",
+      "guildId": "1451207383211835484",
+      "guildName": "𝐄𝐚𝐬𝐭 𝐜𝐨𝐦𝐦𝐮𝐧𝐢𝐭𝐲 🔥",
+      "ownerId": "1355165540808790026",
+      "ownerTag": "m9nr1",
+      "usedAt": "2026-04-05T20:36:53.966Z",
+      "activated": false
+    }
+  }
+}

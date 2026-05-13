@@ -1,0 +1,74 @@
+{
+  "actionsCount": 12,
+  "stats": {
+    "daily": {
+      "2026-04-01": 1,
+      "2026-04-03": 3,
+      "2026-04-11": 8
+    },
+    "totalActions": 12
+  },
+  "details": [
+    {
+      "timestamp": 1775914945982,
+      "userId": "1386652339179622504",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775914943036,
+      "userId": "1446512648492548288",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775914940423,
+      "userId": "1419040683125379186",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775914937225,
+      "userId": "1446516139055251477",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775914933630,
+      "userId": "1466498790524457226",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775914931182,
+      "userId": "1486725479938658304",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775914930984,
+      "userId": "1439929269798043711",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775914926299,
+      "userId": "1410384145443459103",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775234872269,
+      "userId": "1488321408818745464",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775231335057,
+      "userId": "1386295950481293453",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775231270744,
+      "userId": "1488321408818745464",
+      "type": "join"
+    },
+    {
+      "timestamp": 1775055752835,
+      "userId": "1386652339179622504",
+      "type": "leave"
+    }
+  ],
+  "isPro": false
+}

@@ -1,0 +1,49 @@
+{
+  "stats": {
+    "joins": 0,
+    "leaves": 4,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-22",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-25",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-26",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر zucrv السيرفر",
+      "timestamp": 1777164707027
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 79zn السيرفر",
+      "timestamp": 1777081379764
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر srsr.s السيرفر",
+      "timestamp": 1777081339902
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ra_003lxo السيرفر",
+      "timestamp": 1776871521335
+    }
+  ]
+}

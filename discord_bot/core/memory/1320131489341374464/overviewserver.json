@@ -1,0 +1,33 @@
+{
+  "stats": {
+    "joins": 1,
+    "leaves": 1,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-07",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل johnjohnsond385 إلى السيرفر",
+      "timestamp": 1775775116146
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Drox beta السيرفر",
+      "timestamp": 1775568603731
+    }
+  ]
+}

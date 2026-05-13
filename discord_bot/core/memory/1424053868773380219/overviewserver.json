@@ -1,0 +1,206 @@
+{
+  "stats": {
+    "joins": 17,
+    "leaves": 9,
+    "agent_uses": 2
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-01",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-11",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-17",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-18",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-21",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-22",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-23",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-05",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-07",
+      "joins": 5,
+      "leaves": 3,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Khalid's bot إلى السيرفر",
+      "timestamp": 1778166360565
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Khalid's bot السيرفر",
+      "timestamp": 1778166349241
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Khalid's bot إلى السيرفر",
+      "timestamp": 1778163351855
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Zira إلى السيرفر",
+      "timestamp": 1778162464212
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Sapphire إلى السيرفر",
+      "timestamp": 1778159749333
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Sapphire السيرفر",
+      "timestamp": 1778159736529
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر kkkkkagjd_80889 السيرفر",
+      "timestamp": 1778157184597
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل kkkkkagjd_80889 إلى السيرفر",
+      "timestamp": 1778156175932
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Fizbo إلى السيرفر",
+      "timestamp": 1777981965761
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ServerStats إلى السيرفر",
+      "timestamp": 1776954128123
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر UnbelievaBoat السيرفر",
+      "timestamp": 1776950081215
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل UnbelievaBoat إلى السيرفر",
+      "timestamp": 1776946375312
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Sapphire إلى السيرفر",
+      "timestamp": 1776873420682
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Carl-bot إلى السيرفر",
+      "timestamp": 1776872743184
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Carl-bot السيرفر",
+      "timestamp": 1776872718922
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Arcane إلى السيرفر",
+      "timestamp": 1776786049756
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر qjt0 السيرفر",
+      "timestamp": 1776775865626
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر AM4 Bot السيرفر",
+      "timestamp": 1776526209274
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل AM4 Bot إلى السيرفر",
+      "timestamp": 1776526149128
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Carl-bot إلى السيرفر",
+      "timestamp": 1776465438157
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Jockie Music إلى السيرفر",
+      "timestamp": 1776456109830
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DealerBot السيرفر",
+      "timestamp": 1776425741825
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل qjt0 إلى السيرفر",
+      "timestamp": 1775887597604
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر UnbelievaBoat السيرفر",
+      "timestamp": 1775745849894
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Dyno إلى السيرفر",
+      "timestamp": 1775745740588
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل UnbelievaBoat إلى السيرفر",
+      "timestamp": 1775741446725
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _1lo مع الذكاء الاصطناعي",
+      "timestamp": 1775079987800
+    }
+  ]
+}

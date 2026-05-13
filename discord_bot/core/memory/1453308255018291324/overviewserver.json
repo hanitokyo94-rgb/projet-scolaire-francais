@@ -1,0 +1,308 @@
+{
+  "stats": {
+    "joins": 0,
+    "leaves": 0,
+    "agent_uses": 113
+  },
+  "daily_stats": [
+    {
+      "date": "2026-03-19",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 6
+    },
+    {
+      "date": "2026-03-20",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 22
+    },
+    {
+      "date": "2026-03-22",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 8
+    },
+    {
+      "date": "2026-03-28",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 8
+    },
+    {
+      "date": "2026-03-29",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 55
+    },
+    {
+      "date": "2026-03-31",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-01",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 12
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775075841595
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775075830880
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775075786561
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775075772016
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775075757638
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775075740756
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم vb_dw",
+      "timestamp": 1774928813950
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=golden brown, userId=1268503538523181101]",
+      "timestamp": 1774805617557
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=golden brown, userId=1170686818224705607]",
+      "timestamp": 1774805231654
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=golden brown, userId=1268503538523181101]",
+      "timestamp": 1774804470432
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=golden brown, userId=1170686818224705607]",
+      "timestamp": 1774804302167
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=golden brown, userId=1268503538523181101]",
+      "timestamp": 1774804187785
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=golden brown, userId=1268503538523181101]",
+      "timestamp": 1774804161452
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [warn_member: userId=1267167757007323239, reason=مخالفة قوانين السيرفر, channelId=1479694448098021418]",
+      "timestamp": 1774800278199
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_staff_points: ]",
+      "timestamp": 1774800251205
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_top_level: page=1]",
+      "timestamp": 1774800232529
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_rank: userId=1170686818224705607]",
+      "timestamp": 1774800215976
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=golden brown, userId=1170686818224705607]",
+      "timestamp": 1774798595888
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=golden brown, userId=1268503538523181101]",
+      "timestamp": 1774797251380
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=golden brown, userId=1268503538523181101]",
+      "timestamp": 1774797121395
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة, userId=1268503538523181101]",
+      "timestamp": 1774797090436
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة, userId=1268503538523181101]",
+      "timestamp": 1774796896174
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة, userId=1170686818224705607]",
+      "timestamp": 1774796748122
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة كاملة, userId=1170686818224705607]",
+      "timestamp": 1774796656370
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=golden brown, userId=1268503538523181101]",
+      "timestamp": 1774794050599
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة, userId=1268503538523181101]",
+      "timestamp": 1774793993431
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة_البقرة, userId=1170686818224705607]",
+      "timestamp": 1774793985004
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة, userId=1170686818224705607]",
+      "timestamp": 1774793983684
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة, userId=1170686818224705607]",
+      "timestamp": 1774793980558
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة, userId=1268503538523181101]",
+      "timestamp": 1774793771507
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=baby, userId=1170686818224705607]",
+      "timestamp": 1774793470354
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة, userId=1170686818224705607]",
+      "timestamp": 1774793427788
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة, userId=1170686818224705607]",
+      "timestamp": 1774790454499
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة, userId=1170686818224705607]",
+      "timestamp": 1774790420863
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [create_role: name=🚗 Rocket League, color=#3498db, hoist=true, mentionable=true]",
+      "timestamp": 1774741127377
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [create_role: name=🔫 PUBG, color=#f39c12, hoist=true, mentionable=true]",
+      "timestamp": 1774741127376
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [create_role: name=🧱 Minecraft, color=#2ecc71, hoist=true, mentionable=true]",
+      "timestamp": 1774741127376
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [create_role: name=🎯 Valorant, color=#e74c3c, hoist=true, mentionable=true]",
+      "timestamp": 1774741127375
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [create_role: name=🎮 Fortnite, color=#9b59b6, hoist=true, mentionable=true]",
+      "timestamp": 1774741127367
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "Chatted with vb_dw: \"يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي ال...\"",
+      "timestamp": 1774741110334
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "Chatted with vb_dw: \"يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي ال...\"",
+      "timestamp": 1774741081085
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "Chatted with vb_dw: \"يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي ال...\"",
+      "timestamp": 1774741065823
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [generate_image: prompt=ultra high quality enhancement of a futuristic black robot portrait side profile with glossy helmet orange neon visor mechanical neck and black leather jacket orange studio background preserve original composition and lighting super resolution sharp focus clean details noise reduction 4k detailed, size=1024x1024]",
+      "timestamp": 1774195534451
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [generate_image: prompt=futuristic humanoid robot portrait side profile glossy black helmet with orange neon visor line exposed mechanical neck wearing a black leather jacket cinematic studio lighting subject unchanged deep purple gradient background high quality 4k ultra detailed sharp focus, size=1024x1024]",
+      "timestamp": 1774195386073
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [generate_image: prompt=professional Arabic AI interface poster keep the same layout and composition as original with a futuristic human head illustration and UI cards change the full background theme to elegant purple gradient improve sharpness and clarity ultra high resolution enhance Arabic typography readability clean modern font refine text spacing improve frame borders with smooth glowing strokes balanced contrast polished lighting premium design 4K highly detailed, size=1024x576]",
+      "timestamp": 1774195080685
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [generate_image: prompt=clean white background logo with the exact text Drox.ai featuring a stylized calligraphic D and pixel style lettering keep the same composition and typography recolor all logo text to a purple gradient from bright violet to deep purple sharp edges centered high quality 4K, size=1024x1024]",
+      "timestamp": 1774195001401
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [droxy_generate: serverName=Batata Gaming, colorScheme=purple, packageType=full, botNames=ميوزك]",
+      "timestamp": 1773968815292
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [droxy_generate: serverName=Batata Gaming, colorScheme=purple, packageType=full, botNames=ميوزك]",
+      "timestamp": 1773968547542
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [droxy_generate: serverName=Batata Gaming, colorScheme=purple, packageType=full, botNames=ميوزك]",
+      "timestamp": 1773967914333
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [droxy_generate: serverName=Batata Gaming, colorScheme=purple, packageType=full, botNames=ميوزك]",
+      "timestamp": 1773966892596
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-03-31",
+    "count": 1,
+    "limit": 100
+  }
+}

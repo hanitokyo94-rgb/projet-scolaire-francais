@@ -1,0 +1,297 @@
+{
+  "stats": {
+    "joins": 78,
+    "leaves": 26,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-05-08",
+      "joins": 22,
+      "leaves": 5,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-09",
+      "joins": 22,
+      "leaves": 6,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-10",
+      "joins": 6,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-11",
+      "joins": 9,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-12",
+      "joins": 7,
+      "leaves": 4,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-13",
+      "joins": 12,
+      "leaves": 7,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ahmadbasheer0388 السيرفر",
+      "timestamp": 1778703866878
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل x3meed إلى السيرفر",
+      "timestamp": 1778702677334
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر _ilx0 السيرفر",
+      "timestamp": 1778702315274
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر anas_mo_77 السيرفر",
+      "timestamp": 1778702309797
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل _mohammed2008 إلى السيرفر",
+      "timestamp": 1778701285387
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل zre3x_1 إلى السيرفر",
+      "timestamp": 1778701027026
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل marlehas._70628 إلى السيرفر",
+      "timestamp": 1778700553412
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر s7o_10 السيرفر",
+      "timestamp": 1778699527644
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل s7o_10 إلى السيرفر",
+      "timestamp": 1778699483863
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر sl_am777 السيرفر",
+      "timestamp": 1778698765824
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Central Bank. إلى السيرفر",
+      "timestamp": 1778695404338
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل whywwwwww إلى السيرفر",
+      "timestamp": 1778692203138
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر rio.o9 السيرفر",
+      "timestamp": 1778684158099
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل xlraq إلى السيرفر",
+      "timestamp": 1778651677220
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل penggspeed. إلى السيرفر",
+      "timestamp": 1778637764929
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 4trrry إلى السيرفر",
+      "timestamp": 1778635367856
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر n.o.i السيرفر",
+      "timestamp": 1778634522380
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل n.o.i إلى السيرفر",
+      "timestamp": 1778634476256
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل easy_lc إلى السيرفر",
+      "timestamp": 1778634400833
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر mubrak2005 السيرفر",
+      "timestamp": 1778628076219
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل sl_am777 إلى السيرفر",
+      "timestamp": 1778615844018
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر zr_m7md السيرفر",
+      "timestamp": 1778614516256
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر yakuza72zr السيرفر",
+      "timestamp": 1778614121560
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل yakuza72zr إلى السيرفر",
+      "timestamp": 1778613966569
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل rio.o9 إلى السيرفر",
+      "timestamp": 1778611195577
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 2000620006mm_23268 إلى السيرفر",
+      "timestamp": 1778610631752
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل mstf08065 إلى السيرفر",
+      "timestamp": 1778610522792
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 2000620006mm_49346 إلى السيرفر",
+      "timestamp": 1778610331772
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل bdlrhmn03994 إلى السيرفر",
+      "timestamp": 1778606613697
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر not_riv99 السيرفر",
+      "timestamp": 1778600208106
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل y9_j إلى السيرفر",
+      "timestamp": 1778539325031
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل hadiqu إلى السيرفر",
+      "timestamp": 1778536966242
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ahdbdjj إلى السيرفر",
+      "timestamp": 1778536672198
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر laith10_1_19114 السيرفر",
+      "timestamp": 1778513461051
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل motazno إلى السيرفر",
+      "timestamp": 1778513344904
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل laith10_1_19114 إلى السيرفر",
+      "timestamp": 1778504935650
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل anas_mo_77 إلى السيرفر",
+      "timestamp": 1778503320534
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل salahkaraja_40705 إلى السيرفر",
+      "timestamp": 1778503185198
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 8c1l إلى السيرفر",
+      "timestamp": 1778502886325
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 4jrh السيرفر",
+      "timestamp": 1778460145584
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 4jrh إلى السيرفر",
+      "timestamp": 1778460098278
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر moawyaewiwi. السيرفر",
+      "timestamp": 1778444960799
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل moawyaewiwi. إلى السيرفر",
+      "timestamp": 1778444872837
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 1dc1 إلى السيرفر",
+      "timestamp": 1778441205990
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر bdlrhmn03994 السيرفر",
+      "timestamp": 1778440117983
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل bdlrhmn03994 إلى السيرفر",
+      "timestamp": 1778436658832
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل uec1 إلى السيرفر",
+      "timestamp": 1778421947689
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 6la.yr إلى السيرفر",
+      "timestamp": 1778420236596
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 7nz3 إلى السيرفر",
+      "timestamp": 1778415379960
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل zaid567_ إلى السيرفر",
+      "timestamp": 1778368479077
+    }
+  ]
+}

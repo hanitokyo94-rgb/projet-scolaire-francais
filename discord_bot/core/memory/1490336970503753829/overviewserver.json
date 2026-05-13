@@ -1,0 +1,38 @@
+{
+  "stats": {
+    "joins": 0,
+    "leaves": 1,
+    "agent_uses": 4
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-05",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 4
+    },
+    {
+      "date": "2026-04-13",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1776081607668
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث qv62 مع الذكاء الاصطناعي",
+      "timestamp": 1775413261428
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث qv62 مع الذكاء الاصطناعي",
+      "timestamp": 1775413252840
+    }
+  ]
+}

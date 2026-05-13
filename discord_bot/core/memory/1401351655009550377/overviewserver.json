@@ -1,0 +1,356 @@
+{
+  "stats": {
+    "joins": 21,
+    "leaves": 3,
+    "agent_uses": 44
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-03",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 14
+    },
+    {
+      "date": "2026-04-07",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 4
+    },
+    {
+      "date": "2026-04-11",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-14",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 6
+    },
+    {
+      "date": "2026-04-21",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-24",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 16
+    },
+    {
+      "date": "2026-04-25",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-27",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-05-02",
+      "joins": 4,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-03",
+      "joins": 3,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-04",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-05",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-07",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-09",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 5hw_ إلى السيرفر",
+      "timestamp": 1778362521500
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل iv9_ إلى السيرفر",
+      "timestamp": 1778196495570
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل onlyahmd إلى السيرفر",
+      "timestamp": 1778163254884
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ii.3mo السيرفر",
+      "timestamp": 1777959559002
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل MoMo Manager2 إلى السيرفر",
+      "timestamp": 1777925325324
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ii.3mo إلى السيرفر",
+      "timestamp": 1777916408850
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل .dv10 إلى السيرفر",
+      "timestamp": 1777844119440
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 7_q3 إلى السيرفر",
+      "timestamp": 1777843375226
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل MoMo Hybe إلى السيرفر",
+      "timestamp": 1777839432161
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر MoMo Mongo السيرفر",
+      "timestamp": 1777838070619
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل wpz5 إلى السيرفر",
+      "timestamp": 1777759846682
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل MoMo Mongo إلى السيرفر",
+      "timestamp": 1777747922716
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 3_1c إلى السيرفر",
+      "timestamp": 1777734691017
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 9.2u إلى السيرفر",
+      "timestamp": 1777732223766
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث p._m مع الذكاء الاصطناعي",
+      "timestamp": 1777292820046
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث p._m مع الذكاء الاصطناعي",
+      "timestamp": 1777149176560
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث p._m مع الذكاء الاصطناعي",
+      "timestamp": 1777065895699
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث p._m مع الذكاء الاصطناعي",
+      "timestamp": 1777065785678
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث p._m مع الذكاء الاصطناعي",
+      "timestamp": 1777065746132
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667363
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667363
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667362
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667362
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667361
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667361
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667360
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667360
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667360
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667358
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667357
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667356
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667354
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667353
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1777065667352
+    },
+    {
+      "action": "اجراء edit_server_name",
+      "detail": "كان طلب edit_server_name للمستخدم p._m",
+      "timestamp": 1777065667333
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 6_go إلى السيرفر",
+      "timestamp": 1777058423171
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث p._m مع الذكاء الاصطناعي",
+      "timestamp": 1777045984135
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث p._m مع الذكاء الاصطناعي",
+      "timestamp": 1777044679146
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث p._m مع الذكاء الاصطناعي",
+      "timestamp": 1777038896115
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث p._m مع الذكاء الاصطناعي",
+      "timestamp": 1777038392668
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ai bot awesom roro السيرفر",
+      "timestamp": 1777030976409
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ai bot awesom roro إلى السيرفر",
+      "timestamp": 1777029850001
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل مُـومـو إلى السيرفر",
+      "timestamp": 1776801402482
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1776208400934
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1776208400932
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1776208400931
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1776208400931
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1776208400930
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1776208400929
+    },
+    {
+      "action": "اجراء rename_category",
+      "detail": "كان طلب rename_category للمستخدم p._m",
+      "timestamp": 1776208400925
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-04-24",
+    "count": 1,
+    "limit": 100
+  }
+}

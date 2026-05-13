@@ -1,0 +1,16 @@
+{
+  "userWarnings": {
+    "1415016277931724840": {
+      "count": 1,
+      "history": [
+        {
+          "reason": "الإرسال المتكرر (سبام)",
+          "severity": "medium",
+          "category": "spam",
+          "timestamp": "2026-04-09T15:32:23.553Z",
+          "content": "discord.gg/ND2hEbjnz2 @everyone"
+        }
+      ]
+    }
+  }
+}

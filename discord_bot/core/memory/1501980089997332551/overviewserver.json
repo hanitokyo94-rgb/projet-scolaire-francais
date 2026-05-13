@@ -1,0 +1,88 @@
+{
+  "stats": {
+    "joins": 7,
+    "leaves": 6,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-05-07",
+      "joins": 3,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-08",
+      "joins": 4,
+      "leaves": 5,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Arab BOT بوت العرب السيرفر",
+      "timestamp": 1778236680099
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Appy السيرفر",
+      "timestamp": 1778236674228
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر hsh1434mkh_81253 السيرفر",
+      "timestamp": 1778236666455
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر niaf3911 السيرفر",
+      "timestamp": 1778226716228
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل niaf3911 إلى السيرفر",
+      "timestamp": 1778223887022
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل LunaBot 🌙 إلى السيرفر",
+      "timestamp": 1778220900297
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل m7.m70 إلى السيرفر",
+      "timestamp": 1778219361948
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر m7.m70 السيرفر",
+      "timestamp": 1778219354806
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل m7.m70 إلى السيرفر",
+      "timestamp": 1778218824636
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Arcane السيرفر",
+      "timestamp": 1778175053110
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Arcane إلى السيرفر",
+      "timestamp": 1778174917996
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل TempVoice إلى السيرفر",
+      "timestamp": 1778172806909
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Valor إلى السيرفر",
+      "timestamp": 1778172610313
+    }
+  ]
+}

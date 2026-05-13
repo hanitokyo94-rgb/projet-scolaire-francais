@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "antiSpam": true,
+  "badWords": [
+    "spam",
+    "raid",
+    "hack",
+    "cheat",
+    "exploit"
+  ],
+  "linkCheck": true,
+  "logChannelId": "1453239057151951052",
+  "userWarnings": {}
+}

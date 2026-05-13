@@ -1,0 +1,358 @@
+{
+  "1466762351922380853": {
+    "enabled": true,
+    "xpText": {
+      "min": 30,
+      "max": 50,
+      "cooldown": 10
+    },
+    "xpVoice": {
+      "min": 2,
+      "max": 15,
+      "cooldown": 60
+    },
+    "xpReaction": {
+      "min": 1,
+      "max": 5,
+      "cooldown": 60
+    },
+    "notifications": {
+      "textChannel": "1487432011474800670",
+      "textType": "text",
+      "textMessage": "مبروك [User]! وصلت للمستوى [Level]! 🎉",
+      "voiceChannel": "",
+      "voiceType": "text",
+      "voiceMessage": "[User] وصل للمستوى الصوتي [Level]! 🎙️",
+      "reactionChannel": "",
+      "reactionType": "text",
+      "reactionMessage": "[User] وصل للمستوى [Level] عن طريق التفاعلات! ❤️",
+      "dmType": "text",
+      "dmMessage": "أهلاً [User]! وصلت للمستوى [Level] وحصلت على رتبة [Role]! 🏆"
+    },
+    "rewardRoles": [
+      {
+        "id": "82a5v6n",
+        "roleId": "1487432356502573076",
+        "textLevel": 2,
+        "voiceLevel": 0,
+        "removeHigher": false,
+        "dmMessage": false,
+        "showInTop": true
+      }
+    ],
+    "exclusions": {
+      "roles": [],
+      "channels": [],
+      "voiceChannels": []
+    },
+    "roleMultipliers": [],
+    "channelMultipliers": []
+  },
+  "1453206863758889146": {
+    "enabled": true,
+    "xpText": {
+      "min": 20,
+      "max": 45,
+      "cooldown": 40
+    },
+    "xpVoice": {
+      "min": 15,
+      "max": 15,
+      "cooldown": 10
+    },
+    "xpReaction": {
+      "min": 1,
+      "max": 5,
+      "cooldown": 60
+    },
+    "notifications": {
+      "textChannel": "none",
+      "textType": "text",
+      "textMessage": "مبروك [User]! وصلت للمستوى [Level]! 🎉",
+      "voiceChannel": "none",
+      "voiceType": "text",
+      "voiceMessage": "[User] وصل للمستوى الصوتي [Level]! 🎙️",
+      "reactionChannel": "none",
+      "reactionType": "text",
+      "reactionMessage": "[User] وصل للمستوى [Level] عن طريق التفاعلات! ❤️",
+      "dmEnabled": false,
+      "dmType": "text",
+      "dmMessage": "أهلاً [User]! وصلت للمستوى [Level] وحصلت على رتبة [Role]! 🏆"
+    },
+    "rewardRoles": [],
+    "exclusions": {
+      "roles": [],
+      "channels": [],
+      "voiceChannels": []
+    },
+    "roleMultipliers": [],
+    "channelMultipliers": []
+  },
+  "1476536465675780126": {
+    "enabled": true,
+    "xpText": {
+      "min": 5,
+      "max": 45,
+      "cooldown": 240
+    },
+    "xpVoice": {
+      "min": 2,
+      "max": 15,
+      "cooldown": 60
+    },
+    "xpReaction": {
+      "min": 1,
+      "max": 5,
+      "cooldown": 60
+    },
+    "notifications": {
+      "textChannel": "1488894215231635456",
+      "textType": "text",
+      "textMessage": "مبروك [User]! وصلت للمستوى [Level]! 🎉",
+      "voiceChannel": "1488894215231635456",
+      "voiceType": "text",
+      "voiceMessage": "[User] وصل للمستوى الصوتي [Level]! 🎙️",
+      "reactionChannel": "1488894215231635456",
+      "reactionType": "text",
+      "reactionMessage": "[User] وصل للمستوى [Level] عن طريق التفاعلات! ❤️",
+      "dmEnabled": false,
+      "dmType": "text",
+      "dmMessage": "أهلاً [User]! وصلت للمستوى [Level] وحصلت على رتبة [Role]! 🏆"
+    },
+    "rewardRoles": [
+      {
+        "id": "tj3nj7m",
+        "roleId": "",
+        "textLevel": 0,
+        "voiceLevel": 0,
+        "removeHigher": false,
+        "dmMessage": false,
+        "showInTop": true
+      }
+    ],
+    "exclusions": {
+      "roles": [],
+      "channels": [],
+      "voiceChannels": []
+    },
+    "roleMultipliers": [],
+    "channelMultipliers": []
+  },
+  "1485606212430069872": {
+    "enabled": true,
+    "xpText": {
+      "min": 5,
+      "max": 45,
+      "cooldown": 60
+    },
+    "xpVoice": {
+      "min": 0,
+      "max": 0,
+      "cooldown": 60
+    },
+    "xpReaction": {
+      "min": 1,
+      "max": 5,
+      "cooldown": 60
+    },
+    "notifications": {
+      "textChannel": "1488281804006887586",
+      "textType": "text",
+      "textMessage": "مبروك [User]! وصلت للمستوى [Level]! 🎉",
+      "voiceChannel": "1488281804006887586",
+      "voiceType": "text",
+      "voiceMessage": "[User] وصل للمستوى الصوتي [Level]! 🎙️",
+      "reactionChannel": "1488281804006887586",
+      "reactionType": "text",
+      "reactionMessage": "[User] وصل للمستوى [Level] عن طريق التفاعلات! ❤️",
+      "dmEnabled": true,
+      "dmType": "text",
+      "dmMessage": "أهلاً [User]! وصلت للمستوى [Level] وحصلت على رتبة [Role]! 🏆"
+    },
+    "rewardRoles": [
+      {
+        "id": "23oc30q",
+        "roleId": "1486105542157013072",
+        "textLevel": 200,
+        "voiceLevel": 0,
+        "removeHigher": false,
+        "dmMessage": true,
+        "showInTop": true
+      },
+      {
+        "id": "qc85abu",
+        "roleId": "1488903958717010010",
+        "textLevel": 50,
+        "voiceLevel": 0,
+        "removeHigher": false,
+        "dmMessage": true,
+        "showInTop": true
+      },
+      {
+        "id": "wq6eefl",
+        "roleId": "1488903952689922098",
+        "textLevel": 150,
+        "voiceLevel": 0,
+        "removeHigher": false,
+        "dmMessage": true,
+        "showInTop": true
+      },
+      {
+        "id": "8azpdkj",
+        "roleId": "1488903955839979671",
+        "textLevel": 100,
+        "voiceLevel": 0,
+        "removeHigher": false,
+        "dmMessage": true,
+        "showInTop": true
+      }
+    ],
+    "exclusions": {
+      "roles": [],
+      "channels": [],
+      "voiceChannels": []
+    },
+    "roleMultipliers": [],
+    "channelMultipliers": []
+  },
+  "1318967847757811723": {
+    "enabled": true,
+    "xpText": {
+      "min": 40,
+      "max": 100,
+      "cooldown": 10
+    },
+    "xpVoice": {
+      "min": 2,
+      "max": 15,
+      "cooldown": 60
+    },
+    "xpReaction": {
+      "min": 1,
+      "max": 5,
+      "cooldown": 60
+    },
+    "notifications": {
+      "textChannel": "1318967848290357394",
+      "textType": "text",
+      "textMessage": "مبروك [User]! وصلت للمستوى [Level]! 🎉",
+      "voiceChannel": "1318967848290357395",
+      "voiceType": "text",
+      "voiceMessage": "[User] وصل للمستوى الصوتي [Level]! 🎙️",
+      "reactionChannel": "",
+      "reactionType": "text",
+      "reactionMessage": "[User] وصل للمستوى [Level] عن طريق التفاعلات! ❤️",
+      "dmEnabled": false,
+      "dmType": "text",
+      "dmMessage": "أهلاً [User]! وصلت للمستوى [Level] وحصلت على رتبة [Role]! 🏆"
+    },
+    "rewardRoles": [
+      {
+        "id": "d5m62v1",
+        "roleId": "1318967847757811731",
+        "textLevel": 1,
+        "voiceLevel": 0,
+        "removeHigher": false,
+        "dmMessage": true,
+        "showInTop": true
+      }
+    ],
+    "exclusions": {
+      "roles": [],
+      "channels": [],
+      "voiceChannels": []
+    },
+    "roleMultipliers": [],
+    "channelMultipliers": []
+  },
+  "1488879282607624312": {
+    "enabled": true,
+    "xpText": {
+      "min": 5,
+      "max": 45,
+      "cooldown": 240
+    },
+    "xpVoice": {
+      "min": 2,
+      "max": 15,
+      "cooldown": 60
+    },
+    "xpReaction": {
+      "min": 1,
+      "max": 5,
+      "cooldown": 60
+    },
+    "notifications": {
+      "textChannel": "1488879283131908158",
+      "textType": "text",
+      "textMessage": "مبروك [User]! وصلت للمستوى [Level]! 🎉",
+      "voiceChannel": "1488879283131908158",
+      "voiceType": "text",
+      "voiceMessage": "[User] وصل للمستوى الصوتي [Level]! 🎙️",
+      "reactionChannel": "1488879283131908158",
+      "reactionType": "text",
+      "reactionMessage": "[User] وصل للمستوى [Level] عن طريق التفاعلات! ❤️",
+      "dmEnabled": true,
+      "dmType": "text",
+      "dmMessage": "أهلاً [User]! وصلت للمستوى [Level] وحصلت على رتبة [Role]! 🏆"
+    },
+    "rewardRoles": [],
+    "exclusions": {
+      "roles": [],
+      "channels": [],
+      "voiceChannels": []
+    },
+    "roleMultipliers": [],
+    "channelMultipliers": []
+  },
+  "1478551599830794353": {
+    "enabled": true,
+    "xpText": {
+      "min": 2,
+      "max": 45,
+      "cooldown": 10
+    },
+    "xpVoice": {
+      "min": 2,
+      "max": 15,
+      "cooldown": 60
+    },
+    "xpReaction": {
+      "min": 1,
+      "max": 5,
+      "cooldown": 60
+    },
+    "notifications": {
+      "textChannel": "none",
+      "textType": "text",
+      "textMessage": "مبروك [User]! وصلت للمستوى [Level]! 🎉",
+      "voiceChannel": "none",
+      "voiceType": "text",
+      "voiceMessage": "[User] وصل للمستوى الصوتي [Level]! 🎙️",
+      "reactionChannel": "",
+      "reactionType": "text",
+      "reactionMessage": "[User] وصل للمستوى [Level] عن طريق التفاعلات! ❤️",
+      "dmEnabled": true,
+      "dmType": "embed",
+      "dmMessage": "أهلاً [User]! وصلت للمستوى [Level] وحصلت على رتبة [Role]! 🏆"
+    },
+    "rewardRoles": [
+      {
+        "id": "m5roq98",
+        "roleId": "1479781877702328355",
+        "textLevel": 1,
+        "voiceLevel": 1,
+        "removeHigher": false,
+        "dmMessage": true,
+        "showInTop": true
+      }
+    ],
+    "exclusions": {
+      "roles": [],
+      "channels": [],
+      "voiceChannels": []
+    },
+    "roleMultipliers": [],
+    "channelMultipliers": []
+  }
+}

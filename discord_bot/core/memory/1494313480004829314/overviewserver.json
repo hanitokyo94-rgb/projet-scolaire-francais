@@ -1,0 +1,166 @@
+{
+  "stats": {
+    "joins": 23,
+    "leaves": 2,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-16",
+      "joins": 12,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-17",
+      "joins": 6,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-18",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-20",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-11",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل niirt.j إلى السيرفر",
+      "timestamp": 1778499620734
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Fizbo إلى السيرفر",
+      "timestamp": 1776717244366
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 2w8c السيرفر",
+      "timestamp": 1776689443182
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 111.111.111m إلى السيرفر",
+      "timestamp": 1776686796868
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ArabBank إلى السيرفر",
+      "timestamp": 1776525423158
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 60rb إلى السيرفر",
+      "timestamp": 1776507272259
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل f6d4 إلى السيرفر",
+      "timestamp": 1776464151383
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Nova إلى السيرفر",
+      "timestamp": 1776431974633
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 6gq_ إلى السيرفر",
+      "timestamp": 1776428710871
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 1nfb إلى السيرفر",
+      "timestamp": 1776427749850
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل olga_3131 إلى السيرفر",
+      "timestamp": 1776421214954
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر olga_3131 السيرفر",
+      "timestamp": 1776421212169
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل olga_3131 إلى السيرفر",
+      "timestamp": 1776420676976
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 2xi3 إلى السيرفر",
+      "timestamp": 1776364020474
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Dyno إلى السيرفر",
+      "timestamp": 1776347822364
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Boogie Basic I إلى السيرفر",
+      "timestamp": 1776346673068
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Boogie Basic II إلى السيرفر",
+      "timestamp": 1776346662940
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ProBot ✨ إلى السيرفر",
+      "timestamp": 1776344270612
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Boogie إلى السيرفر",
+      "timestamp": 1776344049064
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Ticket Tool إلى السيرفر",
+      "timestamp": 1776344032705
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Rythm إلى السيرفر",
+      "timestamp": 1776343999504
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Musico إلى السيرفر",
+      "timestamp": 1776343982552
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل MEE6 إلى السيرفر",
+      "timestamp": 1776343967307
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل LunaBot 🌙 إلى السيرفر",
+      "timestamp": 1776343949845
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل InviteLogger إلى السيرفر",
+      "timestamp": 1776343938111
+    }
+  ]
+}

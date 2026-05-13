@@ -1,0 +1,168 @@
+{
+  "stats": {
+    "joins": 2,
+    "leaves": 21,
+    "agent_uses": 13
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-06",
+      "joins": 0,
+      "leaves": 18,
+      "agent_uses": 12
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 2,
+      "leaves": 3,
+      "agent_uses": 1
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775739731708
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Victor Massages السيرفر",
+      "timestamp": 1775739689256
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Victor Massages إلى السيرفر",
+      "timestamp": 1775739686988
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Victor Massages السيرفر",
+      "timestamp": 1775739222996
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Victor Massages إلى السيرفر",
+      "timestamp": 1775739222465
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث e4_1 مع الذكاء الاصطناعي",
+      "timestamp": 1775471538330
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث e4_1 مع الذكاء الاصطناعي",
+      "timestamp": 1775471523733
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث e4_1 مع الذكاء الاصطناعي",
+      "timestamp": 1775471472181
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث e4_1 مع الذكاء الاصطناعي",
+      "timestamp": 1775471428451
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث e4_1 مع الذكاء الاصطناعي",
+      "timestamp": 1775471407121
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث e4_1 مع الذكاء الاصطناعي",
+      "timestamp": 1775471385733
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر نيترو مجاني السيرفر",
+      "timestamp": 1775469868318
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Bot Azer السيرفر",
+      "timestamp": 1775469862190
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر توكنات بوتات مجانيه السيرفر",
+      "timestamp": 1775469855219
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر SELER السيرفر",
+      "timestamp": 1775469848867
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر BOT SELLERS السيرفر",
+      "timestamp": 1775469844864
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر تحكم برومات صوتيه by السيرفر",
+      "timestamp": 1775469839853
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر LORD السيرفر",
+      "timestamp": 1775469832445
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر نيترو مجاني السيرفر",
+      "timestamp": 1775469818340
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر تحميل فديوهات السيرفر",
+      "timestamp": 1775469814042
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Games السيرفر",
+      "timestamp": 1775469807853
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر V4 السيرفر",
+      "timestamp": 1775469803086
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Reality Member السيرفر",
+      "timestamp": 1775469798203
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Copy Server . السيرفر",
+      "timestamp": 1775469789077
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Bot  Bixie 2 السيرفر",
+      "timestamp": 1775469784204
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Bot Bixie 3 السيرفر",
+      "timestamp": 1775469780821
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Bot Bixie 4 السيرفر",
+      "timestamp": 1775469776317
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 𝐛𝐢𝐱𝐢𝐞 Shop السيرفر",
+      "timestamp": 1775469763032
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر بوت كيرا السيرفر",
+      "timestamp": 1775469754118
+    }
+  ]
+}

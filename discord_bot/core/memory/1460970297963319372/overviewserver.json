@@ -1,0 +1,313 @@
+{
+  "stats": {
+    "joins": 23,
+    "leaves": 14,
+    "agent_uses": 4
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-05",
+      "joins": 3,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-07",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-08",
+      "joins": 2,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 3,
+      "leaves": 1,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-10",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-11",
+      "joins": 4,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-13",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-17",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-20",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-27",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-28",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-29",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-02",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-06",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-07",
+      "joins": 1,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-08",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-13",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل eaffaa إلى السيرفر",
+      "timestamp": 1778700655594
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Tags إلى السيرفر",
+      "timestamp": 1778242332139
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Tags السيرفر",
+      "timestamp": 1778242309090
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Tags إلى السيرفر",
+      "timestamp": 1778242308626
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 9b25 السيرفر",
+      "timestamp": 1778169075531
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .5xt. السيرفر",
+      "timestamp": 1778138792743
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل .5xt. إلى السيرفر",
+      "timestamp": 1778138760117
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ugsyyh7w762 السيرفر",
+      "timestamp": 1778061220515
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل who_is_dragos إلى السيرفر",
+      "timestamp": 1777726750390
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر mido_amak السيرفر",
+      "timestamp": 1777468461033
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل mido_amak إلى السيرفر",
+      "timestamp": 1777468244638
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل sleman0516_80309 إلى السيرفر",
+      "timestamp": 1777458345146
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر yosefgemis._36725 السيرفر",
+      "timestamp": 1777405815306
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل n.v_x إلى السيرفر",
+      "timestamp": 1777299068120
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر m9nr1 السيرفر",
+      "timestamp": 1776718397381
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 1b8r السيرفر",
+      "timestamp": 1776412098480
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 1b8r إلى السيرفر",
+      "timestamp": 1776411989332
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل m9nr1 إلى السيرفر",
+      "timestamp": 1776097018449
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل op7sseinz إلى السيرفر",
+      "timestamp": 1775935890882
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل zipx12 إلى السيرفر",
+      "timestamp": 1775917982401
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر youssefxd0175_22199 السيرفر",
+      "timestamp": 1775906647874
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل youssefxd0175_22199 إلى السيرفر",
+      "timestamp": 1775905391270
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Emoji.gg إلى السيرفر",
+      "timestamp": 1775891975221
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 105n السيرفر",
+      "timestamp": 1775818933011
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 105n إلى السيرفر",
+      "timestamp": 1775818911966
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل len_x66 إلى السيرفر",
+      "timestamp": 1775745806816
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل bdiql19773 إلى السيرفر",
+      "timestamp": 1775739749792
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث n.3e مع الذكاء الاصطناعي",
+      "timestamp": 1775739582373
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر aa.v_507 السيرفر",
+      "timestamp": 1775733251876
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل aa.v_507 إلى السيرفر",
+      "timestamp": 1775733222046
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 6j_2 السيرفر",
+      "timestamp": 1775649780625
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 6j_2 إلى السيرفر",
+      "timestamp": 1775649710463
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر iianas1. السيرفر",
+      "timestamp": 1775615986472
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل iianas1. إلى السيرفر",
+      "timestamp": 1775615728078
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ilcb_7 السيرفر",
+      "timestamp": 1775589012535
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل mohammedm318. إلى السيرفر",
+      "timestamp": 1775400708729
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ilcb_7 إلى السيرفر",
+      "timestamp": 1775396091153
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل z.25t إلى السيرفر",
+      "timestamp": 1775393469665
+    },
+    {
+      "action": "اجراء create_giveaway",
+      "detail": "كان طلب create_giveaway للمستخدم n.3e",
+      "timestamp": 1775387542392
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-04-05",
+    "count": 1,
+    "limit": 100
+  }
+}

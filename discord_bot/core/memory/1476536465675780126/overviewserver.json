@@ -1,0 +1,392 @@
+{
+  "stats": {
+    "joins": 14,
+    "leaves": 26,
+    "agent_uses": 70
+  },
+  "daily_stats": [
+    {
+      "date": "2026-03-31",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 10
+    },
+    {
+      "date": "2026-04-01",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 50
+    },
+    {
+      "date": "2026-04-02",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-05",
+      "joins": 4,
+      "leaves": 4,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-06",
+      "joins": 1,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-07",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-08",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 0,
+      "leaves": 3,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-11",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-13",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-14",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 10
+    },
+    {
+      "date": "2026-04-15",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-16",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-17",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-18",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-19",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-24",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-25",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-26",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-03",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 6bki السيرفر",
+      "timestamp": 1777815973475
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .053. السيرفر",
+      "timestamp": 1777206207089
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .rmy3 السيرفر",
+      "timestamp": 1777129625421
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر t3fc السيرفر",
+      "timestamp": 1777073318086
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل .053. إلى السيرفر",
+      "timestamp": 1776608820845
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .0uz. السيرفر",
+      "timestamp": 1776500070936
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر f85f السيرفر",
+      "timestamp": 1776479089614
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل f4rf إلى السيرفر",
+      "timestamp": 1776458999566
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 2w8c السيرفر",
+      "timestamp": 1776327946336
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر vaq7 السيرفر",
+      "timestamp": 1776323582289
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .sddn السيرفر",
+      "timestamp": 1776285695617
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر qq6x السيرفر",
+      "timestamp": 1776176415375
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر iw.o9_ السيرفر",
+      "timestamp": 1776174059823
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم _v5s",
+      "timestamp": 1776173380886
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _v5s مع الذكاء الاصطناعي",
+      "timestamp": 1776173374555
+    },
+    {
+      "action": "اجراء hide_all_channels",
+      "detail": "كان طلب hide_all_channels للمستخدم _v5s",
+      "timestamp": 1776173299361
+    },
+    {
+      "action": "اجراء lockdown_server",
+      "detail": "كان طلب lockdown_server للمستخدم _v5s",
+      "timestamp": 1776173245443
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث _v5s مع الذكاء الاصطناعي",
+      "timestamp": 1776173226146
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل t3fc إلى السيرفر",
+      "timestamp": 1776090152116
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر killierzx1 السيرفر",
+      "timestamp": 1776062274879
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر t8un السيرفر",
+      "timestamp": 1775900591579
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ia7x السيرفر",
+      "timestamp": 1775777109298
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر _wvni السيرفر",
+      "timestamp": 1775749384556
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .cta. السيرفر",
+      "timestamp": 1775743600112
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل v.f7 إلى السيرفر",
+      "timestamp": 1775661041426
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر qv.u8 السيرفر",
+      "timestamp": 1775581728059
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل qv.u8 إلى السيرفر",
+      "timestamp": 1775581727343
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .4wu. السيرفر",
+      "timestamp": 1775502142290
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر qv.u8 السيرفر",
+      "timestamp": 1775471443609
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل qv.u8 إلى السيرفر",
+      "timestamp": 1775471443222
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر qv.u8 السيرفر",
+      "timestamp": 1775397067336
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل qv.u8 إلى السيرفر",
+      "timestamp": 1775397065782
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر qv.u8 السيرفر",
+      "timestamp": 1775397048766
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل qv.u8 إلى السيرفر",
+      "timestamp": 1775397047476
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر exuberant_parrot_32658 السيرفر",
+      "timestamp": 1775396315375
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل exuberant_parrot_32658 إلى السيرفر",
+      "timestamp": 1775396314927
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر exuberant_parrot_32658 السيرفر",
+      "timestamp": 1775396100013
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل exuberant_parrot_32658 إلى السيرفر",
+      "timestamp": 1775396099523
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ra_003lxo إلى السيرفر",
+      "timestamp": 1775244564677
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Valor السيرفر",
+      "timestamp": 1775199544199
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Valor إلى السيرفر",
+      "timestamp": 1775199543037
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 84cf السيرفر",
+      "timestamp": 1775145468033
+    },
+    {
+      "action": "اجراء create_giveaway",
+      "detail": "كان طلب create_giveaway للمستخدم vb_dw",
+      "timestamp": 1775062267163
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم vb_dw",
+      "timestamp": 1775062033063
+    },
+    {
+      "action": "اجراء قفل قناة",
+      "detail": "كان طلب قفل قناة للمستخدم vb_dw",
+      "timestamp": 1775061785743
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775061140567
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم vb_dw",
+      "timestamp": 1775061086674
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم vb_dw",
+      "timestamp": 1775061039972
+    },
+    {
+      "action": "اجراء steal_emoji",
+      "detail": "كان طلب steal_emoji للمستخدم vb_dw",
+      "timestamp": 1775060948913
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775060928283
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-04-14",
+    "count": 3,
+    "limit": 100
+  }
+}

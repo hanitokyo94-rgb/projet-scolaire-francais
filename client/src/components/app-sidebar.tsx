@@ -1,0 +1,818 @@
+import { useLocation, Link } from "wouter";
+import { useState, useEffect, useRef } from "react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { getSession, clearSession } from "@/lib/auth";
+import { ChevronDown, Check } from "lucide-react";
+import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
+import SettingsPage from "@/pages/Settings";
+
+const ORANGE = "#E8380D";
+
+function useIsDark() {
+  const [isDark, setIsDark] = useState(() => localStorage.getItem("app-theme") === "dark");
+  useEffect(() => {
+    const h = (e: Event) => setIsDark((e as CustomEvent).detail?.theme === "dark");
+    window.addEventListener("app-theme-change", h);
+    return () => window.removeEventListener("app-theme-change", h);
+  }, []);
+  return isDark;
+}
+
+function useTheme(isDark: boolean) {
+  return {
+    bg:       isDark ? "#111111" : "#FFFFFF",
+    surface:  isDark ? "#1C1C1C" : "#EFE9E1",
+    surfaceHover: isDark ? "#242424" : "#E4DDD5",
+    card:     isDark ? "#1A1A1A" : "#FFFFFF",
+    text:     isDark ? "#F0EDE8" : "#1A1A1A",
+    muted:    isDark ? "#6B6866" : "#6B6560",
+    border:   isDark ? "#2A2826" : "#C8C0B8",
+    divider:  isDark ? "#252220" : "#D5CEC7",
+    activeText: "#FFFFFF",
+    activeBg:   ORANGE,
+    hoverBg:  isDark ? "rgba(232,56,13,0.10)" : "rgba(232,56,13,0.09)",
+    disabledText: isDark ? "#3A3836" : "#A09890",
+    logoutText: "#D0524A",
+    logoutHover: isDark ? "rgba(208,82,74,0.12)" : "rgba(208,82,74,0.09)",
+  };
+}
+
+/* ── Custom SVG Icons ──────────────────────────── */
+const IconDashboard = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="3" y="3" width="8" height="8" rx="2" fill={active ? ORANGE : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="13" y="3" width="8" height="5" rx="2" fill={active ? `${ORANGE}40` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="3" y="13" width="5" height="8" rx="2" fill={active ? `${ORANGE}40` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="10" y="10" width="11" height="11" rx="2" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+  </svg>
+);
+const IconSetup = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill={active ? `${ORANGE}30` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconUsage = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="3" y="12" width="4" height="9" rx="1.5" fill={active ? `${ORANGE}40` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="10" y="7" width="4" height="14" rx="1.5" fill={active ? ORANGE : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="17" y="3" width="4" height="18" rx="1.5" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+  </svg>
+);
+const IconProtection = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M9 12l2 2 4-4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconRollback = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <circle cx="12" cy="13" r="7" fill={active ? `${ORANGE}15` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M12 10v3.5l2.5 1.5" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M7.5 4.5C8.9 3.6 10.4 3 12 3" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M5.5 6l2-1.5-1.5-2" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconTickets = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="8.5" cy="10" r="1" fill={active ? ORANGE : "currentColor"}/>
+    <circle cx="12" cy="10" r="1" fill={active ? ORANGE : "currentColor"}/>
+    <circle cx="15.5" cy="10" r="1" fill={active ? ORANGE : "currentColor"}/>
+  </svg>
+);
+const IconLevels = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M9 14l1.5 1.5L15 10" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconMembership = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="2" y="5" width="20" height="14" rx="3" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M2 10h20" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <circle cx="7" cy="15.5" r="1.5" fill={active ? ORANGE : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4}/>
+    <path d="M11 15h6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M11 17.5h4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.5"/>
+  </svg>
+);
+const IconCodex = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="3" y="3" width="18" height="18" rx="3" fill={active ? `${ORANGE}15` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M9 8l-4 4 4 4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M15 8l4 4-4 4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M13 7l-2 10" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.5} strokeLinecap="round" opacity="0.7"/>
+  </svg>
+);
+const IconHome = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M9 21V13h6v8" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconLogout = () => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/>
+    <line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>
+);
+const IconAutoRole = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <circle cx="9" cy="7" r="3" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M3 20c0-3.3 2.7-6 6-6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M16 11l1.5 1.5L21 9" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="18" cy="13" r="4" fill={active ? `${ORANGE}15` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.5}/>
+  </svg>
+);
+const IconBotProfile = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <circle cx="12" cy="8" r="4" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="3" y="18" width="18" height="4" rx="2" fill={active ? `${ORANGE}15` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M6 18c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M14 5.5c.5.5 1 1.5 1 2.5" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.6"/>
+    <path d="M17 4c1 1 1.5 2.5 1.5 4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.35"/>
+  </svg>
+);
+const IconCharacterAI = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <circle cx="12" cy="9" r="4" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M9 9h6M10 7.5h4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.3} strokeLinecap="round" opacity="0.6"/>
+    <path d="M5 19c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M17 3l1 2M19 2l-1.5 2.5" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.5"/>
+    <circle cx="19.5" cy="5.5" r="1" fill={active ? ORANGE : "currentColor"} opacity="0.5"/>
+  </svg>
+);
+const IconCustomActions = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="3" y="5" width="18" height="14" rx="3" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="6" y="9" width="4" height="3" rx="1" fill={active ? `${ORANGE}40` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4}/>
+    <rect x="11" y="9" width="4" height="3" rx="1" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4}/>
+    <path d="M9 15h6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.6"/>
+  </svg>
+);
+const IconWelcome = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="9" cy="7" r="4" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M20 8l1.5 1.5L23 8" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+/* ── Nav Item ──────────────────────────────────── */
+function NavItem({
+  icon, label, href, active, disabled, theme,
+}: {
+  icon: ((p: { active?: boolean }) => React.ReactNode) | React.ReactNode;
+  label: string;
+  href: string;
+  active: boolean;
+  disabled?: boolean;
+  theme: ReturnType<typeof useTheme>;
+}) {
+  const renderedIcon = typeof icon === "function"
+    ? (icon as (p: { active?: boolean }) => React.ReactNode)({ active })
+    : icon;
+
+  const content = (
+    <>
+      {active && (
+        <span
+          className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[22px] rounded-r-full"
+          style={{ background: ORANGE }}
+        />
+      )}
+      <span
+        className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200"
+        style={{
+          color: active ? ORANGE : disabled ? theme.disabledText : theme.muted,
+        }}
+      >
+        {renderedIcon}
+      </span>
+      <span
+        className="text-[13px] font-semibold tracking-[-0.01em] truncate flex-1"
+        style={{ color: active ? ORANGE : disabled ? theme.disabledText : theme.text }}
+      >
+        {label}
+      </span>
+    </>
+  );
+
+  const sharedStyle = {
+    background: "transparent",
+    color: active ? ORANGE : disabled ? theme.disabledText : theme.text,
+    pointerEvents: (disabled ? "none" : "auto") as React.CSSProperties["pointerEvents"],
+    opacity: disabled ? 0.4 : 1,
+  };
+
+  const sharedEvents = {
+    onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
+      if (!active && !disabled) (e.currentTarget as HTMLElement).style.background = theme.hoverBg;
+    },
+    onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
+      if (!active) (e.currentTarget as HTMLElement).style.background = "transparent";
+    },
+  };
+
+  if (disabled) {
+    return (
+      <span
+        className="flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200 relative group cursor-not-allowed"
+        style={sharedStyle}
+      >
+        {content}
+      </span>
+    );
+  }
+
+  return (
+    <Link
+      href={href}
+      className="flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200 relative group"
+      style={sharedStyle}
+      {...sharedEvents}
+    >
+      {content}
+    </Link>
+  );
+}
+
+/* ── Accordion Category ────────────────────────── */
+function AccordionCategory({
+  category,
+  items,
+  location,
+  guildId,
+  theme,
+  defaultOpen = true,
+}: {
+  category: string;
+  items: { title: string; url: string; icon: ((p: { active?: boolean }) => React.ReactNode); disabled?: boolean }[];
+  location: string;
+  guildId?: string;
+  theme: ReturnType<typeof useTheme>;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | undefined>(defaultOpen ? undefined : 0);
+
+  useEffect(() => {
+    if (!contentRef.current) return;
+    if (open) {
+      const h = contentRef.current.scrollHeight;
+      setHeight(h);
+      const t = setTimeout(() => setHeight(undefined), 300);
+      return () => clearTimeout(t);
+    } else {
+      setHeight(contentRef.current.scrollHeight);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setHeight(0));
+      });
+    }
+  }, [open]);
+
+  return (
+    <div className="mb-1">
+      {/* Category header */}
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-150 group"
+        style={{ color: theme.muted }}
+        onMouseEnter={e => (e.currentTarget.style.color = theme.text)}
+        onMouseLeave={e => (e.currentTarget.style.color = theme.muted)}
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.1em] flex-1 text-left">
+          {category}
+        </span>
+        <ChevronDown
+          className="w-3.5 h-3.5 flex-shrink-0 transition-transform duration-300"
+          style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)" }}
+        />
+      </button>
+
+      {/* Animated items */}
+      <div
+        ref={contentRef}
+        className="overflow-hidden transition-all duration-300 ease-in-out"
+        style={{ maxHeight: height === undefined ? "none" : `${height}px`, opacity: height === 0 ? 0 : 1 }}
+      >
+        <div className="space-y-0.5 pt-0.5">
+          {items.map(item => (
+            <NavItem
+              key={item.title}
+              icon={item.icon}
+              label={item.title}
+              href={item.url}
+              active={location === item.url || (item.url !== "/" && location.startsWith(item.url))}
+              disabled={item.disabled}
+              theme={theme}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Server Selector ───────────────────────────── */
+function ServerSelector({
+  guilds, selectedGuildId, user, lang, onSelect, theme,
+}: {
+  guilds: any[];
+  selectedGuildId?: string;
+  user: any;
+  lang: string;
+  onSelect: (value: string) => void;
+  theme: ReturnType<typeof useTheme>;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const selected = guilds.find(g => g.id === selectedGuildId);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const getInitials = (name: string) =>
+    name?.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2) || "?";
+
+  const guildIcon = (g: any) =>
+    g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : undefined;
+
+  const userAvatar =
+    user?.avatar && user?.discordId
+      ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
+      : undefined;
+
+  const currentLabel = selected ? selected.name : lang === "ar" ? "الملف الشخصي" : "Personal Profile";
+  const currentIcon = selected ? guildIcon(selected) : userAvatar;
+  const currentInitials = selected ? getInitials(selected.name) : user ? getInitials(user.username) : "?";
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all duration-200"
+        style={{
+          background: open ? theme.surfaceHover : theme.surface,
+          border: `1px solid ${open ? ORANGE + "40" : theme.border}`,
+        }}
+        onMouseEnter={e => {
+          if (!open) (e.currentTarget as HTMLElement).style.background = theme.surfaceHover;
+        }}
+        onMouseLeave={e => {
+          if (!open) (e.currentTarget as HTMLElement).style.background = theme.surface;
+        }}
+      >
+        <Avatar className="w-7 h-7 rounded-lg flex-shrink-0">
+          {currentIcon ? <AvatarImage src={currentIcon} className="rounded-lg object-cover" /> : null}
+          <AvatarFallback className="rounded-lg text-[10px] font-bold text-white" style={{ background: ORANGE }}>
+            {currentInitials}
+          </AvatarFallback>
+        </Avatar>
+        <span className="flex-1 text-left text-[13px] font-semibold truncate" style={{ color: theme.text }}>
+          {currentLabel}
+        </span>
+        <ChevronDown
+          className="w-4 h-4 flex-shrink-0 transition-transform duration-300"
+          style={{ color: theme.muted, transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
+        />
+      </button>
+
+      {/* Dropdown */}
+      <div
+        className="absolute left-0 right-0 mt-1.5 rounded-2xl overflow-hidden z-50 transition-all duration-200 origin-top"
+        style={{
+          background: theme.card,
+          border: `1px solid ${theme.border}`,
+          boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
+          top: "100%",
+          opacity: open ? 1 : 0,
+          transform: open ? "scaleY(1)" : "scaleY(0.92)",
+          pointerEvents: open ? "auto" : "none",
+        }}
+      >
+        <div className="px-3 pt-3 pb-1.5">
+          <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: theme.muted }}>
+            {lang === "ar" ? "اختر حساب" : "Switch Account"}
+          </p>
+        </div>
+
+        <button
+          onClick={() => { onSelect("none"); setOpen(false); }}
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 transition-all duration-150"
+          onMouseEnter={e => (e.currentTarget.style.background = theme.hoverBg)}
+          onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+        >
+          <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
+            {userAvatar ? <AvatarImage src={userAvatar} className="rounded-xl" /> : null}
+            <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: ORANGE }}>
+              {user ? getInitials(user.username) : "?"}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 text-left">
+            <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>{user?.username || "User"}</p>
+            <p className="text-[10px]" style={{ color: theme.muted }}>{lang === "ar" ? "الملف الشخصي" : "Personal Profile"}</p>
+          </div>
+          {!selectedGuildId && (
+            <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
+              <Check className="w-3 h-3 text-white" />
+            </span>
+          )}
+        </button>
+
+        {guilds.length > 0 && (
+          <>
+            <div className="mx-3 my-1" style={{ borderTop: `1px solid ${theme.divider}` }} />
+            <div className="px-3 pb-1">
+              <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: theme.muted }}>
+                {lang === "ar" ? "السيرفرات" : "Servers"}
+              </p>
+            </div>
+            <div className="max-h-44 overflow-y-auto pb-2">
+              {guilds.map(guild => (
+                <button
+                  key={guild.id}
+                  onClick={() => { onSelect(guild.id); setOpen(false); }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 transition-all duration-150"
+                  onMouseEnter={e => (e.currentTarget.style.background = theme.hoverBg)}
+                  onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+                >
+                  <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
+                    {guildIcon(guild) ? <AvatarImage src={guildIcon(guild)!} className="rounded-xl" /> : null}
+                    <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: "#5865F2" }}>
+                      {getInitials(guild.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 text-left min-w-0">
+                    <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>{guild.name}</p>
+                    {!guild.hasBot && (
+                      <p className="text-[10px]" style={{ color: ORANGE }}>{lang === "ar" ? "أضف البوت" : "Add Bot"}</p>
+                    )}
+                  </div>
+                  {selectedGuildId === guild.id && (
+                    <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
+                      <Check className="w-3 h-3 text-white" />
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── Main Sidebar ──────────────────────────────── */
+export function AppSidebar() {
+  const isDark = useIsDark();
+  const theme = useTheme(isDark);
+  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const [location, setLocation] = useLocation();
+  const [renderTick, setRenderTick] = useState(0);
+
+  // Initialize guilds from localStorage cache immediately — no flash of empty state
+  const [guilds, setGuilds] = useState<any[]>(() => {
+    try {
+      const s = getSession();
+      if (!s?.token) return [];
+      const cached = localStorage.getItem(`guilds_cache_${s.token}`);
+      return cached ? JSON.parse(cached) : [];
+    } catch { return []; }
+  });
+
+  // Extract guildId from the URL path — this is the source of truth
+  const urlGuildId = (() => {
+    const segs = location.split("/").filter(Boolean);
+    if (segs[0] === "dashboard" && segs[1] && !["membership", "settings"].includes(segs[1])) {
+      return segs[1];
+    }
+    return null;
+  })();
+
+  // Sync session.selectedGuildId with URL whenever the URL has a valid guildId
+  useEffect(() => {
+    if (!urlGuildId) return;
+    const s = getSession();
+    if (!s) return;
+    if (s.selectedGuildId !== urlGuildId) {
+      s.selectedGuildId = urlGuildId;
+      localStorage.setItem("auth_session", JSON.stringify(s));
+      setRenderTick(t => t + 1);
+    }
+  }, [urlGuildId]);
+
+  useEffect(() => {
+    const handleLangChange = (e: any) => setLang(e.detail.lang);
+    window.addEventListener("lang-change", handleLangChange as EventListener);
+    return () => window.removeEventListener("lang-change", handleLangChange as EventListener);
+  }, []);
+
+  const fetchGuilds = async (forceRefresh = false) => {
+    const currentSession = getSession();
+    if (!currentSession?.token) return;
+    const cacheKey = `guilds_cache_${currentSession.token}`;
+    const cacheTimeKey = `guilds_time_${currentSession.token}`;
+    if (!forceRefresh) {
+      const cached = localStorage.getItem(cacheKey);
+      const cachedTime = localStorage.getItem(cacheTimeKey);
+      if (cached && cachedTime && Date.now() - Number(cachedTime) < 120_000) {
+        setGuilds(JSON.parse(cached));
+        return;
+      }
+    }
+    try {
+      const response = await fetch("/api/guilds", {
+        headers: { Authorization: `Bearer ${currentSession.token}` },
+      });
+      if (response.status === 401) {
+        clearSession();
+        window.location.href = "/";
+        return;
+      }
+      if (response.ok) {
+        const data = await response.json();
+        const uniqueGuilds = Array.from(
+          new Map((Array.isArray(data) ? data : []).map((g: any) => [g.id, g])).values()
+        );
+        setGuilds(uniqueGuilds);
+        localStorage.setItem(cacheKey, JSON.stringify(uniqueGuilds));
+        localStorage.setItem(cacheTimeKey, String(Date.now()));
+      }
+      // On non-ok (non-401): keep existing guilds state — don't clear it
+    } catch (err) {
+      console.error("Sidebar guild fetch error:", err);
+      // On network error: keep existing guilds state — don't clear it
+    }
+  };
+
+  useEffect(() => {
+    fetchGuilds();
+    const handler = () => { setRenderTick(t => t + 1); fetchGuilds(); };
+    window.addEventListener("storage", handler);
+    window.addEventListener("dashboard-mode-change", handler as EventListener);
+    window.addEventListener("login_success", handler as EventListener);
+    return () => {
+      window.removeEventListener("storage", handler);
+      window.removeEventListener("dashboard-mode-change", handler as EventListener);
+      window.removeEventListener("login_success", handler as EventListener);
+    };
+  }, []);
+
+  const session = getSession();
+  const user = session?.user;
+
+  // guildId = URL param first, then session fallback
+  const guildId = urlGuildId || session?.selectedGuildId;
+
+  const selectedGuild = guilds.find(g => g.id === guildId);
+
+  // isDiscordMode = we have a guildId (from URL or session)
+  const isDiscordMode = !!guildId;
+
+  // isBotInGuild: if we have loaded guilds, check properly.
+  // If guilds haven't loaded yet but we're on a guild URL, optimistically allow navigation.
+  const isBotInGuild = guilds.length > 0 ? !!selectedGuild?.hasBot : !!guildId;
+
+  const getInitials = (name: string) =>
+    name?.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2) || "?";
+
+  const handleLogout = () => {
+    clearSession();
+    window.location.href = "/home";
+  };
+
+  const handleGuildSelect = (value: string) => {
+    const currentSession = getSession();
+    if (!currentSession) return;
+    if (value === "none") {
+      delete currentSession.selectedGuildId;
+      localStorage.setItem("auth_session", JSON.stringify(currentSession));
+      window.dispatchEvent(new CustomEvent("storage"));
+      window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
+      setLocation("/dashboard");
+      return;
+    }
+    const guild = guilds.find(g => g.id === value);
+    if (guild && !guild.hasBot) {
+      const inviteUrl = `https://discord.com/api/oauth2/authorize?client_id=1386652339179622504&permissions=8&scope=bot%20applications.commands&guild_id=${value}&disable_guild_select=true`;
+      window.open(inviteUrl, "_blank");
+      return;
+    }
+    currentSession.selectedGuildId = value;
+    localStorage.setItem("auth_session", JSON.stringify(currentSession));
+    window.dispatchEvent(new CustomEvent("storage"));
+    window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
+    setLocation(`/dashboard/${value}/overview`);
+  };
+
+  const discordCategories = [
+    {
+      category: lang === "ar" ? "عام" : "GENERAL",
+      items: [
+        { title: lang === "ar" ? "نظرة عامة" : "Overview",         url: `/dashboard/${guildId}/overview`,    icon: IconDashboard,  disabled: false },
+        { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/serversetup`, icon: IconSetup,      disabled: !isBotInGuild },
+        { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile,   disabled: !isBotInGuild },
+        { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI,  disabled: !isBotInGuild },
+        { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage,        disabled: !isBotInGuild },
+      ],
+    },
+    {
+      category: lang === "ar" ? "الإدارة" : "MODERATION",
+      items: [
+        { title: lang === "ar" ? "الحماية" : "Protection",                  url: `/dashboard/${guildId}/protection`,      icon: IconProtection, disabled: !isBotInGuild },
+        { title: lang === "ar" ? "نسخ احتياطي" : "Rollback",               url: `/dashboard/${guildId}/rollback`,         icon: IconRollback,   disabled: !isBotInGuild },
+        { title: lang === "ar" ? "نظام التذاكر" : "Tickets",                url: `/dashboard/${guildId}/tickets`,          icon: IconTickets,    disabled: !isBotInGuild },
+        { title: lang === "ar" ? "نظام المستويات" : "Leveling",             url: `/dashboard/${guildId}/levels`,           icon: IconLevels,     disabled: !isBotInGuild },
+        { title: lang === "ar" ? "إعدادات الترحيب" : "Welcome Settings",   url: `/dashboard/${guildId}/welcome-settings`, icon: IconWelcome,    disabled: !isBotInGuild },
+        { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole,   disabled: !isBotInGuild },
+        { title: lang === "ar" ? "الإجراءات المخصصة" : "Custom Actions",  url: `/dashboard/${guildId}/custom-actions`,   icon: IconCustomActions, disabled: !isBotInGuild },
+      ],
+    },
+  ];
+
+  const personalCategories = [
+    {
+      category: lang === "ar" ? "الرئيسية" : "MAIN",
+      items: [
+        { title: lang === "ar" ? "الرئيسية" : "Dashboard",        url: "/dashboard",            icon: IconHome },
+        { title: lang === "ar" ? "عضوية السيرفر" : "Membership",  url: "/dashboard/membership", icon: IconMembership },
+      ],
+    },
+    {
+      category: lang === "ar" ? "أدوات الوكيل" : "TOOLS AGENT",
+      items: [
+        { title: lang === "ar" ? "وكيل الذكاء" : "Agent Builder",   url: `/${user?.discordId || ""}/agent4`, icon: IconCodex },
+      ],
+    },
+  ];
+
+  const avatarSrc =
+    user?.avatar && user?.discordId
+      ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
+      : undefined;
+
+  const bannerGuildIcon =
+    isDiscordMode && selectedGuild?.icon
+      ? `https://cdn.discordapp.com/icons/${selectedGuild.id}/${selectedGuild.icon}.png`
+      : undefined;
+
+  const displayName = isDiscordMode && selectedGuild ? selectedGuild.name : user?.username || "User";
+  const displayTag  = isDiscordMode && selectedGuild
+    ? lang === "ar" ? "سيرفر Discord" : "Discord Server"
+    : lang === "ar" ? "حسابك الشخصي" : "Personal Account";
+
+  const categories = isDiscordMode ? discordCategories : personalCategories;
+
+  return (
+    <aside
+      className="flex flex-col h-full w-64 select-none overflow-hidden transition-colors duration-300"
+      style={{ background: theme.bg, borderRight: `1.5px solid ${theme.border}` }}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+    >
+      {/* ── Banner + Avatar ── */}
+      <div className="relative flex-shrink-0">
+        <div
+          className="h-20 w-full"
+          style={{
+            background: isDiscordMode
+              ? `linear-gradient(135deg, #c02800 0%, #7a1800 100%)`
+              : `linear-gradient(135deg, ${ORANGE} 0%, #b82c09 100%)`,
+          }}
+        >
+          {/* subtle pattern overlay */}
+          <div
+            className="absolute inset-0 opacity-10"
+            style={{
+              backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)",
+              backgroundSize: "24px 24px",
+            }}
+          />
+
+          {/* Top-right utilities */}
+          <div className="absolute top-2 right-2 flex gap-1 z-20 items-center">
+            <Drawer>
+              <DrawerTrigger asChild>
+                <button
+                  className="w-7 h-7 rounded-full flex items-center justify-center transition-all hover:bg-black/20"
+                  title="Settings"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4" stroke="white" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                  </svg>
+                </button>
+              </DrawerTrigger>
+              <DrawerContent
+                className="border-none outline-none p-0 overflow-hidden rounded-t-[28px]"
+                style={{ maxHeight: "92vh", background: isDark ? "#111111" : "#F2EDE8" }}
+              >
+                <div className="overflow-y-auto" style={{ maxHeight: "92vh" }}>
+                  <SettingsPage />
+                </div>
+              </DrawerContent>
+            </Drawer>
+          </div>
+        </div>
+
+        {/* Avatar */}
+        <div className="absolute -bottom-8 left-4">
+          <div
+            className="rounded-2xl p-[3px] transition-colors duration-300"
+            style={{ background: theme.bg, boxShadow: "0 4px 20px rgba(0,0,0,0.16)" }}
+          >
+            <Avatar className="w-14 h-14 rounded-xl">
+              {isDiscordMode && selectedGuild ? (
+                bannerGuildIcon ? <AvatarImage src={bannerGuildIcon} className="rounded-xl" /> : null
+              ) : avatarSrc ? (
+                <AvatarImage src={avatarSrc} className="rounded-xl" />
+              ) : null}
+              <AvatarFallback
+                className="rounded-xl text-base font-bold text-white"
+                style={{ background: isDiscordMode ? "#5865F2" : ORANGE }}
+              >
+                {isDiscordMode && selectedGuild ? getInitials(selectedGuild.name) : user ? getInitials(user.username) : "?"}
+              </AvatarFallback>
+            </Avatar>
+          </div>
+        </div>
+      </div>
+
+      {/* ── User Info ── */}
+      <div className="pt-10 px-4 pb-3">
+        <p className="text-sm font-bold truncate transition-colors duration-300" style={{ color: theme.text }}>
+          {displayName}
+        </p>
+        <p className="text-[11px] mt-0.5 transition-colors duration-300" style={{ color: theme.muted }}>
+          {displayTag}
+        </p>
+      </div>
+
+      {/* ── Server Selector ── */}
+      <div className="px-3 pb-4">
+        <ServerSelector
+          guilds={guilds}
+          selectedGuildId={session?.selectedGuildId}
+          user={user}
+          lang={lang}
+          onSelect={handleGuildSelect}
+          theme={theme}
+        />
+      </div>
+
+      {/* ── Divider ── */}
+      <div className="mx-3 mb-1" style={{ borderTop: `1px solid ${theme.border}` }} />
+
+      {/* ── Nav ── */}
+      <nav className="flex-1 overflow-y-auto px-2 pb-4 pt-1">
+        <div className="space-y-0.5">
+          {categories.map((cat, i) => (
+            <AccordionCategory
+              key={cat.category}
+              category={cat.category}
+              items={cat.items}
+              location={location}
+              guildId={guildId}
+              theme={theme}
+              defaultOpen={true}
+            />
+          ))}
+        </div>
+      </nav>
+
+      {/* ── Footer ── */}
+      <div
+        className="flex-shrink-0 px-2 pb-4 pt-2 transition-colors duration-300"
+        style={{ borderTop: `1px solid ${theme.border}` }}
+      >
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200"
+          style={{ color: theme.logoutText }}
+          onMouseEnter={e => (e.currentTarget.style.background = theme.logoutHover)}
+          onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+        >
+          <span
+            className="w-8 h-8 flex items-center justify-center rounded-lg flex-shrink-0"
+            style={{ background: "rgba(208,82,74,0.12)" }}
+          >
+            <IconLogout />
+          </span>
+          <span className="text-[13px] font-semibold">
+            {lang === "ar" ? "تسجيل الخروج" : "Sign out"}
+          </span>
+        </button>
+      </div>
+    </aside>
+  );
+}

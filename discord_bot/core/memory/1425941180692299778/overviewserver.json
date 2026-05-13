@@ -1,0 +1,22 @@
+{
+  "stats": {
+    "joins": 0,
+    "leaves": 1,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-03",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775190476580
+    }
+  ]
+}

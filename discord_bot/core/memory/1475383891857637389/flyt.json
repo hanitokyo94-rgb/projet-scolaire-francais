@@ -1,0 +1,16 @@
+{
+  "actionsCount": 1,
+  "stats": {
+    "daily": {
+      "2026-04-05": 1
+    },
+    "totalActions": 1
+  },
+  "details": [
+    {
+      "timestamp": 1775410667743,
+      "userId": "1386652339179622504",
+      "type": "leave"
+    }
+  ]
+}

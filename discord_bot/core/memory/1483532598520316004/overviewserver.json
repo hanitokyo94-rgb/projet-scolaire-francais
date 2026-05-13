@@ -1,0 +1,38 @@
+{
+  "stats": {
+    "joins": 1,
+    "leaves": 2,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-09",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-18",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 『🎁』𝐆𝐢𝐯𝐞𝐚𝐰𝐚𝐲 السيرفر",
+      "timestamp": 1776527333093
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 『🎁』𝐆𝐢𝐯𝐞𝐚𝐰𝐚𝐲 إلى السيرفر",
+      "timestamp": 1776527312905
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Gr7 & 2nzh & Amir & casper السيرفر",
+      "timestamp": 1775739664339
+    }
+  ]
+}

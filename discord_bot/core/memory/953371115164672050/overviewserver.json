@@ -1,0 +1,55 @@
+{
+  "stats": {
+    "joins": 0,
+    "leaves": 4,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-02",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-27",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-03",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-05",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر njod_njo السيرفر",
+      "timestamp": 1777999105543
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 35wv السيرفر",
+      "timestamp": 1777850048535
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر f1_10 السيرفر",
+      "timestamp": 1777288080210
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر e_z6 السيرفر",
+      "timestamp": 1775148251456
+    }
+  ]
+}

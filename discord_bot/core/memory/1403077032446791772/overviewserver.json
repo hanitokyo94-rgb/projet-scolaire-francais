@@ -1,0 +1,38 @@
+{
+  "stats": {
+    "joins": 2,
+    "leaves": 1,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-02",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-04",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر .5d_2 السيرفر",
+      "timestamp": 1775284724119
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل .5d_2 إلى السيرفر",
+      "timestamp": 1775284688906
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل This is Fun ? إلى السيرفر",
+      "timestamp": 1775151387648
+    }
+  ]
+}

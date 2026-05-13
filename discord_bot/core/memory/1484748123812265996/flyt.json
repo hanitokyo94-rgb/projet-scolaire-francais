@@ -1,0 +1,34 @@
+{
+  "actionsCount": 4,
+  "stats": {
+    "daily": {
+      "2026-04-22": 1,
+      "2026-04-25": 2,
+      "2026-04-26": 1
+    },
+    "totalActions": 4
+  },
+  "details": [
+    {
+      "timestamp": 1777164706972,
+      "userId": "731213479473709158",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1777081379764,
+      "userId": "1189189524635529298",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1777081339676,
+      "userId": "1413113466084130890",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776871521334,
+      "userId": "1379663933140500572",
+      "type": "leave"
+    }
+  ],
+  "isPro": false
+}

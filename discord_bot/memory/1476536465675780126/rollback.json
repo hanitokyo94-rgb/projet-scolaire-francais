@@ -1,0 +1,2156 @@
+[
+  {
+    "timestamp": "2026-04-01T12:43:07.851Z",
+    "data": {
+      "roles": [
+        {
+          "id": "1476536465675780126",
+          "name": "@everyone",
+          "description": null,
+          "permissions": "2222085186637377",
+          "position": 0,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476573599899975755",
+          "name": "Jockie Music (1)",
+          "description": null,
+          "permissions": "8",
+          "position": 37,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "412347257233604609"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1476574313367994533",
+          "name": "carl-bot",
+          "description": null,
+          "permissions": "573242775563510",
+          "position": 19,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "235148962103951360"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1477284679060033630",
+          "name": "WePlay",
+          "description": null,
+          "permissions": "190552",
+          "position": 17,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1068275496225357834"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1477285919961780266",
+          "name": "Wicks",
+          "description": null,
+          "permissions": "8",
+          "position": 32,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "652505019920285707"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1477684670044049414",
+          "name": "Free Basic",
+          "description": null,
+          "permissions": "8",
+          "position": 29,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1383423928793301042"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1478465648563716293",
+          "name": "TempVoice",
+          "description": null,
+          "permissions": "395962502169",
+          "position": 36,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "762217899355013120"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1479175424415240334",
+          "name": "𝐒𝐞𝐫𝐯𝐞𝐫 𝐁𝐨𝐨𝐬𝐭𝐞𝐫",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 42,
+          "color": 16023551,
+          "colors": {
+            "primary_color": 16023551,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "premium_subscriber": null
+          },
+          "flags": 0
+        },
+        {
+          "id": "1479802328004431872",
+          "name": "Valor",
+          "description": null,
+          "permissions": "8",
+          "position": 31,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1078201253391249478"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1480691775172509750",
+          "name": "Emoji.gg Bot",
+          "description": null,
+          "permissions": "140660558848",
+          "position": 35,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "500658624109084682"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1480721748805681285",
+          "name": "",
+          "description": null,
+          "permissions": "8582783470927871",
+          "position": 49,
+          "color": 330253,
+          "colors": {
+            "primary_color": 330253,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1481051021710196932",
+          "name": "AurtMix",
+          "description": null,
+          "permissions": "4398046511103",
+          "position": 33,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "646355012741627917"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1481693637216829444",
+          "name": "DROX TOP",
+          "description": null,
+          "permissions": "2148663305",
+          "position": 47,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1386652339179622504"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1481812401081811171",
+          "name": "ProBot ✨",
+          "description": null,
+          "permissions": "2080374975",
+          "position": 40,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "282859044593598464"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1483080547591786620",
+          "name": "LokBot ✨",
+          "description": null,
+          "permissions": "8",
+          "position": 2,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1370422647531372680"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1483801104524509236",
+          "name": "IraqBot",
+          "description": null,
+          "permissions": "8",
+          "position": 34,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1180306301058826300"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1484169576974389414",
+          "name": "LokBot 🌟",
+          "description": null,
+          "permissions": "8",
+          "position": 28,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1483763446515367936"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1486289862628737115",
+          "name": "Xenon",
+          "description": null,
+          "permissions": "8",
+          "position": 16,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "416358583220043796"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1487152271161823525",
+          "name": "Drox8",
+          "description": null,
+          "permissions": "8",
+          "position": 14,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1372384129131479041"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1488017058812661830",
+          "name": "=",
+          "description": null,
+          "permissions": "7738362836287487",
+          "position": 48,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1488520143037534259",
+          "name": "new role",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1488879631279849726",
+          "name": "Solar",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 16777215,
+          "colors": {
+            "primary_color": 16777215,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        }
+      ],
+      "channels": [
+        {
+          "id": "1476536466313318467",
+          "type": 0,
+          "last_message_id": "1487427445668712460",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "📜・𝐜𝐨𝐦𝐦𝐮𝐧𝐢𝐭𝐲-𝐫𝐮𝐥𝐞𝐬",
+          "parent_id": "1487182469840244767",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 1,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476536466313318469",
+          "type": 0,
+          "last_message_id": "1487427323367260240",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "📢・𝐚𝐧𝐧𝐨𝐮𝐧𝐜𝐞𝐦𝐞𝐧𝐭𝐬",
+          "parent_id": "1487182469840244767",
+          "rate_limit_per_user": 0,
+          "topic": "كل جديد وإعلانات رسمية من الإدارة",
+          "position": 2,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476536466313318471",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐒𝐔𝐁𝐌𝐈𝐒𝐒𝐈𝐎𝐍𝐒",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1476536466313318472",
+          "type": 0,
+          "last_message_id": "1488880574847258765",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐬𝐮𝐛𝐦𝐢𝐭-𝐡𝐞𝐫𝐞",
+          "parent_id": "1476536466313318471",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 2,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476536466313318473",
+          "type": 0,
+          "last_message_id": "1486273432130949141",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐨𝐩𝐞𝐧-𝐭𝐢𝐜𝐤𝐞𝐭",
+          "parent_id": "1477944786957766728",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 17,
+          "permission_overwrites": [
+            {
+              "id": "1478465648563716293",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1477684670044049414",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1476574313367994533",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1483080547591786620",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1477284679060033630",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1477285919961780266",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1480721748805681285",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1479175424415240334",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1481812401081811171",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1481051021710196932",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1479802328004431872",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1476573599899975755",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            },
+            {
+              "id": "1480691775172509750",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476536466313318474",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐂𝐎𝐌𝐌𝐔𝐍𝐈𝐓𝐘",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1476536466544001058",
+          "type": 0,
+          "last_message_id": "1486266357753319545",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "high-staff-chat",
+          "parent_id": "1477289137211052208",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 16,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476536466544001059",
+          "type": 0,
+          "last_message_id": "1488665350424891603",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "🎬・𝐦𝐞𝐝𝐢𝐚-𝐜𝐥𝐢𝐩𝐬",
+          "parent_id": "1476536466313318474",
+          "rate_limit_per_user": 300,
+          "topic": "شارك مقاطعك وصورك المميزة",
+          "position": 4,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1476536466736812275",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐌𝐄𝐃𝐈𝐀",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1476536466736812276",
+          "type": 0,
+          "last_message_id": "1486256085286387722",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "▶️・𝐲𝐨𝐮𝐭𝐮𝐛𝐞-𝐜𝐡𝐚𝐭",
+          "parent_id": "1476536466736812275",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 9,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476536466736812277",
+          "type": 0,
+          "last_message_id": "1485665230431326430",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "🎵・𝐭𝐢𝐤𝐭𝐨𝐤-𝐜𝐡𝐚𝐭",
+          "parent_id": "1476536466736812275",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 10,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476536466950852731",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐀𝐃𝐌𝐈𝐍 𝐇𝐔𝐁",
+          "parent_id": null,
+          "position": 4,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1476536466950852732",
+          "type": 0,
+          "last_message_id": "1488369332672004096",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐚𝐝𝐦𝐢𝐧-𝐜𝐡𝐚𝐭",
+          "parent_id": "1476536466950852731",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 13,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1480691775172509750",
+              "type": 0,
+              "allow": "1024",
+              "deny": "0"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476536466950852733",
+          "type": 0,
+          "last_message_id": "1486260775046873099",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐚𝐝𝐦𝐢𝐧-𝐠𝐮𝐢𝐝𝐞𝐥𝐢𝐧𝐞𝐬",
+          "parent_id": "1476536466950852731",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 14,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1477289137211052208",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐒𝐓𝐀𝐅𝐅 𝐇𝐐",
+          "parent_id": null,
+          "position": 6,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ]
+        },
+        {
+          "id": "1477944786957766728",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐓𝐈𝐂𝐊𝐄𝐓𝐒",
+          "parent_id": null,
+          "position": 7,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "0"
+            }
+          ]
+        },
+        {
+          "id": "1477955166421516424",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐋𝐎𝐆𝐒",
+          "parent_id": null,
+          "position": 8,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478465961412657177",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐓𝐄𝐌𝐏 𝐕𝐎𝐈𝐂𝐄",
+          "parent_id": null,
+          "position": 5,
+          "permission_overwrites": [
+            {
+              "id": "762217899355013120",
+              "type": 1,
+              "allow": "556813328",
+              "deny": "0"
+            }
+          ]
+        },
+        {
+          "id": "1478465964541481165",
+          "type": 0,
+          "last_message_id": "1481353163247194122",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "tempvoice-control",
+          "parent_id": "1478465961412657177",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 15,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957124096"
+            },
+            {
+              "id": "762217899355013120",
+              "type": 1,
+              "allow": "556813328",
+              "deny": "0"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1478468657670783000",
+          "type": 0,
+          "last_message_id": "1484934333230878893",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐭𝐢𝐜𝐤𝐞𝐭-𝐫𝐮𝐥𝐞𝐬",
+          "parent_id": "1477944786957766728",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 18,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1479802930235179121",
+          "type": 0,
+          "last_message_id": "1488878115546599525",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐦𝐞𝐬𝐬𝐚𝐠𝐞-𝐥𝐨𝐠𝐬",
+          "parent_id": "1477955166421516424",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 21,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1078201253391249478",
+              "type": 1,
+              "allow": "19456",
+              "deny": "0"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1479802932248580137",
+          "type": 0,
+          "last_message_id": "1488880574310518889",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐦𝐞𝐦𝐛𝐞𝐫-𝐥𝐨𝐠𝐬",
+          "parent_id": "1477955166421516424",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 22,
+          "permission_overwrites": [
+            {
+              "id": "1078201253391249478",
+              "type": 1,
+              "allow": "19456",
+              "deny": "0"
+            },
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1479802934656110635",
+          "type": 0,
+          "last_message_id": "1488670466662076499",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐯𝐨𝐢𝐜𝐞-𝐥𝐨𝐠𝐬",
+          "parent_id": "1477955166421516424",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 23,
+          "permission_overwrites": [
+            {
+              "id": "1078201253391249478",
+              "type": 1,
+              "allow": "19456",
+              "deny": "0"
+            },
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1479802936753127476",
+          "type": 0,
+          "last_message_id": "1488879631850405970",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐦𝐨𝐝𝐞𝐫𝐚𝐭𝐢𝐨𝐧-𝐥𝐨𝐠𝐬",
+          "parent_id": "1477955166421516424",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 24,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1078201253391249478",
+              "type": 1,
+              "allow": "19456",
+              "deny": "0"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1479802939353600121",
+          "type": 0,
+          "last_message_id": "1488668472417452122",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐜𝐡𝐚𝐧𝐧𝐞𝐥-𝐥𝐨𝐠𝐬",
+          "parent_id": "1477955166421516424",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 25,
+          "permission_overwrites": [
+            {
+              "id": "1078201253391249478",
+              "type": 1,
+              "allow": "19456",
+              "deny": "0"
+            },
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1479802941765320767",
+          "type": 0,
+          "last_message_id": "1488880751880704231",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐦𝐢𝐬𝐜-𝐥𝐨𝐠𝐬",
+          "parent_id": "1477955166421516424",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 26,
+          "permission_overwrites": [
+            {
+              "id": "1078201253391249478",
+              "type": 1,
+              "allow": "19456",
+              "deny": "0"
+            },
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1480691624882339962",
+          "type": 0,
+          "last_message_id": "1488879629467914381",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "✨・𝐬𝐲𝐬𝐭𝐞𝐦-𝐥𝐨𝐠𝐬",
+          "parent_id": "1477955166421516424",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 20,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1336748259292479500",
+              "type": 1,
+              "allow": "1024",
+              "deny": "0"
+            },
+            {
+              "id": "1419334965782384781",
+              "type": 1,
+              "allow": "1024",
+              "deny": "0"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1480930716698153040",
+          "type": 0,
+          "last_message_id": "1488139962758074390",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "🤖・𝐛𝐨𝐭-𝐜𝐨𝐦𝐦𝐚𝐧𝐝𝐬",
+          "parent_id": "1476536466313318474",
+          "rate_limit_per_user": 0,
+          "topic": "استخدم أوامر البوت هنا فقط",
+          "position": 5,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1483073361478418556",
+          "type": 0,
+          "last_message_id": "1487405708415864933",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "📘・𝐬𝐞𝐫𝐯𝐞𝐫-𝐫𝐮𝐥𝐞𝐬",
+          "parent_id": "1487182469840244767",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1483073361478418559",
+          "type": 0,
+          "last_message_id": "1486420732731719761",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "🛡️・𝐦𝐨𝐝-𝐨𝐧𝐥𝐲",
+          "parent_id": "1476536466950852731",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 1,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1483085448409645056",
+          "type": 0,
+          "last_message_id": "1486274230692610159",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐦𝐚𝐧𝐚𝐠𝐞𝐦𝐞𝐧𝐭-𝐭𝐢𝐜𝐤𝐞𝐭𝐬",
+          "parent_id": "1477944786957766728",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 19,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1483797725614051429",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐀𝐑𝐂𝐇𝐈𝐕𝐄",
+          "parent_id": null,
+          "position": 9,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1485256226957693022",
+          "type": 0,
+          "last_message_id": "1487143751074976006",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "archive-chat",
+          "parent_id": "1483797725614051429",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 27,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1485964570982875246",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐅𝐑𝐈𝐄𝐍𝐃𝐒",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ]
+        },
+        {
+          "id": "1485964773370761336",
+          "type": 0,
+          "last_message_id": "1487759776988528650",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐟𝐫𝐢𝐞𝐧𝐝𝐬-𝐜𝐡𝐚𝐭",
+          "parent_id": "1485964570982875246",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 11,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1485974432311677090",
+          "type": 0,
+          "last_message_id": "1486622786133950604",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐬𝟕𝐛-𝐜𝐡𝐚𝐭",
+          "parent_id": "1485964570982875246",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 12,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "377958173696"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1486260777873834014",
+          "type": 0,
+          "last_message_id": "1488369323021177020",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "📰・𝐚𝐝𝐦𝐢𝐧-𝐧𝐞𝐰𝐬",
+          "parent_id": "1476536466950852731",
+          "rate_limit_per_user": 0,
+          "topic": "إعلانات وتحديثات خاصة بإدارة السيرفر",
+          "position": 28,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1486263770773983333",
+          "type": 0,
+          "last_message_id": "1488669349563732079",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "🎶・𝐦𝐮𝐬𝐢𝐜",
+          "parent_id": "1476536466313318474",
+          "rate_limit_per_user": 0,
+          "topic": "music commands and song requests",
+          "position": 6,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1486683131900854483",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐎𝐓𝐇𝐄𝐑",
+          "parent_id": null,
+          "position": 10,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1486703620714922166",
+          "type": 0,
+          "last_message_id": "1488880994953199827",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "〢・𝐠𝐞𝐧𝐞𝐫𝐚𝐥-𝐜𝐡𝐚𝐭",
+          "parent_id": "1476536466313318474",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "0"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1487026349309694143",
+          "type": 0,
+          "last_message_id": "1487322061214060544",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "✨・𝐚𝐭𝐡𝐤𝐚𝐫",
+          "parent_id": "1476536466313318474",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 7,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "0"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1487178397023998074",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐏𝐑𝐈𝐕𝐀𝐓𝐄 𝐕𝐎𝐈𝐂𝐄",
+          "parent_id": null,
+          "position": 11,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1487182469840244767",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐒𝐄𝐑𝐕𝐄𝐑 𝐆𝐔𝐈𝐃𝐄",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1487415095515545620",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐑𝐎𝐎𝐌𝐒",
+          "parent_id": null,
+          "position": 12,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1488668471289057350",
+          "type": 2,
+          "last_message_id": "1488679678137991168",
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "admn",
+          "parent_id": "1487178397023998074",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ],
+          "nsfw": false
+        }
+      ],
+      "emojis": [
+        {
+          "id": "1476652995503587358",
+          "name": "emoji_1",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480741568854884534",
+          "name": "emoji_2",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480741703257165925",
+          "name": "emoji_3",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480741727739449415",
+          "name": "emoji_4",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480741757166551163",
+          "name": "emoji_5",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480741784605692119",
+          "name": "emoji_6",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480741812271448224",
+          "name": "emoji_7",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480741836170465430",
+          "name": "emoji_8",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480741863542755553",
+          "name": "emoji_9",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480741912976822445",
+          "name": "emoji_10",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480993048207954034",
+          "name": "emoji_11",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1480993075353354330",
+          "name": "emoji_12",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486994208559464468",
+          "name": "emoji_13",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486994276868161547",
+          "name": "emoji_14",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486994399358488617",
+          "name": "emoji_15",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486994614601781339",
+          "name": "emoji_16",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486995251263570090",
+          "name": "emoji_17",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486995333706813490",
+          "name": "emoji_18",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486995396340355133",
+          "name": "emoji_19",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486995441064349768",
+          "name": "emoji_20",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486995485209264128",
+          "name": "emoji_21",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486995644806725693",
+          "name": "emoji_22",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486995724959875093",
+          "name": "emoji_23",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486996326280335402",
+          "name": "emoji_24",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486996438746398792",
+          "name": "emoji_25",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486996603339538616",
+          "name": "emoji_26",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486996715901816993",
+          "name": "emoji_27",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486996859942735993",
+          "name": "emoji_28",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486996975923761223",
+          "name": "emoji_29",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486997158174392470",
+          "name": "emoji_30",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486997452744560711",
+          "name": "emoji_31",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486997650577555580",
+          "name": "emoji_32",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486998666790309940",
+          "name": "emoji_33",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486998700411846796",
+          "name": "emoji_34",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486998728828125306",
+          "name": "emoji_35",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486998748726038558",
+          "name": "emoji_36",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486998782020161617",
+          "name": "emoji_37",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486998821761323099",
+          "name": "emoji_38",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486998871342321674",
+          "name": "emoji_39",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486998897934077983",
+          "name": "emoji_40",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486998925863817329",
+          "name": "emoji_41",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486998957673418772",
+          "name": "emoji_42",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999120014082198",
+          "name": "emoji_43",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999535380074636",
+          "name": "emoji_44",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999555307344064",
+          "name": "emoji_44",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999577356795976",
+          "name": "emoji_45",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999609682432010",
+          "name": "emoji_47",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999811579449426",
+          "name": "emoji_48",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999839274438716",
+          "name": "emoji_49",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999861118238740",
+          "name": "emoji_49",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999883150921778",
+          "name": "emoji_50",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999901698261043",
+          "name": "emoji_51",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1486999957167673455",
+          "name": "emoji_54",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1487000090697535629",
+          "name": "emoji_54",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1487000119210676366",
+          "name": "emoji_54",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1487000136340213823",
+          "name": "emoji_55",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1487000238966444173",
+          "name": "emoji_57",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1487000263935135845",
+          "name": "emoji_57",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1487000282738069514",
+          "name": "emoji_58",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        }
+      ],
+      "categories": [
+        {
+          "id": "1476536466313318471",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐒𝐔𝐁𝐌𝐈𝐒𝐒𝐈𝐎𝐍𝐒",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1476536466313318474",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐂𝐎𝐌𝐌𝐔𝐍𝐈𝐓𝐘",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1476536466736812275",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐌𝐄𝐃𝐈𝐀",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1476536466950852731",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐀𝐃𝐌𝐈𝐍 𝐇𝐔𝐁",
+          "parent_id": null,
+          "position": 4,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1477289137211052208",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐒𝐓𝐀𝐅𝐅 𝐇𝐐",
+          "parent_id": null,
+          "position": 6,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ]
+        },
+        {
+          "id": "1477944786957766728",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐓𝐈𝐂𝐊𝐄𝐓𝐒",
+          "parent_id": null,
+          "position": 7,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "0"
+            }
+          ]
+        },
+        {
+          "id": "1477955166421516424",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐋𝐎𝐆𝐒",
+          "parent_id": null,
+          "position": 8,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478465961412657177",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐓𝐄𝐌𝐏 𝐕𝐎𝐈𝐂𝐄",
+          "parent_id": null,
+          "position": 5,
+          "permission_overwrites": [
+            {
+              "id": "762217899355013120",
+              "type": 1,
+              "allow": "556813328",
+              "deny": "0"
+            }
+          ]
+        },
+        {
+          "id": "1483797725614051429",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐀𝐑𝐂𝐇𝐈𝐕𝐄",
+          "parent_id": null,
+          "position": 9,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1485964570982875246",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐅𝐑𝐈𝐄𝐍𝐃𝐒",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": [
+            {
+              "id": "1476536465675780126",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ]
+        },
+        {
+          "id": "1486683131900854483",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐎𝐓𝐇𝐄𝐑",
+          "parent_id": null,
+          "position": 10,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1487178397023998074",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐏𝐑𝐈𝐕𝐀𝐓𝐄 𝐕𝐎𝐈𝐂𝐄",
+          "parent_id": null,
+          "position": 11,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1487182469840244767",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐒𝐄𝐑𝐕𝐄𝐑 𝐆𝐔𝐈𝐃𝐄",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1487415095515545620",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1476536465675780126",
+          "name": "𝐑𝐎𝐎𝐌𝐒",
+          "parent_id": null,
+          "position": 12,
+          "permission_overwrites": []
+        }
+      ]
+    }
+  }
+]

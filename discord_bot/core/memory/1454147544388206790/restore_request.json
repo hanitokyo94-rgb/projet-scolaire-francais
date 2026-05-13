@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-03-05T02:38:38.433Z",
+  "options": {
+    "channels": true,
+    "roles": true,
+    "categories": true,
+    "permissions": true,
+    "emojis": true
+  },
+  "requestedAt": "2026-03-05T02:39:17.250Z",
+  "status": "pending"
+}

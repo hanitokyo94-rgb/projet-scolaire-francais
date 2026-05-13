@@ -1,0 +1,27 @@
+{
+  "actionsCount": 3,
+  "stats": {
+    "daily": {
+      "2026-04-04": 3
+    },
+    "totalActions": 3
+  },
+  "details": [
+    {
+      "timestamp": 1775318008503,
+      "userId": "1146215554663862372",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775318007957,
+      "userId": "1487557068935401612",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775317704522,
+      "userId": "1487557068935401612",
+      "type": "join"
+    }
+  ],
+  "isPro": false
+}

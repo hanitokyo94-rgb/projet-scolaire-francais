@@ -1,0 +1,22 @@
+{
+  "stats": {
+    "joins": 0,
+    "leaves": 0,
+    "agent_uses": 2
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-02",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث omar_3mk0848 مع الذكاء الاصطناعي",
+      "timestamp": 1775169139775
+    }
+  ]
+}

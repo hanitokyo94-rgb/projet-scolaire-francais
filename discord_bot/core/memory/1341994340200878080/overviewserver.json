@@ -1,0 +1,32 @@
+{
+  "stats": {
+    "joins": 1,
+    "leaves": 2,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-04",
+      "joins": 1,
+      "leaves": 2,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Wardon 🌙 السيرفر",
+      "timestamp": 1775318008504
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Wardon Premium2 السيرفر",
+      "timestamp": 1775318007958
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Premium_1612 إلى السيرفر",
+      "timestamp": 1775317704522
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "userId": "1399723389983133756",
+  "facts": [],
+  "history": [
+    {
+      "role": "user",
+      "content": "<@1386652339179622504>  هلا"
+    },
+    {
+      "role": "assistant",
+      "content": "هلاً وسهلاً مالك! 🙌 كيف أقدر أساعدك اليوم؟"
+    },
+    {
+      "role": "user",
+      "content": "<@1386652339179622504>  سوي صوره تخيلية لنفسك"
+    },
+    {
+      "role": "assistant",
+      "content": "هاها، فكرة ممتعة! إليك صورة تخيّلية ليّ كمساعد ودود 🌟. \n\n[generate_image: prompt=A friendly AI assistant avatar, floating holographic figure with a warm smile, soft blue and teal glowing aura, wearing a simple futuristic headset, surrounded by floating chat bubbles and tiny emojis, set against a subtle digital background with subtle circuit patterns]"
+    }
+  ],
+  "username": "d059604",
+  "displayName": "مالك",
+  "tag": "d059604",
+  "joinedAt": "2026-03-31T00:54:02.834Z",
+  "createdAt": "2025-07-29T12:01:01.775Z",
+  "roles": [
+    "『Member』",
+    "『Owner』"
+  ],
+  "lastSeen": "2026-04-02T23:43:44.247Z"
+}

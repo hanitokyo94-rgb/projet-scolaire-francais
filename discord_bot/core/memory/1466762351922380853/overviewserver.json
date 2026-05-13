@@ -1,0 +1,296 @@
+{
+  "stats": {
+    "joins": 10,
+    "leaves": 10,
+    "agent_uses": 104
+  },
+  "daily_stats": [
+    {
+      "date": "2026-03-12",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 4
+    },
+    {
+      "date": "2026-03-23",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-03-29",
+      "joins": 9,
+      "leaves": 10,
+      "agent_uses": 87
+    },
+    {
+      "date": "2026-03-30",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 9
+    },
+    {
+      "date": "2026-03-31",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 4
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "اجراء create_code",
+      "detail": "كان طلب create_code للمستخدم vb_dw",
+      "timestamp": 1774922211854
+    },
+    {
+      "action": "اجراء create_code",
+      "detail": "كان طلب create_code للمستخدم vb_dw",
+      "timestamp": 1774922207821
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1774909634338
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1774907465750
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1774907421400
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1774907416719
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_invite_stats: userId=1170686818224705607]",
+      "timestamp": 1774825924102
+    },
+    {
+      "action": "MEMBER_JOIN",
+      "detail": "User omar_3mk0848 joined the server",
+      "timestamp": 1774825897480
+    },
+    {
+      "action": "MEMBER_LEAVE",
+      "detail": "User omar_3mk0848 left the server",
+      "timestamp": 1774825891496
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_invite_stats: userId=1170686818224705607]",
+      "timestamp": 1774825839361
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_invite_stats: userId=1170686818224705607]",
+      "timestamp": 1774825489322
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "Chatted with vb_dw: \"يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي ال...\"",
+      "timestamp": 1774825388880
+    },
+    {
+      "action": "MEMBER_JOIN",
+      "detail": "User omar_3mk0848 joined the server",
+      "timestamp": 1774825267196
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_invite_stats: userId=1484614788934795264]",
+      "timestamp": 1774825250273
+    },
+    {
+      "action": "MEMBER_LEAVE",
+      "detail": "User omar_3mk0848 left the server",
+      "timestamp": 1774825234493
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_invite_stats: userId=1170686818224705607]",
+      "timestamp": 1774825169570
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [react_to_message: channelId=1487432011474800670, messageId=LAST_MESSAGE_ID, emoji=❤️]",
+      "timestamp": 1774825147048
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [steal_emoji: emojis=:6_: :emoji_9:]",
+      "timestamp": 1774825129839
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [steal_emoji: emojis=:6_:]",
+      "timestamp": 1774825078932
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_staff_points: ]",
+      "timestamp": 1774821849309
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_staff_points: ]",
+      "timestamp": 1774821815313
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_staff_points: ]",
+      "timestamp": 1774821809721
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "Chatted with vb_dw: \"يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي ال...\"",
+      "timestamp": 1774821799657
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_rank: userId=1268503538523181101]",
+      "timestamp": 1774821728016
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [add_staff_points: userId=1484614788934795264, points=10]",
+      "timestamp": 1774821674343
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_rank: userId=1170686818224705607]",
+      "timestamp": 1774821643956
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [dm_member: userId=1484614788934795264, content=هلا REX |Omar_3mk ✨ هذا إعادة إرسال للرسالة اللي ما وصلتك في قناة test-app]",
+      "timestamp": 1774820791597
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "Chatted with omar_3mk0848: \"هههه فهمت عليك يا **REX |Omar_3mk** 😅  \nواضح صاحب...\"",
+      "timestamp": 1774820782097
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [edit_server_icon: url=https://cdn.discordapp.com/attachments/1487432011474800670/1487930860065001763/0342fb5c95417e8bab37bf433d667e33.jpg?ex=69caef19&is=69c99d99&hm=d2f19fbc141d376337c4239c3927f32940c105a96d95cfcd093ecf92d423f3fb&]",
+      "timestamp": 1774820771002
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [edit_server_icon: url=https://cdn.discordapp.com/attachments/1487432011474800670/1487930860065001763/0342fb5c95417e8bab37bf433d667e33.jpg?ex=69caef19&is=69c99d99&hm=d2f19fbc141d376337c4239c3927f32940c105a96d95cfcd093ecf92d423f3fb&]",
+      "timestamp": 1774820769579
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [create_giveaway: prize=اشتراك برو, duration=1m, winners=5, channelId=1487432092618063903]",
+      "timestamp": 1774820675738
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [create_giveaway: prize=اشتراك برو, duration=1m, winners=5, channelId=1487432092618063903]",
+      "timestamp": 1774820648857
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_staff_points: ]",
+      "timestamp": 1774820583059
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_staff_points: ]",
+      "timestamp": 1774820529440
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [reset_staff_points: userId=all]",
+      "timestamp": 1774820526778
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [reset_staff_points: userId=all]",
+      "timestamp": 1774820501345
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [reset_staff_points: userId=all]",
+      "timestamp": 1774820474993
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [reset_staff_points: userId=all]",
+      "timestamp": 1774820474522
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "Chatted with vb_dw: \"يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي ال...\"",
+      "timestamp": 1774820459727
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_staff_points: ]",
+      "timestamp": 1774820377204
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "Chatted with vb_dw: \"يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي ال...\"",
+      "timestamp": 1774820338749
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_rank: userId=1170686818224705607]",
+      "timestamp": 1774820220653
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_rank: userId=1170686818224705607]",
+      "timestamp": 1774820201519
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_rank: userId=1170686818224705607]",
+      "timestamp": 1774820196615
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_rank: userId=1170686818224705607]",
+      "timestamp": 1774820196465
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [show_rank: userId=1170686818224705607]",
+      "timestamp": 1774820194896
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with vb_dw",
+      "timestamp": 1774819935181
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with vb_dw",
+      "timestamp": 1774819895409
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with vb_dw",
+      "timestamp": 1774819890430
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with vb_dw",
+      "timestamp": 1774819792115
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-03-31",
+    "count": 2,
+    "limit": 100
+  }
+}

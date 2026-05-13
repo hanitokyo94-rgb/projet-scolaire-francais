@@ -1,0 +1,1652 @@
+[
+  {
+    "timestamp": "2026-03-05T03:15:48.011Z",
+    "data": {
+      "roles": [
+        {
+          "id": "1454147544388206790",
+          "name": "@everyone",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 0,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1454148051039031397",
+          "name": "فريند",
+          "description": null,
+          "permissions": "2248473465835081",
+          "position": 5,
+          "color": 16777215,
+          "colors": {
+            "primary_color": 16777215,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1454153242580750488",
+          "name": "Owner",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 4,
+          "color": 65280,
+          "colors": {
+            "primary_color": 65280,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1454292067915272263",
+          "name": "احمر",
+          "description": null,
+          "permissions": "2248473734270545",
+          "position": 3,
+          "color": 16711680,
+          "colors": {
+            "primary_color": 16711680,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1471622641013227594",
+          "name": "test bot",
+          "description": null,
+          "permissions": "1152850558190776",
+          "position": 8,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1268503538523181101"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1476397236790235201",
+          "name": "Gamer",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403253238435870",
+          "name": "Gamer",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403259919962318",
+          "name": "Moderator",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15965202,
+          "colors": {
+            "primary_color": 15965202,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403267218178183",
+          "name": "Admin",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15158332,
+          "colors": {
+            "primary_color": 15158332,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403796811845773",
+          "name": "Owner",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3066993,
+          "colors": {
+            "primary_color": 3066993,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403803808071913",
+          "name": "Co-Owner",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 2600544,
+          "colors": {
+            "primary_color": 2600544,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403810514636801",
+          "name": "Head-Admin",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 1482885,
+          "colors": {
+            "primary_color": 1482885,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403817351221259",
+          "name": "Admin",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15965202,
+          "colors": {
+            "primary_color": 15965202,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403824188068004",
+          "name": "Moderator",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15158332,
+          "colors": {
+            "primary_color": 15158332,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403831691542579",
+          "name": "Helper",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742308819898449",
+          "name": "Arcade-Master",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 16739179,
+          "colors": {
+            "primary_color": 16739179,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742371612954726",
+          "name": "Artist",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 16739179,
+          "colors": {
+            "primary_color": 16739179,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742378617307310",
+          "name": "Writer",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 5164484,
+          "colors": {
+            "primary_color": 5164484,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742385244438610",
+          "name": "Learner",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 4569041,
+          "colors": {
+            "primary_color": 4569041,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742400301989939",
+          "name": "Gamer",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742648315514890",
+          "name": "Member",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3066993,
+          "colors": {
+            "primary_color": 3066993,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742655265210430",
+          "name": "Verified",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742662315835483",
+          "name": "Moderator",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15965202,
+          "colors": {
+            "primary_color": 15965202,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742668871794791",
+          "name": "Admin",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15158332,
+          "colors": {
+            "primary_color": 15158332,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742676266094612",
+          "name": "Helper",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 10181046,
+          "colors": {
+            "primary_color": 10181046,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1477467340227481701",
+          "name": "مودريتر",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478893078189179083",
+          "name": "Muted",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 7506394,
+          "colors": {
+            "primary_color": 7506394,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478893287753646313",
+          "name": "Muted",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 7506394,
+          "colors": {
+            "primary_color": 7506394,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478898229910438132",
+          "name": "Muted",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 8421504,
+          "colors": {
+            "primary_color": 8421504,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478900430640775179",
+          "name": "ماتسوي رتبة",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16738740,
+          "colors": {
+            "primary_color": 16738740,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478900436999213236",
+          "name": "ياه",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 65535,
+          "colors": {
+            "primary_color": 65535,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        }
+      ],
+      "channels": [
+        {
+          "id": "1478780108184617081",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'📋┃ الأساسية'",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780111317631017",
+          "type": 0,
+          "last_message_id": "1478906380307140836",
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "📜┃-قوانين-السيرفر",
+          "parent_id": "1478780108184617081",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 0,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780114300043274",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "📢┃-الإعلانات",
+          "parent_id": "1478780108184617081",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 1,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780117508559035",
+          "type": 0,
+          "last_message_id": "1478942391418228917",
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "💬┃-دردشة-عامة",
+          "parent_id": "1478780108184617081",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 2,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780120360681603",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "💡┃-اقتراحات",
+          "parent_id": "1478780108184617081",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 3,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780124265451614",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "⚠️┃-الشكاوى",
+          "parent_id": "1478780108184617081",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 4,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780129223245975",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'🎮┃ الألعاب'",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780144687517830",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "🎮┃-غرفة-فورتنايت",
+          "parent_id": "1478780129223245975",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 48,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780147602554961",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "🎮┃-غرفة-روبلوكس",
+          "parent_id": "1478780129223245975",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 49,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780149993312311",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'😂┃ المرح'",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780153264996473",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "😆┃-الميمز",
+          "parent_id": "1478780149993312311",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 50,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780168599502889",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'🤖┃ الأوامر'",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780171233398886",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "🤖┃-أوامر-البوت",
+          "parent_id": "1478780168599502889",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 0,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478905602469269639",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "𝑖𝓉𝒶𝓁𝒾𝒸-𝓌𝑜𝓇𝒸",
+          "parent_id": "1478780129223245975",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 51,
+          "permission_overwrites": [],
+          "nsfw": false
+        }
+      ],
+      "emojis": [],
+      "categories": [
+        {
+          "id": "1478780108184617081",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'📋┃ الأساسية'",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780129223245975",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'🎮┃ الألعاب'",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780149993312311",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'😂┃ المرح'",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780168599502889",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'🤖┃ الأوامر'",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": []
+        }
+      ]
+    },
+    "imported": true
+  },
+  {
+    "timestamp": "2026-03-06T22:42:44.479Z",
+    "data": {
+      "roles": [
+        {
+          "id": "1454147544388206790",
+          "name": "@everyone",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 0,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1454148051039031397",
+          "name": "فريند",
+          "description": null,
+          "permissions": "2248473465835081",
+          "position": 5,
+          "color": 16777215,
+          "colors": {
+            "primary_color": 16777215,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1454153242580750488",
+          "name": "Owner",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 4,
+          "color": 65280,
+          "colors": {
+            "primary_color": 65280,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1454292067915272263",
+          "name": "احمر",
+          "description": null,
+          "permissions": "2248473734270545",
+          "position": 3,
+          "color": 16711680,
+          "colors": {
+            "primary_color": 16711680,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1471622641013227594",
+          "name": "test bot",
+          "description": null,
+          "permissions": "1152850558190776",
+          "position": 8,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1268503538523181101"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1476397236790235201",
+          "name": "Gamer",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403253238435870",
+          "name": "Gamer",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403259919962318",
+          "name": "Moderator",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15965202,
+          "colors": {
+            "primary_color": 15965202,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403267218178183",
+          "name": "Admin",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15158332,
+          "colors": {
+            "primary_color": 15158332,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403796811845773",
+          "name": "Owner",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3066993,
+          "colors": {
+            "primary_color": 3066993,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403803808071913",
+          "name": "Co-Owner",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 2600544,
+          "colors": {
+            "primary_color": 2600544,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403810514636801",
+          "name": "Head-Admin",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 1482885,
+          "colors": {
+            "primary_color": 1482885,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403817351221259",
+          "name": "Admin",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15965202,
+          "colors": {
+            "primary_color": 15965202,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403824188068004",
+          "name": "Moderator",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15158332,
+          "colors": {
+            "primary_color": 15158332,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476403831691542579",
+          "name": "Helper",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742308819898449",
+          "name": "Arcade-Master",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 16739179,
+          "colors": {
+            "primary_color": 16739179,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742371612954726",
+          "name": "Artist",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 16739179,
+          "colors": {
+            "primary_color": 16739179,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742378617307310",
+          "name": "Writer",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 5164484,
+          "colors": {
+            "primary_color": 5164484,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742385244438610",
+          "name": "Learner",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 4569041,
+          "colors": {
+            "primary_color": 4569041,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742400301989939",
+          "name": "Gamer",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742648315514890",
+          "name": "Member",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3066993,
+          "colors": {
+            "primary_color": 3066993,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742655265210430",
+          "name": "Verified",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742662315835483",
+          "name": "Moderator",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15965202,
+          "colors": {
+            "primary_color": 15965202,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742668871794791",
+          "name": "Admin",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 15158332,
+          "colors": {
+            "primary_color": 15158332,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476742676266094612",
+          "name": "Helper",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 10181046,
+          "colors": {
+            "primary_color": 10181046,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1477467340227481701",
+          "name": "مودريتر",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478893078189179083",
+          "name": "Muted",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 7506394,
+          "colors": {
+            "primary_color": 7506394,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478893287753646313",
+          "name": "Muted",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 7506394,
+          "colors": {
+            "primary_color": 7506394,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478898229910438132",
+          "name": "Muted",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 8421504,
+          "colors": {
+            "primary_color": 8421504,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478900430640775179",
+          "name": "ماتسوي رتبة",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16738740,
+          "colors": {
+            "primary_color": 16738740,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1478900436999213236",
+          "name": "ياه",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 65535,
+          "colors": {
+            "primary_color": 65535,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        }
+      ],
+      "channels": [
+        {
+          "id": "1478780108184617081",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'📋┃ الأساسية'",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780111317631017",
+          "type": 0,
+          "last_message_id": "1478906380307140836",
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "📜┃-قوانين-السيرفر",
+          "parent_id": "1478780108184617081",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 0,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780114300043274",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "📢┃-الإعلانات",
+          "parent_id": "1478780108184617081",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 1,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780117508559035",
+          "type": 0,
+          "last_message_id": "1478942391418228917",
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "💬┃-دردشة-عامة",
+          "parent_id": "1478780108184617081",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 2,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780120360681603",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "💡┃-اقتراحات",
+          "parent_id": "1478780108184617081",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 3,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780124265451614",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "⚠️┃-الشكاوى",
+          "parent_id": "1478780108184617081",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 4,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780129223245975",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'🎮┃ الألعاب'",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780144687517830",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "🎮┃-غرفة-فورتنايت",
+          "parent_id": "1478780129223245975",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 48,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780147602554961",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "🎮┃-غرفة-روبلوكس",
+          "parent_id": "1478780129223245975",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 49,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780149993312311",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'😂┃ المرح'",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780153264996473",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "😆┃-الميمز",
+          "parent_id": "1478780149993312311",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 50,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478780168599502889",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'🤖┃ الأوامر'",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780171233398886",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "🤖┃-أوامر-البوت",
+          "parent_id": "1478780168599502889",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 0,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1478905602469269639",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "𝑖𝓉𝒶𝓁𝒾𝒸-𝓌𝑜𝓇𝒸",
+          "parent_id": "1478780129223245975",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 51,
+          "permission_overwrites": [],
+          "nsfw": false
+        }
+      ],
+      "emojis": [],
+      "categories": [
+        {
+          "id": "1478780108184617081",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'📋┃ الأساسية'",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780129223245975",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'🎮┃ الألعاب'",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780149993312311",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'😂┃ المرح'",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1478780168599502889",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1454147544388206790",
+          "name": "'🤖┃ الأوامر'",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": []
+        }
+      ]
+    },
+    "imported": true
+  }
+]

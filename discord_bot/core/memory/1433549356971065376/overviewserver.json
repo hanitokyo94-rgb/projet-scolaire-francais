@@ -1,0 +1,44 @@
+{
+  "stats": {
+    "joins": 3,
+    "leaves": 0,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-05-09",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-10",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-11",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل DominosBot إلى السيرفر",
+      "timestamp": 1778487086328
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ذِكر إلى السيرفر",
+      "timestamp": 1778371686920
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Root bots إلى السيرفر",
+      "timestamp": 1778367054025
+    }
+  ]
+}

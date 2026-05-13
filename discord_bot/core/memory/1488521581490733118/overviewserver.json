@@ -1,0 +1,133 @@
+{
+  "stats": {
+    "joins": 11,
+    "leaves": 3,
+    "agent_uses": 4
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-01",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-02",
+      "joins": 3,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 4,
+      "leaves": 1,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-04",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-07",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-08",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-12",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر kolfr10 السيرفر",
+      "timestamp": 1775961623890
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Nova إلى السيرفر",
+      "timestamp": 1775650722052
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 54bb إلى السيرفر",
+      "timestamp": 1775650038080
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل kolfr10 إلى السيرفر",
+      "timestamp": 1775568998042
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Clover إلى السيرفر",
+      "timestamp": 1775562931365
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر s5r3 السيرفر",
+      "timestamp": 1775288491035
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث h.m.a.d مع الذكاء الاصطناعي",
+      "timestamp": 1775202629574
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل بوت كلانات إلى السيرفر",
+      "timestamp": 1775196658993
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ProBot ✨ إلى السيرفر",
+      "timestamp": 1775195750712
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ProBot ✨ السيرفر",
+      "timestamp": 1775195390438
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Security إلى السيرفر",
+      "timestamp": 1775194392276
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل TempVoice إلى السيرفر",
+      "timestamp": 1775193050502
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Wicks إلى السيرفر",
+      "timestamp": 1775140216392
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ProBot ✨ إلى السيرفر",
+      "timestamp": 1775135798168
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل s5r3 إلى السيرفر",
+      "timestamp": 1775126986582
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث h.m.a.d مع الذكاء الاصطناعي",
+      "timestamp": 1775051600367
+    }
+  ]
+}

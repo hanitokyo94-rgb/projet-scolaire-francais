@@ -1,0 +1,21 @@
+{
+  "server_stats": {
+    "members_joined": 150,
+    "members_left": 25,
+    "total_messages": 15420
+  },
+  "agent_usage_stats": [
+    {"date": "2026-02-20", "success": 40, "failure": 2},
+    {"date": "2026-02-21", "success": 55, "failure": 1},
+    {"date": "2026-02-22", "success": 48, "failure": 3},
+    {"date": "2026-02-23", "success": 62, "failure": 0},
+    {"date": "2026-02-24", "success": 58, "failure": 2},
+    {"date": "2026-02-25", "success": 70, "failure": 1},
+    {"date": "2026-02-26", "success": 65, "failure": 2}
+  ],
+  "logs": [
+    {"timestamp": "2026-02-27T10:30:00Z", "action": "Moderation", "detail": "Deleted message from user123 (Spam)"},
+    {"timestamp": "2026-02-27T10:35:00Z", "action": "Role Management", "detail": "Assigned 'Member' role to new_user"},
+    {"timestamp": "2026-02-27T10:40:00Z", "action": "AI Response", "detail": "Answered question about server rules"}
+  ]
+}

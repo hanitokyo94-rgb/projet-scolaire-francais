@@ -1,0 +1,242 @@
+{
+  "stats": {
+    "joins": 22,
+    "leaves": 5,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-03",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-11",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-14",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-15",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-20",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-25",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-27",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-28",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-30",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-03",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-06",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-07",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-08",
+      "joins": 4,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-10",
+      "joins": 3,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-11",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-12",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر iw1w2 السيرفر",
+      "timestamp": 1778547621344
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل q5mm إلى السيرفر",
+      "timestamp": 1778527047445
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر q5mm السيرفر",
+      "timestamp": 1778527032597
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل q5mm إلى السيرفر",
+      "timestamp": 1778446028886
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل eooda إلى السيرفر",
+      "timestamp": 1778445075827
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر alexanderevan0514 السيرفر",
+      "timestamp": 1778426490492
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل alexanderevan0514 إلى السيرفر",
+      "timestamp": 1778418500719
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل NotifyMe إلى السيرفر",
+      "timestamp": 1778266177798
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل BotRix إلى السيرفر",
+      "timestamp": 1778255841912
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل StreakBot إلى السيرفر",
+      "timestamp": 1778234930521
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل z8ertx إلى السيرفر",
+      "timestamp": 1778201395421
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل asd1489 إلى السيرفر",
+      "timestamp": 1778125818183
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل wl4o إلى السيرفر",
+      "timestamp": 1778103559782
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 3rb0n إلى السيرفر",
+      "timestamp": 1778081013307
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل iw1w2 إلى السيرفر",
+      "timestamp": 1777809357032
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل abdulaziz057332 إلى السيرفر",
+      "timestamp": 1777559554308
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل b7om._86581 إلى السيرفر",
+      "timestamp": 1777557833900
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 3rb0n إلى السيرفر",
+      "timestamp": 1777379507978
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل fahad.5.1.1 إلى السيرفر",
+      "timestamp": 1777294708338
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل airssssssh_02391 إلى السيرفر",
+      "timestamp": 1777113809968
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر a_voxz السيرفر",
+      "timestamp": 1776717790671
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل iz0m1 إلى السيرفر",
+      "timestamp": 1776246541692
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر iz0m1 السيرفر",
+      "timestamp": 1776200942897
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل iz0m1 إلى السيرفر",
+      "timestamp": 1776199176776
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل moqbl8183 إلى السيرفر",
+      "timestamp": 1775910969767
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل hadi006133 إلى السيرفر",
+      "timestamp": 1775250770831
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل TikTok إلى السيرفر",
+      "timestamp": 1775250232878
+    }
+  ]
+}

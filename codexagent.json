@@ -1,0 +1,18 @@
+{
+  "ai": {
+    "key": "sk-ZrlZFogUeATFw0zwetWOOV31TLN2fOFgUf8z0ESZ1tx6anLX",
+    "base": "https://ktai.koyeb.app/v1",
+    "model": "ktai-inc-provider1/gpt-5.3-codex",
+    "thinking": "ktai-inc-provider1/gpt-5.3-codex",
+    "image": "black-forest-labs/flux-2-pro"
+  },
+  "storage": {
+    "root": "AGENTPROJECT",
+    "structure": "AGENTPROJECT/{userId}/PROJECT/{projectName}/",
+    "files": {
+      "project": "project.json",
+      "messages": "messages.json"
+    }
+  },
+  "customDomain": "droxbot.online"
+}

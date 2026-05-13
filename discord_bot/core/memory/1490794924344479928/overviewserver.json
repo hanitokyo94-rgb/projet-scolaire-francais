@@ -1,0 +1,193 @@
+{
+  "stats": {
+    "joins": 14,
+    "leaves": 4,
+    "agent_uses": 20
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-06",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 12,
+      "leaves": 1,
+      "agent_uses": 16
+    },
+    {
+      "date": "2026-04-10",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-12",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-14",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-25",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-26",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر _ada6 السيرفر",
+      "timestamp": 1777161831619
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر lu.yu السيرفر",
+      "timestamp": 1777125599326
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1776186290327
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ahmed2017edfr السيرفر",
+      "timestamp": 1776027860061
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ahmed2017edfr إلى السيرفر",
+      "timestamp": 1776018719697
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل lu.yu إلى السيرفر",
+      "timestamp": 1775854840190
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775763405118
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775763283482
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775763176849
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ProBot ✨ السيرفر",
+      "timestamp": 1775763011364
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775763009115
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775762962287
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ProBot ✨ إلى السيرفر",
+      "timestamp": 1775761592930
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Xenon إلى السيرفر",
+      "timestamp": 1775761550795
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Boogie Basic II إلى السيرفر",
+      "timestamp": 1775761437977
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Boogie Basic I إلى السيرفر",
+      "timestamp": 1775761425310
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Boogie إلى السيرفر",
+      "timestamp": 1775761411650
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل BL LOGS إلى السيرفر",
+      "timestamp": 1775760587188
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775749773677
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل uuiuw إلى السيرفر",
+      "timestamp": 1775737875609
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل e4aw إلى السيرفر",
+      "timestamp": 1775737506322
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل jill_.6 إلى السيرفر",
+      "timestamp": 1775736770604
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل n0.va2222 إلى السيرفر",
+      "timestamp": 1775735868457
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل .eda_. إلى السيرفر",
+      "timestamp": 1775729501432
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775729089300
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775729045388
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 1oiw إلى السيرفر",
+      "timestamp": 1775728763151
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث hzp3 مع الذكاء الاصطناعي",
+      "timestamp": 1775504203257
+    }
+  ]
+}

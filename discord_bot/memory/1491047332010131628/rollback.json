@@ -1,0 +1,5940 @@
+[
+  {
+    "timestamp": "2026-04-07T15:10:45.216Z",
+    "data": {
+      "roles": [
+        {
+          "id": "1482515818276323480",
+          "name": "@everyone",
+          "description": null,
+          "permissions": "141016664443905",
+          "position": 0,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516433962401974",
+          "name": ".",
+          "description": null,
+          "permissions": "7737813080473599",
+          "position": 83,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516435870679091",
+          "name": "Throne",
+          "description": null,
+          "permissions": "0",
+          "position": 82,
+          "color": 4478327,
+          "colors": {
+            "primary_color": 4478327,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516436441239604",
+          "name": "*",
+          "description": null,
+          "permissions": "8",
+          "position": 81,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516437343014964",
+          "name": ":",
+          "description": null,
+          "permissions": "8",
+          "position": 80,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516438332866607",
+          "name": "Emperor",
+          "description": null,
+          "permissions": "8",
+          "position": 79,
+          "color": 10038562,
+          "colors": {
+            "primary_color": 10038562,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516439129657477",
+          "name": "fact",
+          "description": null,
+          "permissions": "0",
+          "position": 78,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516439998140548",
+          "name": "-",
+          "description": null,
+          "permissions": "8",
+          "position": 77,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516440665030827",
+          "name": "stronger",
+          "description": null,
+          "permissions": "0",
+          "position": 76,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516441537187903",
+          "name": "since",
+          "description": null,
+          "permissions": "0",
+          "position": 75,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516442338431108",
+          "name": "=",
+          "description": null,
+          "permissions": "8",
+          "position": 74,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516443487670404",
+          "name": "tails",
+          "description": null,
+          "permissions": "0",
+          "position": 73,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516444339114126",
+          "name": "beware",
+          "description": null,
+          "permissions": "0",
+          "position": 72,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516445354131527",
+          "name": "Dev",
+          "description": null,
+          "permissions": "8",
+          "position": 71,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516446683598910",
+          "name": ":::::::::ستريشن تجريبي::::::::::",
+          "description": null,
+          "permissions": "0",
+          "position": 70,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516447866392678",
+          "name": "z",
+          "description": null,
+          "permissions": "8793889435025383",
+          "position": 69,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516448436813997",
+          "name": "anxiety",
+          "description": null,
+          "permissions": "0",
+          "position": 68,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516449846104285",
+          "name": "Valin",
+          "description": null,
+          "permissions": "0",
+          "position": 67,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516451226161214",
+          "name": "::::::::::اونر:::::::::::",
+          "description": null,
+          "permissions": "0",
+          "position": 66,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516451658039418",
+          "name": "x",
+          "description": null,
+          "permissions": "8846657671659489",
+          "position": 65,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516453058940938",
+          "name": "still",
+          "description": null,
+          "permissions": "0",
+          "position": 64,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516454044860548",
+          "name": "physical",
+          "description": null,
+          "permissions": "0",
+          "position": 63,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516455487701153",
+          "name": "newcastle",
+          "description": null,
+          "permissions": "0",
+          "position": 62,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516456674562253",
+          "name": "v",
+          "description": null,
+          "permissions": "8846657671659489",
+          "position": 61,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516457836511383",
+          "name": "gilded",
+          "description": null,
+          "permissions": "0",
+          "position": 60,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516458612330588",
+          "name": "tolerate",
+          "description": null,
+          "permissions": "0",
+          "position": 59,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516459430350980",
+          "name": "launch",
+          "description": null,
+          "permissions": "0",
+          "position": 58,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516460537647175",
+          "name": "Admin of the week",
+          "description": null,
+          "permissions": "0",
+          "position": 57,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516461569183885",
+          "name": "::::::::::ادارة وسطى:::::::::",
+          "description": null,
+          "permissions": "0",
+          "position": 56,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516462282346719",
+          "name": "s",
+          "description": null,
+          "permissions": "603769858930497",
+          "position": 55,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516463196569833",
+          "name": "‏artistic",
+          "description": null,
+          "permissions": "0",
+          "position": 54,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516463880507638",
+          "name": "‏umbrosia",
+          "description": null,
+          "permissions": "0",
+          "position": 53,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516465050583051",
+          "name": "‏seraphine",
+          "description": null,
+          "permissions": "0",
+          "position": 52,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516466002559006",
+          "name": "w",
+          "description": null,
+          "permissions": "6515673961807680",
+          "position": 51,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516466619125771",
+          "name": "‏credible",
+          "description": null,
+          "permissions": "0",
+          "position": 50,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516467730612429",
+          "name": "‏trusted",
+          "description": null,
+          "permissions": "0",
+          "position": 49,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516468577865779",
+          "name": "‏zephiron",
+          "description": null,
+          "permissions": "0",
+          "position": 48,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516469538492557",
+          "name": "a",
+          "description": null,
+          "permissions": "110088836001283",
+          "position": 47,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516470670950440",
+          "name": "‏havocryne",
+          "description": null,
+          "permissions": "0",
+          "position": 46,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516471690297385",
+          "name": "‏lytherial",
+          "description": null,
+          "permissions": "0",
+          "position": 45,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516472474374194",
+          "name": "‏venture",
+          "description": null,
+          "permissions": "0",
+          "position": 44,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516472944394404",
+          "name": "i",
+          "description": null,
+          "permissions": "40819603451395",
+          "position": 43,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516474110148618",
+          "name": "‏novastra",
+          "description": null,
+          "permissions": "0",
+          "position": 42,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516474915590336",
+          "name": "‏cytherion",
+          "description": null,
+          "permissions": "0",
+          "position": 41,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516475838464080",
+          "name": "‏orionis",
+          "description": null,
+          "permissions": "0",
+          "position": 40,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516476639318242",
+          "name": ":::::::::ادارة عامة::::::::::",
+          "description": null,
+          "permissions": "0",
+          "position": 39,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516477763522631",
+          "name": "p",
+          "description": null,
+          "permissions": "40819603449345",
+          "position": 38,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516478795321485",
+          "name": "‏frostfang",
+          "description": null,
+          "permissions": "0",
+          "position": 37,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516479751491644",
+          "name": "‏yttrium",
+          "description": null,
+          "permissions": "0",
+          "position": 36,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516480682623038",
+          "name": "‏echoryn",
+          "description": null,
+          "permissions": "0",
+          "position": 35,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516481932525700",
+          "name": "y",
+          "description": null,
+          "permissions": "4535719732737",
+          "position": 34,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516482742288524",
+          "name": "‏frostveil",
+          "description": null,
+          "permissions": "0",
+          "position": 33,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516483182563512",
+          "name": "‏mirithal",
+          "description": null,
+          "permissions": "0",
+          "position": 32,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516484122218608",
+          "name": "‏azelith",
+          "description": null,
+          "permissions": "0",
+          "position": 31,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516485183377579",
+          "name": "u",
+          "description": null,
+          "permissions": "39720091815425",
+          "position": 30,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516486596722810",
+          "name": "‏demise",
+          "description": null,
+          "permissions": "0",
+          "position": 29,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516488559788327",
+          "name": "‏velmorin ‏",
+          "description": null,
+          "permissions": "0",
+          "position": 28,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516492443582485",
+          "name": "‏software",
+          "description": null,
+          "permissions": "0",
+          "position": 27,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516493475516669",
+          "name": "n",
+          "description": null,
+          "permissions": "39720062322177",
+          "position": 26,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516495606087894",
+          "name": "‏basalt",
+          "description": null,
+          "permissions": "0",
+          "position": 25,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516498600693880",
+          "name": "‏tune's",
+          "description": null,
+          "permissions": "0",
+          "position": 24,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516499565645874",
+          "name": "nervous",
+          "description": null,
+          "permissions": "0",
+          "position": 23,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516500152586271",
+          "name": "ADM",
+          "description": null,
+          "permissions": "0",
+          "position": 22,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": true,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516502342275164",
+          "name": ":::::::::::: المسؤوليات:::::::::",
+          "description": null,
+          "permissions": "0",
+          "position": 19,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516503218753588",
+          "name": "‘ban",
+          "description": null,
+          "permissions": "1099511627782",
+          "position": 18,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516504258940928",
+          "name": "‘event",
+          "description": null,
+          "permissions": "17600775979008",
+          "position": 17,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516505127026811",
+          "name": "‘mute",
+          "description": null,
+          "permissions": "4194304",
+          "position": 16,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516506532253879",
+          "name": ":::::::::::البوتات::::::::::",
+          "description": null,
+          "permissions": "0",
+          "position": 14,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516507358396658",
+          "name": "Security",
+          "description": null,
+          "permissions": "0",
+          "position": 13,
+          "color": 16777215,
+          "colors": {
+            "primary_color": 16777215,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516508130148424",
+          "name": "sys+",
+          "description": null,
+          "permissions": "0",
+          "position": 12,
+          "color": 16777215,
+          "colors": {
+            "primary_color": 16777215,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516509795553503",
+          "name": "bots",
+          "description": null,
+          "permissions": "8",
+          "position": 11,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516510860906656",
+          "name": "music bot",
+          "description": null,
+          "permissions": "8",
+          "position": 10,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516511703830619",
+          "name": "::::::::اوامر::::::::",
+          "description": null,
+          "permissions": "0",
+          "position": 9,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516512500617380",
+          "name": "prison",
+          "description": null,
+          "permissions": "66560",
+          "position": 8,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516513297531022",
+          "name": "Muted",
+          "description": null,
+          "permissions": "140741783322624",
+          "position": 7,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516514241511424",
+          "name": "vMuted",
+          "description": null,
+          "permissions": "0",
+          "position": 6,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516515210268784",
+          "name": "Live",
+          "description": null,
+          "permissions": "39582418600448",
+          "position": 5,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516516132880484",
+          "name": "هير",
+          "description": null,
+          "permissions": "131072",
+          "position": 4,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516516724543591",
+          "name": "Pic",
+          "description": null,
+          "permissions": "137439248384",
+          "position": 3,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516518288756881",
+          "name": ":::::::::اللوان::::::::",
+          "description": null,
+          "permissions": "0",
+          "position": 2,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516519526203453",
+          "name": "Nova",
+          "description": null,
+          "permissions": "4298181633",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482516521296072754",
+          "name": "girls manager",
+          "description": null,
+          "permissions": "0",
+          "position": 15,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1483597878403268659",
+          "name": "::::::::القروبات:::::::::",
+          "description": null,
+          "permissions": "0",
+          "position": 21,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1483598032262922422",
+          "name": "الملكات",
+          "description": null,
+          "permissions": "0",
+          "position": 20,
+          "color": 16711931,
+          "colors": {
+            "primary_color": 16711931,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1491092063511515207",
+          "name": "DROX TOP",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1386652339179622504"
+          },
+          "flags": 0
+        }
+      ],
+      "channels": [
+        {
+          "id": "1482516807997984858",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "rules",
+          "parent_id": null,
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482517453853687989",
+          "type": 5,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "events",
+          "parent_id": "1482520476294053928",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 1,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957140480"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482517679901511822",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova area",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": [
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ]
+        },
+        {
+          "id": "1482517715905417418",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "novaing",
+          "parent_id": "1482517679901511822",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 2,
+          "permission_overwrites": [
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482517764521595050",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "control",
+          "parent_id": "1482517679901511822",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 3,
+          "permission_overwrites": [
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482517805172523178",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "streek",
+          "parent_id": "1482517679901511822",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 4,
+          "permission_overwrites": [
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482517857727283354",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "feelings",
+          "parent_id": "1482517679901511822",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 5,
+          "permission_overwrites": [
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482517904611217639",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "athkar",
+          "parent_id": "1482517679901511822",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 6,
+          "permission_overwrites": [
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482518624093737122",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova admin",
+          "parent_id": null,
+          "position": 5,
+          "permission_overwrites": [
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516481932525700",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516469538492557",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516447866392678",
+              "type": 0,
+              "allow": "3072",
+              "deny": "0"
+            },
+            {
+              "id": "1482516493475516669",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516462282346719",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516485183377579",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516466002559006",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516477763522631",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516456674562253",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516472944394404",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1482516451658039418",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1482518925274255631",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "administration-chat",
+          "parent_id": "1482518624093737122",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 10,
+          "permission_overwrites": [
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516481932525700",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516469538492557",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516447866392678",
+              "type": 0,
+              "allow": "3072",
+              "deny": "0"
+            },
+            {
+              "id": "1482516493475516669",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516462282346719",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516485183377579",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516466002559006",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516477763522631",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516456674562253",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516472944394404",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1482516451658039418",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482519318171222057",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Admin important",
+          "parent_id": null,
+          "position": 4,
+          "permission_overwrites": [
+            {
+              "id": "1482516451658039418",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516481932525700",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516469538492557",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516447866392678",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516493475516669",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516462282346719",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516456674562253",
+              "type": 0,
+              "allow": "1024",
+              "deny": "343597385728"
+            },
+            {
+              "id": "1482516466002559006",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516477763522631",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516485183377579",
+              "type": 0,
+              "allow": "1024",
+              "deny": "343597385728"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516472944394404",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "50176"
+            }
+          ]
+        },
+        {
+          "id": "1482519396411900037",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "ticket",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ]
+        },
+        {
+          "id": "1482519452506656962",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "d3m",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ]
+        },
+        {
+          "id": "1482519706337280175",
+          "type": 5,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "support",
+          "parent_id": "1482519452506656962",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 7,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482519900424507392",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "admin-news",
+          "parent_id": "1482519318171222057",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 8,
+          "permission_overwrites": [
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "50176"
+            },
+            {
+              "id": "1482516481932525700",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516469538492557",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516447866392678",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516493475516669",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516462282346719",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516485183377579",
+              "type": 0,
+              "allow": "1024",
+              "deny": "343597385728"
+            },
+            {
+              "id": "1482516466002559006",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516477763522631",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516456674562253",
+              "type": 0,
+              "allow": "1024",
+              "deny": "343597385728"
+            },
+            {
+              "id": "1482516472944394404",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1482516451658039418",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482520217379934228",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "admin-responsibility",
+          "parent_id": "1482519318171222057",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 9,
+          "permission_overwrites": [
+            {
+              "id": "1482516451658039418",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516481932525700",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516469538492557",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516447866392678",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516493475516669",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516462282346719",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516485183377579",
+              "type": 0,
+              "allow": "1024",
+              "deny": "343597385728"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516477763522631",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516466002559006",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516456674562253",
+              "type": 0,
+              "allow": "1024",
+              "deny": "343597385728"
+            },
+            {
+              "id": "1482516472944394404",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "50176"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482520476294053928",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova gate",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957140480"
+            }
+          ]
+        },
+        {
+          "id": "1482521214160343040",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "owner-chat",
+          "parent_id": "1482518624093737122",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 11,
+          "permission_overwrites": [
+            {
+              "id": "1482516462282346719",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516485183377579",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516477763522631",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516481932525700",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516472944394404",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516456674562253",
+              "type": 0,
+              "allow": "3072",
+              "deny": "0"
+            },
+            {
+              "id": "1482516469538492557",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516466002559006",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516493475516669",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1482516451658039418",
+              "type": 0,
+              "allow": "3072",
+              "deny": "0"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482521262013284563",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "admin-chat",
+          "parent_id": "1482518624093737122",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 12,
+          "permission_overwrites": [
+            {
+              "id": "1482516451658039418",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516481932525700",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516469538492557",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516447866392678",
+              "type": 0,
+              "allow": "3072",
+              "deny": "0"
+            },
+            {
+              "id": "1482516493475516669",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516462282346719",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516485183377579",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516477763522631",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516456674562253",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516466002559006",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516472944394404",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482521330191438054",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova glory",
+          "parent_id": null,
+          "position": 6,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "0"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377958172672"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "49152"
+            }
+          ]
+        },
+        {
+          "id": "1482521393873813635",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "gg/na1",
+          "parent_id": "1482521330191438054",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "1048576"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482521806043873484",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova fun",
+          "parent_id": null,
+          "position": 7,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ]
+        },
+        {
+          "id": "1482527211977445458",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "admin-vacation",
+          "parent_id": "1482519318171222057",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 13,
+          "permission_overwrites": [
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "50176"
+            },
+            {
+              "id": "1482516481932525700",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516469538492557",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516447866392678",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516493475516669",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516462282346719",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516485183377579",
+              "type": 0,
+              "allow": "1024",
+              "deny": "343597385728"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516477763522631",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516466002559006",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516456674562253",
+              "type": 0,
+              "allow": "1024",
+              "deny": "343597385728"
+            },
+            {
+              "id": "1482516472944394404",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1482516451658039418",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482529770590961796",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Private rooms",
+          "parent_id": null,
+          "position": 8,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            }
+          ]
+        },
+        {
+          "id": "1482572829755965552",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova",
+          "parent_id": "1482521806043873484",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 1,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482572925469986867",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "fact",
+          "parent_id": "1482521806043873484",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 2,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482572953823612980",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "side",
+          "parent_id": "1482521806043873484",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 3,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482573062283989154",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "astra",
+          "parent_id": "1482521806043873484",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 4,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482573485132877905",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Four hearts, one dream",
+          "parent_id": "1482529770590961796",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 5,
+          "rtc_region": null,
+          "position": 5,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482573651508330558",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Just the three of us",
+          "parent_id": "1482529770590961796",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 4,
+          "rtc_region": null,
+          "position": 6,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482573748916981913",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "dreaming with you",
+          "parent_id": "1482529770590961796",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 3,
+          "rtc_region": null,
+          "position": 7,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482573933902434344",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Alone",
+          "parent_id": "1482529770590961796",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 2,
+          "rtc_region": null,
+          "position": 8,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482574612456804422",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "tickets",
+          "parent_id": "1482519396411900037",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 14,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482636938388312167",
+          "type": 0,
+          "last_message_id": "1491092066317369536",
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "mod-founder",
+          "parent_id": null,
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 15,
+          "permission_overwrites": [
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482638164836352111",
+          "type": 5,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "news",
+          "parent_id": "1482520476294053928",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 16,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957140480"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482638342578507846",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "ticket-log",
+          "parent_id": "1482519396411900037",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 16,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1482638435930869862",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "ticket-rules",
+          "parent_id": "1482519396411900037",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 17,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1483297276788215918",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Create your own channel",
+          "parent_id": null,
+          "position": 9,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957128192"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "0",
+              "deny": "2113536"
+            }
+          ]
+        },
+        {
+          "id": "1483597421538840606",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "group",
+          "parent_id": null,
+          "position": 10,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "0",
+              "deny": "2113536"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1483598032262922422",
+              "type": 0,
+              "allow": "1051648",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957140480"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "274878957568"
+            }
+          ]
+        },
+        {
+          "id": "1483597478854000702",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "الملكات",
+          "parent_id": "1483597421538840606",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 18,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "274878958592"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1483598032262922422",
+              "type": 0,
+              "allow": "3072",
+              "deny": "0"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957140480"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "0",
+              "deny": "2113536"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1483597509564698705",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "الملكات",
+          "parent_id": "1483597421538840606",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 9,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "0",
+              "deny": "2113536"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1483598032262922422",
+              "type": 0,
+              "allow": "3148800",
+              "deny": "0"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957140480"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "274878957568"
+            }
+          ],
+          "nsfw": false
+        }
+      ],
+      "emojis": [],
+      "categories": [
+        {
+          "id": "1482517679901511822",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova area",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": [
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ]
+        },
+        {
+          "id": "1482518624093737122",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova admin",
+          "parent_id": null,
+          "position": 5,
+          "permission_overwrites": [
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516481932525700",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516469538492557",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516447866392678",
+              "type": 0,
+              "allow": "3072",
+              "deny": "0"
+            },
+            {
+              "id": "1482516493475516669",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516462282346719",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516485183377579",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516466002559006",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516477763522631",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516456674562253",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516472944394404",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1482516451658039418",
+              "type": 0,
+              "allow": "2048",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1482519318171222057",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Admin important",
+          "parent_id": null,
+          "position": 4,
+          "permission_overwrites": [
+            {
+              "id": "1482516451658039418",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516481932525700",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516469538492557",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516447866392678",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516493475516669",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516462282346719",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516456674562253",
+              "type": 0,
+              "allow": "1024",
+              "deny": "343597385728"
+            },
+            {
+              "id": "1482516466002559006",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516477763522631",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516485183377579",
+              "type": 0,
+              "allow": "1024",
+              "deny": "343597385728"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516472944394404",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "50176"
+            }
+          ]
+        },
+        {
+          "id": "1482519396411900037",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "ticket",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ]
+        },
+        {
+          "id": "1482519452506656962",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "d3m",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ]
+        },
+        {
+          "id": "1482520476294053928",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova gate",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957140480"
+            }
+          ]
+        },
+        {
+          "id": "1482521330191438054",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova glory",
+          "parent_id": null,
+          "position": 6,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "0"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "0"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377958172672"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "49152"
+            }
+          ]
+        },
+        {
+          "id": "1482521806043873484",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Nova fun",
+          "parent_id": null,
+          "position": 7,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            }
+          ]
+        },
+        {
+          "id": "1482529770590961796",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Private rooms",
+          "parent_id": null,
+          "position": 8,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "1049600",
+              "deny": "2097152"
+            }
+          ]
+        },
+        {
+          "id": "1483297276788215918",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "Create your own channel",
+          "parent_id": null,
+          "position": 9,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "0",
+              "deny": "49152"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957128192"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "0",
+              "deny": "2113536"
+            }
+          ]
+        },
+        {
+          "id": "1483597421538840606",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1482515818276323480",
+          "name": "group",
+          "parent_id": null,
+          "position": 10,
+          "permission_overwrites": [
+            {
+              "id": "1482516515210268784",
+              "type": 0,
+              "allow": "39582452154880",
+              "deny": "16384"
+            },
+            {
+              "id": "1482516514241511424",
+              "type": 0,
+              "allow": "0",
+              "deny": "2113536"
+            },
+            {
+              "id": "1482516512500617380",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1482516516724543591",
+              "type": 0,
+              "allow": "137439248448",
+              "deny": "16384"
+            },
+            {
+              "id": "1483598032262922422",
+              "type": 0,
+              "allow": "1051648",
+              "deny": "0"
+            },
+            {
+              "id": "1482516513297531022",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957140480"
+            },
+            {
+              "id": "1482515818276323480",
+              "type": 0,
+              "allow": "1024",
+              "deny": "274878957568"
+            }
+          ]
+        }
+      ]
+    },
+    "imported": true
+  },
+  {
+    "timestamp": "2026-04-09T17:16:45.025Z",
+    "data": {
+      "roles": [
+        {
+          "id": "1466842493323710598",
+          "name": "@everyone",
+          "description": null,
+          "permissions": "2222085186637377",
+          "position": 0,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1466858045450748095",
+          "name": "void",
+          "description": null,
+          "permissions": "0",
+          "position": 5,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1466859482830082080",
+          "name": "soko",
+          "description": null,
+          "permissions": "0",
+          "position": 3,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1467576303858221139",
+          "name": "Server Booster",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16023551,
+          "colors": {
+            "primary_color": 16023551,
+            "secondary_color": 11816191,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "premium_subscriber": null
+          },
+          "flags": 0
+        },
+        {
+          "id": "1468618482605359137",
+          "name": "♔",
+          "description": null,
+          "permissions": "8",
+          "position": 6,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1469360873570041866",
+          "name": "dyl",
+          "description": null,
+          "permissions": "0",
+          "position": 2,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476367927912693820",
+          "name": "光",
+          "description": null,
+          "permissions": "8",
+          "position": 4,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476744117500248084",
+          "name": "Sink",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1476769930371268791",
+          "name": "ProBot ✨",
+          "description": null,
+          "permissions": "2080374975",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "282859044593598464"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1477715989650215139",
+          "name": "GiveawayBot",
+          "description": null,
+          "permissions": "347200",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "294882584201003009"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1479162691510730762",
+          "name": "pri",
+          "description": null,
+          "permissions": "0",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1482179180526440518",
+          "name": "Wicks",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "652505019920285707"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1491848879547744329",
+          "name": "DROX TOP",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1386652339179622504"
+          },
+          "flags": 0
+        }
+      ],
+      "channels": [
+        {
+          "id": "1468630241756057806",
+          "type": 0,
+          "last_message_id": "1491749016961024114",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "sink",
+          "parent_id": null,
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "1024",
+              "deny": "2048"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1469054445517144074",
+          "type": 0,
+          "last_message_id": "1491848880395129032",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "mod-fuonder",
+          "parent_id": null,
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 1,
+          "permission_overwrites": [
+            {
+              "id": "1468618482605359137",
+              "type": 0,
+              "allow": "1024",
+              "deny": "0"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "3072",
+              "deny": "0"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476609423802765434",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "by",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079370752"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1476611235398287361",
+          "type": 0,
+          "last_message_id": "1479160493762674883",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "p",
+          "parent_id": "1476609423802765434",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 7,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079370752"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476611296878399641",
+          "type": 0,
+          "last_message_id": "1491750805420642355",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "r",
+          "parent_id": "1476609423802765434",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 8,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079370752"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476611321368678637",
+          "type": 0,
+          "last_message_id": "1477483682292826122",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "a",
+          "parent_id": "1476609423802765434",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 9,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079370752"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476611354516263135",
+          "type": 0,
+          "last_message_id": "1491752393963077836",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "g",
+          "parent_id": "1476609423802765434",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 10,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079370752"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476611465409466585",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "gr",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "24576"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1476611521714065488",
+          "type": 0,
+          "last_message_id": "1479613829896863755",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "p",
+          "parent_id": "1476611465409466585",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 11,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "24576"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476611569038131323",
+          "type": 0,
+          "last_message_id": "1491751740989640714",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "r",
+          "parent_id": "1476611465409466585",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 12,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "24576"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476611592891142305",
+          "type": 0,
+          "last_message_id": "1478744851242553517",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "a",
+          "parent_id": "1476611465409466585",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 13,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "24576"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476611615226069052",
+          "type": 0,
+          "last_message_id": "1491751387384778897",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "g",
+          "parent_id": "1476611465409466585",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 14,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "24576"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476611765763833917",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "mah",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957386304"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957386304"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079231488"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1476611928527732849",
+          "type": 0,
+          "last_message_id": "1478865946197229579",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "gi",
+          "parent_id": "1476611765763833917",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 15,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957386304"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957386304"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079231488"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476611968847843514",
+          "type": 0,
+          "last_message_id": "1477489382356291767",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "bo",
+          "parent_id": "1476611765763833917",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 16,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957386304"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957386304"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079231488"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476612118727102639",
+          "type": 0,
+          "last_message_id": "1477489108245811221",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "bg",
+          "parent_id": "1476611765763833917",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 17,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957386304"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957386304"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079231488"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476653112474468554",
+          "type": 0,
+          "last_message_id": "1485508328023916668",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "athkar",
+          "parent_id": null,
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 2,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "68719478784"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "0",
+              "deny": "377957125120"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "3072",
+              "deny": "377957122048"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476703461461721148",
+          "type": 0,
+          "last_message_id": "1478423986575769764",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "pht",
+          "parent_id": "1491748877353746635",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 3,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "377957122048"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1476725635090223115",
+          "type": 2,
+          "last_message_id": "1483935599328235771",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "sink",
+          "parent_id": null,
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "1048576"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "1048576"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "39719860997696",
+              "deny": "297811984"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1477490215126958203",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "Otr",
+          "parent_id": null,
+          "position": 4,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957402688"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079215104"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1477490263671705600",
+          "type": 0,
+          "last_message_id": "1479158834365989016",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "bnr",
+          "parent_id": "1477490215126958203",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 18,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957402688"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079215104"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1477490551543562362",
+          "type": 0,
+          "last_message_id": "1477490752459378710",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "animals",
+          "parent_id": "1477490215126958203",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 19,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957402688"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079215104"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1477490688701763684",
+          "type": 0,
+          "last_message_id": "1477490772419940352",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "funny-ava",
+          "parent_id": "1477490215126958203",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 20,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957402688"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079215104"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1477716572176126124",
+          "type": 0,
+          "last_message_id": "1478820545972928692",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "giveaway",
+          "parent_id": null,
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 4,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "0",
+              "deny": "103079218176"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "0",
+              "deny": "3072"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "0",
+              "deny": "3072"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1478888528728555521",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "D3m",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ]
+        },
+        {
+          "id": "1478890876897067028",
+          "type": 5,
+          "last_message_id": "1478891506516496436",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "d3m",
+          "parent_id": "1478888528728555521",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 5,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1479348393707835483",
+          "type": 5,
+          "last_message_id": "1489620712359596043",
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "nova-end",
+          "parent_id": "1478888528728555521",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 21,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1491748877353746635",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "you’re",
+          "parent_id": null,
+          "position": 5,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1491749229079822381",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "prw",
+          "parent_id": "1491748877353746635",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 21,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1491749274055213247",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "line",
+          "parent_id": "1491748877353746635",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 22,
+          "permission_overwrites": [],
+          "nsfw": false
+        }
+      ],
+      "emojis": [
+        {
+          "id": "1476378628416733368",
+          "name": "emoji_1",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1476724644768780461",
+          "name": "emoji_2",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1478142804063551640",
+          "name": "emoji_3",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1478142824749858939",
+          "name": "emoji_4",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        },
+        {
+          "id": "1478142854286016595",
+          "name": "emoji_5",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        },
+        {
+          "id": "1478143138546585763",
+          "name": "emoji_6",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1478143157525942283",
+          "name": "emoji_7",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        }
+      ],
+      "categories": [
+        {
+          "id": "1476609423802765434",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "by",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079370752"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1476611465409466585",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "gr",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079479360"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "24576"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1476611765763833917",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "mah",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957386304"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957386304"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079231488"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1477490215126958203",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "Otr",
+          "parent_id": null,
+          "position": 4,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957402688"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "103079217152"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "35840",
+              "deny": "103079215104"
+            },
+            {
+              "id": "1479162691510730762",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1478888528728555521",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "D3m",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1476744117500248084",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1466842493323710598",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            },
+            {
+              "id": "1469360873570041866",
+              "type": 0,
+              "allow": "1024",
+              "deny": "377957124096"
+            }
+          ]
+        },
+        {
+          "id": "1491748877353746635",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1466842493323710598",
+          "name": "you’re",
+          "parent_id": null,
+          "position": 5,
+          "permission_overwrites": []
+        }
+      ]
+    },
+    "imported": true
+  }
+]

@@ -1,0 +1,72 @@
+{
+  "stats": {
+    "joins": 0,
+    "leaves": 3,
+    "agent_uses": 24
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-01",
+      "joins": 0,
+      "leaves": 3,
+      "agent_uses": 24
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775073369282
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775071799309
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775071799297
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث saadnejjai مع الذكاء الاصطناعي",
+      "timestamp": 1775071658956
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث saadnejjai مع الذكاء الاصطناعي",
+      "timestamp": 1775071658525
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث saadnejjai مع الذكاء الاصطناعي",
+      "timestamp": 1775071565868
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث saadnejjai مع الذكاء الاصطناعي",
+      "timestamp": 1775071565761
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث saadnejjai مع الذكاء الاصطناعي",
+      "timestamp": 1775071512965
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث saadnejjai مع الذكاء الاصطناعي",
+      "timestamp": 1775071507221
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث saadnejjai مع الذكاء الاصطناعي",
+      "timestamp": 1775070400440
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث saadnejjai مع الذكاء الاصطناعي",
+      "timestamp": 1775070398970
+    }
+  ]
+}

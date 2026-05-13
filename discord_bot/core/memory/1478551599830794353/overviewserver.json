@@ -1,0 +1,290 @@
+{
+  "stats": {
+    "joins": 5,
+    "leaves": 7,
+    "agent_uses": 70
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-01",
+      "joins": 1,
+      "leaves": 2,
+      "agent_uses": 16
+    },
+    {
+      "date": "2026-04-02",
+      "joins": 3,
+      "leaves": 4,
+      "agent_uses": 14
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 40
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر lu_.n السيرفر",
+      "timestamp": 1775775820823
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775175090137
+    },
+    {
+      "action": "اجراء create_giveaway",
+      "detail": "كان طلب create_giveaway للمستخدم ut.b",
+      "timestamp": 1775175046879
+    },
+    {
+      "action": "اجراء ticket_add_option",
+      "detail": "كان طلب ticket_add_option للمستخدم ut.b",
+      "timestamp": 1775174958763
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775174934726
+    },
+    {
+      "action": "اجراء assign_role_timed",
+      "detail": "كان طلب assign_role_timed للمستخدم ut.b",
+      "timestamp": 1775174881921
+    },
+    {
+      "action": "اجراء assign_role_timed",
+      "detail": "كان طلب assign_role_timed للمستخدم ut.b",
+      "timestamp": 1775174836132
+    },
+    {
+      "action": "اجراء assign_role_timed",
+      "detail": "كان طلب assign_role_timed للمستخدم ut.b",
+      "timestamp": 1775174799310
+    },
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم ut.b",
+      "timestamp": 1775174752431
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775174719306
+    },
+    {
+      "action": "اجراء تشغيل الموسيقى",
+      "detail": "كان طلب تشغيل الموسيقى للمستخدم vb_dw",
+      "timestamp": 1775174681078
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775174665850
+    },
+    {
+      "action": "اجراء create_voice_channel",
+      "detail": "كان طلب create_voice_channel للمستخدم ut.b",
+      "timestamp": 1775174628373
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775174609976
+    },
+    {
+      "action": "اجراء عرض الرانك",
+      "detail": "كان طلب عرض الرانك للمستخدم ut.b",
+      "timestamp": 1775174560768
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775174540401
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775174510483
+    },
+    {
+      "action": "اجراء إسناد رتبة لعضو",
+      "detail": "كان طلب إسناد رتبة لعضو للمستخدم ut.b",
+      "timestamp": 1775174475576
+    },
+    {
+      "action": "اجراء إنشاء رتبة",
+      "detail": "كان طلب إنشاء رتبة للمستخدم ut.b",
+      "timestamp": 1775174463854
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل vb_dw إلى السيرفر",
+      "timestamp": 1775174445391
+    },
+    {
+      "action": "اجراء طرد عضو",
+      "detail": "كان طلب طرد عضو للمستخدم ut.b",
+      "timestamp": 1775174439812
+    },
+    {
+      "action": "اجراء hide_channel",
+      "detail": "كان طلب hide_channel للمستخدم ut.b",
+      "timestamp": 1775174412872
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم ut.b",
+      "timestamp": 1775174391341
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر vb_dw السيرفر",
+      "timestamp": 1775174324713
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل vb_dw إلى السيرفر",
+      "timestamp": 1775174304583
+    },
+    {
+      "action": "اجراء عرض نقاط الإدارة",
+      "detail": "كان طلب عرض نقاط الإدارة للمستخدم ut.b",
+      "timestamp": 1775174282981
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775173163700
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر vb_dw السيرفر",
+      "timestamp": 1775172664087
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775172123246
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775172111439
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775172091457
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775172072622
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل vb_dw إلى السيرفر",
+      "timestamp": 1775172059208
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775172026342
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر vb_dw السيرفر",
+      "timestamp": 1775171834495
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل vb_dw إلى السيرفر",
+      "timestamp": 1775171825026
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775083013967
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775082982636
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر vb_dw السيرفر",
+      "timestamp": 1775082973996
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل vb_dw إلى السيرفر",
+      "timestamp": 1775082959281
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ut.b مع الذكاء الاصطناعي",
+      "timestamp": 1775082951122
+    },
+    {
+      "action": "اجراء ticket_edit_content",
+      "detail": "كان طلب ticket_edit_content للمستخدم ut.b",
+      "timestamp": 1775082889200
+    },
+    {
+      "action": "اجراء setup_ticket",
+      "detail": "كان طلب setup_ticket للمستخدم ut.b",
+      "timestamp": 1775082889200
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم ut.b",
+      "timestamp": 1775082889092
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم ut.b",
+      "timestamp": 1775082888789
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم ut.b",
+      "timestamp": 1775082888743
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم ut.b",
+      "timestamp": 1775082888743
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم ut.b",
+      "timestamp": 1775082888733
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم ut.b",
+      "timestamp": 1775082888732
+    },
+    {
+      "action": "اجراء create_text_channel",
+      "detail": "كان طلب create_text_channel للمستخدم ut.b",
+      "timestamp": 1775082888730
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-04-03",
+    "count": 13,
+    "limit": 100
+  }
+}

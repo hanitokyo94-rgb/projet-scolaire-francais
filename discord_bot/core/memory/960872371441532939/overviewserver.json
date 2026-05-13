@@ -1,0 +1,77 @@
+{
+  "stats": {
+    "joins": 2,
+    "leaves": 4,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-01",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-19",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-24",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-10",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر memor10 السيرفر",
+      "timestamp": 1778371885666
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ams7k_2005_20719 السيرفر",
+      "timestamp": 1777037754433
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 1kn0 السيرفر",
+      "timestamp": 1776572891707
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر lu_.n السيرفر",
+      "timestamp": 1775776522446
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل lu_.n إلى السيرفر",
+      "timestamp": 1775187268509
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل bot1268503538523181101 إلى السيرفر",
+      "timestamp": 1775036405927
+    }
+  ]
+}

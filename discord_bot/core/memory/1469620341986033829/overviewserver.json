@@ -1,0 +1,357 @@
+{
+  "stats": {
+    "joins": 4,
+    "leaves": 3,
+    "agent_uses": 106
+  },
+  "daily_stats": [
+    {
+      "date": "2026-03-31",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 24
+    },
+    {
+      "date": "2026-04-01",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 20
+    },
+    {
+      "date": "2026-04-02",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 16
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 8
+    },
+    {
+      "date": "2026-04-06",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-16",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 4
+    },
+    {
+      "date": "2026-04-19",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-23",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 4
+    },
+    {
+      "date": "2026-04-25",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-26",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-27",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 6
+    },
+    {
+      "date": "2026-04-28",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 4
+    },
+    {
+      "date": "2026-04-29",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 4
+    },
+    {
+      "date": "2026-05-01",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 8
+    },
+    {
+      "date": "2026-05-13",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "طلب فترة تجريبية",
+      "detail": "طلب ramivkdhz. فترة تجريبية مجانية",
+      "timestamp": 1778678119879
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1777652836230
+    },
+    {
+      "action": "طلب فترة تجريبية",
+      "detail": "طلب ramivkdhz. فترة تجريبية مجانية",
+      "timestamp": 1777652611546
+    },
+    {
+      "action": "طلب فترة تجريبية",
+      "detail": "طلب ramivkdhz. فترة تجريبية مجانية",
+      "timestamp": 1777652581119
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1777652539601
+    },
+    {
+      "action": "طلب فترة تجريبية",
+      "detail": "طلب ramivkdhz. فترة تجريبية مجانية",
+      "timestamp": 1777470705393
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1777470683498
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1777397838741
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1777389524818
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1777285563213
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1777285553223
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1777283974275
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1777198955525
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Wicks إلى السيرفر",
+      "timestamp": 1777114713133
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1776964042160
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1776956786118
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر IraqBot السيرفر",
+      "timestamp": 1776955171496
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر xq0e السيرفر",
+      "timestamp": 1776617612095
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل sultanessam إلى السيرفر",
+      "timestamp": 1776369784121
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر sultanessam السيرفر",
+      "timestamp": 1776369748218
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1776362823363
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1776354663433
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل xq0e إلى السيرفر",
+      "timestamp": 1775765179504
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775763420526
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل fsee55 إلى السيرفر",
+      "timestamp": 1775752039589
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775469397898
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775175926620
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775175898311
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775175868563
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775175750893
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775144896968
+    },
+    {
+      "action": "طلب فترة تجريبية",
+      "detail": "طلب ramivkdhz. فترة تجريبية مجانية",
+      "timestamp": 1775143603438
+    },
+    {
+      "action": "طلب فترة تجريبية",
+      "detail": "طلب ramivkdhz. فترة تجريبية مجانية",
+      "timestamp": 1775143574770
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775143543847
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775143520405
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775143501324
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775124734488
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775124724299
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775061173179
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775061133298
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775061102995
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775061099166
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775061038376
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775060784697
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1775060736989
+    },
+    {
+      "action": "طلب فترة تجريبية",
+      "detail": "طلب ramivkdhz. فترة تجريبية مجانية",
+      "timestamp": 1775060683615
+    },
+    {
+      "action": "طلب فترة تجريبية",
+      "detail": "طلب ramivkdhz. فترة تجريبية مجانية",
+      "timestamp": 1775060640141
+    },
+    {
+      "action": "طلب فترة تجريبية",
+      "detail": "طلب ramivkdhz. فترة تجريبية مجانية",
+      "timestamp": 1775060610003
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث ramivkdhz. مع الذكاء الاصطناعي",
+      "timestamp": 1774979310288
+    },
+    {
+      "action": "طلب فترة تجريبية",
+      "detail": "طلب ramivkdhz. فترة تجريبية مجانية",
+      "timestamp": 1774979199565
+    }
+  ]
+}

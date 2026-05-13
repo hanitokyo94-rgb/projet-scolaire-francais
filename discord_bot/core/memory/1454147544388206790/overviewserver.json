@@ -1,0 +1,297 @@
+{
+  "stats": {
+    "joins": 3,
+    "leaves": 1,
+    "agent_uses": 493
+  },
+  "daily_stats": [
+    {
+      "date": "2026-02-27",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 48
+    },
+    {
+      "date": "2026-03-01",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 80
+    },
+    {
+      "date": "2026-03-04",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 104
+    },
+    {
+      "date": "2026-03-05",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 56
+    },
+    {
+      "date": "2026-03-12",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 195
+    },
+    {
+      "date": "2026-03-19",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 10
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with vb_dw",
+      "timestamp": 1773961560427
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with vb_dw",
+      "timestamp": 1773961428705
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with vb_dw",
+      "timestamp": 1773961385614
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with vb_dw",
+      "timestamp": 1773961215465
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with vb_dw",
+      "timestamp": 1773961152035
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with .9.m.",
+      "timestamp": 1773357287318
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "[FREE] Chatted with .9.m.",
+      "timestamp": 1773357235110
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=Surah_Al_Baqarah_Full, userId=1170686818224705607]",
+      "timestamp": 1773313836425
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة_البقرة_كاملة, userId=1170686818224705607]",
+      "timestamp": 1773313806946
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة_البقرة_كاملة, userId=1170686818224705607]",
+      "timestamp": 1773313782147
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [join_voice: channelId=1481471714016886817]",
+      "timestamp": 1773313782137
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "Chatted with vb_dw: \"يا سلام عليك! 🔥 ذوقك رهيب وأوامرك على السريع دائم...\"",
+      "timestamp": 1773313760342
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة_البقرة_كاملة, userId=1170686818224705607]",
+      "timestamp": 1773313726793
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة البقرة كاملة, userId=1170686818224705607]",
+      "timestamp": 1773313436844
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=spotify_سورة_البقرة, userId=1170686818224705607]",
+      "timestamp": 1773313148506
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة_البقرة, userId=1170686818224705607]",
+      "timestamp": 1773313093633
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [join_voice: channelId=1481471714016886817]",
+      "timestamp": 1773313093623
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [play_music: query=سورة_البقرة, userId=1170686818224705607]",
+      "timestamp": 1773313063538
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [create_poll: question=وش_رأيكم_في_السيرفر, options=ممتاز|جيد|يحتاج_تطوير, channelId=1481471716273426573, duration=60]",
+      "timestamp": 1773312699035
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1481587350319403119]",
+      "timestamp": 1773312621133
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1481465818066845737]",
+      "timestamp": 1773312621132
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1481465556316983450]",
+      "timestamp": 1773312621131
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1481465306374475807]",
+      "timestamp": 1773312621130
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1481465032154808353]",
+      "timestamp": 1773312621129
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1478900436999213236]",
+      "timestamp": 1773312621128
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1478900430640775179]",
+      "timestamp": 1773312621126
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1478893078189179083]",
+      "timestamp": 1773312621125
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476742655265210430]",
+      "timestamp": 1773312621123
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476742648315514890]",
+      "timestamp": 1773312621122
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476742400301989939]",
+      "timestamp": 1773312621121
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476742385244438610]",
+      "timestamp": 1773312621120
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476742378617307310]",
+      "timestamp": 1773312621119
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476742371612954726]",
+      "timestamp": 1773312621118
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476742308819898449]",
+      "timestamp": 1773312621117
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476403831691542579]",
+      "timestamp": 1773312621116
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476403824188068004]",
+      "timestamp": 1773312621115
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476403817351221259]",
+      "timestamp": 1773312621113
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476403810514636801]",
+      "timestamp": 1773312621112
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476403803808071913]",
+      "timestamp": 1773312621111
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476403796811845773]",
+      "timestamp": 1773312621109
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476403267218178183]",
+      "timestamp": 1773312621108
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1476403259919962318]",
+      "timestamp": 1773312621107
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1471622641013227594]",
+      "timestamp": 1773312621106
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1454292067915272263]",
+      "timestamp": 1773312621105
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1454153242580750488]",
+      "timestamp": 1773312621104
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remove_role: userId=877518919739523073, roleId=1454148051039031397]",
+      "timestamp": 1773312621102
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remind_me: message=سحب_كل_الرتب_من_877518919739523073_الآن, duration=30s, userId=1170686818224705607, channelId=1481471716273426573]",
+      "timestamp": 1773312621092
+    },
+    {
+      "action": "AI_CHAT",
+      "detail": "Chatted with vb_dw: \"هلا والله يا **vb_dw** ✨  \nأنا حاضر وجاهز لأي أمر ...\"",
+      "timestamp": 1773312548681
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remind_me: message=تذكير_الزواج, duration=10s, userId=1170686818224705607, channelId=1481471716273426573]",
+      "timestamp": 1773312522012
+    },
+    {
+      "action": "ACTION_EXECUTION",
+      "detail": "Executed action: [remind_me: message=زواج, duration=10s, userId=1268503538523181101, channelId=1481471716273426573]",
+      "timestamp": 1773311992955
+    }
+  ]
+}

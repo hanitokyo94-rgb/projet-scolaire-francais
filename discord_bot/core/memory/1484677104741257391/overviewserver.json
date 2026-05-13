@@ -1,0 +1,65 @@
+{
+  "stats": {
+    "joins": 1,
+    "leaves": 1,
+    "agent_uses": 8
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-02",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 6
+    },
+    {
+      "date": "2026-04-12",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-16",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر - Storiva Assistant السيرفر",
+      "timestamp": 1776343167773
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل - Magic System إلى السيرفر",
+      "timestamp": 1776029354435
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث 2hgo مع الذكاء الاصطناعي",
+      "timestamp": 1775216205576
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث 2hgo مع الذكاء الاصطناعي",
+      "timestamp": 1775216175782
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث 2hgo مع الذكاء الاصطناعي",
+      "timestamp": 1775216109963
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث 2hgo مع الذكاء الاصطناعي",
+      "timestamp": 1775170204378
+    }
+  ]
+}

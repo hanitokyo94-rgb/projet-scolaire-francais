@@ -1,0 +1,69 @@
+{
+  "1454147544388206790": {
+    "config": {
+      "name": "Ticket Panel #1",
+      "type": "embed",
+      "buttonStyle": "Primary",
+      "embeds": [
+        {
+          "author": {
+            "name": "",
+            "icon_url": ""
+          },
+          "title": "Contact Support",
+          "description": "Click below to open a ticket",
+          "thumbnail": "",
+          "image": "",
+          "footer": {
+            "text": "",
+            "icon_url": ""
+          },
+          "color": ""
+        }
+      ],
+      "mode": "button",
+      "options": [
+        {
+          "label": "TNew Option",
+          "role": "",
+          "category": "",
+          "emoji": "💎"
+        },
+        {
+          "label": "New Option",
+          "role": "",
+          "category": "",
+          "emoji": "<:emoji_1:1479618995115262063>"
+        },
+        {
+          "label": "🎉 اضغط هنا للفوز",
+          "role": "1454147544388206790",
+          "category": "1478780168599502889",
+          "emoji": "🎁"
+        },
+        {
+          "label": "🎉 اضغط للمشاركة",
+          "role": "1454147544388206790",
+          "category": "1478780168599502889",
+          "emoji": "🎁"
+        }
+      ],
+      "features": [
+        "transcript",
+        "member_manage",
+        "mention_admin"
+      ],
+      "targetChannel": "1478780114300043274",
+      "id": "1454147544388206790",
+      "embed": {
+        "title": "🎁 قيفواي جديد",
+        "description": "اضغط الزر للدخول في القيفواي"
+      },
+      "activeTickets": {}
+    },
+    "guildId": "1454147544388206790",
+    "channelId": "1478780114300043274",
+    "updatedAt": "2026-03-11T22:01:21.800Z",
+    "messageId": "1481411741559558165"
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "stats": {
+    "joins": 13,
+    "leaves": 6,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-08",
+      "joins": 3,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-10",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-12",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-18",
+      "joins": 4,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-19",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-20",
+      "joins": 3,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-26",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-27",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-08",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-10",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر wug9 السيرفر",
+      "timestamp": 1778419702133
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 3aco السيرفر",
+      "timestamp": 1778262356580
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 3gqk السيرفر",
+      "timestamp": 1777276827556
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 3gqk إلى السيرفر",
+      "timestamp": 1777276793780
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 3z86 السيرفر",
+      "timestamp": 1777206162887
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 3z86 إلى السيرفر",
+      "timestamp": 1776690596535
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ServerStats إلى السيرفر",
+      "timestamp": 1776690031885
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Sapphire إلى السيرفر",
+      "timestamp": 1776688822470
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر x7vju السيرفر",
+      "timestamp": 1776615584484
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل x7vju إلى السيرفر",
+      "timestamp": 1776615571816
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل StickyBot إلى السيرفر",
+      "timestamp": 1776547108561
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ProPal إلى السيرفر",
+      "timestamp": 1776547093456
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Nova إلى السيرفر",
+      "timestamp": 1776546534265
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 1_ub إلى السيرفر",
+      "timestamp": 1776508765255
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر _.h.l السيرفر",
+      "timestamp": 1776036824130
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل no_.6x إلى السيرفر",
+      "timestamp": 1775834609411
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 0xwj. إلى السيرفر",
+      "timestamp": 1775683927135
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل omar_taha525 إلى السيرفر",
+      "timestamp": 1775680107143
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل skar140 إلى السيرفر",
+      "timestamp": 1775650520114
+    }
+  ]
+}

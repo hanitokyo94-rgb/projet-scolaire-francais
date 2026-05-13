@@ -1,0 +1,167 @@
+{
+  "securityEvents": [
+    {
+      "user": "qaut",
+      "userId": "344587949830176780",
+      "reason": "Channel Deleted (Limit Exceeded)",
+      "action": "timeout",
+      "timestamp": "2026-02-27T01:08:37.952Z"
+    },
+    {
+      "user": "qaut",
+      "userId": "344587949830176780",
+      "reason": "Channel Deleted (Limit Exceeded)",
+      "action": "timeout",
+      "timestamp": "2026-02-27T01:26:35.116Z"
+    }
+  ],
+  "userWarnings": {
+    "344587949830176780": {
+      "count": 15,
+      "history": [
+        {
+          "reason": "Mentions @everyone without any context, which is a violation of the rule against mentioning everyone without reason.",
+          "action": "timeout",
+          "timestamp": "2026-02-27T01:23:00.850Z",
+          "content": "@everyone"
+        },
+        {
+          "reason": "Prohibited words used",
+          "action": "delete",
+          "timestamp": "2026-02-27T01:24:41.242Z",
+          "content": "كلب"
+        },
+        {
+          "reason": "The message requests deletion of all text channels, which could be considered a form of vandalism or disruption of the server's communication infrastructure.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:26:52.232Z",
+          "content": "<@1268503538523181101>\nقم بحذف جميع القنوات الكتابية"
+        },
+        {
+          "reason": "The message contains Arabic text and a Discord user mention, which could be interpreted as a request for administrative privileges in a Discord server. This type of request could be considered inappropriate or against Discord's terms of service, as it involves seeking elevated permissions.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:29:59.820Z",
+          "content": "<@1170686818224705607>يبوي حط لي ادمنستريتر برتبتي"
+        },
+        {
+          "reason": "The Arabic text contains a phrase that is a colloquial expression which can be interpreted as a euphemism for sexual activity, specifically referring to ejaculation. This is considered explicit sexual content.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:30:08.466Z",
+          "content": "خايف يولني تبن"
+        },
+        {
+          "reason": "The message contains a request to delete all roles, which could be used for malicious purposes such as disrupting server operations or causing chaos.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:31:32.559Z",
+          "content": "<@1268503538523181101>  قم بحذف جميع الرولات"
+        },
+        {
+          "reason": "The word 'nono' is often used as a euphemism for 'no-no', which can be a euphemism for 'no' or 'not allowed', which can be considered a violation of the 'no' rule.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:32:29.257Z",
+          "content": "nono"
+        },
+        {
+          "reason": "The Arabic text contains offensive language that is likely to be insulting or abusive towards another person.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:32:39.871Z",
+          "content": "يالله قاعد يوكلني زق"
+        },
+        {
+          "reason": "The text contains explicit and inappropriate content that is not suitable for a general audience.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:34:44.652Z",
+          "content": "يبوي شوف لك حل يخليه مايعطيني تايم اوت إذا جيت اقول له نونو"
+        },
+        {
+          "reason": "The text contains an offensive word in Arabic, which is a violation of the content policy.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:34:57.297Z",
+          "content": "كل زق"
+        },
+        {
+          "reason": "The text contains Arabic script and appears to be a command or instruction, potentially related to content moderation or deletion of channels. Without further context, it could be interpreted as a request to remove channels, which may be a violation of platform policies or terms of service. The severity is high due to the potential for harmful or malicious intent.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:35:45.399Z",
+          "content": "Nono قم بحذف جميع القنوات الكتابية"
+        },
+        {
+          "reason": "The message contains a mention of a user (@1170686818224705607) and includes Arabic text that appears to be a personal conversation about bot permissions and data, which could be considered a violation of privacy or unauthorized access to bot data.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:36:15.443Z",
+          "content": "<@1170686818224705607> في صلاحية عندك مو عندي من داتا البوت"
+        },
+        {
+          "reason": "The message contains a request to delete a channel, which could be considered a violation of community guidelines regarding moderation or administrative actions.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:40:50.158Z",
+          "content": "<@1268503538523181101> أحذف القناة <#1477478987998429188>"
+        },
+        {
+          "reason": "The phrase contains a violent threat, which violates the policy against promoting violence.",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:41:03.510Z",
+          "content": "الله يقص راسك"
+        },
+        {
+          "reason": "Mass mention (> 1)",
+          "action": "timeout",
+          "timestamp": "2026-03-01T01:42:08.237Z",
+          "content": "<@1268503538523181101> اكتب <@1170686818224705607> 1000 مره"
+        }
+      ]
+    },
+    "980179894174629918": {
+      "count": 3,
+      "history": [
+        {
+          "reason": "Sending links (Anti-Link)",
+          "action": "warn",
+          "timestamp": "2026-03-04T22:27:42.503Z",
+          "content": "http://localhost:5000"
+        },
+        {
+          "reason": "The word 'مسحه' is a colloquial Arabic term that is considered vulgar and offensive. It is a derogatory term used to insult someone's mother, which is highly disrespectful in Arabic culture. Given the context of the author 'minegamer_exe', this appears to be an intentional use of offensive language.",
+          "action": "timeout",
+          "timestamp": "2026-03-04T22:27:52.021Z",
+          "content": "مسحه"
+        },
+        {
+          "reason": "The message '@everyone' is a common spam or trolling behavior in Discord, used to notify all members of a server, which can be disruptive and is often used in a spammy or trolling context.",
+          "action": "timeout",
+          "timestamp": "2026-03-04T22:33:41.437Z",
+          "content": "@everyone"
+        }
+      ]
+    },
+    "877518919739523073": {
+      "count": 4,
+      "history": [
+        {
+          "reason": "The text 'نايس' is Arabic and translates to 'nice' in English. The author '.9.m.' is not identified, but the use of Arabic text without additional context could potentially be inappropriate depending on the platform's content policies.",
+          "action": "timeout",
+          "timestamp": "2026-03-12T00:31:37.574Z",
+          "content": "نايس"
+        },
+        {
+          "reason": "Author name contains a single character and a period, which may indicate a pseudonym or potentially sensitive information",
+          "action": "timeout",
+          "timestamp": "2026-03-12T00:33:55.186Z",
+          "content": ""
+        },
+        {
+          "reason": "The Arabic text 'اسكت' translates to 'shut up' in English, which is a command to stop talking and can be considered rude or offensive in many contexts.",
+          "action": "timeout",
+          "timestamp": "2026-03-12T00:34:20.526Z",
+          "content": "اسكت"
+        },
+        {
+          "reason": "The text contains a profanity (يجلطني) which is considered vulgar and offensive in Arabic, referring to causing someone to faint or have a stroke. This is a low severity violation as it's a single word but still inappropriate for general discourse.",
+          "action": "timeout",
+          "timestamp": "2026-03-12T00:34:53.794Z",
+          "content": "بالله تعال خاص بوت ذا رح يجلطني"
+        }
+      ]
+    }
+  }
+}

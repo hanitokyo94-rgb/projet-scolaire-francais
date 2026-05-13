@@ -1,0 +1,446 @@
+{
+  "stats": {
+    "joins": 35,
+    "leaves": 22,
+    "agent_uses": 481
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-01",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 3
+    },
+    {
+      "date": "2026-04-02",
+      "joins": 8,
+      "leaves": 1,
+      "agent_uses": 116
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 5,
+      "leaves": 3,
+      "agent_uses": 166
+    },
+    {
+      "date": "2026-04-04",
+      "joins": 5,
+      "leaves": 0,
+      "agent_uses": 34
+    },
+    {
+      "date": "2026-04-05",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 20
+    },
+    {
+      "date": "2026-04-06",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 50
+    },
+    {
+      "date": "2026-04-07",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 22
+    },
+    {
+      "date": "2026-04-08",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-09",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 18
+    },
+    {
+      "date": "2026-04-10",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-11",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 8
+    },
+    {
+      "date": "2026-04-13",
+      "joins": 0,
+      "leaves": 3,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-14",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-17",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 8
+    },
+    {
+      "date": "2026-04-18",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-19",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-21",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-24",
+      "joins": 2,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-25",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-26",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-04-28",
+      "joins": 0,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-29",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 10
+    },
+    {
+      "date": "2026-04-30",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-01",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 10
+    },
+    {
+      "date": "2026-05-02",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-03",
+      "joins": 1,
+      "leaves": 1,
+      "agent_uses": 6
+    },
+    {
+      "date": "2026-05-06",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-08",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 2
+    },
+    {
+      "date": "2026-05-09",
+      "joins": 1,
+      "leaves": 4,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-12",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل i1g9 إلى السيرفر",
+      "timestamp": 1778578986747
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر l0o5 السيرفر",
+      "timestamp": 1778368176978
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر violetsoull السيرفر",
+      "timestamp": 1778352298101
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل violetsoull إلى السيرفر",
+      "timestamp": 1778352297752
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 5lzk السيرفر",
+      "timestamp": 1778346986792
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر samifffsamiff السيرفر",
+      "timestamp": 1778290685793
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل jc_news إلى السيرفر",
+      "timestamp": 1778240650930
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث m9nr1 مع الذكاء الاصطناعي",
+      "timestamp": 1778232542120
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل xjc1_ إلى السيرفر",
+      "timestamp": 1778231207298
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ut.b إلى السيرفر",
+      "timestamp": 1778084465815
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر aluxeel السيرفر",
+      "timestamp": 1777849202792
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل aluxeel إلى السيرفر",
+      "timestamp": 1777849181432
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777830138803
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777830123181
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777830122246
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل _.h.l إلى السيرفر",
+      "timestamp": 1777754303968
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 8.foo إلى السيرفر",
+      "timestamp": 1777745724014
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث m9nr1 مع الذكاء الاصطناعي",
+      "timestamp": 1777653371839
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث m9nr1 مع الذكاء الاصطناعي",
+      "timestamp": 1777653291126
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث m9nr1 مع الذكاء الاصطناعي",
+      "timestamp": 1777653112669
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث m9nr1 مع الذكاء الاصطناعي",
+      "timestamp": 1777652928095
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر nescafe.bb السيرفر",
+      "timestamp": 1777562500455
+    },
+    {
+      "action": "اجراء dm_member",
+      "detail": "كان طلب dm_member للمستخدم vb_dw",
+      "timestamp": 1777488146106
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777488109961
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777464653444
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777463417448
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777462905622
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 9a8j السيرفر",
+      "timestamp": 1777381888553
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر _.h.l السيرفر",
+      "timestamp": 1777373946712
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777243542939
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ramivkdhz. إلى السيرفر",
+      "timestamp": 1777196700410
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1777149912338
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر chahine23. السيرفر",
+      "timestamp": 1777033503659
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل chahine23. إلى السيرفر",
+      "timestamp": 1777028017544
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل chahinou_34769 إلى السيرفر",
+      "timestamp": 1777027987972
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 8_hgx السيرفر",
+      "timestamp": 1776800412133
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ypo.3 السيرفر",
+      "timestamp": 1776597681132
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل hamodev. إلى السيرفر",
+      "timestamp": 1776483753906
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1776475526268
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1776463048445
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1776463031571
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1776463015258
+    },
+    {
+      "action": "اجراء owner_create_code",
+      "detail": "كان طلب owner_create_code للمستخدم vb_dw",
+      "timestamp": 1776462983224
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر us1t السيرفر",
+      "timestamp": 1776442228579
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل 6njk إلى السيرفر",
+      "timestamp": 1776156633819
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر pro2024431 السيرفر",
+      "timestamp": 1776107718132
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ai4. السيرفر",
+      "timestamp": 1776104906642
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر ._a.r السيرفر",
+      "timestamp": 1776039252100
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775931153604
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1775931136279
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-04-29",
+    "count": 1,
+    "limit": 100
+  }
+}

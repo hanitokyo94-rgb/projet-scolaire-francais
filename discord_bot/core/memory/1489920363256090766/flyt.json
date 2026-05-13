@@ -1,0 +1,74 @@
+{
+  "actionsCount": 12,
+  "stats": {
+    "daily": {
+      "2026-04-04": 2,
+      "2026-04-05": 2,
+      "2026-04-06": 8
+    },
+    "totalActions": 12
+  },
+  "details": [
+    {
+      "timestamp": 1775444464493,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775444434477,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775444395490,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775444388307,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775444054493,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775444036246,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775444016808,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775444011599,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775423849932,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775423846342,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775295197579,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1775295167570,
+      "userId": "877518919739523073",
+      "type": "agent_use"
+    }
+  ],
+  "isPro": false
+}

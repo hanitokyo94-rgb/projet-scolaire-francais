@@ -1,0 +1,112 @@
+{
+  "actionsCount": 19,
+  "stats": {
+    "daily": {
+      "2026-03-01": 6,
+      "2026-04-03": 2,
+      "2026-04-04": 5,
+      "2026-04-06": 2,
+      "2026-04-12": 3,
+      "2026-05-07": 1
+    },
+    "totalActions": 19
+  },
+  "details": [
+    {
+      "timestamp": 1778172202765,
+      "userId": "1371268140243222678",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776017667824,
+      "userId": "1487462250343301271",
+      "type": "join"
+    },
+    {
+      "timestamp": 1776017303086,
+      "userId": "1487557068935401612",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1776011485918,
+      "userId": "1487557068935401612",
+      "type": "join"
+    },
+    {
+      "timestamp": 1775485759941,
+      "userId": "1146215554663862372",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775485759335,
+      "userId": "1487462250343301271",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775336822757,
+      "userId": "1487462250343301271",
+      "type": "join"
+    },
+    {
+      "timestamp": 1775295146425,
+      "userId": "917861489505890376",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775295135621,
+      "userId": "917861489505890376",
+      "type": "join"
+    },
+    {
+      "timestamp": 1775295132691,
+      "userId": "917861489505890376",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775294153896,
+      "userId": "917861489505890376",
+      "type": "join"
+    },
+    {
+      "timestamp": 1775253274321,
+      "userId": "1396493627781283910",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775248382518,
+      "userId": "1327691789900976209",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1772329125472,
+      "userId": "344587949830176780",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1772329124855,
+      "userId": "344587949830176780",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1772329094913,
+      "userId": "344587949830176780",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1772329094345,
+      "userId": "344587949830176780",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1772329067141,
+      "userId": "344587949830176780",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1772329065412,
+      "userId": "344587949830176780",
+      "type": "agent_use"
+    }
+  ],
+  "isPro": false
+}

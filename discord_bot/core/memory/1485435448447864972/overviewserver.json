@@ -1,0 +1,22 @@
+{
+  "stats": {
+    "joins": 1,
+    "leaves": 0,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-30",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ProBot ✨ إلى السيرفر",
+      "timestamp": 1777564510475
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "stats": {
+    "joins": 5,
+    "leaves": 0,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-24",
+      "joins": 3,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-25",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-08",
+      "joins": 1,
+      "leaves": 0,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Sjwj إلى السيرفر",
+      "timestamp": 1778199798857
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Tik tok إلى السيرفر",
+      "timestamp": 1777108967209
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Nexora إلى السيرفر",
+      "timestamp": 1777055448316
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل app cream إلى السيرفر",
+      "timestamp": 1777004614619
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل ddos إلى السيرفر",
+      "timestamp": 1776997719858
+    }
+  ]
+}

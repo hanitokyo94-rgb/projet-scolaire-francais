@@ -1,0 +1,89 @@
+{
+  "stats": {
+    "joins": 1,
+    "leaves": 11,
+    "agent_uses": 0
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-01",
+      "joins": 0,
+      "leaves": 1,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 1,
+      "leaves": 2,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-11",
+      "joins": 0,
+      "leaves": 8,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775914945983
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Fixer السيرفر",
+      "timestamp": 1775914943104
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر PayMents Methods السيرفر",
+      "timestamp": 1775914940424
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر API Keys السيرفر",
+      "timestamp": 1775914937225
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر MesS Security السيرفر",
+      "timestamp": 1775914933631
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر MesS TempVoice السيرفر",
+      "timestamp": 1775914931190
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Verification Bot السيرفر",
+      "timestamp": 1775914931010
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر NaZahaBot السيرفر",
+      "timestamp": 1775914926314
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر Kaitun السيرفر",
+      "timestamp": 1775234872290
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر z9tv السيرفر",
+      "timestamp": 1775231335058
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Kaitun إلى السيرفر",
+      "timestamp": 1775231270746
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر DROX TOP السيرفر",
+      "timestamp": 1775055752836
+    }
+  ]
+}

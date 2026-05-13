@@ -1,0 +1,3876 @@
+[
+  {
+    "timestamp": "2026-04-06T10:42:01.232Z",
+    "data": {
+      "roles": [
+        {
+          "id": "1374017958774575277",
+          "name": "@everyone",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 0,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1374028151419703428",
+          "name": "",
+          "description": null,
+          "permissions": "4360663115235327",
+          "position": 151,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1374028518324830408",
+          "name": "Member",
+          "description": null,
+          "permissions": "576285931015681",
+          "position": 28,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1374057311932383274",
+          "name": "Bot Bixie 3",
+          "description": null,
+          "permissions": "8",
+          "position": 145,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1374055862875717752"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1374057312309743778",
+          "name": "Bot Bixie 3",
+          "description": null,
+          "permissions": "8",
+          "position": 144,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1374055862875717752"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1374057312641089609",
+          "name": "Bot Bixie 3",
+          "description": null,
+          "permissions": "8",
+          "position": 143,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1374055862875717752"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1374057313077563454",
+          "name": "Bot Bixie 3",
+          "description": null,
+          "permissions": "8",
+          "position": 142,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1374055862875717752"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1374057313597395048",
+          "name": "Bot Bixie 3",
+          "description": null,
+          "permissions": "8",
+          "position": 141,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1374055862875717752"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1374057314092318882",
+          "name": "Bot Bixie 3",
+          "description": null,
+          "permissions": "8",
+          "position": 140,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1374055862875717752"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1375045188287725591",
+          "name": "AurtMix",
+          "description": null,
+          "permissions": "2256197860196351",
+          "position": 139,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "646355012741627917"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1375287021488177213",
+          "name": "1",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 138,
+          "color": 65536,
+          "colors": {
+            "primary_color": 65536,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287032347103262",
+          "name": "2",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 137,
+          "color": 3355443,
+          "colors": {
+            "primary_color": 3355443,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287040702156891",
+          "name": "3",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 136,
+          "color": 4671303,
+          "colors": {
+            "primary_color": 4671303,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287049103605921",
+          "name": "4",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 135,
+          "color": 6250335,
+          "colors": {
+            "primary_color": 6250335,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287057554997258",
+          "name": "5",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 134,
+          "color": 7697781,
+          "colors": {
+            "primary_color": 7697781,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287065591283815",
+          "name": "6",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 133,
+          "color": 9145227,
+          "colors": {
+            "primary_color": 9145227,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287074348990546",
+          "name": "7",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 132,
+          "color": 10724259,
+          "colors": {
+            "primary_color": 10724259,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287082385145977",
+          "name": "8",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 131,
+          "color": 12105655,
+          "colors": {
+            "primary_color": 12105655,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287091122016366",
+          "name": "9",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 130,
+          "color": 13553101,
+          "colors": {
+            "primary_color": 13553101,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287099485589525",
+          "name": "10",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 129,
+          "color": 14869218,
+          "colors": {
+            "primary_color": 14869218,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287107890974791",
+          "name": "11",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 128,
+          "color": 16777215,
+          "colors": {
+            "primary_color": 16777215,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287116195565700",
+          "name": "12",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 127,
+          "color": 14204877,
+          "colors": {
+            "primary_color": 14204877,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287124689162280",
+          "name": "13",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 126,
+          "color": 13413053,
+          "colors": {
+            "primary_color": 13413053,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287133064925184",
+          "name": "14",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 125,
+          "color": 12555692,
+          "colors": {
+            "primary_color": 12555692,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287141495472128",
+          "name": "15",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 124,
+          "color": 11698332,
+          "colors": {
+            "primary_color": 11698332,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287149775290470",
+          "name": "16",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 123,
+          "color": 10906507,
+          "colors": {
+            "primary_color": 10906507,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287157916176396",
+          "name": "17",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 122,
+          "color": 10049146,
+          "colors": {
+            "primary_color": 10049146,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287166179082334",
+          "name": "18",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 121,
+          "color": 9191786,
+          "colors": {
+            "primary_color": 9191786,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287174584598530",
+          "name": "19",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 120,
+          "color": 8399962,
+          "colors": {
+            "primary_color": 8399962,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287183451230359",
+          "name": "20",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 119,
+          "color": 7546705,
+          "colors": {
+            "primary_color": 7546705,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287191751757937",
+          "name": "21",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 118,
+          "color": 6365252,
+          "colors": {
+            "primary_color": 6365252,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287200282972240",
+          "name": "22",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 117,
+          "color": 6365252,
+          "colors": {
+            "primary_color": 6365252,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287208440758312",
+          "name": "23",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 116,
+          "color": 2887754,
+          "colors": {
+            "primary_color": 2887754,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287216464597084",
+          "name": "24",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 115,
+          "color": 3411548,
+          "colors": {
+            "primary_color": 3411548,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287225369235578",
+          "name": "25",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 114,
+          "color": 4658044,
+          "colors": {
+            "primary_color": 4658044,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287233510248519",
+          "name": "26",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 113,
+          "color": 6167203,
+          "colors": {
+            "primary_color": 6167203,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287242029010954",
+          "name": "27",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 112,
+          "color": 7807182,
+          "colors": {
+            "primary_color": 7807182,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287250652237895",
+          "name": "28",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 111,
+          "color": 9120238,
+          "colors": {
+            "primary_color": 9120238,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287258852098068",
+          "name": "29",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 110,
+          "color": 10436351,
+          "colors": {
+            "primary_color": 10436351,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287266959818764",
+          "name": "30",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 109,
+          "color": 11295996,
+          "colors": {
+            "primary_color": 11295996,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287276799791155",
+          "name": "31",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 108,
+          "color": 13672957,
+          "colors": {
+            "primary_color": 13672957,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287284391481385",
+          "name": "32",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 107,
+          "color": 14466044,
+          "colors": {
+            "primary_color": 14466044,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287292796735498",
+          "name": "33",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 106,
+          "color": 14929654,
+          "colors": {
+            "primary_color": 14929654,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287300535226389",
+          "name": "34",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 105,
+          "color": 13561077,
+          "colors": {
+            "primary_color": 13561077,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287315697766461",
+          "name": "35",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 104,
+          "color": 12053498,
+          "colors": {
+            "primary_color": 12053498,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287317744582678",
+          "name": "36",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 103,
+          "color": 10343925,
+          "colors": {
+            "primary_color": 10343925,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287331497578626",
+          "name": "37",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 102,
+          "color": 8507903,
+          "colors": {
+            "primary_color": 8507903,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287334462820482",
+          "name": "38",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 101,
+          "color": 5622013,
+          "colors": {
+            "primary_color": 5622013,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287342683787325",
+          "name": "39",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 100,
+          "color": 2601459,
+          "colors": {
+            "primary_color": 2601459,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287351164534845",
+          "name": "40",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 99,
+          "color": 696550,
+          "colors": {
+            "primary_color": 696550,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287359481839626",
+          "name": "41",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 98,
+          "color": 557753,
+          "colors": {
+            "primary_color": 557753,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287367983693894",
+          "name": "42",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 97,
+          "color": 161989,
+          "colors": {
+            "primary_color": 161989,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287376338882581",
+          "name": "43",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 96,
+          "color": 352155,
+          "colors": {
+            "primary_color": 352155,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287384823824435",
+          "name": "44",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 95,
+          "color": 676727,
+          "colors": {
+            "primary_color": 676727,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287392872828929",
+          "name": "45",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 94,
+          "color": 2240037,
+          "colors": {
+            "primary_color": 2240037,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287402100424807",
+          "name": "46",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 93,
+          "color": 2438441,
+          "colors": {
+            "primary_color": 2438441,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287409964613693",
+          "name": "47",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 92,
+          "color": 2702636,
+          "colors": {
+            "primary_color": 2702636,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287418424524891",
+          "name": "48",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 91,
+          "color": 3362105,
+          "colors": {
+            "primary_color": 3362105,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287426318077994",
+          "name": "49",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 90,
+          "color": 3953473,
+          "colors": {
+            "primary_color": 3953473,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287435013001287",
+          "name": "50",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 89,
+          "color": 5403224,
+          "colors": {
+            "primary_color": 5403224,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287443183370281",
+          "name": "51",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 88,
+          "color": 7707003,
+          "colors": {
+            "primary_color": 7707003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287451756662934",
+          "name": "52",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 87,
+          "color": 9681817,
+          "colors": {
+            "primary_color": 9681817,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287459830562898",
+          "name": "53",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 86,
+          "color": 10801067,
+          "colors": {
+            "primary_color": 10801067,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287468521291836",
+          "name": "54",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 85,
+          "color": 12183233,
+          "colors": {
+            "primary_color": 12183233,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287476989722716",
+          "name": "55",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 84,
+          "color": 12841931,
+          "colors": {
+            "primary_color": 12841931,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287485407690864",
+          "name": "56",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 83,
+          "color": 16766421,
+          "colors": {
+            "primary_color": 16766421,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287493766680576",
+          "name": "57",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 82,
+          "color": 16763851,
+          "colors": {
+            "primary_color": 16763851,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287502088310945",
+          "name": "58",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 81,
+          "color": 16628410,
+          "colors": {
+            "primary_color": 16628410,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287510577709057",
+          "name": "59",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 80,
+          "color": 15838637,
+          "colors": {
+            "primary_color": 15838637,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287518899208273",
+          "name": "60",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 79,
+          "color": 16299702,
+          "colors": {
+            "primary_color": 16299702,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287527296204820",
+          "name": "61",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 78,
+          "color": 16231082,
+          "colors": {
+            "primary_color": 16231082,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287535734886421",
+          "name": "62",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 77,
+          "color": 14520721,
+          "colors": {
+            "primary_color": 14520721,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287544039866399",
+          "name": "63",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 76,
+          "color": 13272453,
+          "colors": {
+            "primary_color": 13272453,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287553456078878",
+          "name": "64",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 75,
+          "color": 12155000,
+          "colors": {
+            "primary_color": 12155000,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287560850640938",
+          "name": "65",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 74,
+          "color": 10839654,
+          "colors": {
+            "primary_color": 10839654,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287569264410708",
+          "name": "66",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 73,
+          "color": 9262164,
+          "colors": {
+            "primary_color": 9262164,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287577510150175",
+          "name": "67",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 72,
+          "color": 6113862,
+          "colors": {
+            "primary_color": 6113862,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287586020659305",
+          "name": "68",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 71,
+          "color": 6902602,
+          "colors": {
+            "primary_color": 6902602,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287594530898020",
+          "name": "69",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 70,
+          "color": 7691608,
+          "colors": {
+            "primary_color": 7691608,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287602592223274",
+          "name": "70",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 69,
+          "color": 8677731,
+          "colors": {
+            "primary_color": 8677731,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287611102331073",
+          "name": "71",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 68,
+          "color": 9663855,
+          "colors": {
+            "primary_color": 9663855,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287619465773127",
+          "name": "72",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 67,
+          "color": 10849415,
+          "colors": {
+            "primary_color": 10849415,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287628076679268",
+          "name": "73",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 66,
+          "color": 12034975,
+          "colors": {
+            "primary_color": 12034975,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287636310102097",
+          "name": "74",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 65,
+          "color": 13220535,
+          "colors": {
+            "primary_color": 13220535,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287644803825674",
+          "name": "75",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 64,
+          "color": 13549758,
+          "colors": {
+            "primary_color": 13549758,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287653179592764",
+          "name": "76",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 63,
+          "color": 13879237,
+          "colors": {
+            "primary_color": 13879237,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287661584973904",
+          "name": "77",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 62,
+          "color": 14274252,
+          "colors": {
+            "primary_color": 14274252,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287670053277696",
+          "name": "78",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 61,
+          "color": 15922611,
+          "colors": {
+            "primary_color": 15922611,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287678106472549",
+          "name": "79",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 60,
+          "color": 16186017,
+          "colors": {
+            "primary_color": 16186017,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287686625230912",
+          "name": "80",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 59,
+          "color": 16120919,
+          "colors": {
+            "primary_color": 16120919,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287695126827048",
+          "name": "81",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 58,
+          "color": 16645393,
+          "colors": {
+            "primary_color": 16645393,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287703569957035",
+          "name": "82",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 57,
+          "color": 14408450,
+          "colors": {
+            "primary_color": 14408450,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287711610572801",
+          "name": "83",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 56,
+          "color": 12765445,
+          "colors": {
+            "primary_color": 12765445,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287720611545201",
+          "name": "84",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 55,
+          "color": 11054852,
+          "colors": {
+            "primary_color": 11054852,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287728580853824",
+          "name": "85",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 54,
+          "color": 9804039,
+          "colors": {
+            "primary_color": 9804039,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287736583458838",
+          "name": "86",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 53,
+          "color": 8027142,
+          "colors": {
+            "primary_color": 8027142,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287745382977738",
+          "name": "87",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 52,
+          "color": 6842626,
+          "colors": {
+            "primary_color": 6842626,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287753956130836",
+          "name": "88",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 51,
+          "color": 4803072,
+          "colors": {
+            "primary_color": 4803072,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287762240143394",
+          "name": "89",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 50,
+          "color": 936258,
+          "colors": {
+            "primary_color": 936258,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287770200936519",
+          "name": "90",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 49,
+          "color": 481360,
+          "colors": {
+            "primary_color": 481360,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287779059040397",
+          "name": "91",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 48,
+          "color": 616799,
+          "colors": {
+            "primary_color": 616799,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287787473076306",
+          "name": "92",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 47,
+          "color": 491121,
+          "colors": {
+            "primary_color": 491121,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287795500712027",
+          "name": "93",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 46,
+          "color": 888706,
+          "colors": {
+            "primary_color": 888706,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287804141244426",
+          "name": "94",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 45,
+          "color": 503711,
+          "colors": {
+            "primary_color": 503711,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287812668133396",
+          "name": "95",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 44,
+          "color": 643004,
+          "colors": {
+            "primary_color": 643004,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287820842827969",
+          "name": "96",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 43,
+          "color": 7599590,
+          "colors": {
+            "primary_color": 7599590,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287829269315584",
+          "name": "97",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 42,
+          "color": 9434089,
+          "colors": {
+            "primary_color": 9434089,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287837322252369",
+          "name": "98",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 41,
+          "color": 11335150,
+          "colors": {
+            "primary_color": 11335150,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287845773901845",
+          "name": "99",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 40,
+          "color": 13500410,
+          "colors": {
+            "primary_color": 13500410,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287854447595550",
+          "name": "100",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 39,
+          "color": 16238764,
+          "colors": {
+            "primary_color": 16238764,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287862878011452",
+          "name": "101",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 38,
+          "color": 16299147,
+          "colors": {
+            "primary_color": 16299147,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287871245647872",
+          "name": "102",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 37,
+          "color": 16295540,
+          "colors": {
+            "primary_color": 16295540,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287879206699109",
+          "name": "103",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 36,
+          "color": 16752227,
+          "colors": {
+            "primary_color": 16752227,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287888018669618",
+          "name": "104",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 35,
+          "color": 16749135,
+          "colors": {
+            "primary_color": 16749135,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287896344367136",
+          "name": "105",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 34,
+          "color": 16745271,
+          "colors": {
+            "primary_color": 16745271,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287905043353711",
+          "name": "106",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 33,
+          "color": 16609563,
+          "colors": {
+            "primary_color": 16609563,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287913184759829",
+          "name": "107",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 32,
+          "color": 15621380,
+          "colors": {
+            "primary_color": 15621380,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287921526964285",
+          "name": "108",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 31,
+          "color": 13455361,
+          "colors": {
+            "primary_color": 13455361,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287929907183720",
+          "name": "109",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 30,
+          "color": 11617537,
+          "colors": {
+            "primary_color": 11617537,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1375287938308374669",
+          "name": "110",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 29,
+          "color": 9123329,
+          "colors": {
+            "primary_color": 9123329,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1377057955052130324",
+          "name": "ad.",
+          "description": null,
+          "permissions": "8",
+          "position": 147,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1377079012148641833",
+          "name": "Friend .",
+          "description": null,
+          "permissions": "1720707884502593",
+          "position": 148,
+          "color": 1513242,
+          "colors": {
+            "primary_color": 1513242,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1377268335334396055",
+          "name": "Booster Bot",
+          "description": null,
+          "permissions": "2251801157266545",
+          "position": 149,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "797339074146205706"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1377271319204200458",
+          "name": "boost",
+          "description": null,
+          "permissions": "633456136815105",
+          "position": 146,
+          "color": 5900133,
+          "colors": {
+            "primary_color": 5900133,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1377603265499496619",
+          "name": "Sx Bot",
+          "description": null,
+          "permissions": "2252076034288888",
+          "position": 150,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "696870234262339614"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1378727801108041835",
+          "name": "Assyst",
+          "description": null,
+          "permissions": "8",
+          "position": 27,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "571661221854707713"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1378872359095631947",
+          "name": "Bungeefan",
+          "description": null,
+          "permissions": "8",
+          "position": 26,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "776576494020984874"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1378882271884476489",
+          "name": "DominosBot",
+          "description": null,
+          "permissions": "2251801960644095",
+          "position": 25,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1009879744222867496"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1378882273012748331",
+          "name": "DominosBot",
+          "description": null,
+          "permissions": "2251801960644095",
+          "position": 24,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1009879744222867496"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1378882276179443724",
+          "name": "DominosBot",
+          "description": null,
+          "permissions": "2251801960644095",
+          "position": 23,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1009879744222867496"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1378882277232214100",
+          "name": "DominosBot",
+          "description": null,
+          "permissions": "2251801960644095",
+          "position": 22,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1009879744222867496"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1378882281715793922",
+          "name": "DominosBot",
+          "description": null,
+          "permissions": "2251801960644095",
+          "position": 21,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1009879744222867496"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1378886826156359773",
+          "name": "OneBump",
+          "description": null,
+          "permissions": "8",
+          "position": 20,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1028956609382199346"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1378890290911383605",
+          "name": "Spyo",
+          "description": null,
+          "permissions": "8",
+          "position": 19,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "877644741339144244"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1381025930792665101",
+          "name": "Emoji.gg Bot",
+          "description": null,
+          "permissions": "8936753581056",
+          "position": 18,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "500658624109084682"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1381025932248088739",
+          "name": "Emoji.gg Bot",
+          "description": null,
+          "permissions": "8936753581056",
+          "position": 17,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "500658624109084682"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1381746823168921644",
+          "name": "V Reaction.",
+          "description": null,
+          "permissions": "2260734956661824",
+          "position": 16,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "341987665140514817"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1381754311989661801",
+          "name": "Fate React",
+          "description": null,
+          "permissions": "2251800350681184",
+          "position": 15,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1301877228254138409"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1381757881363333144",
+          "name": "Discadia",
+          "description": null,
+          "permissions": "49",
+          "position": 14,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1222548162741538938"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1382250445455626293",
+          "name": "Tags",
+          "description": null,
+          "permissions": "8",
+          "position": 13,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1374369471929782282"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1382741635187605657",
+          "name": "ProBot ✨",
+          "description": null,
+          "permissions": "2080374975",
+          "position": 152,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "282859044593598464"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1382762471563067505",
+          "name": "تحكم برومات صوتيه by",
+          "description": null,
+          "permissions": "8",
+          "position": 12,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1382762227781599262"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1382762471642890333",
+          "name": "تحكم برومات صوتيه by",
+          "description": null,
+          "permissions": "8",
+          "position": 11,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1382762227781599262"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1382762471818793143",
+          "name": "تحكم برومات صوتيه by",
+          "description": null,
+          "permissions": "8",
+          "position": 10,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1382762227781599262"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1382762472326303827",
+          "name": "تحكم برومات صوتيه by",
+          "description": null,
+          "permissions": "8",
+          "position": 9,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1382762227781599262"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1383469173757448284",
+          "name": "Owner",
+          "description": null,
+          "permissions": "3973626432323575",
+          "position": 154,
+          "color": 1119511,
+          "colors": {
+            "primary_color": 1119511,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1385087543904698512",
+          "name": "Wicks",
+          "description": null,
+          "permissions": "8",
+          "position": 8,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "652505019920285707"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1386498829607501939",
+          "name": "LunaBot 🌙",
+          "description": null,
+          "permissions": "2251799850773848",
+          "position": 7,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "451379187031343104"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1388139670428323951",
+          "name": "TGM Secret",
+          "description": null,
+          "permissions": "8",
+          "position": 6,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1329132959042895873"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1388251747822338071",
+          "name": "Exa Bot",
+          "description": null,
+          "permissions": "2080374975",
+          "position": 5,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1230814266614087794"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1390610967578279967",
+          "name": "Server Booster",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 4,
+          "color": 16023551,
+          "colors": {
+            "primary_color": 16023551,
+            "secondary_color": 16297215,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "premium_subscriber": null
+          },
+          "flags": 0
+        },
+        {
+          "id": "1395162925433491530",
+          "name": "Tokens Tool V2",
+          "description": null,
+          "permissions": "8",
+          "position": 3,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1393275249058910370"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1395164436171456525",
+          "name": "X BOOST TOOL V2",
+          "description": null,
+          "permissions": "8",
+          "position": 2,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1393274806618816522"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1490652135233290355",
+          "name": "DROX TOP",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1386652339179622504"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1490654679171076126",
+          "name": "Bot",
+          "description": null,
+          "permissions": "1721826618638327",
+          "position": 153,
+          "color": 9807270,
+          "colors": {
+            "primary_color": 9807270,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        }
+      ],
+      "channels": [
+        {
+          "id": "1374050289996271676",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "Server",
+          "parent_id": null,
+          "position": 5,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1374050400109592696",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "ticket",
+          "parent_id": null,
+          "position": 7,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1374050564974837760",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "tickets",
+          "parent_id": null,
+          "position": 8,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1374050643819630687",
+          "type": 0,
+          "last_message_id": "1466091103248846920",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "ticket",
+          "parent_id": "1374050400109592696",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 13,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1374052250581733427",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "admin Only",
+          "parent_id": null,
+          "position": 10,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ]
+        },
+        {
+          "id": "1374054972840214659",
+          "type": 0,
+          "last_message_id": "1490660415292837981",
+          "flags": 0,
+          "last_pin_timestamp": "2025-05-27T23:07:54+00:00",
+          "guild_id": "1374017958774575277",
+          "name": "admin",
+          "parent_id": "1374052250581733427",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 15,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1374057712593146031",
+          "type": 0,
+          "last_message_id": "1490656757574533191",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "welcome",
+          "parent_id": "1374050289996271676",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 6,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1374668670298493001",
+          "type": 0,
+          "last_message_id": "1490654166048182494",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "news",
+          "parent_id": "1374050289996271676",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 8,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1375285595601109084",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "voice",
+          "parent_id": null,
+          "position": 12,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1375285949231005756",
+          "type": 2,
+          "last_message_id": "1386500123026129068",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "AFK",
+          "parent_id": "1375285595601109084",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 0,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1375288717316460726",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "important log",
+          "parent_id": null,
+          "position": 11,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ]
+        },
+        {
+          "id": "1375289139255185490",
+          "type": 0,
+          "last_message_id": "1490656524048007209",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "log",
+          "parent_id": "1375288717316460726",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 18,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1375302169905070100",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "Bixie",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1375302259793199204",
+          "type": 0,
+          "last_message_id": "1404813377997377598",
+          "flags": 0,
+          "last_pin_timestamp": "2025-05-27T23:07:25+00:00",
+          "guild_id": "1374017958774575277",
+          "name": "chat",
+          "parent_id": "1375302169905070100",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 2,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1375302281012187208",
+          "type": 0,
+          "last_message_id": "1400064705116241920",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "cmd",
+          "parent_id": "1375302169905070100",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 3,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1375302382942027896",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "tyre",
+          "parent_id": "1375302169905070100",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 4,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1377603910667075646",
+          "type": 0,
+          "last_message_id": "1405651977257619607",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "log-boost",
+          "parent_id": "1377604894407786527",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 21,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "2048"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1377604894407786527",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "boost log all",
+          "parent_id": null,
+          "position": 13,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1377605012557008926",
+          "type": 0,
+          "last_message_id": "1390613517358338159",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "orders-boost",
+          "parent_id": "1377604894407786527",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 20,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1378727891784826880",
+          "type": 0,
+          "last_message_id": "1382252197399756880",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "أدوات",
+          "parent_id": "1378728120177262753",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 14,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1378728120177262753",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "Tools",
+          "parent_id": null,
+          "position": 9,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1378734430151114792",
+          "type": 0,
+          "last_message_id": "1395159711376212159",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "admin・cmd",
+          "parent_id": "1374052250581733427",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 16,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            },
+            {
+              "id": "1383469173757448284",
+              "type": 0,
+              "allow": "1024",
+              "deny": "0"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1378893108678230078",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "log-entry",
+          "parent_id": "1375288717316460726",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 19,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1382760227945971883",
+          "type": 0,
+          "last_message_id": "1403062405793058837",
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "حمايه",
+          "parent_id": "1375288717316460726",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 17,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ],
+          "nsfw": false
+        }
+      ],
+      "emojis": [
+        {
+          "id": "1374029299597705236",
+          "name": "emoji_1",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1374029323492921467",
+          "name": "emoji_2",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381026713349128415",
+          "name": "BadgeEarlyVerifiedBotDeveloper",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381026747415265427",
+          "name": "BadgeHypeSquadEvents",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381026772019314812",
+          "name": "BadgeHypeSquadOnline",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381026806999552000",
+          "name": "BoostersKN",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381026897265426444",
+          "name": "CR_174",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        },
+        {
+          "id": "1381026953645134018",
+          "name": "StarNitroBooster",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381026998092042271",
+          "name": "SlashCommands",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381027039305400521",
+          "name": "user",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381027102253514905",
+          "name": "OOG",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381027150915829912",
+          "name": "OOG",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        },
+        {
+          "id": "1381027219639505077",
+          "name": "OOG",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381027294855954613",
+          "name": "OOG",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        },
+        {
+          "id": "1381027349075591298",
+          "name": "OOG",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        },
+        {
+          "id": "1381027406055342182",
+          "name": "OOG",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381027431711772692",
+          "name": "OOG",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        },
+        {
+          "id": "1381027467678191757",
+          "name": "OOG",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        },
+        {
+          "id": "1381027564499238943",
+          "name": "OOG",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381027640684580864",
+          "name": "oog",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381027706472501310",
+          "name": "OOG",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        },
+        {
+          "id": "1381027799439118386",
+          "name": "oog",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": true,
+          "available": true
+        },
+        {
+          "id": "1381028010664136855",
+          "name": "VT47",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1381029837564674161",
+          "name": "parceria",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1385088743987220611",
+          "name": "DT_Ticket",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1395159413790216212",
+          "name": "emoji_26",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1395159432715042969",
+          "name": "emoji_26",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1395159447860547584",
+          "name": "emoji_27",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1395159462079234068",
+          "name": "emoji_28",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1395159479225417830",
+          "name": "emoji_29",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        },
+        {
+          "id": "1395159495038210088",
+          "name": "emoji_30",
+          "roles": [],
+          "require_colons": true,
+          "managed": false,
+          "animated": false,
+          "available": true
+        }
+      ],
+      "categories": [
+        {
+          "id": "1374050289996271676",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "Server",
+          "parent_id": null,
+          "position": 5,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1374050400109592696",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "ticket",
+          "parent_id": null,
+          "position": 7,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1374050564974837760",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "tickets",
+          "parent_id": null,
+          "position": 8,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1374052250581733427",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "admin Only",
+          "parent_id": null,
+          "position": 10,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ]
+        },
+        {
+          "id": "1375285595601109084",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "voice",
+          "parent_id": null,
+          "position": 12,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1375288717316460726",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "important log",
+          "parent_id": null,
+          "position": 11,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1049600"
+            }
+          ]
+        },
+        {
+          "id": "1375302169905070100",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "Bixie",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1377604894407786527",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "boost log all",
+          "parent_id": null,
+          "position": 13,
+          "permission_overwrites": [
+            {
+              "id": "1374017958774575277",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ]
+        },
+        {
+          "id": "1378728120177262753",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1374017958774575277",
+          "name": "Tools",
+          "parent_id": null,
+          "position": 9,
+          "permission_overwrites": []
+        }
+      ]
+    }
+  }
+]

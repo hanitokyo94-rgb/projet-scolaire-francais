@@ -1,0 +1,90 @@
+{
+  "stats": {
+    "joins": 6,
+    "leaves": 2,
+    "agent_uses": 6
+  },
+  "daily_stats": [
+    {
+      "date": "2026-04-02",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 6
+    },
+    {
+      "date": "2026-04-03",
+      "joins": 3,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-04-04",
+      "joins": 2,
+      "leaves": 0,
+      "agent_uses": 0
+    },
+    {
+      "date": "2026-05-08",
+      "joins": 1,
+      "leaves": 2,
+      "agent_uses": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "دخول عضو",
+      "detail": "دخل r.2tr إلى السيرفر",
+      "timestamp": 1778214193115
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر 🕋 Ayat・آيات السيرفر",
+      "timestamp": 1778213526005
+    },
+    {
+      "action": "خروج عضو",
+      "detail": "غادر POOM السيرفر",
+      "timestamp": 1778213504587
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Kick Alerts 🔔 إلى السيرفر",
+      "timestamp": 1775322705029
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Clover إلى السيرفر",
+      "timestamp": 1775305475188
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل POOM إلى السيرفر",
+      "timestamp": 1775212016893
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل SOLAY Games إلى السيرفر",
+      "timestamp": 1775203273192
+    },
+    {
+      "action": "دخول عضو",
+      "detail": "دخل Central Bank. إلى السيرفر",
+      "timestamp": 1775201915933
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث prime_seahorse_52648 مع الذكاء الاصطناعي",
+      "timestamp": 1775128859026
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث prime_seahorse_52648 مع الذكاء الاصطناعي",
+      "timestamp": 1775128837477
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث prime_seahorse_52648 مع الذكاء الاصطناعي",
+      "timestamp": 1775128818611
+    }
+  ]
+}

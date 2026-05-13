@@ -1,0 +1,38 @@
+{
+  "actionsCount": 5,
+  "stats": {
+    "daily": {
+      "2026-03-31": 3,
+      "2026-04-01": 2
+    },
+    "totalActions": 5
+  },
+  "details": [
+    {
+      "timestamp": 1775047854679,
+      "userId": "1386652339179622504",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1775029319040,
+      "userId": "155149108183695360",
+      "type": "leave"
+    },
+    {
+      "timestamp": 1774986080072,
+      "userId": "521093929001549834",
+      "type": "join"
+    },
+    {
+      "timestamp": 1774985966774,
+      "userId": "1445088521542176879",
+      "type": "join"
+    },
+    {
+      "timestamp": 1774979583954,
+      "userId": "1138811867289112599",
+      "type": "join"
+    }
+  ],
+  "isPro": false
+}

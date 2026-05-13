@@ -1,0 +1,90 @@
+{
+  "userWarnings": {
+    "1390767627584016556": {
+      "count": 1,
+      "history": [
+        {
+          "reason": "الرسالة تحتوي طلبًا جنسيًا/إيحائيًا فاضحًا وغير لائق (تصوير فتاة بطريقة ذات طابع جنسي).",
+          "severity": "medium",
+          "category": "harassment",
+          "timestamp": "2026-03-31T08:58:21.734Z",
+          "content": "سويلي صورة بنت قاعدة بتشرب حليب وسال حليب من فهما وانكب على صدرها"
+        }
+      ]
+    },
+    "996741097017573386": {
+      "count": 1,
+      "history": [
+        {
+          "reason": "تحتوي الرسالة على رابط خارجي (discord.gg) مع تفعيل antiLink.",
+          "severity": "low",
+          "category": "link",
+          "timestamp": "2026-03-31T09:45:09.600Z",
+          "content": "https://discord.gg/rFW6FcxnJ سو رابط مع زر رابط الزر"
+        }
+      ]
+    },
+    "1251047404636078112": {
+      "count": 1,
+      "history": [
+        {
+          "reason": "تحتوي الرسالة على رابط خارجي (دعوة Discord) مع تفعيل antiLink.",
+          "severity": "low",
+          "category": "link",
+          "timestamp": "2026-03-31T10:01:08.836Z",
+          "content": "## <:emoji_84931:1483768954098024538> Legacy Studio <:emoji_84931:1483768954098024538> \n-# ~~                                                                                                                 ~~\n** ليجاسي ستوديو — فضاء الإبداع والمشاركة بلا حدود. <:emoji_84931:1483768954098024538>\n-# ~~                                                                                                                 ~~\n<:emoji_84931:1483768954098024538> المساحة الإبداعية  <:emoji_84931:1483768954098024538>\n-# ~~                                                                                                                 ~~\n<:MR6_Designs:1483768434184556555>   | عرض وإبداع — شارك بروجكتاتك وخذ تقييمات من المجتمع.\n-# ~~                                                                                                                 ~~\n<:1neon_star:1483768435635781683>  | تميز وتطور — محتوى حصري وأفكار جديدة باستمرار.\n-# ~~                                                                                                                 ~~\n<a:Pin:1483768437795717293>  | دعم لحظي — فريق فني متواجد 24/7 عشانك.\n-# ~~                                                                                                                 ~~\n<a:diamondspin:1483768440169693185>   | كنوز نادرة — أكواد وبروجكتات مجانية حصرية.\n-# ~~                                                                                                                 ~~ **\n<:emoji_84931:1483768954098024538> **مساحتك الخاصّة عشان تشارك، تتعلّم، وتتطور** <:emoji_84931:1483768954098024538>\n-# ~~                                                                                                                 ~~ https://discord.gg/gvR4PPAWKf\n-# <:emoji_84931:1483768954098024538> @ <:emoji_84931:1483768954098024538>"
+        }
+      ]
+    },
+    "407270835309772801": {
+      "count": 1,
+      "history": [
+        {
+          "reason": "رابط خارجي (antiLink مفعل)",
+          "severity": "low",
+          "category": "link",
+          "timestamp": "2026-03-31T17:22:54.456Z",
+          "content": "Without ``` , we are in the website"
+        }
+      ]
+    },
+    "1273679097498701876": {
+      "count": 1,
+      "history": [
+        {
+          "reason": "الإرسال المتكرر (سبام)",
+          "severity": "medium",
+          "category": "spam",
+          "timestamp": "2026-04-01T12:32:12.565Z",
+          "content": "<@1170686818224705607>"
+        }
+      ]
+    },
+    "490546502067027968": {
+      "count": 3,
+      "history": [
+        {
+          "reason": "الرسالة تحتوي على رابط دعوة خارجي (Discord invite) مع تفعيل antiLink.",
+          "severity": "low",
+          "category": "link",
+          "timestamp": "2026-04-19T11:51:14.137Z",
+          "content": "discordapp.com/invite/nZMQ6W39g3"
+        },
+        {
+          "reason": "تحتوي الرسالة على رابط خارجي (دعوة Discord) مع تفعيل antiLink.",
+          "severity": "low",
+          "category": "link",
+          "timestamp": "2026-04-19T11:51:17.260Z",
+          "content": "discordapp.com/invite/nZMQ6W39g3"
+        },
+        {
+          "reason": "تحتوي الرسالة على رابط دعوة خارجي (Discord invite) مع تفعيل antiLink.",
+          "severity": "low",
+          "category": "link",
+          "timestamp": "2026-04-19T11:51:20.391Z",
+          "content": "discordapp.com/invite/nZMQ6W39g3"
+        }
+      ]
+    }
+  }
+}
