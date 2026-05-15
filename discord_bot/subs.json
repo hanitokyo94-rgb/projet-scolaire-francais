@@ -29,17 +29,17 @@
       "status": "active"
     },
     {
-      "id": "0025dffe-ff67-4446-8a0e-d9572bfd9c72",
-      "code": "SCW-3H4Q-ZYR",
-      "plan": "monthly",
+      "id": "8010ea22-33c1-44e7-baae-98a8da541f0d",
+      "code": "CAR-MPX3-HMC",
+      "plan": "max_monthly",
       "durationDays": 30,
-      "price": "$7.00",
-      "guildId": "1401351655009550377",
-      "guildName": "رُومـو للخَدمات",
-      "userId": "1090028927830986793",
-      "userName": "p._m",
-      "activatedAt": "2026-04-14T23:08:59.601Z",
-      "expiresAt": "2026-05-14T23:08:59.601Z",
+      "price": "$14.00",
+      "guildId": "1492586591418318959",
+      "guildName": "bobo dev",
+      "userId": "1170686818224705607",
+      "userName": "vb_dw",
+      "activatedAt": "2026-05-14T15:09:09.983Z",
+      "expiresAt": "2026-06-13T15:09:09.983Z",
       "status": "active"
     }
   ]

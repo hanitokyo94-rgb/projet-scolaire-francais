@@ -1,0 +1,42 @@
+{
+  "actionsCount": 6,
+  "stats": {
+    "daily": {
+      "2026-05-14": 6
+    },
+    "totalActions": 6
+  },
+  "details": [
+    {
+      "timestamp": 1778782951451,
+      "userId": "1170686818224705607",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778782928353,
+      "userId": "1170686818224705607",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778782875716,
+      "userId": "1170686818224705607",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778782855139,
+      "userId": "1170686818224705607",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778782837139,
+      "userId": "1170686818224705607",
+      "type": "agent_use"
+    },
+    {
+      "timestamp": 1778782809564,
+      "userId": "1170686818224705607",
+      "type": "agent_use"
+    }
+  ],
+  "isPro": true
+}

@@ -335,6 +335,36 @@
       "usedAt": "2026-04-14T23:08:59.601Z",
       "createdBy": "1170686818224705607",
       "createdAt": "2026-04-14T23:06:46.632Z"
+    },
+    "CAR-MPX3-HMC": {
+      "plan": "max_monthly",
+      "durationDays": 30,
+      "price": "$14.00",
+      "used": true,
+      "usedBy": "1170686818224705607",
+      "usedAt": "2026-05-14T15:09:09.983Z",
+      "createdBy": "1170686818224705607",
+      "createdAt": "2026-05-14T15:06:03.835Z"
+    },
+    "X92-DJFD-GQY": {
+      "plan": "max_monthly",
+      "durationDays": 30,
+      "price": "$14.00",
+      "used": false,
+      "usedBy": null,
+      "usedAt": null,
+      "createdBy": "1170686818224705607",
+      "createdAt": "2026-05-14T15:06:10.380Z"
+    },
+    "VHD-MCQU-PCY": {
+      "plan": "max_monthly",
+      "durationDays": 30,
+      "price": "$14.00",
+      "used": false,
+      "usedBy": null,
+      "usedAt": null,
+      "createdBy": "1170686818224705607",
+      "createdAt": "2026-05-14T15:06:13.355Z"
     }
   }
 }

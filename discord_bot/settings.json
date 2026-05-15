@@ -287,7 +287,7 @@
     "Response": "mention",
     "enabled": true,
     "language": "ar",
-    "plan": "PRO",
+    "plan": "free",
     "guildId": "1401351655009550377",
     "setupDate": "2026-04-03T18:19:48.162Z"
   },
@@ -441,5 +441,17 @@
     "plan": "free",
     "guildId": "1433549356971065376",
     "setupDate": "2026-04-18T03:58:41.397Z"
+  },
+  "1492586591418318959": {
+    "Response": "mention",
+    "enabled": true,
+    "language": "ar",
+    "plan": "MAX",
+    "guildId": "1492586591418318959",
+    "setupDate": "2026-05-14T18:21:57.650Z",
+    "responseChannel": "",
+    "responseNickname": "",
+    "allowedChannels": [],
+    "blockedChannels": []
   }
 }

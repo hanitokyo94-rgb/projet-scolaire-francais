@@ -6,7 +6,7 @@ import UserOverview from "./UserOverview";
 import ServerWelcome from "../ServerWelcome";
 import Overview from "./overview";
 import Credits from "./daily";
-import Settings from "./settings";
+import Settings from "./Settings";
 import RollbackServer from "./RollbackServer";
 import ProModal, { isProModalSkipped } from "./pro";
 

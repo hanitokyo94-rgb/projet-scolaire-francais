@@ -1,6 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getSession } from "@/lib/auth";
 import axios from "axios";
 
@@ -9,48 +8,31 @@ interface CreditsProps {
   lang: string;
 }
 
+type Step = "plans" | "server" | "pay" | "redeem" | "success";
+
 const PLANS = [
   {
-    id: "monthly",
-    name: "Monthly",
-    nameAr: "شهري",
-    price: "$7.00",
-    originalPrice: "$10.00",
-    desc: "30 days",
-    descAr: "30 يوم",
-    features: ["All PRO Modules", "Priority Support", "3 Ticket Panels", "Custom Branding"],
-    featuresAr: ["جميع الوحدات PRO", "دعم أولوية", "3 لوحات تذاكر", "علامة تجارية مخصصة"],
-    popular: true,
+    id: "pro", name: "PRO", nameAr: "PRO",
+    monthlyPrice: 7, yearlyPrice: 70,
+    desc: { ar: "شهري", en: "Monthly" }, descYearly: { ar: "سنوي", en: "Yearly" },
+    features: ["100 actions/day", "Full server management", "Image generation", "Ticket system"],
+    featuresAr: ["100 إجراء/يوم", "إدارة كاملة للسيرفر", "توليد صور", "نظام تذاكر"],
   },
   {
-    id: "yearly",
-    name: "Yearly",
-    nameAr: "سنوي",
-    price: "$70.00",
-    desc: "365 days — Save 15%",
-    descAr: "365 يوم — وفّر 15%",
-    features: ["Everything in Monthly", "Lifetime History", "Early Feature Access"],
-    featuresAr: ["كل ما في الشهري", "سجل دائم", "وصول مبكر للمميزات"],
-  },
-  {
-    id: "max_monthly",
-    name: "MAX",
-    nameAr: "MAX",
-    price: "$14.00",
-    desc: "30 days — All Features",
-    descAr: "30 يوم — كل الميزات",
-    features: ["Custom Bot Avatar per Server", "Custom Bot Name per Server", "Unlimited Actions", "Everything in PRO"],
-    featuresAr: ["صورة بوت مخصصة لكل سيرفر", "اسم بوت مخصص لكل سيرفر", "أوامر لا محدودة", "كل ميزات PRO"],
+    id: "max", name: "MAX", nameAr: "MAX",
+    monthlyPrice: 14, yearlyPrice: 140,
+    desc: { ar: "شهري", en: "Monthly" }, descYearly: { ar: "سنوي", en: "Yearly" },
+    features: ["Unlimited actions", "AI characters", "Advanced vision", "Priority support", "Everything unlocked"],
+    featuresAr: ["لا نهائي إجراءات", "شخصيات ذكاء اصطناعي", "تحليل صور متقدم", "أولوية الدعم", "كل شيء مفتوح"],
   },
 ];
-
-type Step = "plans" | "server" | "redeem" | "success";
 
 export default function Credits({ agentData, lang }: CreditsProps) {
   const isAr = lang === "ar";
   const session = getSession();
 
   const [step, setStep] = useState<Step>("plans");
+  const [yearly, setYearly] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
   const [guilds, setGuilds] = useState<any[]>([]);
   const [selectedGuildId, setSelectedGuildId] = useState("");
@@ -62,13 +44,20 @@ export default function Credits({ agentData, lang }: CreditsProps) {
   const [codeLoading, setCodeLoading] = useState(false);
   const [codeError, setCodeError] = useState("");
   const [activatedSub, setActivatedSub] = useState<any>(null);
+  const [payMethod, setPayMethod] = useState<"paypal" | "code" | null>(null);
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const handler = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
 
   useEffect(() => {
     const stored = session?.token
       ? JSON.parse(sessionStorage.getItem(`guilds_${session.token}`) || "[]")
       : [];
     setGuilds(stored);
-
     if (!stored.length && session?.token) {
       axios.get("/api/guilds", { headers: { Authorization: `Bearer ${session.token}` } })
         .then(r => {
@@ -99,26 +88,21 @@ export default function Credits({ agentData, lang }: CreditsProps) {
     setFreeTrial(null);
     try {
       const headers = { Authorization: `Bearer ${session?.token}` };
-
-      // Check active subscription
       const [subRes, freeRes] = await Promise.allSettled([
         axios.get(`/api/subscriptions/${selectedGuildId}`, { headers }),
         axios.get(`/api/free-trial/${selectedGuildId}`, { headers }),
       ]);
-
       const sub = subRes.status === "fulfilled" ? subRes.value.data?.subscription : null;
       const trial = freeRes.status === "fulfilled" ? freeRes.value.data?.trial : null;
-
       if (trial) setFreeTrial(trial);
-
       if (sub) {
         setExistingSub(sub);
         setCheckError(isAr ? "هذا السيرفر لديه اشتراك فعال مسبقاً" : "This server already has an active subscription");
       } else {
-        setStep("redeem");
+        setStep("pay");
       }
     } catch {
-      setStep("redeem");
+      setStep("pay");
     } finally {
       setChecking(false);
     }
@@ -133,9 +117,7 @@ export default function Credits({ agentData, lang }: CreditsProps) {
     setCodeError("");
     const guild = guilds.find(g => g.id === selectedGuildId);
     const trimmedCode = code.trim().toUpperCase();
-
     try {
-      // Check if this is a trial code that was already used in another server
       const isTrlCode = trimmedCode.startsWith("TRL-");
       if (isTrlCode) {
         try {
@@ -155,7 +137,6 @@ export default function Credits({ agentData, lang }: CreditsProps) {
           }
         } catch {}
       }
-
       const res = await axios.post("/api/subscriptions/redeem", {
         code: trimmedCode,
         guildId: selectedGuildId,
@@ -184,216 +165,167 @@ export default function Credits({ agentData, lang }: CreditsProps) {
 
   const selectedGuild = guilds.find(g => g.id === selectedGuildId);
 
+  const breadcrumb = () => {
+    const crumbs: { label: string; onClick?: () => void }[] = [
+      { label: isAr ? "الاشتراكات" : "Membership", onClick: step !== "plans" ? () => setStep("plans") : undefined },
+    ];
+    if (step === "server" || step === "pay" || step === "redeem" || step === "success")
+      crumbs.push({ label: isAr ? "السيرفر" : "Server", onClick: step === "redeem" || step === "pay" ? () => setStep("server") : undefined });
+    if (step === "pay")
+      crumbs.push({ label: isAr ? "الدفع" : "Payment" });
+    if (step === "redeem")
+      crumbs.push({ label: isAr ? "الكود" : "Code" });
+    if (step === "success")
+      crumbs.push({ label: isAr ? "تم" : "Done" });
+    return crumbs;
+  };
+
   return (
-    <div className="space-y-10 pb-20 max-w-xl mx-auto" dir={isAr ? "rtl" : "ltr"}>
-
-      {/* Header */}
-      <div className="border-b border-white/5 pb-8 space-y-3">
-
-        {/* Breadcrumb path */}
-        {(() => {
-          const sep = <span className="text-white/10 text-[10px] mx-0.5">{isAr ? "←" : "/"}</span>;
-          const crumb = (label: string, onClick?: () => void) =>
-            onClick ? (
-              <button onClick={onClick} className="text-[11px] text-white/30 hover:text-white/60 transition-colors font-mono">
-                {label}
-              </button>
+    <div className="max-w-lg mx-auto px-4 py-8" dir={isAr ? "rtl" : "ltr"}>
+      <div className="flex items-center gap-2 text-xs mb-6" style={{ color: "var(--muted-foreground)" }}>
+        {breadcrumb().map((c, i) => (
+          <span key={i} className="flex items-center gap-2">
+            {i > 0 && <span>/</span>}
+            {c.onClick ? (
+              <button onClick={c.onClick} className="hover:underline">{c.label}</button>
             ) : (
-              <span className="text-[11px] text-white/50 font-mono">{label}</span>
-            );
-
-          const root = isAr ? "عضوية السيرفر" : "Server Membership";
-          const serverLabel = isAr ? "اختر السيرفر" : "Select Server";
-          const redeemLabel = isAr ? "استرداد الكود" : "Redeem Code";
-          const successLabel = isAr ? "تم التفعيل" : "Activated";
-
-          const parts =
-            step === "plans"   ? [crumb(root)] :
-            step === "server"  ? [crumb(root, () => setStep("plans")), sep, crumb(serverLabel)] :
-            step === "redeem"  ? [crumb(root, () => setStep("plans")), sep, crumb(serverLabel, () => setStep("server")), sep, crumb(redeemLabel)] :
-            /* success */        [crumb(root, () => setStep("plans")), sep, crumb(successLabel)];
-
-          return (
-            <div className={`flex items-center gap-0.5 flex-wrap ${isAr ? "flex-row-reverse justify-end" : ""}`}>
-              {parts}
-            </div>
-          );
-        })()}
-
-        {/* Main title — always Server Membership */}
-        <div className={isAr ? "text-right" : "text-left"}>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {isAr ? "عضوية السيرفر" : "Server Membership"}
-          </h1>
-          <p className="text-gray-400 text-sm mt-1">
-            {step === "plans"   && (isAr ? "اختر الخطة المناسبة لسيرفرك" : "Choose the right plan for your server")}
-            {step === "server"  && (isAr ? `الخطة: ${selectedPlan?.nameAr} — ${selectedPlan?.price}` : `Plan: ${selectedPlan?.name} — ${selectedPlan?.price}`)}
-            {step === "redeem"  && (isAr ? `السيرفر: ${selectedGuild?.name}` : `Server: ${selectedGuild?.name}`)}
-            {step === "success" && (isAr ? "سيرفرك الآن على خطة PRO" : "Your server is now on the PRO plan")}
-          </p>
-        </div>
+              <span>{c.label}</span>
+            )}
+          </span>
+        ))}
       </div>
 
-      {/* ── STEP 1: Plans ── */}
       {step === "plans" && (
-        <div className="space-y-3">
-          {/* Free plan — read-only */}
-          <div className="p-5 bg-card border border-white/5 rounded-2xl space-y-4 opacity-50">
-            <div className="flex items-center justify-between">
-              <div className={isAr ? "text-right" : "text-left"}>
-                <h4 className="text-sm font-semibold">{isAr ? "مجاني" : "Starter"}</h4>
-                <p className="text-[10px] text-gray-600 mt-0.5">{isAr ? "الخطة الحالية" : "Current plan"}</p>
-              </div>
-              <p className="text-lg font-semibold">Free</p>
-            </div>
-            <ul className={`space-y-1.5 ${isAr ? "text-right" : "text-left"}`}>
-              {(isAr
-                ? ["استجابة ذكاء اصطناعي أساسية", "سيرفر واحد", "لوحة تذاكر واحدة"]
-                : ["Basic AI Response", "1 Server Limit", "1 Ticket Panel"]
-              ).map((f, i) => <li key={i} className="text-xs text-gray-600">{f}</li>)}
-            </ul>
-            <div className="w-full h-10 rounded-xl border border-white/5 flex items-center justify-center">
-              <span className="text-xs text-gray-600">{isAr ? "الخطة الحالية" : "Current Plan"}</span>
-            </div>
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-xl font-semibold" style={{ color: "var(--foreground)" }}>
+              {isAr ? "اختر باقتك" : "Choose your plan"}
+            </h1>
+            <p className="text-sm mt-1" style={{ color: "var(--muted-foreground)" }}>
+              {isAr ? "اشترك واستمتع بكل المميزات" : "Subscribe and unlock all features"}
+            </p>
           </div>
 
-          {PLANS.map(plan => (
-            <div
-              key={plan.id}
-              className={`p-5 bg-card border rounded-2xl space-y-4 cursor-pointer transition-all ${
-                plan.popular ? "border-white/20 hover:border-white/30" : "border-white/5 hover:border-white/15"
-              }`}
-              onClick={() => handlePickPlan(plan)}
-            >
-              <div className="flex items-center justify-between">
-                <div className={isAr ? "text-right" : "text-left"}>
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-sm font-semibold">{isAr ? plan.nameAr : plan.name}</h4>
-                    {plan.popular && (
-                      <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400 border border-white/10 rounded-full px-2 py-0.5">
-                        {isAr ? "الأشهر" : "Popular"}
-                      </span>
-                    )}
+          <div className="flex bg-muted rounded-lg p-0.5 w-fit">
+            <button onClick={() => setYearly(false)} className="px-4 py-1.5 rounded-md text-xs font-medium transition-all" style={{ background: !yearly ? "var(--background)" : "transparent", color: !yearly ? "var(--foreground)" : "var(--muted-foreground)", boxShadow: !yearly ? "0 1px 2px rgba(0,0,0,0.04)" : "none" }}>{isAr ? "شهري" : "Monthly"}</button>
+            <button onClick={() => setYearly(true)} className="px-4 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5" style={{ background: yearly ? "var(--background)" : "transparent", color: yearly ? "var(--foreground)" : "var(--muted-foreground)", boxShadow: yearly ? "0 1px 2px rgba(0,0,0,0.04)" : "none" }}>{isAr ? "سنوي" : "Yearly"}<span className="text-[9px] px-1 rounded" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>-20%</span></button>
+          </div>
+
+          <div className="grid gap-3">
+            {PLANS.map(p => {
+              const price = yearly ? p.yearlyPrice : p.monthlyPrice;
+              const prevPrice = yearly ? p.monthlyPrice : p.yearlyPrice;
+              return (
+                <div key={p.id} onClick={() => handlePickPlan({ ...p, price })} className="group p-4 rounded-xl border cursor-pointer transition-all duration-200 hover:border-primary/50 hover:shadow-sm" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>{isAr ? p.nameAr : p.name}</h3>
+                      <p className="text-xs mt-0.5" style={{ color: "var(--muted-foreground)" }}>{isAr ? (yearly ? p.descYearly.ar : p.desc.ar) : (yearly ? p.descYearly.en : p.desc.en)}</p>
+                    </div>
+                    <div className="text-right overflow-hidden">
+                      <div className="relative h-7">
+                        <p className="text-lg font-semibold absolute inset-0 transition-all duration-300 ease-out" style={{
+                          color: "var(--foreground)",
+                          transform: `translateY(${yearly ? "0" : "0"})`,
+                          opacity: 1,
+                          animation: yearly ? "slideIn 0.3s ease-out" : "slideIn 0.3s ease-out",
+                        }} key={`price-${p.id}-${yearly}`}>${price}</p>
+                      </div>
+                      <p className="text-[10px]" style={{ color: "var(--muted-foreground)" }}>{yearly ? (isAr ? "السنة" : "/yr") : (isAr ? "الشهر" : "/mo")}</p>
+                    </div>
                   </div>
-                  <p className="text-[10px] text-gray-600 mt-0.5">{isAr ? plan.descAr : plan.desc}</p>
+                  <div className="h-px bg-border mb-3" />
+                  <ul className="space-y-1">
+                    {(isAr ? p.featuresAr : p.features).map((f, i) => (
+                      <li key={i} className="text-xs flex items-center gap-2" style={{ color: "var(--muted-foreground)" }}>
+                        <svg className="w-3 h-3 shrink-0 transition-colors duration-200 group-hover:stroke-primary" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className={isAr ? "text-left" : "text-right"}>
-                  <p className="text-lg font-semibold">{plan.price}</p>
-                  {plan.originalPrice && (
-                    <p className="text-[10px] text-gray-600 line-through">{plan.originalPrice}</p>
-                  )}
-                </div>
-              </div>
-              <div className="h-px bg-white/5" />
-              <ul className={`space-y-1.5 ${isAr ? "text-right" : "text-left"}`}>
-                {(isAr ? plan.featuresAr : plan.features).map((f, i) => (
-                  <li key={i} className="text-xs text-gray-500">{f}</li>
-                ))}
-              </ul>
-              <div className={`w-full h-10 rounded-xl text-xs font-semibold flex items-center justify-center transition-all ${
-                plan.popular ? "bg-white text-black" : "border border-white/10 text-white"
-              }`}>
-                {isAr ? "اختر هذه الخطة" : "Choose Plan"}
-              </div>
-            </div>
-          ))}
+              );
+            })}
+          </div>
+          <style>{`
+            @keyframes slideIn {
+              0% { transform: translateY(12px); opacity: 0; }
+              100% { transform: translateY(0); opacity: 1; }
+            }
+          `}</style>
         </div>
       )}
 
-      {/* ── STEP 2: Server selection ── */}
       {step === "server" && (
         <div className="space-y-4">
-          <div className="p-6 bg-card border border-white/5 rounded-2xl space-y-6">
+          <div className="p-5 rounded-xl border" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <p className="text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>{isAr ? "السيرفر" : "Server"}</p>
+            <p className="text-xs mb-4" style={{ color: "var(--muted-foreground)" }}>{isAr ? "اختر السيرفر اللي تبي تفعّل عليه" : "Choose the server to activate"}</p>
 
-            <div className={isAr ? "text-right" : "text-left"}>
-              <p className="text-sm font-semibold">{isAr ? "اختر السيرفر" : "Select Server"}</p>
-              <p className="text-[10px] text-gray-600 mt-0.5">
-                {isAr ? "السيرفر الذي تريد تفعيل الاشتراك عليه" : "The server you want to activate the subscription on"}
-              </p>
+            <div className="relative" ref={ref}>
+              <button onClick={() => setOpen(!open)} className="w-full h-12 rounded-xl px-3 text-sm text-left flex items-center gap-3 transition-all duration-200" style={{ border: `1px solid ${open ? "var(--primary)" : "var(--border)"}`, background: "var(--background)" }}>
+                {selectedGuildId ? (() => {
+                  const g = guilds.find(x => x.id === selectedGuildId);
+                  return g ? (
+                    <div className="flex items-center gap-3 w-full">
+                      {g.icon ? <img src={`https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png`} className="w-7 h-7 rounded-lg shrink-0" />
+                        : <div className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0" style={{ background: "var(--muted)" }}>{g.name?.[0]?.toUpperCase()}</div>}
+                      <span className="flex-1 truncate" style={{ color: "var(--foreground)" }}>{g.name}</span>
+                      <svg className="w-3.5 h-3.5 transition-transform duration-200" style={{ transform: open ? "rotate(180deg)" : "rotate(0)", color: "var(--muted-foreground)" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                  ) : null;
+                })() : (
+                  <span style={{ color: "var(--muted-foreground)" }} className="flex items-center gap-2">
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                    {isAr ? "اختر سيرفر..." : "Select a server..."}
+                  </span>
+                )}
+              </button>
+              {open && (
+                <div className="absolute z-50 mt-1 w-full rounded-xl border overflow-hidden shadow-lg animate-in fade-in slide-in-from-top-1 duration-200" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+                  {guilds.length === 0 ? (
+                    <div className="p-4 text-center text-xs" style={{ color: "var(--muted-foreground)" }}>{isAr ? "لا توجد سيرفرات" : "No servers"}</div>
+                  ) : (
+                    guilds.map(guild => {
+                      const sel = guild.id === selectedGuildId;
+                      return (
+                        <button key={guild.id} onClick={() => { setSelectedGuildId(guild.id); setCheckError(""); setExistingSub(null); setOpen(false); }}
+                          className="w-full flex items-center gap-3 px-3 py-3 text-left transition-colors duration-150"
+                          style={{ background: sel ? "var(--primary)" : "transparent", color: sel ? "var(--primary-foreground)" : "var(--foreground)" }}>
+                          {guild.icon ? <img src={`https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png`} className="w-8 h-8 rounded-lg shrink-0" />
+                            : <div className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0" style={{ background: sel ? "var(--primary-foreground)" : "var(--muted)", color: sel ? "var(--primary)" : "var(--muted-foreground)" }}>{guild.name?.[0]?.toUpperCase()}</div>}
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium truncate">{guild.name}</p>
+                            <p className="text-[10px]" style={{ color: sel ? "var(--primary-foreground)" : "var(--muted-foreground)", opacity: sel ? 0.8 : 1 }}>{guild.hasBot ? (isAr ? "مفعّل" : "Active") : (isAr ? "بدون بوت" : "No bot")}</p>
+                          </div>
+                          {sel && <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              )}
             </div>
 
-            <Select
-              value={selectedGuildId}
-              onValueChange={(v) => { setSelectedGuildId(v); setCheckError(""); setExistingSub(null); }}
-            >
-              <SelectTrigger className="h-14 bg-black/30 border-white/10 rounded-2xl px-4 text-sm focus:ring-1 focus:ring-white/20">
-                {selectedGuildId ? (
-                  <div className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
-                    {(() => {
-                      const g = guilds.find(x => x.id === selectedGuildId);
-                      return g ? (
-                        <>
-                          {g.icon ? (
-                            <img src={`https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png`} className="w-7 h-7 rounded-lg shrink-0" />
-                          ) : (
-                            <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-[10px] font-bold shrink-0">
-                              {g.name?.[0]?.toUpperCase()}
-                            </div>
-                          )}
-                          <span className="truncate">{g.name}</span>
-                        </>
-                      ) : <SelectValue placeholder={isAr ? "اختر سيرفر" : "Select a server"} />;
-                    })()}
-                  </div>
-                ) : (
-                  <span className="text-gray-600">{isAr ? "اختر سيرفر..." : "Select a server..."}</span>
-                )}
-              </SelectTrigger>
-              <SelectContent className="bg-[#0f0f0f] border-white/10 text-white rounded-2xl overflow-hidden">
-                {guilds.length === 0 ? (
-                  <div className="p-4 text-center text-xs text-gray-600">
-                    {isAr ? "لا توجد سيرفرات" : "No servers found"}
-                  </div>
-                ) : (
-                  guilds.map(guild => (
-                    <SelectItem key={guild.id} value={guild.id} className="focus:bg-white/5 py-3 px-4 cursor-pointer">
-                      <div className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
-                        {guild.icon ? (
-                          <img src={`https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png`} className="w-7 h-7 rounded-lg shrink-0" />
-                        ) : (
-                          <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-[10px] font-bold shrink-0">
-                            {guild.name?.[0]?.toUpperCase()}
-                          </div>
-                        )}
-                        <div className={isAr ? "text-right" : "text-left"}>
-                          <p className="text-sm font-medium">{guild.name}</p>
-                          <p className="text-[10px] text-gray-600">
-                            {guild.hasBot ? (isAr ? "البوت مفعّل" : "Bot active") : (isAr ? "بدون بوت" : "No bot")}
-                          </p>
-                        </div>
-                      </div>
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-
             {freeTrial && !existingSub && (
-              <div className="p-4 bg-amber-500/5 border border-amber-500/20 rounded-xl space-y-1">
-                <p className="text-xs text-amber-400 font-semibold">
-                  {isAr ? "⚠️ أنت استخدمت فترة مجانية في هذا السيرفر من قبل" : "⚠️ This server already used a free trial"}
-                </p>
-                <p className="text-[10px] text-amber-400/70">
-                  {isAr
-                    ? `الكود التجريبي: ${freeTrial.code} — يمكنك اشتراك عادي`
-                    : `Trial code: ${freeTrial.code} — You can still use a paid subscription`}
-                </p>
+              <div className="mt-3 p-3 rounded-lg text-xs" style={{ background: "rgba(234,179,8,0.08)", border: "1px solid rgba(234,179,8,0.2)", color: "#A68B00" }}>
+                {isAr ? `⚠️ استخدمت فترة مجانية سابقاً: ${freeTrial.code}` : `⚠️ Used free trial: ${freeTrial.code}`}
               </div>
             )}
 
             {checkError && (
-              <div className="space-y-3">
-                <p className="text-xs text-red-400/80">{checkError}</p>
+              <div className="mt-3 space-y-3">
+                <p className="text-xs" style={{ color: "var(--destructive)" }}>{checkError}</p>
                 {existingSub && (
-                  <div className="p-4 bg-black/20 border border-white/5 rounded-xl space-y-2">
+                  <div className="p-3 rounded-lg border" style={{ background: "var(--background)", borderColor: "var(--border)" }}>
                     {[
-                      { label: isAr ? "الخطة" : "Plan",     value: existingSub.plan === "monthly" ? (isAr ? "شهري" : "Monthly") : existingSub.plan === "3days" ? (isAr ? "تجريبي 3 أيام" : "3-Day Trial") : (isAr ? "سنوي" : "Yearly") },
-                      { label: isAr ? "ينتهي" : "Expires",  value: formatDate(existingSub.expiresAt) },
-                      { label: isAr ? "متبقي" : "Days left", value: `${daysLeft(existingSub.expiresAt)} ${isAr ? "يوم" : "days"}` },
-                    ].map(row => (
-                      <div key={row.label} className={`flex justify-between text-xs ${isAr ? "flex-row-reverse" : ""}`}>
-                        <span className="text-gray-600">{row.label}</span>
-                        <span className="text-white">{row.value}</span>
+                      { label: isAr ? "الخطة" : "Plan", value: existingSub.plan === "monthly" ? (isAr ? "شهري" : "Monthly") : existingSub.plan === "3days" ? (isAr ? "تجريبي" : "Trial") : (isAr ? "سنوي" : "Yearly") },
+                      { label: isAr ? "ينتهي" : "Expires", value: formatDate(existingSub.expiresAt) },
+                      { label: isAr ? "متبقي" : "Left", value: `${daysLeft(existingSub.expiresAt)} ${isAr ? "يوم" : "days"}` },
+                    ].map(r => (
+                      <div key={r.label} className="flex justify-between text-xs py-1">
+                        <span style={{ color: "var(--muted-foreground)" }}>{r.label}</span>
+                        <span style={{ color: "var(--foreground)" }}>{r.value}</span>
                       </div>
                     ))}
                   </div>
@@ -401,127 +333,121 @@ export default function Credits({ agentData, lang }: CreditsProps) {
               </div>
             )}
 
-            <button
-              onClick={handleCheckServer}
-              disabled={!selectedGuildId || checking}
-              className="w-full h-11 rounded-full bg-white text-black text-sm font-semibold hover:bg-white/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {checking
-                ? (isAr ? "جاري التحقق..." : "Checking...")
-                : (isAr ? "تحقق والمتابعة" : "Check & Continue")}
+            <button onClick={handleCheckServer} disabled={!selectedGuildId || checking}
+              className="w-full mt-4 h-11 rounded-xl text-sm font-medium transition-all disabled:opacity-40"
+              style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+              {checking ? (isAr ? "...جاري" : "Checking...") : (isAr ? "متابعة" : "Continue")}
             </button>
           </div>
         </div>
       )}
 
-      {/* ── STEP 3: Code redemption ── */}
+      {step === "pay" && (
+        <div className="space-y-3">
+          <div className="p-4 rounded-xl border" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <p className="text-xs mb-3" style={{ color: "var(--muted-foreground)" }}>{isAr ? "ملخص" : "Summary"}</p>
+            <div className="space-y-2 text-sm">
+              {[
+                { label: isAr ? "الخطة" : "Plan", value: isAr ? selectedPlan?.nameAr : selectedPlan?.name },
+                { label: isAr ? "السعر" : "Price", value: `$${selectedPlan?.price}` },
+                { label: isAr ? "السيرفر" : "Server", value: selectedGuild?.name },
+              ].map(r => (
+                <div key={r.label} className="flex justify-between">
+                  <span style={{ color: "var(--muted-foreground)" }}>{r.label}</span>
+                  <span style={{ color: "var(--foreground)" }}>{r.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl border" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <p className="text-xs mb-3" style={{ color: "var(--muted-foreground)" }}>{isAr ? "طريقة الدفع" : "Payment Method"}</p>
+            <div className="space-y-2">
+              <button onClick={() => { setPayMethod("paypal"); window.open(`https://paypal.me/YOUR_PAYPAL/${selectedPlan?.price}`, "_blank"); }}
+                className="w-full p-3 rounded-lg border text-sm text-left flex items-center gap-3 transition-all hover:border-primary/50"
+                style={{ borderColor: payMethod === "paypal" ? "var(--primary)" : "var(--border)", background: payMethod === "paypal" ? "var(--primary)" : "transparent" }}>
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="#0070BA"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797H9.217c-.566 0-1.044.353-1.2.88l-.942 3.93c-.116.48-.478.837-.976.837l-3.017.001c-.358 0-.659-.242-.725-.586l.164.831c.066.344.367.586.724.586h3.016c.5 0 .862-.357.976-.837l.944-3.93c.157-.527.634-.88 1.2-.88h1.49c4.298 0 7.663-1.747 8.647-6.797.03-.149.054-.294.077-.437.292-1.868-.003-3.138-1.012-4.287C17.938.543 15.928 0 13.358 0H5.998c-.524 0-.972.382-1.054.902L2.472 18.502c-.046.288.174.543.463.543H7.54l.536-3.245.219-1.356a.641.641 0 0 1 .633-.504h1.49c3.387 0 5.847-1.23 6.637-4.778.04-.184.074-.37.1-.558.37-1.924-.22-3.34-1.675-4.214-.912-.547-2.19-.788-3.582-.788H8.575c-.498 0-.933.344-1.02.82L5.362 18.896Z"/></svg>
+                <span className="flex-1" style={{ color: payMethod === "paypal" ? "var(--primary-foreground)" : "var(--foreground)" }}>PayPal</span>
+              </button>
+              <button onClick={() => setPayMethod(payMethod === "code" ? null : "code")}
+                className="w-full p-3 rounded-lg border text-sm text-left flex items-center gap-3 transition-all hover:border-primary/50"
+                style={{ borderColor: payMethod === "code" ? "var(--primary)" : "var(--border)", background: payMethod === "code" ? "var(--primary)" : "transparent" }}>
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span className="flex-1" style={{ color: payMethod === "code" ? "var(--primary-foreground)" : "var(--foreground)" }}>{isAr ? "كود اشتراك" : "Code"}</span>
+              </button>
+            </div>
+
+            {payMethod === "code" && (
+              <div className="mt-4 space-y-3">
+                <Input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setCodeError(""); }}
+                  onKeyDown={e => e.key === "Enter" && setStep("redeem")}
+                  placeholder={isAr ? "أدخل الكود" : "Enter code"}
+                  className="h-11 rounded-lg text-sm font-mono tracking-widest" style={{ borderColor: "var(--border)", background: "var(--background)" }} />
+                {codeError && <p className="text-xs" style={{ color: "var(--destructive)" }}>{codeError}</p>}
+                <button onClick={() => { setStep("redeem"); handleRedeem(); }}
+                  className="w-full h-11 rounded-xl text-sm font-medium" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+                  {isAr ? "تفعيل" : "Redeem"}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {step === "redeem" && (
         <div className="space-y-4">
-          {/* Summary */}
-          <div className="p-5 bg-card border border-white/5 rounded-2xl space-y-3">
-            <p className={`text-[10px] font-bold uppercase tracking-widest text-gray-600 ${isAr ? "text-right" : "text-left"}`}>
-              {isAr ? "ملخص الطلب" : "Order Summary"}
-            </p>
-            <div className="space-y-2">
-              {[
-                { label: isAr ? "الخطة" : "Plan",   value: isAr ? selectedPlan?.nameAr : selectedPlan?.name },
-                { label: isAr ? "السعر" : "Price",  value: selectedPlan?.price },
-                { label: isAr ? "المدة" : "Period",  value: isAr ? selectedPlan?.descAr : selectedPlan?.desc },
-                { label: isAr ? "السيرفر" : "Server", value: selectedGuild?.name },
-              ].map(row => (
-                <div key={row.label} className={`flex items-center justify-between text-xs ${isAr ? "flex-row-reverse" : ""}`}>
-                  <span className="text-gray-600">{row.label}</span>
-                  <span className="text-white font-medium">{row.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Free trial warning in redeem step */}
-          {freeTrial && (
-            <div className="p-4 bg-amber-500/5 border border-amber-500/20 rounded-xl space-y-1">
-              <p className="text-xs text-amber-400 font-semibold">
-                {isAr ? "⚠️ أنت استخدمت فترة مجانية في هذا السيرفر من قبل" : "⚠️ This server already used a free trial"}
-              </p>
-              <p className="text-[10px] text-amber-400/70">
-                {isAr ? "الكود التجريبي استُخدم مسبقاً لهذا السيرفر" : "A trial code was previously issued for this server"}
-              </p>
-            </div>
-          )}
-
-          {/* Code input */}
-          <div className="p-5 bg-card border border-white/5 rounded-2xl space-y-4">
-            <div className={isAr ? "text-right" : "text-left"}>
-              <p className="text-sm font-semibold">{isAr ? "كود الاشتراك" : "Subscription Code"}</p>
-              <p className="text-[10px] text-gray-600 mt-0.5">
-                {isAr ? "أدخل الكود الذي حصلت عليه من الدعم" : "Enter the code you received from support"}
-              </p>
-            </div>
-            <Input
-              value={code}
-              onChange={e => { setCode(e.target.value.toUpperCase()); setCodeError(""); }}
+          <div className="p-5 rounded-xl border" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <p className="text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>{isAr ? "كود الاشتراك" : "Subscription Code"}</p>
+            <p className="text-xs mb-4" style={{ color: "var(--muted-foreground)" }}>{isAr ? "أدخل الكود اللي حصلت عليه" : "Enter the code you received"}</p>
+            <Input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setCodeError(""); }}
               onKeyDown={e => e.key === "Enter" && handleRedeem()}
-              placeholder={isAr ? "مثال: MONTH-DROX-2026" : "e.g. MONTH-DROX-2026"}
-              className="font-mono bg-black/30 border-white/10 h-12 rounded-xl text-sm placeholder:text-gray-700 focus:ring-1 focus:ring-white/20 uppercase tracking-widest"
-            />
-            {codeError && <p className="text-xs text-red-400/80">{codeError}</p>}
-            <button
-              onClick={handleRedeem}
-              disabled={codeLoading || !code.trim()}
-              className="w-full h-11 rounded-full bg-white text-black text-sm font-semibold hover:bg-white/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {codeLoading ? (isAr ? "جاري التفعيل..." : "Activating...") : (isAr ? "تفعيل الاشتراك" : "Activate Subscription")}
+              placeholder={isAr ? "مثال: PRO-ABCD-1234" : "e.g. PRO-ABCD-1234"}
+              className="h-12 rounded-xl text-sm font-mono tracking-widest" style={{ borderColor: "var(--border)", background: "var(--background)" }} />
+            {codeError && <p className="text-xs mt-2" style={{ color: "var(--destructive)" }}>{codeError}</p>}
+            <button onClick={handleRedeem} disabled={codeLoading || !code.trim()}
+              className="w-full mt-4 h-11 rounded-xl text-sm font-medium disabled:opacity-40"
+              style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+              {codeLoading ? (isAr ? "...جاري" : "Activating...") : (isAr ? "تفعيل" : "Activate")}
             </button>
           </div>
         </div>
       )}
 
-      {/* ── STEP 4: Success ── */}
       {step === "success" && activatedSub && (
-        <div className="space-y-3">
-          <div className="p-6 bg-card border border-white/20 rounded-2xl space-y-5">
-            <div className={`space-y-1 ${isAr ? "text-right" : "text-left"}`}>
-              <p className="text-base font-semibold text-white">
-                {isAr ? "تم تفعيل الاشتراك بنجاح!" : "Subscription activated!"}
-              </p>
-              <p className="text-[10px] text-gray-600">
-                {isAr ? "تم ترقية السيرفر إلى خطة PRO" : "Server has been upgraded to PRO"}
-              </p>
+        <div className="space-y-4">
+          <div className="p-6 rounded-xl border text-center" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+            <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
             </div>
-
-            <div className="h-px bg-white/5" />
-
-            <div className="space-y-3">
+            <h2 className="text-lg font-semibold mb-1" style={{ color: "var(--foreground)" }}>{isAr ? "تم التفعيل!" : "Activated!"}</h2>
+            <p className="text-sm mb-4" style={{ color: "var(--muted-foreground)" }}>{isAr ? "سيرفرك الآن على خطة PRO" : "Server upgraded to PRO"}</p>
+            <div className="h-px bg-border mb-4" />
+            <div className="space-y-2 text-sm text-left">
               {[
-                { label: isAr ? "السيرفر" : "Server",        value: activatedSub.guildName },
-                { label: isAr ? "الخطة" : "Plan",             value: activatedSub.plan === "monthly" ? (isAr ? "شهري" : "Monthly") : (isAr ? "سنوي" : "Yearly") },
-                { label: isAr ? "الكود" : "Code",             value: activatedSub.code, mono: true },
+                { label: isAr ? "السيرفر" : "Server", value: activatedSub.guildName },
+                { label: isAr ? "الكود" : "Code", value: activatedSub.code },
                 { label: isAr ? "تاريخ التفعيل" : "Activated", value: formatDate(activatedSub.activatedAt) },
-                { label: isAr ? "تاريخ الانتهاء" : "Expires",  value: formatDate(activatedSub.expiresAt) },
-              ].map(row => (
-                <div key={row.label} className={`flex items-center justify-between text-xs ${isAr ? "flex-row-reverse" : ""}`}>
-                  <span className="text-gray-600">{row.label}</span>
-                  <span className={`text-white font-medium ${row.mono ? "font-mono" : ""}`}>{row.value}</span>
+                { label: isAr ? "ينتهي" : "Expires", value: formatDate(activatedSub.expiresAt) },
+              ].map(r => (
+                <div key={r.label} className="flex justify-between">
+                  <span style={{ color: "var(--muted-foreground)" }}>{r.label}</span>
+                  <span style={{ color: "var(--foreground)" }}>{r.value}</span>
                 </div>
               ))}
             </div>
-
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[10px] text-gray-600">
-                <span>{isAr ? "متبقي" : "Remaining"}</span>
+            <div className="mt-4">
+              <div className="flex justify-between text-xs mb-1" style={{ color: "var(--muted-foreground)" }}>
+                <span>{isAr ? "متبقي" : "Left"}</span>
                 <span>{daysLeft(activatedSub.expiresAt)} {isAr ? "يوم" : "days"}</span>
               </div>
-              <div className="h-1 bg-white/5 rounded-full">
-                <div className="h-full bg-white/50 rounded-full w-full" />
+              <div className="h-1 rounded-full" style={{ background: "var(--muted)" }}>
+                <div className="h-full rounded-full" style={{ width: "100%", background: "var(--primary)" }} />
               </div>
             </div>
           </div>
-
-          <button
-            onClick={() => { setStep("plans"); setSelectedPlan(null); setCode(""); setActivatedSub(null); }}
-            className="w-full h-10 rounded-xl border border-white/5 text-xs text-gray-600 hover:text-white hover:border-white/10 transition-all"
-          >
-            {isAr ? "العودة للخطط" : "Back to Plans"}
+          <button onClick={() => { setStep("plans"); setSelectedPlan(null); setCode(""); setActivatedSub(null); setPayMethod(null); }}
+            className="w-full h-10 rounded-xl border text-xs" style={{ borderColor: "var(--border)", color: "var(--muted-foreground)" }}>
+            {isAr ? "رجوع" : "Back"}
           </button>
         </div>
       )}

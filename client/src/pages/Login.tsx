@@ -549,7 +549,7 @@ function FullScreenMenu({
             icon={<UserPlus className="w-5 h-5" style={{ color: ORANGE }} />}
             title="أضف البوت لسيرفرك"
             desc="أضف Drox Agent مباشرةً إلى Discord"
-            onClick={() => window.open("https://discord.com/oauth2/authorize?client_id=1386652339179622504&permissions=8&integration_type=0&scope=bot", "_blank")}
+            onClick={() => window.open("https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot", "_blank")}
           />
           <MenuItem
             icon={<MessageSquare className="w-5 h-5 opacity-60" />}

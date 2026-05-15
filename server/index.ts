@@ -88,16 +88,18 @@ function setupNginx() {
 setupNginx();
 
 process.on("uncaughtException", (err: any) => {
-  if (err?.code === "TOKEN_INVALID" || err?.message?.includes("TOKEN_INVALID") || err?.message?.includes("invalid token")) {
-    console.warn("[Server] Caught TOKEN_INVALID from Discord WebSocket — ignoring to prevent crash.");
+  const msg = err?.message || "";
+  if (err?.code === "TOKEN_INVALID" || err?.code === "TokenInvalid" || msg?.includes("TOKEN_INVALID") || msg?.toLowerCase().includes("invalid token")) {
+    console.warn("[Server] Caught Discord token error — ignoring to prevent crash.");
     return;
   }
   console.error("[Server] Uncaught exception:", err);
 });
 
 process.on("unhandledRejection", (reason: any) => {
-  if (reason?.code === "TOKEN_INVALID" || reason?.message?.includes("TOKEN_INVALID") || reason?.message?.includes("invalid token")) {
-    console.warn("[Server] Caught unhandled TOKEN_INVALID rejection — ignoring.");
+  const msg = reason?.message || "";
+  if (reason?.code === "TOKEN_INVALID" || reason?.code === "TokenInvalid" || msg?.includes("TOKEN_INVALID") || msg?.toLowerCase().includes("invalid token")) {
+    console.warn("[Server] Caught Discord token error — ignoring.");
     return;
   }
   console.error("[Server] Unhandled rejection:", reason);

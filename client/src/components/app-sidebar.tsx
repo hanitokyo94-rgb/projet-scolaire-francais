@@ -605,7 +605,7 @@ export function AppSidebar() {
     }
     const guild = guilds.find(g => g.id === value);
     if (guild && !guild.hasBot) {
-      const inviteUrl = `https://discord.com/api/oauth2/authorize?client_id=1386652339179622504&permissions=8&scope=bot%20applications.commands&guild_id=${value}&disable_guild_select=true`;
+      const inviteUrl = `https://discord.com/api/oauth2/authorize?client_id=1317358560669208607&permissions=8&scope=bot%20applications.commands&guild_id=${value}&disable_guild_select=true`;
       window.open(inviteUrl, "_blank");
       return;
     }

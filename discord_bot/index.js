@@ -18,47 +18,17 @@ const voiceAI = require('./voice_ai');
 
 // --- Configuration ---
 const config = {
-    discordToken: 'MTM4NjY1MjMzOTE3OTYyMjUwNA.GqOJJu.BEBgYldvePWuF-fwhvTUWT5vuvzzOXyBJveq8Y',
+    discordToken: 'MTMxNzM1ODU2MDY2OTIwODYwNw.GJpb99.65Lfwa62G82EAJ2GmoJaF9HSc-OClH8CWgo_TI',
     openRouterKey: 'sk-ZrlZFogUeATFw0zwetWOOV31TLN2fOFgUf8z0ESZ1tx6anLX',
-    model: 'anthropic/claude-opus-4-6',
-    imageModel: 'black-forest-labs/flux-2-pro',
-    visionModel: 'meta-llama/llama-3.2-11b-vision-instruct:free'
+    model: 'xai/grok-code-fast-1',
+    imageModel: 'gpt-image-2',
+    visionModel: 'meta-llama/llama-3.2-11b-vision-instruct:free',
+    imageGenApi: 'https://ktai.koyeb.app/v1/images/generations'
 };
 
-// ─── Model Fallback Manager ───────────────────────────────────────────────────
-const MODEL_CHAIN = [
-    'minimaxai/minimax-m2.5',
-    'google/gemini-3-flash'
-];
-let currentModelIndex = 0;
-
-function getCurrentModel() {
-    return MODEL_CHAIN[currentModelIndex];
-}
-
-// كل 5 دقائق يحاول يرجع للمودل الأساسي
-setInterval(async () => {
-    if (currentModelIndex === 0) return;
-    try {
-        const testRes = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
-            model: MODEL_CHAIN[0],
-            messages: [{ role: 'user', content: 'test' }],
-            max_tokens: 8000,
-        }, {
-            headers: {
-                'Authorization': `Bearer ${config.openRouterKey}`,
-                'Content-Type': 'application/json'
-            },
-            timeout: 5000
-        });
-        if (testRes.data?.choices?.[0]?.message?.content) {
-            currentModelIndex = 0;
-            console.log(`[ModelManager] ✅ رجع للمودل الأساسي: ${MODEL_CHAIN[0]}`);
-        }
-    } catch (e) {
-        console.log(`[ModelManager] المودل الأساسي لا يزال غير متاح، يبقى على: ${MODEL_CHAIN[currentModelIndex]}`);
-    }
-}, 5 * 60 * 1000);
+// ─── Model: xai/grok-code-fast-1 (ثابت بدون Fallback) ─────────────────────────────────────
+const MODEL = config.model;
+const MODEL_TIMEOUT = 90000;
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PATHS = {
@@ -95,6 +65,16 @@ const ACTION_META = {
     setup_server:       { icon: '🏗️', label: 'هيكل السيرفر',           extract: () => null },
     lock_server:        { icon: '🔒', label: 'إغلاق السيرفر',          extract: () => null },
     unlock_server:      { icon: '🔓', label: 'فتح السيرفر',            extract: () => null },
+    create_community_gaming_server: { icon: '🎮', label: 'سيرفر ألعاب', extract: () => null },
+    setup_gaming_roles: { icon: '🎯', label: 'رتب ألعاب',              extract: () => null },
+    create_voice_channel_with_perms: { icon: '🔊', label: 'قناة صوتية خاصة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+    setup_verification_system: { icon: '✅', label: 'نظام تحقق',        extract: () => null },
+    create_welcome_channel: { icon: '🎉', label: 'قناة ترحيب',          extract: r => r.match(/\*\*(.+?)\*\*/) },
+    setup_boost_rewards: { icon: '🚀', label: 'مكافآت بوست',            extract: () => null },
+    create_stats_channels: { icon: '📊', label: 'قنوات إحصائيات',       extract: () => null },
+    create_announcement_channel: { icon: '📢', label: 'قناة إعلانات',   extract: r => r.match(/\*\*(.+?)\*\*/) },
+    set_member_count: { icon: '👥', label: 'عداد الأعضاء',            extract: () => null },
+    create_giveaway_channel: { icon: '🎉', label: 'قناة هدايا',         extract: r => r.match(/\*\*(.+?)\*\*/) },
 };
 
 const ACTION_GROUP_LABELS = {
@@ -105,6 +85,9 @@ const ACTION_GROUP_LABELS = {
     message: { icon: '💬', label: 'الرسائل' },
     music:   { icon: '🎵', label: 'الموسيقى' },
     quran:   { icon: '🕌', label: 'قرآن' },
+    gaming:  { icon: '🎮', label: 'الألعاب' },
+    giveaway:{ icon: '🎉', label: 'الهدايا' },
+    stats:   { icon: '📊', label: 'الإحصائيات' },
 };
 
 const QURAN_KEYWORDS = [
@@ -122,12 +105,14 @@ function isQuranQuery(query) {
 }
 
 function getActionGroup(action) {
-    if (/role|رتبة/.test(action))    return 'role';
-    if (/channel|category|stage/.test(action)) return 'channel';
-    if (/kick|ban|mute|member/.test(action))   return 'member';
-    if (/server|guild/.test(action)) return 'server';
-    if (/message|send|embed/.test(action))     return 'message';
-    if (/music|play|voice/.test(action))       return 'music';
+    if (/role|رتبة/.test(action))       return 'role';
+    if (/channel|category|stage/.test(action))    return 'channel';
+    if (/kick|ban|mute|member/.test(action))      return 'member';
+    if (/server|guild|community|stats|announcement|member_count|boost/.test(action)) return 'server';
+    if (/message|send|embed/.test(action))        return 'message';
+    if (/music|play|voice/.test(action))          return 'music';
+    if (/gaming|game/.test(action))               return 'gaming';
+    if (/giveaway/.test(action))                  return 'giveaway';
     return 'server';
 }
 
@@ -347,7 +332,7 @@ async function handleCharacterAI(message, charConfig) {
         recentHistory.push(userMsg);
 
         // طلب الـ AI بالموديل المخصص
-        const modelToUse = charConfig.chatModel || 'ktai-inc-provider1/gpt-5.3-codex';
+        const modelToUse = charConfig.chatModel || MODEL;
         let aiContent = '';
         let tokensUsed = 0;
         try {
@@ -405,14 +390,26 @@ async function handleCharacterAI(message, charConfig) {
                 const imgPrompt   = promptMatch ? promptMatch[1].replace(/,\s*size\s*=.*/i, '').trim() : rawParams;
                 const imgSize     = sizeMatch ? sizeMatch[1].trim() : '1024x1024';
                 const chatPart    = cleanReply.replace(/\[generate_image:\s*[^\]]+\]/g, '').trim();
-                const imgModel    = charConfig.imageModel || 'black-forest-labs/flux-2-pro';
+                const imgModel    = charConfig.imageModel || config.imageModel;
 
                 const { AttachmentBuilder } = require('discord.js');
-                const { generateImage } = require('./ActionTools/droxy');
                 const statusMsg = await message.reply(chatPart ? `${chatPart}\n-# 🖼️ Generating...` : '🖼️ **Generating...**');
                 try {
-                    const result = await generateImage(imgPrompt, imgSize, 1, imgModel);
-                    const attachment = new AttachmentBuilder(result.value, { name: 'generated.png' });
+                    const genRes = await axios.post(config.imageGenApi, {
+                        model: config.imageModel,
+                        prompt: imgPrompt,
+                        n: 1,
+                        size: imgSize
+                    }, {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${config.openRouterKey}`
+                        },
+                        timeout: 120000
+                    });
+                    const imageUrl = genRes.data?.data?.[0]?.url || genRes.data?.url;
+                    const imgRes = await axios.get(imageUrl, { responseType: 'arraybuffer', timeout: 60000 });
+                    const attachment = new AttachmentBuilder(Buffer.from(imgRes.data), { name: 'generated.png' });
                     await statusMsg.edit({ content: chatPart || '✅', files: [attachment] });
 
                     // تتبع الصور في الإحصائيات
@@ -620,6 +617,7 @@ const CORE_MEMORY = path.join(__dirname, 'core', 'memory');
 
 // --- Daily Limit Config ---
 const PRO_DAILY_LIMIT = 100;
+const FREE_DAILY_LIMIT = 30;
 
 // --- Arabic Action Labels ---
 const ACTION_LABELS_AR = {
@@ -670,6 +668,16 @@ const ACTION_LABELS_AR = {
     remind_me: 'ضبط تذكير',
     create_free_trial: 'تفعيل فترة تجريبية مجانية',
     get_server_info: 'عرض معلومات السيرفر',
+    create_community_gaming_server: 'إنشاء سيرفر ألعاب كوميونيتي',
+    setup_gaming_roles: 'إعداد رتب ألعاب',
+    create_voice_channel_with_perms: 'إنشاء قناة صوتية خاصة',
+    setup_verification_system: 'إعداد نظام تحقق',
+    create_welcome_channel: 'إنشاء قناة ترحيب',
+    setup_boost_rewards: 'إعداد مكافآت بوست',
+    create_stats_channels: 'إنشاء قنوات إحصائيات',
+    create_announcement_channel: 'إنشاء قناة إعلانات',
+    set_member_count: 'تعيين عداد الأعضاء',
+    create_giveaway_channel: 'إنشاء قناة هدايا',
 };
 
 // --- Daily Limit Helpers ---
@@ -686,21 +694,22 @@ function formatTimeRemaining(ms) {
     return `${hours} ساعة و${minutes} دقيقة`;
 }
 
-function getDailyLimitStatus(guildId) {
+function getDailyLimitStatus(guildId, plan = 'free') {
     const overviewPath = path.join(CORE_MEMORY, guildId, 'overviewserver.json');
     const overviewData = loadJSON(overviewPath, {});
     const today = new Date().toISOString().split('T')[0];
+    const limit = plan === 'free' ? FREE_DAILY_LIMIT : (plan === 'MAX' ? Infinity : PRO_DAILY_LIMIT);
     const limitData = overviewData.daily_limit || { date: today, count: 0 };
     if (limitData.date !== today) {
         limitData.count = 0;
         limitData.date = today;
     }
-    const remaining = Math.max(0, PRO_DAILY_LIMIT - limitData.count);
+    const remaining = Math.max(0, limit - limitData.count);
     return {
         count: limitData.count,
-        limit: PRO_DAILY_LIMIT,
+        limit,
         remaining,
-        isReached: limitData.count >= PRO_DAILY_LIMIT,
+        isReached: limitData.count >= limit,
         msUntilReset: getNextMidnightMs()
     };
 }
@@ -834,18 +843,33 @@ function logActivity(guildId, type, rawDetail, username = '') {
 // ═══════════════════════════════════════════════════════════════
 
 async function handleImageGeneration(message, aiPrompt, size = '1024x1024', chatText = '') {
-    const { generateImage } = require('./ActionTools/droxy');
     const { AttachmentBuilder } = require('discord.js');
 
-    // رسالة واحدة: النص + مؤشر التوليد
     const initialContent = chatText ? `${chatText}\n-# 🖼️ Generating...` : '🖼️ **Generating...**';
     const statusMsg = await message.reply(initialContent);
 
     try {
+        const animationPrompt = "Create a dynamic animation of glowing, colorful particles appearing and fading over time. The particles should float and move randomly over a semi-transparent layer above a background image or design. Each particle should gradually grow in size, change color slightly, and fade out naturally. The animation should have a lively, energetic feel, with smooth motion and visible layering so the background remains visible beneath the particles. Include transparency and subtle blending so particles integrate with the background. Output format: SVG with animation or Canvas-ready code.";
+
         console.log(`[ImgGen] Prompt: ${aiPrompt.slice(0, 100)}... | Size: ${size}`);
-        const result = await generateImage(aiPrompt, size);
-        const attachment = new AttachmentBuilder(result.value, { name: 'generated.png' });
-        // تعديل نفس الرسالة: النص + الصورة (بدون مؤشر التوليد)
+        const genRes = await axios.post(config.imageGenApi, {
+            model: config.imageModel,
+            prompt: animationPrompt + '\n\nMain subject: ' + aiPrompt,
+            n: 1,
+            size: size
+        }, {
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${config.openRouterKey}`
+            },
+            timeout: 120000
+        });
+
+        const imageUrl = genRes.data?.data?.[0]?.url || genRes.data?.url;
+        if (!imageUrl) throw new Error('لم يتم استلام رابط الصورة');
+
+        const imgRes = await axios.get(imageUrl, { responseType: 'arraybuffer', timeout: 60000 });
+        const attachment = new AttachmentBuilder(Buffer.from(imgRes.data), { name: 'generated.png' });
         const finalContent = chatText || '✅ **Generated!**';
         await statusMsg.edit({ content: finalContent, files: [attachment] });
     } catch (err) {
@@ -921,38 +945,27 @@ const ownerDmGuildId = new Map();
 // ─── AI خاص بـ DM الأونر يستخدم برومت مختلف ────────────────────────────────
 async function askOwnerDmAI(messages) {
     const { systemPromptOwnerDm } = require('./owner_dm');
-    for (let attempt = currentModelIndex; attempt < MODEL_CHAIN.length; attempt++) {
-        try {
-            const modelToTry = MODEL_CHAIN[attempt];
-            const response = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
-                model: modelToTry,
-                messages: [{ role: 'system', content: systemPromptOwnerDm }, ...messages],
-                temperature: 0.2,
-                max_tokens: 4096,
-                top_p: 0.9
-            }, {
-                headers: {
-                    'Authorization': `Bearer ${config.openRouterKey}`,
-                    'Content-Type': 'application/json'
-                },
-                timeout: 30000
-            });
-            const msg = response.data.choices[0].message;
-            if (msg && msg.content) {
-                msg.content = cleanAIResponse(msg.content);
-                if (attempt !== currentModelIndex) {
-                    console.log(`[ModelManager] تحوّل لـ: ${modelToTry}`);
-                    currentModelIndex = attempt;
-                }
-                return msg;
-            }
-        } catch (e) {
-            console.error(`[OwnerDM AI] ${MODEL_CHAIN[attempt]} فشل:`, e.response?.data || e.message);
-            if (attempt < MODEL_CHAIN.length - 1) {
-                console.log(`[ModelManager] تحوّل للـ fallback: ${MODEL_CHAIN[attempt + 1]}`);
-                currentModelIndex = attempt + 1;
-            }
+    try {
+        const response = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
+            model: MODEL,
+            messages: [{ role: 'system', content: systemPromptOwnerDm }, ...messages],
+            temperature: 0.2,
+            max_tokens: 4096,
+            top_p: 0.9
+        }, {
+            headers: {
+                'Authorization': `Bearer ${config.openRouterKey}`,
+                'Content-Type': 'application/json'
+            },
+            timeout: MODEL_TIMEOUT
+        });
+        const msg = response.data.choices[0].message;
+        if (msg && msg.content) {
+            msg.content = cleanAIResponse(msg.content);
+            return msg;
         }
+    } catch (e) {
+        console.error(`[OwnerDM AI] فشل:`, e.response?.data || e.message);
     }
     return { content: 'حصل خطأ تقني، جرب مرة ثانية.' };
 }
@@ -967,39 +980,28 @@ async function askAI(messages, context, plan = 'free', language = 'ar') {
     const fullPrompt = `${selectedPrompt}\n\n══════════════════════════════════════════════════════════\n⚠️ تعليمات اللغة — أعلى أولوية\n══════════════════════════════════════════════════════════\n${langInstruction}\nهذا القيد مطلق — لا استثناء أبداً. ردودك كلها بهذه اللغة فقط.`;
     const maxTokens = (plan === 'PRO' || plan === 'MAX') ? 7000 : 5000;
 
-    for (let attempt = currentModelIndex; attempt < MODEL_CHAIN.length; attempt++) {
-        try {
-            const modelToTry = MODEL_CHAIN[attempt];
-            const response = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
-                model: modelToTry,
-                messages: [{ role: 'system', content: fullPrompt }, ...messages],
-                temperature: 0.2,
-                max_tokens: maxTokens,
-                top_p: 0.9
-            }, {
-                headers: {
-                    'Authorization': `Bearer ${config.openRouterKey}`,
-                    'Content-Type': 'application/json'
-                },
-                timeout: 30000
-            });
+    try {
+        const response = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
+            model: MODEL,
+            messages: [{ role: 'system', content: fullPrompt }, ...messages],
+            temperature: 0.2,
+            max_tokens: maxTokens,
+            top_p: 0.9
+        }, {
+            headers: {
+                'Authorization': `Bearer ${config.openRouterKey}`,
+                'Content-Type': 'application/json'
+            },
+            timeout: MODEL_TIMEOUT
+        });
 
-            const msg = response.data.choices[0].message;
-            if (msg && msg.content) {
-                msg.content = cleanAIResponse(msg.content);
-                if (attempt !== currentModelIndex) {
-                    console.log(`[ModelManager] تحوّل لـ: ${modelToTry}`);
-                    currentModelIndex = attempt;
-                }
-                return msg;
-            }
-        } catch (e) {
-            console.error(`[AI] ${MODEL_CHAIN[attempt]} فشل:`, e.response?.data || e.message);
-            if (attempt < MODEL_CHAIN.length - 1) {
-                console.log(`[ModelManager] تحوّل للـ fallback: ${MODEL_CHAIN[attempt + 1]}`);
-                currentModelIndex = attempt + 1;
-            }
+        const msg = response.data.choices[0].message;
+        if (msg && msg.content) {
+            msg.content = cleanAIResponse(msg.content);
+            return msg;
         }
+    } catch (e) {
+        console.error(`[AI] فشل:`, e.response?.data || e.message);
     }
 
     return { content: "يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي الآن. جرب مرة أخرى بعد قليل." };
@@ -1722,19 +1724,24 @@ client.on('messageCreate', async (message) => {
         saveJSON(flytPath, flytData);
     }
 
-    // --- PRO daily limit check (100 actions/day) — MAX plan has NO limit ---
-    if (serverSettings.plan === 'PRO') {
-        const limitStatus = getDailyLimitStatus(message.guild.id);
+    // --- Daily limit check — لكل الباقات ما عدا MAX (لا نهائي) ---
+    if (serverSettings.plan !== 'MAX') {
+        const limitStatus = getDailyLimitStatus(message.guild.id, serverSettings.plan);
         if (limitStatus.isReached) {
             const timeLeft = formatTimeRemaining(limitStatus.msUntilReset);
+            const limitLabel = serverSettings.plan === 'free' ? 'المجانية' : 'PRO';
+            const limitCount = serverSettings.plan === 'free' ? FREE_DAILY_LIMIT : PRO_DAILY_LIMIT;
             return await message.reply(
-                `⚠️ **وصلت للحد اليومي لباقة PRO (${PRO_DAILY_LIMIT} إجراء/يوم)**\n` +
+                `⚠️ **وصلت للحد اليومي للباقة ${limitLabel} (${limitCount} إجراء/يوم)**\n` +
                 `سيتجدد الليمت غداً — الوقت المتبقي: **${timeLeft}** ⏳\n` +
-                `يمكنك الترقية إلى باقة MAX للحصول على استخدام لا نهائي! 🚀`
+                (serverSettings.plan === 'free'
+                    ? `يمكنك الترقية إلى باقة PRO للحصول على ${PRO_DAILY_LIMIT} إجراء/يوم أو MAX لا نهائي! 🚀`
+                    : `يمكنك الترقية إلى باقة MAX للحصول على استخدام لا نهائي! 🚀`)
             );
         }
     }
     // MAX plan: unlimited — no limit check needed
+    // Free plan: only admin actions count towards limit (30/day)
 
     let shouldRespond = false;
     if (serverSettings.Response === 'mention') {
@@ -2250,6 +2257,23 @@ client.on('interactionCreate', async (interaction) => {
         } catch (e) {
             console.error('[TopLevel Button Error]', e.message);
             await interaction.reply({ content: '❌ حدث خطأ.', ephemeral: true }).catch(() => {});
+        }
+        return;
+    }
+
+    // ── أزرار التحقق (Verification System) ✅ ────────────────
+    if (interaction.customId === 'verify_me') {
+        try {
+            const verifyRole = interaction.guild.roles.cache.find(r => r.name === '👤 عضو');
+            if (verifyRole) {
+                await interaction.member.roles.add(verifyRole);
+                await interaction.reply({ content: '✅ **تم التحقق بنجاح!** مرحباً بك في السيرفر 🎉', ephemeral: true });
+            } else {
+                await interaction.reply({ content: '✅ تم التحقق!', ephemeral: true });
+            }
+        } catch (e) {
+            console.error('[Verify Button Error]', e.message);
+            await interaction.reply({ content: '❌ حدث خطأ في التحقق.', ephemeral: true }).catch(() => {});
         }
         return;
     }

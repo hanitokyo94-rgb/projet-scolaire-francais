@@ -3844,6 +3844,252 @@ function buildActions() {
             return `🎁 **فترة تجريبية مجانية — 3 أيام PRO**\n\nكودك الخاص:\n\`\`\`\n${code}\n\`\`\`\n> افتح لوحة التحكم واستخدم هذا الكود لتفعيل الاشتراك التجريبي لمدة **3 أيام** 🚀\n> ⚠️ هذا الكود لسيرفرك فقط ولا يمكن استخدامه مرة ثانية.`;
         },
 
+        // ╔══════════════════════════════════════╗
+        // ║     إجراءات سيرفر ألعاب كوميونيتي   ║
+        // ╚══════════════════════════════════════╝
+
+        create_community_gaming_server: async (msg, p) => {
+            const guild = msg.guild;
+            const name = p.name || guild.name;
+
+            // ضبط السيرفر
+            await guild.setName(name);
+            await guild.setVerificationLevel(1);
+            await guild.setExplicitContentFilter(1);
+
+            // حذف القنوات الموجودة
+            const channels = guild.channels.cache;
+            for (const [, c] of channels) {
+                await c.delete().catch(() => {});
+            }
+
+            // إنشاء الفئات والقنوات
+            const cats = {};
+            const structure = [
+                { name: '📢 الإعلانات', type: 'category', children: [
+                    { name: '📢 announcements', type: 'text' },
+                    { name: '📜 القوانين', type: 'text' },
+                    { name: '🏆 اﻹنجازات', type: 'text' },
+                ]},
+                { name: '💬 الدردشة', type: 'category', children: [
+                    { name: '💬 العام', type: 'text' },
+                    { name: '📸 الصور', type: 'text' },
+                    { name: '🎮 الألعاب', type: 'text' },
+                    { name: '🔊 الصوتي', type: 'voice' },
+                ]},
+                { name: '⚔️ Gaming', type: 'category', children: [
+                    { name: '🎯 لعب', type: 'text' },
+                    { name: '🤝 فريق', type: 'text' },
+                    { name: '📊 الإحصائيات', type: 'text' },
+                    { name: '🎙️ Gaming VC', type: 'voice' },
+                    { name: '🎮 Gaming VC 2', type: 'voice' },
+                ]},
+                { name: '🛡️ الإدارة', type: 'category', children: [
+                    { name: '📋 التذاكر', type: 'text' },
+                    { name: '📁 السجلات', type: 'text' },
+                    { name: '🔒 الإداري', type: 'text' },
+                    { name: '🎤 الإدارة الصوتية', type: 'voice' },
+                ]},
+            ];
+
+            for (const cat of structure) {
+                const c = await guild.channels.create({
+                    name: cat.name,
+                    type: ChannelType.GuildCategory,
+                });
+                cats[cat.name] = c.id;
+                for (const ch of cat.children) {
+                    const chType = ch.type === 'voice' ? ChannelType.GuildVoice : ChannelType.GuildText;
+                    await guild.channels.create({
+                        name: ch.name,
+                        type: chType,
+                        parent: c.id,
+                    });
+                }
+            }
+
+            // إنشاء الرتب
+            const roles = [
+                { name: '👑 المالك', color: '#ff0000', hoist: true, permissions: [PermissionFlagsBits.Administrator] },
+                { name: '⭐ المدير', color: '#ff6600', hoist: true, permissions: [PermissionFlagsBits.ManageGuild, PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageRoles, PermissionFlagsBits.KickMembers, PermissionFlagsBits.BanMembers, PermissionFlagsBits.ManageMessages] },
+                { name: '🛡️ مشرف', color: '#3498db', hoist: true, permissions: [PermissionFlagsBits.KickMembers, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.MuteMembers] },
+                { name: '🎮 نائب مشرف', color: '#2ecc71', hoist: true, permissions: [PermissionFlagsBits.ManageMessages, PermissionFlagsBits.MuteMembers] },
+                { name: '💎 VIP', color: '#9b59b6', hoist: true, permissions: [] },
+                { name: '🎯 عضو نشيط', color: '#1abc9c', hoist: false, permissions: [] },
+                { name: '👤 عضو', color: '#95a5a6', hoist: false, permissions: [] },
+            ];
+
+            for (const roleCfg of roles) {
+                await guild.roles.create({
+                    name: roleCfg.name,
+                    color: roleCfg.color,
+                    hoist: roleCfg.hoist,
+                    permissions: roleCfg.permissions,
+                }).catch(() => {});
+            }
+
+            return `✅ **تم إنشاء سيرفر ألعاب كوميونيتي كامل!** 🎮\n> 🏷️ الاسم: **${name}**\n> 📁 فئات: ${structure.length}\n> 📊 قنوات: ${structure.reduce((s, c) => s + c.children.length, 0)}\n> 🎭 رتب: ${roles.length}\n> 🚀 السيرفر جاهز للاستخدام!`;
+        },
+
+        setup_gaming_roles: async (msg, p) => {
+            const games = (p.games || 'VALORANT|Fortnite|Minecraft|GTA V|Roblox|PUBG|Apex|COD|FIFA').split('|');
+            let count = 0;
+            for (const game of games) {
+                const existing = msg.guild.roles.cache.find(r => r.name.toLowerCase() === game.toLowerCase() || r.name.includes(game));
+                if (!existing) {
+                    await msg.guild.roles.create({ name: game, color: '#5865F2', mentionable: true }).catch(() => {});
+                    count++;
+                }
+            }
+            return `🎮 **تم إضافة ${count} رتبة ألعاب!**\n> يمكن للأعضاء أخذ رتب الألعاب المفضلة لديهم.`;
+        },
+
+        create_voice_channel_with_perms: async (msg, p) => {
+            const parent = p.categoryId ? ch(msg.guild, p.categoryId) : null;
+            const c = await msg.guild.channels.create({
+                name: p.name || 'صوت-خاص',
+                type: ChannelType.GuildVoice,
+                parent: parent?.id,
+                userLimit: parseInt(p.limit) || 10,
+                bitrate: parseInt(p.bitrate) || 96000,
+            });
+            if (p.roleId) {
+                await c.permissionOverwrites.edit(p.roleId, { Connect: true, Speak: true });
+                await c.permissionOverwrites.edit(msg.guild.roles.everyone, { Connect: false });
+            }
+            return `🔊 تم إنشاء قناة صوتية خاصة **${c.name}** بدقة 96kbps`;
+        },
+
+        setup_verification_system: async (msg, p) => {
+            const rulesChannel = p.rulesChannelId ? ch(msg.guild, p.rulesChannelId) : null;
+            const verifyRole = p.roleId ? resolveRole(msg, p.roleId) : null;
+
+            if (!rulesChannel) return `⚠️ يجب تحديد قناة القوانين (rulesChannelId)`;
+
+            const verifContainer = new ContainerBuilder()
+                .setAccentColor(0x00ff88)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(
+                        `## ✅ نظام التحقق\n` +
+                        `> اضغط على الزر أدناه للتحقق ودخول السيرفر 🚀\n` +
+                        `-# بعد التحقق ستحصل على صلاحية مشاهدة باقي القنوات`
+                    )
+                );
+
+            const row = new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                    .setCustomId('verify_me')
+                    .setLabel('✅ تحقق')
+                    .setStyle(ButtonStyle.Success)
+            );
+
+            await rulesChannel.send({ components: [verifContainer, row], flags: MessageFlags.IsComponentsV2 });
+            return `✅ **تم إعداد نظام التحقق!**\n> القناة: ${rulesChannel}\n> الرتبة: ${verifyRole?.name || 'الكل'}`;
+        },
+
+        create_welcome_channel: async (msg, p) => {
+            const c = await msg.guild.channels.create({
+                name: '🎉-ترحيب',
+                type: ChannelType.GuildText,
+                topic: 'مرحباً بك في السيرفر! 🎉'
+            });
+            const welContainer = new ContainerBuilder()
+                .setAccentColor(0xff6b00)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(
+                        `## 🎉 مرحباً بك في ${msg.guild.name}!\n` +
+                        `> نحن سعداء بانضمامك إلينا 🚀\n` +
+                        `> اقرأ القوانين واستمتع بوقتك معنا ✨\n\n` +
+                        `-# ${msg.guild.memberCount} أعضاء • سيرفر ألعاب كوميونيتي`
+                    )
+                );
+            await c.send({ components: [welContainer], flags: MessageFlags.IsComponentsV2 });
+            return `🎉 **تم إنشاء قناة الترحيب!**\n> القناة: ${c}`;
+        },
+
+        setup_boost_rewards: async (msg, p) => {
+            const boostChannel = p.channelId ? ch(msg.guild, p.channelId) : null;
+            const boostRole = p.roleId ? resolveRole(msg, p.roleId) : null;
+
+            const boostContainer = new ContainerBuilder()
+                .setAccentColor(0xff73fa)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(
+                        `## 🚀 Boost Rewards ✨\n` +
+                        `> **🎁 مكافآت البوست:**\n` +
+                        `> • 🎨 رتبة حصرية ملونة\n` +
+                        `> • 🔊 قناة صوتية خاصة\n` +
+                        `> • 👑 شارة المميزين\n` +
+                        `> • 📢 منشن في الإعلانات\n\n` +
+                        `-# ادعم السيرفر ببريستيج وخذ مميزاتك 🏆`
+                    )
+                );
+
+            const targetCh = boostChannel || msg.channel;
+            await targetCh.send({ components: [boostContainer], flags: MessageFlags.IsComponentsV2 });
+            return `🚀 **تم إعداد نظام مكافآت البوست!**\n> ${boostRole ? `الرتبة: ${boostRole.name}` : ''}`;
+        },
+
+        create_stats_channels: async (msg, p) => {
+            const statsCat = await msg.guild.channels.create({
+                name: '📊 الإحصائيات',
+                type: ChannelType.GuildCategory,
+            });
+            const totalMembers = msg.guild.memberCount;
+            const botCount = msg.guild.members.cache.filter(m => m.user.bot).length;
+
+            const voiceChannels = [
+                { name: `👥 الأعضاء: ${totalMembers}`, type: ChannelType.GuildVoice },
+                { name: `🤖 البوتات: ${botCount}`, type: ChannelType.GuildVoice },
+                { name: `🔊 الصوت: 0`, type: ChannelType.GuildVoice },
+            ];
+
+            for (const vc of voiceChannels) {
+                await msg.guild.channels.create({
+                    name: vc.name,
+                    type: vc.type,
+                    parent: statsCat.id,
+                    permissionOverwrites: [
+                        { id: msg.guild.roles.everyone.id, deny: [PermissionFlagsBits.Connect] }
+                    ]
+                }).catch(() => {});
+            }
+
+            return `📊 **تم إنشاء قنوات الإحصائيات!**\n> 👥 الأعضاء: ${totalMembers}\n> 🤖 البوتات: ${botCount}`;
+        },
+
+        create_announcement_channel: async (msg, p) => {
+            const c = await msg.guild.channels.create({
+                name: p.name || '📢-الإعلانات',
+                type: ChannelType.GuildText,
+            });
+            await c.send({
+                content: `📢 **قناة الإعلانات الرسمية**\n> هنا كل جديد السيرفر والعروض 🚀`
+            });
+            return `📢 **تم إنشاء قناة الإعلانات!**\n> القناة: ${c}`;
+        },
+
+        set_member_count: async (msg, p) => {
+            const targetCh = ch(msg.guild, p.channelId);
+            const total = msg.guild.memberCount;
+            const online = msg.guild.members.cache.filter(m => m.presence?.status !== 'offline').size;
+            const bots = msg.guild.members.cache.filter(m => m.user.bot).length;
+            if (targetCh) {
+                await targetCh.setName(`${p.prefix || '👥'} ${total}`);
+                return `📊 **تم تحديث العداد!**\n> 👥 الإجمالي: ${total}\n> 🟢 أونلاين: ${online}\n> 🤖 البوتات: ${bots}`;
+            }
+            return `📊 **إحصائيات السيرفر:**\n> 👥 الإجمالي: ${total}\n> 🟢 أونلاين: ${online}\n> 🤖 البوتات: ${bots}`;
+        },
+
+        create_giveaway_channel: async (msg, p) => {
+            const c = await msg.guild.channels.create({
+                name: '🎉-الهدايا',
+                type: ChannelType.GuildText,
+                topic: '🎊 هدايا وجوائز حصرية!'
+            });
+            return `🎉 **تم إنشاء قناة الهدايا!**\n> القناة: ${c}`;
+        },
+
     };
 }
 

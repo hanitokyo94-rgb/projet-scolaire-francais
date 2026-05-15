@@ -1,0 +1,37 @@
+{
+  "stats": {
+    "joins": 0,
+    "leaves": 0,
+    "agent_uses": 6
+  },
+  "daily_stats": [
+    {
+      "date": "2026-05-14",
+      "joins": 0,
+      "leaves": 0,
+      "agent_uses": 6
+    }
+  ],
+  "recent_activity": [
+    {
+      "action": "اجراء توليد صورة",
+      "detail": "كان طلب توليد صورة للمستخدم vb_dw",
+      "timestamp": 1778782951465
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1778782876368
+    },
+    {
+      "action": "دردشة مع الذكاء الاصطناعي",
+      "detail": "تحدث vb_dw مع الذكاء الاصطناعي",
+      "timestamp": 1778782837774
+    }
+  ],
+  "daily_limit": {
+    "date": "2026-05-14",
+    "count": 1,
+    "limit": 100
+  }
+}
