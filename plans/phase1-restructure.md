@@ -1,40 +1,117 @@
-# Phase 1: إعادة هيكلة المشروع الشاملة
-
-## 📊 الملفات المستهدفة التي تزيد عن 500 سطر
-
-| # | الملف | السطور | الأولوية |
-|---|------|--------|----------|
-| 1 | `server/agent4-routes.ts` | 4802 | 🔴 1 |
-| 2 | `server/routes.ts` | 2436 | 🔴 1 |
-| 3 | `discord_bot/action.js` | 4096 | 🔴 1 |
-| 4 | `discord_bot/index.js` | 2345 | 🔴 1 |
-| 5 | `client/src/pages/agent4.tsx` | 5453 | 🔴 1 |
-| 6 | `discord_bot/ActionTools/ticket.js` | 2026 | 🔴 2 |
-| 7 | `client/src/pages/TicketSettings.tsx` | 1917 | 🔴 2 |
-| 8 | `client/src/pages/Login.tsx` | 1210 | 🔴 2 |
-| 9 | `client/src/pages/custom-actions.tsx` | 1015 | 🔴 2 |
-| 10 | `client/src/pages/Welcomesettings.tsx` | 993 | 🔴 2 |
-| 11 | `client/src/pages/Docs.tsx` | 964 | 🟡 3 |
-| 12 | `client/src/pages/charctareai.tsx` | 946 | 🟡 3 |
-| 13 | `client/src/components/app-sidebar.tsx` | 823 | 🟡 3 |
-| 14 | `discord_bot/owner_dm.js` | 813 | 🟡 3 |
-| 15 | `client/src/components/ui/sidebar.tsx` | 727 | 🟡 3 |
-| 16 | `discord_bot/ActionTools/droxy.js` | 691 | 🟡 3 |
-| 17 | `discord_bot/music_panel.js` | 680 | 🟡 3 |
-| 18 | `client/src/pages/Serverlevel.tsx` | 661 | 🟡 3 |
-| 19 | `client/src/pages/pro.tsx` | 642 | 🟡 3 |
-| 20 | `client/src/pages/Protection.tsx` | 614 | 🟡 4 |
-| 21 | `client/src/pages/Usage.tsx` | 597 | 🟡 4 |
-| 22 | `client/src/pages/autorole.tsx` | 583 | 🟡 4 |
-| 23 | `client/src/components/TourDemo.tsx` | 566 | 🟡 4 |
-| 24 | `discord_bot/prompts.js` | 562 | 🟡 4 |
+# خطة إعادة هيكلة مشروع Dorx Agent Discord
 
 ---
 
-## 🏗️ Phase 0: البنية التحتية المشتركة
+## 🚮 Sprint 0: إزالة ميزة Agent4 بالكامل
+
+**الهدف:** حذف ملف `server/agent4-routes.ts` (4802 سطر), `client/src/pages/agent4.tsx` (5453 سطر), وكل شي متعلق به
+
+### 0.0 تحليل التبعيات — 9 ملفات تتأثر
+
+| الملف | التأثير | الإجراء |
+|-------|---------|---------|
+| `server/agent4-routes.ts` | الملف الأساسي — 45 route + 1700 سطر inline prompt | **🗑️ حذف كامل** |
+| `client/src/pages/agent4.tsx` | صفحة الفرونت — 5453 سطر | **🗑️ حذف كامل** |
+| `server/routes.ts` | يستورد `registerAgent4Routes` ويستدعيها | **✂️ إزالة import + call** |
+| `client/src/App.tsx` | يستورد Agent4Page ويعرف `/agent4` route | **✂️ إزالة import + route + isCodexPage** |
+| `client/src/components/app-sidebar.tsx` | رابط تنقل إلى `/agent4` | **✂️ إزالة الرابط** |
+| `discord_bot/action.js` | يقرأ `agent4$.json` للرصيد | **🔧 تحويل لقراءة من users.json** |
+| `discord_bot/owner_dm.js` | يقرأ `agent4$.json` للرصيد | **🔧 تحويل لقراءة من users.json** |
+| `agent4$.json` | ملف بيانات الأرصدة | **🗑️ حذف — نقل الأرصدة لـ users.json** |
+| `AGENT4DATA/` | مجلد مشاريع المستخدمين | **🗑️ حذف المجلد** |
+
+### 0.1 التنفيذ خطوة بخطوة
+
+#### الخطوة 1: حذف الفرونت — `client/src/pages/agent4.tsx`
+- حذف الملف كاملاً (5453 سطر)
+
+#### الخطوة 2: حذف السيرفر — `server/agent4-routes.ts`
+- حذف الملف كاملاً (4802 سطر)
+
+#### الخطوة 3: إزالة import + route من `client/src/App.tsx`
+- إزالة `import Agent4Page from "@/pages/agent4";` (line 21)
+- إزالة route: `{isLoggedIn && <Route path="/agent4" component={Agent4Page} />}` (line 193)
+- إزالة route: `<Route path="/:userId/agent4" component={Agent4Page} />` (line 194)
+- إزالة أو تعديل `isCodexPage` في layout logic (line 308)
+
+#### الخطوة 4: إزالة import + call من `server/routes.ts`
+- إزالة `import { registerAgent4Routes } from "./agent4-routes.js";` (line 148)
+- إزالة `registerAgent4Routes(app);` (line 155)
+
+#### الخطوة 5: إزالة رابط التنقل من `client/src/components/app-sidebar.tsx`
+- إزالة عنصر القائمة: `{ title: lang === "ar" ? "وكيل الذكاء" : "Agent Builder", url: ... }` (line 655)
+- تعديل أقسام القائمة إذا كانت تعتمد على agent4
+
+#### الخطوة 6: تحويل `discord_bot/action.js` — مسار `agent4$.json`
+- تغيير `const balPath = path.join(__dirname, '..', 'agent4$.json')` (line 3003)
+- استبدال بقراءة `users.json` أو `JSON/users.json`
+- منطق الأرصدة ينتقل إلى `JSON/users.json` حق `auth.ts`
+
+#### الخطوة 7: تحويل `discord_bot/owner_dm.js` — مسار `agent4$.json`
+- تغيير `const BAL_PATH = path.join(__dirname, '..', 'agent4$.json')` (line 19)
+- استبدال بقراءة `users.json` أو `JSON/users.json`
+- دمج مع `getBalance`, `setBalance`, `addBalance` الموجودين في `auth.ts`
+
+#### الخطوة 8: ترحيل بيانات `agent4$.json`
+- قراءة الأرصدة الحالية من `agent4$.json`
+- دمجها مع `JSON/users.json`
+- حذف `agent4$.json`
+
+#### الخطوة 9: حذف `AGENT4DATA/` المجلد
+- حذف المجلد بالكامل (جميع مشاريع المستخدمين — تحذير!)
+
+#### الخطوة 10: Build test + تشغيل
+- تشغيل `npm run check` (typecheck)
+- التأكد من عدم وجود imports يشير لـ agent4
+
+### 0.2 ملفات ستزال بالكامل (11255 سطر أقل)
+
+| الملف | السطور |
+|-------|--------|
+| `server/agent4-routes.ts` | 4802 |
+| `client/src/pages/agent4.tsx` | 5453 |
+| `agent4$.json` | 30 |
+| `AGENT4DATA/` (مجلد) | متغير |
+
+**المجموع: ~10285 سطر كود أقل + مجلد كامل**
+
+---
+
+## 🏗️ Phase 1: إعادة هيكلة المشروع الشاملة
+
+## 📊 الملفات المستهدفة التي تزيد عن 500 سطر (بعد إزالة Agent4)
+
+| # | الملف | السطور | الأولوية |
+|---|------|--------|----------|
+| 1 | `server/routes.ts` | 2436 | 🔴 1 |
+| 2 | `discord_bot/action.js` | 4096 | 🔴 1 |
+| 3 | `discord_bot/index.js` | 2345 | 🔴 1 |
+| 4 | `discord_bot/ActionTools/ticket.js` | 2026 | 🔴 2 |
+| 5 | `client/src/pages/TicketSettings.tsx` | 1917 | 🔴 2 |
+| 6 | `client/src/pages/Login.tsx` | 1210 | 🔴 2 |
+| 7 | `client/src/pages/custom-actions.tsx` | 1015 | 🔴 2 |
+| 8 | `client/src/pages/Welcomesettings.tsx` | 993 | 🔴 2 |
+| 9 | `client/src/pages/Docs.tsx` | 964 | 🟡 3 |
+| 10 | `client/src/pages/charctareai.tsx` | 946 | 🟡 3 |
+| 11 | `client/src/components/app-sidebar.tsx` | 823 | 🟡 3 |
+| 12 | `discord_bot/owner_dm.js` | 813 | 🟡 3 |
+| 13 | `client/src/components/ui/sidebar.tsx` | 727 | 🟡 3 |
+| 14 | `discord_bot/ActionTools/droxy.js` | 691 | 🟡 3 |
+| 15 | `discord_bot/music_panel.js` | 680 | 🟡 3 |
+| 16 | `client/src/pages/Serverlevel.tsx` | 661 | 🟡 3 |
+| 17 | `client/src/pages/pro.tsx` | 642 | 🟡 3 |
+| 18 | `client/src/pages/Protection.tsx` | 614 | 🟡 4 |
+| 19 | `client/src/pages/Usage.tsx` | 597 | 🟡 4 |
+| 20 | `client/src/pages/autorole.tsx` | 583 | 🟡 4 |
+| 21 | `client/src/components/TourDemo.tsx` | 566 | 🟡 4 |
+| 22 | `discord_bot/prompts.js` | 562 | 🟡 4 |
+
+---
+
+## 🏗️ Phase 1: البنية التحتية المشتركة
 **الهدف:** توحيد الكود المكرر قبل البدء بالتقسيم
 
-### 0.1 استخراج `loadJSON` / `saveJSON` الموحد
+### 1.1 استخراج `loadJSON` / `saveJSON` الموحد
 **ملفات المصدر:** `server/routes.ts`, `server/auth.ts`, `discord_bot/index.js`, `discord_bot/owner_dm.js`, `discord_bot/level-system.js`, `discord_bot/ActionTools/ticket.js`, `discord_bot/ActionTools/welcome.js`, `discord_bot/ActionTools/autorole.js`
 
 **الإجراء:**
@@ -48,7 +125,7 @@
 - atomic write: يكتب لملف `.tmp` ثم `rename()` — يضمن عدم تلف الملف لو انقطع التيار
 - إضافة file locking بسيط (in-memory mutex per path) لمنع concurrent writes
 
-### 0.2 استخراج Encryption Utils
+### 1.2 استخراج Encryption Utils
 **ملف المصدر:** `server/routes.ts:115-132`
 
 **الإجراء:**
@@ -58,7 +135,7 @@
   - استخدام `process.env.RESPONSE_ENCRYPTION_KEY` فقط — بدون fallback
   - إضافة `generateEncryptionKey(): string` للـ setup
 
-### 0.3 استخراج Auth Middleware الموحد
+### 1.3 استخراج Auth Middleware الموحد
 **ملف المصدر:** `server/auth.ts`, `server/routes.ts`
 
 **الإجراء:**
@@ -69,7 +146,7 @@
   - `requireBotOwner` — للتحقق من مالك البوت
 - تطبيق `requireAuth` على كل routes (بما فيها Agent4 routes)
 
-### 0.4 استخراج Error Handling الموحد
+### 1.4 استخراج Error Handling الموحد
 **ملف المصدر:** `server/index.ts`, `server/routes.ts`
 
 **الإجراء:**
@@ -79,7 +156,7 @@
   - `wrapAsync` — لف الـ async handlers لتقليل try/catch المكرر
   - أنواع الأخطاء: `NotFoundError`, `AuthError`, `ValidationError`, `PermissionError`, `RateLimitError`
 
-### 0.5 استخراج Discord API Helper
+### 1.5 استخراج Discord API Helper
 **ملف المصدر:** `server/routes.ts:650-730`, `discord_bot/owner_dm.js:39-58`
 
 **الإجراء:**
@@ -91,7 +168,7 @@
   - `sendDM(userId, content)` — إرسال رسالة خاصة
 - استخدام `DISCORD_BOT_TOKEN` من env فقط
 
-### 0.6 توحيد Config Management
+### 1.6 توحيد Config Management
 **ملف المصدر:** `codexagent.json`, `discord_bot/index.js`, `server/agent4-routes.ts`
 
 **الإجراء:**
@@ -104,10 +181,10 @@
 
 ---
 
-## 🗂️ Phase 1: إعادة هيكلة السيرفر (Server)
-**الهدف:** تقسيم `routes.ts` (2436) و `agent4-routes.ts` (4802)
+## 🗂️ Phase 2: إعادة هيكلة السيرفر (Server)
+**الهدف:** تقسيم `routes.ts` (2436 سطر → 12 ملف)
 
-### 1.1 تقسيم `server/routes.ts` (2436 سطر → 12 ملف)
+### 2.1 تقسيم `server/routes.ts` (2436 سطر → 12 ملف)
 
 **الهيكل الجديد:**
 ```
@@ -134,8 +211,8 @@ server/
 │   ├── rollback.service.ts       # منطق النسخ الاحتياطي
 │   └── file.service.ts           # منطق إدارة الملفات (مع validation!)
 ├── middleware/
-│   ├── auth.ts                   # مصادقة (من Phase 0.3)
-│   ├── error-handler.ts          # معالجة الأخطاء (من Phase 0.4)
+│   ├── auth.ts                   # مصادقة (من Phase 1.3)
+│   ├── error-handler.ts          # معالجة الأخطاء (من Phase 1.4)
 │   ├── rate-limiter.ts           # تحديد المعدل
 │   └── validate.ts               # Zod validation middleware
 └── index.ts                      # السيرفر الرئيسي (من index.ts الحالي)
@@ -155,48 +232,7 @@ server/
 - الـ response format يبقى متطابق
 - الـ middleware (auth, validation) ينضاف كطبقة إضافية بدون تغيير السلوك
 
-### 1.2 تقسيم `server/agent4-routes.ts` (4802 سطر → 8 ملفات)
-
-**ملاحظة:** هذا الملف الأكبر ويحتوي على:
-- ~2500 سطر System Prompt inline
-- ~2300 سطر Route Logic
-
-**الهيكل الجديد:**
-```
-server/
-├── agent4/
-│   ├── index.ts                  # Router تجميعي
-│   ├── chat.routes.ts            # `/api/agent4/chat` — AI chat
-│   ├── file.routes.ts            # `/api/agent4/save-files, file-content, file`
-│   ├── exec.routes.ts            # `/api/agent4/exec` — تشغيل الأوامر
-│   ├── project.routes.ts         # `/api/agent4/projects`
-│   ├── config.routes.ts          # `/api/agent4/config`
-│   ├── db.routes.ts              # `/api/agent4/droxdb/*`
-│   ├── screenshot.routes.ts      # `/api/agent4/screenshot`
-│   ├── system-prompt.ts          # الـ prompt المنفصل (بدلاً من inline)
-│   ├── services/
-│   │   ├── project.service.ts    # إدارة المشاريع
-│   │   ├── exec.service.ts       # تشغيل الأكواد
-│   │   ├── file.service.ts       # إدارة الملفات (مع validation)
-│   │   ├── chat.service.ts       # AI chat logic
-│   │   └── port-scanner.ts       # فحص المنافذ
-│   └── utils/
-│       ├── process-manager.ts    # إدارة العمليات (بدلاً من global Map)
-│       └── model-map.ts          # DROX_MODEL_MAP وكل config
-```
-
-**خطوات التنفيذ:**
-1. استخراج `system-prompt.ts` — نقل الـ 1700+ سطر prompt إلى ملف منفصل
-2. استخراج `utils/model-map.ts` — DROX_MODEL_MAP
-3. استخراج `utils/process-manager.ts` — `runProcesses` Map مع cleanup
-4. استخراج `services/chat.service.ts` — AI chat logic
-5. استخراج `services/exec.service.ts` — تشغيل الأكواد (مع إضافة auth!)
-6. إنشاء `middleware/auth.ts` وإضافته لكل Agent4 routes
-7. إنشاء ملفات `*.routes.ts` المنفصلة
-
-**حرج:** إضافة auth لجميع Agent4 routes (حالياً بدون أي مصادقة!)
-
-### 1.3 إعادة تنظيم `server/index.ts` (223 سطر)
+### 2.2 إعادة تنظيم `server/index.ts` (223 سطر)
 
 - فصل `setupNginx()` إلى `server/services/nginx.ts`
 - تعديل error handlers لتكون أقل صمتاً (ما نبتلع `TOKEN_INVALID`)
@@ -205,10 +241,10 @@ server/
 
 ---
 
-## 🤖 Phase 2: إعادة هيكلة بوت الديسكورد (Discord Bot)
+## 🤖 Phase 3: إعادة هيكلة بوت الديسكورد (Discord Bot)
 **الهدف:** تقسيم `action.js` (4096), `index.js` (2345), `ticket.js` (2026)
 
-### 2.1 تقسيم `discord_bot/action.js` (4096 سطر → 10+ ملفات)
+### 3.1 تقسيم `discord_bot/action.js` (4096 سطر → 10+ ملفات)
 
 **الوضع الحالي:** ملف واحد يحتوي على 140+ action handler، timer manager، giveaways
 
@@ -258,7 +294,7 @@ discord_bot/
 5. استخراج `managers/` — timer, giveaway, queue, conversation
 6. كل action module يبقى يحتفظ بنفس الـ signature: `async (msg, params) => string`
 
-### 2.2 تقسيم `discord_bot/index.js` (2345 سطر → 6 ملفات)
+### 3.2 تقسيم `discord_bot/index.js` (2345 سطر → 6 ملفات)
 
 **الهيكل الجديد:**
 ```
@@ -284,7 +320,7 @@ discord_bot/
 └── index.js                      # Entry point (يستورد bot.ts)
 ```
 
-### 2.3 تقسيم `discord_bot/ActionTools/ticket.js` (2026 سطر → 5 ملفات)
+### 3.3 تقسيم `discord_bot/ActionTools/ticket.js` (2026 سطر → 5 ملفات)
 
 ```
 discord_bot/ActionTools/ticket/
@@ -297,7 +333,7 @@ discord_bot/ActionTools/ticket/
 └── utils.ts                      # formatDuration, resolveChannelName, DISCORD_STYLE_MAP
 ```
 
-### 2.4 تقسيم `discord_bot/owner_dm.js` (813 سطر → 3 ملفات)
+### 3.4 تقسيم `discord_bot/owner_dm.js` (813 سطر → 3 ملفات)
 
 ```
 discord_bot/
@@ -307,7 +343,7 @@ discord_bot/
 │   └── support-role.ts           # إدارة Support roles
 ```
 
-### 2.5 إعادة هيكلة `discord_bot/ActionTools/droxy.js` (691 سطر)
+### 3.5 إعادة هيكلة `discord_bot/ActionTools/droxy.js` (691 سطر)
 
 ```
 discord_bot/ActionTools/droxy/
@@ -318,7 +354,7 @@ discord_bot/ActionTools/droxy/
 └── gallery.ts                    # حفظ وعرض الصور (persistence)
 ```
 
-### 2.6 تقسيم `discord_bot/music_panel.js` (680 سطر)
+### 3.6 تقسيم `discord_bot/music_panel.js` (680 سطر)
 
 ```
 discord_bot/music/
@@ -328,7 +364,7 @@ discord_bot/music/
 └── search.ts                     # Search + resolve
 ```
 
-### 2.7 فصل `discord_bot/prompts.js` (562 سطر)
+### 3.7 فصل `discord_bot/prompts.js` (562 سطر)
 
 ```
 discord_bot/
@@ -340,32 +376,12 @@ discord_bot/
 
 ---
 
-## 🎨 Phase 3: إعادة هيكلة الواجهة الأمامية (Frontend)
+## 🎨 Phase 4: إعادة هيكلة الواجهة الأمامية (Frontend)
 **الهدف:** تقسيم الـ Pages الكبيرة مع إضافة lazy loading
 
-### 3.1 تقسيم `client/src/pages/agent4.tsx` (5453 سطر → 8 ملفات)
+> **ملاحظة:** ملف `agent4.tsx` (5453 سطر) تم حذفه بالكامل في Sprint 0
 
-**أكبر ملف في المشروع — يحتوي على Chat UI, File tree, Terminal, كل شي**
-
-```
-client/src/pages/agent4/
-├── index.tsx                     # المكون الرئيسي + tabs
-├── components/
-│   ├── ChatPanel.tsx             # واجهة المحادثة
-│   ├── FileExplorer.tsx          # شجرة الملفات
-│   ├── Terminal.tsx              # الطرفية
-│   ├── Toolbar.tsx               # شريط الأدوات
-│   ├── MessageBubble.tsx         # فقاعة الرسالة
-│   └── WelcomeScreen.tsx         # شاشة الترحيب
-├── hooks/
-│   ├── useAgent4Chat.ts          # منطق المحادثة
-│   ├── useAgent4Files.ts         # إدارة الملفات
-│   └── useAgent4Exec.ts          # تشغيل الأكواد
-└── utils/
-    └── agent4-api.ts             # API calls للـ Agent4
-```
-
-### 3.2 تقسيم `client/src/pages/TicketSettings.tsx` (1917 سطر → 5 ملفات)
+### 4.1 تقسيم `client/src/pages/TicketSettings.tsx` (1917 سطر → 5 ملفات)
 
 ```
 client/src/pages/tickets/
@@ -379,7 +395,7 @@ client/src/pages/tickets/
     └── RoleSelector.tsx
 ```
 
-### 3.3 تقسيم `client/src/pages/Login.tsx` (1210 سطر → 4 ملفات)
+### 4.2 تقسيم `client/src/pages/Login.tsx` (1210 سطر → 4 ملفات)
 
 ```
 client/src/pages/login/
@@ -391,7 +407,7 @@ client/src/pages/login/
     └── ProModal.tsx              # نافذة الترقية
 ```
 
-### 3.4 تقسيم باقي الـ Pages الكبيرة
+### 4.3 تقسيم باقي الـ Pages الكبيرة
 
 **`custom-actions.tsx` (1015 سطر):**
 ```
@@ -449,7 +465,7 @@ client/src/components/tour/
 └── steps.ts                      # تعريف الخطوات
 ```
 
-### 3.5 إضافة Lazy Loading
+### 4.4 إضافة Lazy Loading
 
 **في `client/src/App.tsx`:**
 ```typescript
@@ -466,7 +482,7 @@ const Usage = lazy(() => import('./pages/Usage'));
 - `ErrorBoundary` لكل صفحة
 - Loading states حقيقية (بدلاً من "Loading..." text)
 
-### 3.6 توحيد Fetch Logic
+### 4.5 توحيد Fetch Logic
 **استبدال `fetch()` المباشر في كل صفحة بـ:**
 ```typescript
 // client/src/lib/api.ts
@@ -481,7 +497,7 @@ export function apiUrl(path: string, params?: Record<string, string>): string
 - `TicketSettings.tsx` — raw fetch
 - كل الملفات التي تستخدم `fetch()` مباشر بدلاً من `queryClient.ts`
 
-### 3.7 استخراج Hooks مشتركة
+### 4.6 استخراج Hooks مشتركة
 
 ```
 client/src/hooks/
@@ -497,10 +513,10 @@ client/src/hooks/
 
 ---
 
-## 🔒 Phase 4: إصلاح الثغرات الأمنية
+## 🔒 Phase 5: إصلاح الثغرات الأمنية
 **الهدف:** إزالة الـ hardcoded secrets وإضافة المصادقة
 
-### 4.1 إزالة الـ Hardcoded Secrets
+### 5.1 إزالة الـ Hardcoded Secrets
 **المفاتيح المكشوفة:**
 1. `routes.ts:477` — `MTM4NjY1MjMzOTE3OTYyMjUwNA.GqOJJu.BEBgYldvePWuF-fwhvTUWT5vuvzzOXyBJveq8Y`
 2. `discord_bot/index.js:21` — `MTMxNzM1ODU2MDY2OTIwODYwNw.GJpb99.65Lfwa62G82EAJ2GmoJaF9HSc-OClH8CWgo_TI`
@@ -522,21 +538,11 @@ client/src/hooks/
 2. إنشاء `shared/env.ts` يتحقق من وجود كل المتغيرات عند startup
 3. تعديل كل ملف ليقرأ من env بدلاً من hardcoded values
 
-### 4.2 إضافة Auth لـ Agent4 Routes
-**المواقع المستهدفة:**
-- `agent4-routes.ts` — كل الـ endpoints (chat, save-files, exec, file, config, droxdb, screenshot)
-
-**الإجراء:**
-1. تطبيق `requireAuth` middleware على كل Agent4 routes
-2. إضافة صلاحيات خاصة: `requireProjectAccess(userId, projectId)`
-3. التحقق من أن userId match مع session user
-
-### 4.3 إصلاح Path Traversal
+### 5.2 إصلاح Path Traversal
 **المواقع المستهدفة:**
 - `server/routes.ts:1814` — `/api/projects/:id/files/:filename`
 - `server/routes.ts:2035` — `/api/files/save`
 - `server/routes.ts:2063` — `/api/files/content`
-- `agent4-routes.ts:790` — Config.json key injection
 - `server/getjson.ts:5,19,37` — guildId غير موثوق
 - `server/upload.ts:10` — client-controlled path
 
@@ -552,20 +558,20 @@ client/src/hooks/
 2. تطبيق `safePath` على كل المواقع المذكورة
 3. إضافة `path.basename()` للـ filenames
 
-### 4.4 إصلاح Session Token في URL
+### 5.3 إصلاح Session Token في URL
 **الموقع:** `server/routes.ts:1831`
 
 **الإجراء:**
 - نقل session data من URL query string إلى `Set-Cookie` header مع `httpOnly`, `secure`, `sameSite=strict`
 - أو استخدام `postMessage` + window.opener
 
-### 4.5 إضافة Rate Limiting
+### 5.4 إضافة Rate Limiting
 **إنشاء `server/middleware/rate-limiter.ts`:**
 - لكل endpoint, تقييد عدد الطلبات
 - استخدام in-memory store (أو Redis لاحقاً)
 - حدود مختلفة للـ authenticated vs unauthenticated
 
-### 4.6 إصلاح Security Filter
+### 5.5 إصلاح Security Filter
 **الموقع:** `server/index.ts:171-177`
 
 **الإجراء:**
@@ -573,7 +579,7 @@ client/src/hooks/
 - إضافة `path.resolve()` قبل التحقق
 - فصلها إلى middleware قبل `express.static`
 
-### 4.7 إصلاح OAuth State
+### 5.6 إصلاح OAuth State
 **الموقع:** `server/routes.ts:1831`
 
 **الإجراء:**
@@ -581,7 +587,7 @@ client/src/hooks/
 - تخزينه في session مؤقت (10 دقائق)
 - التحقق منه في callback
 
-### 4.8 إصلاح AI Punishment System
+### 5.7 إصلاح AI Punishment System
 **الموقع:** `discord_bot/ActionTools/security.js:170-196`
 
 **الإجراء:**
@@ -590,7 +596,7 @@ client/src/hooks/
 - إضافة نظام review: الأعضاء الجدد (< 7 أيام) ما يتعاقبون أوتوماتيكياً
 - تغيير threshold: ban عند 15+ إنذار بدلاً من 10
 
-### 4.9 إصلاح Prompt Injection
+### 5.8 إصلاح Prompt Injection
 **الموقع:** `discord_bot/prompts.js:19`
 
 **الإجراء:**
@@ -598,7 +604,7 @@ client/src/hooks/
 - إضافة قائمة بالإجراءات التي تتطلب تأكيد
 - إضافة cooldown على الإجراءات الجماعية
 
-### 4.10 إصلاح Upload
+### 5.9 إصلاح Upload
 **الموقع:** `server/upload.ts`
 
 **الإجراء:**
@@ -609,10 +615,10 @@ client/src/hooks/
 
 ---
 
-## 🗄️ Phase 5: ترحيل قاعدة البيانات (Database Migration)
+## 🗄️ Phase 6: ترحيل قاعدة البيانات (Database Migration)
 **الهدف:** استبدال JSON files بـ PostgreSQL/Drizzle
 
-### 5.1 إنشاء Drizzle Schema كامل
+### 6.1 إنشاء Drizzle Schema كامل
 **حالياً:** `shared/schema.ts` يحتوي على جدول `views` فقط
 
 **الجداول الجديدة:**
@@ -678,7 +684,7 @@ export const levels = pgTable('levels', {
 })
 ```
 
-### 5.2 إنشاء Data Access Layer
+### 6.2 إنشاء Data Access Layer
 ```
 server/
 └── db/
@@ -694,7 +700,7 @@ server/
     └── seed.ts                    # بيانات أولية
 ```
 
-### 5.3 ترحيل تدريجي
+### 6.3 ترحيل تدريجي
 **الاستراتيجية:**
 1. إنشاء الـ schemas والـ repositories
 2. إضافة `migrationMode` env var (JSON | DUAL | POSTGRES)
@@ -702,17 +708,17 @@ server/
 4. تشغيل script ينقل البيانات من JSON → PostgreSQL
 5. بعد التأكد، تحويل إلى POSTGRES mode
 
-### 5.4 إنشاء Backup System
+### 6.4 إنشاء Backup System
 - تفعيل `pg_dump` اسبوعياً
 - الاحتفاظ بآخر 7 نسخ
 - إمكانية استرجاع من أي نسخة
 
 ---
 
-## 🧪 Phase 6: الاختبارات (Testing)
+## 🧪 Phase 7: الاختبارات (Testing)
 **الهدف:** تغطية الكود بالاختبارات
 
-### 6.1 إعداد الـ Testing Framework
+### 7.1 إعداد الـ Testing Framework
 **التقنية:** Vitest (متوافق مع Vite و TypeScript)
 
 **إضافة لـ package.json:**
@@ -726,7 +732,7 @@ server/
 }
 ```
 
-### 6.2 اختبارات الوحدة (Unit Tests)
+### 7.2 اختبارات الوحدة (Unit Tests)
 
 ```
 tests/
@@ -756,12 +762,12 @@ tests/
         └── validation.test.ts
 ```
 
-### 6.3 اختبارات التكامل (Integration Tests)
+### 7.3 اختبارات التكامل (Integration Tests)
 - API endpoints testing مع supertest
 - Discord bot mock testing
 - Database CRUD testing
 
-### 6.4 CI/CD
+### 7.4 CI/CD
 ```
 .github/
 └── workflows/
@@ -774,20 +780,20 @@ tests/
 
 | Phase | المحتوى | الوقت المتوقع |
 |-------|---------|---------------|
-| **0** | البنية التحتية المشتركة | يوم 1-2 |
-| **1.1** | تقسيم `routes.ts` | يوم 3-5 |
-| **1.2** | تقسيم `agent4-routes.ts` | يوم 5-7 |
-| **1.3** | تحسين `server/index.ts` | يوم 7 |
-| **2.1** | تقسيم `action.js` | يوم 8-10 |
-| **2.2** | تقسيم `index.js` | يوم 10-12 |
-| **2.3-2.7** | باقي البوت | يوم 12-14 |
-| **3.1-3.4** | تقسيم الـ Pages الكبيرة | يوم 15-18 |
-| **3.5-3.7** | Lazy loading + Hooks | يوم 18-19 |
-| **4** | الثغرات الأمنية | يوم 20-22 |
-| **5** | ترحيل قاعدة البيانات | يوم 23-27 |
-| **6** | الاختبارات | يوم 28-30 |
+| **Sprint 0** | إزالة Agent4 بالكامل | يوم 1 |
+| **1** | البنية التحتية المشتركة (JSON store, auth, encryption, error handling) | يوم 2-3 |
+| **2.1** | تقسيم `routes.ts` (2436→12 ملف) | يوم 4-6 |
+| **2.2** | تحسين `server/index.ts` | يوم 6 |
+| **3.1** | تقسيم `action.js` | يوم 7-9 |
+| **3.2** | تقسيم `index.js` | يوم 9-11 |
+| **3.3-3.7** | باقي البوت (ticket, owner_dm, droxy, music, prompts) | يوم 11-13 |
+| **4.1-4.3** | تقسيم الـ Pages الكبيرة (TicketSettings, Login, باقي) | يوم 14-17 |
+| **4.4-4.6** | Lazy loading + Fetch + Hooks | يوم 17-18 |
+| **5** | الثغرات الأمنية (secrets, path traversal, rate limit, إلخ) | يوم 19-21 |
+| **6** | ترحيل قاعدة البيانات (JSON → PostgreSQL/Drizzle) | يوم 22-26 |
+| **7** | الاختبارات (Unit + Integration + CI) | يوم 27-29 |
 
-**المجموع:** ~30 يوم عمل
+**المجموع:** ~29 يوم عمل (بعد إزالة Agent4)
 
 ---
 
