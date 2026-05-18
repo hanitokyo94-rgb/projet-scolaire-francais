@@ -2,7 +2,7 @@ const fs   = require('fs');
 const path = require('path');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, TextDisplayBuilder, SectionBuilder, ThumbnailBuilder, SeparatorBuilder, MessageFlags } = require('discord.js');
 
-const GIVEAWAY_PATH = path.join(__dirname, '..', 'giveaway.json');
+const GIVEAWAY_PATH = path.join(__dirname, '..', 'data', 'giveaway.json');
 
 function loadGiveaways() {
     try {

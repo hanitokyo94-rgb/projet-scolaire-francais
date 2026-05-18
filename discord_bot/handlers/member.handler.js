@@ -29,7 +29,7 @@ module.exports = function (client, state) {
     trackUsage(member.guild.id, member.id, 'leave');
     logActivity(member.guild.id, 'MEMBER_LEAVE', null, member.user.username);
     try {
-      const invPath = path.join(__dirname, '..', 'invites.json');
+      const invPath = path.join(__dirname, '..', 'data', 'invites.json');
       let invData = {};
       if (fs.existsSync(invPath)) invData = JSON.parse(fs.readFileSync(invPath, 'utf8'));
       const guildTracker = invData[member.guild.id] || {};

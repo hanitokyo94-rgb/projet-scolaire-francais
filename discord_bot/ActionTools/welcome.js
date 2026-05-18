@@ -16,7 +16,7 @@ const {
     MessageFlags
 } = require('discord.js');
 
-const WELCOME_JSON = path.join(__dirname, '..', 'welcome.json');
+const WELCOME_JSON = path.join(__dirname, '..', 'data', 'welcome.json');
 const IMAGE_DIR    = path.join(__dirname, '..', '..', 'uploads', 'welcome');
 
 // Ensure directories exist

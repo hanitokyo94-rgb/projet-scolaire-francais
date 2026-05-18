@@ -316,7 +316,7 @@ const autoRoleConfigs = new Map();
 //  🎉 Giveaway System
 // ══════════════════════════════════════════════════════════════
 
-const GIVEAWAY_PATH = path.join(__dirname, '..', 'giveaway.json');
+const GIVEAWAY_PATH = path.join(__dirname, '..', 'data', 'giveaway.json');
 
 function loadGiveaways() {
     try { if (!fs.existsSync(GIVEAWAY_PATH)) return {}; return JSON.parse(fs.readFileSync(GIVEAWAY_PATH, 'utf8')); } catch { return {}; }
@@ -1080,7 +1080,7 @@ function buildActions() {
         },
 
         warn_member: async (msg, p) => {
-            const warnsPath = path.join(__dirname, '..', 'warn.json');
+            const warnsPath = path.join(__dirname, '..', 'data', 'warn.json');
             let warns = {};
             try { warns = JSON.parse(fs.readFileSync(warnsPath, 'utf8')); } catch {}
             if (!warns[msg.guildId]) warns[msg.guildId] = [];
@@ -1090,7 +1090,7 @@ function buildActions() {
         },
 
         get_warns: async (msg, p) => {
-            const warnsPath = path.join(__dirname, '..', 'warn.json');
+            const warnsPath = path.join(__dirname, '..', 'data', 'warn.json');
             let warns = {};
             try { warns = JSON.parse(fs.readFileSync(warnsPath, 'utf8')); } catch {}
             const guildWarns = warns[msg.guildId] || [];
@@ -1104,7 +1104,7 @@ function buildActions() {
         },
 
         clear_warns: async (msg, p) => {
-            const warnsPath = path.join(__dirname, '..', 'warn.json');
+            const warnsPath = path.join(__dirname, '..', 'data', 'warn.json');
             let warns = {};
             try { warns = JSON.parse(fs.readFileSync(warnsPath, 'utf8')); } catch {}
             if (p.userId) {
@@ -1437,7 +1437,7 @@ function buildActions() {
         },
 
         create_code: async (msg, p) => {
-            const codesPath = path.join(__dirname, '..', 'codes.json');
+            const codesPath = path.join(__dirname, '..', 'data', 'codes.json');
             let codes = {};
             try { codes = JSON.parse(fs.readFileSync(codesPath, 'utf8')); } catch {}
             const code = (p.code || Math.random().toString(36).substring(2, 8).toUpperCase());

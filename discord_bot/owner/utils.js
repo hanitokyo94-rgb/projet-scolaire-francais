@@ -5,9 +5,9 @@ const path = require('path');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
 const OWNER_ID        = '1170686818224705607';
-const SUBS_PATH       = path.join(__dirname, '..', 'subs.json');
-const CODES_PATH      = path.join(__dirname, '..', 'codes.json');
-const SETTINGS_PATH   = path.join(__dirname, '..', 'settings.json');
+const SUBS_PATH       = path.join(__dirname, '..', 'data', 'subs.json');
+const CODES_PATH      = path.join(__dirname, '..', 'data', 'codes.json');
+const SETTINGS_PATH   = path.join(__dirname, '..', 'data', 'settings.json');
 const BAL_PATH        = path.join(__dirname, '..', '..', 'JSON', 'credits.json');
 
 const SUPPORT_GUILD_ID = '1453206863758889146';

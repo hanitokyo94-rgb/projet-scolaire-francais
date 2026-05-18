@@ -13,16 +13,16 @@ const MODEL = config.model;
 const MODEL_TIMEOUT = 90000;
 
 const PATHS = {
-  settings: path.join(__dirname, 'settings.json'),
+  settings: path.join(__dirname, 'data', 'settings.json'),
   actionTools: path.join(__dirname, 'ActionTools'),
-  protection: path.join(__dirname, 'protection.json'),
+  protection: path.join(__dirname, 'data', 'protection.json'),
 };
 
 const CORE_MEMORY = path.join(__dirname, 'core', 'memory');
-const SUBS_PATH = path.join(__dirname, 'subs.json');
-const SETTINGS_PATH = path.join(__dirname, 'settings.json');
+const SUBS_PATH = path.join(__dirname, 'data', 'subs.json');
+const SETTINGS_PATH = path.join(__dirname, 'data', 'settings.json');
 const CHAR_CHAT_DIR = path.join(__dirname, '..', 'Chatcharcterai');
-const CHAR_DATA_PATH = path.join(__dirname, 'charcters.json');
+const CHAR_DATA_PATH = path.join(__dirname, 'data', 'charcters.json');
 const SUPPORT_GUILD_ID = '1453206863758889146';
 const PRO_ROLE_ID = '1484006592784367699';
 const MAX_ROLE_ID = '1488341379976401119';

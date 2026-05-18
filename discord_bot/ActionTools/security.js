@@ -2,9 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
 
-const PROTECTION_FILE = path.join(__dirname, '..', 'protection.json');
+const PROTECTION_FILE = path.join(__dirname, '..', 'data', 'protection.json');
 const MEMORY_BASE_DIR  = path.join(__dirname, '..', 'memory');
-const SETTINGS_FILE    = path.join(__dirname, '..', 'settings.json');
+const SETTINGS_FILE    = path.join(__dirname, '..', 'data', 'settings.json');
 
 // ──────────────────────────────────────────────────────────────
 //  AI Config — أقوى موديل
