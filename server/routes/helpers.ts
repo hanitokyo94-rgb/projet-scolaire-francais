@@ -1,0 +1,80 @@
+import type { Request, Response, NextFunction } from "express";
+import { getSessionUser, storeDiscordToken, loadUsers, getDiscordToken, sanitizeUser } from "../auth.js";
+import { getSettings, getUsageData, saveSettings } from "../getjson.js";
+import { getProtectionSettings, saveProtectionSettings } from "../protection.js";
+import crypto from "crypto";
+
+const DISCORD_API_URL = "https://discord.com/api/v10";
+
+const guildsCache = new Map<string, { data: any[]; expiresAt: number }>();
+const GUILDS_CACHE_TTL = 60_000;
+
+const ENCRYPTION_KEY = process.env.RESPONSE_ENCRYPTION_KEY || "";
+export const encryptData = (data: any) => {
+  if (process.env.NODE_ENV !== "production") return data;
+  try {
+    const text = JSON.stringify(data);
+    const iv = crypto.randomBytes(16);
+    const cipher = crypto.createCipheriv("aes-256-cbc", Buffer.from(ENCRYPTION_KEY.padEnd(32).slice(0, 32)), iv);
+    let encrypted = cipher.update(text);
+    encrypted = Buffer.concat([encrypted, cipher.final()]);
+    return { e: encrypted.toString("hex"), i: iv.toString("hex") };
+  } catch { return data; }
+};
+
+export function requireAuth(req: any, res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    res.status(401).json({ message: "Unauthorized - No token provided" });
+    return;
+  }
+  const token = authHeader.split(" ")[1];
+  let user = getSessionUser(token);
+  if (!user) {
+    const users = loadUsers();
+    user = users.find((u: any) => u.discordToken === token || u.sessionToken === token);
+    if (user && user.discordToken) storeDiscordToken(token, user.discordToken);
+  }
+  if (!user) { res.status(401).json({ message: "Unauthorized - Invalid session" }); return; }
+  req.user = user;
+  next();
+}
+
+export async function requireGuildAccess(req: any, res: Response, next: NextFunction): Promise<void> {
+  const guildId = req.params.guildId || req.body?.guildId || (req.query?.guildId as string);
+  if (!guildId) { res.status(400).json({ message: "Missing guildId" }); return; }
+  if (guildId === "default_server") return next();
+
+  const authHeader = req.headers.authorization;
+  const token = authHeader?.split(" ")[1];
+  if (!token) { res.status(401).json({ message: "Unauthorized" }); return; }
+  const discordToken = getDiscordToken(token);
+  if (!discordToken) { res.status(403).json({ message: "Forbidden - No Discord token" }); return; }
+
+  try {
+    const cached = guildsCache.get(discordToken);
+    if (cached && cached.expiresAt > Date.now()) {
+      if (!cached.data.some((g: any) => g.id === guildId)) {
+        res.status(403).json({ message: "Forbidden - No admin access" });
+        return;
+      }
+      return next();
+    }
+    const guildsRes = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {
+      headers: { Authorization: `Bearer ${discordToken}` },
+    });
+    if (!guildsRes.ok) { res.status(403).json({ message: "Forbidden" }); return; }
+    const rawGuilds: any[] = await guildsRes.json();
+    if (!rawGuilds.some((g: any) => g.id === guildId && (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8))) {
+      res.status(403).json({ message: "Forbidden - No admin access" });
+      return;
+    }
+    guildsCache.set(discordToken, {
+      data: rawGuilds.filter((g: any) => (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8)),
+      expiresAt: Date.now() + GUILDS_CACHE_TTL,
+    });
+    next();
+  } catch { res.status(500).json({ message: "Error verifying guild access" }); }
+}
+
+export { getSettings, getUsageData, saveSettings, getProtectionSettings, saveProtectionSettings, DISCORD_API_URL, sanitizeUser };

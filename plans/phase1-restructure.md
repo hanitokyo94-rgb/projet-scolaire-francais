@@ -186,46 +186,56 @@
 
 ### 2.1 تقسيم `server/routes.ts` (2436 سطر → 12 ملف)
 
-**الهيكل الجديد:**
+**الهيكل الحالي بعد الاستخراج:**
 ```
-server/
-├── routes/
-│   ├── index.ts                  # تجميع كل الـ routers
-│   ├── auth.routes.ts            # OAuth + تسجيل الدخول (من routes.ts:1831-1947)
-│   ├── guild.routes.ts           # إدارة السيرفرات (من routes.ts:228-310)
-│   ├── settings.routes.ts        # الإعدادات العامة (من routes.ts:400-600)
-│   ├── subscription.routes.ts    # الاشتراكات والكوبونات (من routes.ts:460-900)
-│   ├── botprofile.routes.ts      # بروفايل البوت (من routes.ts:400-500)
-│   ├── welcome.routes.ts         # نظام الترحيب (من routes.ts:900-1100)
-│   ├── protection.routes.ts      # الحماية (من routes.ts:1100-1300)
-│   ├── rollback.routes.ts        # النسخ الاحتياطي (من routes.ts:1300-1500)
-│   ├── ticket.routes.ts          # التذاكر (من routes.ts:1500-1700)
-│   ├── leveling.routes.ts        # نظام المستويات (من routes.ts:1700-1830)
-│   ├── file.routes.ts            # إدارة الملفات (من routes.ts:1814-2090)
-│   ├── admin.routes.ts           # لوحة التحكم (من routes.ts:2121-2245)
-│   └── user.routes.ts            # إعدادات المستخدم (من routes.ts:2262-2293)
-├── services/
-│   ├── auth.service.ts           # منطق OAuth + إدارة الجلسات
-│   ├── subscription.service.ts   # منطق الاشتراكات
-│   ├── discord.service.ts        # التفاعل مع Discord API
-│   ├── rollback.service.ts       # منطق النسخ الاحتياطي
-│   └── file.service.ts           # منطق إدارة الملفات (مع validation!)
-├── middleware/
-│   ├── auth.ts                   # مصادقة (من Phase 1.3)
-│   ├── error-handler.ts          # معالجة الأخطاء (من Phase 1.4)
-│   ├── rate-limiter.ts           # تحديد المعدل
-│   └── validate.ts               # Zod validation middleware
-└── index.ts                      # السيرفر الرئيسي (من index.ts الحالي)
+server/routes/
+├── helpers.ts                  # مشترك — requireAuth, requireGuildAccess, encryptData, re-exports
+├── index.ts                    # تجميع كل الـ routers (غير مستخدم بعد — استيراد مباشر)
+├── auth.routes.ts              # ✅ مستخرج — /api/user, /api/me, /api/me/balance, /api/auth/session, /api/verify-session
+├── guild.routes.ts             # ✅ مستخرج — /api/public/bot-guilds, /api/guilds, /api/guilds/:guildId
+└── settings.routes.ts          # ✅ مستخرج — /api/settings/get
 ```
 
+**الملفات المتبقية للاستخراج (قيد التطوير):**
+| الملف | المحتوى | الأولوية |
+|-------|---------|----------|
+| `subscription.routes.ts` | الاشتراكات + الكوبونات + الفوترايل + الفوترة (lines 298-680) | 🔴 |
+| `botprofile.routes.ts` | إعدادات بروفايل البوت (lines 680-760) | 🔴 |
+| `welcome.routes.ts` | نظام الترحيب + الخلفيات (lines 856-1056) | 🔴 |
+| `protection.routes.ts` | الحماية (lines 269-296) | 🔴 |
+| `rollback.routes.ts` | النسخ الاحتياطي (lines 1074-1193) | 🔴 |
+| `ticket.routes.ts` | التذاكر (lines 1321-1468) | 🔴 |
+| `autorole.routes.ts` | الرتب التلقائية (lines 1485-1499) | 🟡 |
+| `leveling.routes.ts` | المستويات (lines 2137-2147) | 🟡 |
+| `file.routes.ts` | إدارة الملفات (lines 1844-1957) | 🟡 |
+| `admin.routes.ts` | لوحة التحكم + الإعداد (lines 2004-2032) | 🟡 |
+| `user.routes.ts` | إعدادات المستخدم (lines 2075-2104) | 🟡 |
+| `auth-discord.routes.ts` | OAuth callback (lines 1725-1843) | 🟡 |
+| `project.routes.ts` | المشاريع (lines 1623-1708) | 🟢 |
+| `transaction.routes.ts` | المعاملات (line 2056) | 🟢 |
+
+**تم استخراج ~756 سطر من أصل 2436 — 1675 سطر متبقية في routes.ts (استخراج 31%)**
+
+**المستخرج حتى الآن (8 ملفات routes + helpers):**
+| الملف | المسارات | السطور |
+|-------|----------|--------|
+| `helpers.ts` | shared middleware + utils | 80 |
+| `auth.routes.ts` | `/api/user`, `/api/me/*`, `/api/auth/*`, OAuth callback | 167 |
+| `guild.routes.ts` | `/api/guilds*`, sub-routes (roles/channels/emojis) | 141 |
+| `settings.routes.ts` | `/api/settings/get`, `/api/settings/export` | 30 |
+| `file.routes.ts` | `/api/files/all`, `/api/files`, `/api/files/content`, `/api/files/save` | 77 |
+| `user.routes.ts` | `/api/user/preferences`, `/api/users`, `/api/transactions` | 52 |
+| `level.routes.ts` | `/api/levels/:guildId` + custom actions CRUD | 116 |
+| `index.ts` | aggregator (غير مستخدم بعد) | 6 |
+
 **خطوات التنفيذ لكل ملف:**
-1. إنشاء `server/middleware/auth.ts` مع `requireAuth`, `requireGuildAccess`
-2. إنشاء `server/middleware/error-handler.ts` مع `AppError`, `wrapAsync`, `errorHandler`
-3. إنشاء `server/services/discord.service.ts` لـ Discord API calls
-4. إنشاء `server/services/subscription.service.ts` لـ subscription logic
-5. إنشاء كل ملف `*.routes.ts` واستخراج routes من `routes.ts` حسب المجال
-6. إنشاء `server/routes/index.ts` يجمع كل routers
-7. تعديل `server/index.ts` ليستخدم `registerRoutes` من `routes/index.ts`
+1. ✅ إنشاء `server/middleware/auth.ts` مع `requireAuth`, `requireGuildAccess`
+2. ✅ إنشاء `server/middleware/error-handler.ts` مع `AppError`, `wrapAsync`, `errorHandler`
+3. ~~`server/services/discord.service.ts`~~ — اختياري، الاستفادة من helpers.ts مباشرة
+4. ~~`server/services/subscription.service.ts`~~ — اختياري، الاستفادة من helpers.ts مباشرة
+5. 🔄 إنشاء كل ملف `*.routes.ts` واستخراج routes من `routes.ts` حسب المجال
+6. ✅ إنشاء `server/routes/index.ts` يجمع كل routers
+7. ⏳ تعديل `server/index.ts` ليستخدم `registerRoutes` من `routes/index.ts`
 
 **المحافظة على السياق:**
 - كل endpoint يبقى بنفس الـ method, path, parameters

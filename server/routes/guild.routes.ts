@@ -1,0 +1,141 @@
+import type { Express, Request, Response } from "express";
+import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
+import { getDiscordToken } from "../auth.js";
+
+const guildsCache = new Map<string, { data: any[]; expiresAt: number }>();
+const GUILDS_CACHE_TTL = 60_000;
+
+interface GuildData {
+  id: string; name: string; icon?: string; owner: boolean;
+}
+
+interface DiscordGuild extends GuildData {
+  owner_id: string; permissions: number;
+}
+
+export function registerGuildRoutes(app: Express): void {
+  app.get("/api/public/bot-guilds", async (_req: Request, res: Response) => {
+    try {
+      const token = process.env.DISCORD_BOT_TOKEN;
+      if (!token) return res.json([]);
+      const response = await fetch(`${DISCORD_API_URL}/users/@me/guilds?with_counts=true`, {
+        headers: { Authorization: `Bot ${token}` },
+      });
+      if (!response.ok) return res.json([]);
+      const guilds: any[] = await response.json();
+      const result = guilds
+        .filter((g) => (g.approximate_member_count || 0) >= 300)
+        .sort((a, b) => (b.approximate_member_count || 0) - (a.approximate_member_count || 0))
+        .map((g) => ({
+          id: g.id, name: g.name,
+          icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : null,
+          memberCount: g.approximate_member_count || 0,
+        }));
+      res.json(result);
+    } catch { res.json([]); }
+  });
+
+  app.get("/api/guilds", requireAuth, async (req: any, res: Response) => {
+    try {
+      const authHeader = req.headers.authorization;
+      const token = authHeader?.split(" ")[1];
+      const guilds: GuildData[] = [
+        { id: "default_server", name: "Default Tokyo Server", icon: undefined, owner: true }
+      ];
+      if (token) {
+        const discordToken = getDiscordToken(token);
+        if (discordToken) {
+          const cached = guildsCache.get(discordToken);
+          if (cached && cached.expiresAt > Date.now()) return res.json(cached.data);
+          try {
+            const [guildsRes, botGuildsRes] = await Promise.all([
+              fetch(`${DISCORD_API_URL}/users/@me/guilds`, { headers: { Authorization: `Bearer ${discordToken}` } }),
+              fetch(`${DISCORD_API_URL}/users/@me/guilds`, { headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` } })
+            ]);
+            if (guildsRes.ok) {
+              const userGuilds = await guildsRes.json() as DiscordGuild[];
+              let botGuildIds: string[] = [];
+              if (botGuildsRes.ok) {
+                const botGuilds = await botGuildsRes.json();
+                botGuildIds = botGuilds.map((g: any) => g.id);
+              }
+              const filteredGuilds = userGuilds
+                .filter((g) => (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8))
+                .map((g) => ({ id: g.id, name: g.name, icon: g.icon, owner: g.owner, hasBot: botGuildIds.includes(g.id) }));
+              guilds.push(...filteredGuilds);
+              guildsCache.set(discordToken, { data: guilds, expiresAt: Date.now() + GUILDS_CACHE_TTL });
+            }
+          } catch (err) { console.error("Error fetching Discord guilds:", err); }
+        }
+      }
+      res.json(guilds);
+    } catch (error: any) { res.status(500).json({ error: error.message }); }
+  });
+
+  app.get("/api/guilds/:guildId", requireAuth, requireGuildAccess, async (req: any, res: Response) => {
+    try {
+      const { guildId } = req.params;
+      const authHeader = req.headers.authorization;
+      const token = authHeader?.split(" ")[1];
+      const discordToken = getDiscordToken(token!);
+      
+      if (!discordToken) return res.status(401).json({ error: "No discord token" });
+
+      // Fetch roles
+      const rolesRes = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/roles`, {
+        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
+      });
+      const roles = rolesRes.ok ? await rolesRes.json() : [];
+
+      // Fetch members (limited for performance)
+      const membersRes = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/members?limit=1000`, {
+        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
+      });
+      const members = membersRes.ok ? await membersRes.json() : [];
+      
+      console.log(`Fetched ${roles.length} roles and ${members.length} members for guild ${guildId}`);
+
+      res.json({
+        roles: roles.map((r: any) => ({ id: r.id, name: r.name })),
+        members: Array.isArray(members) ? members.map((m: any) => ({ 
+          id: m.user.id, 
+          username: m.user.username,
+          avatar: m.user.avatar ? `https://cdn.discordapp.com/avatars/${m.user.id}/${m.user.avatar}.png` : null
+        })) : []
+      });
+    } catch (error: any) { res.status(500).json({ error: error.message }); }
+  });
+
+  app.get("/api/guilds/:guildId/roles", requireAuth, requireGuildAccess, async (req, res) => {
+    try {
+      const { guildId } = req.params;
+      const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/roles`, {
+        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
+      });
+      if (response.ok) { res.json(await response.json()); }
+      else { res.status(response.status).json({ error: "Failed to fetch roles" }); }
+    } catch (error: any) { res.status(500).json({ error: error.message }); }
+  });
+
+  app.get("/api/guilds/:guildId/channels", requireAuth, requireGuildAccess, async (req, res) => {
+    try {
+      const { guildId } = req.params;
+      const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/channels`, {
+        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
+      });
+      if (response.ok) { res.json(await response.json()); }
+      else { res.status(response.status).json({ error: "Failed to fetch channels" }); }
+    } catch (error: any) { res.status(500).json({ error: error.message }); }
+  });
+
+  app.get("/api/guilds/:guildId/emojis", requireAuth, requireGuildAccess, async (req, res) => {
+    try {
+      const { guildId } = req.params;
+      const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/emojis`, {
+        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
+      });
+      if (response.ok) { res.json(await response.json()); }
+      else { res.status(response.status).json({ error: "Failed to fetch emojis" }); }
+    } catch (error: any) { res.status(500).json({ error: error.message }); }
+  });
+}
