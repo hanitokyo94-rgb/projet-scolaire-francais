@@ -8,9 +8,9 @@
 const { Shoukaku, Connectors } = require('shoukaku');
 
 const LAVALINK_NODES = [
-    { name: 'ktai',      url: 'node-1.ktai.pro:25571',               auth: 'youshallnotpass', secure: false },
-    { name: 'jirayu',    url: 'lavalink.jirayu.net:443',             auth: 'youshallnotpass', secure: true },
-    { name: 'serenetia', url: 'lavalinkv4-id.serenetia.com:443',     auth: 'BatuManaBisa',    secure: true },
+    { name: 'ktai',      url: 'node-1.ktai.pro:25571',               auth: process.env.LAVALINK_PASSWORD_1 || 'youshallnotpass', secure: false },
+    { name: 'jirayu',    url: 'lavalink.jirayu.net:443',             auth: process.env.LAVALINK_PASSWORD_1 || 'youshallnotpass', secure: true },
+    { name: 'serenetia', url: 'lavalinkv4-id.serenetia.com:443',     auth: process.env.LAVALINK_PASSWORD_2 || 'BatuManaBisa',    secure: true },
 ];
 
 const SHOUKAKU_OPTIONS = {

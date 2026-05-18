@@ -28,7 +28,7 @@ const { Readable } = require('stream');
 
 // ── Configuration ────────────────────────────────────────────────────────────
 const AI_API   = 'https://ktai.koyeb.app/v1';
-const AI_KEY   = 'sk-jTi7LGKHnNWmLVm7HDftWBfVK36xAkNAiGql5a2rUORuuKdo';
+const AI_KEY   = process.env.KTAI_API_KEY || process.env.OPENROUTER_API_KEY || '';
 const AI_MODEL = 'ktai-inc-provider1/gpt-5.3-codex';
 
 // TTS — Brian: lazy British male voice (StreamElements, free)

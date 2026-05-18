@@ -163,14 +163,14 @@ try {
     console.warn('[Music] Voice modules not loaded:', e.message);
 }
 
-const KTAI_KEY = 'sk-jTi7LGKHnNWmLVm7HDftWBfVK36xAkNAiGql5a2rUORuuKdo';
+const KTAI_KEY = process.env.KTAI_API_KEY || process.env.OPENROUTER_API_KEY || '';
 const KTAI_BASE = 'https://ktai.koyeb.app/v1';
 
 // ══════════════════════════════════════════════════════════════
 //  Spotify Integration — Client Credentials Flow
 // ══════════════════════════════════════════════════════════════
-const SPOTIFY_CLIENT_ID     = '85aab1d51a174aad9eed6d7989f530e6';
-const SPOTIFY_CLIENT_SECRET = 'b2ad05aa725e434c88776a1be8eab6c2';
+const SPOTIFY_CLIENT_ID     = process.env.SPOTIFY_CLIENT_ID || '';
+const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET || '';
 
 let _spotifyToken  = null;
 let _spotifyExpiry = 0;

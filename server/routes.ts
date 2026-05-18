@@ -112,7 +112,7 @@ const requireGuildAccess = async (req: Request, res: Response, next: NextFunctio
 };
 
 // Encryption helper
-const ENCRYPTION_KEY = process.env.RESPONSE_ENCRYPTION_KEY || "fallback_key_32_chars_long_12345";
+const ENCRYPTION_KEY = process.env.RESPONSE_ENCRYPTION_KEY || "";
 const encryptData = (data: any) => {
   if (process.env.NODE_ENV !== "production") return data;
   try {
@@ -469,7 +469,7 @@ export async function registerRoutes(
 
   // ── Bot Profile Helpers (defined early so checkExpiredSubs can use them) ──
   const _BP_PATH = path.join(process.cwd(), "discord_bot", "botprofile.json");
-  const _BOT_TOK = "MTM4NjY1MjMzOTE3OTYyMjUwNA.GqOJJu.BEBgYldvePWuF-fwhvTUWT5vuvzzOXyBJveq8Y";
+  const _BOT_TOK = process.env.DISCORD_BOT_TOKEN || "";
 
   const _loadBP = (): any => {
     try {
@@ -645,7 +645,7 @@ export async function registerRoutes(
       const SUPPORT_GUILD_ID_RT = "1453206863758889146";
       const PRO_ROLE_ID_RT      = "1484006592784367699";
       const MAX_ROLE_ID_RT      = "1488341379976401119";
-      const _BOT_TOK_RT         = "MTM4NjY1MjMzOTE3OTYyMjUwNA.GqOJJu.BEBgYldvePWuF-fwhvTUWT5vuvzzOXyBJveq8Y";
+      const _BOT_TOK_RT         = process.env.DISCORD_BOT_TOKEN || "";
       const discordUserId       = user.discordId || user.id;
       const assignRoleId        = isMaxPlan ? MAX_ROLE_ID_RT : PRO_ROLE_ID_RT;
       const removeRoleId        = isMaxPlan ? PRO_ROLE_ID_RT : MAX_ROLE_ID_RT;
@@ -752,7 +752,7 @@ export async function registerRoutes(
 
   // ── Bot Profile ────────────────────────────────────────────────────────────
   const BOT_PROFILE_PATH = path.join(process.cwd(), "discord_bot", "botprofile.json");
-  const BOT_TOKEN = "MTM4NjY1MjMzOTE3OTYyMjUwNA.GqOJJu.BEBgYldvePWuF-fwhvTUWT5vuvzzOXyBJveq8Y";
+  const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN || "";
 
   const loadBotProfiles = () => {
     try {

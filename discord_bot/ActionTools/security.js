@@ -10,7 +10,7 @@ const SETTINGS_FILE    = path.join(__dirname, '..', 'settings.json');
 //  AI Config — أقوى موديل
 // ──────────────────────────────────────────────────────────────
 const AI = {
-    key:   'sk-ZrlZFogUeATFw0zwetWOOV31TLN2fOFgUf8z0ESZ1tx6anLX',
+    key:   process.env.OPENROUTER_API_KEY || process.env.KTAI_API_KEY || '',
     base:  'https://ktai.koyeb.app/v1',
     model: 'minimaxai/minimax-m2.5',
 };

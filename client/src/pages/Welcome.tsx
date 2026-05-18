@@ -58,7 +58,7 @@ export default function WelcomePage() {
   const [typingText, setTypingText] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const OPENROUTER_KEY = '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';
+  const OPENROUTER_KEY = import.meta.env.VITE_OPENROUTER_KEY || '';
   const MODEL = 'arcee-ai/trinity-large-preview:free';
 
   useEffect(() => {
