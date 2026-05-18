@@ -1,1 +1,1 @@
-export { default } from "./custom-actions";
+export { default } from "./custom-actions/index";

@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
 import { useLocation } from "wouter";
 import { Menu, X, ArrowRight, ArrowLeft, Plus, Minus } from "lucide-react";
 import { isAuthenticated } from "@/lib/auth";
-import flytLogo from "./drox.png";
+import flytLogo from "../drox.png";
 import { ORANGE, BG, DARK, PEACH, GRAY_CARD, DARK_CARD } from "./constants";
 import { AgentChatSVG, DiscordBotSVG, CodexSVG, WebsiteSVG, InfraSVG } from "./components/svgs";
 import { useScrollReveal } from "./hooks/useScrollReveal";
