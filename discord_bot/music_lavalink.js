@@ -180,7 +180,7 @@ async function playNext(guildId) {
 
         // تحديث لوحة التحكم إذا كانت موجودة
         try {
-            const { updatePanelMessage } = require('./music_panel');
+            const { updatePanelMessage } = require('./music');
             await updatePanelMessage(q, item);
         } catch {}
 

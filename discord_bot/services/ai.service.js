@@ -121,8 +121,7 @@ async function askAI(messages, context, plan = 'free', language = 'ar') {
   const guildId = context.guild?.id;
   const userId = context.author?.id;
   if (guildId && userId) trackUsage(guildId, userId);
-  const { systemPrompt } = require('../prompts');
-  const { systemPromptChat } = require('../promptschat');
+  const { systemPrompt, systemPromptChat } = require('../prompts');
   const selectedPrompt = (plan === 'PRO' || plan === 'MAX') ? systemPrompt : systemPromptChat;
   const langInstruction = LANGUAGE_INSTRUCTIONS[language] || LANGUAGE_INSTRUCTIONS['ar'];
   const fullPrompt = `${selectedPrompt}\n\n══════════════════════════════════════════════════════════\n⚠️ تعليمات اللغة — أعلى أولوية\n══════════════════════════════════════════════════════════\n${langInstruction}\nهذا القيد مطلق — لا استثناء أبداً. ردودك كلها بهذه اللغة فقط.`;

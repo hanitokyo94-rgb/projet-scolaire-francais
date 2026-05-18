@@ -742,7 +742,7 @@ module.exports = function (client, state) {
             const hasMusicAction = extractedActionNames.some(a => a === 'play_music');
             if (hasMusicAction && report.steps.some(s => s.status === 'success')) {
               try {
-                const { buildMusicPanel } = require('../music_panel');
+                const { buildMusicPanel } = require('../music');
                 const { getQueue } = require('../music_lavalink');
                 const q = getQueue(message.guild.id);
                 const track = q?.current;

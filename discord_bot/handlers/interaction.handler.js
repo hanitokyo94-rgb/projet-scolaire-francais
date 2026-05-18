@@ -37,7 +37,7 @@ module.exports = function (client, state) {
     // Music panel buttons
     if (interaction.customId && interaction.customId.startsWith('mp_')) {
       try {
-        const { handleMusicButton, handleMusicSelect } = require('../music_panel');
+        const { handleMusicButton, handleMusicSelect } = require('../music');
         if (interaction.isButton()) await handleMusicButton(interaction);
         else if (interaction.isStringSelectMenu()) await handleMusicSelect(interaction);
       } catch (e) {
