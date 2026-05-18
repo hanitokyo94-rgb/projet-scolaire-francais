@@ -2,7 +2,7 @@
 
 ---
 **آخر تحديث:** 18 مايو 2026
-**الإنجاز الكلي:** ~72% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 3.1 ✅, Phase 3.2 ✅, Phase 3.3 ✅, Phase 3.4 ✅, Phase 5 ✅, Uploads ✅ | المتبقي: Phase 3.5-3.7, 4, 6, 7)
+**الإنجاز الكلي:** ~74% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 3.1 ✅, Phase 3.2 ✅, Phase 3.3 ✅, Phase 3.4 ✅, Phase 3.5 ✅, Phase 5 ✅, Uploads ✅ | المتبقي: Phase 3.6-3.7, 4, 6, 7)
 ---
 
 ## 🚮 Sprint 0: إزالة ميزة Agent4 بالكامل
@@ -354,15 +354,16 @@ discord_bot/owner/
 
 **ملاحظة:** `owner_dm.js` بقي كملف redirect يشير إلى `require('./owner')` للحفاظ على التوافق مع `require('../owner_dm')` في handler files.
 
-### 3.5 إعادة هيكلة `discord_bot/ActionTools/droxy.js` (691 سطر)
+### 3.5 ✅ إعادة هيكلة `discord_bot/ActionTools/droxy.js` (691 سطر → 6 ملفات)
 
 ```
 discord_bot/ActionTools/droxy/
-├── index.ts                      # main exports
-├── image-generator.ts            # generateImage, retry logic
-├── style-detector.ts             # autoDetectStyle, analyzeShowcaseStyle
-├── prompt-builder.ts             # buildAssetPrompt, buildShowcasePrompt
-└── gallery.ts                    # حفظ وعرض الصور (persistence)
+├── index.js                      # main exports (re-exports all modules)
+├── utils.js                      # persistence, item helpers, MODEL_ID_MAP, constants
+├── style.js                      # autoDetectStyle, translateToEnglish, analyzeShowcaseStyle
+├── prompt-builder.js             # buildAssetPrompt, buildShowcasePrompt
+├── image-generator.js            # generateImage, retry logic
+└── interactions.js               # generatePackage, handleButton, render functions
 ```
 
 ### 3.6 تقسيم `discord_bot/music_panel.js` (680 سطر)
