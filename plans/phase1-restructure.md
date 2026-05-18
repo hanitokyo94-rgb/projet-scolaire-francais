@@ -2,7 +2,7 @@
 
 ---
 **آخر تحديث:** 18 مايو 2026
-**الإنجاز الكلي:** ~70% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 3.1 ✅, Phase 3.2 ✅, Phase 3.3 ✅, Phase 5 ✅, Uploads ✅ | المتبقي: Phase 3.4-3.7, 4, 6, 7)
+**الإنجاز الكلي:** ~72% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 3.1 ✅, Phase 3.2 ✅, Phase 3.3 ✅, Phase 3.4 ✅, Phase 5 ✅, Uploads ✅ | المتبقي: Phase 3.5-3.7, 4, 6, 7)
 ---
 
 ## 🚮 Sprint 0: إزالة ميزة Agent4 بالكامل
@@ -342,15 +342,17 @@ discord_bot/ActionTools/ticket/
 
 **ملاحظة:** `ticket.json` أُعيدت تسميته إلى `ticket-store.json` لتجنب تعارض المسار مع `require('./ActionTools/ticket')` (لأن Node يفضّل `ticket.json` على `ticket/index.js`)
 
-### 3.4 تقسيم `discord_bot/owner_dm.js` (813 سطر → 3 ملفات)
+### 3.4 ✅ تقسيم `discord_bot/owner_dm.js` (813 سطر → 4 ملفات)
 
 ```
-discord_bot/
-├── owner/
-│   ├── dm-handler.ts             # معالجة الـ DM messages
-│   ├── commands.ts               # أوامر المالك (subs, balance, codes, broadcast)
-│   └── support-role.ts           # إدارة Support roles
+discord_bot/owner/
+├── index.js                      # إعادة تصدير + systemPromptOwnerDm
+├── utils.js                      # constants, file helpers, role API, pagination builders
+├── commands.js                   # handle() + handleButton() (regex-based DM commands)
+└── exec.js                       # exec* functions (برمجة API للاشتراكات والرصيد)
 ```
+
+**ملاحظة:** `owner_dm.js` بقي كملف redirect يشير إلى `require('./owner')` للحفاظ على التوافق مع `require('../owner_dm')` في handler files.
 
 ### 3.5 إعادة هيكلة `discord_bot/ActionTools/droxy.js` (691 سطر)
 
