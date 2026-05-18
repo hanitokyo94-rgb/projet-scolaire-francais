@@ -1,6 +1,9 @@
 # خطة إعادة هيكلة مشروع Dorx Agent Discord
 
 ---
+**آخر تحديث:** 18 مايو 2026
+**الإنجاز الكلي:** ~40% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 5 ✅ | المتبقي: Phase 3, 4, 6, 7)
+---
 
 ## 🚮 Sprint 0: إزالة ميزة Agent4 بالكامل
 
@@ -181,73 +184,48 @@
 
 ---
 
-## 🗂️ Phase 2: إعادة هيكلة السيرفر (Server)
-**الهدف:** تقسيم `routes.ts` (2436 سطر → 12 ملف)
-
-### 2.1 تقسيم `server/routes.ts` (2436 سطر → 12 ملف)
+## 🗂️ Phase 2: إعادة هيكلة السيرفر (Server) ✅ كاملة
+**الهدف:** تقسيم `routes.ts` (2436 سطر → 253 سطر — استخراج 90%)
 
 **الهيكل الحالي بعد الاستخراج:**
 ```
 server/routes/
 ├── helpers.ts                  # مشترك — requireAuth, requireGuildAccess, encryptData, re-exports
-├── index.ts                    # تجميع كل الـ routers (غير مستخدم بعد — استيراد مباشر)
-├── auth.routes.ts              # ✅ مستخرج — /api/user, /api/me, /api/me/balance, /api/auth/session, /api/verify-session
-├── guild.routes.ts             # ✅ مستخرج — /api/public/bot-guilds, /api/guilds, /api/guilds/:guildId
-└── settings.routes.ts          # ✅ مستخرج — /api/settings/get
+├── auth.routes.ts              # ✅ /api/user, /api/me, /api/me/balance, /api/auth/session, /api/verify-session, OAuth
+├── guild.routes.ts             # ✅ /api/public/bot-guilds, /api/guilds, /api/guilds/:guildId
+├── settings.routes.ts          # ✅ /api/settings/get, /api/settings/export, /api/settings/update
+├── file.routes.ts              # ✅ /api/files/all, /api/files, /api/files/content, /api/files/save
+├── user.routes.ts              # ✅ /api/user/preferences, /api/users, /api/transactions
+├── level.routes.ts             # ✅ /api/levels/:guildId + custom actions CRUD
+├── protection.routes.ts        # ✅ /api/protection/:guildId, /api/protection/update
+├── subscription.routes.ts      # ✅ /api/subscription/* — free-trial, redeem, billing, cancel
+├── botprofile.routes.ts        # ✅ /api/botprofile/:guildId
+├── character.routes.ts         # ✅ /api/modalai, /api/character/:guildId CRUD + stats
+├── welcome.routes.ts           # ✅ /api/welcome/*, /api/welcome/bg-image, /api/upload-bg, /api/agent-overview, /api/server-overview, /api/usage
+├── rollback.routes.ts          # ✅ /api/rollback/* — backup, import, list, delete, restore
+├── ticket.routes.ts            # ✅ /api/tickets/*, /api/autorole/*, /api/projects/*, /api/admin/*, /api/server-settings, /api/setup, /api/auth/me
+└── (index.ts — غير مستخدم بعد) # تجميع
 ```
 
-**الملفات المتبقية للاستخراج (قيد التطوير):**
-| الملف | المحتوى | الأولوية |
-|-------|---------|----------|
-| `subscription.routes.ts` | الاشتراكات + الكوبونات + الفوترايل + الفوترة (lines 298-680) | 🔴 |
-| `botprofile.routes.ts` | إعدادات بروفايل البوت (lines 680-760) | 🔴 |
-| `welcome.routes.ts` | نظام الترحيب + الخلفيات (lines 856-1056) | 🔴 |
-| `protection.routes.ts` | الحماية (lines 269-296) | 🔴 |
-| `rollback.routes.ts` | النسخ الاحتياطي (lines 1074-1193) | 🔴 |
-| `ticket.routes.ts` | التذاكر (lines 1321-1468) | 🔴 |
-| `autorole.routes.ts` | الرتب التلقائية (lines 1485-1499) | 🟡 |
-| `leveling.routes.ts` | المستويات (lines 2137-2147) | 🟡 |
-| `file.routes.ts` | إدارة الملفات (lines 1844-1957) | 🟡 |
-| `admin.routes.ts` | لوحة التحكم + الإعداد (lines 2004-2032) | 🟡 |
-| `user.routes.ts` | إعدادات المستخدم (lines 2075-2104) | 🟡 |
-| `auth-discord.routes.ts` | OAuth callback (lines 1725-1843) | 🟡 |
-| `project.routes.ts` | المشاريع (lines 1623-1708) | 🟢 |
-| `transaction.routes.ts` | المعاملات (line 2056) | 🟢 |
-
-**تم استخراج ~756 سطر من أصل 2436 — 1675 سطر متبقية في routes.ts (استخراج 31%)**
-
-**المستخرج حتى الآن (8 ملفات routes + helpers):**
+**جميع المسارات (12 module files + helpers):**
 | الملف | المسارات | السطور |
 |-------|----------|--------|
 | `helpers.ts` | shared middleware + utils | 80 |
-| `auth.routes.ts` | `/api/user`, `/api/me/*`, `/api/auth/*`, OAuth callback | 167 |
-| `guild.routes.ts` | `/api/guilds*`, sub-routes (roles/channels/emojis) | 141 |
-| `settings.routes.ts` | `/api/settings/get`, `/api/settings/export` | 30 |
-| `file.routes.ts` | `/api/files/all`, `/api/files`, `/api/files/content`, `/api/files/save` | 77 |
-| `user.routes.ts` | `/api/user/preferences`, `/api/users`, `/api/transactions` | 52 |
-| `level.routes.ts` | `/api/levels/:guildId` + custom actions CRUD | 116 |
-| `index.ts` | aggregator (غير مستخدم بعد) | 6 |
+| `auth.routes.ts` | المصادقة و OAuth | 167 |
+| `guild.routes.ts` | السيرفرات والأدوار والقنوات | 141 |
+| `settings.routes.ts` | الإعدادات | 30 |
+| `file.routes.ts` | الملفات | 77 |
+| `user.routes.ts` | المستخدمين | 52 |
+| `level.routes.ts` | المستويات | 116 |
+| `protection.routes.ts` | الحماية | 24 |
+| `subscription.routes.ts` | الاشتراكات | 250 |
+| `botprofile.routes.ts` | بروفايل البوت | 72 |
+| `character.routes.ts` | الذكاء الاصطناعي | 90 |
+| `welcome.routes.ts` | الترحيب والإحصائيات | 234 |
+| `rollback.routes.ts` | النسخ الاحتياطي | 249 |
+| `ticket.routes.ts` | التذاكر + الرتب التلقائية + المشاريع + الإدارة | 368 |
 
-**خطوات التنفيذ لكل ملف:**
-1. ✅ إنشاء `server/middleware/auth.ts` مع `requireAuth`, `requireGuildAccess`
-2. ✅ إنشاء `server/middleware/error-handler.ts` مع `AppError`, `wrapAsync`, `errorHandler`
-3. ~~`server/services/discord.service.ts`~~ — اختياري، الاستفادة من helpers.ts مباشرة
-4. ~~`server/services/subscription.service.ts`~~ — اختياري، الاستفادة من helpers.ts مباشرة
-5. 🔄 إنشاء كل ملف `*.routes.ts` واستخراج routes من `routes.ts` حسب المجال
-6. ✅ إنشاء `server/routes/index.ts` يجمع كل routers
-7. ⏳ تعديل `server/index.ts` ليستخدم `registerRoutes` من `routes/index.ts`
-
-**المحافظة على السياق:**
-- كل endpoint يبقى بنفس الـ method, path, parameters
-- الـ response format يبقى متطابق
-- الـ middleware (auth, validation) ينضاف كطبقة إضافية بدون تغيير السلوك
-
-### 2.2 إعادة تنظيم `server/index.ts` (223 سطر)
-
-- فصل `setupNginx()` إلى `server/services/nginx.ts`
-- تعديل error handlers لتكون أقل صمتاً (ما نبتلع `TOKEN_INVALID`)
-- إضافة graceful shutdown (SIGTERM → kill bot process → close server)
-- تحسين security filter لدعم الـ case-insensitive paths
+**النتيجة: `routes.ts` من 2436 سطر → 253 سطر (إزالة 2183 سطر — 90%)**
 
 ---
 

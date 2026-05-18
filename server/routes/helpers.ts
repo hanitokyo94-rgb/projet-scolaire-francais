@@ -77,4 +77,4 @@ export async function requireGuildAccess(req: any, res: Response, next: NextFunc
   } catch { res.status(500).json({ message: "Error verifying guild access" }); }
 }
 
-export { getSettings, getUsageData, saveSettings, getProtectionSettings, saveProtectionSettings, DISCORD_API_URL, sanitizeUser };
+export { getSettings, getUsageData, saveSettings, getProtectionSettings, saveProtectionSettings, DISCORD_API_URL, sanitizeUser, getDiscordToken };
