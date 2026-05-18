@@ -17,7 +17,7 @@ module.exports = function (client, state) {
     // Owner DM buttons (subscriptions / codes)
     if (interaction.isButton() && interaction.customId && (interaction.customId.startsWith('ownersubs_') || interaction.customId.startsWith('ownercodes_'))) {
       try {
-        const ownerDm = require('../owner_dm');
+        const ownerDm = require('../owner');
         await ownerDm.handleButton(interaction);
       } catch (e) {
         console.error('[OwnerDM Button Error]', e.message);
@@ -56,7 +56,7 @@ module.exports = function (client, state) {
         const guildId = parts[2];
         const curPage = parseInt(parts[3]) || 1;
         const newPage = direction === 'next' ? curPage + 1 : curPage - 1;
-        const { getUserData } = require('../level-system');
+        const { getUserData } = require('../level');
         const PAGE_SIZE = 5;
         const { all } = getUserData(guildId, interaction.user.id);
         const allUsers = all[guildId] || {};

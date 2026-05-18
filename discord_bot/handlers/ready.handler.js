@@ -28,7 +28,7 @@ module.exports = function (client) {
     } catch (e) { console.error('[Ticket] Failed to start idle checker:', e.message); }
 
     try {
-      const levelSystem = require('../level-system');
+      const levelSystem = require('../level');
       levelSystem.init(client);
     } catch (e) { console.error('[Level] Failed to initialize level system:', e.message); }
 

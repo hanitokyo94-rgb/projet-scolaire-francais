@@ -55,7 +55,7 @@ process.on('message', async (msg) => {
 
 // ─── Lavalink ─────────────────────────────────────────────────
 try {
-  const { initLavalink } = require('./music_lavalink');
+  const { initLavalink } = require('./lavalink');
   initLavalink(client);
 } catch (e) {
   console.error('[Lavalink] Failed to initialize:', e.message);

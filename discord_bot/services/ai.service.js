@@ -147,7 +147,7 @@ async function askAI(messages, context, plan = 'free', language = 'ar') {
 }
 
 async function askOwnerDmAI(messages) {
-  const { systemPromptOwnerDm } = require('../owner_dm');
+  const { systemPromptOwnerDm } = require('../owner');
   try {
     const response = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
       model: MODEL,

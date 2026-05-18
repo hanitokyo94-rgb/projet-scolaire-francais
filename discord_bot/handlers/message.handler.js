@@ -224,7 +224,7 @@ module.exports = function (client, state) {
     // ─── Owner DM ──────────────────────────────────────────────
     if (!message.guild && message.author.id === '1170686818224705607') {
       try {
-        const ownerDm = require('../owner_dm');
+        const ownerDm = require('../owner');
         const handled = await ownerDm.handle(message);
         if (handled) return;
       } catch (e) {
@@ -300,7 +300,7 @@ module.exports = function (client, state) {
         else if (hasOwner || hasServer) await message.channel.send('⏳ جاري التنفيذ...');
 
         if (hasOwner) {
-          const ownerDmFns = require('../owner_dm');
+          const ownerDmFns = require('../owner');
           for (const m of ownerActions) {
             const actionName = m[1];
             const paramsStr = m[2] || '';
@@ -408,7 +408,7 @@ module.exports = function (client, state) {
       const activateMatch = message.content.match(/فعل\s+اشتراك\s+(pro|max)\s+لسيرفر\s+(\d+)\s+حق\s+<@!?(\d+)>/i);
       if (activateMatch) {
         try {
-          const ownerDm = require('../owner_dm');
+          const ownerDm = require('../owner');
           const planType = activateMatch[1].toLowerCase() === 'max' ? 'max_monthly' : 'monthly';
           const guildId = activateMatch[2];
           const userId = activateMatch[3];
@@ -571,7 +571,7 @@ module.exports = function (client, state) {
     if (!shouldRespond) return;
 
     const rawText = message.content || '';
-    const voiceAI = require('../voice_ai');
+    const voiceAI = require('../voice');
     if (voiceAI.sessions.has(message.guild.id) && voiceAI.isLeaveTrigger(rawText)) {
       await voiceAI.stopVoiceAI(message.guild.id, message.channel);
       return;
@@ -743,7 +743,7 @@ module.exports = function (client, state) {
             if (hasMusicAction && report.steps.some(s => s.status === 'success')) {
               try {
                 const { buildMusicPanel } = require('../music');
-                const { getQueue } = require('../music_lavalink');
+                const { getQueue } = require('../lavalink');
                 const q = getQueue(message.guild.id);
                 const track = q?.current;
                 if (track) {
@@ -769,7 +769,7 @@ module.exports = function (client, state) {
             }
             if (hasMusicAction && finalSentMsg) {
               try {
-                const { getQueue } = require('../music_lavalink');
+                const { getQueue } = require('../lavalink');
                 const q = getQueue(message.guild.id);
                 if (q) { q.panelMessage = finalSentMsg; q.panelUserId = message.author.id; q.panelGuildId = message.guild.id; }
               } catch {}

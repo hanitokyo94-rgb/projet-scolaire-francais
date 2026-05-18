@@ -9,7 +9,7 @@ async function handleMusicButton(interaction) {
 
     const {
         pauseMusic, resumeMusic, skipTrack, stopMusic, setVolume, getQueue,
-    } = require('../music_lavalink');
+    } = require('../lavalink');
 
     const guildId = interaction.guild?.id;
     const userId  = interaction.user?.id;
@@ -78,7 +78,7 @@ async function handleMusicSelect(interaction) {
         await interaction.deferUpdate().catch(() => {});
         const value   = interaction.values?.[0];
         const userId  = interaction.user?.id;
-        const { playMusic } = require('../music_lavalink');
+        const { playMusic } = require('../lavalink');
 
         const parts  = value.split('_');
         const index  = parseInt(parts[parts.length - 1]);
@@ -114,7 +114,7 @@ async function handleMusicSelect(interaction) {
     const userId  = interaction.user?.id;
     const guildId = interaction.guild?.id;
     const value   = interaction.values?.[0];
-    const { getQueue, playMusic } = require('../music_lavalink');
+    const { getQueue, playMusic } = require('../lavalink');
     const q     = getQueue?.(guildId);
     const track = q?.current;
 
