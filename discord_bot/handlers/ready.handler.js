@@ -12,14 +12,14 @@ module.exports = function (client) {
     } catch (e) { console.error('[Error] Initializing security:', e.message); }
 
     try {
-      const { initTimers } = require('../managers');
-      await initTimers(client);
+      const timerManager = require('../managers/timer.manager');
+      await timerManager.initTimers(client);
       console.log('[Timers] Restored saved timers ✅');
     } catch (e) { console.error('[Timers] Failed to restore timers:', e.message); }
 
     try {
-      const { initGiveaways } = require('../managers');
-      await initGiveaways(client);
+      const giveawayManager = require('../managers/giveaway.manager');
+      await giveawayManager.initGiveaways(client);
     } catch (e) { console.error('[Giveaway] Failed to restore giveaways:', e.message); }
 
     try {
