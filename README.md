@@ -203,14 +203,13 @@ dorx-agent-discord/
 - [ ] WebSocket للـ real-time updates
 - [ ] CI/CD pipeline
 
-### ✨ إضافات مستقبلية (مقترحة)
-- **Dashboard analytics** — لوحة تحكم بالإحصائيات المباشرة
-- **Multi-language** — دعم كامل للغة الإنجليزية والفرنسية
-- **Slash commands** — تحويل كل الأوامر النصية إلى slash commands
-- **Webhook system** — Webhooks خارجية للتكامل
-- **Plugin system** — نظام إضافات للمطورين
-- **API public** — REST API موثق للمطورين
-- **Mobile app** — تطبيق جوال (React Native)
+### 🚀 الرؤية المستقبلية
+- **Agent أذكى** — قدرة البوت على تنفيذ إجراءات أكثر في السيرفر (إدارة كاملة بدون تدخل يدوي)
+- **إجراءات غير محدودة** — إضافة action handlers جديدة باستمرار (moderation, automation, analytics)
+- **Dashboard احترافي** — إعادة تصميم كامل للوحة التحكم (UI/UX محسّن، responsive، fast)
+- **تعدد اللغات** — دعم كامل للعربية، الإنجليزية، الفرنسية — والبوت يرد بلغة المستخدم
+- **أداء عالي** — تحسين سرعة الاتصال، تقليل زمن الاستجابة، منع الـ rate limits والـ crashes
+- **استقرار تام** — معالجة الأخطاء، fallbacks ذكية، Zero-downtime deployments
 
 ## الترخيص
 
