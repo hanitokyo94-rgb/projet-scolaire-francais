@@ -1,0 +1,43 @@
+import { Settings2, MessageSquare, Image as ImageIcon, Zap } from "lucide-react";
+
+export const O = "#E8380D";
+export const RED = "#ED4245";
+export const GREEN = "#57F287";
+export const BP = "#FF73FA";
+
+export const TABS = [
+  { id: "settings", la: "الإعدادات", le: "Settings", icon: Settings2 },
+  { id: "message",  la: "الرسالة",    le: "Message",  icon: MessageSquare },
+  { id: "image",    la: "الصورة",     le: "Image",    icon: ImageIcon },
+  { id: "boost",    la: "الشكر 🚀",   le: "Boost 🚀", icon: Zap },
+];
+
+export interface Msg {
+  enabled: boolean; type: "text" | "embed"; content: string;
+  embedColor: string; embedTitle: string; embedDescription: string;
+}
+export interface BMsg {
+  enabled: boolean; channelId: string; type: "text" | "embed";
+  content: string; embedColor: string; embedTitle: string; embedDescription: string;
+  embedThumbnail: string; embedFooter: string; reactions: string[];
+}
+export interface WS {
+  enabled: boolean; channelId: string; welcomeMsg: Msg; goodbyeMsg: Msg; boostMsg: BMsg;
+  greet: { enabled: boolean; channelId: string; message: string; duration: number };
+  image: {
+    enabled: boolean; useDefault: boolean; backgroundPath: string;
+    avatarPos: { x: number; y: number }; namePos: { x: number; y: number }; textPos: { x: number; y: number };
+    avatarSize: number; nameFontSize: number; textFontSize: number;
+    welcomeText: string; avatarShape: "circle" | "square";
+  };
+}
+export const DEF: WS = {
+  enabled: false, channelId: "",
+  welcomeMsg: { enabled: false, type: "text", content: "مرحباً {user} في {server}! 🎉", embedColor: O, embedTitle: "مرحباً بك! 👋", embedDescription: "أهلاً بك في {server}، نتمنى لك وقتاً ممتعاً!" },
+  goodbyeMsg: { enabled: false, type: "text", content: "وداعاً {user}! نتمنى أن تعود قريباً 👋", embedColor: RED, embedTitle: "وداعاً! 👋", embedDescription: "غادر {user} السيرفر" },
+  boostMsg: { enabled: false, channelId: "", type: "embed", content: "شكراً {user} على دعم {server}! 🚀💜", embedColor: BP, embedTitle: "شكراً على الـ Boost! 🚀", embedDescription: "شكراً جزيلاً {user} على دعم {server}!\nأنت رائع 💜", embedThumbnail: "", embedFooter: "", reactions: ["🚀", "💜", "⭐"] },
+  greet: { enabled: false, channelId: "", message: "أهلاً {user}! مرحباً في {server} 🎉", duration: 30 },
+  image: { enabled: false, useDefault: true, backgroundPath: "", avatarPos: { x: 50, y: 32 }, namePos: { x: 50, y: 60 }, textPos: { x: 50, y: 76 }, avatarSize: 80, nameFontSize: 22, textFontSize: 15, welcomeText: "Welcome to the server!", avatarShape: "circle" },
+};
+
+export type DK = "avatar" | "name" | "text";
