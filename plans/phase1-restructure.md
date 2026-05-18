@@ -2,7 +2,7 @@
 
 ---
 **آخر تحديث:** 18 مايو 2026
-**الإنجاز الكلي:** ~40% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 5 ✅ | المتبقي: Phase 3, 4, 6, 7)
+**الإنجاز الكلي:** ~40% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 5 ✅ | المتبقي: Phase 3, 4, 6, 7, Uploads)
 ---
 
 ## 🚮 Sprint 0: إزالة ميزة Agent4 بالكامل
@@ -226,6 +226,34 @@ server/routes/
 | `ticket.routes.ts` | التذاكر + الرتب التلقائية + المشاريع + الإدارة | 368 |
 
 **النتيجة: `routes.ts` من 2436 سطر → 253 سطر (إزالة 2183 سطر — 90%)**
+
+## 📁 تنظيم ملفات الرفع (Uploads)
+**الهدف:** تجميع كل ملفات الرفع (صور الترحيب، التذاكر، وغيرها) في `uploads/` مع مجلد فرعي لكل نظام
+
+### المسارات الجديدة
+```
+uploads/
+├── welcome/          # خلفيات الترحيب (بدلاً من discord_bot/image/welcome)
+├── tickets/          # صور ومرفقات التذاكر
+├── gallery/          # معرض الصور المولدة
+└── [system]/         # أي نظام جديد له مجلد خاص
+```
+
+### الملفات المتأثرة
+| الملف | المسار القديم | المسار الجديد |
+|-------|--------------|---------------|
+| `server/routes/welcome.routes.ts` | `discord_bot/image/welcome/` | `uploads/welcome/` |
+| `discord_bot/ActionTools/welcome.js` | `discord_bot/image/welcome/` | `uploads/welcome/` |
+| `server/index.ts` | Static serve مبعثر | `/uploads/*` موحد |
+| `server/upload.ts` | مسار واحد `uploads/` | `uploads/{category}/` |
+
+### خطوات التنفيذ
+1. إنشاء `uploads/welcome/`, `uploads/tickets/`, `uploads/gallery/`
+2. تحديث `welcome.routes.ts` — upload + serve paths
+3. تحديث `welcome.js` — IMAGE_DIR + local path
+4. تحديث `server/index.ts` — static serve paths
+5. تحديث `server/upload.ts` — دعم category-based مسارات
+6. ترحيل الملفات الموجودة من `discord_bot/image/welcome/` → `uploads/welcome/`
 
 ---
 

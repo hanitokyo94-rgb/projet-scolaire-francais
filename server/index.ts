@@ -162,10 +162,10 @@ app.use((req, res, next) => {
   next();
 });
 
-// Static assets for bot images
+// Static assets for organized uploads
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
-app.use("/discord_bot/ticket/image", express.static(path.join(process.cwd(), "discord_bot", "ticket", "image")));
-app.use("/discord_bot/image/ticket", express.static(path.join(process.cwd(), "discord_bot", "image", "ticket")));
+app.use("/uploads/welcome", express.static(path.join(process.cwd(), "uploads", "welcome")));
+app.use("/uploads/tickets", express.static(path.join(process.cwd(), "uploads", "tickets")));
 
 // Block direct access to JSON files and hidden system files
 app.use((req, res, next) => {

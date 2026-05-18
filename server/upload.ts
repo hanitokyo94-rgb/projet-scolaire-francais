@@ -5,10 +5,17 @@ import fs from "fs";
 
 const router = Router();
 
+const CATEGORY_MAP: Record<string, string> = {
+  welcome: "uploads/welcome",
+  tickets: "uploads/tickets",
+  gallery: "uploads/gallery",
+};
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadPath = (req.body.path as string) || "uploads";
-    const fullPath = path.join(process.cwd(), uploadPath);
+    const category = (req.body.category as string) || "";
+    const subDir = CATEGORY_MAP[category] || "uploads";
+    const fullPath = path.join(process.cwd(), subDir);
     if (!fs.existsSync(fullPath)) {
       fs.mkdirSync(fullPath, { recursive: true });
     }
@@ -27,9 +34,7 @@ router.post("/api/upload", upload.single("file"), (req, res) => {
     return res.status(400).json({ error: "No file uploaded" });
   }
   const relativePath = path.relative(process.cwd(), req.file.path);
-  // Ensure the URL is accessible via the static server
-  // The static server in index.ts serves /discord_bot/ticket/image
-  res.json({ url: "/" + relativePath });
+  res.json({ url: "/" + relativePath, path: req.file.path });
 });
 
 export default router;

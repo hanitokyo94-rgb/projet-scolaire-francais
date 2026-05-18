@@ -17,7 +17,7 @@ const {
 } = require('discord.js');
 
 const WELCOME_JSON = path.join(__dirname, '..', 'welcome.json');
-const IMAGE_DIR    = path.join(__dirname, '..', 'image', 'welcome');
+const IMAGE_DIR    = path.join(__dirname, '..', '..', 'uploads', 'welcome');
 
 // Ensure directories exist
 if (!fs.existsSync(IMAGE_DIR)) fs.mkdirSync(IMAGE_DIR, { recursive: true });
@@ -54,7 +54,7 @@ async function generateWelcomeImage(member, cfg) {
             if (cfg.backgroundPath.startsWith('http')) {
                 bgSrc = cfg.backgroundPath;
             } else {
-                const localPath = path.join(__dirname, '..', 'image', 'welcome', path.basename(cfg.backgroundPath));
+                const localPath = path.join(__dirname, '..', '..', 'uploads', 'welcome', path.basename(cfg.backgroundPath));
                 bgSrc = fs.existsSync(localPath) ? localPath : null;
             }
             if (bgSrc) bgImage = await loadImage(bgSrc);

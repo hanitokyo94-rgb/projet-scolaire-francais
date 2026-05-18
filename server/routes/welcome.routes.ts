@@ -30,7 +30,7 @@ export function registerWelcomeRoutes(app: Express): void {
       const data = JSON.parse(fs.readFileSync(welcomePath, "utf8"));
       const cfg = data[guildId];
       if (!cfg?.image?.backgroundPath) return res.status(404).end();
-      const imgPath = path.join(process.cwd(), "discord_bot", "image", "welcome", path.basename(cfg.image.backgroundPath));
+      const imgPath = path.join(process.cwd(), "uploads", "welcome", path.basename(cfg.image.backgroundPath));
       if (!fs.existsSync(imgPath)) return res.status(404).end();
       res.sendFile(imgPath);
     } catch (error: any) {
@@ -41,7 +41,7 @@ export function registerWelcomeRoutes(app: Express): void {
   app.post("/api/welcome/upload-bg", requireAuth, requireGuildAccess, (req: any, res) => {
     try {
       const multer = require("multer");
-      const imageDir = path.join(process.cwd(), "discord_bot", "image", "welcome");
+      const imageDir = path.join(process.cwd(), "uploads", "welcome");
       if (!fs.existsSync(imageDir)) fs.mkdirSync(imageDir, { recursive: true });
 
       const guildId = (req.query?.guildId || req.body?.guildId || Date.now()) as string;
