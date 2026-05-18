@@ -2,7 +2,7 @@
 
 ---
 **آخر تحديث:** 18 مايو 2026
-**الإنجاز الكلي:** ~55% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 3.1 ✅, Phase 5 ✅, Uploads ✅ | المتبقي: Phase 3.2-3.7, 4, 6, 7)
+**الإنجاز الكلي:** ~65% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 3.1 ✅, Phase 3.2 ✅, Phase 5 ✅, Uploads ✅ | المتبقي: Phase 3.3-3.7, 4, 6, 7)
 ---
 
 ## 🚮 Sprint 0: إزالة ميزة Agent4 بالكامل
@@ -299,31 +299,31 @@ discord_bot/
 
 **النتيجة:** 215 handler في 19 module (بدلاً من 196 handler في ملف واحد)
 
-### 3.2 تقسيم `discord_bot/index.js` (2345 سطر → 6 ملفات)
+### 3.2 تقسيم `discord_bot/index.js` (2345 سطر → 10 ملفات) ✅ كاملة
 
-**الهيكل الجديد:**
+**الوضع الحالي:** ملف واحد 2345 سطر (client init, AI, usage, subscription, handlers)
+
+**الوضع بعد التقسيم:**
 ```
 discord_bot/
-├── bot.ts                        # Client initialization + event loop
-├── config.ts                     # Bot config (token, keys من env)
+├── index.js                      # 75 سطر — Entry point + IPC + Lavalink
+├── config.js                     # ✅ Bot config + paths + constants (39 lines)
+├── state.js                      # ✅ Shared state maps (11 lines)
 ├── handlers/
-│   ├── message.handler.ts        # معالجة الرسائل (AI, actions)
-│   ├── interaction.handler.ts    # معالجة التفاعلات (buttons, select menus)
-│   ├── voice.handler.ts          # Voice state updates
-│   ├── member.handler.ts         # Guild member events (join, leave)
-│   └── ready.handler.ts          # on('ready') initialization
+│   ├── message.handler.js        # ✅ MessageCreate handler (799 lines)
+│   ├── interaction.handler.js    # ✅ Interactions (171 lines)
+│   ├── member.handler.js         # ✅ Guild member events (67 lines)
+│   └── ready.handler.js          # ✅ Ready init (44 lines)
 ├── services/
-│   ├── ai.service.ts             # AI chat (askAI)
-│   ├── usage.service.ts          # Daily limits + tracking
-│   ├── subscription.service.ts   # فحص وتجديد الاشتراكات
-│   ├── memory.service.ts         # readData/saveData
-│   └── security.service.ts       # فحص الرسائل الأمني
+│   ├── ai.service.js             # ✅ askAI, askOwnerDmAI, handleCharacterAI (302 lines)
+│   ├── usage.service.js          # ✅ trackUsage, logActivity, daily limits (165 lines)
+│   └── subscription.service.js   # ✅ checkAndExpireSubscriptions (57 lines)
 ├── utils/
-│   ├── json-store.ts             # استيراد من shared/utils/json-store
-│   ├── clean-response.ts         # cleanAIResponse
-│   └── permissions.ts            # isUserAllowed, permission helpers
-└── index.js                      # Entry point (يستورد bot.ts)
+│   └── permissions.js            # ✅ isUserAllowed, USER_ACTIONS (21 lines)
+└── (managers/, actions/ من Phase 3.1)
 ```
+
+**النتيجة:** 2345 سطر → 75 سطر في `index.js` (97% reduction) + 10 ملفات منظمة
 
 ### 3.3 تقسيم `discord_bot/ActionTools/ticket.js` (2026 سطر → 5 ملفات)
 
@@ -790,7 +790,7 @@ tests/
 | **2.1** | تقسيم `routes.ts` (2436→12 ملف) | يوم 4-6 |
 | **2.2** | تحسين `server/index.ts` | يوم 6 |
 | **3.1** | تقسيم `action.js` | ✅ تم |
-| **3.2** | تقسيم `index.js` | يوم 9-11 |
+| **3.2** | تقسيم `index.js` | ✅ تم |
 | **3.3-3.7** | باقي البوت (ticket, owner_dm, droxy, music, prompts) | يوم 11-13 |
 | **4.1-4.3** | تقسيم الـ Pages الكبيرة (TicketSettings, Login, باقي) | يوم 14-17 |
 | **4.4-4.6** | Lazy loading + Fetch + Hooks | يوم 17-18 |
