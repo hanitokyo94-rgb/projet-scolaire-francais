@@ -12,7 +12,7 @@ export function registerTicketRoutes(app: Express): void {
   app.get("/api/tickets/:guildId", requireAuth, requireGuildAccess, (req, res) => {
     try {
       const { guildId } = req.params;
-      const ticketPath = path.join(process.cwd(), "discord_bot", "ActionTools", "ticket.json");
+      const ticketPath = path.join(process.cwd(), "discord_bot", "ActionTools", "ticket-store.json");
       if (fs.existsSync(ticketPath)) {
         const data = JSON.parse(fs.readFileSync(ticketPath, "utf8"));
         const guildData = data[guildId];
@@ -36,7 +36,7 @@ export function registerTicketRoutes(app: Express): void {
     try {
       const { guildId } = req.params;
       const { config } = req.body;
-      const ticketPath = path.join(process.cwd(), "discord_bot", "ActionTools", "ticket.json");
+      const ticketPath = path.join(process.cwd(), "discord_bot", "ActionTools", "ticket-store.json");
       
       let allData = {};
       if (fs.existsSync(ticketPath)) {
@@ -98,7 +98,7 @@ export function registerTicketRoutes(app: Express): void {
   app.get("/api/tickets/:guildId/stats", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
-      const ticketPath = path.join(process.cwd(), "discord_bot", "ActionTools", "ticket.json");
+      const ticketPath = path.join(process.cwd(), "discord_bot", "ActionTools", "ticket-store.json");
       if (!fs.existsSync(ticketPath)) return res.json({ totalOpen: 0, panelCount: 0, topStaff: [], panelStats: [] });
       const data = JSON.parse(fs.readFileSync(ticketPath, "utf8"));
       const guildData = data[guildId] || {};
@@ -156,7 +156,7 @@ export function registerTicketRoutes(app: Express): void {
   app.delete("/api/tickets/:guildId/:id", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId, id } = req.params;
-      const ticketPath = path.join(process.cwd(), "discord_bot", "ActionTools", "ticket.json");
+      const ticketPath = path.join(process.cwd(), "discord_bot", "ActionTools", "ticket-store.json");
       if (fs.existsSync(ticketPath)) {
         const data = JSON.parse(fs.readFileSync(ticketPath, "utf8"));
         if (data[guildId] && data[guildId].configs) {

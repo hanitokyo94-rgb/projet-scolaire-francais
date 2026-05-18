@@ -2,7 +2,7 @@
 
 ---
 **آخر تحديث:** 18 مايو 2026
-**الإنجاز الكلي:** ~65% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 3.1 ✅, Phase 3.2 ✅, Phase 5 ✅, Uploads ✅ | المتبقي: Phase 3.3-3.7, 4, 6, 7)
+**الإنجاز الكلي:** ~70% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 3.1 ✅, Phase 3.2 ✅, Phase 3.3 ✅, Phase 5 ✅, Uploads ✅ | المتبقي: Phase 3.4-3.7, 4, 6, 7)
 ---
 
 ## 🚮 Sprint 0: إزالة ميزة Agent4 بالكامل
@@ -325,18 +325,22 @@ discord_bot/
 
 **النتيجة:** 2345 سطر → 75 سطر في `index.js` (97% reduction) + 10 ملفات منظمة
 
-### 3.3 تقسيم `discord_bot/ActionTools/ticket.js` (2026 سطر → 5 ملفات)
+### 3.3 ✅ تقسيم `discord_bot/ActionTools/ticket.js` (2026 سطر → 9 ملفات)
 
 ```
 discord_bot/ActionTools/ticket/
-├── index.ts                      # main export (createTicket, closeTicket, إلخ)
-├── components.ts                  # بناء button rows, select menus, panels
-├── embed.ts                      # بناء embeds (ticket panel, log, close)
-├── transcript.ts                  # جمع وجمع HTML transcript
-├── interactions.ts                # معالجة الـ interactions (buttons, modals)
-├── idle-checker.ts                # Idle checker
-└── utils.ts                      # formatDuration, resolveChannelName, DISCORD_STYLE_MAP
+├── index.js                      # إعادة تصدير جميع الوحدات
+├── utils.js                      # loadTickets, saveTickets, formatDuration, DISCORD_STYLE_MAP, adjustPoints
+├── transcript.js                  # sendRatingToFeedbackChannel, collectTranscript, generateHtmlTranscript
+├── components.js                  # buildTicketRows, buildTicketContainer, generateMessageOptions
+├── interactions.js                # handleInteraction (675 سطر — المعالج الرئيسي)
+├── channel.js                     # createTicketChannel, sendWelcomeMessage
+├── log-dm.js                      # sendLogToLogChannel, sendCloseDM
+├── idle-checker.js                # updateLastMessage, startIdleChecker
+└── panel.js                       # handleTicketUpdate, updateTicketMessage (IPC panel management)
 ```
+
+**ملاحظة:** `ticket.json` أُعيدت تسميته إلى `ticket-store.json` لتجنب تعارض المسار مع `require('./ActionTools/ticket')` (لأن Node يفضّل `ticket.json` على `ticket/index.js`)
 
 ### 3.4 تقسيم `discord_bot/owner_dm.js` (813 سطر → 3 ملفات)
 

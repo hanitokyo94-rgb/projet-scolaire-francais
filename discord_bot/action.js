@@ -3407,7 +3407,7 @@ function buildActions() {
             const pts    = parseInt(p.points);
             if (!userId || isNaN(pts)) return '❌ يجب تحديد userId وpoints.';
 
-            const ticketPath = path.join(__dirname, 'ActionTools', 'ticket.json');
+            const ticketPath = path.join(__dirname, 'ActionTools', 'ticket-store.json');
             let d = {};
             try { d = JSON.parse(fs.readFileSync(ticketPath, 'utf8')); } catch {}
             const guildId = msg.guild.id;
@@ -3429,7 +3429,7 @@ function buildActions() {
             const pts    = parseInt(p.points);
             if (!userId || isNaN(pts)) return '❌ يجب تحديد userId وpoints.';
 
-            const ticketPath = path.join(__dirname, 'ActionTools', 'ticket.json');
+            const ticketPath = path.join(__dirname, 'ActionTools', 'ticket-store.json');
             let d = {};
             try { d = JSON.parse(fs.readFileSync(ticketPath, 'utf8')); } catch {}
             const guildId = msg.guild.id;
@@ -3450,7 +3450,7 @@ function buildActions() {
             if (!msg.member.permissions.has(PermissionFlagsBits.ManageGuild))
                 return `⛔ هذا الإجراء متاح فقط لأعضاء الإدارة.`;
 
-            const ticketPath = path.join(__dirname, 'ActionTools', 'ticket.json');
+            const ticketPath = path.join(__dirname, 'ActionTools', 'ticket-store.json');
             let d = {};
             try { d = JSON.parse(fs.readFileSync(ticketPath, 'utf8')); } catch {}
             const guildId = msg.guild.id;
@@ -3577,7 +3577,7 @@ function buildActions() {
             const { AttachmentBuilder: AB } = require('discord.js');
 
             const guildId  = msg.guild.id;
-            const ticketPath = path.join(__dirname, 'ActionTools', 'ticket.json');
+            const ticketPath = path.join(__dirname, 'ActionTools', 'ticket-store.json');
             let ticketData = {};
             try { ticketData = JSON.parse(fs.readFileSync(ticketPath, 'utf8')); } catch {}
 

@@ -1,0 +1,688 @@
+const {
+    ActionRowBuilder,
+    ButtonBuilder,
+    ButtonStyle,
+    StringSelectMenuBuilder,
+    ModalBuilder,
+    TextInputBuilder,
+    TextInputStyle,
+    AttachmentBuilder,
+    ContainerBuilder,
+    TextDisplayBuilder,
+    MessageFlags,
+} = require('discord.js');
+const {
+    loadTickets,
+    saveTickets,
+    saveActiveTickets,
+    resolveConfig,
+    hasClaimRole,
+    adjustPoints,
+} = require('./utils');
+const { buildTicketContainer } = require('./components');
+const { createTicketChannel, sendWelcomeMessage } = require('./channel');
+const { sendRatingToFeedbackChannel, collectTranscript, generateHtmlTranscript } = require('./transcript');
+const { sendLogToLogChannel, sendCloseDM } = require('./log-dm');
+
+async function handleInteraction(interaction) {
+
+    if (!interaction.customId) return;
+
+    // ── Rating (works in DMs and guilds) ──────────────────────
+    if (interaction.isButton() && interaction.customId.startsWith('ticket_rate_') && !interaction.customId.endsWith('_done')) {
+        const stars = parseInt(interaction.customId.replace('ticket_rate_', ''));
+        const allTickets = loadTickets();
+
+        let requireFeedback = false;
+        for (const [, gData] of Object.entries(allTickets)) {
+            const { config } = resolveConfig(gData);
+            if (config?.requireRatingFeedback) { requireFeedback = true; break; }
+        }
+
+        if (requireFeedback) {
+            const modal = new ModalBuilder()
+                .setCustomId(`ticket_rate_modal_${stars}`)
+                .setTitle(`تقييمك: ${'⭐'.repeat(stars)} (${stars}/5)`);
+            modal.addComponents(
+                new ActionRowBuilder().addComponents(
+                    new TextInputBuilder()
+                        .setCustomId('feedback_text')
+                        .setLabel('💬 كيف كانت تجربتك؟')
+                        .setStyle(TextInputStyle.Paragraph)
+                        .setPlaceholder('اكتب تعليقك هنا...')
+                        .setRequired(false)
+                        .setMaxLength(500)
+                )
+            );
+            await interaction.showModal(modal);
+            return;
+        }
+
+        const starsText = '⭐'.repeat(stars);
+        let ticketData = null;
+        let staffId = null;
+
+        for (const [gId, gData] of Object.entries(allTickets)) {
+            if (gData.lastClosedTickets) {
+                const found = gData.lastClosedTickets.find((t) => t.userId === interaction.user.id);
+                if (found) {
+                    ticketData = found;
+                    staffId = found.claimedBy?.[0] || null;
+                    await sendRatingToFeedbackChannel(interaction.client, gId, stars, found, staffId, '');
+                    break;
+                }
+            }
+        }
+
+        if (!ticketData) {
+            for (const [gId, gData] of Object.entries(allTickets)) {
+                const { config } = resolveConfig(gData);
+                if (config?.feedbackChannel) {
+                    const fakeTicket = { userId: interaction.user.id, optionLabel: 'غير معروف', openedAt: Date.now() - 60000 };
+                    await sendRatingToFeedbackChannel(interaction.client, gId, stars, fakeTicket, null, '');
+                    break;
+                }
+            }
+        }
+
+        const disabledRow = new ActionRowBuilder().addComponents(
+            [1,2,3,4,5].map(n =>
+                new ButtonBuilder()
+                    .setCustomId(`ticket_rate_${n}_done`)
+                    .setLabel('⭐'.repeat(n))
+                    .setStyle(n === stars ? ButtonStyle.Success : ButtonStyle.Secondary)
+                    .setDisabled(true)
+            )
+        );
+        await interaction.update({
+            content: `شكراً على تقييمك! ${starsText} (${stars}/5)`,
+            components: [disabledRow]
+        }).catch(() => {});
+        return;
+    }
+
+    // ── Rating modal (works in DMs) ───────────────────────────
+    if (interaction.isModalSubmit() && interaction.customId.startsWith('ticket_rate_modal_')) {
+        const stars = parseInt(interaction.customId.replace('ticket_rate_modal_', ''));
+        const feedbackText = interaction.fields.getTextInputValue('feedback_text') || '';
+        const allTickets = loadTickets();
+        let ticketData = null;
+        let staffId = null;
+
+        for (const [gId, gData] of Object.entries(allTickets)) {
+            if (gData.lastClosedTickets) {
+                const found = gData.lastClosedTickets.find((t) => t.userId === interaction.user.id);
+                if (found) {
+                    ticketData = found;
+                    staffId = found.claimedBy?.[0] || null;
+                    await sendRatingToFeedbackChannel(interaction.client, gId, stars, found, staffId, feedbackText);
+                    break;
+                }
+            }
+        }
+        if (!ticketData) {
+            for (const [gId, gData] of Object.entries(allTickets)) {
+                const { config } = resolveConfig(gData);
+                if (config?.feedbackChannel) {
+                    const fakeTicket = { userId: interaction.user.id, optionLabel: 'غير معروف', openedAt: Date.now() - 60000 };
+                    await sendRatingToFeedbackChannel(interaction.client, gId, stars, fakeTicket, null, feedbackText);
+                    break;
+                }
+            }
+        }
+
+        await interaction.reply({
+            content: `✅ شكراً على تقييمك! ${'⭐'.repeat(stars)} (${stars}/5)${feedbackText ? '\nتم إرسال تعليقك.' : ''}`,
+            flags: MessageFlags.Ephemeral
+        }).catch(() => {});
+        return;
+    }
+
+    // ── Everything below needs guild ──────────────────────────
+    if (!interaction.guild) return;
+
+    const tickets = loadTickets();
+    const guildId = interaction.guild.id;
+    const guildData = tickets[guildId];
+    if (!guildData) return;
+
+    let activeTickets = guildData.activeTickets || {};
+
+    // ── Reassign silent select ────────────────────────────────
+    if (interaction.isStringSelectMenu() && interaction.customId === 'ticket_open_select' && interaction.values[0] === 'reassign') {
+        await interaction.deferUpdate().catch(() => {});
+        return;
+    }
+
+    // ── Execute reassign after type selection ─────────────────
+    if (interaction.isStringSelectMenu() && interaction.customId.startsWith('ticket_reassign_select_')) {
+        const targetChannelId = interaction.customId.replace('ticket_reassign_select_', '');
+        const ticketData = activeTickets[targetChannelId];
+
+        if (!ticketData || ticketData.userId !== interaction.user.id) {
+            await interaction.update({ content: '❌ لم يتم العثور على تذكرتك.', components: [] }).catch(() => {});
+            return;
+        }
+
+        const newOptionIndex = parseInt(interaction.values[0]);
+        const { config } = resolveConfig(guildData, ticketData.panelId);
+        const newOption = config?.options?.[newOptionIndex];
+
+        if (!newOption) {
+            await interaction.update({ content: '❌ الخيار غير موجود.', components: [] }).catch(() => {});
+            return;
+        }
+
+        try {
+            const ticketChannel = await interaction.guild.channels.fetch(targetChannelId).catch(() => null);
+            if (!ticketChannel) {
+                await interaction.update({ content: '❌ قناة التذكرة غير موجودة.', components: [] }).catch(() => {});
+                return;
+            }
+
+            if (ticketData.roleId && ticketData.roleId !== newOption.role) {
+                await ticketChannel.permissionOverwrites.delete(ticketData.roleId).catch(() => {});
+            }
+            if (newOption.role) {
+                await ticketChannel.permissionOverwrites.edit(newOption.role, {
+                    ViewChannel: true, SendMessages: true, AttachFiles: true, EmbedLinks: true
+                });
+            }
+            if (newOption.category) {
+                await ticketChannel.setParent(newOption.category, { lockPermissions: false }).catch(() => {});
+            }
+
+            ticketData.roleId = newOption.role || null;
+            ticketData.optionLabel = newOption.label || 'تذكرة';
+            ticketData.claimedBy = [];
+            activeTickets[targetChannelId] = ticketData;
+            saveActiveTickets(tickets, guildId, activeTickets);
+
+            const reassignContainer = new ContainerBuilder()
+                .setAccentColor(0x5865F2)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(
+                        `## 🔄 إعادة تعيين التذكرة\n` +
+                        `تم تغيير نوع التذكرة إلى **${newOption.label}**\n` +
+                        `👤 بواسطة: ${interaction.user}` +
+                        (newOption.role ? `\n🛡️ فريق الدعم الجديد: <@&${newOption.role}>` : '')
+                    )
+                );
+
+            const mentionContent = newOption.role ? `<@&${newOption.role}>` : '';
+            if (mentionContent) {
+                reassignContainer.addTextDisplayComponents(new TextDisplayBuilder().setContent(mentionContent));
+            }
+            await ticketChannel.send({ components: [reassignContainer], flags: MessageFlags.IsComponentsV2 });
+            await interaction.update({ content: `✅ تم إعادة تعيين تذكرتك إلى **${newOption.label}** بنجاح!`, components: [] }).catch(() => {});
+        } catch (e) {
+            console.error('[Reassign Error]', e);
+            await interaction.update({ content: '❌ حدث خطأ أثناء إعادة التعيين.', components: [] }).catch(() => {});
+        }
+        return;
+    }
+
+    // ── Modal questions when opening ticket ───────────────────
+    if (interaction.isModalSubmit() && interaction.customId.startsWith('ticket_modal_open_')) {
+        const parts = interaction.customId.replace('ticket_modal_open_', '').split('_');
+        const panelId = parts.slice(0, -1).join('_');
+        const optionIndex = parseInt(parts[parts.length - 1]);
+
+        const { config } = resolveConfig(guildData, panelId || null);
+        if (!config) return interaction.reply({ content: '❌ لم يتم العثور على الإعدادات.', flags: MessageFlags.Ephemeral });
+
+        if (config.disabled) {
+            return interaction.reply({ content: '⛔ هذه اللوحة معطلة حالياً ولا يمكن فتح تذاكر جديدة.', flags: MessageFlags.Ephemeral });
+        }
+
+        if (config.supportHours?.enabled) {
+            const sh = config.supportHours;
+            const tz = sh.timezone || 'Asia/Riyadh';
+            const nowParts = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+            const weekdayRaw = nowParts.find(p => p.type === 'weekday')?.value || '';
+            const hourRaw    = nowParts.find(p => p.type === 'hour')?.value   || '0';
+            const minuteRaw  = nowParts.find(p => p.type === 'minute')?.value || '0';
+            const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const dayKey = DAY_KEYS.find(k => weekdayRaw.toLowerCase().startsWith(k.toLowerCase()));
+            const dayConfig = dayKey ? sh.days?.[dayKey] : null;
+            if (!dayConfig || !dayConfig.active) {
+                return interaction.reply({ content: '⏰ الدعم غير متاح اليوم. يرجى المراجعة خلال أيام العمل.', flags: MessageFlags.Ephemeral });
+            }
+            const currentMinutes = parseInt(hourRaw) * 60 + parseInt(minuteRaw);
+            const [startH, startM] = (dayConfig.start || '09:00').split(':').map(Number);
+            const [endH,   endM]   = (dayConfig.end   || '22:00').split(':').map(Number);
+            if (currentMinutes < startH * 60 + startM || currentMinutes >= endH * 60 + endM) {
+                return interaction.reply({ content: `⏰ ساعات الدعم من **${dayConfig.start}** إلى **${dayConfig.end}** (${tz}).`, flags: MessageFlags.Ephemeral });
+            }
+        }
+
+        const selectedOption = config.options?.[optionIndex];
+        if (!selectedOption) return interaction.reply({ content: '❌ الخيار غير موجود.', flags: MessageFlags.Ephemeral });
+
+        const existingTicket = Object.entries(activeTickets).find(([, data]) => data.userId === interaction.user.id);
+        if (existingTicket) return interaction.reply({ content: `❌ لديك تذكرة مفتوحة بالفعل: <#${existingTicket[0]}>`, flags: MessageFlags.Ephemeral });
+
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+        const answers = [];
+        const questions = selectedOption.modal?.questions || [];
+        for (let qi = 0; qi < questions.length; qi++) {
+            try {
+                const val = interaction.fields.getTextInputValue(`q_${qi}`);
+                answers.push({ question: questions[qi].label, answer: val });
+            } catch (e) {}
+        }
+
+        try {
+            const channel = await createTicketChannel(interaction, guildData, config, selectedOption, panelId, optionIndex);
+            if (!channel) return;
+
+            activeTickets[channel.id] = {
+                userId: interaction.user.id,
+                roleId: selectedOption.role || null,
+                panelId: panelId || null,
+                optionIndex: optionIndex,
+                optionLabel: selectedOption.label || 'تذكرة',
+                openedAt: Date.now(),
+                lastMessageAt: Date.now(),
+                claimedBy: [],
+                ownerNotifiedAt: null,
+                idleWarnSent: false,
+                answers
+            };
+            saveActiveTickets(tickets, guildId, activeTickets);
+
+            const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, selectedOption, answers);
+            if (welcomeMsg) {
+                activeTickets[channel.id].ticketMessageId = welcomeMsg.id;
+                saveActiveTickets(tickets, guildId, activeTickets);
+            }
+            await interaction.editReply({ content: `✅ تم فتح تذكرتك بنجاح: ${channel}` });
+        } catch (e) {
+            console.error('[Ticket Modal Open Error]', e);
+            await interaction.editReply({ content: '❌ حدث خطأ أثناء إنشاء التذكرة.' });
+        }
+        return;
+    }
+
+    // ── Open ticket (button or select) ────────────────────────
+    if (interaction.customId.startsWith('ticket_open_') || interaction.customId === 'ticket_open_select') {
+        let optionIndex = 0;
+        let panelId = null;
+
+        if (interaction.isButton()) {
+            const withoutPrefix = interaction.customId.replace('ticket_open_', '');
+            const lastUnder = withoutPrefix.lastIndexOf('_');
+            if (lastUnder > 0) {
+                panelId = withoutPrefix.slice(0, lastUnder);
+                optionIndex = parseInt(withoutPrefix.slice(lastUnder + 1)) || 0;
+            } else {
+                optionIndex = parseInt(withoutPrefix) || 0;
+            }
+        } else if (interaction.isStringSelectMenu()) {
+            optionIndex = parseInt(interaction.values[0].replace('opt_', '')) || 0;
+        }
+
+        const { config } = resolveConfig(guildData, panelId);
+        if (!config) return interaction.reply({ content: '❌ لم يتم العثور على إعدادات التذكرة.', flags: MessageFlags.Ephemeral });
+
+        if (config.disabled) {
+            return interaction.reply({
+                content: '⛔ هذه اللوحة معطلة حالياً ولا يمكن فتح تذاكر جديدة.',
+                flags: MessageFlags.Ephemeral
+            });
+        }
+
+        if (config.supportHours?.enabled) {
+            const sh = config.supportHours;
+            const tz = sh.timezone || 'Asia/Riyadh';
+            const now = new Date();
+
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: tz,
+                weekday: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }).formatToParts(now);
+
+            const weekdayRaw = parts.find(p => p.type === 'weekday')?.value || '';
+            const hourRaw    = parts.find(p => p.type === 'hour')?.value   || '0';
+            const minuteRaw  = parts.find(p => p.type === 'minute')?.value || '0';
+
+            const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const dayKey = DAY_KEYS.find(k => weekdayRaw.toLowerCase().startsWith(k.toLowerCase()));
+            const dayConfig = dayKey ? sh.days?.[dayKey] : null;
+
+            if (!dayConfig || !dayConfig.active) {
+                return interaction.reply({
+                    content: '⏰ الدعم غير متاح اليوم. يرجى المراجعة خلال أيام العمل.',
+                    flags: MessageFlags.Ephemeral
+                });
+            }
+
+            const currentMinutes = parseInt(hourRaw) * 60 + parseInt(minuteRaw);
+            const [startH, startM] = (dayConfig.start || '09:00').split(':').map(Number);
+            const [endH,   endM]   = (dayConfig.end   || '22:00').split(':').map(Number);
+            const startMinutes = startH * 60 + startM;
+            const endMinutes   = endH   * 60 + endM;
+
+            if (currentMinutes < startMinutes || currentMinutes >= endMinutes) {
+                return interaction.reply({
+                    content: `⏰ ساعات الدعم من **${dayConfig.start}** إلى **${dayConfig.end}** (${tz}).\nيرجى العودة خلال أوقات الدعم.`,
+                    flags: MessageFlags.Ephemeral
+                });
+            }
+        }
+
+        const selectedOption = config.options?.[optionIndex];
+        if (!selectedOption) return interaction.reply({ content: '❌ الخيار المحدد غير موجود.', flags: MessageFlags.Ephemeral });
+
+        const existingTicket = Object.entries(activeTickets).find(([, data]) => data.userId === interaction.user.id);
+        if (existingTicket) return interaction.reply({ content: `❌ لديك تذكرة مفتوحة بالفعل: <#${existingTicket[0]}>`, flags: MessageFlags.Ephemeral });
+
+        if (selectedOption.modal?.enabled && selectedOption.modal.questions?.length > 0) {
+            const modal = new ModalBuilder()
+                .setCustomId(`ticket_modal_open_${panelId || 'default'}_${optionIndex}`)
+                .setTitle(selectedOption.label || 'فتح تذكرة');
+
+            const questions = selectedOption.modal.questions.slice(0, 3);
+            for (let qi = 0; qi < questions.length; qi++) {
+                const q = questions[qi];
+                modal.addComponents(
+                    new ActionRowBuilder().addComponents(
+                        new TextInputBuilder()
+                            .setCustomId(`q_${qi}`)
+                            .setLabel(q.label || `سؤال ${qi + 1}`)
+                            .setStyle(q.long ? TextInputStyle.Paragraph : TextInputStyle.Short)
+                            .setPlaceholder(q.placeholder || '')
+                            .setRequired(q.required !== false)
+                            .setMaxLength(q.long ? 1000 : 200)
+                    )
+                );
+            }
+
+            await interaction.showModal(modal);
+            return;
+        }
+
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+        try {
+            const channel = await createTicketChannel(interaction, guildData, config, selectedOption, panelId, optionIndex);
+            if (!channel) return;
+
+            activeTickets[channel.id] = {
+                userId: interaction.user.id,
+                roleId: selectedOption.role || null,
+                panelId: panelId,
+                optionIndex: optionIndex,
+                optionLabel: selectedOption.label || 'تذكرة',
+                openedAt: Date.now(),
+                lastMessageAt: Date.now(),
+                claimedBy: [],
+                ownerNotifiedAt: null,
+                idleWarnSent: false,
+                answers: []
+            };
+            saveActiveTickets(tickets, guildId, activeTickets);
+
+            const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, selectedOption, []);
+            if (welcomeMsg) {
+                activeTickets[channel.id].ticketMessageId = welcomeMsg.id;
+                saveActiveTickets(tickets, guildId, activeTickets);
+            }
+            await interaction.editReply({ content: `✅ تم فتح تذكرتك بنجاح: ${channel}` });
+        } catch (e) {
+            console.error('[Ticket Open Error]', e);
+            await interaction.editReply({ content: '❌ حدث خطأ أثناء إنشاء التذكرة.' });
+        }
+        return;
+    }
+
+    // ── Claim ticket ──────────────────────────────────────────
+    if (interaction.customId === 'ticket_claim') {
+        const channelId = interaction.channel.id;
+        const ticketData = activeTickets[channelId];
+        if (!ticketData) return interaction.reply({ content: '❌ هذه ليست تذكرة نشطة.', flags: MessageFlags.Ephemeral });
+
+        const { config } = resolveConfig(guildData, ticketData.panelId);
+        const claimRoles = config?.claimRoles || [];
+
+        if (!hasClaimRole(interaction.member, claimRoles, ticketData.roleId)) {
+            return interaction.reply({ content: '❌ ليس لديك صلاحية استلام هذه التذكرة.', flags: MessageFlags.Ephemeral });
+        }
+
+        if (ticketData.claimedBy?.includes(interaction.user.id)) {
+            return interaction.reply({ content: '⚠️ لقد استلمت هذه التذكرة بالفعل.', flags: MessageFlags.Ephemeral });
+        }
+
+        if (!ticketData.claimedBy) ticketData.claimedBy = [];
+        ticketData.claimedBy.push(interaction.user.id);
+        saveActiveTickets(tickets, guildId, activeTickets);
+
+        await adjustPoints(interaction.guild, guildId, interaction.user.id, config?.pointsSystem?.claimPoints || 1, config);
+
+        const currentPoints = (loadTickets()[guildId]?.staffPoints?.[interaction.user.id]) || 0;
+        const pointsMsg = config?.pointsSystem?.enabled ? ` | 🏆 نقاطك: **${currentPoints}**` : '';
+
+        try {
+            const selectedOption = config?.options?.[ticketData.optionIndex] || { label: ticketData.optionLabel };
+            const { container } = buildTicketContainer(config, selectedOption, `<@${ticketData.userId}>`, ticketData.answers || [], true);
+            const editTarget = ticketData.ticketMessageId
+                ? await interaction.channel.messages.fetch(ticketData.ticketMessageId).catch(() => interaction.message)
+                : interaction.message;
+            await editTarget.edit({ components: [new TextDisplayBuilder().setContent(`<@${ticketData.userId}>`), container], flags: MessageFlags.IsComponentsV2 });
+            await interaction.reply({ content: `🙋‍♂️ تم استلام التذكرة بواسطة ${interaction.user}${pointsMsg}` });
+        } catch (e) {
+            await interaction.reply({ content: `🙋‍♂️ تم استلام التذكرة بواسطة ${interaction.user}${pointsMsg}`, flags: MessageFlags.Ephemeral });
+        }
+        return;
+    }
+
+    // ── Unclaim ticket ────────────────────────────────────────
+    if (interaction.customId === 'ticket_unclaim') {
+        const channelId = interaction.channel.id;
+        const ticketData = activeTickets[channelId];
+        if (!ticketData) return interaction.reply({ content: '❌ هذه ليست تذكرة نشطة.', flags: MessageFlags.Ephemeral });
+
+        if (!ticketData.claimedBy?.includes(interaction.user.id)) {
+            return interaction.reply({ content: '❌ لم تقم باستلام هذه التذكرة.', flags: MessageFlags.Ephemeral });
+        }
+
+        ticketData.claimedBy = ticketData.claimedBy.filter(id => id !== interaction.user.id);
+        const stillClaimed = ticketData.claimedBy.length > 0;
+        saveActiveTickets(tickets, guildId, activeTickets);
+
+        const { config } = resolveConfig(guildData, ticketData.panelId);
+        await adjustPoints(interaction.guild, guildId, interaction.user.id, -(config?.pointsSystem?.claimPoints || 1), config);
+
+        const currentPoints = (loadTickets()[guildId]?.staffPoints?.[interaction.user.id]) || 0;
+        const pointsMsg = config?.pointsSystem?.enabled ? ` | 🏆 نقاطك: **${currentPoints}**` : '';
+
+        try {
+            const selectedOption = config?.options?.[ticketData.optionIndex] || { label: ticketData.optionLabel };
+            const { container } = buildTicketContainer(config, selectedOption, `<@${ticketData.userId}>`, ticketData.answers || [], stillClaimed);
+            const editTarget = ticketData.ticketMessageId
+                ? await interaction.channel.messages.fetch(ticketData.ticketMessageId).catch(() => interaction.message)
+                : interaction.message;
+            await editTarget.edit({ components: [new TextDisplayBuilder().setContent(`<@${ticketData.userId}>`), container], flags: MessageFlags.IsComponentsV2 });
+            await interaction.reply({ content: `↩️ تم إلغاء الاستلام بواسطة ${interaction.user}${pointsMsg}` });
+        } catch (e) {
+            await interaction.reply({ content: `↩️ تم إلغاء الاستلام بواسطة ${interaction.user}${pointsMsg}`, flags: MessageFlags.Ephemeral });
+        }
+        return;
+    }
+
+    // ── Features menu ─────────────────────────────────────────
+    if (interaction.isStringSelectMenu() && interaction.customId === 'ticket_features') {
+        const channelId = interaction.channel.id;
+        const ticketData = activeTickets[channelId];
+
+        if (!ticketData) return interaction.reply({ content: '❌ هذه ليست تذكرة نشطة.', flags: MessageFlags.Ephemeral });
+
+        const { config } = resolveConfig(guildData, ticketData.panelId);
+        const claimRoles = config?.claimRoles || [];
+
+        if (!hasClaimRole(interaction.member, claimRoles, ticketData.roleId)) {
+            return interaction.reply({ content: '❌ ليس لديك صلاحية استخدام هذه الميزات.', flags: MessageFlags.Ephemeral });
+        }
+
+        const action = interaction.values[0];
+
+        if (action === 'add_member' || action === 'remove_member') {
+            const isAdd = action === 'add_member';
+            const modal = new ModalBuilder()
+                .setCustomId(isAdd ? 'ticket_add_member' : 'ticket_remove_member')
+                .setTitle(isAdd ? '➕ إضافة عضو للتذكرة' : '➖ إزالة عضو من التذكرة');
+            modal.addComponents(
+                new ActionRowBuilder().addComponents(
+                    new TextInputBuilder()
+                        .setCustomId('user_id')
+                        .setLabel('ID العضو')
+                        .setStyle(TextInputStyle.Short)
+                        .setPlaceholder('أدخل ID العضو هنا...')
+                        .setRequired(true)
+                        .setMaxLength(20)
+                )
+            );
+            await interaction.showModal(modal).catch(() => {});
+            return;
+        }
+
+        await interaction.deferUpdate().catch(() => {});
+
+        if (action === 'close_ticket') {
+            const client = interaction.client;
+            const guild = interaction.guild;
+            const guildName = guild.name;
+            const channelName = interaction.channel.name;
+            const closeChannel = interaction.channel;
+            await interaction.followUp({ content: '🔒 سيتم إغلاق التذكرة خلال 5 ثوانٍ...' });
+            setTimeout(async () => {
+                try {
+                    await sendCloseDM(client, ticketData, channelName, guildName);
+                    const fresh = loadTickets();
+                    if (!fresh[guildId].lastClosedTickets) fresh[guildId].lastClosedTickets = [];
+                    fresh[guildId].lastClosedTickets.unshift({ ...ticketData, closedAt: Date.now() });
+                    fresh[guildId].lastClosedTickets = fresh[guildId].lastClosedTickets.slice(0, 20);
+                    await sendLogToLogChannel(client, guild, fresh[guildId], ticketData, closeChannel);
+                    await closeChannel.delete();
+                    if (fresh[guildId]?.activeTickets) {
+                        delete fresh[guildId].activeTickets[channelId];
+                    }
+                    saveTickets(fresh);
+                } catch (e) { console.error(e); }
+            }, 5000);
+            return;
+        }
+
+        if (action === 'transcript') {
+            await interaction.followUp({ content: '📄 جاري توليد ترانسكريبت HTML...', flags: MessageFlags.Ephemeral });
+            try {
+                const { messages } = await collectTranscript(interaction.channel, ticketData, interaction.guild.name);
+                const iconUrl = interaction.guild.iconURL({ dynamic: true, size: 128 }) || undefined;
+                const htmlBuffer = generateHtmlTranscript(messages, ticketData, interaction.guild, iconUrl);
+                const attachment = new AttachmentBuilder(htmlBuffer, { name: `transcript-${interaction.channel.name}.html` });
+                await interaction.followUp({ content: '✅ **ترانسكريبت HTML جاهز:**', files: [attachment], flags: MessageFlags.Ephemeral });
+            } catch (e) {
+                console.error('[Transcript Error]', e.message);
+                await interaction.followUp({ content: '❌ فشل توليد الترانسكريبت.', flags: MessageFlags.Ephemeral });
+            }
+            return;
+        }
+
+        if (action === 'come') {
+            await interaction.followUp({
+                content: `📣 لمناداة عضو، أرسل ID العضو هنا وسيتم إرسال الدعوة له تلقائياً.\n> اكتب: \`come <USER_ID>\``,
+                flags: MessageFlags.Ephemeral
+            }).catch(() => {});
+            return;
+        }
+    }
+
+    // ── Add/remove member modal ───────────────────────────────
+    if (interaction.isModalSubmit()) {
+        if (interaction.customId === 'ticket_add_member' || interaction.customId === 'ticket_remove_member') {
+            const isAdd = interaction.customId === 'ticket_add_member';
+            const userId = interaction.fields.getTextInputValue('user_id');
+            try {
+                const member = await interaction.guild.members.fetch(userId);
+                if (isAdd) {
+                    await interaction.channel.permissionOverwrites.edit(member, {
+                        ViewChannel: true, SendMessages: true, AttachFiles: true, EmbedLinks: true
+                    });
+                    await interaction.reply({ content: `✅ تم إضافة ${member} إلى التذكرة.` });
+                } else {
+                    await interaction.channel.permissionOverwrites.delete(member);
+                    await interaction.reply({ content: `❌ تم إزالة ${member} من التذكرة.` });
+                }
+            } catch (e) {
+                await interaction.reply({ content: '❌ لم يتم العثور على العضو أو حدث خطأ.', flags: MessageFlags.Ephemeral });
+            }
+            return;
+        }
+
+        if (interaction.customId === 'ticket_come_modal') {
+            const userId = interaction.fields.getTextInputValue('come_user_id');
+            try {
+                const target = await interaction.guild.members.fetch(userId);
+                const channelLink = `https://discord.com/channels/${interaction.guild.id}/${interaction.channel.id}`;
+                const linkBtn = new ButtonBuilder()
+                    .setLabel('🚀 اذهب للتذكرة')
+                    .setStyle(ButtonStyle.Link)
+                    .setURL(channelLink);
+                const linkRow = new ActionRowBuilder().addComponents(linkBtn);
+                const comeContainer = new ContainerBuilder()
+                    .setAccentColor(0xFEE75C)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(
+                            `## 📣 طلب حضور\n` +
+                            `${interaction.user} يطلب حضورك في التذكرة.\n` +
+                            `**السيرفر:** ${interaction.guild.name}\n` +
+                            `**القناة:** #${interaction.channel.name}`
+                        )
+                    )
+                    .addActionRowComponents(linkRow);
+                await target.user.send({ components: [comeContainer], flags: MessageFlags.IsComponentsV2 });
+                await interaction.reply({ content: `✅ تم إرسال نداء لـ ${target}`, flags: MessageFlags.Ephemeral });
+            } catch (e) {
+                await interaction.reply({ content: '❌ لم يتم العثور على العضو أو تعذّر إرسال رسالة خاصة له.', flags: MessageFlags.Ephemeral });
+            }
+            return;
+        }
+    }
+
+    // ── Close ticket ──────────────────────────────────────────
+    if (interaction.customId === 'ticket_close') {
+        const channelId = interaction.channel.id;
+        const ticketData = activeTickets[channelId];
+        const client = interaction.client;
+        const guild = interaction.guild;
+        const guildName = guild.name;
+        const channelName = interaction.channel.name;
+        const closeChannel = interaction.channel;
+
+        await interaction.reply({ content: '🔒 سيتم إغلاق التذكرة خلال 5 ثوانٍ...' });
+        setTimeout(async () => {
+            try {
+                if (ticketData) {
+                    await sendCloseDM(client, ticketData, channelName, guildName);
+                    const fresh = loadTickets();
+                    if (!fresh[guildId].lastClosedTickets) fresh[guildId].lastClosedTickets = [];
+                    fresh[guildId].lastClosedTickets.unshift({ ...ticketData, closedAt: Date.now() });
+                    fresh[guildId].lastClosedTickets = fresh[guildId].lastClosedTickets.slice(0, 20);
+                    await sendLogToLogChannel(client, guild, fresh[guildId], ticketData, closeChannel);
+                    if (fresh[guildId]?.activeTickets) {
+                        delete fresh[guildId].activeTickets[channelId];
+                    }
+                    saveTickets(fresh);
+                }
+                await closeChannel.delete();
+            } catch (e) { console.error(e); }
+        }, 5000);
+        return;
+    }
+}
+
+module.exports = { execute: handleInteraction };

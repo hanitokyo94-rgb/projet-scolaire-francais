@@ -1,0 +1,162 @@
+const {
+    ActionRowBuilder,
+    ButtonBuilder,
+    ButtonStyle,
+    ContainerBuilder,
+    TextDisplayBuilder,
+    MessageFlags,
+} = require('discord.js');
+const { loadTickets, saveTickets } = require('./utils');
+const { sendCloseDM, sendLogToLogChannel } = require('./log-dm');
+
+function updateLastMessage(guildId, channelId, userId) {
+    const tickets = loadTickets();
+    const guildData = tickets[guildId];
+    if (!guildData?.activeTickets?.[channelId]) return;
+
+    const ticketData = guildData.activeTickets[channelId];
+    const now = Date.now();
+    const isOwner = ticketData.userId === userId;
+
+    ticketData.lastMessageAt = now;
+
+    if (isOwner) {
+        ticketData.ownerLastMessageAt = now;
+    } else {
+        ticketData.ownerNotifiedAt = null;
+        ticketData.supportRespondedAt = now;
+        ticketData.idleWarnSent = false;
+    }
+
+    guildData.activeTickets[channelId] = ticketData;
+    tickets[guildId] = guildData;
+    saveTickets(tickets);
+}
+
+function startIdleChecker(client) {
+    const OWNER_WAIT_NOTIFY = 30 * 60 * 1000;
+    const CHECK_INTERVAL    = 5 * 60 * 1000;
+
+    setInterval(async () => {
+        const tickets = loadTickets();
+        const now = Date.now();
+
+        for (const [guildId, guildData] of Object.entries(tickets)) {
+            const activeTickets = guildData.activeTickets || {};
+            const guild = client.guilds.cache.get(guildId);
+            if (!guild) continue;
+
+            const idleConfig = guildData.idleConfig;
+            const idleEnabled = !idleConfig || idleConfig.enabled !== false;
+            const IDLE_TIMEOUT = idleConfig?.timeoutMs || (2 * 60 * 60 * 1000);
+
+            for (const [channelId, ticketData] of Object.entries(activeTickets)) {
+                try {
+                    const channel = guild.channels.cache.get(channelId);
+                    if (!channel) {
+                        delete activeTickets[channelId];
+                        continue;
+                    }
+
+                    const lastMsg = ticketData.lastMessageAt || ticketData.openedAt;
+                    const idleTime = now - lastMsg;
+
+                    if (idleEnabled && idleTime >= IDLE_TIMEOUT && !ticketData.closingDueToIdle) {
+                        ticketData.closingDueToIdle = true;
+                        activeTickets[channelId] = ticketData;
+                        guildData.activeTickets = activeTickets;
+                        tickets[guildId] = guildData;
+                        saveTickets(tickets);
+
+                        try {
+                            await channel.send({ content: `⏰ **إغلاق تلقائي** — لم يكن هناك نشاط خلال **2 ساعة**. سيتم إغلاقها تلقائياً خلال **5 دقائق**.` });
+                        } catch {}
+
+                        setTimeout(async () => {
+                            const fresh = loadTickets();
+                            const td = fresh[guildId]?.activeTickets?.[channelId];
+                            if (!td) return;
+                            const lastCheck = td.lastMessageAt || td.openedAt;
+                            if (Date.now() - lastCheck < IDLE_TIMEOUT) return;
+                            try {
+                                await sendCloseDM(client, td, channel.name, guild.name);
+                                await sendLogToLogChannel(client, guild, fresh[guildId], td, channel);
+                                await channel.delete();
+                            } catch {}
+                            delete fresh[guildId].activeTickets[channelId];
+                            saveTickets(fresh);
+                        }, 5 * 60 * 1000);
+                        continue;
+                    }
+
+                    const ownerLastMsg = ticketData.ownerLastMessageAt;
+                    const supportResponded = ticketData.supportRespondedAt;
+                    const ownerNotifiedAt = ticketData.ownerNotifiedAt;
+
+                    if (ownerLastMsg && (!supportResponded || ownerLastMsg > supportResponded) && (now - ownerLastMsg) >= OWNER_WAIT_NOTIFY && !ownerNotifiedAt) {
+                        try {
+                            const owner = await client.users.fetch(ticketData.userId).catch(() => null);
+                            if (owner) {
+                                const channelLink = `https://discord.com/channels/${guildId}/${channelId}`;
+                                const linkBtn = new ButtonBuilder().setLabel('🔗 الذهاب للتذكرة').setStyle(ButtonStyle.Link).setURL(channelLink);
+                                const linkRow = new ActionRowBuilder().addComponents(linkBtn);
+                                const idleContainer = new ContainerBuilder()
+                                    .setAccentColor(0xFEE75C)
+                                    .addTextDisplayComponents(
+                                        new TextDisplayBuilder().setContent(
+                                            `## ⏳ تذكير بتذكرتك\n` +
+                                            `لقد مضى **30 دقيقة** منذ رسالتك الأخيرة.\n` +
+                                            `إذا لم يتم الرد عليك خلال **30 دقيقة** إضافية، سيتم إغلاق التذكرة تلقائياً.`
+                                        )
+                                    )
+                                    .addActionRowComponents(linkRow);
+                                await owner.send({ components: [idleContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+                            }
+                        } catch {}
+
+                        ticketData.ownerNotifiedAt = now;
+                        activeTickets[channelId] = ticketData;
+                        guildData.activeTickets = activeTickets;
+                        tickets[guildId] = guildData;
+                        saveTickets(tickets);
+
+                        setTimeout(async () => {
+                            const fresh = loadTickets();
+                            const td = fresh[guildId]?.activeTickets?.[channelId];
+                            if (!td) return;
+                            const freshSupport = td.supportRespondedAt;
+                            const freshOwner = td.ownerLastMessageAt;
+                            if (freshSupport && freshSupport > (freshOwner || 0)) return;
+                            if (freshSupport && freshSupport > now) return;
+                            try {
+                                const ch = guild.channels.cache.get(channelId);
+                                if (ch) {
+                                    await ch.send({ content: '🔒 **إغلاق تلقائي** — انتهت مهلة الرد. يتم إغلاق التذكرة...' }).catch(() => {});
+                                    await sendCloseDM(client, td, ch.name, guild.name);
+                                    await sendLogToLogChannel(client, guild, fresh[guildId], td, ch);
+                                    await ch.delete().catch(() => {});
+                                }
+                            } catch {}
+                            delete fresh[guildId].activeTickets[channelId];
+                            saveTickets(fresh);
+                        }, OWNER_WAIT_NOTIFY);
+                    }
+                } catch (e) {
+                    console.error(`[IdleChecker] Error for channel ${channelId}:`, e.message);
+                }
+            }
+
+            guildData.activeTickets = activeTickets;
+            tickets[guildId] = guildData;
+        }
+
+        saveTickets(tickets);
+    }, CHECK_INTERVAL);
+
+    console.log('[Ticket] Idle checker started (5min interval)');
+}
+
+module.exports = {
+    updateLastMessage,
+    startIdleChecker,
+};
