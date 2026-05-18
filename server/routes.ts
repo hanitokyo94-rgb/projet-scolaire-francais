@@ -145,15 +145,10 @@ interface DiscordGuild extends GuildData {
 
 import { getSettings, getUsageData, saveSettings } from "./getjson.js";
 import { getProtectionSettings, saveProtectionSettings } from "./protection.js";
-import { registerAgent4Routes } from "./agent4-routes.js";
-
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // Register Agent 4 chat routes
-  registerAgent4Routes(app);
-
   // CORS for external access
   app.use(cors());
 
@@ -207,7 +202,7 @@ export async function registerRoutes(
     try {
       const user = (req as any).user;
       const discordId = user?.discordId || user?.id;
-      const balancePath = path.join(process.cwd(), "agent4$.json");
+      const balancePath = path.join(process.cwd(), "JSON", "credits.json");
       if (!fs.existsSync(balancePath)) return res.json({ balance: 0 });
       const data = JSON.parse(fs.readFileSync(balancePath, "utf-8"));
       const balance = discordId ? (data[discordId] ?? 0) : 0;

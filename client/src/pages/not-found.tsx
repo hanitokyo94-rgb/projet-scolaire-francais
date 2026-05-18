@@ -1,5 +1,6 @@
+import { useState, useEffect } from "react";
 import { Link, useParams } from "wouter";
-import { Plus, ChevronRight } from "lucide-react";
+import { Plus, ChevronRight, ChevronLeft } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 
 function DeadComputerSVG({ isDark }: { isDark: boolean }) {
@@ -75,6 +76,17 @@ export default function NotFound() {
   const { guildId } = useParams<{ guildId?: string }>();
   const { isDark, colors } = useAppTheme();
 
+  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const isAr = lang === "ar";
+
+  useEffect(() => {
+    const handle = (e: CustomEvent) => setLang(e.detail || "en");
+    window.addEventListener("lang-change", handle as EventListener);
+    return () => window.removeEventListener("lang-change", handle as EventListener);
+  }, []);
+
+  const Arrow = isAr ? ChevronLeft : ChevronRight;
+
   const handleAddBot = () => {
     if (guildId) {
       const clientId = import.meta.env.VITE_DISCORD_CLIENT_ID;
@@ -85,7 +97,7 @@ export default function NotFound() {
   };
 
   return (
-    <div style={{
+    <div dir={isAr ? "rtl" : "ltr"} style={{
       minHeight: "100vh",
       width: "100%",
       display: "flex",
@@ -109,7 +121,9 @@ export default function NotFound() {
           color: isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.28)",
           textTransform: "uppercase", marginBottom: 12,
         }}>
-          {guildId ? "403 — Access Denied" : "404 — Not Found"}
+          {guildId
+            ? (isAr ? "403 — ممنوع الوصول" : "403 — Access Denied")
+            : (isAr ? "404 — غير موجود" : "404 — Not Found")}
         </div>
 
         <h1 style={{
@@ -120,7 +134,9 @@ export default function NotFound() {
           color: colors.text,
           margin: "0 0 14px",
         }}>
-          {guildId ? "البوت غير موجود" : "الصفحة اختفت"}
+          {guildId
+            ? (isAr ? "البوت غير موجود" : "Bot Not Found")
+            : (isAr ? "الصفحة اختفت" : "Page Not Found")}
         </h1>
 
         <p style={{
@@ -131,8 +147,12 @@ export default function NotFound() {
           margin: "0 0 36px",
         }}>
           {guildId
-            ? "البوت يحتاج إلى إضافته لهذا السيرفر للوصول إلى هذه الصفحة."
-            : "الصفحة التي تبحث عنها غير موجودة أو تم نقلها."}
+            ? (isAr
+              ? "البوت يحتاج إلى إضافته لهذا السيرفر للوصول إلى هذه الصفحة."
+              : "The bot needs to be added to this server to access this page.")
+            : (isAr
+              ? "الصفحة التي تبحث عنها غير موجودة أو تم نقلها."
+              : "The page you're looking for doesn't exist or was moved.")}
         </p>
 
         {/* Buttons */}
@@ -154,7 +174,7 @@ export default function NotFound() {
               onMouseLeave={e => { e.currentTarget.style.opacity = "1"; e.currentTarget.style.transform = "translateY(0)"; }}
             >
               <Plus style={{ width: 16, height: 16 }} />
-              أضف البوت للسيرفر
+              {isAr ? "أضف البوت للسيرفر" : "Add Bot to Server"}
             </button>
           )}
 
@@ -180,8 +200,8 @@ export default function NotFound() {
                 e.currentTarget.style.color = colors.sub;
               }}
             >
-              الرجوع للرئيسية
-              <ChevronRight style={{ width: 15, height: 15 }} />
+              {isAr ? "الرجوع للرئيسية" : "Go Home"}
+              <Arrow style={{ width: 15, height: 15 }} />
             </button>
           </Link>
         </div>
@@ -192,7 +212,7 @@ export default function NotFound() {
           fontSize: 12,
           color: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.2)",
         }}>
-          الكمبيوتر أيضًا لم يفهم ما حصل 🤷
+          {isAr ? "الكمبيوتر أيضًا لم يفهم ما حصل 🤷" : "The computer didn't understand either 🤷"}
         </p>
       </div>
     </div>

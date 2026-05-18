@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useState } from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
 import { cn } from "@/lib/utils"
 import { ChevronDown } from "lucide-react"
@@ -111,33 +112,88 @@ interface SettingsSelectProps {
 }
 
 export function SettingsSelect({ label, value, onChange, options, isDark, isAr }: SettingsSelectProps) {
+  const sub = isDark ? "#9CA3AF" : "#6B7280";
+  const border = isDark ? "#2A2A30" : "#E5E7EB";
   const bg = isDark ? "#25252B" : "#F9FAFB";
   const text = isDark ? "#F5F5F5" : "#111827";
-  const border = isDark ? "#2A2A30" : "#E5E7EB";
-  const sub = isDark ? "#9CA3AF" : "#6B7280";
-  const card = isDark ? "#1A1A1E" : "#FFFFFF";
+  const popover = isDark ? "#1C1C20" : "#FFFFFF";
+  const accent = "#E8380D";
+  const [search, setSearch] = useState("");
+  const filtered = search.trim() ? options.filter(o => o.label.toLowerCase().includes(search.toLowerCase())) : options;
 
   return (
-    <div className="px-4 pb-4">
-      <label className="block text-xs mb-1.5" style={{ color: sub }}>{label}</label>
+    <div className="px-4 pb-4" dir={isAr ? "rtl" : "ltr"}>
+      {label ? (
+        <label className="block text-xs mb-1.5" style={{ color: sub }}>{label}</label>
+      ) : null}
+
       <div className="relative">
-        <select
-          value={value}
-          onChange={e => onChange(e.target.value)}
-          className="w-full px-3 py-2.5 rounded-lg text-sm outline-none appearance-none cursor-pointer"
-          style={{ background: bg, color: text, border: `1px solid ${border}` }}
-        >
-          {options.map(o => (
-            <option key={o.value} value={o.value} style={{ background: card, color: text }}>{o.label}</option>
-          ))}
-        </select>
-        <svg
-          className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none"
-          style={{ [isAr ? "left" : "right"]: "10px", color: sub }}
-          fill="none" viewBox="0 0 24 24" stroke="currentColor"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        <SelectPrimitive.Root value={value} onValueChange={(v) => { onChange(v); setSearch(""); }}>
+          <SelectPrimitive.Trigger
+            className="flex h-11 w-full items-center justify-between rounded-xl px-4 text-sm outline-none cursor-pointer"
+            style={{
+              background: bg,
+              color: text,
+              border: `1px solid ${border}`,
+            }}
+          >
+            <SelectPrimitive.Value placeholder="Select..." />
+            <ChevronDown className="w-4 h-4 opacity-60 shrink-0" style={{ color: sub }} />
+          </SelectPrimitive.Trigger>
+
+          <SelectPrimitive.Content
+            position="popper"
+            align={isAr ? "start" : "end"}
+            sideOffset={4}
+            className="z-[100] overflow-hidden rounded-xl border shadow-xl origin-top data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95"
+            style={{
+              background: popover,
+              borderColor: border,
+              minWidth: "var(--radix-select-trigger-width)",
+              maxHeight: "240px",
+            }}
+            onCloseAutoFocus={(e) => { setSearch(""); e.preventDefault(); }}
+          >
+            {filtered.length > 0 ? (
+              <SelectPrimitive.Viewport className="p-1 max-h-[200px] overflow-y-auto">
+                {options.length > 4 && (
+                  <div className="px-2 pb-1.5 sticky top-0" style={{ background: popover }}>
+                    <input
+                      autoFocus
+                      dir={isAr ? "rtl" : "ltr"}
+                      placeholder={isAr ? "بحث..." : "Search..."}
+                      value={search}
+                      onChange={e => setSearch(e.target.value)}
+                      className="w-full h-8 rounded-lg px-3 text-xs outline-none"
+                      style={{
+                        background: isDark ? "#2A2A30" : "#F3F4F6",
+                        color: text,
+                        border: `1px solid ${border}`,
+                      }}
+                      onKeyDown={e => e.stopPropagation()}
+                    />
+                  </div>
+                )}
+                {filtered.map((o) => (
+                  <SelectPrimitive.Item
+                    key={o.value}
+                    value={o.value}
+                    className="relative flex cursor-pointer items-center rounded-lg px-3 py-2.5 text-sm outline-none"
+                    style={{ color: text, textAlign: isAr ? "right" : "left" }}
+                  >
+                    <SelectPrimitive.ItemText>
+                      {o.label}
+                    </SelectPrimitive.ItemText>
+                  </SelectPrimitive.Item>
+                ))}
+              </SelectPrimitive.Viewport>
+            ) : (
+              <div className="p-4 text-center text-xs" style={{ color: sub }}>
+                {isAr ? "لا توجد نتائج" : "No results"}
+              </div>
+            )}
+          </SelectPrimitive.Content>
+        </SelectPrimitive.Root>
       </div>
     </div>
   );

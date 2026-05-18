@@ -431,5 +431,70 @@
       "welcomeText": "Welcome to the server!",
       "avatarShape": "circle"
     }
+  },
+  "1492586591418318959": {
+    "enabled": true,
+    "channelId": "1492644533874462891",
+    "welcomeMsg": {
+      "enabled": true,
+      "type": "text",
+      "content": "مرحباً {user} في {server}! 🎉",
+      "embedColor": "#E8380D",
+      "embedTitle": "مرحباً بك! 👋",
+      "embedDescription": "أهلاً بك في {server}، نتمنى لك وقتاً ممتعاً!"
+    },
+    "goodbyeMsg": {
+      "enabled": true,
+      "type": "embed",
+      "content": "وداعاً {user}! نتمنى أن تعود قريباً 👋",
+      "embedColor": "#000000",
+      "embedTitle": "وداعاً! 👋",
+      "embedDescription": "غادر {user} السيرفر"
+    },
+    "boostMsg": {
+      "enabled": true,
+      "channelId": "",
+      "type": "embed",
+      "content": "شكراً {user} على دعم {server}! 🚀💜",
+      "embedColor": "#FF73FA",
+      "embedTitle": "شكراً على الـ Boost! 🚀",
+      "embedDescription": "شكراً جزيلاً {user} على دعم {server}!\nأنت رائع 💜",
+      "embedThumbnail": "",
+      "embedFooter": "",
+      "reactions": [
+        "🚀",
+        "💜",
+        "⭐",
+        "😍"
+      ]
+    },
+    "greet": {
+      "enabled": true,
+      "channelId": "",
+      "message": "أهلاً {user}! مرحباً في {server} 🎉",
+      "duration": 30
+    },
+    "image": {
+      "enabled": true,
+      "useDefault": true,
+      "backgroundPath": "",
+      "avatarPos": {
+        "x": 50,
+        "y": 32
+      },
+      "namePos": {
+        "x": 50,
+        "y": 60
+      },
+      "textPos": {
+        "x": 54,
+        "y": 95
+      },
+      "avatarSize": 80,
+      "nameFontSize": 22,
+      "textFontSize": 15,
+      "welcomeText": "Welcome to the server!",
+      "avatarShape": "circle"
+    }
   }
 }

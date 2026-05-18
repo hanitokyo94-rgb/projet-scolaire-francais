@@ -24,6 +24,7 @@ import {
   Users,
   UserMinus,
   ChevronRight,
+  ArrowLeft,
   Calendar,
   Download,
   ChevronDown,
@@ -111,6 +112,14 @@ export default function UsagePage() {
   const [showGroupMenu, setShowGroupMenu] = useState(false);
   const [activeTab, setActiveTab] = useState<"capabilities" | "categories">("capabilities");
   const [activityFilter, setActivityFilter] = useState("all");
+  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const isAr = lang === "ar";
+  useEffect(() => {
+    const h = (e: any) => setLang(e.detail.lang);
+    window.addEventListener("lang-change", h);
+    return () => window.removeEventListener("lang-change", h);
+  }, []);
+  const ForwardIcon = isAr ? ArrowLeft : ChevronRight;
 
   const [dateRange, setDateRange] = useState(() => {
     const to = new Date();
@@ -218,6 +227,7 @@ export default function UsagePage() {
       transition={{ duration: 0.3 }}
       className="flex flex-col min-h-screen"
       style={{ background: bg, color: textPrimary }}
+      dir={isAr ? "rtl" : "ltr"}
     >
       {/* ── Header ── */}
       <div
@@ -289,7 +299,7 @@ export default function UsagePage() {
                   {GROUP_OPTS.map((g) => (
                     <button
                       key={g}
-                      className="block w-full text-right px-4 py-2 text-xs hover:opacity-60 transition-opacity"
+                      className={`block w-full ${isAr ? "text-left" : "text-right"} px-4 py-2 text-xs hover:opacity-60 transition-opacity`}
                       style={{ color: groupBy === g ? textPrimary : subText }}
                       onClick={() => { setGroupBy(g); setShowGroupMenu(false); }}
                     >
@@ -483,7 +493,7 @@ export default function UsagePage() {
                 </div>
                 <div className="flex items-center gap-6">
                   <MiniSparkline data={cap.spark} color={cap.color} />
-                  <ChevronRight className="w-4 h-4" style={{ color: subText }} />
+                  <ForwardIcon className="w-4 h-4" style={{ color: subText }} />
                 </div>
               </div>
             ))}
@@ -516,7 +526,7 @@ export default function UsagePage() {
                   {f.label}
                   {activityFilter === f.key && f.key !== "all" && (
                     <X
-                      className="w-3 h-3 ml-0.5"
+                      className={`w-3 h-3 ${isAr ? "mr-0.5" : "ml-0.5"}`}
                       onClick={(e) => { e.stopPropagation(); setActivityFilter("all"); }}
                     />
                   )}

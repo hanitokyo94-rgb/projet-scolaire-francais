@@ -5,8 +5,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Trash2, Users, Bot, Link2, ChevronDown, Loader2, X, RotateCcw } from "lucide-react";
+import { Plus, Trash2, Users, Bot, Link2, ChevronDown, Loader2, X, RotateCcw, Pencil } from "lucide-react";
 import axios from "axios";
+
+const O = "#E8380D";
 
 interface Role {
   id: string;
@@ -34,7 +36,6 @@ function roleColor(color: number) {
 }
 
 function RoleTag({ role, onRemove }: { role: Role; onRemove: () => void }) {
-  const { isDark } = useAppTheme();
   const color = roleColor(role.color);
   return (
     <span
@@ -139,6 +140,138 @@ function RolePicker({
   );
 }
 
+function Modal({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
+  const { isDark } = useAppTheme();
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ background: "rgba(0,0,0,0.7)" }}
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md rounded-2xl shadow-2xl"
+        style={{ background: isDark ? "#1e1f22" : "#ffffff", border: "1px solid rgba(255,255,255,0.06)" }}
+        onClick={e => e.stopPropagation()}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function InviteRuleModal({
+  open,
+  onClose,
+  onSave,
+  initial,
+  allRoles,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSave: (rule: InviteRule) => void;
+  initial: InviteRule | null;
+  allRoles: Role[];
+}) {
+  const { isDark, colors } = useAppTheme();
+  const isEditing = !!initial;
+  const [code, setCode] = useState("");
+  const [label, setLabel] = useState("");
+  const [roles, setRoles] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (open) {
+      setCode(initial?.code || "");
+      setLabel(initial?.label || "");
+      setRoles(initial?.roles || []);
+    }
+  }, [open, initial]);
+
+  const handleSave = () => {
+    onSave({
+      id: initial?.id || Date.now().toString(),
+      code,
+      label,
+      roles,
+    });
+    onClose();
+  };
+
+  return (
+    <Modal open={open} onClose={onClose}>
+      <div className="px-5 pt-5 pb-4 border-b flex items-center gap-3" style={{ borderColor: colors.border }}>
+        <div className="p-1.5 rounded-lg shrink-0" style={{ background: `${O}12` }}>
+          <Link2 className="w-4 h-4" style={{ color: O }} />
+        </div>
+        <div>
+          <h3 className="text-sm font-semibold" style={{ color: colors.text }}>
+            {isEditing ? "تعديل قاعدة الدعوة" : "إضافة قاعدة دعوة جديدة"}
+          </h3>
+          <p className="text-[11px] mt-0.5" style={{ color: colors.sub }}>
+            {isEditing ? "عدّل البيانات ثم احفظ" : "حدد كود الدعوة والرتب المرتبطة"}
+          </p>
+        </div>
+      </div>
+
+      <div className="p-5 space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium" style={{ color: colors.sub }}>كود الدعوة</Label>
+            <Input
+              value={code}
+              onChange={e => setCode(e.target.value)}
+              placeholder="abc123"
+              className="h-10 rounded-xl text-sm"
+              style={{
+                background: isDark ? "rgba(0,0,0,0.2)" : "#f5f5f5",
+                border: `1px solid ${colors.border}`,
+                color: colors.text,
+              }}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium" style={{ color: colors.sub }}>الوصف (اختياري)</Label>
+            <Input
+              value={label}
+              onChange={e => setLabel(e.target.value)}
+              placeholder="مثال: YouTube Member"
+              className="h-10 rounded-xl text-sm"
+              style={{
+                background: isDark ? "rgba(0,0,0,0.2)" : "#f5f5f5",
+                border: `1px solid ${colors.border}`,
+                color: colors.text,
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium" style={{ color: colors.sub }}>الرتب التي تُعطى</Label>
+          <RolePicker
+            allRoles={allRoles}
+            selectedIds={roles}
+            onChange={setRoles}
+            placeholder="اختر رتبة أو أكثر..."
+          />
+        </div>
+      </div>
+
+      <div className="px-5 py-4 border-t flex items-center justify-between" style={{ borderColor: colors.border, background: isDark ? "rgba(0,0,0,0.12)" : "rgba(0,0,0,0.02)" }}>
+        <button type="button" onClick={onClose}
+          className="px-4 py-2 rounded-xl text-xs font-medium transition-all hover:opacity-70"
+          style={{ color: colors.sub }}>
+          إلغاء
+        </button>
+        <button type="button" onClick={handleSave} disabled={!code.trim()}
+          className="bg-orange-500 hover:bg-orange-600 disabled:opacity-40 px-5 py-2 rounded-xl text-xs font-semibold text-white transition-all active:scale-95 flex items-center gap-2">
+          <Plus className="w-3.5 h-3.5" />
+          حفظ
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 export default function AutoRolePage() {
   const { isDark, colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
@@ -158,6 +291,9 @@ export default function AutoRolePage() {
     inviteRoles: [],
     restoreRoles: false,
   });
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingRule, setEditingRule] = useState<InviteRule | null>(null);
 
   useEffect(() => {
     const h = (e: any) => setLang(e.detail.lang);
@@ -214,254 +350,234 @@ export default function AutoRolePage() {
     }
   };
 
-  const addInviteRule = () => {
-    setCfg(c => ({
-      ...c,
-      inviteRoles: [...c.inviteRoles, { id: Date.now().toString(), code: "", label: "", roles: [] }],
-    }));
+  const openAddModal = () => { setEditingRule(null); setModalOpen(true); };
+  const openEditModal = (rule: InviteRule) => { setEditingRule(rule); setModalOpen(true); };
+
+  const handleModalSave = (rule: InviteRule) => {
+    setCfg(c => {
+      const exists = c.inviteRoles.find(r => r.id === rule.id);
+      if (exists) return { ...c, inviteRoles: c.inviteRoles.map(r => r.id === rule.id ? rule : r) };
+      return { ...c, inviteRoles: [...c.inviteRoles, rule] };
+    });
   };
 
   const removeInviteRule = (id: string) => {
     setCfg(c => ({ ...c, inviteRoles: c.inviteRoles.filter(r => r.id !== id) }));
   };
 
-  const updateInviteRule = (id: string, field: keyof InviteRule, val: any) => {
-    setCfg(c => ({
-      ...c,
-      inviteRoles: c.inviteRoles.map(r => r.id === id ? { ...r, [field]: val } : r),
-    }));
-  };
-
-  const cardStyle = { background: colors.card, border: `1px solid ${colors.border}` };
   const subColor = { color: colors.sub };
-  const inputCls = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: colors.bg }}>
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="w-7 h-7 animate-spin" style={{ color: O }} />
+          <span className="text-xs font-medium" style={subColor}>{isAr ? "جاري التحميل..." : "Loading..."}</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }}>
+    <div className="min-h-screen" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
       <div className="p-4 md:p-8 pb-32">
-        <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto space-y-4">
+        <div className="max-w-xl mx-auto space-y-4">
 
-          {isLoading ? (
-            <div className="flex items-center justify-center py-32">
-              <Loader2 className="w-7 h-7 animate-spin" style={subColor} />
+          {/* Human Roles */}
+          <div className="relative p-5 rounded-2xl"
+            style={{
+              background: colors.card,
+              border: `1px solid ${O}30`,
+              boxShadow: `inset 0 2px 0 0 ${O}, 0 1px 3px rgba(0,0,0,0.04)`,
+            }}>
+            <div className={`flex items-start gap-3 mb-3 ${isAr ? "flex-row-reverse" : ""}`}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#ebebeb" }}>
+                <Users className="w-[18px] h-[18px]" style={{ color: "#4ade80" }} />
+              </div>
+              <div className={isAr ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
+                <h3 className="font-semibold text-sm">{isAr ? "رتب البشر" : "Human Roles"}</h3>
+                <p className="text-[11px] mt-0.5" style={subColor}>{isAr ? "تُضاف تلقائياً لكل عضو بشري جديد" : "Added automatically to every new human member"}</p>
+              </div>
             </div>
-          ) : (
-            <>
-              {/* ─── Human Roles ─── */}
-              <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
-                <div className={`flex items-start gap-4 ${isAr ? "flex-row-reverse" : ""}`}>
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#ebebeb" }}>
-                    <Users className="w-5 h-5" style={{ color: "#4ade80" }} />
-                  </div>
-                  <div className={isAr ? "text-right" : "text-left"}>
-                    <h3 className="font-semibold text-sm">{isAr ? "رتب البشر" : "Human Roles"}</h3>
-                    <p className="text-xs mt-0.5" style={subColor}>{isAr ? "تُضاف هذه الرتب تلقائياً لكل عضو بشري جديد" : "Added automatically to every new human member"}</p>
-                  </div>
-                </div>
-                <RolePicker
-                  allRoles={allRoles}
-                  selectedIds={cfg.humanRoles}
-                  onChange={ids => setCfg(c => ({ ...c, humanRoles: ids }))}
-                  placeholder={isAr ? "اختر رتبة أو أكثر..." : "Select one or more roles..."}
-                />
+            <RolePicker
+              allRoles={allRoles}
+              selectedIds={cfg.humanRoles}
+              onChange={ids => setCfg(c => ({ ...c, humanRoles: ids }))}
+              placeholder={isAr ? "اختر رتبة أو أكثر..." : "Select one or more roles..."}
+            />
+          </div>
+
+          {/* Bot Roles */}
+          <div className="p-5 rounded-2xl" style={{ background: colors.card, border: `1px solid ${colors.border}`, boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
+            <div className={`flex items-start gap-3 mb-3 ${isAr ? "flex-row-reverse" : ""}`}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#ebebeb" }}>
+                <Bot className="w-[18px] h-[18px]" style={{ color: "#5865f2" }} />
               </div>
-
-              {/* ─── Bot Roles ─── */}
-              <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
-                <div className={`flex items-start gap-4 ${isAr ? "flex-row-reverse" : ""}`}>
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#ebebeb" }}>
-                    <Bot className="w-5 h-5" style={{ color: "#5865f2" }} />
-                  </div>
-                  <div className={isAr ? "text-right" : "text-left"}>
-                    <h3 className="font-semibold text-sm">{isAr ? "رتب البوتات" : "Bot Roles"}</h3>
-                    <p className="text-xs mt-0.5" style={subColor}>{isAr ? "تُضاف هذه الرتب تلقائياً لكل بوت جديد يُضاف للسيرفر" : "Added automatically to every new bot added to the server"}</p>
-                  </div>
-                </div>
-                <RolePicker
-                  allRoles={allRoles}
-                  selectedIds={cfg.botRoles}
-                  onChange={ids => setCfg(c => ({ ...c, botRoles: ids }))}
-                  placeholder={isAr ? "اختر رتبة أو أكثر..." : "Select one or more roles..."}
-                />
+              <div className={isAr ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
+                <h3 className="font-semibold text-sm">{isAr ? "رتب البوتات" : "Bot Roles"}</h3>
+                <p className="text-[11px] mt-0.5" style={subColor}>{isAr ? "تُضاف تلقائياً لكل بوت جديد" : "Added automatically to every new bot"}</p>
               </div>
+            </div>
+            <RolePicker
+              allRoles={allRoles}
+              selectedIds={cfg.botRoles}
+              onChange={ids => setCfg(c => ({ ...c, botRoles: ids }))}
+              placeholder={isAr ? "اختر رتبة أو أكثر..." : "Select one or more roles..."}
+            />
+          </div>
 
-              {/* ─── Restore Roles Toggle ─── */}
-              <div
-                className="p-6 rounded-2xl transition-all"
-                style={{
-                  ...cardStyle,
-                  ...(cfg.restoreRoles ? { borderColor: "#22c55e60", boxShadow: "0 0 0 1px #22c55e30" } : {}),
-                }}
-              >
-                <div className={`flex items-center justify-between gap-4 ${isAr ? "flex-row-reverse" : ""}`}>
-                  <div className={`flex items-start gap-4 ${isAr ? "flex-row-reverse" : ""}`}>
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all"
-                      style={{ background: cfg.restoreRoles ? "#22c55e20" : (isDark ? "rgba(255,255,255,0.06)" : "#ebebeb") }}
-                    >
-                      <RotateCcw className="w-5 h-5 transition-colors" style={{ color: cfg.restoreRoles ? "#22c55e" : colors.sub }} />
-                    </div>
-                    <div className={isAr ? "text-right" : "text-left"}>
-                      <h3 className="font-semibold text-sm">{isAr ? "استرجاع الرتب" : "Restore Roles"}</h3>
-                      <p className="text-xs mt-0.5" style={subColor}>
-                        {isAr
-                          ? "عند تفعيلها، إذا طلع عضو ورجع يُعاد له كل رتبه تلقائياً"
-                          : "When enabled, members who rejoin automatically get their roles back"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Toggle Switch */}
-                  <button
-                    type="button"
-                    data-testid="toggle-restore-roles"
-                    onClick={() => setCfg(c => ({ ...c, restoreRoles: !c.restoreRoles }))}
-                    className="relative shrink-0 w-11 h-6 rounded-full transition-all duration-200 focus:outline-none"
-                    style={{ background: cfg.restoreRoles ? "#22c55e" : (isDark ? "rgba(255,255,255,0.15)" : "#d1d5db") }}
-                  >
-                    <span
-                      className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-all duration-200"
-                      style={{ left: cfg.restoreRoles ? "calc(100% - 22px)" : "2px" }}
-                    />
-                  </button>
+          {/* Restore Roles */}
+          <div className="p-5 rounded-2xl transition-all"
+            style={{
+              background: colors.card,
+              border: `1px solid ${cfg.restoreRoles ? "#22c55e60" : colors.border}`,
+              boxShadow: cfg.restoreRoles ? `inset 0 2px 0 0 #22c55e, 0 1px 3px rgba(0,0,0,0.04)` : "0 1px 3px rgba(0,0,0,0.04)",
+            }}>
+            <div className={`flex items-center justify-between gap-4 ${isAr ? "flex-row-reverse" : ""}`}>
+              <div className={`flex items-start gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all"
+                  style={{ background: cfg.restoreRoles ? "#22c55e20" : (isDark ? "rgba(255,255,255,0.06)" : "#ebebeb") }}>
+                  <RotateCcw className="w-[18px] h-[18px] transition-colors" style={{ color: cfg.restoreRoles ? "#22c55e" : colors.sub }} />
                 </div>
-
-                {cfg.restoreRoles && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="mt-4 rounded-xl px-4 py-3 text-xs"
-                    style={{ background: "#22c55e12", color: "#22c55e", border: "1px solid #22c55e30" }}
-                  >
-                    {isAr
-                      ? "✅ الميزة مفعّلة — البوت يحفظ رتب كل عضو يطلع ويعيدها له تلقائياً عند رجوعه"
-                      : "✅ Active — The bot saves roles when a member leaves and restores them when they rejoin"}
-                  </motion.div>
-                )}
+                <div className={isAr ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
+                  <h3 className="font-semibold text-sm">{isAr ? "استرجاع الرتب" : "Restore Roles"}</h3>
+                  <p className="text-[11px] mt-0.5" style={subColor}>
+                    {isAr ? "إذا رجع عضو يُعاد له رتبه تلقائياً" : "Members rejoining get their roles back"}
+                  </p>
+                </div>
               </div>
+              <button type="button"
+                onClick={() => setCfg(c => ({ ...c, restoreRoles: !c.restoreRoles }))}
+                className="relative shrink-0 w-11 h-6 rounded-full transition-all duration-200"
+                style={{ background: cfg.restoreRoles ? "#22c55e" : (isDark ? "rgba(255,255,255,0.15)" : "#d1d5db") }}>
+                <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-all duration-200"
+                  style={{ left: cfg.restoreRoles ? "calc(100% - 22px)" : "2px" }} />
+              </button>
+            </div>
+            {cfg.restoreRoles && (
+              <div className="mt-4 rounded-xl px-4 py-3 text-xs"
+                style={{ background: "#22c55e12", color: "#22c55e", border: "1px solid #22c55e30" }}>
+                ✅ {isAr ? "مفعّلة — يحفظ الرتب ويعيدها تلقائياً" : "Active — Saves & restores roles automatically"}
+              </div>
+            )}
+          </div>
 
-              {/* ─── Invite-Based Roles ─── */}
-              <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
-                <div className={`flex items-center justify-between ${isAr ? "flex-row-reverse" : ""}`}>
-                  <div className={`flex items-start gap-4 ${isAr ? "flex-row-reverse" : ""}`}>
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#ebebeb" }}>
-                      <Link2 className="w-5 h-5" style={{ color: "#f59e0b" }} />
-                    </div>
-                    <div className={isAr ? "text-right" : "text-left"}>
-                      <h3 className="font-semibold text-sm">{isAr ? "رتبة حسب رابط الدعوة" : "Invite-Based Roles"}</h3>
-                      <p className="text-xs mt-0.5" style={subColor}>{isAr ? "عيّن رتباً بناءً على رابط الدعوة المستخدم" : "Assign roles based on the invite link used"}</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={addInviteRule}
-                    className="gap-1.5 rounded-xl h-8 text-xs shrink-0 flex items-center px-3 transition-all"
-                    style={{ background: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.06)", color: colors.text }}
-                    data-testid="button-add-invite-rule"
-                  >
-                    <Plus className="w-3.5 h-3.5 mr-1" />
-                    {isAr ? "إضافة" : "Add"}
-                  </button>
+          {/* Invite-Based Roles */}
+          <div className="p-5 rounded-2xl"
+            style={{
+              background: colors.card,
+              border: `1px solid ${cfg.inviteRoles.length > 0 ? O + "30" : colors.border}`,
+              boxShadow: cfg.inviteRoles.length > 0 ? `inset 0 2px 0 0 ${O}, 0 1px 3px rgba(0,0,0,0.04)` : "0 1px 3px rgba(0,0,0,0.04)",
+            }}>
+            <div className={`flex items-center justify-between mb-3 ${isAr ? "flex-row-reverse" : ""}`}>
+              <div className={`flex items-start gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#ebebeb" }}>
+                  <Link2 className="w-[18px] h-[18px]" style={{ color: "#f59e0b" }} />
                 </div>
+                <div className={isAr ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
+                  <h3 className="font-semibold text-sm">{isAr ? "رتبة حسب رابط الدعوة" : "Invite-Based Roles"}</h3>
+                  <p className="text-[11px] mt-0.5" style={subColor}>{isAr ? "رتب حسب رابط الدعوة المستخدم" : "Assign roles based on invite link"}</p>
+                </div>
+              </div>
+              <button type="button" onClick={openAddModal}
+                className="flex items-center gap-1.5 h-8 rounded-xl px-3 text-xs font-semibold transition-all active:scale-95"
+                style={{ background: `${O}12`, color: O }}>
+                <Plus className="w-3.5 h-3.5" />
+                {isAr ? "إضافة" : "Add"}
+              </button>
+            </div>
 
-                {cfg.inviteRoles.length === 0 ? (
-                  <div className="text-center py-8 rounded-2xl" style={{ border: `1px dashed ${colors.border}` }}>
-                    <Link2 className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: colors.sub }} />
-                    <p className="text-xs" style={subColor}>{isAr ? "اضغط «إضافة» لإنشاء قاعدة دعوة" : "Click Add to create an invite rule"}</p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <AnimatePresence>
-                      {cfg.inviteRoles.map((rule, idx) => (
-                        <motion.div
-                          key={rule.id}
-                          initial={{ opacity: 0, y: -6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.15 }}
-                          className="p-4 rounded-2xl space-y-3"
-                          style={{ background: isDark ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.03)", border: `1px solid ${colors.border}` }}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold uppercase tracking-widest" style={subColor}>
-                              {isAr ? `قاعدة #${idx + 1}` : `Rule #${idx + 1}`}
+            {cfg.inviteRoles.length === 0 ? (
+              <div className="text-center py-8 rounded-2xl" style={{ border: `1px dashed ${colors.border}` }}>
+                <Link2 className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: colors.sub }} />
+                <p className="text-xs" style={subColor}>{isAr ? "اضغط إضافة لإنشاء قاعدة" : "Click Add to create a rule"}</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {cfg.inviteRoles.map(rule => {
+                  const assignedRoles = allRoles.filter(r => rule.roles.includes(r.id));
+                  return (
+                    <div key={rule.id}
+                      className="p-4 rounded-2xl cursor-pointer transition-all hover:shadow-md active:scale-[0.99]"
+                      style={{
+                        background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)",
+                        border: `1px solid ${colors.border}`,
+                      }}
+                      onClick={() => openEditModal(rule)}>
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: `${O}12`, color: O }}>
+                            #{rule.code || "—"}
+                          </span>
+                          {rule.label && <span className="text-xs font-medium" style={subColor}>{rule.label}</span>}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button type="button"
+                            onClick={e => { e.stopPropagation(); openEditModal(rule); }}
+                            className="p-1.5 rounded-lg opacity-50 hover:opacity-100 transition-all hover:bg-white/10">
+                            <Pencil className="w-3 h-3" style={{ color: colors.sub }} />
+                          </button>
+                          <button type="button"
+                            onClick={e => { e.stopPropagation(); removeInviteRule(rule.id); }}
+                            className="p-1.5 rounded-lg opacity-50 hover:opacity-100 transition-all hover:bg-red-500/10">
+                            <Trash2 className="w-3 h-3" style={{ color: "#ef4444" }} />
+                          </button>
+                        </div>
+                      </div>
+                      {assignedRoles.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {assignedRoles.map(r => (
+                            <span key={r.id}
+                              className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold"
+                              style={{ background: `${roleColor(r.color)}18`, color: roleColor(r.color), border: `1px solid ${roleColor(r.color)}30` }}>
+                              {r.name}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => removeInviteRule(rule.id)}
-                              className="text-red-400/60 hover:text-red-400 transition-colors"
-                              data-testid={`button-remove-invite-${rule.id}`}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-1">
-                              <Label className="text-[10px]" style={subColor}>{isAr ? "كود الدعوة" : "Invite Code"}</Label>
-                              <Input
-                                value={rule.code}
-                                onChange={e => updateInviteRule(rule.id, "code", e.target.value)}
-                                placeholder="abc123"
-                                className={inputCls}
-                                data-testid={`input-invite-code-${rule.id}`}
-                              />
-                            </div>
-                            <div className="space-y-1">
-                              <Label className="text-[10px]" style={subColor}>{isAr ? "الوصف (اختياري)" : "Label (optional)"}</Label>
-                              <Input
-                                value={rule.label}
-                                onChange={e => updateInviteRule(rule.id, "label", e.target.value)}
-                                placeholder={isAr ? "مثال: YouTube Member" : "e.g. YouTube Member"}
-                                className={inputCls}
-                                data-testid={`input-invite-label-${rule.id}`}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="space-y-1">
-                            <Label className="text-[10px]" style={subColor}>{isAr ? "الرتب التي تُعطى" : "Roles to assign"}</Label>
-                            <RolePicker
-                              allRoles={allRoles}
-                              selectedIds={rule.roles}
-                              onChange={ids => updateInviteRule(rule.id, "roles", ids)}
-                              placeholder={isAr ? "اختر رتبة أو أكثر..." : "Select roles..."}
-                            />
-                          </div>
-                        </motion.div>
-                      ))}
-                    </AnimatePresence>
-                  </div>
-                )}
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-[10px]" style={subColor}>{isAr ? "لم تختر رتباً بعد" : "No roles selected"}</p>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            </>
-          )}
-        </motion.div>
+            )}
+          </div>
+        </div>
 
+        {/* Save bar */}
         <AnimatePresence>
           {hasChanges && (
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
-              className="fixed bottom-8 left-0 right-0 flex justify-center z-50 pointer-events-auto px-4"
-            >
-              <button
-                onClick={handleSave}
-                disabled={isSaving}
-                className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 rounded-full px-8 py-3 flex items-center gap-3 shadow-2xl transition-all active:scale-95"
-                data-testid="button-save-autorole"
-              >
-                {isSaving ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <div className="w-2 h-2 rounded-full bg-white animate-pulse" />}
-                <span className="text-sm font-semibold text-white">
-                  {isSaving ? (isAr ? "جاري الحفظ..." : "Saving...") : (isAr ? "حفظ التغييرات" : "Save Changes")}
-                </span>
-              </button>
+              className="fixed bottom-6 left-0 right-0 flex justify-center z-50 pointer-events-none px-4">
+              <div className="pointer-events-auto flex items-center gap-4 px-5 py-2.5 rounded-2xl shadow-2xl"
+                style={{
+                  background: isDark ? "rgba(28,28,32,0.95)" : "rgba(255,255,255,0.95)",
+                  backdropFilter: "blur(16px)",
+                  border: `1px solid ${O}30`,
+                }}>
+                <span className="text-xs" style={subColor}>{isAr ? "تغييرات غير محفوظة" : "Unsaved changes"}</span>
+                <button onClick={handleSave} disabled={isSaving}
+                  className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 rounded-full px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition-all active:scale-95">
+                  {isSaving ? (
+                    <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{isAr ? "حفظ..." : "Saving..."}</span>
+                  ) : (isAr ? "حفظ" : "Save")}
+                </button>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
+
+      <InviteRuleModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSave={handleModalSave}
+        initial={editingRule}
+        allRoles={allRoles}
+      />
     </div>
   );
 }

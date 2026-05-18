@@ -2,10 +2,10 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation, useParams, Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Menu, X, ChevronRight, Bot, Zap, Shield, Settings, Star,
+  Menu, X, ChevronRight, ChevronLeft, Bot, Zap, Shield, Settings, Star,
   Users, Hash, Volume2, MessageSquare, Gift, BarChart2,
   AlertTriangle, RefreshCw, Ticket, UserCheck, Globe,
-  ArrowRight, Search, CheckCircle, Crown, Sparkles, FileCode
+  ArrowRight, ArrowLeft, Search, CheckCircle, Crown, Sparkles, FileCode
 } from "lucide-react";
 import droxLogo from "./drox.png";
 
@@ -699,6 +699,20 @@ export default function DocsPage() {
   const [scrolled, setScrolled] = useState(false);
   const [search, setSearch] = useState("");
   const contentRef = useRef<HTMLDivElement>(null);
+  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const isAr = lang === "ar";
+  const ForwardIcon = isAr ? ArrowLeft : ArrowRight;
+  const ChevronFwd = isAr ? ChevronLeft : ChevronRight;
+  const ChevronBack = isAr ? ChevronRight : ChevronLeft;
+
+  useEffect(() => {
+    const handler = () => {
+      const currentLang = localStorage.getItem("ui-lang") || "en";
+      setLang(currentLang);
+    };
+    window.addEventListener("lang-change", handler);
+    return () => window.removeEventListener("lang-change", handler);
+  }, []);
 
   useEffect(() => {
     if (params.docId) setActiveId(params.docId);
@@ -730,7 +744,7 @@ export default function DocsPage() {
   const currentContent = CONTENT[activeId];
 
   return (
-    <div style={{ background: BG, color: DARK, fontFamily: "system-ui, -apple-system, sans-serif" }} className="min-h-screen flex flex-col">
+    <div dir={isAr ? "rtl" : "ltr"} style={{ background: BG, color: DARK, fontFamily: "system-ui, -apple-system, sans-serif" }} className="min-h-screen flex flex-col">
 
       {/* ── Navbar ── */}
       <header
@@ -757,7 +771,7 @@ export default function DocsPage() {
             style={{ background: "rgba(0,0,0,0.06)", border: "1px solid rgba(0,0,0,0.08)" }}>
             <Search className="w-3.5 h-3.5" style={{ color: `${DARK}50` }} />
             <input
-              placeholder="ابحث في المستندات..."
+              placeholder={isAr ? "ابحث في المستندات..." : "Search docs..."}
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="bg-transparent text-sm outline-none w-44"
@@ -769,7 +783,7 @@ export default function DocsPage() {
             <button className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all hover:opacity-90"
               style={{ background: ORANGE, color: "white" }}>
               ابدأ مجاناً
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ForwardIcon className="w-3.5 h-3.5" />
             </button>
           </Link>
 
@@ -802,7 +816,7 @@ export default function DocsPage() {
                       <button
                         key={section.id}
                         onClick={() => goTo(section.id)}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-all text-left"
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-all ${isAr ? "text-right" : "text-left"}`}
                         style={{
                           background: isActive ? ORANGE : "transparent",
                           color: isActive ? "white" : `${DARK}80`,
@@ -835,7 +849,7 @@ export default function DocsPage() {
                 style={{ background: "rgba(0,0,0,0.06)", border: "1px solid rgba(0,0,0,0.08)" }}>
                 <Search className="w-3.5 h-3.5" style={{ color: `${DARK}50` }} />
                 <input
-                  placeholder="ابحث..."
+                  placeholder={isAr ? "ابحث..." : "Search..."}
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   className="bg-transparent text-sm outline-none flex-1"
@@ -879,9 +893,9 @@ export default function DocsPage() {
             <Link href="/docs" onClick={() => goTo("intro")}>
               <span className="hover:opacity-100 cursor-pointer transition-opacity">Docs</span>
             </Link>
-            <ChevronRight className="w-3 h-3" />
+            <ChevronFwd className="w-3 h-3" />
             <span style={{ color: `${DARK}60` }}>{activeCategory?.label}</span>
-            <ChevronRight className="w-3 h-3" />
+            <ChevronFwd className="w-3 h-3" />
             <span style={{ color: DARK, fontWeight: 600 }}>{activeSection?.title}</span>
           </div>
 
@@ -927,7 +941,7 @@ export default function DocsPage() {
                     <button onClick={() => goTo(prev.id)}
                       className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-medium transition-all hover:opacity-90"
                       style={{ background: GRAY_CARD, color: DARK }}>
-                      <ChevronRight className="w-4 h-4 rotate-180" />
+                      <ChevronBack className="w-4 h-4" />
                       {prev.title}
                     </button>
                   ) : <div />}
@@ -936,7 +950,7 @@ export default function DocsPage() {
                       className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-medium transition-all hover:opacity-90"
                       style={{ background: ORANGE, color: "white" }}>
                       {next.title}
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronFwd className="w-4 h-4" />
                     </button>
                   )}
                 </>

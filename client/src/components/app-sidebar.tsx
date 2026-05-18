@@ -96,14 +96,6 @@ const IconMembership = ({ active }: { active?: boolean }) => (
     <path d="M11 17.5h4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.5"/>
   </svg>
 );
-const IconCodex = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="3" width="18" height="18" rx="3" fill={active ? `${ORANGE}15` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M9 8l-4 4 4 4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M15 8l4 4-4 4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M13 7l-2 10" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.5} strokeLinecap="round" opacity="0.7"/>
-  </svg>
-);
 const IconHome = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
     <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
@@ -649,12 +641,6 @@ export function AppSidebar() {
         { title: lang === "ar" ? "عضوية السيرفر" : "Membership",  url: "/dashboard/membership", icon: IconMembership },
       ],
     },
-    {
-      category: lang === "ar" ? "أدوات الوكيل" : "TOOLS AGENT",
-      items: [
-        { title: lang === "ar" ? "وكيل الذكاء" : "Agent Builder",   url: `/${user?.discordId || ""}/agent4`, icon: IconCodex },
-      ],
-    },
   ];
 
   const avatarSrc =
@@ -701,12 +687,12 @@ export function AppSidebar() {
 
           {/* Top-right utilities */}
           <div className="absolute top-2 right-2 flex gap-1 z-20 items-center">
-            <Drawer>
-              <DrawerTrigger asChild>
-                <button
-                  className="w-7 h-7 rounded-full flex items-center justify-center transition-all hover:bg-black/20"
-                  title="Settings"
-                >
+              <Drawer>
+                <DrawerTrigger asChild>
+                  <button
+                    className="w-7 h-7 rounded-full flex items-center justify-center transition-all hover:bg-black/20"
+                    title="Settings"
+                  >
                   <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4" stroke="white" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="3"/>
                     <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
@@ -715,13 +701,18 @@ export function AppSidebar() {
               </DrawerTrigger>
               <DrawerContent
                 className="border-none outline-none p-0 overflow-hidden rounded-t-[28px]"
-                style={{ maxHeight: "92vh", background: isDark ? "#111111" : "#F2EDE8" }}
+                style={{
+                  maxHeight: "92vh",
+                  background: isDark ? "#111111" : "#F2EDE8",
+                  // ensure select portals/renderers stack above drawer backdrop
+                  zIndex: 60,
+                }}
               >
                 <div className="overflow-y-auto" style={{ maxHeight: "92vh" }}>
                   <SettingsPage />
                 </div>
               </DrawerContent>
-            </Drawer>
+              </Drawer>
           </div>
         </div>
 

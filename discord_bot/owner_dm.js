@@ -16,12 +16,12 @@ const OWNER_ID        = '1170686818224705607';
 const SUBS_PATH       = path.join(__dirname, 'subs.json');
 const CODES_PATH      = path.join(__dirname, 'codes.json');
 const SETTINGS_PATH   = path.join(__dirname, 'settings.json');
-const BAL_PATH        = path.join(__dirname, '..', 'agent4$.json');
+const BAL_PATH        = path.join(__dirname, '..', 'JSON', 'credits.json');
 
 const SUPPORT_GUILD_ID = '1453206863758889146';
 const PRO_ROLE_ID      = '1484006592784367699';
 const MAX_ROLE_ID      = '1488341379976401119';
-const BOT_TOKEN        = 'MTM4NjY1MjMzOTE3OTYyMjUwNA.GqOJJu.BEBgYldvePWuF-fwhvTUWT5vuvzzOXyBJveq8Y';
+const BOT_TOKEN        = process.env.DISCORD_BOT_TOKEN || '';
 
 const PAGE_SIZE = 5;
 

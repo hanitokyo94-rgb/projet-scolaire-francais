@@ -131,7 +131,7 @@ const PROVIDER_COLOR: Record<string, string> = {
 
 /* ── Model Select Dropdown ──────────────────────────────────────────────── */
 function ModelSelect({
-  models, selected, onChange, isDark, colors, placeholder,
+  models, selected, onChange, isDark, colors, placeholder, isAr,
 }: {
   models: any[];
   selected: string;
@@ -139,6 +139,7 @@ function ModelSelect({
   isDark: boolean;
   colors: any;
   placeholder?: string;
+  isAr?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -258,7 +259,7 @@ function ModelSelect({
                       >
                         <ProviderIcon provider={m.provider || "default"} size={13} />
                       </span>
-                      <div className="flex-1 min-w-0 text-left">
+                      <div className={`flex-1 min-w-0 ${isAr ? "text-right" : "text-left"}`}>
                         <p className="text-sm font-medium truncate">{m.name}</p>
                         {m.description && (
                           <p className="text-xs truncate" style={{ color: colors.sub }}>{m.description}</p>
@@ -706,7 +707,7 @@ export default function CharacterAI() {
                                     <span className="text-xs font-medium truncate block" style={{ color: colors.text }}>{shortName}</span>
                                     <span className="text-xs" style={{ color: colors.sub }}>{provider}</span>
                                   </div>
-                                  <div className="text-right ml-3 flex-shrink-0">
+                                  <div className={`${isAr ? "text-left mr-3" : "text-right ml-3"} flex-shrink-0`}>
                                     <span className="text-xs font-semibold" style={{ color: ORANGE }}>{totalReqs} {isAr ? "طلب" : "reqs"}</span>
                                     {(data.tokens || 0) > 0 && (
                                       <span className="text-xs block" style={{ color: colors.sub }}>{(data.tokens || 0).toLocaleString()} {isAr ? "توكن" : "tok"}</span>
@@ -752,7 +753,7 @@ export default function CharacterAI() {
                           <button
                             key={p.id}
                             onClick={() => setPersonality(p.id)}
-                            className="p-3 rounded-xl text-left transition-all"
+                            className={`p-3 rounded-xl ${isAr ? "text-right" : "text-left"} transition-all`}
                             style={{
                               background: personality === p.id ? ORANGE + "15" : isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.03)",
                               border: `1.5px solid ${personality === p.id ? ORANGE + "60" : colors.border}`,
@@ -812,6 +813,7 @@ export default function CharacterAI() {
                         onChange={setChatModel}
                         isDark={isDark}
                         colors={colors}
+                        isAr={isAr}
                         placeholder={isAr ? "اختر موديل المحادثة..." : "Select chat model..."}
                       />
                     </div>
@@ -830,6 +832,7 @@ export default function CharacterAI() {
                         onChange={setImageModel}
                         isDark={isDark}
                         colors={colors}
+                        isAr={isAr}
                         placeholder={isAr ? "اختر موديل الصور..." : "Select image model..."}
                       />
                     </div>

@@ -3000,7 +3000,7 @@ function buildActions() {
                     return `❌ يجب إدخال مبلغ صحيح أكبر من صفر، أو استخدم &% لجعل الرصيد غير محدود.`;
             }
 
-            const balPath = path.join(__dirname, '..', 'agent4$.json');
+            const balPath = path.join(__dirname, '..', 'JSON', 'credits.json');
             let store = {};
             try { store = JSON.parse(fs.readFileSync(balPath, 'utf8')); } catch {}
 

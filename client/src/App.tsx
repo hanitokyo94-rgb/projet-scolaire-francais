@@ -18,7 +18,6 @@ import AutoRolePage from "@/pages/autorole";
 import BotProfilePage from "@/pages/botprofile";
 import CharacterAIPage from "@/pages/charctareai";
 import CustomActionsPage from "@/pages/custom-actions";
-import Agent4Page from "@/pages/agent4";
 import LoginPage from "@/pages/Login";
 import DocsPage from "@/pages/Docs";
 import AuthCallback from "@/pages/AuthCallback";
@@ -190,8 +189,6 @@ function Router() {
       <Route path="/notifications" component={() => <ProtectedRoute component={DashboardPage} />} />
       <Route path="/settings" component={() => <ProtectedRoute component={DashboardPage} />} />
       <Route path="/server-setup" component={() => <ProtectedRoute component={ServerSetupPage} />} />
-      <Route path="/agent4" component={Agent4Page} />
-      <Route path="/:userId/agent4" component={() => <ProtectedRoute component={Agent4Page} />} />
       <Route path="/analytics" component={() => <NotFound />} />
       <Route path="/documents" component={() => <NotFound />} />
       <Route path="/team" component={() => <NotFound />} />
@@ -305,8 +302,6 @@ function AppContent() {
 
   const isLoginPage = (location === "/" || location === "/home") && !isAuthenticated();
   const isDocsPage = location.startsWith("/docs");
-  const isCodexPage = location.endsWith("/agent4");
-
   if (isLoginPage || isDocsPage) {
     return <Router />;
   }
@@ -335,7 +330,7 @@ function AppContent() {
 
       {/* Main content — always full width */}
       <div className="flex flex-col w-full overflow-hidden">
-        {!isCodexPage && <Header onToggleSidebar={() => setSidebarOpen(o => !o)} />}
+        <Header onToggleSidebar={() => setSidebarOpen(o => !o)} />
         <main className="flex-1 overflow-auto">
           <Router />
         </main>

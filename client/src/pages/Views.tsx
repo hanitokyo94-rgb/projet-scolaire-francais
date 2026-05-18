@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { 
   Star, 
@@ -17,10 +17,17 @@ import { motion } from "framer-motion";
 export default function ViewsPage() {
   const [activeTab, setActiveTab] = useState<"issues" | "projects">("issues");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const isAr = lang === "ar";
+  useEffect(() => {
+    const h = (e: any) => setLang(e.detail.lang);
+    window.addEventListener("lang-change", h);
+    return () => window.removeEventListener("lang-change", h);
+  }, []);
   const { data: views, isLoading } = useViews();
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/20">
+    <div dir={isAr ? "rtl" : "ltr"} className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/20">
       {/* Header */}
       <header className="border-b border-border sticky top-0 bg-background/80 backdrop-blur-md z-10">
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
@@ -112,7 +119,7 @@ export default function ViewsPage() {
               You can also save any existing view by clicking the 
               <span className="inline-flex items-center justify-center p-0.5 rounded bg-muted border border-border">
                 <Diamond className="w-3 h-3" />
-                <Plus className="w-2 h-2 -ml-0.5" />
+                <Plus className={`w-2 h-2 ${isAr ? "-mr-0.5" : "-ml-0.5"}`} />
               </span>
               icon.
             </p>

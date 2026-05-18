@@ -136,6 +136,13 @@ export default function Serverlevel() {
   const { guildId } = useParams<{ guildId: string }>();
   const { toast } = useToast();
 
+  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const isAr = lang === "ar";
+  useEffect(() => {
+    const h = (e: any) => setLang(e.detail.lang);
+    window.addEventListener("lang-change", h);
+    return () => window.removeEventListener("lang-change", h);
+  }, []);
   const [tab, setTab] = useState("main");
   const [settings, setSettings] = useState<typeof DEFAULT_SETTINGS>({ ...DEFAULT_SETTINGS });
   const [initial, setInitial] = useState<typeof DEFAULT_SETTINGS | null>(null);
@@ -245,7 +252,7 @@ export default function Serverlevel() {
   const filteredRoles = roles.filter(r => r.name !== "@everyone");
 
   return (
-    <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }}>
+    <div dir={isAr ? "rtl" : "ltr"} className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }}>
       <div className="p-4 md:p-6 pb-32 max-w-2xl mx-auto space-y-4">
 
         {/* Enable Toggle */}
@@ -268,7 +275,7 @@ export default function Serverlevel() {
                 background: tab === t.id ? "#E8380D" : (isDark ? "rgba(255,255,255,0.05)" : "#EBEBEB"),
                 color: tab === t.id ? "white" : colors.sub,
               }}>
-              {t.label}
+              {isAr ? t.label : t.labelEn}
             </button>
           ))}
         </div>

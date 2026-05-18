@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { getSession, clearSession } from "@/lib/auth";
-import { CreditCard, Bell, Shield, Link2, HardDrive, LogOut, ChevronRight, ArrowLeft, ArrowRight } from "lucide-react";
+import { CreditCard, LogOut, ChevronRight, ChevronLeft, ArrowLeft, ArrowRight } from "lucide-react";
 import axios from "axios";
 import { SettingsSelect } from "@/components/ui/select";
+import { motion } from "framer-motion";
 
 function applyTheme(theme: "light" | "dark") {
   if (theme === "dark") document.documentElement.setAttribute("data-app-theme", "dark");
@@ -30,8 +31,9 @@ function useColors() {
     sub:     isDark ? "#9CA3AF" : "#6B7280",
     muted:   isDark ? "#3F3F46" : "#D1D5DB",
     input:   isDark ? "#25252B" : "#F9FAFB",
-    accent:  "#F97316",
-    accentBg: isDark ? "rgba(249,115,22,0.1)" : "rgba(249,115,22,0.08)",
+    // Align with app accent (see Dashboard.tsx)
+    accent:  "#E8380D",
+    accentBg: isDark ? "rgba(232,56,13,0.12)" : "rgba(232,56,13,0.10)",
   };
 }
 type C = ReturnType<typeof useColors>;
@@ -40,14 +42,29 @@ function Divider({ c }: { c: C }) {
   return <div className="h-px" style={{ background: c.border }} />;
 }
 
-function Row({ icon, label, right, onClick, danger, disabled, c }: {
+function SectionTitle({ title, subtitle, c, isAr }: { title: string; subtitle?: string; c: C; isAr?: boolean }) {
+  return (
+    <div className={`px-4 pt-4 pb-2 ${isAr ? "" : ""}`}>
+      <div className={`text-xs font-semibold uppercase ${isAr ? "" : "tracking-wider"}`} style={{ color: c.sub }}>
+        {title}
+      </div>
+      {subtitle ? (
+        <div className="text-[11px] mt-1" style={{ color: c.muted, lineHeight: 1.35 }}>
+          {subtitle}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Row({ icon, label, right, onClick, danger, disabled, c, isAr }: {
   icon: React.ReactNode; label: string; right?: React.ReactNode;
-  onClick?: () => void; danger?: boolean; disabled?: boolean; c: C;
+  onClick?: () => void; danger?: boolean; disabled?: boolean; c: C; isAr?: boolean;
 }) {
   return (
     <button
-      className="w-full flex items-center gap-3 px-4 py-3 active:opacity-60 text-left"
-      style={{ opacity: disabled ? 0.35 : 1 }}
+      className="w-full flex items-center gap-3 px-4 py-3 active:opacity-60"
+      style={{ opacity: disabled ? 0.35 : 1, textAlign: isAr ? "right" : "left" }}
       onClick={disabled ? undefined : onClick}
     >
       <span className="w-4 h-4 flex items-center justify-center" style={{ color: danger ? "#EF4444" : c.sub }}>{icon}</span>
@@ -80,11 +97,22 @@ function BillingView({ c, isAr, onBack }: { c: C; isAr: boolean; onBack: () => v
   const BackIcon = isAr ? ArrowRight : ArrowLeft;
   return (
     <div dir={isAr ? "rtl" : "ltr"}>
-      <div className="flex items-center gap-3 px-4 pt-5 pb-4">
-        <button onClick={onBack} className="w-7 h-7 flex items-center justify-center rounded-lg" style={{ background: c.input }}>
-          <BackIcon className="w-3.5 h-3.5" style={{ color: c.sub }} />
+      <div className="flex items-center gap-3 px-4 pt-5 pb-3">
+        <button
+          onClick={onBack}
+          className="w-9 h-9 flex items-center justify-center rounded-xl"
+          style={{ background: c.input, border: `1px solid ${c.border}` }}
+        >
+          <BackIcon className="w-4 h-4" style={{ color: c.sub }} />
         </button>
-        <h2 className="text-sm font-medium" style={{ color: c.text }}>{isAr ? "اشتراكاتي" : "My Subscriptions"}</h2>
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold truncate" style={{ color: c.text }}>
+            {isAr ? "اشتراكاتي" : "My Subscriptions"}
+          </h2>
+          <div className="text-[11px]" style={{ color: c.muted }}>
+            {isAr ? "ملخص حالة الباقات" : "Status and renewal summary"}
+          </div>
+        </div>
       </div>
       <div className="px-4 pb-6 flex flex-col gap-2">
         {loading && <div className="py-8 text-center text-xs" style={{ color: c.sub }}>Loading...</div>}
@@ -94,13 +122,14 @@ function BillingView({ c, isAr, onBack }: { c: C; isAr: boolean; onBack: () => v
         {!loading && subs.map((sub: any) => {
           const left = daysLeft(sub.expiresAt);
           const isExpired = sub.status !== "active" || left === 0;
+          const progress = Math.max(0, Math.min(100, (left / sub.durationDays) * 100));
           return (
-            <div key={sub.id} className="p-3 rounded-lg" style={{ background: c.input, border: `1px solid ${c.border}` }}>
+            <div key={sub.id} className="p-3 rounded-2xl" style={{ background: c.input, border: `1px solid ${c.border}` }}>
               <div className="flex items-center gap-2.5">
                 {sub.guildIcon ? (
-                  <img src={sub.guildIcon} alt="" className="w-8 h-8 rounded-lg object-cover flex-shrink-0" />
+                  <img src={sub.guildIcon} alt="" className="w-9 h-9 rounded-xl object-cover flex-shrink-0" />
                 ) : (
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold" style={{ background: c.isDark ? "#2A2A30" : "#E5E7EB", color: c.sub }}>
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-semibold" style={{ background: c.isDark ? "#2A2A30" : "#E5E7EB", color: c.sub }}>
                     {(sub.guildName || "?")[0]}
                   </div>
                 )}
@@ -109,16 +138,19 @@ function BillingView({ c, isAr, onBack }: { c: C; isAr: boolean; onBack: () => v
                     <span className="text-sm truncate" style={{ color: c.text }}>{sub.guildName}</span>
                     <PlanBadge plan={sub.plan} c={c} />
                   </div>
+                  <div className="text-[10px] mt-0.5" style={{ color: c.muted }}>
+                    {isExpired ? (isAr ? "منتهية" : "Expired") : (isAr ? "قيد التجديد" : "Renews")}
+                  </div>
                 </div>
                 <span className="text-[10px] px-1.5 py-0.5 rounded" style={{
-                  background: isExpired ? "rgba(239,68,68,0.1)" : "rgba(34,197,94,0.1)",
-                  color: isExpired ? "#EF4444" : "#22C55E",
+                  background: isExpired ? "rgba(239,68,68,0.10)" : "rgba(232,56,13,0.10)",
+                  color: isExpired ? "#EF4444" : "#E8380D",
                 }}>{isExpired ? "Expired" : "Active"}</span>
               </div>
               {!isExpired && (
                 <div className="mt-2.5">
-                  <div className="h-1 rounded-full overflow-hidden" style={{ background: c.input }}>
-                    <div className="h-full rounded-full" style={{ width: `${(left / sub.durationDays) * 100}%`, background: c.accent }} />
+                  <div className="h-2 rounded-full overflow-hidden" style={{ background: c.border }}>
+                    <div className="h-full rounded-full" style={{ width: `${progress}%`, background: c.accent }} />
                   </div>
                   <p className="text-[10px] mt-1" style={{ color: c.sub }}>{left} {isAr ? "يوم" : "days"}</p>
                 </div>
@@ -128,6 +160,21 @@ function BillingView({ c, isAr, onBack }: { c: C; isAr: boolean; onBack: () => v
         })}
       </div>
     </div>
+  );
+}
+
+function SettingsCard({ c, children, dir }: { c: C; children: React.ReactNode; dir: "rtl" | "ltr" }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18 }}
+      className="w-full max-w-sm rounded-[28px] overflow-hidden"
+      style={{ background: c.card, border: `1px solid ${c.border}` }}
+      dir={dir}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -177,33 +224,44 @@ export default function SettingsPage() {
   if (view === "billing") {
     return (
       <div className="flex justify-center pt-8 px-4">
-        <div className="w-full max-w-sm rounded-xl overflow-hidden" style={{ background: c.card, border: `1px solid ${c.border}` }}>
+        <SettingsCard c={c} dir={isAr ? "rtl" : "ltr"}>
           <BillingView c={c} isAr={isAr} onBack={() => setView("main")} />
-        </div>
+        </SettingsCard>
       </div>
     );
   }
 
   return (
     <div className="flex justify-center pt-8 px-4" dir={isAr ? "rtl" : "ltr"}>
-      <div className="w-full max-w-sm rounded-xl overflow-hidden" style={{ background: c.card, border: `1px solid ${c.border}` }}>
-        <div className="px-4 pt-5 pb-4 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0" style={{ border: `2px solid ${c.border}` }}>
+      <SettingsCard c={c} dir={isAr ? "rtl" : "ltr"}>
+        <div className="px-5 pt-5 pb-4 flex items-center gap-3">
+          <div
+            className="w-10 h-10 rounded-2xl overflow-hidden flex-shrink-0"
+            style={{
+              border: `1px solid ${c.border}`,
+              boxShadow: `0 18px 55px rgba(0,0,0,${c.isDark ? 0.32 : 0.10})`,
+            }}
+          >
             {avatarSrc
               ? <img src={avatarSrc} className="w-full h-full object-cover" />
-              : <div className="w-full h-full flex items-center justify-center text-xs font-medium" style={{ background: c.accentBg, color: c.accent }}>{initials}</div>
+              : <div className="w-full h-full flex items-center justify-center text-xs font-semibold" style={{ background: c.accentBg, color: c.accent }}>{initials}</div>
             }
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="text-sm font-medium truncate" style={{ color: c.text }}>{user?.globalName || user?.username}</h1>
-            <p className="text-[11px] truncate" style={{ color: c.sub }}>{isAr ? "الإعدادات" : "Settings"}{saved && <span className="mr-1.5" style={{ color: c.accent }}>✓</span>}</p>
+            <h1 className="text-sm font-semibold truncate" style={{ color: c.text }}>{user?.globalName || user?.username}</h1>
+            <p className="text-[11px] truncate" style={{ color: c.sub }}>
+              {isAr ? "الإعدادات" : "Settings"}
+              {saved ? <span className={isAr ? "mr-2" : "ml-2"} style={{ color: c.accent }}>✓</span> : null}
+            </p>
           </div>
         </div>
 
         <Divider c={c} />
 
+        <SectionTitle c={c} isAr={isAr} title={isAr ? "المظهر" : "Appearance"} subtitle={isAr ? "عدّل شكل الموقع" : "Tune the look & feel"} />
+
         <SettingsSelect
-          label={isAr ? "المظهر" : "Appearance"}
+          label={""}
           value={theme}
           onChange={handleThemeChange}
           isDark={c.isDark}
@@ -217,7 +275,7 @@ export default function SettingsPage() {
         <Divider c={c} />
 
         <SettingsSelect
-          label={isAr ? "اللغة" : "Language"}
+          label={""}
           value={lang}
           onChange={handleLangChange}
           isDark={c.isDark}
@@ -231,41 +289,34 @@ export default function SettingsPage() {
         <Divider c={c} />
 
         <div className="py-1">
-          <Row
-            c={c}
-            icon={<CreditCard className="w-[15px] h-[15px]" />}
-            label={isAr ? "اشتراكاتي" : "My Subscriptions"}
-            right={<ChevronRight className="w-3.5 h-3.5" style={{ color: c.muted }} />}
-            onClick={() => setView("billing")}
-          />
-          <Divider c={c} />
-          <Row
-            c={c}
-            icon={<LogOut className="w-[15px] h-[15px]" />}
-            label={isAr ? "تسجيل الخروج" : "Sign Out"}
-            onClick={() => { clearSession(); window.location.href = "/home"; }}
-            danger
-          />
+          <div style={{ background: c.input, border: `1px solid ${c.border}`, borderRadius: 18 }} className="mx-4 px-1">
+            <Row
+              c={c}
+              isAr={isAr}
+              icon={<CreditCard className="w-[15px] h-[15px]" />}
+              label={isAr ? "اشتراكاتي" : "My Subscriptions"}
+              right={isAr
+                ? <ChevronLeft className="w-3.5 h-3.5" style={{ color: c.muted }} />
+                : <ChevronRight className="w-3.5 h-3.5" style={{ color: c.muted }} />
+              }
+              onClick={() => setView("billing")}
+            />
+            <Divider c={c} />
+            <Row
+              c={c}
+              isAr={isAr}
+              icon={<LogOut className="w-[15px] h-[15px]" />}
+              label={isAr ? "تسجيل الخروج" : "Sign Out"}
+              onClick={() => { clearSession(); window.location.href = "/home"; }}
+              danger
+            />
+          </div>
         </div>
 
         <Divider c={c} />
 
-        <div className="px-4 pt-3 pb-2">
-          <p className="text-[10px] font-medium uppercase tracking-wider" style={{ color: c.sub }}>{isAr ? "قريباً" : "Coming Soon"}</p>
-        </div>
-        {[
-          { icon: <Bell className="w-[15px] h-[15px]" />, label: isAr ? "الإشعارات" : "Notifications" },
-          { icon: <Shield className="w-[15px] h-[15px]" />, label: isAr ? "الأمان" : "Security" },
-          { icon: <Link2 className="w-[15px] h-[15px]" />, label: isAr ? "الحسابات المرتبطة" : "Connected Accounts" },
-          { icon: <HardDrive className="w-[15px] h-[15px]" />, label: isAr ? "البيانات" : "Data & Privacy" },
-        ].map((item, i) => (
-          <div key={item.label}>
-            {i > 0 && <Divider c={c} />}
-            <Row c={c} icon={item.icon} label={item.label} disabled />
-          </div>
-        ))}
-        <div className="pb-2" />
-      </div>
+        <div className="pb-3" />
+      </SettingsCard>
     </div>
   );
 }

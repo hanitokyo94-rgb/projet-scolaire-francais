@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, ReactNode } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
-import { Menu, X, ArrowRight, Plus, Minus, Globe, Bot, Wrench, UserPlus, MessageSquare, Shield, FileCode, BookOpen, Star } from "lucide-react";
+import { Menu, X, ArrowRight, ArrowLeft, Plus, Minus, Globe, Bot, Wrench, UserPlus, MessageSquare, Shield, FileCode, BookOpen, Star } from "lucide-react";
 import { isAuthenticated } from "@/lib/auth";
 import flytLogo from "./drox.png";
 
@@ -420,17 +420,19 @@ function MenuSection({
   title,
   children,
   defaultOpen = false,
+  isAr = false,
 }: {
   title: string;
   children: ReactNode;
   defaultOpen?: boolean;
+  isAr?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div style={{ borderBottom: "1px solid rgba(0,0,0,0.08)" }}>
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between py-5 px-5 text-left"
+        className={`w-full flex items-center justify-between py-5 px-5 ${isAr ? "text-right" : "text-left"}`}
       >
         <span className="text-2xl font-bold tracking-tight">{title}</span>
         <span
@@ -462,16 +464,19 @@ function MenuItem({
   title,
   desc,
   onClick,
+  isAr = false,
 }: {
   icon: ReactNode;
   title: string;
   desc: string;
   onClick?: () => void;
+  isAr?: boolean;
 }) {
+  const ForwardIcon = isAr ? ArrowLeft : ArrowRight;
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-4 px-5 py-3 text-left transition-colors active:bg-black/5"
+      className={`w-full flex items-center gap-4 px-5 py-3 ${isAr ? "text-right" : "text-left"} transition-colors active:bg-black/5`}
     >
       <div
         className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
@@ -481,7 +486,7 @@ function MenuItem({
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-base flex items-center gap-1">
-          {title} <ArrowRight className="w-3.5 h-3.5 opacity-40" />
+          {title} <ForwardIcon className="w-3.5 h-3.5 opacity-40" />
         </p>
         <p className="text-sm opacity-50 truncate">{desc}</p>
       </div>
@@ -489,11 +494,11 @@ function MenuItem({
   );
 }
 
-function SimpleLink({ label, onClick }: { label: string; onClick?: () => void }) {
+function SimpleLink({ label, onClick, isAr = false }: { label: string; onClick?: () => void; isAr?: boolean }) {
   return (
     <button
       onClick={onClick}
-      className="block w-full text-left px-5 py-2 text-base opacity-60 hover:opacity-100 transition-opacity"
+      className={`block w-full ${isAr ? "text-right" : "text-left"} px-5 py-2 text-base opacity-60 hover:opacity-100 transition-opacity`}
     >
       {label}
     </button>
@@ -508,6 +513,7 @@ function FullScreenMenu({
   onDocsAgent,
   onDocsPro,
   onDocsCodex,
+  isAr = false,
 }: {
   onLogin: () => void;
   loading: boolean;
@@ -516,6 +522,7 @@ function FullScreenMenu({
   onDocsAgent: () => void;
   onDocsPro: () => void;
   onDocsCodex: () => void;
+  isAr?: boolean;
 }) {
   return (
     <div className="flex flex-col flex-1">
@@ -528,18 +535,21 @@ function FullScreenMenu({
             title="Codex Builder"
             desc="صانع مواقع ويب وتطبيقات كاملة"
             onClick={onLogin}
+            isAr={isAr}
           />
           <MenuItem
             icon={<Bot className="w-5 h-5" style={{ color: "#5865F2" }} />}
             title="Codex Discord"
             desc="بناء بوتات Discord احترافية"
             onClick={onLogin}
+            isAr={isAr}
           />
           <MenuItem
             icon={<Wrench className="w-5 h-5 opacity-60" />}
             title="Codex Tools"
             desc="أدوات Node.js وسكريبتات قوية"
             onClick={onLogin}
+            isAr={isAr}
           />
         </MenuSection>
 
@@ -550,18 +560,21 @@ function FullScreenMenu({
             title="أضف البوت لسيرفرك"
             desc="أضف Drox Agent مباشرةً إلى Discord"
             onClick={() => window.open("https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot", "_blank")}
+            isAr={isAr}
           />
           <MenuItem
             icon={<MessageSquare className="w-5 h-5 opacity-60" />}
             title="وكيل السيرفر"
             desc="أوامر تتحوّل إلى إجراءات فعلية"
             onClick={onLogin}
+            isAr={isAr}
           />
           <MenuItem
             icon={<Shield className="w-5 h-5 opacity-60" />}
             title="إدارة السيرفر"
             desc="أدوار، أعضاء، قنوات — كل شيء بالكلام"
             onClick={onLogin}
+            isAr={isAr}
           />
         </MenuSection>
 
@@ -572,33 +585,37 @@ function FullScreenMenu({
             title="Docs page"
             desc="صفحة المستندات الكاملة"
             onClick={onDocsPage}
+            isAr={isAr}
           />
           <MenuItem
             icon={<Bot className="w-5 h-5 opacity-60" />}
             title="دليل Drox Agent"
             desc="شرح كامل لأوامر وكيل السيرفر"
             onClick={onDocsAgent}
+            isAr={isAr}
           />
           <MenuItem
             icon={<Star className="w-5 h-5 opacity-60" />}
             title="نظام الاشتراكات"
             desc="الفرق بين المجاني وPRO وكيف تفعّل"
             onClick={onDocsPro}
+            isAr={isAr}
           />
           <MenuItem
             icon={<FileCode className="w-5 h-5 opacity-60" />}
             title="Drox Codex"
             desc="دليل بناء المشاريع بالذكاء الاصطناعي"
             onClick={onDocsCodex}
+            isAr={isAr}
           />
         </MenuSection>
 
         {/* روابط سريعة */}
         <div className="px-5 pt-6 pb-2">
           <p className="text-xs font-semibold opacity-40 uppercase tracking-wider mb-3">روابط سريعة</p>
-          <SimpleLink label="الأسعار" onClick={onClose} />
-          <SimpleLink label="المدونة" onClick={onClose} />
-          <SimpleLink label="الدعم" onClick={onClose} />
+          <SimpleLink label="الأسعار" onClick={onClose} isAr={isAr} />
+          <SimpleLink label="المدونة" onClick={onClose} isAr={isAr} />
+          <SimpleLink label="الدعم" onClick={onClose} isAr={isAr} />
         </div>
       </div>
 
@@ -667,6 +684,14 @@ function DetailCard({
 export default function LoginPage() {
   const [, navigate] = useLocation();
   const [loading, setLoading] = useState(false);
+  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const isAr = lang === "ar";
+  const ForwardIcon = isAr ? ArrowLeft : ArrowRight;
+  useEffect(() => {
+    const handler = () => setLang(localStorage.getItem("ui-lang") || "en");
+    window.addEventListener("lang-change", handler);
+    return () => window.removeEventListener("lang-change", handler);
+  }, []);
 
   const goToDocs = (section?: string) => {
     navigate(section ? `/docs/${section}` : "/docs");
@@ -703,7 +728,7 @@ export default function LoginPage() {
   const { ref: ctaRef, visible: ctaVisible } = useScrollReveal(0.2);
 
   return (
-    <div style={{ background: BG, color: DARK, fontFamily: "system-ui, -apple-system, sans-serif" }} className="min-h-screen">
+    <div dir={isAr ? "rtl" : "ltr"} style={{ background: BG, color: DARK, fontFamily: "system-ui, -apple-system, sans-serif" }} className="min-h-screen">
 
       {/* ── Navbar ── */}
       <header
@@ -785,6 +810,7 @@ export default function LoginPage() {
             style={{ background: BG, paddingTop: 56 }}
           >
             <FullScreenMenu
+              isAr={isAr}
               onLogin={handleLogin}
               loading={loading}
               onClose={() => setMobileMenuOpen(false)}
@@ -823,7 +849,7 @@ export default function LoginPage() {
             {/* Left: Text */}
             <motion.div
               style={{ y: heroY }}
-              className="flex-1 text-center lg:text-left"
+              className={`flex-1 text-center lg:${isAr ? "text-right" : "text-left"}`}
             >
               <motion.div
                 initial={{ opacity: 0, y: 28 }}
@@ -860,7 +886,7 @@ export default function LoginPage() {
                     style={{ background: "#D6D0C9", color: DARK }}
                   >
                     <span style={{ color: ORANGE }}>Drox Codex</span>
-                    <ArrowRight className="w-4 h-4" style={{ color: ORANGE }} />
+                    <ForwardIcon className="w-4 h-4" style={{ color: ORANGE }} />
                   </button>
                 </div>
 
@@ -885,11 +911,11 @@ export default function LoginPage() {
               initial={{ opacity: 0, scale: 0.92, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.9, ease: [0.4, 0, 0.2, 1] }}
-              className="flex-1 flex flex-col gap-4 max-w-sm mx-auto lg:max-w-none lg:mx-0 lg:py-14 lg:pl-6"
+              className={`flex-1 flex flex-col gap-4 max-w-sm mx-auto lg:max-w-none lg:mx-0 lg:py-14 ${isAr ? "lg:pr-6" : "lg:pl-6"}`}
             >
               {/* Agent card */}
               <div
-                className="rounded-3xl p-6 text-left relative overflow-hidden"
+                className={`rounded-3xl p-6 ${isAr ? "text-right" : "text-left"} relative overflow-hidden`}
                 style={{
                   background: DARK_CARD,
                   color: "white",
@@ -907,7 +933,7 @@ export default function LoginPage() {
                 </div>
                 <button
                   onClick={handleLogin}
-                  className="absolute bottom-4 right-4 px-4 py-2 rounded-full text-xs font-semibold transition-all hover:opacity-90"
+                  className={`absolute bottom-4 ${isAr ? "left-4" : "right-4"} px-4 py-2 rounded-full text-xs font-semibold transition-all hover:opacity-90`}
                   style={{ background: ORANGE, color: "white" }}
                 >
                   ابدأ الآن →
@@ -916,7 +942,7 @@ export default function LoginPage() {
 
               {/* Codex mini-card */}
               <div
-                className="rounded-3xl p-5 text-left relative overflow-hidden flex gap-4 items-center"
+                className={`rounded-3xl p-5 ${isAr ? "text-right" : "text-left"} relative overflow-hidden flex gap-4 items-center`}
                 style={{
                   background: "white",
                   boxShadow: "0 4px 24px rgba(0,0,0,0.14)",
