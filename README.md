@@ -99,6 +99,119 @@ npm run check
 | `OPENROUTER_API_KEY` | مفتاح OpenRouter (اختياري) |
 | `DATABASE_URL` | رابط PostgreSQL |
 
+## الهيكل المستقبلي (قيد التطوير)
+
+```
+dorx-agent-discord/
+├── server/                          # Express + TypeScript
+│   ├── routes/                      # 14 Module (مستقر ✅)
+│   │   ├── auth.routes.ts
+│   │   ├── guild.routes.ts
+│   │   ├── settings.routes.ts
+│   │   ├── file.routes.ts
+│   │   ├── user.routes.ts
+│   │   ├── level.routes.ts
+│   │   ├── protection.routes.ts
+│   │   ├── subscription.routes.ts
+│   │   ├── botprofile.routes.ts
+│   │   ├── character.routes.ts
+│   │   ├── welcome.routes.ts
+│   │   ├── rollback.routes.ts
+│   │   └── ticket.routes.ts
+│   └── middleware/                   # Auth, error handling, rate limiting
+├── discord_bot/                     # JavaScript → TypeScript (قيد التطوير 🔄)
+│   ├── actions/                     # 17+ Module لكل مجموعة أوامر
+│   │   ├── admin.actions.ts         # ban, kick, timeout, role
+│   │   ├── moderation.actions.ts    # warn, mute, purge
+│   │   ├── channel.actions.ts       # create, delete, edit channels
+│   │   ├── voice.actions.ts         # join, leave, move
+│   │   ├── music.actions.ts         # play, skip, queue, loop
+│   │   ├── welcome.actions.ts       # set-welcome, test-welcome
+│   │   ├── ticket.actions.ts        # ticket-create, ticket-close
+│   │   ├── level.actions.ts         # set-xp, rank, leaderboard
+│   │   ├── role.actions.ts          # add-role, remove-role, autorole
+│   │   ├── fun.actions.ts           # giveaway, poll, quran
+│   │   ├── info.actions.ts          # server-info, user-info, help
+│   │   ├── image.actions.ts         # generate-image, avatar
+│   │   ├── owner.actions.ts         # add-balance, set-plan, broadcast
+│   │   ├── char-ai.actions.ts       # Character AI
+│   │   ├── security.actions.ts      # anti-raid, anti-spam
+│   │   ├── user.actions.ts          # إجراءات المستخدمين
+│   │   └── deployment.actions.ts    # create guild, setup templates
+│   ├── core/                        # المحرك الأساسي
+│   │   ├── executor.ts              # Executor class
+│   │   ├── parser.ts                # [action: param=value] parser
+│   │   └── permission-checker.ts    # فحص الصلاحيات
+│   ├── managers/                    # مديري الأنظمة
+│   │   ├── timer.manager.ts         # المؤقتات
+│   │   ├── giveaway.manager.ts      # الهدايا
+│   │   ├── queue.manager.ts         # طابور الموسيقى
+│   │   └── conversation.manager.ts  # تاريخ المحادثات
+│   ├── handlers/                    # معالجات الأحداث
+│   │   ├── message.handler.ts
+│   │   ├── interaction.handler.ts
+│   │   ├── voice.handler.ts
+│   │   ├── member.handler.ts
+│   │   └── ready.handler.ts
+│   ├── services/                    # خدمات
+│   │   ├── ai.service.ts            # محادثة ذكية
+│   │   ├── usage.service.ts         # الحدود اليومية
+│   │   ├── subscription.service.ts  # الاشتراكات
+│   │   └── memory.service.ts        # قراءة/حفظ JSON
+│   └── prompts/                     # أنظمة الـ prompts
+│       ├── pro-max.ts
+│       ├── free.ts
+│       └── owner-dm.ts
+├── client/                          # React + Vite (قيد التطوير 🔄)
+│   └── src/pages/                   # Lazy loading لكل صفحة
+│       ├── TicketSettings/          # مقسم إلى 5 مكونات
+│       ├── Login/                   # مقسم إلى 3 مكونات
+│       └── custom-actions/          # مقسم إلى 4 مكونات
+└── shared/                          # كود مشترك (مستقر ✅)
+    ├── config.ts
+    ├── schema.ts
+    └── utils/
+        ├── encryption.ts
+        └── json-store.ts
+```
+
+## خريطة الطريق (Roadmap)
+
+### 🟢 مكتمل
+- [x] إزالة Agent4 بالكامل (12000+ سطر)
+- [x] بنية تحتية مشتركة (تشفير، middleware، rate limiting)
+- [x] تقسيم routes.ts إلى 14 module (2431 → 253 سطر)
+- [x] إزالة 12 hardcoded secret إلى `.env`
+- [x] README + خطة إعادة الهيكلة
+
+### 🟡 قيد التطوير (Phase 3)
+- [ ] تقسيم `action.js` (4096 سطر) → 17 module
+- [ ] تقسيم `index.js` (2345 سطر) → 6 handler/service modules
+- [ ] تقسيم `ticket.js` (2026 سطر) → 5 ticket modules
+- [ ] تقسيم `owner_dm.js`, `music_panel.js`, `prompts.js`
+- [ ] تحويل البوت إلى TypeScript
+
+### 🔵 المرحلة القادمة (Phase 4)
+- [ ] تقسيم `TicketSettings.tsx` (1917 سطر)
+- [ ] تقسيم `Login.tsx` (1210 سطر)
+- [ ] تقسيم `custom-actions.tsx` (1015 سطر)
+- [ ] إضافة Lazy Loading لكل الصفحات الكبيرة
+
+### 🟣 قريباً (Phase 5-7)
+- [ ] ترحيل JSON → PostgreSQL/Drizzle
+- [ ] إضافة اختبارات (unit + integration)
+- [ ] WebSocket للـ real-time updates
+- [ ] CI/CD pipeline
+
+### ✨ إضافات مستقبلية (مقترحة)
+- **Dashboard analytics** — لوحة تحكم بالإحصائيات المباشرة
+- **Multi-language** — دعم كامل للغة الإنجليزية والفرنسية
+- **Slash commands** — تحويل كل الأوامر النصية إلى slash commands
+- **Webhook system** — Webhooks خارجية للتكامل
+- **Plugin system** — نظام إضافات للمطورين
+- **API public** — REST API موثق للمطورين
+- **Mobile app** — تطبيق جوال (React Native)
+
 ## الترخيص
 
 MIT
