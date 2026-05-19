@@ -21,6 +21,7 @@ interface Props {
 export default function StreamerSearch({ platform, onSelect, isDark, lang = "en" }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<StreamerResult[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -35,15 +36,21 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
   }, []);
 
   const doSearch = async (q: string) => {
-    if (q.length < 2) { setResults([]); return; }
+    if (q.length < 2) { setResults([]); setError(null); return; }
     setIsSearching(true);
+    setError(null);
     try {
       const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
       const r = await fetch(`/api/notifications/${platform}/search?q=${encodeURIComponent(q)}`, {
         headers: { Authorization: `Bearer ${session.token}` },
       });
       const data = await r.json();
-      setResults(data || []);
+      if (Array.isArray(data)) {
+        setResults(data);
+      } else {
+        setResults(data.results || []);
+        if (data.error) setError(data.error);
+      }
       setShowResults(true);
     } catch { setResults([]); }
     finally { setIsSearching(false); }
@@ -51,6 +58,7 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
 
   const handleChange = (val: string) => {
     setQuery(val);
+    setError(null);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => doSearch(val), 400);
   };
@@ -83,6 +91,12 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
         )}
       </div>
 
+      {error && (
+        <div className="mt-2 px-4 py-2.5 rounded-xl text-sm" style={{ background: "rgba(255,59,48,0.1)", color: "#FF3B30", border: "1px solid rgba(255,59,48,0.2)" }}>
+          {error}
+        </div>
+      )}
+
       <AnimatePresence>
         {showResults && results.length > 0 && (
           <motion.div
@@ -96,7 +110,7 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
             {results.map((item) => (
               <button
                 key={item.id}
-                onClick={() => { onSelect(item); setShowResults(false); setQuery(""); setResults([]); }}
+                onClick={() => { onSelect(item); setShowResults(false); setQuery(""); setResults([]); setError(null); }}
                 className="w-full flex items-center gap-3 px-4 py-3 transition-all duration-150 hover:bg-black/5"
                 style={{ color: textColor }}
               >

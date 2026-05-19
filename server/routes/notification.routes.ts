@@ -25,17 +25,18 @@ export function registerNotificationRoutes(app: Express): void {
   app.get("/api/notifications/:platform/search", requireAuth, async (req: any, res: Response) => {
     const { platform } = req.params;
     const query = req.query.q as string;
-    if (!query || query.length < 2) return res.json([]);
+    if (!query || query.length < 2) return res.json({ results: [], error: null });
 
     try {
       let results: any[] = [];
 
       if (platform === "youtube") {
         const key = process.env.YOUTUBE_API_KEY;
-        if (!key) return res.json([]);
+        if (!key) return res.json({ results: [], error: "YOUTUBE_API_KEY missing — أضف مفتاح YouTube API في .env" });
         const r = await fetch(
           `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(query)}&key=${key}&maxResults=6`
         );
+        if (!r.ok) return res.json({ results: [], error: `YouTube API error: ${r.status}` });
         const data: any = await r.json();
         if (data.items) {
           results = data.items.map((item: any) => ({
@@ -46,7 +47,6 @@ export function registerNotificationRoutes(app: Express): void {
             followerCount: 0,
             platform: "youtube",
           }));
-          // Fetch subscriber counts for each channel
           if (results.length > 0) {
             const ids = results.map((r: any) => r.id).join(",");
             const sr = await fetch(
@@ -63,11 +63,12 @@ export function registerNotificationRoutes(app: Express): void {
       } else if (platform === "twitch") {
         const clientId = process.env.TWITCH_CLIENT_ID;
         const token = process.env.TWITCH_ACCESS_TOKEN;
-        if (!clientId || !token) return res.json([]);
+        if (!clientId || !token) return res.json({ results: [], error: "TWITCH_CLIENT_ID / TWITCH_ACCESS_TOKEN missing — أضف مفاتيح Twitch API في .env" });
         const r = await fetch(
           `https://api.twitch.tv/helix/search/channels?query=${encodeURIComponent(query)}&first=6`,
           { headers: { "Client-ID": clientId, Authorization: `Bearer ${token}` } }
         );
+        if (!r.ok) return res.json({ results: [], error: `Twitch API error: ${r.status}` });
         const data: any = await r.json();
         if (data.data) {
           results = data.data.map((item: any) => ({
@@ -80,27 +81,33 @@ export function registerNotificationRoutes(app: Express): void {
           }));
         }
       } else if (platform === "kick") {
-        const r = await fetch(`https://kick.com/api/v2/channels?q=${encodeURIComponent(query)}&page=1&per_page=6`);
-        const data: any = await r.json();
-        if (data.data) {
-          results = data.data.map((item: any) => ({
-            id: String(item.id),
-            name: item.name,
-            avatar: item?.avatar || "",
-            handle: item.slug || item.name,
-            followerCount: item.followers_count || 0,
-            platform: "kick",
-          }));
+        try {
+          const r = await fetch(`https://kick.com/api/v2/channels?q=${encodeURIComponent(query)}&page=1&per_page=6`, {
+            headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
+          });
+          if (!r.ok) return res.json({ results: [], error: `Kick API error: ${r.status}` });
+          const data: any = await r.json();
+          if (data.data) {
+            results = data.data.map((item: any) => ({
+              id: String(item.id || item.user_id),
+              name: item.user?.name || item.name || "",
+              avatar: item.user?.profile_pic || item?.avatar || "",
+              handle: item.slug || item.user?.slug || "",
+              followerCount: item.followers_count || item.channel?.followers_count || 0,
+              platform: "kick",
+            }));
+          }
+        } catch (e: any) {
+          return res.json({ results: [], error: `Kick API failed: ${e?.message || "network error"}` });
         }
       } else if (platform === "tiktok") {
-        // TikTok search via rapidapi or similar
-        return res.json([]);
+        return res.json({ results: [], error: "TikTok search غير متاح حالياً — استخدم YouTube/Twitch/Kick" });
       }
 
-      res.json(results);
-    } catch (err) {
+      res.json({ results, error: null });
+    } catch (err: any) {
       console.error(`Search error for ${platform}:`, err);
-      res.json([]);
+      res.json({ results: [], error: err?.message || "Search failed" });
     }
   });
 
