@@ -542,7 +542,7 @@ export function AppSidebar() {
     if (!forceRefresh) {
       const cached = localStorage.getItem(cacheKey);
       const cachedTime = localStorage.getItem(cacheTimeKey);
-      if (cached && cachedTime && Date.now() - Number(cachedTime) < 120_000) {
+      if (cached && cachedTime && Date.now() - Number(cachedTime) < 15_000) {
         setGuilds(JSON.parse(cached));
         return;
       }
@@ -575,13 +575,19 @@ export function AppSidebar() {
   useEffect(() => {
     fetchGuilds();
     const handler = () => { setRenderTick(t => t + 1); fetchGuilds(); };
-    window.addEventListener("guilds-changed", handler);
+    const forceHandler = () => { setRenderTick(t => t + 1); fetchGuilds(true); };
+    window.addEventListener("guilds-changed", forceHandler);
     window.addEventListener("dashboard-mode-change", handler as EventListener);
     window.addEventListener("login_success", handler as EventListener);
+    const onVisible = () => { if (document.visibilityState === "visible") fetchGuilds(true); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
     return () => {
-      window.removeEventListener("guilds-changed", handler);
+      window.removeEventListener("guilds-changed", forceHandler);
       window.removeEventListener("dashboard-mode-change", handler as EventListener);
       window.removeEventListener("login_success", handler as EventListener);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
     };
   }, []);
 

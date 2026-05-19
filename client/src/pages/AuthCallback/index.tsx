@@ -6,6 +6,7 @@ export default function AuthCallback() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("login_success"));
       setLocation("/dashboard");
     }, 2000);
     return () => clearTimeout(timer);

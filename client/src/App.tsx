@@ -398,6 +398,7 @@ function AppContent() {
     if (sessionParam) {
       const session = JSON.parse(decodeURIComponent(sessionParam));
       setSession(session);
+      window.dispatchEvent(new CustomEvent("login_success"));
       window.location.replace("/dashboard");
     }
   } catch (err) {

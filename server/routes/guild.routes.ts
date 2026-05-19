@@ -3,7 +3,7 @@ import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
 import { getDiscordToken } from "../lib/auth.js";
 
 const guildsCache = new Map<string, { data: any[]; expiresAt: number }>();
-const GUILDS_CACHE_TTL = 60_000;
+const GUILDS_CACHE_TTL = 15_000;
 
 interface GuildData {
   id: string; name: string; icon?: string; owner: boolean;

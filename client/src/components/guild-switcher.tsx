@@ -33,8 +33,6 @@ export function GuildSwitcher() {
     queryFn: async () => {
       const currentSession = getSession();
       const sessionToken = currentSession?.token;
-      
-      console.log("GuildSwitcher fetching with sessionToken:", !!sessionToken);
 
       if (!sessionToken) {
         return [];
@@ -47,22 +45,17 @@ export function GuildSwitcher() {
           },
         });
 
-        console.log("GuildSwitcher API response status:", response.status);
-
         if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          console.error("GuildSwitcher API error data:", errorData);
           return [];
         }
         
         const data = await response.json() as Guild[];
-        console.log("GuildSwitcher data received, count:", data.length);
         return data;
-      } catch (err) {
-        console.error("GuildSwitcher fetch error:", err);
+      } catch {
         return [];
       }
     },
+    staleTime: 30_000,
     enabled: !!session?.user,
   });
 
