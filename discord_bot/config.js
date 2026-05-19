@@ -10,7 +10,7 @@ const config = {
 };
 
 const MODEL = config.model;
-const MODEL_TIMEOUT = 90000;
+const MODEL_TIMEOUT = 30000;
 
 const PATHS = {
   settings: path.join(__dirname, 'data', 'settings.json'),

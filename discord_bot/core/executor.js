@@ -287,7 +287,7 @@ class InfrastructureExecutor {
                 if (isSoft) { console.log(`[Executor] ⚠️ Soft error at ${step.id}, skipping...`); continue; }
                 console.log(`[Executor] ⚠️ Non-fatal error at ${step.id}, skipping...`);
             }
-            await new Promise(r => setTimeout(r, 300)); // Small delay between steps
+            await new Promise(r => setTimeout(r, 50));
         }
 
         report.endTime = new Date().toISOString();
@@ -324,6 +324,7 @@ class InfrastructureExecutor {
             const actionLabel = step.action.replace(/_/g, ' ');
             const stepLine = `<a:loading:1479773012692828192> ${actionLabel}`;
             this.message._progressLines.push(stepLine);
+            if (index < total - 1 && index % 3 !== 0) return; // Throttle: update every 3 steps
             const base = this.message._progressBase || '';
             const progressText = this.message._progressLines.join('\n');
             const newContent = base + '\n' + progressText;
@@ -334,34 +335,6 @@ class InfrastructureExecutor {
     }
 
     async _sendDone(report) {}
-
-    async _sendProgress(step, index, total) {
-        try {
-            const emoji = STEP_EMOJIS[getStepType(step.action)] || '⚡';
-            const actionLabel = step.action.replace(/_/g, ' ');
-            const stepLine = `${emoji} **${index + 1}/${total}** ${actionLabel}`;
-            this.message._progressLines.push(stepLine);
-            const bar = this._progressBar(index + 1, total);
-            const base = this.message._progressBase || '';
-            const progressText = this.message._progressLines.join('\n');
-            const newContent = base + (progressText ? `\n📊 \`${bar}\` **${index + 1}/${total}**` : '') + '\n' + progressText;
-            if (this.message._progressMsg) {
-                await this.message._progressMsg.edit(newContent).catch(() => {});
-            }
-        } catch {}
-    }
-
-    async _sendDone(report) {
-        try {
-            const successCount = report.steps.filter(s => s.status === 'success').length;
-            const failCount = report.steps.filter(s => s.status === 'failed').length;
-            let msg = `⚡ تم التنفيذ بنجاح! ✅ (${successCount} خطوة)`;
-            if (failCount > 0) msg += ` ⚠️ فشل ${failCount} خطوة`;
-            if (this.message._progressMsg) {
-                await this.message._progressMsg.edit(msg).catch(() => {});
-            }
-        } catch {}
-    }
 
     async runAction(action, params) {
         const ActionTools = require('../index').ActionTools;
