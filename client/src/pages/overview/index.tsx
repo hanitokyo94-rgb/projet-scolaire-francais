@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { useState } from "react";
 import { useLocation } from "wouter";
-import OverviewServer from "./overviewserver";
+import OverviewServer from "../overviewserver";
 import { useAppTheme } from "@/lib/use-app-theme";
 
 interface OverviewProps {

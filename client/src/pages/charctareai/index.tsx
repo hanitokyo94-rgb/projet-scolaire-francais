@@ -1,2 +1,2 @@
 /* ── Redirect ───────────────────────────────────────────────────────────── */
-export { default } from "./character-ai";
+export { default } from "../character-ai";
