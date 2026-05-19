@@ -388,14 +388,12 @@ function ServerSelector({
           if (!open) (e.currentTarget as HTMLElement).style.background = theme.surface;
         }}
       >
-        <div className="rounded-lg p-[1.5px]" style={{ background: `linear-gradient(135deg, ${ORANGE}55, ${ORANGE}15)` }}>
-          <Avatar className="w-7 h-7 rounded-[7px] flex-shrink-0">
-            {currentIcon ? <AvatarImage src={currentIcon} className="rounded-[7px] object-cover" /> : null}
-            <AvatarFallback className="rounded-[7px] text-[10px] font-bold text-white" style={{ background: ORANGE }}>
-              {currentInitials}
-            </AvatarFallback>
-          </Avatar>
-        </div>
+        <Avatar className="w-7 h-7 rounded-lg flex-shrink-0" style={{ border: `1.5px solid ${ORANGE}40` }}>
+          {currentIcon ? <AvatarImage src={currentIcon} className="rounded-lg object-cover" /> : null}
+          <AvatarFallback className="rounded-lg text-[10px] font-bold text-white" style={{ background: ORANGE }}>
+            {currentInitials}
+          </AvatarFallback>
+        </Avatar>
         <span className="flex-1 text-left text-[13px] font-semibold truncate" style={{ color: theme.text }}>
           {currentLabel}
         </span>
@@ -577,11 +575,11 @@ export function AppSidebar() {
   useEffect(() => {
     fetchGuilds();
     const handler = () => { setRenderTick(t => t + 1); fetchGuilds(); };
-    window.addEventListener("storage", handler);
+    window.addEventListener("guilds-changed", handler);
     window.addEventListener("dashboard-mode-change", handler as EventListener);
     window.addEventListener("login_success", handler as EventListener);
     return () => {
-      window.removeEventListener("storage", handler);
+      window.removeEventListener("guilds-changed", handler);
       window.removeEventListener("dashboard-mode-change", handler as EventListener);
       window.removeEventListener("login_success", handler as EventListener);
     };
@@ -616,7 +614,7 @@ export function AppSidebar() {
     if (value === "none") {
       delete currentSession.selectedGuildId;
       localStorage.setItem("auth_session", JSON.stringify(currentSession));
-      window.dispatchEvent(new CustomEvent("storage"));
+      window.dispatchEvent(new CustomEvent("guilds-changed"));
       window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
       setLocation("/dashboard");
       return;
@@ -629,7 +627,7 @@ export function AppSidebar() {
     }
     currentSession.selectedGuildId = value;
     localStorage.setItem("auth_session", JSON.stringify(currentSession));
-    window.dispatchEvent(new CustomEvent("storage"));
+    window.dispatchEvent(new CustomEvent("guilds-changed"));
     window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
     setLocation(`/dashboard/${value}/overview`);
   };

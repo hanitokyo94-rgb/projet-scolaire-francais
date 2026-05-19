@@ -16,6 +16,7 @@ export function WhitelistSection({ settings, guildData, onUpdate, colors, isDark
     <div className="p-5 rounded-2xl space-y-5 transition-all" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
       <div className="text-right">
         <p className="text-xs" style={{ color: colors.sub }}>{t.whitelistDesc}</p>
+        <p className="text-[10px] mt-1" style={{ color: colors.sub }}>تطبق أيضاً على Auto Restore — المستخدمون والرتب المضافة هنا لن يتم استرجاع المحذوف أو معاقبتهم</p>
       </div>
 
       {/* Whitelisted Roles */}

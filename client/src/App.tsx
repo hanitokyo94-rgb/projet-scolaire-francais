@@ -1,5 +1,5 @@
 import { Switch, Route, useLocation, useParams } from "wouter";
-import { useEffect, useState, useRef, createContext, useContext } from "react";
+import { useEffect, useState, createContext, useContext } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -50,11 +50,17 @@ function ProtectedRoute({
   component: React.ComponentType;
 }) {
   const [location, navigate] = useLocation();
-  
-  if (!isAuthenticated()) {
-    navigate("/");
-    return null;
-  }
+  const [shouldRender, setShouldRender] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated()) {
+      navigate("/");
+    } else {
+      setShouldRender(true);
+    }
+  }, [navigate]);
+
+  if (!shouldRender) return null;
   return <Component />;
 }
 
@@ -65,11 +71,17 @@ function GuildProtectedRoute({
   component: React.ComponentType;
 }) {
   const [location, navigate] = useLocation();
+  const [shouldRender, setShouldRender] = useState(false);
 
-  if (!isAuthenticated()) {
-    navigate("/");
-    return null;
-  }
+  useEffect(() => {
+    if (!isAuthenticated()) {
+      navigate("/");
+    } else {
+      setShouldRender(true);
+    }
+  }, [navigate]);
+
+  if (!shouldRender) return null;
 
   // Extract guildId from URL: /dashboard/:guildId/...
   const segments = location.split("/").filter(Boolean);
@@ -77,6 +89,9 @@ function GuildProtectedRoute({
 
   return <GuildAccessGuard guildId={guildId} component={Component} />;
 }
+
+// Persist access confirmation across remounts — keyed by guildId
+const confirmedGuilds = new Map<string, true>();
 
 function GuildAccessGuard({
   guildId,
@@ -87,9 +102,6 @@ function GuildAccessGuard({
 }) {
   const [, navigate] = useLocation();
   const session = getSession();
-
-  // Track whether access was ever confirmed — prevents redirect on temporary API failures
-  const accessConfirmedRef = useRef(false);
 
   const { data: guilds, isPending, isError } = useQuery<any[]>({
     queryKey: ["/api/guilds"],
@@ -103,26 +115,26 @@ function GuildAccessGuard({
     if (isPending || !guilds) return;
 
     if (!guildId) {
-      if (!accessConfirmedRef.current) navigate("/dashboard");
+      if (!confirmedGuilds.has("no-guild")) navigate("/dashboard");
       return;
     }
 
     // Always allow built-in default server
     if (guildId === "default_server") {
-      accessConfirmedRef.current = true;
+      confirmedGuilds.set(guildId, true);
       return;
     }
 
     const hasAccess = guilds.some((g: any) => g.id === guildId);
     if (hasAccess) {
-      accessConfirmedRef.current = true;
-    } else if (!accessConfirmedRef.current) {
-      // Only redirect if we NEVER had confirmed access (not a temporary API glitch)
-      console.warn(`[GuildGuard] Access denied to guild ${guildId}`);
-      navigate("/dashboard");
+      confirmedGuilds.set(guildId, true);
+    } else if (!confirmedGuilds.has(guildId)) {
+      // Only redirect if guilds actually loaded with data (not empty race condition)
+      if (guilds.length > 0) {
+        console.warn(`[GuildGuard] Access denied to guild ${guildId}`);
+        navigate("/dashboard");
+      }
     }
-    // If accessConfirmedRef.current is true but hasAccess is now false,
-    // it's a temporary failure — keep rendering the component
   }, [guilds, isPending, guildId, navigate]);
 
   // Show spinner only on the very first load with no cached data
@@ -140,7 +152,7 @@ function GuildAccessGuard({
   }
 
   // If access was previously confirmed, keep rendering even if guilds temporarily changed
-  if (accessConfirmedRef.current) {
+  if (guildId && confirmedGuilds.has(guildId)) {
     return <Component />;
   }
 

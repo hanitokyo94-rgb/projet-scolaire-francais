@@ -35,4 +35,11 @@ export const DEFAULT_SETTINGS = {
   antiNSFW: { enabled: false, action: "delete" },
   whitelistedRoles: [] as string[],
   whitelistedUsers: [] as string[],
+  autoRestore: {
+    enabled: false,
+    backupTimestamp: null as string | null,
+    restoreChannels: true,
+    restoreRoles: true,
+  },
+  logChannelId: null as string | null,
 };

@@ -63,6 +63,13 @@
     },
     "whitelistedRoles": [],
     "whitelistedUsers": [],
+    "autoRestore": {
+      "enabled": false,
+      "backupTimestamp": null,
+      "restoreChannels": true,
+      "restoreRoles": true
+    },
+    "logChannelId": null,
     "activated": true
   }
 }

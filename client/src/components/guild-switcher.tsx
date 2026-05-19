@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getSession, updateSelectedGuild, type Guild } from "@/lib/auth";
 import {
@@ -15,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
 export function GuildSwitcher() {
+  const [, setLocation] = useLocation();
   const session = getSession();
   const [open, setOpen] = useState(false);
   const [isDevMode, setIsDevMode] = useState(() => {
@@ -80,9 +82,9 @@ export function GuildSwitcher() {
     window.dispatchEvent(new CustomEvent('dashboard-mode-change', { detail: { isDiscordMode: !!guildId } }));
     
     if (guildId) {
-      window.location.href = `/dashboard/${guildId}/overview`;
+      setLocation(`/dashboard/${guildId}/overview`);
     } else {
-      window.location.href = "/dashboard";
+      setLocation("/dashboard");
     }
   };
 

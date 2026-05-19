@@ -18,16 +18,16 @@ export function ProtectionRule({ ruleId, ruleSettings, onUpdate, colors, isDark 
   return (
     <div className="rounded-2xl overflow-hidden transition-all" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
       <div className="flex items-center justify-between p-5">
+        <div>
+          <h4 className="font-medium text-sm text-right">{ruleMeta.title}</h4>
+          <p className="text-xs text-right" style={{ color: colors.sub }}>{ruleMeta.desc}</p>
+        </div>
         <Switch
           checked={ruleSettings?.enabled}
           onCheckedChange={(v) => onUpdate(`${ruleId}.enabled`, v)}
           data-testid={`switch-${ruleId}`}
           className="data-[state=checked]:bg-orange-500"
         />
-        <div>
-          <h4 className="font-medium text-sm text-right">{ruleMeta.title}</h4>
-          <p className="text-xs text-right" style={{ color: colors.sub }}>{ruleMeta.desc}</p>
-        </div>
       </div>
 
       {ruleSettings?.enabled && (
