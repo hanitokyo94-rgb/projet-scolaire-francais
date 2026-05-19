@@ -249,5 +249,11 @@ export async function registerRoutes(
     registerAdminRoutes(app);
   } catch (err) { console.error("Failed to load ticket routes:", err); }
 
+  // Notification routes
+  try {
+    const { registerNotificationRoutes } = await import("./routes/notification.routes.js");
+    registerNotificationRoutes(app);
+  } catch (err) { console.error("Failed to load notification routes:", err); }
+
   return httpServer;
 }

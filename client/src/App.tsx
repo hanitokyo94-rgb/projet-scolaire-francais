@@ -19,6 +19,10 @@ import AutoRolePage from "@/pages/autorole";
 import BotProfilePage from "@/pages/botprofile";
 import CharacterAIPage from "@/pages/charctareai";
 import CustomActionsPage from "@/pages/custom-actions";
+import YouTubeNotification from "@/pages/notifications/youtube";
+import TikTokNotification from "@/pages/notifications/tiktok";
+import TwitchNotification from "@/pages/notifications/twitch";
+import KickNotification from "@/pages/notifications/kick";
 import LoginPage from "@/pages/Login";
 import DocsPage from "@/pages/Docs";
 import AuthCallback from "@/pages/AuthCallback";
@@ -196,6 +200,10 @@ function Router() {
       <Route path="/dashboard/:guildId/custom-actions" component={() => <GuildProtectedRoute component={CustomActionsPage} />} />
       <Route path="/dashboard/:guildId/botprofile" component={() => <GuildProtectedRoute component={BotProfilePage} />} />
       <Route path="/dashboard/:guildId/characterai" component={() => <GuildProtectedRoute component={CharacterAIPage} />} />
+      <Route path="/dashboard/:guildId/youtube" component={() => <GuildProtectedRoute component={YouTubeNotification} />} />
+      <Route path="/dashboard/:guildId/tiktok" component={() => <GuildProtectedRoute component={TikTokNotification} />} />
+      <Route path="/dashboard/:guildId/twitch" component={() => <GuildProtectedRoute component={TwitchNotification} />} />
+      <Route path="/dashboard/:guildId/kick" component={() => <GuildProtectedRoute component={KickNotification} />} />
       <Route path="/usage" component={() => <ProtectedRoute component={UsagePage} />} />
       <Route path="/dashboard/membership" component={() => <ProtectedRoute component={DashboardPage} />} />
       <Route path="/dashboard/settings" component={() => <ProtectedRoute component={DashboardPage} />} />
