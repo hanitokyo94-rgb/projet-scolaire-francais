@@ -118,7 +118,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
       discordChannelId: null,
       discordChannelName: null,
       roleIds: [],
-      message: { type: "embed", embedTitle: "", embedDescription: "", embedColor: info.color, embedThumbnail: true, embedFooter: "", fields: [] },
+      message: { type: "embed", embedTitle: "", embedDescription: "", embedColor: info.color, embedColorEnabled: true, embedThumbnail: "", embedFooterText: "", embedFooterIcon: "", embedImage: "", fields: [], buttons: [] },
     };
     setEntries((prev) => [...prev, newEntry]);
     setShowAdd(false);

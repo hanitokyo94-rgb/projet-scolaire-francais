@@ -141,7 +141,7 @@ export default function TrackedStreamerCard({ entry, channels, guildId, brandCol
 
           {/* Message editor */}
           <MessageEditor
-            value={entry.message || { type: "embed", embedTitle: "", embedDescription: "", embedColor: brandColor, embedThumbnail: true, embedFooter: "", fields: [] }}
+            value={entry.message || { type: "embed", embedTitle: "", embedDescription: "", embedColor: brandColor, embedColorEnabled: true, embedThumbnail: "", embedFooterText: "", embedFooterIcon: "", embedImage: "", fields: [], buttons: [] }}
             onChange={(msg) => onUpdate(entry.id, { message: msg })}
             brandColor={brandColor}
             isDark={isDark}
