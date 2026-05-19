@@ -5,7 +5,7 @@ import axios from "axios";
 import UserOverview from "../UserOverview";
 import ServerWelcome from "../ServerWelcome";
 import Overview from "../overview";
-import Credits from "../daily";
+import Credits from "../subscriptions";
 import Settings from "../Settings";
 import RollbackServer from "../RollbackServer";
 import ProModal, { isProModalSkipped } from "../pro";
