@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, Ticket, BarChart3, Loader2, Trophy } from "lucide-react";
+import { ChevronLeft, Ticket, BarChart3, Trophy } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { SkeletonStats } from "@/components/ui/skeleton";
 
 interface TicketOverviewProps {
   isAr: boolean;
@@ -28,7 +29,7 @@ export default function TicketOverview({ isAr, colors, stats, loadingStats, onBa
           <h2 className="font-semibold text-sm">{isAr ? "نظرة عامة" : "Overview"}</h2>
         </div>
         {loadingStats ? (
-          <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin" style={{ color: colors.sub }} /></div>
+          <div className="py-6"><SkeletonStats /></div>
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3">

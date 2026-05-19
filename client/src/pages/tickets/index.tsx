@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { SkeletonSettings, doneLoading } from "@/components/ui/skeleton";
 import TicketOverview from "./TicketOverview";
 import TicketList from "./TicketList";
 
@@ -40,6 +41,7 @@ export default function TicketSettings() {
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
   const { toast } = useToast();
   const [view, setView] = useState<"list" | "edit" | "overview">("list");
+  const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState<any>(null);
   const [loadingStats, setLoadingStats] = useState(false);
   const [subscription, setSubscription] = useState<any>(null);
@@ -152,7 +154,8 @@ export default function TicketSettings() {
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!guildId) return;
+      if (!guildId) { doneLoading(setIsLoading, Date.now()); return; }
+      const loadStart = Date.now();
       try {
         const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
         const h = { Authorization: `Bearer ${session.token}` };
@@ -185,7 +188,7 @@ export default function TicketSettings() {
             }
           } catch {}
         }
-      } catch (err) { console.error(err); }
+      } catch (err) { console.error(err); } finally { doneLoading(setIsLoading, loadStart); }
     };
     fetchData();
   }, [guildId]);
@@ -366,6 +369,14 @@ export default function TicketSettings() {
         onDeletePanel={deletePanel}
         onViewOverview={() => { loadStats(); setView("overview"); }}
       />
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen font-sans" style={{ background: colors.bg }}>
+        <div className="p-4 md:p-8 max-w-xl mx-auto"><SkeletonSettings /></div>
+      </div>
     );
   }
 

@@ -30,6 +30,7 @@ export function registerAuthRoutes(app: Express): void {
       discordId: user.discordId,
       username: user.username,
       avatar: user.avatar,
+      banner: user.banner,
       email: user.email,
       discordToken: !!getDiscordToken(user.token),
       tokenExpiresAt: user.tokenExpiresAt,
@@ -136,7 +137,7 @@ export function registerAuthRoutes(app: Express): void {
 
       const user = createUser(
         discordUser.id, discordUser.username, discordUser.email,
-        discordUser.avatar, accessToken, tokenData.refresh_token,
+        discordUser.avatar, discordUser.banner, accessToken, tokenData.refresh_token,
         discordUser.global_name || discordUser.display_name
       );
 

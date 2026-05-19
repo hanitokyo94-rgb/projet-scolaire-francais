@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { SkeletonStats } from "@/components/ui/skeleton";
 import { Calendar, Download, ChevronDown, ChevronRight, ArrowLeft } from "lucide-react";
 import { PERIOD_OPTS, GROUP_OPTS, classifyActivity } from "./constants";
 import { CapabilitiesTab } from "./components/CapabilitiesTab";
@@ -39,7 +40,7 @@ export default function UsagePage() {
         const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
         const response = await axios.get(`/api/usage/${guildId}`, { headers: { Authorization: `Bearer ${session.token}` } });
         setUsageData(response.data);
-      } catch (err) { console.error("Failed to fetch usage:", err); } finally { setIsLoading(false); }
+      } catch (err) { console.error("Failed to fetch usage:", err); } finally { setTimeout(() => setIsLoading(false), 3000); }
     };
     fetchUsage();
   }, [guildId]);
@@ -83,10 +84,8 @@ export default function UsagePage() {
         <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: border }}>
           <span className="text-lg font-semibold" style={{ color: textPrimary }}>Usage</span>
         </div>
-        <div className="flex-1 px-6 py-6 space-y-4 max-w-4xl mx-auto w-full">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-16 rounded-xl animate-pulse" style={{ background: border }} />
-          ))}
+        <div className="flex-1 px-6 py-6 max-w-4xl mx-auto w-full">
+          <SkeletonStats />
         </div>
       </div>
     );

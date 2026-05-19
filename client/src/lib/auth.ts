@@ -3,6 +3,7 @@ export interface User {
   username: string;
   email: string;
   avatar?: string;
+  banner?: string;
   discordId: string;
   discordToken?: string;
   githubId?: string;

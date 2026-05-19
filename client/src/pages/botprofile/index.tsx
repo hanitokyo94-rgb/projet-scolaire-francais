@@ -4,6 +4,7 @@ import { Loader2, Upload, User, Lock } from "lucide-react";
 import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import ProModal from "@/pages/pro";
 import axios from "axios";
 
@@ -60,7 +61,8 @@ export default function BotProfile() {
 
   useEffect(() => {
     const fetchProfile = async () => {
-      if (!guildId || !isMaxSub) { setIsLoading(false); return; }
+      if (!guildId || !isMaxSub) { doneLoading(setIsLoading, Date.now()); return; }
+      const loadStart = Date.now();
       try {
         const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
         const res = await axios.get(`/api/botprofile/${guildId}`, { headers: { Authorization: `Bearer ${session.token}` } });
@@ -69,7 +71,7 @@ export default function BotProfile() {
           setBotName(p.name || "Drox");
           setAvatarPreview(p.avatar || null);
         }
-      } catch {} finally { setIsLoading(false); }
+      } catch {} finally { doneLoading(setIsLoading, loadStart); }
     };
     if (!loadingSub) fetchProfile();
   }, [guildId, isMaxSub, loadingSub]);
@@ -170,7 +172,10 @@ export default function BotProfile() {
           )}
 
           {/* Content (shown only for MAX) */}
-          {isMaxSub && (
+          {isMaxSub && isLoading && (
+            <div className="py-6"><SkeletonConfig /></div>
+          )}
+          {isMaxSub && !isLoading && (
             <>
               {/* Avatar Upload Card */}
               <div className="p-6 rounded-2xl space-y-5" style={cardStyle} dir={isAr ? "rtl" : "ltr"}>

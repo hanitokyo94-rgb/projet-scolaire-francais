@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import axios from "axios";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import { RULES, DEFAULT_SETTINGS, ACTION_LABELS } from "./constants";
 import { ProtectionRule } from "./components/ProtectionRule";
 import { WhitelistSection } from "./components/WhitelistSection";
@@ -55,6 +56,7 @@ export default function Protection() {
   const [hasChanges, setHasChanges] = useState(false);
   const [guildData, setGuildData] = useState<any>(null);
   const [isAutoAdjusting, setIsAutoAdjusting] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
   const [typingText, setTypingText] = useState("");
@@ -158,11 +160,12 @@ export default function Protection() {
 
   useEffect(() => {
     const fetchProtection = async () => {
-      if (!guildId) return;
+      if (!guildId) { doneLoading(setIsLoading, Date.now()); return; }
+      const loadStart = Date.now();
       try {
         const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
         const token = session.token;
-        if (!token) return;
+        if (!token) { doneLoading(setIsLoading, loadStart); return; }
         const guildResponse = await axios.get(`/api/guilds/${guildId}`, { headers: { Authorization: `Bearer ${token}` } });
         setGuildData(guildResponse.data);
         const response = await axios.get(`/api/protection/${guildId}`, { headers: { Authorization: `Bearer ${token}` } });
@@ -171,7 +174,7 @@ export default function Protection() {
           setInitialSettings(response.data);
           setIsActivated(response.data.activated || false);
         } else setShowIntro(true);
-      } catch { setShowIntro(true); }
+      } catch { setShowIntro(true); } finally { doneLoading(setIsLoading, loadStart); }
     };
     fetchProtection();
   }, [guildId]);
@@ -205,6 +208,14 @@ export default function Protection() {
       return next;
     });
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen p-6" style={{ background: colors.bg }}>
+        <div className="max-w-xl mx-auto"><SkeletonConfig /></div>
+      </div>
+    );
+  }
 
   if (showIntro && !isActivated) {
     const IntroIcon = ({ Icon, title, desc }: { Icon: any; title: string; desc: string }) => (

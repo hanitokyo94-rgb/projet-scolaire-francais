@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import axios from "axios";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { getServerSetupT } from "./constants";
+import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import { LanguageSelect } from "./components/LanguageSelect";
 
 export default function ServerSetup() {
@@ -35,6 +36,7 @@ export default function ServerSetup() {
   const [loadingChannels, setLoadingChannels] = useState(false);
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchSubscription = async () => {
@@ -65,11 +67,12 @@ export default function ServerSetup() {
 
   useEffect(() => {
     const fetchSettings = async () => {
-      if (!guildId) return;
+      if (!guildId) { doneLoading(setIsLoading, Date.now()); return; }
+      const loadStart = Date.now();
       try {
         const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
         const token = session.token;
-        if (!token) return;
+        if (!token) { doneLoading(setIsLoading, loadStart); return; }
         const response = await axios.get(`/api/settings/get`, { headers: { Authorization: `Bearer ${token}` } });
         const allSettings = response.data;
         if (allSettings && allSettings[guildId]) {
@@ -81,7 +84,7 @@ export default function ServerSetup() {
           setSettings(def); setInitialSettings(def);
           await axios.post(`/api/settings/update`, { guildId, Response: "mention", enabled: true, language: "ar", plan: "free" }, { headers: { Authorization: `Bearer ${token}` } });
         }
-      } catch { console.error("Failed to fetch settings"); }
+      } catch { console.error("Failed to fetch settings"); } finally { doneLoading(setIsLoading, loadStart); }
     };
     fetchSettings();
   }, [guildId]);
@@ -143,6 +146,14 @@ export default function ServerSetup() {
   const selectTriggerStyle = { background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0", borderColor: colors.border, color: colors.text };
   const cardStyle: React.CSSProperties = { background: colors.card, border: `1px solid ${colors.border}` };
   const iconBgStyle: React.CSSProperties = { background: isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB" };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen" style={{ background: colors.bg }}>
+        <div className="p-4 md:p-8 max-w-xl mx-auto"><SkeletonConfig /></div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }}>

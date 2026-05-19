@@ -1,26 +1,39 @@
 import { useState, useEffect } from "react";
 
+function getCSSCustomProp(prop: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
+  if (!val) return fallback;
+  if (/^[\d.%\s]+$/.test(val)) return `hsl(${val})`;
+  return val;
+}
+
+function resolveAppVars() {
+  return {
+    bg: getCSSCustomProp("--app-bg", "#111111"),
+    card: getCSSCustomProp("--app-surface", "#1A1A1A"),
+    border: getCSSCustomProp("--app-border", "#2A2A2A"),
+    text: getCSSCustomProp("--app-text", "#F5F5F5"),
+    sub: getCSSCustomProp("--app-muted", "#888888"),
+  };
+}
+
 export function useAppTheme() {
   const [isDark, setIsDark] = useState(
     () => localStorage.getItem("app-theme") === "dark"
   );
+  const [colors, setColors] = useState(resolveAppVars);
 
   useEffect(() => {
+    setColors(resolveAppVars());
     const handler = (e: Event) => {
-      setIsDark((e as CustomEvent).detail?.theme === "dark");
+      const dark = (e as CustomEvent).detail?.theme === "dark";
+      setIsDark(dark);
+      setColors(resolveAppVars());
     };
     window.addEventListener("app-theme-change", handler);
     return () => window.removeEventListener("app-theme-change", handler);
   }, []);
-
-  const colors = {
-    bg:        isDark ? "#111111" : "#F5F5F5",
-    card:      isDark ? "#1C1C1E" : "#FFFFFF",
-    border:    isDark ? "rgba(255,255,255,0.07)" : "#D1D1D1",
-    text:      isDark ? "#F2F2F2" : "#1A1A1A",
-    sub:       isDark ? "#888888" : "#888888",
-    headerBg:  isDark ? "rgba(17,17,17,0.85)" : "rgba(255,255,255,0.92)",
-  };
 
   return { isDark, colors };
 }

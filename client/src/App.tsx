@@ -5,6 +5,7 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppSidebar } from "@/components/app-sidebar";
+import { useAppTheme } from "@/lib/use-app-theme";
 import DashboardPage from "@/pages/Dashboard";
 import UsagePage from "@/pages/Usage";
 import SettingsPage from "@/pages/Settings";
@@ -200,24 +201,63 @@ function Router() {
 
 function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const [location] = useLocation();
+  const { isDark } = useAppTheme();
+  const session = getSession();
+  const user = session?.user;
+
+  const userAvatar = user?.avatar && user?.discordId
+    ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
+    : undefined;
+  const userInitials = user?.username?.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2) || "?";
+
+  const guildId = location.match(/\/dashboard\/([^/]+)/)?.[1];
+  const token = session?.token;
+  let guildIcon: string | undefined;
+  let guildName: string | undefined;
+  if (guildId && token) {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(`guilds_${token}`) || "[]");
+      const g = cached.find((x: any) => x.id === guildId);
+      if (g) {
+        guildIcon = g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : undefined;
+        guildName = g.name;
+      }
+    } catch {}
+  }
+
+  const pageName = location === "/" || location === "/dashboard" ? "Overview" :
+    guildId ? (guildName || guildId) :
+    location.split("/").pop()?.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase()) || "Overview";
 
   return (
-    <header className="flex items-center gap-4 px-5 h-14 sticky top-0 z-30" style={{ background: "transparent" }}>
+    <header className="flex items-center gap-3 px-5 h-14 sticky top-0 z-30" style={{ background: "transparent" }}>
       <button
         data-testid="button-sidebar-toggle"
         onClick={onToggleSidebar}
-        className="w-9 h-9 flex items-center justify-center rounded-xl transition-all"
-        style={{ color: "#C02800", background: "rgba(232,56,13,0.10)" }}
+        className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors hover:bg-black/5"
+        style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
       >
-        <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="3" width="18" height="18" rx="2"/>
           <path d="M9 3v18"/>
         </svg>
       </button>
-      <span className="text-sm font-bold" style={{ color: "#C02800" }}>
-        {location === "/" || location === "/dashboard" ? "Overview" :
-         location.split("/").pop()?.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
-      </span>
+
+      <div className="flex items-center gap-1.5">
+        <div className="w-6 h-6 rounded-full overflow-hidden shrink-0" style={{ background: isDark ? "#3A3A3C" : "#E5E5EA" }}>
+          {guildIcon ? (
+            <img src={guildIcon} alt="" className="w-full h-full object-cover" />
+          ) : userAvatar ? (
+            <img src={userAvatar} alt="" className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-[9px] font-semibold" style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}>{userInitials}</div>
+          )}
+        </div>
+        <span className="text-[13px] font-medium" style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}>/</span>
+        <span className="text-[13px] font-semibold" style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}>
+          {pageName}
+        </span>
+      </div>
       <div className="flex-1" />
     </header>
   );
@@ -274,26 +314,21 @@ function NavigationProvider({ children }: { children: React.ReactNode }) {
 function AppContent() {
   const [location] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [appBg, setAppBg] = useState(() =>
-    localStorage.getItem("app-theme") === "dark" ? "#111111" : "#F5F5F5"
-  );
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("app-theme");
     if (savedTheme === "dark") {
       document.documentElement.setAttribute("data-app-theme", "dark");
-      setAppBg("#111111");
     }
     const handler = (e: any) => {
       const t = e.detail?.theme;
-      if (t === "dark") { document.documentElement.setAttribute("data-app-theme", "dark"); setAppBg("#111111"); }
-      else { document.documentElement.removeAttribute("data-app-theme"); setAppBg("#F5F5F5"); }
+      if (t === "dark") { document.documentElement.setAttribute("data-app-theme", "dark"); }
+      else { document.documentElement.removeAttribute("data-app-theme"); }
     };
     window.addEventListener("app-theme-change", handler as EventListener);
     return () => window.removeEventListener("app-theme-change", handler as EventListener);
   }, []);
 
-  // Tour sidebar control
   useEffect(() => {
     const handler = (e: any) => setSidebarOpen(e.detail?.open ?? false);
     window.addEventListener("tour-sidebar", handler as EventListener);
@@ -307,7 +342,7 @@ function AppContent() {
   }
 
   return (
-    <div className="relative flex h-screen w-full overflow-hidden" style={{ background: appBg }}>
+    <div className="relative flex h-screen w-full overflow-hidden bg-[var(--app-bg)]">
       {/* Backdrop — closes sidebar when clicked */}
       {sidebarOpen && (
         <div

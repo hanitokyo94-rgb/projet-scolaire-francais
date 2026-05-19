@@ -10,6 +10,7 @@ export interface User {
   globalName?: string; // Added for Discord full name
   email: string;
   avatar?: string;
+  banner?: string;
   discordId: string;
   discordToken?: string;
   refreshToken?: string; // Added for Discord Refresh Token
@@ -73,6 +74,7 @@ export function createUser(
   username: string,
   email: string,
   avatar?: string,
+  banner?: string,
   discordToken?: string,
   refreshToken?: string,
   globalName?: string
@@ -92,6 +94,10 @@ export function createUser(
     }
     if (avatar && existingUser.avatar !== avatar) {
       existingUser.avatar = avatar;
+      changed = true;
+    }
+    if (banner && existingUser.banner !== banner) {
+      existingUser.banner = banner;
       changed = true;
     }
     if (username && existingUser.username !== username) {
@@ -121,6 +127,7 @@ export function createUser(
     globalName,
     email,
     avatar,
+    banner,
     discordToken,
     refreshToken,
     discordSecret: process.env.DISCORD_CLIENT_SECRET,

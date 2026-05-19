@@ -10,6 +10,7 @@ import axios from "axios";
 import { TABS, DEFAULT_SETTINGS, uid } from "./constants";
 import { XpSlider } from "./components/XpSlider";
 import { NotifBlock } from "./components/NotifBlock";
+import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 
 export default function Serverlevel() {
   const { isDark, colors } = useAppTheme();
@@ -41,6 +42,7 @@ export default function Serverlevel() {
     if (!guildId) return;
     const load = async () => {
       setIsLoading(true);
+      const loadStart = Date.now();
       try {
         const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
         const headers = { Authorization: `Bearer ${session.token}` };
@@ -62,7 +64,7 @@ export default function Serverlevel() {
       } catch (e) {
         console.error(e);
       } finally {
-        setIsLoading(false);
+        doneLoading(setIsLoading, loadStart);
       }
     };
     load();
@@ -121,8 +123,8 @@ export default function Serverlevel() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: colors.bg }}>
-        <Loader2 className="w-8 h-8 animate-spin" style={{ color: "#E8380D" }} />
+      <div className="p-6 max-w-4xl mx-auto" style={{ background: colors.bg }}>
+        <SkeletonConfig />
       </div>
     );
   }

@@ -3,7 +3,7 @@ import { useParams, useLocation } from "wouter";
 import { getSession } from "@/lib/auth";
 import axios from "axios";
 import UserOverview from "../UserOverview";
-import ServerWelcome from "../ServerWelcome";
+import ServerWelcome from "../../ServerWelcome";
 import Overview from "../overview";
 import Credits from "../subscriptions";
 import Settings from "../Settings";

@@ -1,6 +1,7 @@
 import { getSession } from "@/lib/auth";
 import { useEffect, useState } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { SkeletonList, doneLoading } from "@/components/ui/skeleton";
 
 interface UserOverviewProps {
   lang: string;
@@ -38,6 +39,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
 
   useEffect(() => {
     const loadData = async () => {
+      const loadStart = Date.now();
       try {
         const session = getSession();
         const token = session?.token;
@@ -54,7 +56,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         console.error("Error loading data:", error);
         setTransactions([]);
       } finally {
-        setLoading(false);
+        doneLoading(setLoading, loadStart);
       }
     };
     if (userId) loadData();
@@ -144,11 +146,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         </p>
 
         {loading ? (
-          <div className="space-y-2">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-12 rounded-xl animate-pulse" style={{ background: skeletonBg }} />
-            ))}
-          </div>
+          <SkeletonList items={5} />
         ) : transactions.length === 0 ? (
           <p className={`text-sm py-8 text-center`} style={{ color: colors.sub }}>
             {isAr ? 'لا توجد تحويلات بعد' : 'No transactions yet'}

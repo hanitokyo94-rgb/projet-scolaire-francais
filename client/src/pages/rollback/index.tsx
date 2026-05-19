@@ -16,6 +16,7 @@ import {
   History, RotateCcw, Plus, Trash2, ShieldCheck, FileJson, Layout, UserCheck, Smile
 } from "lucide-react";
 import axios from "axios";
+import { SkeletonListPage, doneLoading } from "@/components/ui/skeleton";
 import { getT, type RestoreOptions } from "./constants";
 import { RestoreDialog } from "./components/RestoreDialog";
 
@@ -28,6 +29,7 @@ export default function RollbackServer() {
   const isAr = lang === "ar";
 
   const [backups, setBackups] = useState<any[]>([]);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedBackup, setSelectedBackup] = useState<any | null>(null);
   const [restoreOpen, setRestoreOpen] = useState(false);
@@ -76,19 +78,22 @@ export default function RollbackServer() {
     }
   };
 
-  const fetchBackups = async () => {
+  const fetchBackups = async (initial = false) => {
     if (!guildId) return;
+    const loadStart = initial ? Date.now() : 0;
     try {
       const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
       const res = await axios.get(`/api/rollback/${guildId}`, {
         headers: { Authorization: `Bearer ${session.token}` }
       });
       setBackups(res.data || []);
-    } catch (err) { console.error("Failed to fetch backups", err); }
+    } catch (err) { console.error("Failed to fetch backups", err); } finally {
+      if (initial) doneLoading(setInitialLoading, loadStart);
+    }
   };
 
   useEffect(() => {
-    fetchBackups();
+    fetchBackups(true);
     const handleLangChange = (e: any) => setLang(e.detail.lang);
     window.addEventListener("lang-change", handleLangChange as EventListener);
     return () => window.removeEventListener("lang-change", handleLangChange as EventListener);
@@ -142,6 +147,14 @@ export default function RollbackServer() {
       setRestoreOpen(false);
     }
   };
+
+  if (initialLoading) {
+    return (
+      <div className="min-h-screen" style={{ background: colors.bg }}>
+        <div className="p-4 md:p-8 max-w-xl mx-auto"><SkeletonListPage /></div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen font-sans selection:bg-white/10" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>

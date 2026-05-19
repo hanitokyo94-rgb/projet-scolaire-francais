@@ -24,6 +24,7 @@ import {
   STEPS, ACTION_TYPES, ROLE_ACTION_TYPES, BUTTON_STYLES,
   mkButton, mkOption, mkSelect, mkReaction, defaultConfig,
 } from "./constants";
+import { SkeletonSettings, doneLoading } from "@/components/ui/skeleton";
 import ActionList from "./ActionList";
 
 export default function CustomActions() {
@@ -33,6 +34,7 @@ export default function CustomActions() {
   const { toast } = useToast();
 
   const [view, setView]       = useState<"list" | "edit">("list");
+  const [isLoading, setIsLoading] = useState(true);
   const [panels, setPanels]   = useState<any[]>([]);
   const [step, setStep]       = useState(1);
   const [config, setConfig]   = useState<any>(defaultConfig(0));
@@ -64,7 +66,8 @@ export default function CustomActions() {
   }, []);
 
   useEffect(() => {
-    if (!guildId) return;
+    if (!guildId) { doneLoading(setIsLoading, Date.now()); return; }
+    const loadStart = Date.now();
     const fetch = async () => {
       try {
         const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
@@ -90,7 +93,7 @@ export default function CustomActions() {
             }
           } catch {}
         }
-      } catch (e) { console.error(e); }
+      } catch (e) { console.error(e); } finally { doneLoading(setIsLoading, loadStart); }
     };
     fetch();
   }, [guildId]);
@@ -215,6 +218,14 @@ export default function CustomActions() {
         setConfig={setConfig} setView={setView} setStep={setStep}
         deletePanel={deletePanel} defaultConfig={defaultConfig}
       />
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen font-sans" style={{ background: colors.bg }}>
+        <div className="p-4 md:p-8 max-w-xl mx-auto"><SkeletonSettings /></div>
+      </div>
     );
   }
 

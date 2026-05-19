@@ -10,6 +10,7 @@ import {
   LogOut, Bell, Trash2, Hash, Clock,   LayoutTemplate, Zap, Smile, Plus, X, Sparkles, Type
 } from "lucide-react";
 import axios from "axios";
+import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import Picker from "@emoji-mart/react";
 import emojiData from "@emoji-mart/data";
 import { O, RED, GREEN, BP, TABS, type Msg, type WS, DEF } from "./constants";
@@ -46,6 +47,7 @@ export default function Welcomesettings() {
   useEffect(() => {
     if (!guildId) return;
     (async () => {
+      const loadStart = Date.now();
       setLoading(true);
       try {
         const ss = JSON.parse(localStorage.getItem("auth_session") || "{}");
@@ -60,7 +62,7 @@ export default function Welcomesettings() {
           setS(m); setInit(JSON.parse(JSON.stringify(m)));
           if (m.image.backgroundPath) setBgUrl(m.image.backgroundPath.startsWith("http") ? m.image.backgroundPath : `/api/welcome/bg-image/${guildId}`);
         } else { const d = JSON.parse(JSON.stringify(DEF)); setS(d); setInit(d); }
-      } catch (e) { console.error(e); } finally { setLoading(false); }
+      } catch (e) { console.error(e); } finally { doneLoading(setLoading, loadStart); }
     })();
   }, [guildId]);
 
@@ -80,14 +82,8 @@ export default function Welcomesettings() {
   const tCh = ch.filter((c: any) => c.type === 0);
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: colors.bg }}>
-      <div className="flex flex-col items-center gap-4">
-        <div className="relative">
-          <Loader2 className="w-8 h-8 animate-spin" style={{ color: O }} />
-          <div className="absolute inset-0 animate-ping opacity-20 rounded-full" style={{ background: O }} />
-        </div>
-        <span className="text-xs font-medium" style={{ color: colors.sub }}>{_("جاري التحميل...", "Loading...")}</span>
-      </div>
+    <div className="p-6 max-w-4xl mx-auto" style={{ background: colors.bg }}>
+      <SkeletonConfig />
     </div>
   );
 

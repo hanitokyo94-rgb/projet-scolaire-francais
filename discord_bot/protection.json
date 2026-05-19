@@ -1,0 +1,68 @@
+{
+  "1492586591418318959": {
+    "enabled": false,
+    "antiSpam": {
+      "enabled": true,
+      "limit": 5,
+      "action": "timeout"
+    },
+    "antiLink": {
+      "enabled": true,
+      "action": "delete"
+    },
+    "antiWords": {
+      "enabled": true,
+      "words": [],
+      "action": "delete"
+    },
+    "antiSwear": {
+      "enabled": true,
+      "words": [
+        "كلمة1",
+        "كلمة2"
+      ],
+      "action": "delete"
+    },
+    "antiRaid": {
+      "enabled": true,
+      "minAccountAgeDays": 7,
+      "action": "kick"
+    },
+    "antiBot": {
+      "enabled": true,
+      "action": "kick"
+    },
+    "antiMassMention": {
+      "enabled": true,
+      "limit": 5,
+      "action": "timeout"
+    },
+    "antiChannelCreate": {
+      "enabled": true,
+      "limit": 3,
+      "action": "kick"
+    },
+    "antiChannelDelete": {
+      "enabled": true,
+      "limit": 2,
+      "action": "ban"
+    },
+    "antiRoleCreate": {
+      "enabled": true,
+      "limit": 3,
+      "action": "kick"
+    },
+    "antiRoleDelete": {
+      "enabled": true,
+      "limit": 2,
+      "action": "ban"
+    },
+    "antiNSFW": {
+      "enabled": false,
+      "action": "delete"
+    },
+    "whitelistedRoles": [],
+    "whitelistedUsers": [],
+    "activated": true
+  }
+}

@@ -4,6 +4,7 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { Users, Bot, Link2, RotateCcw, Loader2, Plus, Trash2, Pencil } from "lucide-react";
+import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import axios from "axios";
 import { O, roleColor, type Role, type InviteRule, type AutoRoleConfig } from "./constants";
 import { RolePicker } from "./components/RolePicker";
@@ -32,6 +33,7 @@ export default function AutoRolePage() {
     if (!guildId) return;
     const load = async () => {
       setIsLoading(true);
+      const loadStart = Date.now();
       try {
         const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
         const h = { Authorization: `Bearer ${session.token}` };
@@ -44,7 +46,7 @@ export default function AutoRolePage() {
         if (loaded.restoreRoles === undefined) loaded.restoreRoles = false;
         setCfg(loaded);
         setInitialCfg(loaded);
-      } catch (e) { console.error(e); } finally { setIsLoading(false); }
+      } catch (e) { console.error(e); } finally { doneLoading(setIsLoading, loadStart); }
     };
     load();
   }, [guildId]);
@@ -77,11 +79,8 @@ export default function AutoRolePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: colors.bg }}>
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-7 h-7 animate-spin" style={{ color: O }} />
-          <span className="text-xs font-medium" style={subColor}>{isAr ? "جاري التحميل..." : "Loading..."}</span>
-        </div>
+      <div className="p-6 max-w-4xl mx-auto" style={{ background: colors.bg }}>
+        <SkeletonConfig />
       </div>
     );
   }

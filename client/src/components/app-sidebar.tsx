@@ -1,40 +1,64 @@
 import { useLocation, Link } from "wouter";
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getSession, clearSession } from "@/lib/auth";
 import { ChevronDown, Check } from "lucide-react";
-import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import SettingsPage from "@/pages/Settings";
-
 const ORANGE = "#E8380D";
 
-function useIsDark() {
-  const [isDark, setIsDark] = useState(() => localStorage.getItem("app-theme") === "dark");
-  useEffect(() => {
-    const h = (e: Event) => setIsDark((e as CustomEvent).detail?.theme === "dark");
-    window.addEventListener("app-theme-change", h);
-    return () => window.removeEventListener("app-theme-change", h);
-  }, []);
-  return isDark;
+function cssVar(name: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  if (!val) return fallback;
+  // HSL components (e.g. "0 0% 94%") → wrap in hsl()
+  if (/^[\d.%\s]+$/.test(val)) return `hsl(${val})`;
+  return val;
 }
 
-function useTheme(isDark: boolean) {
-  return {
-    bg:       isDark ? "#111111" : "#FFFFFF",
-    surface:  isDark ? "#1C1C1C" : "#EFE9E1",
-    surfaceHover: isDark ? "#242424" : "#E4DDD5",
-    card:     isDark ? "#1A1A1A" : "#FFFFFF",
-    text:     isDark ? "#F0EDE8" : "#1A1A1A",
-    muted:    isDark ? "#6B6866" : "#6B6560",
-    border:   isDark ? "#2A2826" : "#C8C0B8",
-    divider:  isDark ? "#252220" : "#D5CEC7",
+function useSidebarTheme() {
+  const [theme, setTheme] = useState(() => ({
+    bg: cssVar("--app-bg", "#111111"),
+    surface: cssVar("--sidebar-accent", "#1C1C1C"),
+    surfaceHover: cssVar("--sidebar-accent", "#242424"),
+    card: cssVar("--app-surface", "#1A1A1A"),
+    text: cssVar("--app-text", "#F0EDE8"),
+    muted: cssVar("--app-muted", "#6B6866"),
+    border: cssVar("--app-border", "#2A2826"),
+    divider: cssVar("--sidebar-border", "#252220"),
     activeText: "#FFFFFF",
-    activeBg:   ORANGE,
-    hoverBg:  isDark ? "rgba(232,56,13,0.10)" : "rgba(232,56,13,0.09)",
-    disabledText: isDark ? "#3A3836" : "#A09890",
+    activeBg: ORANGE,
+    hoverBg: "rgba(232,56,13,0.10)",
+    disabledText: cssVar("--app-muted", "#3A3836"),
     logoutText: "#D0524A",
-    logoutHover: isDark ? "rgba(208,82,74,0.12)" : "rgba(208,82,74,0.09)",
-  };
+    logoutHover: "rgba(208,82,74,0.12)",
+  }));
+
+  useEffect(() => {
+    const refresh = () => {
+      setTheme({
+        bg: cssVar("--app-bg", "#111111"),
+        surface: cssVar("--sidebar-accent", "#1C1C1C"),
+        surfaceHover: cssVar("--sidebar-accent", "#242424"),
+        card: cssVar("--app-surface", "#1A1A1A"),
+        text: cssVar("--app-text", "#F0EDE8"),
+        muted: cssVar("--app-muted", "#6B6866"),
+        border: cssVar("--app-border", "#2A2826"),
+        divider: cssVar("--sidebar-border", "#252220"),
+        activeText: "#FFFFFF",
+        activeBg: ORANGE,
+        hoverBg: "rgba(232,56,13,0.10)",
+        disabledText: cssVar("--app-muted", "#3A3836"),
+        logoutText: "#D0524A",
+        logoutHover: "rgba(208,82,74,0.12)",
+      });
+    };
+    window.addEventListener("app-theme-change", refresh as EventListener);
+    return () => window.removeEventListener("app-theme-change", refresh as EventListener);
+  }, []);
+
+  return theme;
 }
 
 /* ── Custom SVG Icons ──────────────────────────── */
@@ -355,7 +379,7 @@ function ServerSelector({
         className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all duration-200"
         style={{
           background: open ? theme.surfaceHover : theme.surface,
-          border: `1px solid ${open ? ORANGE + "40" : theme.border}`,
+          border: `1px solid ${theme.border}`,
         }}
         onMouseEnter={e => {
           if (!open) (e.currentTarget as HTMLElement).style.background = theme.surfaceHover;
@@ -364,12 +388,14 @@ function ServerSelector({
           if (!open) (e.currentTarget as HTMLElement).style.background = theme.surface;
         }}
       >
-        <Avatar className="w-7 h-7 rounded-lg flex-shrink-0">
-          {currentIcon ? <AvatarImage src={currentIcon} className="rounded-lg object-cover" /> : null}
-          <AvatarFallback className="rounded-lg text-[10px] font-bold text-white" style={{ background: ORANGE }}>
-            {currentInitials}
-          </AvatarFallback>
-        </Avatar>
+        <div className="rounded-lg p-[1.5px]" style={{ background: `linear-gradient(135deg, ${ORANGE}55, ${ORANGE}15)` }}>
+          <Avatar className="w-7 h-7 rounded-[7px] flex-shrink-0">
+            {currentIcon ? <AvatarImage src={currentIcon} className="rounded-[7px] object-cover" /> : null}
+            <AvatarFallback className="rounded-[7px] text-[10px] font-bold text-white" style={{ background: ORANGE }}>
+              {currentInitials}
+            </AvatarFallback>
+          </Avatar>
+        </div>
         <span className="flex-1 text-left text-[13px] font-semibold truncate" style={{ color: theme.text }}>
           {currentLabel}
         </span>
@@ -467,11 +493,11 @@ function ServerSelector({
 
 /* ── Main Sidebar ──────────────────────────────── */
 export function AppSidebar() {
-  const isDark = useIsDark();
-  const theme = useTheme(isDark);
+  const theme = useSidebarTheme();
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
   const [location, setLocation] = useLocation();
   const [renderTick, setRenderTick] = useState(0);
+  const [showSettings, setShowSettings] = useState(false);
 
   // Initialize guilds from localStorage cache immediately — no flash of empty state
   const [guilds, setGuilds] = useState<any[]>(() => {
@@ -648,6 +674,11 @@ export function AppSidebar() {
       ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
       : undefined;
 
+  const userBanner =
+    user?.banner && user?.discordId
+      ? `https://cdn.discordapp.com/banners/${user.discordId}/${user.banner}${user.banner.startsWith("a_") ? ".gif" : ".png"}?size=600`
+      : undefined;
+
   const bannerGuildIcon =
     isDiscordMode && selectedGuild?.icon
       ? `https://cdn.discordapp.com/icons/${selectedGuild.id}/${selectedGuild.icon}.png`
@@ -661,6 +692,7 @@ export function AppSidebar() {
   const categories = isDiscordMode ? discordCategories : personalCategories;
 
   return (
+    <>
     <aside
       className="flex flex-col h-full w-64 select-none overflow-hidden transition-colors duration-300"
       style={{ background: theme.bg, borderRight: `1.5px solid ${theme.border}` }}
@@ -668,51 +700,32 @@ export function AppSidebar() {
     >
       {/* ── Banner + Avatar ── */}
       <div className="relative flex-shrink-0">
-        <div
-          className="h-20 w-full"
-          style={{
-            background: isDiscordMode
-              ? `linear-gradient(135deg, #c02800 0%, #7a1800 100%)`
-              : `linear-gradient(135deg, ${ORANGE} 0%, #b82c09 100%)`,
-          }}
-        >
-          {/* subtle pattern overlay */}
-          <div
-            className="absolute inset-0 opacity-10"
-            style={{
-              backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)",
-              backgroundSize: "24px 24px",
-            }}
-          />
-
+        <div className="h-20 w-full overflow-hidden relative">
+          {userBanner ? (
+            <img src={userBanner} alt="" className="w-full h-full object-cover" />
+          ) : avatarSrc ? (
+            <>
+              <img src={avatarSrc} alt="" className="w-full h-full object-cover scale-150 blur-sm" />
+              <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.65) 100%)' }} />
+            </>
+          ) : (
+            <div className="h-full w-full" style={{
+              background: `linear-gradient(135deg, ${ORANGE}22 0%, transparent 100%)`,
+            }} />
+          )}
+          {userBanner && <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%)' }} />}
           {/* Top-right utilities */}
           <div className="absolute top-2 right-2 flex gap-1 z-20 items-center">
-              <Drawer>
-                <DrawerTrigger asChild>
-                  <button
-                    className="w-7 h-7 rounded-full flex items-center justify-center transition-all hover:bg-black/20"
-                    title="Settings"
-                  >
-                  <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4" stroke="white" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="3"/>
-                    <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-                  </svg>
-                </button>
-              </DrawerTrigger>
-              <DrawerContent
-                className="border-none outline-none p-0 overflow-hidden rounded-t-[28px]"
-                style={{
-                  maxHeight: "92vh",
-                  background: isDark ? "#111111" : "#F2EDE8",
-                  // ensure select portals/renderers stack above drawer backdrop
-                  zIndex: 60,
-                }}
+              <button
+                onClick={() => setShowSettings(true)}
+                className="w-7 h-7 rounded-full flex items-center justify-center transition-all hover:bg-black/20"
+                title="Settings"
               >
-                <div className="overflow-y-auto" style={{ maxHeight: "92vh" }}>
-                  <SettingsPage />
-                </div>
-              </DrawerContent>
-              </Drawer>
+                <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4" stroke="white" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+              </button>
           </div>
         </div>
 
@@ -805,5 +818,45 @@ export function AppSidebar() {
         </button>
       </div>
     </aside>
+
+    {createPortal(
+      <AnimatePresence>
+        {showSettings && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-[70] flex items-end justify-center"
+            style={{ background: "var(--app-overlay)" }}
+            onClick={(e) => { if (e.target === e.currentTarget) setShowSettings(false); }}
+          >
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+              className="w-full sm:max-w-[420px] h-[70vh] shadow-2xl flex flex-col"
+              style={{
+                background: "var(--app-surface)",
+                borderTopLeftRadius: 20,
+                borderTopRightRadius: 20,
+                boxShadow: "0 -8px 40px rgba(0,0,0,0.1)",
+              }}
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="flex justify-center pt-3 pb-1 shrink-0">
+                <div className="w-9 h-1 rounded-full" style={{ background: "var(--app-grabber)" }} />
+              </div>
+              <div className="flex-1 min-h-0">
+                <SettingsPage onClose={() => setShowSettings(false)} />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>,
+      document.body
+    )}
+    </>
   );
 }

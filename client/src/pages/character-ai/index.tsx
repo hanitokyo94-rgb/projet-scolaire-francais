@@ -4,6 +4,7 @@ import { Loader2, Lock, Hash, Check, ChevronDown, Image, FileText, Mic, X, BarCh
 import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import ProModal from "@/pages/pro";
 import axios from "axios";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
@@ -69,6 +70,7 @@ export default function CharacterAI() {
 
   useEffect(() => {
     if (!isMaxSub || !guildId) return;
+    const loadStart = Date.now();
     const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
     const h = { Authorization: `Bearer ${session.token}` };
 
@@ -93,7 +95,7 @@ export default function CharacterAI() {
       setUsage(s.usage || { tokens: 0, requests: 0, imageRequests: 0 });
       setStats(s);
       setChannels((chRes.data || []).filter((ch: any) => ch.type === 0 || ch.type === "text"));
-    }).catch(() => {}).finally(() => setIsLoading(false));
+    }).catch(() => {}).finally(() => doneLoading(setIsLoading, loadStart));
   }, [guildId, isMaxSub]);
 
   const handleSave = async () => {
@@ -155,8 +157,8 @@ export default function CharacterAI() {
           )}
 
           {isMaxSub && isLoading && (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="w-6 h-6 animate-spin" style={{ color: ORANGE }} />
+            <div className="p-6 max-w-4xl mx-auto">
+              <SkeletonConfig />
             </div>
           )}
 
