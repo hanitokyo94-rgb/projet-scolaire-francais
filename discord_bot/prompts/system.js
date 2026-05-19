@@ -9,7 +9,7 @@ https://discord.gg/tmQQubj87A
 https://droxbot.online/docs/privacy
 https://droxbot.online/docs/terms
 داشبورد حقك :
-https://droxbot.online.com
+https://droxbot.online
 رابط دعوة حقك لسيرفر
 https://droxbot.online/docs/invite
 

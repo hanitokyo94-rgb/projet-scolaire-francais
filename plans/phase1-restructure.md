@@ -1,8 +1,8 @@
 # خطة إعادة هيكلة مشروع Dorx Agent Discord
 
 ---
-**آخر تحديث:** 18 مايو 2026
-**الإنجاز الكلي:** ~74% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 3.1 ✅, Phase 3.2 ✅, Phase 3.3 ✅, Phase 3.4 ✅, Phase 3.5 ✅, Phase 5 ✅, Uploads ✅ | المتبقي: Phase 3.6-3.7, 4, 6, 7)
+**آخر تحديث:** 19 مايو 2026
+**الإنجاز الكلي:** ~80% (Sprint 0 ✅, Phase 1 ✅, Phase 2 ✅, Phase 3.1 ✅, Phase 3.2 ✅, Phase 3.3 ✅, Phase 3.4 ✅, Phase 3.5 ✅, Phase 3.6 ✅, Phase 3.7 ✅, Phase 5 ✅, Uploads ✅ | المتبقي: Phase 4, 6, 7)
 ---
 
 ## 🚮 Sprint 0: إزالة ميزة Agent4 بالكامل
@@ -366,25 +366,46 @@ discord_bot/ActionTools/droxy/
 └── interactions.js               # generatePackage, handleButton, render functions
 ```
 
-### 3.6 تقسيم `discord_bot/music_panel.js` (680 سطر)
-
-```
-discord_bot/music/
-├── panel.ts                      # Music control panels
-├── player.ts                     # Playback logic
-├── queue.ts                      # Queue management
-└── search.ts                     # Search + resolve
-```
-
-### 3.7 فصل `discord_bot/prompts.js` (562 سطر)
+### 3.6 ✅ تقسيم `discord_bot/music_panel.js` (680 سطر → 5+1 ملفات)
 
 ```
 discord_bot/
-└── prompts/
-    ├── pro-max.ts                 # نظام PRO/MAX prompt
-    ├── free.ts                    # نظام FREE prompt (من promptschat.js)
-    └── owner-dm.ts                # Owner DM prompt
+├── music/
+│   ├── index.js                  # إعادة تصدير جميع الوحدات
+│   ├── components.js             # buildMusicPanel, buildMusicButtons, buildPlaylistSelect, buildSongSelect
+│   ├── interactions.js           # handleMusicButton, handleMusicSelect, updatePanelMessage
+│   ├── storage.js                # playlists.json — getUserPlaylists, addToFavorites, addToPlaylist, createPlaylist
+│   └── canvas.js                 # generateSongCard — رسم بطاقة الأغنية (720×240px)
+└── lavalink/
+    └── index.js                  # Player + Queue + Search — initLavalink, playMusic, stopMusic, skipTrack,
+                                  # pauseMusic, resumeMusic, showQueue, setVolume, toggleLoop, joinVoice,
+                                  # leaveVoice, getQueue, resolveWithFallback (search + fallback nodes)
 ```
+
+**المستهلكون بعد التحديث:**
+| الملف | قبل | بعد |
+|-------|-----|-----|
+| `handlers/message.handler.js` | `require('../music_panel')` | `require('../music')` ✅ |
+| `handlers/interaction.handler.js` | `require('../music_panel')` | `require('../music')` ✅ |
+| `lavalink/index.js` | داخلي | `require('../music')` لـ updatePanelMessage ✅ |
+
+### 3.7 ✅ فصل `discord_bot/prompts.js` (562 سطر → 4 ملفات)
+
+```
+discord_bot/prompts/
+├── index.js                      # إعادة تصدير: systemPrompt, systemPromptChat, executionSummaryPrompt, systemPromptOwnerDm
+├── system.js                     # systemPrompt — PRO/MAX drox prompt (345 سطر)
+├── chat.js                       # systemPromptChat — FREE Flyt chat prompt + free trial logic (101 سطر)
+├── summary.js                    # executionSummaryPrompt — رسالة ختامية بعد تنفيذ الأكشنز (22 سطر)
+└── owner-dm.js                   # systemPromptOwnerDm — Owner DM prompt + قائمة إجراءات الأونر (106 سطر)
+```
+
+**المستهلكون بعد التحديث:**
+| الملف | قبل | بعد |
+|-------|-----|-----|
+| `services/ai.service.js` (askAI) | `require('../prompts')` | `require('../prompts')` ✅ |
+| `services/ai.service.js` (askOwnerDmAI) | `require('../owner')` | `require('../prompts')` ✅ |
+| `owner/index.js` | prompt مضمّن inline (107 سطر) | `require('../prompts/owner-dm')` ✅ |
 
 ---
 
