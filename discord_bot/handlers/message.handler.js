@@ -26,23 +26,147 @@ function isQuranQuery(query) {
 }
 
 const ACTION_META = {
-  create_role: { icon: '🎭', label: 'أدوار تم إنشاؤها', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  set_role_perms: { icon: '🔐', label: 'صلاحيات رتب', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  add_role_perms: { icon: '➕', label: 'صلاحيات أضيفت', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  remove_role_perms: { icon: '➖', label: 'صلاحيات أزيلت', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  create_text_channel: { icon: '💬', label: 'قنوات نصية', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  create_voice_channel: { icon: '🔊', label: 'قنوات صوتية', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  create_category: { icon: '📁', label: 'فئات', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  create_stage_channel: { icon: '🎙️', label: 'قنوات ستيج', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  delete_channel: { icon: '🗑️', label: 'قنوات حُذفت', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  assign_role: { icon: '👤', label: 'أدوار أُسندت', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  remove_role: { icon: '👤', label: 'أدوار سُحبت', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  set_channel_perms: { icon: '🔒', label: 'صلاحيات قنوات', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  send_message: { icon: '📢', label: 'رسائل أُرسلت', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  send_embed: { icon: '📋', label: 'إيمبدات', extract: r => r.match(/\*\*(.+?)\*\*/) },
-  kick_member: { icon: '🦶', label: 'أعضاء طُردوا', extract: r => r.match(/<@(\d+)>/) },
-  ban_member: { icon: '🔨', label: 'أعضاء حُظروا', extract: r => r.match(/<@(\d+)>/) },
-  mute_member: { icon: '🔇', label: 'أعضاء صُمِّتوا', extract: r => r.match(/<@(\d+)>/) },
+  create_role: { icon: '🎭', label: 'رتبة جديدة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  delete_role: { icon: '🗑️', label: 'رتبة محذوفة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  rename_role: { icon: '✏️', label: 'رتبة معاد تسميتها', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  assign_role: { icon: '👤', label: 'رتبة ممنوحة', extract: r => r.match(/<@(\d+)>/) },
+  remove_role: { icon: '👤', label: 'رتبة مسحوبة', extract: r => r.match(/<@(\d+)>/) },
+  edit_role_perms: { icon: '🔐', label: 'صلاحيات رتبة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  set_role_perms: { icon: '🔐', label: 'صلاحيات رتبة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  set_role_permissions: { icon: '🔐', label: 'صلاحيات رتبة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  add_role_perms: { icon: '➕', label: 'صلاحية مضافة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  remove_role_perms: { icon: '➖', label: 'صلاحية محذوفة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  role_info: { icon: '📋', label: 'معلومات الرتبة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  list_roles: { icon: '📋', label: 'قائمة الرتب', extract: null },
+  set_role_color: { icon: '🎨', label: 'لون الرتبة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  toggle_role: { icon: '🔄', label: 'تبديل الرتبة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  clone_role: { icon: '📋', label: 'رتبة منسوخة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+
+  create_text_channel: { icon: '💬', label: 'قناة نصية جديدة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  create_voice_channel: { icon: '🔊', label: 'قناة صوتية جديدة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  create_category: { icon: '📁', label: 'فئة جديدة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  create_stage_channel: { icon: '🎙️', label: 'قناة ستيج جديدة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  create_forum_channel: { icon: '📋', label: 'قناة منتدى جديدة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  delete_channel: { icon: '🗑️', label: 'قناة محذوفة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  rename_channel: { icon: '✏️', label: 'قناة معاد تسميتها', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  lock_channel: { icon: '🔒', label: 'قناة مقفلة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  unlock_channel: { icon: '🔓', label: 'قناة مفتوحة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  move_channel: { icon: '📦', label: 'قناة منقولة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  move_channel_to_category: { icon: '📦', label: 'قناة منقولة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  channel_info: { icon: '📡', label: 'معلومات القناة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  get_channel_list: { icon: '📋', label: 'قائمة القنوات', extract: null },
+  set_channel_perms: { icon: '🔒', label: 'صلاحيات القناة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  slowmode_channel: { icon: '⏳', label: 'مود البطيء', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  set_channel_slowmode: { icon: '⏳', label: 'مود البطيء', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  set_channel_topic: { icon: '📝', label: 'وصف القناة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  clone_channel: { icon: '📋', label: 'قناة منسوخة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  hide_channel: { icon: '🙈', label: 'قناة مخفية', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  unhide_channel: { icon: '👁️', label: 'قناة ظاهرة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  create_webhook: { icon: '🔗', label: 'ويب هوك', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  create_invite: { icon: '📩', label: 'دعوة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  nuke_channel: { icon: '💣', label: 'قناة مفجرة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+
+  kick: { icon: '🦶', label: 'عضو مطرود', extract: r => r.match(/<@(\d+)>/) },
+  kick_member: { icon: '🦶', label: 'عضو مطرود', extract: r => r.match(/<@(\d+)>/) },
+  ban: { icon: '🔨', label: 'عضو محظور', extract: r => r.match(/<@(\d+)>/) },
+  ban_member: { icon: '🔨', label: 'عضو محظور', extract: r => r.match(/<@(\d+)>/) },
+  unban: { icon: '⚖️', label: 'عضو مرفوع حظره', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  unban_member: { icon: '⚖️', label: 'عضو مرفوع حظره', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  timeout: { icon: '⏰', label: 'عضو في تايم آوت', extract: r => r.match(/<@(\d+)>/) },
+  timeout_member: { icon: '⏰', label: 'عضو في تايم آوت', extract: r => r.match(/<@(\d+)>/) },
+  remove_timeout: { icon: '⏰', label: 'تايم آوت مرفوع', extract: r => r.match(/<@(\d+)>/) },
+  warn: { icon: '⚠️', label: 'تحذير', extract: r => r.match(/<@(\d+)>/) },
+  warn_member: { icon: '⚠️', label: 'تحذير', extract: r => r.match(/<@(\d+)>/) },
+  mute_member: { icon: '🔇', label: 'عضو مكتوم', extract: r => r.match(/<@(\d+)>/) },
+  unmute_member: { icon: '🔊', label: 'كتم مرفوع', extract: r => r.match(/<@(\d+)>/) },
+  get_member_info: { icon: '👤', label: 'معلومات العضو', extract: r => r.match(/<@(\d+)>/) },
+  dm_member: { icon: '💌', label: 'رسالة خاصة', extract: null },
+  set_nickname: { icon: '✏️', label: 'كنية معدلة', extract: r => r.match(/<@(\d+)>/) },
+  move_member: { icon: '🚶', label: 'عضو منقول', extract: r => r.match(/<@(\d+)>/) },
+  deafen_member: { icon: '🔇', label: 'عضو أصم', extract: r => r.match(/<@(\d+)>/) },
+
+  send_message: { icon: '📢', label: 'رسالة مرسلة', extract: null },
+  edit_message: { icon: '✏️', label: 'رسالة معدلة', extract: null },
+  clear_messages: { icon: '🧹', label: 'رسائل محذوفة', extract: null },
+  pin_message: { icon: '📌', label: 'رسالة مثبتة', extract: null },
+  unpin_message: { icon: '📌', label: 'تثبيت مرفوع', extract: null },
+  announce: { icon: '📣', label: 'إعلان', extract: null },
+  announce_to_all: { icon: '📣', label: 'إعلان', extract: null },
+  create_embed: { icon: '📋', label: 'إيمبد', extract: null },
+  send_embed: { icon: '📋', label: 'إيمبد', extract: null },
+
+  play_music: { icon: '🎵', label: 'أغنية', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  stop_music: { icon: '⏹️', label: 'موسيقى موقفة', extract: null },
+  skip_music: { icon: '⏭️', label: 'أغنية متخطاة', extract: null },
+  pause_music: { icon: '⏸️', label: 'موسيقى متوقفة', extract: null },
+  resume_music: { icon: '▶️', label: 'موسيقى مستأنفة', extract: null },
+  show_queue: { icon: '📋', label: 'قائمة الانتظار', extract: null },
+  queue_list: { icon: '📋', label: 'قائمة الانتظار', extract: null },
+  set_volume: { icon: '🔊', label: 'مستوى الصوت', extract: null },
+  toggle_loop: { icon: '🔁', label: 'التكرار', extract: null },
+  loop_queue: { icon: '🔁', label: 'التكرار', extract: null },
+  join_voice: { icon: '📞', label: 'دخل الصوت', extract: null },
+  leave_voice: { icon: '📞', label: 'خرج من الصوت', extract: null },
+
+  create_ticket: { icon: '🎫', label: 'تذكرة جديدة', extract: null },
+  close_ticket: { icon: '🔒', label: 'تذكرة مقفلة', extract: null },
+  add_user_to_ticket: { icon: '👤', label: 'عضو مضاف للتذكرة', extract: r => r.match(/<@(\d+)>/) },
+  remove_user_from_ticket: { icon: '👤', label: 'عضو مطرود من التذكرة', extract: r => r.match(/<@(\d+)>/) },
+  rename_ticket: { icon: '✏️', label: 'تذكرة معاد تسميتها', extract: null },
+
+  create_giveaway: { icon: '🎁', label: 'هدية جديدة', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  end_giveaway: { icon: '🏁', label: 'هدية منتهية', extract: null },
+  reroll_giveaway: { icon: '🔄', label: 'إعادة سحب', extract: null },
+
+  get_server_data: { icon: '⚙️', label: 'بيانات السيرفر', extract: null },
+  get_server_info: { icon: '⚙️', label: 'بيانات السيرفر', extract: null },
+  setup_autorole: { icon: '🤖', label: 'رتبة تلقائية', extract: null },
+  remove_autorole: { icon: '🤖', label: 'رتبة تلقائية ملغية', extract: null },
+  show_autoroles: { icon: '📋', label: 'الرتب التلقائية', extract: null },
+  server_info: { icon: '🖥️', label: 'معلومات السيرفر', extract: null },
+  user_info: { icon: '👤', label: 'معلومات المستخدم', extract: null },
+  edit_server_name: { icon: '✏️', label: 'اسم السيرفر', extract: null },
+  edit_server_icon: { icon: '🖼️', label: 'أيقونة السيرفر', extract: null },
+  edit_server_banner: { icon: '🖼️', label: 'بانر السيرفر', extract: null },
+  boost_status: { icon: '🚀', label: 'حالة البوست', extract: null },
+  member_count: { icon: '👥', label: 'عدد الأعضاء', extract: null },
+  list_emojis: { icon: '😀', label: 'الإيموجيات', extract: null },
+  list_bans: { icon: '🔨', label: 'المحظورين', extract: null },
+  list_invites: { icon: '📩', label: 'الدعوات', extract: null },
+
+  show_rank: { icon: '🏆', label: 'الرتبة', extract: r => r.match(/<@(\d+)>/) },
+  rank: { icon: '🏆', label: 'الرتبة', extract: r => r.match(/<@(\d+)>/) },
+  show_top_level: { icon: '📊', label: 'المتصدرين', extract: null },
+  leaderboard: { icon: '📊', label: 'المتصدرين', extract: null },
+
+  generate_image: { icon: '🎨', label: 'صورة مولدة', extract: null },
+  create_poll: { icon: '📋', label: 'استفتاء', extract: null },
+  show_invite_stats: { icon: '📊', label: 'إحصائيات الدعوات', extract: null },
+  show_staff_points: { icon: '⭐', label: 'نقاط الطاقم', extract: null },
+  add_staff_points: { icon: '⭐', label: 'نقاط طاقم', extract: null },
+
+  deploy: { icon: '📦', label: 'نشر', extract: null },
+  deploy_commands: { icon: '📦', label: 'نشر الأوامر', extract: null },
+  update_bot: { icon: '🔄', label: 'تحديث البوت', extract: null },
+  restart_bot: { icon: '🔄', label: 'إعادة تشغيل', extract: null },
+
+  ping: { icon: '🏓', label: 'بنج', extract: null },
+  say: { icon: '💬', label: 'رسالة', extract: null },
+  calculate: { icon: '🧮', label: 'حساب', extract: null },
+  random_number: { icon: '🎲', label: 'رقم عشوائي', extract: null },
+  choose: { icon: '🤔', label: 'اختيار', extract: null },
+  remind_me: { icon: '⏰', label: 'تذكير', extract: null },
+  weather: { icon: '🌤️', label: 'الطقس', extract: null },
+  translate: { icon: '🌐', label: 'ترجمة', extract: null },
+
+  eval: { icon: '💻', label: 'إيفال', extract: null },
+  exec: { icon: '💻', label: 'أمر', extract: null },
+  shutdown: { icon: '⛔', label: 'إيقاف', extract: null },
+  servers_list: { icon: '📋', label: 'قائمة السيرفرات', extract: null },
+
+  get_warns: { icon: '⚠️', label: 'التنبيهات', extract: r => r.match(/<@(\d+)>/) },
+  clear_warns: { icon: '✅', label: 'تنبيهات محذوفة', extract: r => r.match(/<@(\d+)>/) },
+
   setup_server: { icon: '🏗️', label: 'هيكل السيرفر', extract: () => null },
   lock_server: { icon: '🔒', label: 'إغلاق السيرفر', extract: () => null },
   unlock_server: { icon: '🔓', label: 'فتح السيرفر', extract: () => null },
@@ -83,6 +207,23 @@ function getActionGroup(action) {
   return 'server';
 }
 
+const ALIAS_TO_CANONICAL = {
+  kick: 'kick_member', ban: 'ban_member', unban: 'unban_member',
+  timeout: 'timeout_member', warn: 'warn_member', mute: 'mute_member',
+  unmute: 'unmute_member', announce: 'announce_to_all',
+  show_queue: 'queue_list', toggle_loop: 'loop_queue',
+  get_server_data: 'get_server_info', setup_autorole: 'set_auto_role',
+  remove_autorole: 'disable_auto_role', show_autoroles: 'list_roles',
+  show_rank: 'rank', show_top_level: 'leaderboard',
+  show_invite_stats: 'list_invites', show_staff_points: 'add_staff_points',
+  deploy: 'deploy_commands', edit_role_perms: 'set_role_permissions',
+  move_channel: 'move_channel_to_category', channel_info: 'get_channel_list',
+};
+
+function resolveAction(action) {
+  return ALIAS_TO_CANONICAL[action] || action;
+}
+
 function buildExecutionSummary(report, actionNames, rawActions = []) {
   if (!report || !report.steps || report.steps.length === 0) return '';
   const failedCount = report.steps.filter(s => s.status === 'failed').length;
@@ -96,7 +237,7 @@ function buildExecutionSummary(report, actionNames, rawActions = []) {
     const step = report.steps[i];
     if (step.status !== 'success') continue;
     const action = actionNames[i] || 'action';
-    const meta = ACTION_META[action];
+    const meta = ACTION_META[resolveAction(action)];
     let group = getActionGroup(action);
     if (group === 'music' && isQuranContent) group = 'quran';
     if (!groups[group]) groups[group] = { items: [] };
@@ -119,11 +260,12 @@ function buildExecutionSummary(report, actionNames, rawActions = []) {
     if (data.items.length === 0) continue;
     const grpMeta = ACTION_GROUP_LABELS[groupKey] || { icon: '🔧', label: 'إجراءات' };
     lines.push(`-# ${grpMeta.icon} ${grpMeta.label} (+${data.items.length})`);
-    data.items.forEach((item, idx) => {
-      lines.push(`-# ${idx === data.items.length - 1 ? '└──' : '├──'} ${item}`);
+    data.items.forEach((item) => {
+      lines.push(`-# └── ${item}`);
     });
   }
   if (failedCount > 0) lines.push(`-# ⚠️ فشل ${failedCount} خطوة`);
+  lines.push(`⚡ تم التنفيذ بنجاح!`);
   return lines.join('\n');
 }
 
@@ -163,7 +305,7 @@ async function executeDeployment(message, aiResponse, sentMessage = null) {
       const paramRegex = /(\w+)\s*=\s*([^,\]]+)/g;
       let paramMatch;
       while ((paramMatch = paramRegex.exec(paramsString)) !== null) {
-        params[paramMatch[1].trim()] = paramMatch[2].trim();
+        params[paramMatch[1].trim()] = paramMatch[2].trim().replace(/^["']|["']$/g, '');
       }
       actions.push({ id: `step_${actions.length + 1}`, action: actionName, params });
     }
@@ -191,6 +333,12 @@ async function executeDeployment(message, aiResponse, sentMessage = null) {
     }
     const Executor = require('../core/executor');
     const executor = new Executor(message, message.client);
+    if (sentMessage) {
+        message._progressBase = sentMessage.content;
+        message._progressLines = [];
+        message._progressMsg = sentMessage;
+        await sentMessage.edit(`${sentMessage.content}\n⚙️ preparing plan...`).catch(() => {});
+    }
     const report = await executor.execute({ plan: actions, mode: 'update' });
     const { conversationHistory } = require('../state');
     conversationHistory.delete(message.author.id);
@@ -737,8 +885,7 @@ module.exports = function (client, state) {
           } else {
             const summary = buildExecutionSummary(report, extractedActionNames, actionsInMsg || []);
             const displayExtra = message._actionResult?.displayContent || '';
-            const baseWithSummary = summary ? `${baseResponse}\n${summary}` : (baseResponse || '✅ تم تنفيذ الإجراءات بنجاح');
-            const finalText = displayExtra ? `${baseWithSummary}\n\n${displayExtra}` : baseWithSummary;
+            const finalText = displayExtra ? `${summary || '✅ تم تنفيذ الإجراءات بنجاح'}\n\n${displayExtra}` : (summary || '✅ تم تنفيذ الإجراءات بنجاح');
             const hasMusicAction = extractedActionNames.some(a => a === 'play_music');
             if (hasMusicAction && report.steps.some(s => s.status === 'success')) {
               try {

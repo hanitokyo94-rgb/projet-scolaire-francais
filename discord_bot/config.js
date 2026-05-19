@@ -3,7 +3,7 @@ const path = require('path');
 const config = {
   discordToken: process.env.DISCORD_BOT_TOKEN || '',
   openRouterKey: process.env.OPENROUTER_API_KEY || process.env.KTAI_API_KEY || '',
-  model: 'xai/grok-code-fast-1',
+  model: 'z-ai/glm-5.1',
   imageModel: 'gpt-image-2',
   visionModel: 'meta-llama/llama-3.2-11b-vision-instruct:free',
   imageGenApi: 'https://ktai.koyeb.app/v1/images/generations',
