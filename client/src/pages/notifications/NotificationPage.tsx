@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
@@ -79,6 +79,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
+  const originalIds = useRef<Set<string>>(new Set());
 
   const loadData = useCallback(async () => {
     if (!guildId) { doneLoading(setIsLoading, Date.now()); return; }
@@ -90,7 +91,9 @@ export default function NotificationPage({ platform }: { platform: string }) {
         axios.get(`/api/notifications/${guildId}/${platform}`, { headers: h }).catch(() => ({ data: [] })),
         axios.get(`/api/guilds/${guildId}/channels`, { headers: h }).catch(() => ({ data: [] })),
       ]);
-      setEntries(entriesRes.data || []);
+      const loaded = entriesRes.data || [];
+      setEntries(loaded);
+      originalIds.current = new Set(loaded.map((e: StreamerEntry) => e.id));
       setChannels(chRes.data || []);
     } catch {} finally { doneLoading(setIsLoading, s); }
   }, [guildId, platform]);
@@ -104,7 +107,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
       return;
     }
     const newEntry: StreamerEntry = {
-      id: "",
+      id: "new_" + Date.now() + "_" + streamer.id,
       streamerId: streamer.id,
       streamerName: streamer.name,
       streamerAvatar: streamer.avatar,
@@ -122,7 +125,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
   };
 
   const handleUpdate = (id: string, patch: Partial<StreamerEntry>) => {
-    setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+    setEntries((prev) => prev.map((e) => (e.id === id || e.streamerId === id ? { ...e, ...patch } : e)));
   };
 
   const handleDelete = (id: string) => {
@@ -135,15 +138,23 @@ export default function NotificationPage({ platform }: { platform: string }) {
     try {
       const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
       const h = { Authorization: `Bearer ${session.token}`, "Content-Type": "application/json" };
-      // For each entry: create or update
+      const currentIds = new Set(entries.map((e) => e.id).filter(Boolean));
+
+      // Delete removed entries
+      const toDelete = [...originalIds.current].filter((id) => !currentIds.has(id));
+      await Promise.all(toDelete.map((id) =>
+        axios.delete(`/api/notifications/${guildId}/${platform}/${id}`, { headers: h })
+      ));
+
+      // Create/update entries
       await Promise.all(entries.map((entry) => {
-        if (entry.id) {
+        if (entry.id && !entry.id.startsWith("new_") && originalIds.current.has(entry.id)) {
           return axios.put(`/api/notifications/${guildId}/${platform}/${entry.id}`, entry, { headers: h });
-        } else {
-          return axios.post(`/api/notifications/${guildId}/${platform}`, entry, { headers: h });
         }
+        const { id: _tmp, ...body } = entry;
+        return axios.post(`/api/notifications/${guildId}/${platform}`, body, { headers: h });
       }));
-      // Delete entries that were removed
+
       toast({ title: isAr ? "تم الحفظ" : "Saved", description: isAr ? "تم حفظ جميع الإعدادات" : "All notification settings saved" });
       await loadData();
     } catch {

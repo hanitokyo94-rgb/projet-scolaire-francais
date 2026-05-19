@@ -1,0 +1,1043 @@
+[
+  {
+    "timestamp": "2026-05-19T13:59:47.629Z",
+    "data": {
+      "roles": [
+        {
+          "id": "1492586591418318959",
+          "name": "@everyone",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 0,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1492644567021916366",
+          "name": "Tokyo tools",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1317358560669208607"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1493274554246631534",
+          "name": "dashboard.ejs",
+          "description": null,
+          "permissions": "8",
+          "position": 1,
+          "color": 0,
+          "colors": {
+            "primary_color": 0,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": true,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "tags": {
+            "bot_id": "1493273787888701591"
+          },
+          "flags": 0
+        },
+        {
+          "id": "1506129711284224063",
+          "name": "\"👑 المالك\"",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16766720,
+          "colors": {
+            "primary_color": 16766720,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506129717542129765",
+          "name": "\"🛡️ أدمن\"",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16711680,
+          "colors": {
+            "primary_color": 16711680,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506129724706000976",
+          "name": "\"🔧 مشرف\"",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 65280,
+          "colors": {
+            "primary_color": 65280,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506129734084591617",
+          "name": "\"⭐ VIP\"",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16711935,
+          "colors": {
+            "primary_color": 16711935,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506129739797237771",
+          "name": "\"💎 عضو مميز\"",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 65535,
+          "colors": {
+            "primary_color": 65535,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506129747116294324",
+          "name": "\"🎮 عضو\"",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16777215,
+          "colors": {
+            "primary_color": 16777215,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506135849375629342",
+          "name": "🎫 دعم فني",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 3066993,
+          "colors": {
+            "primary_color": 3066993,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506135856086388806",
+          "name": "🛒 بائع",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 15105570,
+          "colors": {
+            "primary_color": 15105570,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506135862390558803",
+          "name": "📢 مُبلّغ",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506135868354859058",
+          "name": "🎨 مصمم",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 10181046,
+          "colors": {
+            "primary_color": 10181046,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506135874163834930",
+          "name": "💻 مطور",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 1752220,
+          "colors": {
+            "primary_color": 1752220,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506135879226359810",
+          "name": "⚠️ مُحذر",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 15158332,
+          "colors": {
+            "primary_color": 15158332,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506135885455036506",
+          "name": "🔇 مكتوم",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 9807270,
+          "colors": {
+            "primary_color": 9807270,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506137606264590357",
+          "name": "🌟 مؤسس",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16766720,
+          "colors": {
+            "primary_color": 16766720,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506137610664415393",
+          "name": "👁️ مراقب",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506137615454175332",
+          "name": "🎓 متدرب",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 9807270,
+          "colors": {
+            "primary_color": 9807270,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506137619602604045",
+          "name": "✅ موثوق",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 3066993,
+          "colors": {
+            "primary_color": 3066993,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506137624577048739",
+          "name": "🔥 نشيط",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 15158332,
+          "colors": {
+            "primary_color": 15158332,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506137629320544417",
+          "name": "🎁 محظوظ",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 10181046,
+          "colors": {
+            "primary_color": 10181046,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506137633724563610",
+          "name": "📸 مصور",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 1752220,
+          "colors": {
+            "primary_color": 1752220,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506137637935648889",
+          "name": "🎵 منشد",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 15105570,
+          "colors": {
+            "primary_color": 15105570,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506139598177173546",
+          "name": "🏆 بطل",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16766720,
+          "colors": {
+            "primary_color": 16766720,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506139603411931177",
+          "name": "💡 مبدع",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 15844367,
+          "colors": {
+            "primary_color": 15844367,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506139607950163988",
+          "name": "🎯 خبير",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506141753970000005",
+          "name": "🎯 محترف",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506141757774106724",
+          "name": "💼 مدير",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 15158332,
+          "colors": {
+            "primary_color": 15158332,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506141762953941083",
+          "name": "🌟 مميز",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 15844367,
+          "colors": {
+            "primary_color": 15844367,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506142433967341689",
+          "name": "🚀 منطلق",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 3447003,
+          "colors": {
+            "primary_color": 3447003,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506142438702714991",
+          "name": "🎪 محتفل",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 15105570,
+          "colors": {
+            "primary_color": 15105570,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506142443345547448",
+          "name": "🌈 ملون",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 10181046,
+          "colors": {
+            "primary_color": 10181046,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506143160328519771",
+          "name": "💎 ماس",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 65535,
+          "colors": {
+            "primary_color": 65535,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506143165873258596",
+          "name": "⚔️ محارب",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 16729344,
+          "colors": {
+            "primary_color": 16729344,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        },
+        {
+          "id": "1506143172940791858",
+          "name": "🛡️ حامي",
+          "description": null,
+          "permissions": "2248473465835073",
+          "position": 1,
+          "color": 65280,
+          "colors": {
+            "primary_color": 65280,
+            "secondary_color": null,
+            "tertiary_color": null
+          },
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "icon": null,
+          "unicode_emoji": null,
+          "flags": 0
+        }
+      ],
+      "channels": [
+        {
+          "id": "1506133720900436070",
+          "type": 0,
+          "last_message_id": "1506143127398912050",
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "هلا",
+          "parent_id": null,
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 0,
+          "permission_overwrites": [
+            {
+              "id": "1492586591418318959",
+              "type": 0,
+              "allow": "0",
+              "deny": "1024"
+            }
+          ],
+          "nsfw": false
+        },
+        {
+          "id": "1506134040347152476",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"📜 القوانين والمعلومات\"",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134046999052398",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"📢 الإعلانات\"",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134052602908763",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"🛒 المتجر\"",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134058625667083",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"💬 الدردشة العامة\"",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134064472522804",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"🎫 التذاكر\"",
+          "parent_id": null,
+          "position": 4,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134070310993943",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"🔊 صوتي\"",
+          "parent_id": null,
+          "position": 5,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134077009563709",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "القوانين",
+          "parent_id": "1506134040347152476",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 1,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134083304951878",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "معلومات-المتجر",
+          "parent_id": "1506134040347152476",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 2,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134091375050795",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "إعلانات-المنتجات",
+          "parent_id": "1506134046999052398",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 3,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134098014371871",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "العروض-والخصومات",
+          "parent_id": "1506134046999052398",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 4,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134103806705774",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "التحديثات",
+          "parent_id": "1506134046999052398",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 5,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134114288271410",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "قائمة-المنتجات",
+          "parent_id": "1506134052602908763",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 6,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134120537784420",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "طلب-منتج",
+          "parent_id": "1506134052602908763",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 7,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134131958878319",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "تأكيد-الطلبات",
+          "parent_id": "1506134052602908763",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 8,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134138552324198",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "الدفع-والشحن",
+          "parent_id": "1506134052602908763",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 9,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134145888424056",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "دردشة-عامة",
+          "parent_id": "1506134058625667083",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 10,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134154583212122",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "شكاوى-واقتراحات",
+          "parent_id": "1506134058625667083",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 11,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134161176657942",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "صور-وميمز",
+          "parent_id": "1506134058625667083",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 12,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134166843031554",
+          "type": 0,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "إنشاء-تذكرة",
+          "parent_id": "1506134064472522804",
+          "rate_limit_per_user": 0,
+          "topic": null,
+          "position": 13,
+          "permission_overwrites": [],
+          "nsfw": false
+        },
+        {
+          "id": "1506134172950069429",
+          "type": 2,
+          "last_message_id": null,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"دردشة-صوتية\"",
+          "parent_id": "1506134070310993943",
+          "rate_limit_per_user": 0,
+          "bitrate": 64000,
+          "user_limit": 0,
+          "rtc_region": null,
+          "position": 0,
+          "permission_overwrites": [],
+          "nsfw": false
+        }
+      ],
+      "emojis": [],
+      "categories": [
+        {
+          "id": "1506134040347152476",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"📜 القوانين والمعلومات\"",
+          "parent_id": null,
+          "position": 0,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134046999052398",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"📢 الإعلانات\"",
+          "parent_id": null,
+          "position": 1,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134052602908763",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"🛒 المتجر\"",
+          "parent_id": null,
+          "position": 2,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134058625667083",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"💬 الدردشة العامة\"",
+          "parent_id": null,
+          "position": 3,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134064472522804",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"🎫 التذاكر\"",
+          "parent_id": null,
+          "position": 4,
+          "permission_overwrites": []
+        },
+        {
+          "id": "1506134070310993943",
+          "type": 4,
+          "flags": 0,
+          "guild_id": "1492586591418318959",
+          "name": "\"🔊 صوتي\"",
+          "parent_id": null,
+          "position": 5,
+          "permission_overwrites": []
+        }
+      ]
+    }
+  }
+]
