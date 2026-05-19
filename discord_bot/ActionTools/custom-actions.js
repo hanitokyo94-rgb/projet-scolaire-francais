@@ -12,7 +12,7 @@ const {
     MessageFlags,
 } = require("discord.js");
 
-const DATA_PATH = path.join(__dirname, "custom-actions.json");
+const DATA_PATH = path.join(__dirname, '..', 'data', "custom-actions.json");
 
 function loadData() {
     try {

@@ -2,7 +2,7 @@ const { PermissionFlagsBits, ButtonStyle } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
 
-const TICKET_FILE = path.join(__dirname, '..', 'ticket-store.json');
+const TICKET_FILE = path.join(__dirname, '..', '..', 'data', 'ticket-store.json');
 
 function loadTickets() {
     if (!fs.existsSync(TICKET_FILE)) return {};

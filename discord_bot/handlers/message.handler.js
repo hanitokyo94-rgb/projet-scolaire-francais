@@ -885,7 +885,8 @@ module.exports = function (client, state) {
           } else {
             const summary = buildExecutionSummary(report, extractedActionNames, actionsInMsg || []);
             const displayExtra = message._actionResult?.displayContent || '';
-            const finalText = displayExtra ? `${summary || '✅ تم تنفيذ الإجراءات بنجاح'}\n\n${displayExtra}` : (summary || '✅ تم تنفيذ الإجراءات بنجاح');
+            const baseWithSummary = summary ? `${baseResponse}\n${summary}` : (baseResponse || '✅ تم تنفيذ الإجراءات بنجاح');
+            const finalText = displayExtra ? `${baseWithSummary}\n\n${displayExtra}` : baseWithSummary;
             const hasMusicAction = extractedActionNames.some(a => a === 'play_music');
             if (hasMusicAction && report.steps.some(s => s.status === 'success')) {
               try {

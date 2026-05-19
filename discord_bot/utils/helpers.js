@@ -82,64 +82,6 @@ async function searchYoutube(title) {
 }
 
 // ─── Music Queue (Legacy) ─────────────────────────────────────
-const musicQueues = new Map();
-
-function getMusicQueue(guildId) {
-    if (!musicQueues.has(guildId)) {
-        musicQueues.set(guildId, { tracks: [], current: null, loop: false, volume: 100, connection: null, isPlaying: false });
-    }
-    return musicQueues.get(guildId);
-}
-
-async function playNextTrack(guildId, channel) {
-    const q = getMusicQueue(guildId);
-    if (!q || !channel) return;
-
-    if (q.tracks.length === 0) {
-        if (q.connection) {
-            try { q.connection.destroy(); } catch {}
-        }
-        q.isPlaying = false;
-        q.current = null;
-        return;
-    }
-
-    const track = q.tracks.shift();
-    q.current = track;
-
-    try {
-        const { createAudioPlayer, createAudioResource, AudioPlayerStatus, StreamType, entersState } = require('@discordjs/voice');
-        let resource;
-
-        const ytdl = require('@distube/ytdl-core');
-        const stream = ytdl(track.url, { filter: 'audioonly', quality: 'lowestaudio' });
-        resource = createAudioResource(stream, { inputType: StreamType.Arbitrary });
-
-        if (!q.player) {
-            q.player = createAudioPlayer();
-            q.connection.subscribe(q.player);
-        }
-
-        q.player.play(resource);
-        q.isPlaying = true;
-
-        q.player.once(AudioPlayerStatus.Idle, () => {
-            playNextTrack(guildId, channel);
-        });
-
-        q.player.on('error', () => {
-            playNextTrack(guildId, channel);
-        });
-
-        if (channel) {
-            channel.send(`🎵 **جاري التشغيل:** ${track.title}`).catch(() => {});
-        }
-    } catch (e) {
-        console.error('[Music] playNextTrack error:', e.message);
-        playNextTrack(guildId, channel);
-    }
-}
-
 // ─── Discord Resolvers ────────────────────────────────────────
 const ch = (g, id) => g?.channels?.cache?.find(c => c.id === id || c.name === id);
 const ro = (g, id) => g?.roles?.cache?.find(r => r.id === id || r.name === id);
@@ -245,7 +187,7 @@ function buildPermObj(str, val) {
 
 module.exports = {
     getSpotifyToken, resolveSpotifyUrl, searchYoutube,
-    getMusicQueue, playNextTrack, ch, ro, mem,
+    ch, ro, mem,
     resolveChannel, resolveRole, isRoleManageable, isMemberManageable,
     canRequesterManage, canRequesterManageRole, PERMS, buildPermObj
 };

@@ -25,6 +25,7 @@ const {
 const axios = require('axios');
 const fs   = require('fs');
 const path = require('path');
+const { getMusicQueue } = require('../managers/music-queue.manager');
 
 // ══════════════════════════════════════════════════════════════
 //  Timer Manager — إدارة المؤقتات مع حفظ في temp.json
@@ -249,17 +250,6 @@ async function searchYoutube(title) {
         console.warn('[Music] yt-search also failed:', e.message);
     }
     return null;
-}
-
-const musicQueues = new Map();
-
-function getMusicQueue(guildId) {
-    if (!musicQueues.has(guildId)) {
-        musicQueues.set(guildId, {
-            tracks: [], player: null, connection: null, playing: false, volume: 0.5, loop: false,
-        });
-    }
-    return musicQueues.get(guildId);
 }
 
 async function playNextTrack(guildId, channel) {

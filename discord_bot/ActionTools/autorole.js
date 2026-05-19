@@ -1,9 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const AUTOROLE_FILE     = path.join(__dirname, 'autorole.json');
+const AUTOROLE_FILE     = path.join(__dirname, '..', 'data', 'autorole.json');
 const INVITES_FILE      = path.join(__dirname, '..', 'data', 'invites.json');
-const ROLE_BACKUP_FILE  = path.join(__dirname, 'role_backup.json');
+const ROLE_BACKUP_FILE  = path.join(__dirname, '..', 'data', 'role_backup.json');
 
 function loadInviteData() {
     try {
