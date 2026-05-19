@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Loader2, Users } from "lucide-react";
+import { Search, Loader2, Users, AtSign } from "lucide-react";
 
 interface StreamerResult {
   id: string;
@@ -22,6 +22,8 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<StreamerResult[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [manualMode, setManualMode] = useState(false);
+  const [manualHandle, setManualHandle] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -39,6 +41,7 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
     if (q.length < 2) { setResults([]); setError(null); return; }
     setIsSearching(true);
     setError(null);
+    setManualMode(false);
     try {
       const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
       const r = await fetch(`/api/notifications/${platform}/search?q=${encodeURIComponent(q)}`, {
@@ -49,7 +52,12 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
         setResults(data);
       } else {
         setResults(data.results || []);
-        if (data.error) setError(data.error);
+        if (data.error === "manual_entry") {
+          setManualMode(true);
+          setError(null);
+        } else if (data.error) {
+          setError(data.error);
+        }
       }
       setShowResults(true);
     } catch { setResults([]); }
@@ -59,8 +67,25 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
   const handleChange = (val: string) => {
     setQuery(val);
     setError(null);
+    setManualMode(false);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => doSearch(val), 400);
+  };
+
+  const submitManual = () => {
+    const slug = manualHandle.trim().replace(/^@/, "");
+    if (!slug) return;
+    onSelect({
+      id: "kick_" + slug,
+      name: slug,
+      avatar: "",
+      handle: slug,
+      followerCount: 0,
+      platform: "kick",
+    });
+    setManualHandle("");
+    setQuery("");
+    setManualMode(false);
   };
 
   const formatCount = (n: number) => {
@@ -76,20 +101,48 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
 
   return (
     <div ref={ref} className="relative">
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: mutedColor }} />
-        <input
-          value={query}
-          onChange={(e) => handleChange(e.target.value)}
-          onFocus={() => results.length > 0 && setShowResults(true)}
-          placeholder={lang === "ar" ? "ابحث بقناة أو الصق رابط..." : "Search channel or paste link..."}
-          className="w-full h-10 rounded-xl pl-10 pr-4 text-sm outline-none"
-          style={{ background: inputBg, border: `1px solid ${borderColor}`, color: textColor }}
-        />
-        {isSearching && (
-          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin" style={{ color: mutedColor }} />
-        )}
-      </div>
+      {!manualMode ? (
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: mutedColor }} />
+          <input
+            value={query}
+            onChange={(e) => handleChange(e.target.value)}
+            onFocus={() => results.length > 0 && setShowResults(true)}
+            placeholder={lang === "ar" ? "ابحث بقناة أو الصق رابط..." : "Search channel or paste link..."}
+            className="w-full h-10 rounded-xl pl-10 pr-4 text-sm outline-none"
+            style={{ background: inputBg, border: `1px solid ${borderColor}`, color: textColor }}
+          />
+          {isSearching && (
+            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin" style={{ color: mutedColor }} />
+          )}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-xs font-medium" style={{ color: mutedColor }}>
+            {lang === "ar" ? "Kick يمنع البحث عبر API. أدخل اسم القناة يدوياً:" : "Kick blocks API search. Enter channel name manually:"}
+          </p>
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: mutedColor }} />
+              <input
+                value={manualHandle}
+                onChange={(e) => setManualHandle(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && submitManual()}
+                placeholder={lang === "ar" ? "اسم القناة (بدون @)" : "Channel name (without @)"}
+                className="w-full h-10 rounded-xl pl-10 pr-4 text-sm outline-none"
+                style={{ background: inputBg, border: `1px solid ${borderColor}`, color: textColor }}
+              />
+            </div>
+            <button
+              onClick={submitManual}
+              className="h-10 px-4 rounded-xl text-white text-sm font-semibold"
+              style={{ background: "#53FC18" }}
+            >
+              {lang === "ar" ? "إضافة" : "Add"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="mt-2 px-4 py-2.5 rounded-xl text-sm" style={{ background: "rgba(255,59,48,0.1)", color: "#FF3B30", border: "1px solid rgba(255,59,48,0.2)" }}>
@@ -98,7 +151,7 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
       )}
 
       <AnimatePresence>
-        {showResults && results.length > 0 && (
+        {showResults && results.length > 0 && !manualMode && (
           <motion.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}

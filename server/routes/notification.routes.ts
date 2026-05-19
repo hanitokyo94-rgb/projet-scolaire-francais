@@ -81,25 +81,8 @@ export function registerNotificationRoutes(app: Express): void {
           }));
         }
       } else if (platform === "kick") {
-        try {
-          const r = await fetch(`https://kick.com/api/v2/channels?q=${encodeURIComponent(query)}&page=1&per_page=6`, {
-            headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
-          });
-          if (!r.ok) return res.json({ results: [], error: `Kick API error: ${r.status}` });
-          const data: any = await r.json();
-          if (data.data) {
-            results = data.data.map((item: any) => ({
-              id: String(item.id || item.user_id),
-              name: item.user?.name || item.name || "",
-              avatar: item.user?.profile_pic || item?.avatar || "",
-              handle: item.slug || item.user?.slug || "",
-              followerCount: item.followers_count || item.channel?.followers_count || 0,
-              platform: "kick",
-            }));
-          }
-        } catch (e: any) {
-          return res.json({ results: [], error: `Kick API failed: ${e?.message || "network error"}` });
-        }
+        // Kick API blocks server requests (Cloudflare). Fall back to manual entry.
+        return res.json({ results: [], error: "manual_entry", manualPlatform: "kick" });
       } else if (platform === "tiktok") {
         return res.json({ results: [], error: "TikTok search غير متاح حالياً — استخدم YouTube/Twitch/Kick" });
       }
