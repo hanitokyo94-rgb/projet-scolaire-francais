@@ -322,12 +322,9 @@ class InfrastructureExecutor {
     async _sendProgress(step, index, total) {
         try {
             const actionLabel = step.action.replace(/_/g, ' ');
-            const stepLine = `<a:loading:1479773012692828192> ${actionLabel}`;
-            this.message._progressLines.push(stepLine);
-            if (index < total - 1 && index % 3 !== 0) return; // Throttle: update every 3 steps
+            const progressLine = `<a:loading:1479773012692828192> ${index + 1}/${total} ${actionLabel}`;
             const base = this.message._progressBase || '';
-            const progressText = this.message._progressLines.join('\n');
-            const newContent = base + '\n' + progressText;
+            const newContent = base + '\n' + progressLine;
             if (this.message._progressMsg) {
                 await this.message._progressMsg.edit(newContent).catch(() => {});
             }
