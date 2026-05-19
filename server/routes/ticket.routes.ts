@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
-import { getDiscordToken } from "../auth.js";
-import { storage } from "../storage.js";
+import { getDiscordToken } from "../lib/auth.js";
+import { storage } from "../lib/storage.js";
 import fs from "fs";
 import path from "path";
 

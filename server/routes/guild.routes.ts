@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
-import { getDiscordToken } from "../auth.js";
+import { getDiscordToken } from "../lib/auth.js";
 
 const guildsCache = new Map<string, { data: any[]; expiresAt: number }>();
 const GUILDS_CACHE_TTL = 60_000;

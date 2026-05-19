@@ -180,9 +180,9 @@ app.use((req, res, next) => {
   await registerRoutes(httpServer, app);
 
   // Start settings sync service
-  import("./sync-settings");
+  import("./lib/sync-settings");
 
-  const uploadRouter = (await import("./upload")).default;
+  const uploadRouter = (await import("./lib/upload")).default;
   app.use(uploadRouter);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -201,7 +201,7 @@ app.use((req, res, next) => {
   if (process.env.NODE_ENV === "production" || hasBuild) {
     serveStatic(app);
   } else {
-    const { setupVite } = await import("./vite");
+    const { setupVite } = await import("./lib/vite");
     await setupVite(httpServer, app);
   }
 

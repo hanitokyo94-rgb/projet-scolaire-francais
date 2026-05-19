@@ -3,11 +3,11 @@ import path from "path";
 import cors from "cors";
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage.js";
+import { storage } from "./lib/storage.js";
 import { api } from "../shared/routes.js";
 import { z } from "zod";
 import crypto from "crypto";
-import { createUser, findUserByDiscordId, generateSessionToken, storeDiscordToken, getDiscordToken, updateUserToken, getSessionUser, loadUsers, sanitizeUser } from "./auth.js";
+import { createUser, findUserByDiscordId, generateSessionToken, storeDiscordToken, getDiscordToken, updateUserToken, getSessionUser, loadUsers, sanitizeUser } from "./lib/auth.js";
 import { fork } from "child_process";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
@@ -111,8 +111,8 @@ const requireGuildAccess = async (req: Request, res: Response, next: NextFunctio
   }
 };
 
-import { getSettings, getUsageData, saveSettings } from "./getjson.js";
-import { getProtectionSettings, saveProtectionSettings } from "./protection.js";
+import { getSettings, getUsageData, saveSettings } from "./lib/getjson.js";
+import { getProtectionSettings, saveProtectionSettings } from "./lib/protection.js";
 export async function registerRoutes(
   httpServer: Server,
   app: Express

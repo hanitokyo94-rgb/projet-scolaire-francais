@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
-import { getSessionUser, storeDiscordToken, loadUsers, getDiscordToken, sanitizeUser } from "../auth.js";
-import { getSettings, getUsageData, saveSettings } from "../getjson.js";
-import { getProtectionSettings, saveProtectionSettings } from "../protection.js";
+import { getSessionUser, storeDiscordToken, loadUsers, getDiscordToken, sanitizeUser } from "../lib/auth.js";
+import { getSettings, getUsageData, saveSettings } from "../lib/getjson.js";
+import { getProtectionSettings, saveProtectionSettings } from "../lib/protection.js";
 import crypto from "crypto";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";

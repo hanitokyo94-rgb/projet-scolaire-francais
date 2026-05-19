@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, sanitizeUser, getDiscordToken, DISCORD_API_URL } from "./helpers.js";
-import { getSessionUser, generateSessionToken, storeDiscordToken, loadUsers, createUser } from "../auth.js";
+import { getSessionUser, generateSessionToken, storeDiscordToken, loadUsers, createUser } from "../lib/auth.js";
 import path from "path";
 import fs from "fs";
 

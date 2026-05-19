@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { getSessionUser, storeDiscordToken, loadUsers, sanitizeUser } from "../auth.js";
+import { getSessionUser, storeDiscordToken, loadUsers, sanitizeUser } from "../lib/auth.js";
 import { AuthError, PermissionError } from "./error-handler.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
