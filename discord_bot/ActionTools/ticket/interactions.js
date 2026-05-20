@@ -24,6 +24,12 @@ const { createTicketChannel, sendWelcomeMessage } = require('./channel');
 const { sendRatingToFeedbackChannel, collectTranscript, generateHtmlTranscript } = require('./transcript');
 const { sendLogToLogChannel, sendCloseDM } = require('./log-dm');
 
+// ── Cloud DB Migration: transcripts queue dispatch ───────────────────────────
+let transcriptsQueue = null;
+try {
+    transcriptsQueue = require('../../../server/queues/setup.js').transcriptsQueue;
+} catch { /* not yet available */ }
+
 async function handleInteraction(interaction) {
 
     if (!interaction.customId) return;
@@ -567,6 +573,20 @@ async function handleInteraction(interaction) {
                     fresh[guildId].lastClosedTickets.unshift({ ...ticketData, closedAt: Date.now() });
                     fresh[guildId].lastClosedTickets = fresh[guildId].lastClosedTickets.slice(0, 20);
                     await sendLogToLogChannel(client, guild, fresh[guildId], ticketData, closeChannel);
+
+                    // Dispatch async transcript save to BullMQ (non-blocking)
+                    if (transcriptsQueue) {
+                        try {
+                            await transcriptsQueue.add('save-transcript', {
+                                guildId,
+                                channelId,
+                                channelName,
+                                guildName,
+                                ticketData: { ...ticketData },
+                            }, { attempts: 3, removeOnComplete: { age: 86400 } });
+                        } catch { /* graceful degradation */ }
+                    }
+
                     await closeChannel.delete();
                     if (fresh[guildId]?.activeTickets) {
                         delete fresh[guildId].activeTickets[channelId];

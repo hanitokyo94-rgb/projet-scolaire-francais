@@ -76,4 +76,48 @@ export function recordMongoOp(collection: string, op: string, durationMs: number
   mongoOpDuration.observe({ collection, op }, durationMs / 1000);
 }
 
+// ── BullMQ queue metrics ──────────────────────────────────────────────────────
+const bullmqJobsWaiting = new client.Gauge({
+  name: "bullmq_jobs_waiting",
+  help: "BullMQ jobs waiting in queue",
+  labelNames: ["queue"],
+  registers: [register],
+});
+
+const bullmqJobsActive = new client.Gauge({
+  name: "bullmq_jobs_active",
+  help: "BullMQ jobs currently active",
+  labelNames: ["queue"],
+  registers: [register],
+});
+
+const bullmqJobsFailedTotal = new client.Counter({
+  name: "bullmq_jobs_failed_total",
+  help: "Total BullMQ failed jobs",
+  labelNames: ["queue", "reason"],
+  registers: [register],
+});
+
+const discordEventsDuplicateSkipped = new client.Counter({
+  name: "discord_events_duplicate_skipped_total",
+  help: "Discord events skipped due to duplicate lock",
+  registers: [register],
+});
+
+export function recordBullMQWaiting(queue: string, count: number): void {
+  bullmqJobsWaiting.set({ queue }, count);
+}
+
+export function recordBullMQActive(queue: string, count: number): void {
+  bullmqJobsActive.set({ queue }, count);
+}
+
+export function recordBullMQFailed(queue: string, reason: string): void {
+  bullmqJobsFailedTotal.inc({ queue, reason });
+}
+
+export function incDiscordDuplicate(): void {
+  discordEventsDuplicateSkipped.inc();
+}
+
 export { register };

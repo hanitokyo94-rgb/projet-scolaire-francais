@@ -10,6 +10,7 @@ import { getPgPool } from "./db/postgres/client.js";
 import { connectMongo } from "./db/mongo/client.js";
 import { metricsHandler } from "../shared/observability/metrics.js";
 import { getLogger } from "../shared/log/index.js";
+import { maintenanceMiddleware } from "./middleware/maintenance.js";
 
 // ── Auto-setup Nginx for *.droxbot.online ─────────────────────────────────────
 function setupNginx() {
@@ -129,6 +130,7 @@ app.use(
 );
 
 app.use(express.urlencoded({ extended: false, limit: "20mb" }));
+app.use(maintenanceMiddleware);
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -164,6 +166,20 @@ app.use((req, res, next) => {
     }
   });
 
+  next();
+});
+
+// ── CDN cache headers ─────────────────────────────────────────────────────────
+app.use("/assets", (_req, res, next) => {
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  next();
+});
+app.use("/uploads", (_req, res, next) => {
+  res.setHeader("Cache-Control", "public, max-age=604800");
+  next();
+});
+app.use("/api", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
   next();
 });
 
@@ -245,6 +261,32 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
 
 (async () => {
   await registerRoutes(httpServer, app);
+
+  // Bull-board queue UI (admin only)
+  try {
+    const { setupBullBoard } = await import("./middleware/bull-board.js");
+    setupBullBoard(app);
+  } catch (e) {
+    // @bull-board packages not yet installed — skip
+    console.log("[BullBoard] skipped (package not installed)");
+  }
+
+  // Register daily backup repeatable job in cleanup queue
+  try {
+    const { cleanupQueue } = await import("./queues/setup.js");
+    await cleanupQueue.add(
+      "daily-backup",
+      { type: "mongo-backup" },
+      {
+        jobId: "daily-backup",
+        repeat: { cron: "0 3 * * *" }, // 03:00 UTC daily
+        removeOnComplete: { count: 7 },
+      }
+    );
+    console.log("[Cleanup] Daily backup job registered (cron: 0 3 * * *)");
+  } catch (e) {
+    console.log("[Cleanup] Backup job registration skipped:", (e as Error).message);
+  }
 
   // Start settings sync service
   import("./lib/sync-settings");

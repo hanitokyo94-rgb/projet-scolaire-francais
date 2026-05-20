@@ -6,3 +6,11 @@ vite.config.ts.*
 *.tar.gz
 .env
 .git-credentials
+
+# Phase 7 — JSON archive (live data, not committed)
+archive/
+
+# Phase 8 — local backup dumps
+backups/
+*.dump
+*.bak.json

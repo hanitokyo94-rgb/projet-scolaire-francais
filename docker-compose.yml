@@ -79,7 +79,44 @@ services:
     volumes:
       - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
 
+  # ── MinIO (S3-compatible object storage) ──────────────────────────────────
+  minio:
+    image: minio/minio:latest
+    container_name: dorx-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: dorx_minio
+      MINIO_ROOT_PASSWORD: dorx_minio_dev
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # MinIO Console UI
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ── MinIO bucket init (runs once) ─────────────────────────────────────────
+  minio-init:
+    image: minio/mc:latest
+    container_name: dorx-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+        mc alias set local http://minio:9000 dorx_minio dorx_minio_dev &&
+        mc mb --ignore-existing local/dorx-uploads &&
+        mc mb --ignore-existing local/dorx-backups &&
+        mc mb --ignore-existing local/dorx-transcripts &&
+        echo 'MinIO buckets ready'
+      "
+    restart: "no"
+
 volumes:
   pg_data:
   mongo_data:
   redis_data:
+  minio_data:

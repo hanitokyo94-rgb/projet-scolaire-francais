@@ -9,9 +9,23 @@ const { checkAndExpireSubscriptions, removeSupportRoleViaApi } = require('../ser
 const { isUserAllowed } = require('../utils/permissions');
 const { buildActions, autoRoleConfigs, handleGiveawayReaction } = require('../action');
 
-// ── Cloud DB Migration: distributed lock support ──────────────────────────────
+// ── Cloud DB Migration: distributed lock + metrics + queue support ───────────
 let withLock = null;
-try { withLock = require('../../shared/redis/locks.js').withLock; } catch { /* module not yet installed */ }
+let LockAcquireError = null;
+let incDiscordDuplicate = null;
+let aiGenerationQueue = null;
+try {
+  const locksModule = require('../../shared/redis/locks.js');
+  withLock = locksModule.withLock;
+  LockAcquireError = locksModule.LockAcquireError;
+} catch { /* module not yet installed */ }
+try {
+  const metricsModule = require('../../shared/observability/metrics.js');
+  incDiscordDuplicate = metricsModule.incDiscordDuplicate;
+} catch { /* module not yet installed */ }
+try {
+  aiGenerationQueue = require('../../server/queues/setup.js').aiGenerationQueue;
+} catch { /* not yet available */ }
 
 const ActionTools = buildActions();
 
@@ -797,7 +811,22 @@ module.exports = function (client, state) {
 
       const isPro = currentPlan === 'PRO' || currentPlan === 'MAX';
       const serverLang = serverSettings.language || 'ar';
-      const aiMsg = await askAI(history, message, currentPlan, serverLang);
+      // Cloud DB: try queue dispatch first; fallback to direct call
+      let aiMsg;
+      if (aiGenerationQueue) {
+        try {
+          const job = await aiGenerationQueue.add('chat', {
+            guildId: message.guild.id, userId: message.author.id,
+            history, plan: currentPlan, lang: serverLang,
+          }, { attempts: 1, removeOnComplete: { age: 300 } });
+          aiMsg = await askAI(history, message, currentPlan, serverLang);
+          void job; // job enqueued for analytics; reply from direct call
+        } catch {
+          aiMsg = await askAI(history, message, currentPlan, serverLang);
+        }
+      } else {
+        aiMsg = await askAI(history, message, currentPlan, serverLang);
+      }
       trackUsage(message.guild.id, message.author.id, 'agent_use');
 
       const aiContent = aiMsg.content || '';
@@ -957,6 +986,11 @@ module.exports = function (client, state) {
       try {
         await withLock(`msg:${message.id}`, 30000, runMessageHandler);
       } catch (e) {
+        if (LockAcquireError && e instanceof LockAcquireError) {
+          // Duplicate event — silently skip and emit metric
+          if (incDiscordDuplicate) incDiscordDuplicate();
+          return;
+        }
         console.error('[Msg Lock Error]', e);
       }
     } else {

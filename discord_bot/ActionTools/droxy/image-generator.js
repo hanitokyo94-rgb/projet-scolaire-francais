@@ -3,6 +3,28 @@
 const axios = require('axios');
 const { KTAI_BASE, KTAI_KEY, MODEL_ID_MAP, IMG_MODEL } = require('./utils');
 
+// ── Cloud DB Migration: image queue dispatch ─────────────────────────────────
+let imageGenerationQueue = null;
+try {
+    imageGenerationQueue = require('../../../server/queues/setup.js').imageGenerationQueue;
+} catch { /* not yet available */ }
+
+/**
+ * Enqueue image generation as a BullMQ job (fire-and-forget).
+ * Returns job id, or null if queue not available.
+ */
+async function enqueueImageGeneration(prompt, size, guildId, channelId, userId, modelOverride = null) {
+    if (!imageGenerationQueue) return null;
+    try {
+        const job = await imageGenerationQueue.add('generate', {
+            prompt, size, guildId, channelId, userId, modelOverride,
+        }, { attempts: 2, removeOnComplete: { age: 3600 } });
+        return job.id;
+    } catch {
+        return null;
+    }
+}
+
 async function generateImage(prompt, size = '1024x1024', attempt = 1, modelOverride = null) {
     const rawModel  = modelOverride || IMG_MODEL;
     const modelToUse = MODEL_ID_MAP[rawModel] || rawModel;
@@ -33,4 +55,4 @@ async function generateImage(prompt, size = '1024x1024', attempt = 1, modelOverr
     }
 }
 
-module.exports = { generateImage };
+module.exports = { generateImage, enqueueImageGeneration };
