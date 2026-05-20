@@ -1,0 +1,36 @@
+import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { getEnv } from "../../../shared/config/env.js";
+import { getLogger } from "../../../shared/log/index.js";
+
+let pool: Pool | null = null;
+let db: ReturnType<typeof drizzle> | null = null;
+
+export function getPgPool(): Pool {
+  if (pool) return pool;
+  const env = getEnv();
+  pool = new Pool({
+    connectionString: env.DATABASE_URL,
+    max: parseInt(env.PG_POOL_SIZE, 10),
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
+  });
+  pool.on("error", (err) => {
+    getLogger().error({ err }, "pg_pool_error");
+  });
+  return pool;
+}
+
+export function getDb() {
+  if (db) return db;
+  db = drizzle(getPgPool());
+  return db;
+}
+
+export async function closePgPool(): Promise<void> {
+  if (pool) {
+    await pool.end();
+    pool = null;
+    db = null;
+  }
+}
