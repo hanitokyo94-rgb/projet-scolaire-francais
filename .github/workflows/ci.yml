@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  typecheck:
+    name: TypeScript Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  security-audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: npm audit (high+ severity)
+        run: npm audit --audit-level=high
+        continue-on-error: false
+
+  gitleaks:
+    name: Secret Scanning (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  smoke-test:
+    name: Smoke Test (optional)
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [typecheck]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: Run smoke test (dry-run)
+        run: npx tsx scripts/ops/smoke-test.ts --dry-run
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgres://skip' }}
+          MONGO_URI: ${{ secrets.MONGO_URI || 'mongodb://skip' }}
+          REDIS_URL: ${{ secrets.REDIS_URL || 'redis://skip' }}
+          DISCORD_BOT_TOKEN: skip
+          DISCORD_CLIENT_ID: skip
+          DISCORD_CLIENT_SECRET: skip
+          ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY || 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa=' }}
+          JWT_SIGNING_KEY: ${{ secrets.JWT_SIGNING_KEY || 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa=' }}
+        continue-on-error: true

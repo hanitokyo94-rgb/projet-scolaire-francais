@@ -1,0 +1,20 @@
+{
+  "id": null, "uid": "dorx-queues", "title": "Dorx — BullMQ Queues",
+  "tags": ["dorx","queues"], "timezone": "browser", "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "schemaVersion": 39,
+  "panels": [
+    { "id": 1, "title": "Queue Depth (Waiting)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "bullmq_jobs_waiting", "legendFormat": "{{queue}}" }] },
+    { "id": 2, "title": "Active Jobs", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "bullmq_jobs_active", "legendFormat": "{{queue}}" }] },
+    { "id": 3, "title": "Failed Jobs Rate", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [{ "expr": "sum(rate(bullmq_jobs_failed_total[5m])) by (queue,reason)", "legendFormat": "{{queue}} — {{reason}}" }] },
+    { "id": 4, "title": "Total Waiting (all queues)", "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 8 },
+      "targets": [{ "expr": "sum(bullmq_jobs_waiting)", "legendFormat": "total" }] }
+  ]
+}

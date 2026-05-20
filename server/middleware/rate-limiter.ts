@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { RateLimitError } from "./error-handler.js";
+import { incRateLimited } from "../../shared/observability/metrics.js";
 
 interface RateLimitEntry {
   count: number;
@@ -44,12 +45,23 @@ export function rateLimiter(options?: {
 
     entry.count++;
     if (entry.count > maxRequests) {
+      incRateLimited(req.path);
       throw new RateLimitError("Too many requests, please try again later");
     }
 
     next();
   };
 }
+
+/**
+ * Global anonymous rate limiter: 30 req/min per IP on /api/* routes.
+ * Applied only to unauthenticated requests.
+ */
+export const globalAnonLimiter = rateLimiter({
+  windowMs: 60_000,
+  maxRequests: 30,
+  keyPrefix: "anon-global",
+});
 
 export function clearRateLimitStore(prefix?: string): void {
   if (prefix) stores.delete(prefix);

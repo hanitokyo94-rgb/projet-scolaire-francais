@@ -1,0 +1,23 @@
+{
+  "id": null, "uid": "dorx-db-health", "title": "Dorx — DB Health",
+  "tags": ["dorx","database"], "timezone": "browser", "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "schemaVersion": 39,
+  "panels": [
+    { "id": 1, "title": "Query Duration p95 by Store", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum(rate(db_query_duration_seconds_bucket[5m])) by (le,store))", "legendFormat": "{{store}} p95" }],
+      "fieldConfig": { "defaults": { "unit": "s" } } },
+    { "id": 2, "title": "Redis Op Duration p95", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum(rate(redis_op_duration_seconds_bucket[5m])) by (le,op))", "legendFormat": "{{op}} p95" }],
+      "fieldConfig": { "defaults": { "unit": "s" } } },
+    { "id": 3, "title": "MongoDB Op Duration p95", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum(rate(mongo_op_duration_seconds_bucket[5m])) by (le,collection,op))", "legendFormat": "{{collection}}.{{op}} p95" }],
+      "fieldConfig": { "defaults": { "unit": "s" } } },
+    { "id": 4, "title": "Redis Slow Log Entries", "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 8 },
+      "targets": [{ "expr": "redis_slow_log_entries", "legendFormat": "slowlog count" }] }
+  ]
+}

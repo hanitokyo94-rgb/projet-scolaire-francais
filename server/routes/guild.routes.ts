@@ -1,6 +1,9 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
 import { getDiscordToken } from "../lib/auth.js";
+import { rateLimiter } from "../middleware/rate-limiter.js";
+
+const guildDetailLimiter = rateLimiter({ windowMs: 60_000, maxRequests: 60, keyPrefix: "guild-detail" });
 
 const guildsCache = new Map<string, { data: any[]; expiresAt: number }>();
 const GUILDS_CACHE_TTL = 15_000;
@@ -72,7 +75,7 @@ export function registerGuildRoutes(app: Express): void {
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.get("/api/guilds/:guildId", requireAuth, requireGuildAccess, async (req: any, res: Response) => {
+  app.get("/api/guilds/:guildId", requireAuth, requireGuildAccess, guildDetailLimiter, async (req: any, res: Response) => {
     try {
       const { guildId } = req.params;
       const authHeader = req.headers.authorization;

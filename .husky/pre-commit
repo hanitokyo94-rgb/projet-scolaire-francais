@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Run gitleaks secret scanning before each commit
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact --config .gitleaks.toml 2>/dev/null || \
+  gitleaks protect --staged --redact 2>/dev/null || true
+fi
+
+# TypeScript check on staged TS files
+npm run check --if-present

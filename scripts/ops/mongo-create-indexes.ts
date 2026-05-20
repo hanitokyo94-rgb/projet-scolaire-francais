@@ -1,4 +1,6 @@
+// Phase 10.3: MongoDB Performance Indexes
 import { connectMongo, getMongoose } from "../../server/db/mongo/client.js";
+import { getLogger } from "../../shared/log/index.js";
 import {
   AIConversationSchema,
   AIMessageBucketSchema,
@@ -17,7 +19,8 @@ import {
   SystemMetricSchema,
 } from "../../server/db/mongo/schemas/index.js";
 
-async function main() {
+async function main(): Promise<void> {
+  const log = getLogger();
   await connectMongo();
   const mongoose = getMongoose();
 
@@ -42,14 +45,22 @@ async function main() {
   for (const { name, schema } of models) {
     const Model = mongoose.model(name, schema);
     await Model.syncIndexes();
-    console.log(`Synced indexes for ${name}`);
+    log.info({ collection: name }, "indexes_synced");
   }
 
+  // Phase 10.3: extra performance indexes not in schemas
+  const db = mongoose.connection.db;
+  await db.collection("audit_logs").createIndex(
+    { guildId: 1, timestamp: -1 },
+    { background: true, name: "idx_audit_guild_ts" }
+  );
+  log.info("extra_audit_logs_index_created");
+
   await mongoose.disconnect();
-  console.log("All indexes created.");
+  log.info("all_indexes_created");
 }
 
-main().catch((err) => {
-  console.error(err);
+main().catch((err: unknown) => {
+  getLogger().error({ err }, "mongo_index_creation_failed");
   process.exit(1);
 });

@@ -1,0 +1,20 @@
+{
+  "id": null, "uid": "dorx-business", "title": "Dorx — Business Metrics",
+  "tags": ["dorx","business"], "timezone": "browser", "refresh": "5m",
+  "time": { "from": "now-24h", "to": "now" },
+  "schemaVersion": 39,
+  "panels": [
+    { "id": 1, "title": "Active Subscriptions by Plan", "type": "bargauge",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [{ "expr": "active_subscriptions", "legendFormat": "{{plan}}" }] },
+    { "id": 2, "title": "AI Calls/s by Model + Status", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 16, "x": 8, "y": 0 },
+      "targets": [{ "expr": "sum(rate(ai_calls_total[5m])) by (model,status)", "legendFormat": "{{model}} {{status}}" }] },
+    { "id": 3, "title": "AI Tokens/s (Input vs Output)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [{ "expr": "rate(ai_tokens_total[5m])", "legendFormat": "{{direction}}" }] },
+    { "id": 4, "title": "Cache Hit Rate", "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 8 },
+      "targets": [{ "expr": "sum(rate(cache_hits_total[5m])) / (sum(rate(cache_hits_total[5m])) + sum(rate(cache_misses_total[5m]))) * 100", "legendFormat": "hit %" }] }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": null, "uid": "dorx-bot-health", "title": "Dorx — Bot Health",
+  "tags": ["dorx","bot"], "timezone": "browser", "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "schemaVersion": 39,
+  "panels": [
+    { "id": 1, "title": "Discord Events/s", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(rate(discord_events_total[5m])) by (event)", "legendFormat": "{{event}}" }] },
+    { "id": 2, "title": "Duplicate Events Skipped/s", "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "expr": "rate(discord_events_duplicate_skipped_total[5m])", "legendFormat": "skipped/s" }] },
+    { "id": 3, "title": "AI Calls/s by Model", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [{ "expr": "sum(rate(ai_calls_total[5m])) by (model,status)", "legendFormat": "{{model}} {{status}}" }] },
+    { "id": 4, "title": "Active Subscriptions by Plan", "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 8 },
+      "targets": [{ "expr": "active_subscriptions", "legendFormat": "{{plan}}" }] }
+  ]
+}

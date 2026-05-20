@@ -1,8 +1,51 @@
-# Dorx Agent Discord
+# Dorx — Discord Bot SaaS Platform
 
-بوت ديسكورد متكامل مع لوحة تحكم ويب — إدارة السيرفر بالكامل من مكان واحد.
+بوت ديسكورد SaaS متكامل مع لوحة تحكم ويب — إدارة السيرفر بالكامل من مكان واحد.
 
-> **حالة المشروع:** قيد التطوير — هيكلة الكود جارية (40% مكتمل)
+> **حالة المشروع:** 🟢 Phases 0–10 Complete — Production-Ready Cloud-Native Architecture
+
+---
+
+## Quick Start
+
+```bash
+# 1. Clone and install
+git clone https://github.com/your-org/dorx.git && cd dorx
+npm install
+
+# 2. Copy env and configure
+cp .env.example .env
+# Edit .env with your Discord credentials, DB URLs, etc.
+
+# 3. Start all services (Postgres, Mongo, Redis, MinIO, Prometheus, Grafana, Jaeger)
+docker compose up -d
+
+# 4. Run DB migrations
+npm run db:push
+npx tsx scripts/ops/mongo-create-indexes.ts
+
+# 5. Start development server
+npm run dev
+```
+
+## Environment Variables
+
+See [`.env.example`](.env.example) for a full reference. Key variables:
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `MONGO_URI` | MongoDB connection string |
+| `REDIS_URL` | Redis URL (or use `REDIS_SENTINELS`) |
+| `DISCORD_BOT_TOKEN` | Discord bot token |
+| `ENCRYPTION_KEY` | AES-256-GCM key (base64, 32 bytes) |
+| `SENTRY_DSN` | Sentry error tracking DSN |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Jaeger/OTLP endpoint (e.g. `http://localhost:4318`) |
+| `METRICS_TOKEN` | Bearer token to protect `/metrics` endpoint |
+
+## Architecture
+
+See [`docs/architecture/final-system-diagram.md`](docs/architecture/final-system-diagram.md) for a full ASCII diagram of all components.
 
 ---
 
@@ -210,6 +253,29 @@ dorx-agent-discord/
 - **تعدد اللغات** — دعم كامل للعربية، الإنجليزية، الفرنسية — والبوت يرد بلغة المستخدم
 - **أداء عالي** — تحسين سرعة الاتصال، تقليل زمن الاستجابة، منع الـ rate limits والـ crashes
 - **استقرار تام** — معالجة الأخطاء، fallbacks ذكية، Zero-downtime deployments
+
+## Runbook Index
+
+| Runbook | Scenario |
+|---|---|
+| [db-failover.md](docs/runbooks/db-failover.md) | PostgreSQL primary fails |
+| [redis-outage.md](docs/runbooks/redis-outage.md) | Redis master unreachable |
+| [bot-crash.md](docs/runbooks/bot-crash.md) | All bot workers crash |
+| [ddos.md](docs/runbooks/ddos.md) | DDoS / traffic spike |
+| [data-breach.md](docs/runbooks/data-breach.md) | Token leak / data breach |
+| [ai-provider-down.md](docs/runbooks/ai-provider-down.md) | AI provider unavailable |
+| [queue-backlog.md](docs/runbooks/queue-backlog.md) | BullMQ depth > 10K |
+| [restore-postgres.md](docs/runbooks/restore-postgres.md) | PG restore from S3 |
+| [restore-mongo.md](docs/runbooks/restore-mongo.md) | Mongo restore from S3 |
+| [rotate-discord-token.md](docs/runbooks/rotate-discord-token.md) | Zero-downtime token rotation |
+| [json-archive.md](docs/runbooks/json-archive.md) | JSON archive queries |
+| [tail-logs.md](docs/runbooks/tail-logs.md) | Tailing structured logs |
+| [db-tuning.md](docs/runbooks/db-tuning.md) | DB query performance |
+| [redis-keyspace.md](docs/runbooks/redis-keyspace.md) | Redis key layout |
+| [sharding-notes.md](docs/runbooks/sharding-notes.md) | Sharding readiness |
+| [dr-drill-results.md](docs/runbooks/dr-drill-results.md) | DR drill RTO/RPO |
+| [load-test-results.md](docs/runbooks/load-test-results.md) | Load test results |
+| [input-validation-audit.md](docs/runbooks/input-validation-audit.md) | Input validation audit |
 
 ## الترخيص
 

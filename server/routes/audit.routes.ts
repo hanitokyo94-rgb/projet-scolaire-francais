@@ -1,0 +1,64 @@
+import type { Express, Request, Response } from "express";
+import { rateLimiter } from "../middleware/rate-limiter.js";
+import { requireAuth } from "./helpers.js";
+import { requireAdmin } from "../middleware/require-admin.js";
+import { requireBotOwner } from "../middleware/auth.js";
+import { connectMongo } from "../db/mongo/client.js";
+import { getLogger } from "../../shared/log/index.js";
+
+const log = getLogger();
+
+interface AuditQuery {
+  guildId?: string;
+  limit?: string;
+  before?: string;
+}
+
+export function registerAuditRoutes(app: Express): void {
+  /**
+   * GET /api/admin/audit
+   * Returns last N audit log entries for a guild.
+   * - Requires admin auth
+   * - requireBotOwner for cross-guild queries (no guildId specified)
+   */
+  app.get(
+    "/api/admin/audit",
+    requireAuth,
+    requireAdmin,
+    rateLimiter({ windowMs: 60_000, maxRequests: 30, keyPrefix: "audit" }),
+    async (req: Request<unknown, unknown, unknown, AuditQuery>, res: Response) => {
+      try {
+        const { guildId, limit: limitStr, before } = req.query;
+        const limit = Math.min(parseInt(limitStr ?? "50", 10), 200);
+
+        // Cross-guild query requires bot owner
+        if (!guildId) {
+          const ownerId = process.env.BOT_OWNER_ID ?? "1170686818224705607";
+          const user = (req as Request & { user?: { discordId?: string } }).user;
+          if (user?.discordId !== ownerId) {
+            res.status(403).json({ error: "FORBIDDEN", message: "Bot owner required for cross-guild audit" });
+            return;
+          }
+        }
+
+        const mongoose = await connectMongo();
+        const col = mongoose.connection.db.collection("audit_logs");
+
+        const filter: Record<string, unknown> = {};
+        if (guildId) filter["guildId"] = guildId;
+        if (before) filter["timestamp"] = { $lt: new Date(before) };
+
+        const entries = await col
+          .find(filter)
+          .sort({ timestamp: -1 })
+          .limit(limit)
+          .toArray();
+
+        res.json({ entries, count: entries.length });
+      } catch (err: unknown) {
+        log.error({ err }, "audit_query_failed");
+        res.status(500).json({ error: "INTERNAL_ERROR" });
+      }
+    }
+  );
+}

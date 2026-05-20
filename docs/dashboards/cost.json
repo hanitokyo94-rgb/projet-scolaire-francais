@@ -1,0 +1,22 @@
+{
+  "id": null, "uid": "dorx-cost", "title": "Dorx — Cost Dashboard",
+  "tags": ["dorx","cost"], "timezone": "browser", "refresh": "5m",
+  "time": { "from": "now-7d", "to": "now" },
+  "schemaVersion": 39,
+  "panels": [
+    { "id": 1, "title": "AI Tokens/hr (Input vs Output)", "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "rate(ai_tokens_total[1h]) * 3600", "legendFormat": "{{direction}}" }] },
+    { "id": 2, "title": "S3 Storage by Bucket (bytes)", "type": "bargauge",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "s3_bucket_size_bytes", "legendFormat": "{{bucket}}" }],
+      "fieldConfig": { "defaults": { "unit": "bytes" } } },
+    { "id": 3, "title": "AI Cost (30d micro-credits)", "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 8 },
+      "targets": [{ "expr": "cost_ai_tokens_30d", "legendFormat": "30d cost" }] },
+    { "id": 4, "title": "Total Storage Bytes", "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 8 },
+      "targets": [{ "expr": "cost_storage_bytes", "legendFormat": "total" }],
+      "fieldConfig": { "defaults": { "unit": "bytes" } } }
+  ]
+}

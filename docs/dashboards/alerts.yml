@@ -1,0 +1,115 @@
+groups:
+  - name: dorx.api
+    rules:
+      - alert: APIHighErrorRate
+        expr: |
+          rate(http_requests_total{status=~"5.."}[5m])
+          / rate(http_requests_total[5m]) > 0.01
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High API error rate (> 1%)"
+          description: "Error rate is {{ humanizePercentage $value }} over last 5 minutes."
+          runbook_url: "docs/runbooks/db-failover.md"
+
+      - alert: APIHighLatency
+        expr: |
+          histogram_quantile(0.99,
+            rate(http_request_duration_seconds_bucket[10m])
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API p99 latency above 1 second"
+          description: "p99 latency is {{ $value }}s."
+          runbook_url: "docs/runbooks/db-tuning.md"
+
+  - name: dorx.database
+    rules:
+      - alert: PGReplicationLag
+        expr: pg_replication_lag_seconds > 30
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL replication lag > 30s"
+          description: "Replication lag is {{ $value }}s — risk of data loss."
+          runbook_url: "docs/runbooks/db-failover.md"
+
+      - alert: RedisMasterDown
+        expr: up{job="redis"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis master is unreachable"
+          description: "Redis job {{ $labels.instance }} has been down for 30s."
+          runbook_url: "docs/runbooks/redis-outage.md"
+
+  - name: dorx.queues
+    rules:
+      - alert: QueueBacklog
+        expr: bullmq_jobs_waiting > 10000
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "BullMQ queue backlog > 10K jobs"
+          description: "Queue {{ $labels.queue }} has {{ $value }} waiting jobs."
+          runbook_url: "docs/runbooks/queue-backlog.md"
+
+      - alert: BackupMissed
+        expr: |
+          absent_over_time(
+            bullmq_jobs_failed_total{queue="cleanup"}[26h]
+          ) == 1
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Daily backup job not seen in 26 hours"
+          description: "The daily-backup BullMQ job has not run recently."
+          runbook_url: "docs/runbooks/restore-mongo.md"
+
+  - name: dorx.bot
+    rules:
+      - alert: BotShardDown
+        expr: |
+          discord_shard_status{status="ready"} < discord_shard_total
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "One or more Discord bot shards are down"
+          description: "Ready shards: {{ $value }}"
+          runbook_url: "docs/runbooks/bot-crash.md"
+
+  - name: dorx.infra
+    rules:
+      - alert: DiskUsageHigh
+        expr: |
+          node_filesystem_avail_bytes{mountpoint="/"}
+          / node_filesystem_size_bytes{mountpoint="/"} < 0.2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk usage above 80% on /"
+          description: "Available: {{ humanizePercentage $value }}"
+          runbook_url: "docs/runbooks/ddos.md"
+
+  - name: dorx.cost
+    rules:
+      - alert: AICostSpike
+        expr: |
+          rate(ai_tokens_total[1h])
+          > 2 * avg_over_time(rate(ai_tokens_total[1h])[7d:1h])
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI token consumption spike detected"
+          description: "Current rate is more than 2× the 7-day average."
+          runbook_url: "docs/runbooks/ai-provider-down.md"

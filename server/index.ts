@@ -1,3 +1,7 @@
+// ── OTel tracing MUST be first ────────────────────────────────────────────────
+import { initTracing } from "../shared/observability/tracing.js";
+initTracing().catch(() => { /* graceful no-op */ });
+
 import path from "path";
 import fs from "fs";
 import { execSync, spawnSync } from "child_process";
@@ -8,9 +12,10 @@ import { createServer } from "http";
 import { getRedis } from "./db/redis/client.js";
 import { getPgPool } from "./db/postgres/client.js";
 import { connectMongo } from "./db/mongo/client.js";
-import { metricsHandler } from "../shared/observability/metrics.js";
+import { metricsHandler, metricsMiddleware } from "../shared/observability/metrics.js";
 import { getLogger } from "../shared/log/index.js";
 import { maintenanceMiddleware } from "./middleware/maintenance.js";
+import { correlationMiddleware } from "./middleware/correlation.js";
 
 // ── Auto-setup Nginx for *.droxbot.online ─────────────────────────────────────
 function setupNginx() {
@@ -24,7 +29,7 @@ function setupNginx() {
     const appPort = parseInt(process.env.PORT || "1096", 10);
     const nginxAvailable = spawnSync("which", ["nginx"]).status === 0;
     if (!nginxAvailable) {
-      console.log("[Nginx] Nginx غير مثبت — تخطي الإعداد التلقائي");
+      getLogger().info("nginx_not_installed");
       return;
     }
 
@@ -54,14 +59,10 @@ function setupNginx() {
 `;
 
     const currentConf = fs.existsSync(confFile) ? fs.readFileSync(confFile, "utf-8") : "";
-    if (currentConf.trim() === nginxConf.trim()) {
-      console.log(`[Nginx] ✅ الإعداد محدّث بالفعل لـ *.${domain}`);
-      return;
-    }
+    if (currentConf.trim() === nginxConf.trim()) return;
 
     fs.writeFileSync(confFile, nginxConf, "utf-8");
 
-    // Enable site (sites-available/sites-enabled pattern)
     const enabledDir = "/etc/nginx/sites-enabled";
     if (fs.existsSync(enabledDir)) {
       const enabledLink = `${enabledDir}/${domain}`;
@@ -70,49 +71,136 @@ function setupNginx() {
       }
     }
 
-    // Remove default site to avoid conflicts
     for (const def of ["/etc/nginx/sites-enabled/default"]) {
       if (fs.existsSync(def)) {
-        try { fs.unlinkSync(def); } catch {}
+        try { fs.unlinkSync(def); } catch { /* ignore */ }
       }
     }
 
-    // Test and reload nginx
     const test = spawnSync("nginx", ["-t"], { stdio: "pipe" });
     if (test.status === 0) {
       execSync("systemctl reload nginx 2>/dev/null || nginx -s reload 2>/dev/null || true");
-      console.log(`[Nginx] ✅ تم إعداد *.${domain} وإعادة تحميل Nginx`);
+      getLogger().info({ domain }, "nginx_configured");
     } else {
-      console.warn("[Nginx] ⚠️ خطأ في إعداد Nginx:", test.stderr?.toString());
+      getLogger().warn({ stderr: test.stderr?.toString() }, "nginx_config_error");
     }
-  } catch (err: any) {
-    // Non-fatal: app works without nginx (uses internal proxy)
-    console.log("[Nginx] تعذّر الإعداد التلقائي:", err?.message || err);
+  } catch (err: unknown) {
+    getLogger().info({ err: String(err) }, "nginx_setup_skipped");
   }
 }
 
 setupNginx();
 
-process.on("uncaughtException", (err: any) => {
-  const msg = err?.message || "";
-  if (err?.code === "TOKEN_INVALID" || err?.code === "TokenInvalid" || msg?.includes("TOKEN_INVALID") || msg?.toLowerCase().includes("invalid token")) {
-    console.warn("[Server] Caught Discord token error — ignoring to prevent crash.");
+process.on("uncaughtException", (err: Error & { code?: string }) => {
+  const msg = err?.message ?? "";
+  if (
+    err?.code === "TOKEN_INVALID" ||
+    err?.code === "TokenInvalid" ||
+    msg.includes("TOKEN_INVALID") ||
+    msg.toLowerCase().includes("invalid token")
+  ) {
+    getLogger().warn({ code: err.code }, "discord_token_error_ignored");
     return;
   }
-  console.error("[Server] Uncaught exception:", err);
+  getLogger().error({ err }, "uncaught_exception");
+
+  // Capture in Sentry if available
+  try {
+    const Sentry = require("@sentry/node");
+    Sentry.captureException(err);
+  } catch { /* Sentry not installed */ }
 });
 
-process.on("unhandledRejection", (reason: any) => {
-  const msg = reason?.message || "";
-  if (reason?.code === "TOKEN_INVALID" || reason?.code === "TokenInvalid" || msg?.includes("TOKEN_INVALID") || msg?.toLowerCase().includes("invalid token")) {
-    console.warn("[Server] Caught Discord token error — ignoring.");
+process.on("unhandledRejection", (reason: unknown) => {
+  const err = reason as (Error & { code?: string }) | null;
+  const msg = err?.message ?? "";
+  if (
+    err?.code === "TOKEN_INVALID" ||
+    err?.code === "TokenInvalid" ||
+    msg.includes("TOKEN_INVALID") ||
+    msg.toLowerCase().includes("invalid token")
+  ) {
+    getLogger().warn({ code: err?.code }, "discord_token_rejection_ignored");
     return;
   }
-  console.error("[Server] Unhandled rejection:", reason);
+  getLogger().error({ reason }, "unhandled_rejection");
 });
 
 const app = express();
 const httpServer = createServer(app);
+
+// ── Sentry (error tracking) ───────────────────────────────────────────────────
+(async () => {
+  try {
+    const Sentry = await import("@sentry/node");
+    const env = process.env;
+    const dsn = env.SENTRY_DSN;
+    if (dsn) {
+      Sentry.init({
+        dsn,
+        environment: env.NODE_ENV ?? "development",
+        release: env.GIT_SHA,
+        tracesSampleRate: env.NODE_ENV === "production" ? 0.1 : 1.0,
+        integrations: [
+          Sentry.expressIntegration({ app }),
+        ],
+      });
+      getLogger().info("sentry_initialized");
+    }
+  } catch { /* @sentry/node not installed — skip */ }
+})();
+
+// ── Security headers (helmet) ─────────────────────────────────────────────────
+(async () => {
+  try {
+    const helmet = (await import("helmet")).default;
+    const cdnBase = process.env.CDN_BASE_URL ?? "";
+    app.use(
+      helmet({
+        contentSecurityPolicy: {
+          directives: {
+            defaultSrc: ["'self'"],
+            scriptSrc: ["'self'"],
+            styleSrc: ["'self'", "'unsafe-inline'"],
+            imgSrc: ["'self'", "data:", "https://cdn.discordapp.com", cdnBase].filter(Boolean),
+            connectSrc: ["'self'"],
+            frameAncestors: ["'none'"],
+          },
+        },
+        hsts: { maxAge: 31536000, includeSubDomains: true },
+      })
+    );
+    getLogger().info("helmet_applied");
+  } catch { /* helmet not installed — skip */ }
+})();
+
+// ── CORS ──────────────────────────────────────────────────────────────────────
+import cors from "cors";
+
+const ALLOWED_ORIGINS = [
+  process.env.DASHBOARD_URL,
+  process.env.CORS_ORIGIN,
+  // Allow localhost in dev
+  process.env.NODE_ENV !== "production" ? "http://localhost:5173" : undefined,
+  process.env.NODE_ENV !== "production" ? "http://localhost:1096" : undefined,
+].filter(Boolean) as string[];
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow requests with no origin (mobile apps, curl, server-to-server)
+      if (!origin) { callback(null, true); return; }
+      if (ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS: origin ${origin} not allowed`));
+      }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Authorization", "Content-Type", "x-correlation-id"],
+  })
+);
 
 declare module "http" {
   interface IncomingMessage {
@@ -130,7 +218,11 @@ app.use(
 );
 
 app.use(express.urlencoded({ extended: false, limit: "20mb" }));
+
+// ── Middleware stack ──────────────────────────────────────────────────────────
+app.use(correlationMiddleware);
 app.use(maintenanceMiddleware);
+app.use(metricsMiddleware);
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -139,29 +231,28 @@ export function log(message: string, source = "express") {
     second: "2-digit",
     hour12: true,
   });
-
-  console.log(`${formattedTime} [${source}] ${message}`);
+  // Keep console.log for legacy compat with existing callers only
+  process.stdout.write(`${formattedTime} [${source}] ${message}\n`);
 }
 
-app.use((req, res, next) => {
+app.use((req: Request, res: Response, next: NextFunction) => {
   const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
+  const reqPath = req.path;
+  let capturedJsonResponse: Record<string, unknown> | undefined;
 
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
+  const originalResJson = res.json.bind(res);
+  res.json = function (bodyJson: unknown, ...args: unknown[]) {
+    capturedJsonResponse = bodyJson as Record<string, unknown>;
+    return (originalResJson as (...a: unknown[]) => Response)(bodyJson, ...args);
   };
 
   res.on("finish", () => {
     const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
+    if (reqPath.startsWith("/api")) {
+      let logLine = `${req.method} ${reqPath} ${res.statusCode} in ${duration}ms`;
       if (capturedJsonResponse) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
-
       log(logLine);
     }
   });
@@ -183,16 +274,29 @@ app.use("/api", (_req, res, next) => {
   next();
 });
 
-// Static assets for organized uploads
+// Static assets
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
-app.use("/uploads/welcome", express.static(path.join(process.cwd(), "uploads", "welcome")));
-app.use("/uploads/tickets", express.static(path.join(process.cwd(), "uploads", "tickets")));
+app.use(
+  "/uploads/welcome",
+  express.static(path.join(process.cwd(), "uploads", "welcome"))
+);
+app.use(
+  "/uploads/tickets",
+  express.static(path.join(process.cwd(), "uploads", "tickets"))
+);
 
-// Block direct access to JSON files and hidden system files
-app.use((req, res, next) => {
-  const forbiddenPatterns = [/^\/JSON\//, /^\/memory\//, /^\/\.env/, /^\/\.git/, /users\.json$/i];
-  if (forbiddenPatterns.some(pattern => pattern.test(req.path))) {
-    return res.status(403).json({ error: "Access Denied - Security Protection Active" });
+// Block direct access to sensitive files
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const forbiddenPatterns = [
+    /^\/JSON\//,
+    /^\/memory\//,
+    /^\/\.env/,
+    /^\/\.git/,
+    /users\.json$/i,
+  ];
+  if (forbiddenPatterns.some((p) => p.test(req.path))) {
+    res.status(403).json({ error: "Access Denied - Security Protection Active" });
+    return;
   }
   next();
 });
@@ -215,27 +319,42 @@ app.get("/health/ready", async (_req, res) => {
     connectMongo().then((m) => m.connection.db.admin().ping()),
   ]);
   const ok = checks.every((c) => c.status === "fulfilled");
-  res.status(ok ? 200 : 503).json({ ok, checks: checks.map((c, i) => ({
-    name: ["postgres", "redis", "mongo"][i],
-    ok: c.status === "fulfilled",
-  })) });
+  res.status(ok ? 200 : 503).json({
+    ok,
+    checks: checks.map((c, i) => ({
+      name: ["postgres", "redis", "mongo"][i],
+      ok: c.status === "fulfilled",
+    })),
+  });
 });
 
-app.get("/metrics", metricsHandler);
+// /metrics — protected by METRICS_TOKEN bearer if configured
+app.get("/metrics", (req: Request, res: Response, next: NextFunction) => {
+  const token = process.env.METRICS_TOKEN;
+  if (token) {
+    const authHeader = req.headers.authorization ?? "";
+    const provided = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    if (provided !== token) {
+      res.status(401).json({ error: "UNAUTHORIZED" });
+      return;
+    }
+  }
+  next();
+}, metricsHandler);
 
 // ── Graceful shutdown ─────────────────────────────────────────────────────────
 function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
   const shutdown = async (signal: string) => {
-    const log = getLogger();
-    log.info({ signal }, "shutdown_signal");
+    const lg = getLogger();
+    lg.info({ signal }, "shutdown_signal");
     startupComplete = false;
 
     server.close(() => {
-      log.info("server_closed");
+      lg.info("server_closed");
     });
 
     const timer = setTimeout(() => {
-      log.error("shutdown_forced_exit");
+      lg.error("shutdown_forced_exit");
       process.exit(1);
     }, 30000);
 
@@ -245,11 +364,11 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
         import("./db/postgres/client.js").then((m) => m.closePgPool()),
         import("./db/mongo/client.js").then((m) => m.disconnectMongo()),
       ]);
-      log.info("shutdown_complete");
+      lg.info("shutdown_complete");
       clearTimeout(timer);
       process.exit(0);
-    } catch (err) {
-      log.error({ err }, "shutdown_error");
+    } catch (err: unknown) {
+      lg.error({ err }, "shutdown_error");
       clearTimeout(timer);
       process.exit(1);
     }
@@ -266,9 +385,8 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
   try {
     const { setupBullBoard } = await import("./middleware/bull-board.js");
     setupBullBoard(app);
-  } catch (e) {
-    // @bull-board packages not yet installed — skip
-    console.log("[BullBoard] skipped (package not installed)");
+  } catch {
+    getLogger().info("bull_board_skipped");
   }
 
   // Register daily backup repeatable job in cleanup queue
@@ -279,13 +397,13 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
       { type: "mongo-backup" },
       {
         jobId: "daily-backup",
-        repeat: { cron: "0 3 * * *" }, // 03:00 UTC daily
+        repeat: { cron: "0 3 * * *" },
         removeOnComplete: { count: 7 },
       }
     );
-    console.log("[Cleanup] Daily backup job registered (cron: 0 3 * * *)");
-  } catch (e) {
-    console.log("[Cleanup] Backup job registration skipped:", (e as Error).message);
+    getLogger().info("daily_backup_job_registered");
+  } catch (e: unknown) {
+    getLogger().info({ err: String(e) }, "backup_job_skipped");
   }
 
   // Start settings sync service
@@ -294,17 +412,20 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
   const uploadRouter = (await import("./lib/upload")).default;
   app.use(uploadRouter);
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+  // Sentry error handler (must be after routes)
+  try {
+    const Sentry = await import("@sentry/node");
+    app.use(Sentry.expressErrorHandler());
+  } catch { /* Sentry not installed */ }
 
+  // Generic error handler
+  app.use((err: Error & { status?: number; statusCode?: number }, _req: Request, res: Response, _next: NextFunction) => {
+    const status = (err as { status?: number }).status ?? (err as { statusCode?: number }).statusCode ?? 500;
+    const message = err.message ?? "Internal Server Error";
     res.status(status).json({ message });
-    throw err;
+    getLogger().error({ err, status }, "express_error");
   });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
   const distPublicPath = path.join(process.cwd(), "dist", "public");
   const hasBuild = fs.existsSync(distPublicPath);
   if (process.env.NODE_ENV === "production" || hasBuild) {
@@ -314,17 +435,9 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
     await setupVite(httpServer, app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "1096", 10);
   httpServer.listen(
-    {
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    },
+    { port, host: "0.0.0.0", reusePort: true },
     () => {
       log(`serving on port ${port}`);
       startupComplete = true;

@@ -255,5 +255,21 @@ export async function registerRoutes(
     registerNotificationRoutes(app);
   } catch (err) { console.error("Failed to load notification routes:", err); }
 
+  // Audit routes (Phase 9.5)
+  try {
+    const { registerAuditRoutes } = await import("./routes/audit.routes.js");
+    registerAuditRoutes(app);
+  } catch (err) { console.error("Failed to load audit routes:", err); }
+
+  // Global anonymous rate limit: 30 req/min per IP on all /api/* routes (Phase 9.7.6)
+  try {
+    const { globalAnonLimiter } = await import("./middleware/rate-limiter.js");
+    app.use("/api", (req, res, next) => {
+      const auth = req.headers.authorization;
+      if (!auth) return globalAnonLimiter(req, res, next);
+      next();
+    });
+  } catch { /* skip */ }
+
   return httpServer;
 }
