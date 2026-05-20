@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { getRedis } from "../db/redis/client.js";
+import { getQueueRedis } from "../db/redis/queue-client.js";
 import { getLogger } from "../../shared/log/index.js";
 import { recordBullMQFailed } from "../../shared/observability/metrics.js";
 import axios from "axios";
@@ -45,7 +45,7 @@ export const imageWorker = new Worker(
     log.info({ sessionId }, "image_job_done");
     return { imageUrl };
   },
-  { connection: getRedis() }
+  { connection: getQueueRedis() }
 );
 
 imageWorker.on("failed", (job, err) => {

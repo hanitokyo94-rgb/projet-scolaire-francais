@@ -134,7 +134,7 @@ case "$SCENARIO" in
   pg)    drill_pg ;;
   redis) drill_redis ;;
   bot)   drill_bot ;;
-  s3)    drill_s4 ;;
+  s3)    drill_s3 ;;
   all)   drill_pg; drill_redis; drill_bot; drill_s3 ;;
   *)     echo "Usage: $0 [all|pg|redis|bot|s3]"; exit 1 ;;
 esac

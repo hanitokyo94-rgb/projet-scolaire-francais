@@ -1,6 +1,5 @@
 import fs from "fs";
 import path from "path";
-import cors from "cors";
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./lib/storage.js";
@@ -117,8 +116,7 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // CORS for external access
-  app.use(cors());
+  // CORS handled in server/index.ts with proper origin validation
 
   // Start discord bot
   const missingKeys = [];

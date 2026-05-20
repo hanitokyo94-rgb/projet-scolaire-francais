@@ -219,10 +219,33 @@ app.use(
 
 app.use(express.urlencoded({ extended: false, limit: "20mb" }));
 
+// ── CSP ────────────────────────────────────────────────────────────────────────
+
 // ── Middleware stack ──────────────────────────────────────────────────────────
 app.use(correlationMiddleware);
 app.use(maintenanceMiddleware);
 app.use(metricsMiddleware);
+app.use((_req, res, next) => {
+  res.setHeader(
+    "Content-Security-Policy",
+    [
+      "default-src 'self'",
+      "script-src 'self' https://cdn.jsdelivr.net https://cdn.discordapp.com",
+      "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+      "img-src 'self' data: https: blob:",
+      "font-src 'self' https://cdn.jsdelivr.net",
+      "connect-src 'self' https://discord.com wss://gateway.discord.gg",
+      "frame-src 'none'",
+      "object-src 'none'",
+      "upgrade-insecure-requests",
+    ].join("; "),
+  );
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("X-XSS-Protection", "0");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -361,6 +384,7 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
     try {
       await Promise.all([
         import("./db/redis/client.js").then((m) => m.closeRedis()),
+        import("./db/redis/queue-client.js").then((m) => m.closeQueueRedis()),
         import("./db/postgres/client.js").then((m) => m.closePgPool()),
         import("./db/mongo/client.js").then((m) => m.disconnectMongo()),
       ]);

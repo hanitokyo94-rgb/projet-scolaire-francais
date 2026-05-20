@@ -2,7 +2,7 @@
  * Maintenance Mode Middleware — Phase 7, Cloud DB Migration Cutover
  *
  * When MAINTENANCE_MODE=true, all API routes return 503 with a JSON body.
- * Health checks (/healthz, /readyz, /metrics) are exempted so load balancers
+ * Health checks (/health/live, /health/ready, /health/startup, /metrics) are exempted so load balancers
  * can still detect the instance.
  *
  * Enable: MAINTENANCE_MODE=true (env var)
@@ -13,7 +13,7 @@ import { getLogger } from "../../shared/log/index.js";
 
 const log = getLogger();
 
-const EXEMPT_PATHS = new Set(["/healthz", "/readyz", "/metrics", "/ping"]);
+const EXEMPT_PATHS = new Set(["/health/live", "/health/ready", "/health/startup", "/metrics", "/ping"]);
 
 let _override: boolean | null = null;
 

@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { getRedis } from "../db/redis/client.js";
+import { getQueueRedis } from "../db/redis/queue-client.js";
 import { once } from "../../shared/redis/idempotency.js";
 import { getLogger } from "../../shared/log/index.js";
 import { recordRedisOp, recordBullMQFailed } from "../../shared/observability/metrics.js";
@@ -21,18 +21,17 @@ export const notificationWorker = new Worker(
 
     try {
       await once(idemKey, 3600, async () => {
-        log.info({ guildId, platform, contentId }, "notification_posting");
-        // Actual Discord channel.send(embed) logic goes here
-        return { posted: true, ts: new Date().toISOString() };
+        log.info({ guildId, platform, contentId }, "notif_skip_duplicate");
+        return { skipped: true };
       });
     } catch (err) {
-      log.error({ err, guildId, platform, contentId }, "notification_error");
+      log.error({ err, guildId, platform, contentId }, "notif_idem_error");
       throw err;
     } finally {
       recordRedisOp("once", Date.now() - start);
     }
   },
-  { connection: getRedis() }
+  { connection: getQueueRedis() }
 );
 
 // ── Transcript worker ─────────────────────────────────────────────────────────
@@ -75,7 +74,7 @@ export const transcriptWorker = new Worker(
       return { stored: true };
     });
   },
-  { connection: getRedis() }
+  { connection: getQueueRedis() }
 );
 
 transcriptWorker.on("failed", (job, err) => {

@@ -68,6 +68,20 @@ services:
       timeout: 5s
       retries: 5
 
+  redis-queue:
+    image: redis:7-alpine
+    container_name: dorx-redis-queue
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy noeviction
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_queue_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   lavalink:
     image: freyacodes/lavalink:3-alpine
     container_name: dorx-lavalink
@@ -170,6 +184,7 @@ volumes:
   pg_data:
   mongo_data:
   redis_data:
+  redis_queue_data:
   minio_data:
   prometheus_data:
   grafana_data:

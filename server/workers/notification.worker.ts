@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { getRedis } from "../db/redis/client.js";
+import { getQueueRedis } from "../db/redis/queue-client.js";
 import { once } from "../../shared/redis/idempotency.js";
 import { getLogger } from "../../shared/log/index.js";
 import { recordRedisOp } from "../../shared/observability/metrics.js";
@@ -36,5 +36,5 @@ export const notificationWorker = new Worker(
       recordRedisOp("once", Date.now() - start);
     }
   },
-  { connection: getRedis() }
+  { connection: getQueueRedis() }
 );

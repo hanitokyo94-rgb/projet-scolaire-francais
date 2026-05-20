@@ -7,6 +7,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   SERVICE_NAME: z.string().default("dorx-api"),
   INSTANCE_ID: z.string().default(() => crypto.randomUUID()),
+  REGION: z.string().default("default"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
   PORT: z.string().default("1096"),
 
@@ -21,6 +22,8 @@ const envSchema = z.object({
   REDIS_SENTINELS: z.string().optional(),
   REDIS_MASTER_NAME: z.string().default("dorx-master"),
   REDIS_PASSWORD: z.string().optional(),
+
+  BULL_REDIS_URL: z.string().optional(),
 
   DISCORD_BOT_TOKEN: z.string().min(1, "DISCORD_BOT_TOKEN is required"),
   DISCORD_CLIENT_ID: z.string().min(1, "DISCORD_CLIENT_ID is required"),

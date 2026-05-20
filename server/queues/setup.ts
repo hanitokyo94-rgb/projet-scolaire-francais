@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import { getRedis } from "../db/redis/client.js";
+import { getQueueRedis } from "../db/redis/queue-client.js";
 
 const defaultOpts = {
   attempts: 5,
@@ -8,40 +8,19 @@ const defaultOpts = {
   removeOnFail: { age: 7 * 24 * 3600 },
 };
 
+const conn = { connection: getQueueRedis() };
+
 export const aiGenerationQueue = new Queue("ai-generation", {
-  connection: getRedis(),
+  ...conn,
   defaultJobOptions: defaultOpts,
 });
 
-export const imageGenerationQueue = new Queue("image-generation", {
-  connection: getRedis(),
-  defaultJobOptions: defaultOpts,
-});
-
-export const notificationsQueue = new Queue("notifications", {
-  connection: getRedis(),
-  defaultJobOptions: defaultOpts,
-});
-
-export const transcriptsQueue = new Queue("transcripts", {
-  connection: getRedis(),
-  defaultJobOptions: defaultOpts,
-});
-
-export const cleanupQueue = new Queue("cleanup", {
-  connection: getRedis(),
-  defaultJobOptions: defaultOpts,
-});
-
-export const analyticsRollupQueue = new Queue("analytics-rollup", {
-  connection: getRedis(),
-  defaultJobOptions: defaultOpts,
-});
-
-export const webhooksOutQueue = new Queue("webhooks-out", {
-  connection: getRedis(),
-  defaultJobOptions: defaultOpts,
-});
+export const imageGenerationQueue = new Queue("image-generation", { ...conn, defaultJobOptions: defaultOpts });
+export const notificationsQueue = new Queue("notifications", { ...conn, defaultJobOptions: defaultOpts });
+export const transcriptsQueue = new Queue("transcripts", { ...conn, defaultJobOptions: defaultOpts });
+export const cleanupQueue = new Queue("cleanup", { ...conn, defaultJobOptions: defaultOpts });
+export const analyticsRollupQueue = new Queue("analytics-rollup", { ...conn, defaultJobOptions: defaultOpts });
+export const webhooksOutQueue = new Queue("webhooks-out", { ...conn, defaultJobOptions: defaultOpts });
 
 export async function closeQueues(): Promise<void> {
   await Promise.all([

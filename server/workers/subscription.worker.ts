@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { getRedis } from "../db/redis/client.js";
+import { getQueueRedis } from "../db/redis/queue-client.js";
 import { withLock, LockAcquireError } from "../../shared/redis/locks.js";
 import { getLogger } from "../../shared/log/index.js";
 import fs from "fs";
@@ -88,5 +88,5 @@ export const subscriptionRenewalWorker = new Worker(
       }
     }
   },
-  { connection: getRedis() }
+  { connection: getQueueRedis() }
 );
