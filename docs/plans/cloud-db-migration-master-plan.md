@@ -9,7 +9,7 @@
 **النطاق:** Backend Infrastructure · Data Layer · Distributed Systems · Cloud Migration
 **المالكون:** Platform / Infra / Backend Architecture
 **الاعتمادات السابقة:** [`docs/plans/phase1-restructure.md`](./phase1-restructure.md)
-**الحالة العامة:** 🏁 Phases 0–13 COMPLETE — All Infrastructure Code, Documentation & Scripts Ready for Production Deployment
+**الحالة العامة:** 🏁 Phases 0–14 COMPLETE — Full Kubernetes-Native Production Architecture
 
 ---
 
@@ -2304,6 +2304,116 @@ async function verifyEntity(entity: string) {
 
 ---
 
+### Phase 14 — Kubernetes & Helm Production Deployment (W13)
+
+**Goal:** تحويل بيئة `docker-compose` إلى Helm chart إنتاجي متكامل على Kubernetes، مع CD pipeline، External Secrets Operator، Prometheus ServiceMonitor، NetworkPolicies، وRBAC.
+
+**المشكلة:** docker-compose صالح للـ development فقط. لا يدعم HPA، PDB، Ingress TLS، أو secrets management على مستوى الـ cluster.
+
+**الحل:**
+```
+k8s/
+├── namespace.yaml
+└── helm/
+    ├── Chart.yaml
+    ├── values.yaml
+    ├── values.production.yaml
+    └── templates/
+        ├── _helpers.tpl
+        ├── configmap.yaml
+        ├── serviceaccount.yaml
+        ├── rbac.yaml
+        ├── network-policy.yaml
+        ├── ingress.yaml
+        ├── secret-store.yaml
+        ├── external-secret.yaml
+        ├── servicemonitor.yaml
+        ├── prometheusrule.yaml
+        ├── api/
+        │   ├── deployment.yaml
+        │   ├── service.yaml
+        │   ├── hpa.yaml
+        │   └── pdb.yaml
+        ├── bot/
+        │   ├── deployment.yaml
+        │   └── service.yaml
+        └── redis/
+            ├── statefulset.yaml    (optional — toggle via values)
+            └── service.yaml
+```
+
+**Checklist:**
+
+#### 14.1 Helm Chart Skeleton
+- [x] `k8s/namespace.yaml` — Namespace + resource quota
+- [x] `k8s/helm/Chart.yaml` — name: dorx, appVersion: 1.0.0
+- [x] `k8s/helm/values.yaml` — defaults (images, replicas, resources, autoscaling, ingress)
+- [x] `k8s/helm/values.production.yaml` — production overrides (HPA min/max, resource limits)
+- [x] `k8s/helm/templates/_helpers.tpl` — `dorx.fullname`, `dorx.labels`, `dorx.selectorLabels`
+
+#### 14.2 Config & RBAC
+- [x] `k8s/helm/templates/configmap.yaml` — non-secret env (PORT, NODE_ENV, LOG_LEVEL, REGION)
+- [x] `k8s/helm/templates/serviceaccount.yaml` — ServiceAccount with IRSA/Workload Identity annotation
+- [x] `k8s/helm/templates/rbac.yaml` — Role + RoleBinding (read ConfigMaps, list Pods)
+
+#### 14.3 API Service
+- [x] `k8s/helm/templates/api/deployment.yaml` — liveness `/health`, readiness `/ready`, resource limits, topologySpreadConstraints (zone spread)
+- [x] `k8s/helm/templates/api/service.yaml` — ClusterIP on port 1096
+- [x] `k8s/helm/templates/api/hpa.yaml` — min 2 / max 10, CPU 70% + memory 80%
+- [x] `k8s/helm/templates/api/pdb.yaml` — minAvailable 1
+
+#### 14.4 Bot Service
+- [x] `k8s/helm/templates/bot/deployment.yaml` — Discord bot (replicas: 1, never more), metrics port 9091
+- [x] `k8s/helm/templates/bot/service.yaml` — ClusterIP for Prometheus scrape
+
+#### 14.5 Ingress
+- [x] `k8s/helm/templates/ingress.yaml` — Nginx ingress + cert-manager TLS (letsencrypt-prod), rate-limit annotations
+
+#### 14.6 External Secrets
+- [x] `k8s/helm/templates/secret-store.yaml` — ClusterSecretStore (Doppler / Vault / AWS-SSM providers)
+- [x] `k8s/helm/templates/external-secret.yaml` — ExternalSecret syncs all env vars to K8s Secret
+
+#### 14.7 Observability
+- [x] `k8s/helm/templates/servicemonitor.yaml` — ServiceMonitor for Prometheus Operator (API + Bot)
+- [x] `k8s/helm/templates/prometheusrule.yaml` — PrometheusRule ports Phase 9.4 alerts to K8s CRD format
+
+#### 14.8 Security
+- [x] `k8s/helm/templates/network-policy.yaml` — ingress: only from ingress-nginx + prometheus; egress: DNS + cloud DBs; blocks AWS IMDS SSRF
+
+#### 14.9 Optional Redis StatefulSets
+- [x] `k8s/helm/templates/redis/statefulset.yaml` — 2 × Redis StatefulSet (api + queue), toggle `redis.enabled`
+- [x] `k8s/helm/templates/redis/service.yaml` — headless + ClusterIP Services per Redis instance
+
+#### 14.10 CI/CD Deploy Job
+- [x] `.github/workflows/ci.yml` — `deploy` job: helm lint → namespace apply → helm upgrade --atomic → rollout verify
+- [x] `.github/workflows/rollback.yml` — manual rollback workflow (workflow_dispatch, audit reason required)
+
+#### 14.11 Documentation
+- [x] `docs/runbooks/k8s-operations.md` — 14-section kubectl cheatsheet: deploy, rollback, logs, scaling, secrets, port-forward, certs, emergency procedures
+
+**Deliverables:**
+- `helm install dorx k8s/helm -f k8s/helm/values.production.yaml` deploys entire stack in one command
+- Zero-downtime rolling updates via HPA + PDB
+- All secrets managed via External Secrets Operator (zero plaintext in cluster)
+- Automatic TLS certificates via cert-manager
+- Prometheus scraping via ServiceMonitor CRD
+- Pod-to-pod traffic restricted via NetworkPolicy
+
+**Risk Level:** 🟡 Medium (K8s operators required: cert-manager, ESO, kube-prometheus-stack)
+
+**Prerequisites:**
+- Kubernetes cluster ≥ 1.28 (EKS/GKE/AKS or self-managed)
+- Helm 3.x installed
+- cert-manager ≥ 1.14 installed in cluster
+- External Secrets Operator ≥ 0.9 installed in cluster
+- kube-prometheus-stack installed (for ServiceMonitor/PrometheusRule CRDs)
+- Doppler token available in GitHub Actions secret `DOPPLER_TOKEN`
+- kubeconfig available in GitHub Actions secret `KUBECONFIG`
+
+> **Progress Note [2026-05-21]:** ✅ Phase 14 implemented. All Helm chart templates, CI/CD deploy jobs, and K8s operations runbook created. See `k8s/` directory.
+
+---
+
 ## 14. Risk Analysis & Mitigations
 
 | # | المخاطرة | الاحتمالية | الأثر | Mitigation |
@@ -3003,13 +3113,87 @@ All entities are currently in `DUAL_WRITE` stage. Flip to `CLOUD_ONLY` after:
 1. **MongoDB sharding not enabled** — single replica set. Enable when ai_conversations > 50M docs.
 2. **PG Citus not enabled** — partition-ready schema. Enable during next scaling phase.
 3. **Redis Cluster not enabled** — BullMQ uses Lua scripts incompatible with Cluster.
-4. **Helm/K8s not implemented** — docker-compose only. Next phase: K8s manifests.
-5. **JsonXxxRepo classes still present** — scheduled for removal after all entities reach CLOUD_ONLY.
+4. **JsonXxxRepo classes still present** — scheduled for removal after all entities reach CLOUD_ONLY.
+5. **K8s cluster not provisioned** — Helm chart is complete; cluster provisioning is an ops task.
 
 ### Current Phase Status (2026-05-21)
 - **Phases 0–11:** ✅ Complete — All code, configs, scripts, and documentation written
 - **Phase 12:** ✅ Code + documentation complete — `REGION` env var, Redis key prefix, CockroachDB driver, multi-region strategy documented. GeoDNS + Redis endpoints are infrastructure tasks (cloud provider dependent).
 - **Phase 13:** ✅ Script ready at `scripts/migrate/remove-json-repos.sh` — Requires 30-day CLOUD_ONLY stability before execution
+- **Phase 14:** ✅ Helm chart + CI/CD complete — `helm upgrade dorx k8s/helm -f k8s/helm/values.production.yaml` deploys full stack. Requires K8s cluster + cert-manager + ESO + kube-prometheus-stack pre-installed.
+
+### Deployment Quick Start (Phase 14)
+```bash
+# 1. Apply namespace + resource quotas
+kubectl apply -f k8s/namespace.yaml
+
+# 2. Bootstrap Doppler secret (once)
+kubectl create secret generic doppler-token \
+  --from-literal=serviceToken=<DOPPLER_SERVICE_TOKEN> \
+  -n dorx
+
+# 3. Deploy via Helm
+helm upgrade dorx k8s/helm \
+  --install --namespace dorx \
+  --values k8s/helm/values.production.yaml \
+  --set global.tag=$(git rev-parse HEAD) \
+  --atomic --timeout 10m
+
+# 4. Verify
+kubectl rollout status deployment/dorx-api -n dorx
+curl https://api.dorx.app/health
+```
+
+---
+
+## ✅ Phase 14 — Kubernetes & Helm Checklist
+
+### 14.1 Helm Chart Skeleton
+- [x] `k8s/namespace.yaml` — Namespace + ResourceQuota + LimitRange
+- [x] `k8s/helm/Chart.yaml` — name: dorx, appVersion: 1.0.0
+- [x] `k8s/helm/values.yaml` — full defaults (images, replicas, resources, autoscaling, ingress, monitoring, ESO, NetworkPolicy, Redis)
+- [x] `k8s/helm/values.production.yaml` — production overrides (HPA min/max, resource limits, imagePullPolicy: Always)
+- [x] `k8s/helm/templates/_helpers.tpl` — `dorx.fullname`, `dorx.labels`, `dorx.selectorLabels`, component-specific label helpers, image tag resolution
+
+### 14.2 Config & RBAC
+- [x] `k8s/helm/templates/configmap.yaml` — non-secret env (PORT, NODE_ENV, LOG_LEVEL, REGION, MIGRATION_STAGE_*)
+- [x] `k8s/helm/templates/serviceaccount.yaml` — ServiceAccount with IRSA/Workload Identity annotation hooks
+- [x] `k8s/helm/templates/rbac.yaml` — Role (read own ConfigMap + Secret, list Pods) + RoleBinding
+
+### 14.3 API Service
+- [x] `k8s/helm/templates/api/deployment.yaml` — liveness `/health`, readiness `/ready`, resource limits, topologySpreadConstraints (zone), podAntiAffinity, readOnlyRootFilesystem, emptyDir volumes
+- [x] `k8s/helm/templates/api/service.yaml` — ClusterIP port 80 (http) + 1096 (metrics)
+- [x] `k8s/helm/templates/api/hpa.yaml` — autoscaling/v2, CPU 70% + memory 80%, scale-up fast / scale-down slow
+- [x] `k8s/helm/templates/api/pdb.yaml` — minAvailable 1
+
+### 14.4 Bot Service
+- [x] `k8s/helm/templates/bot/deployment.yaml` — replicas: 1 (enforced), Recreate strategy (prevents dual-bot), terminationGracePeriod: 60s
+- [x] `k8s/helm/templates/bot/service.yaml` — ClusterIP for Prometheus metrics scrape (port 9091)
+
+### 14.5 Ingress
+- [x] `k8s/helm/templates/ingress.yaml` — Nginx ingress, cert-manager Certificate CRD + ClusterIssuer ref, rate-limit annotations, CORS headers, HSTS snippet, security headers
+
+### 14.6 External Secrets
+- [x] `k8s/helm/templates/secret-store.yaml` — ClusterSecretStore supports: Doppler, HashiCorp Vault, AWS Secrets Manager (toggle via `externalSecrets.provider`)
+- [x] `k8s/helm/templates/external-secret.yaml` — ExternalSecret materialises all dorx env vars into `dorx-secrets` K8s Secret; Doppler uses `dataFrom` bulk sync
+
+### 14.7 Observability
+- [x] `k8s/helm/templates/servicemonitor.yaml` — ServiceMonitor for API (bearer token auth) + Bot (no auth)
+- [x] `k8s/helm/templates/prometheusrule.yaml` — PrometheusRule: 11 alerts across 5 groups (api, database, queues, bot, infra, cost) — ports Phase 9.4 rules + adds K8s-specific alerts (PodCrashLooping, BotPodRestartLoop, APIRateLimitSpike)
+
+### 14.8 Security
+- [x] `k8s/helm/templates/network-policy.yaml` — API + Bot NetworkPolicies: ingress from ingress-nginx + monitoring only; egress DNS (53) + external (0.0.0.0/0 minus AWS IMDS 169.254.169.254/32)
+
+### 14.9 Optional Redis StatefulSets
+- [x] `k8s/helm/templates/redis/statefulset.yaml` — Redis API (allkeys-lru, no-save) + Redis Queue (noeviction, AOF everysec) StatefulSets; toggle via `redis.enabled`
+- [x] `k8s/helm/templates/redis/service.yaml` — headless + ClusterIP Services for both Redis instances
+
+### 14.10 CI/CD
+- [x] `.github/workflows/ci.yml` — `deploy` job: Doppler secret bootstrap → namespace apply → helm lint → helm upgrade --atomic --history-max 5 → rollout verify → post-deploy health check; concurrency group prevents parallel deploys
+- [x] `.github/workflows/rollback.yml` — `workflow_dispatch` rollback: shows history → helm rollback (revision or N-1) → rollout verify + health check; requires `reason` input for audit trail
+
+### 14.11 Documentation
+- [x] `docs/runbooks/k8s-operations.md` — 14-section runbook: deploy, rollback, pod management, logs, scaling, secrets rotation, ConfigMap live-edit, port-forward, PDB, NetworkPolicy debug, cert-manager, common failures, Helm dev workflow, emergency procedures
 
 ---
 
@@ -3025,8 +3209,8 @@ All entities are currently in `DUAL_WRITE` stage. Flip to `CLOUD_ONLY` after:
 
 > **🏁 الهدف النهائي:** نظام موزع، مرن، آمن، يمكن للنمو 100×، يخدم ملايين الـ Discord users بكفاءة، مع إمكانية نشره على أي cloud provider بدون قفل.
 >
-> **خط النهاية:** عند انتهاء Phase 13، اكتملت جميع الأكواد والـ scripts والـ documentation. المتبقي فقط خطوات تشغيلية: تشغيل backfill، flip stages، ربط S3/Doppler، وجدولة DR drill.
+> **خط النهاية:** عند انتهاء Phase 14، اكتملت جميع الأكواد والـ scripts والـ documentation والـ Helm chart. المتبقي فقط خطوات تشغيلية: توفير K8s cluster، تشغيل backfill، flip stages، ربط S3/Doppler، وجدولة DR drill.
 
 ---
 
-**نهاية الوثيقة** · v1.1.0 · 2026-05-21 — ✅ Phases 0–13 Complete
+**نهاية الوثيقة** · v1.2.0 · 2026-05-21 — ✅ Phases 0–14 Complete

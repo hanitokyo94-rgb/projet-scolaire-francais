@@ -1,0 +1,55 @@
+# =============================================================================
+# Dorx Helm Chart — Production Overrides
+# Apply with: helm upgrade dorx k8s/helm -f k8s/helm/values.production.yaml
+# =============================================================================
+
+global:
+  registry: ghcr.io/malek-3mk
+  imagePullPolicy: Always
+  # tag is set by CI: --set global.tag=$GIT_SHA
+
+api:
+  replicaCount: 3
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 65
+    targetMemoryUtilizationPercentage: 75
+  pdb:
+    enabled: true
+    minAvailable: 2
+
+bot:
+  resources:
+    requests:
+      cpu: 300m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+
+ingress:
+  host: api.dorx.app
+  dashboardHost: dashboard.dorx.app
+
+externalSecrets:
+  provider: doppler
+  refreshInterval: 15m
+
+redis:
+  # In production, use managed Redis (ElastiCache / Upstash)
+  # Set redis.enabled=false and provide REDIS_URL + BULL_REDIS_URL via ESO
+  enabled: false
+
+config:
+  NODE_ENV: production
+  LOG_LEVEL: warn
+  REGION: eu

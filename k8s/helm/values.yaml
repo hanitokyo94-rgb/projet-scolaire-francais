@@ -1,0 +1,253 @@
+# =============================================================================
+# Dorx Helm Chart — Default Values
+# Override these in values.production.yaml or via --set
+# =============================================================================
+
+# -- Global settings
+global:
+  # Docker image registry (e.g. ghcr.io/malek-3mk)
+  registry: ghcr.io/malek-3mk
+  # Image pull policy: Always | IfNotPresent | Never
+  imagePullPolicy: IfNotPresent
+  # Image tag — overridden in CI via --set global.tag=$GIT_SHA
+  tag: latest
+  # Kubernetes namespace
+  namespace: dorx
+
+# -----------------------------------------------------------------------------
+# API (Express server)
+# -----------------------------------------------------------------------------
+api:
+  enabled: true
+  name: dorx-api
+  image:
+    repository: dorx
+    tag: ""  # inherits global.tag if empty
+  replicaCount: 2
+  port: 1096
+  metricsPath: /metrics
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+  # PodDisruptionBudget
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+  # TopologySpreadConstraints — spread across zones
+  topologySpread:
+    enabled: true
+    maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+
+  # Liveness / Readiness
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 1096
+    initialDelaySeconds: 15
+    periodSeconds: 20
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 1096
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+  # Pod annotations (e.g. for Vault agent, Datadog)
+  podAnnotations: {}
+    # vault.hashicorp.com/agent-inject: "true"
+
+  # Extra environment variables (non-secret)
+  extraEnv: []
+    # - name: SOME_VAR
+    #   value: "some-value"
+
+# -----------------------------------------------------------------------------
+# Discord Bot
+# -----------------------------------------------------------------------------
+bot:
+  enabled: true
+  name: dorx-bot
+  image:
+    repository: dorx-bot
+    tag: ""  # inherits global.tag if empty
+  # Bot MUST run as exactly 1 replica — Discord sharding handles scale
+  replicaCount: 1
+  metricsPort: 9091
+
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+  podAnnotations: {}
+
+# -----------------------------------------------------------------------------
+# Ingress
+# -----------------------------------------------------------------------------
+ingress:
+  enabled: true
+  className: nginx
+  host: api.dorx.app
+  dashboardHost: dashboard.dorx.app
+  tls:
+    enabled: true
+    # cert-manager ClusterIssuer name
+    clusterIssuer: letsencrypt-prod
+    secretName: dorx-tls
+  annotations:
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+
+# -----------------------------------------------------------------------------
+# External Secrets Operator
+# -----------------------------------------------------------------------------
+externalSecrets:
+  enabled: true
+  # Provider: doppler | vault | aws-ssm
+  provider: doppler
+  # Doppler project/config (if provider=doppler)
+  doppler:
+    project: dorx
+    config: production
+    # K8s secret holding the Doppler service token
+    tokenSecretName: doppler-token
+    tokenSecretKey: serviceToken
+  # How often to refresh secrets from provider
+  refreshInterval: 1h
+  # Name of the K8s Secret that ESO will create
+  targetSecretName: dorx-secrets
+
+# -----------------------------------------------------------------------------
+# Monitoring (requires kube-prometheus-stack)
+# -----------------------------------------------------------------------------
+monitoring:
+  enabled: true
+  # ServiceMonitor scrape interval
+  scrapeInterval: 15s
+  # Namespace where Prometheus Operator is installed
+  prometheusNamespace: monitoring
+  # Release label to match Prometheus instance
+  prometheusRelease: kube-prometheus-stack
+  # Bearer token secret for /metrics endpoint
+  metricsTokenSecretName: dorx-secrets
+  metricsTokenSecretKey: METRICS_TOKEN
+
+# -----------------------------------------------------------------------------
+# NetworkPolicy
+# -----------------------------------------------------------------------------
+networkPolicy:
+  enabled: true
+  # Allow ingress from these namespaces (ingress-nginx, prometheus)
+  allowIngressNamespaces:
+    - ingress-nginx
+    - monitoring
+  # Allow DNS egress (CoreDNS port 53)
+  allowDnsEgress: true
+  # Allow egress to all external IPs (DBs, Discord API, S3, etc.)
+  allowExternalEgress: true
+
+# -----------------------------------------------------------------------------
+# Redis (in-cluster StatefulSets — disable if using managed Redis)
+# -----------------------------------------------------------------------------
+redis:
+  # Set to false when using external Redis (ElastiCache, Upstash, etc.)
+  enabled: false
+  # Redis API (cache, locks, idempotency)
+  api:
+    port: 6379
+    storage: 2Gi
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    # maxmemory policy: allkeys-lru for cache
+    maxmemoryPolicy: allkeys-lru
+    maxmemory: 400mb
+  # Redis Queue (BullMQ — noeviction)
+  queue:
+    port: 6380
+    storage: 2Gi
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    # noeviction — never evict BullMQ jobs
+    maxmemoryPolicy: noeviction
+    maxmemory: 400mb
+
+# -----------------------------------------------------------------------------
+# RBAC
+# -----------------------------------------------------------------------------
+rbac:
+  create: true
+  serviceAccountName: dorx
+
+# -----------------------------------------------------------------------------
+# Pod Security Context
+# -----------------------------------------------------------------------------
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# -----------------------------------------------------------------------------
+# Non-secret config (goes into ConfigMap, not Secret)
+# -----------------------------------------------------------------------------
+config:
+  NODE_ENV: production
+  PORT: "1096"
+  LOG_LEVEL: info
+  REGION: default
+  MIGRATION_STAGE_users: DUAL_WRITE
+  MIGRATION_STAGE_levels: DUAL_WRITE
+  MIGRATION_STAGE_tickets: DUAL_WRITE
+  MIGRATION_STAGE_subscriptions: DUAL_WRITE
+  MIGRATION_STAGE_protection: DUAL_WRITE
+  MIGRATION_STAGE_welcome: DUAL_WRITE
+  MIGRATION_STAGE_autoroles: DUAL_WRITE
+  MIGRATION_STAGE_custom_actions: DUAL_WRITE
+  MIGRATION_STAGE_redeem_codes: DUAL_WRITE
+  MIGRATION_STAGE_character_personas: DUAL_WRITE
+  MIGRATION_STAGE_ai_conversations: DUAL_WRITE

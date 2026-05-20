@@ -1,0 +1,187 @@
+{{- if .Values.monitoring.enabled }}
+# PrometheusRule — K8s CRD version of docs/dashboards/alerts.yml
+# Requires: kube-prometheus-stack (Prometheus Operator) installed in cluster
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "dorx.fullname" . }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.labels" . | nindent 4 }}
+    release: {{ .Values.monitoring.prometheusRelease }}
+    # Prometheus Operator picks up rules with this label
+    app: kube-prometheus-stack
+    role: alert-rules
+spec:
+  groups:
+    # -------------------------------------------------------------------------
+    - name: dorx.api
+      rules:
+        - alert: APIHighErrorRate
+          expr: |
+            rate(http_requests_total{status=~"5.."}[5m])
+            / rate(http_requests_total[5m]) > 0.01
+          for: 2m
+          labels:
+            severity: critical
+            team: platform
+          annotations:
+            summary: "High API error rate (> 1%)"
+            description: "Error rate is {{ "{{" }} humanizePercentage $value {{ "}}" }} over last 5 minutes."
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/db-failover.md"
+
+        - alert: APIHighLatency
+          expr: |
+            histogram_quantile(0.99,
+              rate(http_request_duration_seconds_bucket[10m])
+            ) > 1
+          for: 5m
+          labels:
+            severity: warning
+            team: platform
+          annotations:
+            summary: "API p99 latency above 1 second"
+            description: "p99 latency is {{ "{{" }} $value {{ "}}" }}s."
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/db-tuning.md"
+
+        - alert: APIRateLimitSpike
+          expr: |
+            rate(http_rate_limited_total[5m]) > 50
+          for: 5m
+          labels:
+            severity: warning
+            team: platform
+          annotations:
+            summary: "Rate limiter rejecting > 50 req/s"
+            description: "Rate limit rejections: {{ "{{" }} $value {{ "}}" }}/s — potential DDoS or misconfigured client."
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/ddos.md"
+
+    # -------------------------------------------------------------------------
+    - name: dorx.database
+      rules:
+        - alert: PGReplicationLag
+          expr: pg_replication_lag_seconds > 30
+          for: 1m
+          labels:
+            severity: critical
+            team: data
+          annotations:
+            summary: "PostgreSQL replication lag > 30s"
+            description: "Replication lag is {{ "{{" }} $value {{ "}}" }}s — risk of data loss."
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/db-failover.md"
+
+        - alert: RedisMasterDown
+          expr: up{job="redis"} == 0
+          for: 30s
+          labels:
+            severity: critical
+            team: data
+          annotations:
+            summary: "Redis master is unreachable"
+            description: "Redis instance {{ "{{" }} $labels.instance {{ "}}" }} has been down for 30s."
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/redis-outage.md"
+
+    # -------------------------------------------------------------------------
+    - name: dorx.queues
+      rules:
+        - alert: QueueBacklog
+          expr: bullmq_jobs_waiting > 10000
+          for: 15m
+          labels:
+            severity: warning
+            team: platform
+          annotations:
+            summary: "BullMQ queue backlog > 10K jobs"
+            description: "Queue {{ "{{" }} $labels.queue {{ "}}" }} has {{ "{{" }} $value {{ "}}" }} waiting jobs."
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/queue-backlog.md"
+
+        - alert: BackupMissed
+          expr: |
+            absent_over_time(
+              bullmq_jobs_failed_total{queue="cleanup"}[26h]
+            ) == 1
+          for: 0m
+          labels:
+            severity: critical
+            team: data
+          annotations:
+            summary: "Daily backup job not seen in 26 hours"
+            description: "The daily-backup BullMQ job has not run recently."
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/restore-mongo.md"
+
+    # -------------------------------------------------------------------------
+    - name: dorx.bot
+      rules:
+        - alert: BotShardDown
+          expr: |
+            discord_shard_status{status="ready"} < discord_shard_total
+          for: 5m
+          labels:
+            severity: critical
+            team: bot
+          annotations:
+            summary: "One or more Discord bot shards are down"
+            description: "Ready shards: {{ "{{" }} $value {{ "}}" }}"
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/bot-crash.md"
+
+        - alert: BotPodRestartLoop
+          expr: |
+            increase(kube_pod_container_status_restarts_total{
+              namespace="{{ .Values.global.namespace }}",
+              container="bot"
+            }[30m]) > 3
+          for: 0m
+          labels:
+            severity: critical
+            team: bot
+          annotations:
+            summary: "Bot pod is restarting repeatedly"
+            description: "Bot pod restarted {{ "{{" }} $value {{ "}}" }} times in the last 30 minutes."
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/bot-crash.md"
+
+    # -------------------------------------------------------------------------
+    - name: dorx.infra
+      rules:
+        - alert: DiskUsageHigh
+          expr: |
+            node_filesystem_avail_bytes{mountpoint="/"}
+            / node_filesystem_size_bytes{mountpoint="/"} < 0.2
+          for: 5m
+          labels:
+            severity: warning
+            team: infra
+          annotations:
+            summary: "Disk usage above 80% on /"
+            description: "Available: {{ "{{" }} humanizePercentage $value {{ "}}" }}"
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/ddos.md"
+
+        - alert: PodCrashLooping
+          expr: |
+            rate(kube_pod_container_status_restarts_total{
+              namespace="{{ .Values.global.namespace }}"
+            }[15m]) * 60 * 15 > 5
+          for: 0m
+          labels:
+            severity: critical
+            team: platform
+          annotations:
+            summary: "Pod {{ "{{" }} $labels.pod {{ "}}" }} is crash-looping"
+            description: "Pod {{ "{{" }} $labels.pod {{ "}}" }} restarted > 5 times in 15 minutes."
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/bot-crash.md"
+
+    # -------------------------------------------------------------------------
+    - name: dorx.cost
+      rules:
+        - alert: AICostSpike
+          expr: |
+            rate(ai_tokens_total[1h])
+            > 2 * avg_over_time(rate(ai_tokens_total[1h])[7d:1h])
+          for: 30m
+          labels:
+            severity: warning
+            team: platform
+          annotations:
+            summary: "AI token consumption spike detected"
+            description: "Current rate is more than 2× the 7-day average."
+            runbook_url: "https://github.com/Malek-3mk/dorx/blob/main/docs/runbooks/ai-provider-down.md"
+{{- end }}

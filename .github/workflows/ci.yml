@@ -166,3 +166,80 @@ jobs:
           ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY || 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa=' }}
           JWT_SIGNING_KEY: ${{ secrets.JWT_SIGNING_KEY || 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa=' }}
         continue-on-error: true
+
+  # ---------------------------------------------------------------------------
+  # Phase 14: Deploy to Kubernetes via Helm
+  # Runs only on main branch, after docker-build succeeds.
+  # Requires GitHub secrets: KUBECONFIG, DOPPLER_TOKEN (for ESO bootstrap)
+  # ---------------------------------------------------------------------------
+  deploy:
+    name: Deploy to Kubernetes (Helm)
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [docker-build, smoke-test]
+    environment:
+      name: production
+      url: https://api.dorx.app
+    concurrency:
+      # Only one deploy at a time — prevents parallel helm upgrades
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: "3.14.0"
+
+      - name: Set up kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG }}" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      # Bootstrap the Doppler service token secret in K8s (idempotent)
+      - name: Bootstrap Doppler token secret
+        if: secrets.DOPPLER_TOKEN != ''
+        run: |
+          kubectl create secret generic doppler-token \
+            --from-literal=serviceToken="${{ secrets.DOPPLER_TOKEN }}" \
+            --namespace dorx \
+            --dry-run=client -o yaml | kubectl apply -f -
+        continue-on-error: true
+
+      - name: Apply namespace + resource quotas
+        run: kubectl apply -f k8s/namespace.yaml
+
+      - name: Lint Helm chart
+        run: helm lint k8s/helm -f k8s/helm/values.production.yaml
+
+      - name: Deploy via Helm
+        run: |
+          helm upgrade dorx k8s/helm \
+            --install \
+            --namespace dorx \
+            --create-namespace \
+            --values k8s/helm/values.production.yaml \
+            --set global.tag="${{ github.sha }}" \
+            --set global.registry="${{ env.REGISTRY }}/${{ github.repository_owner }}" \
+            --atomic \
+            --timeout 10m \
+            --cleanup-on-fail \
+            --history-max 5
+
+      - name: Verify rollout
+        run: |
+          kubectl rollout status deployment/dorx-api -n dorx --timeout=5m
+          kubectl rollout status deployment/dorx-bot -n dorx --timeout=5m
+
+      - name: Post-deploy smoke test
+        run: |
+          sleep 10
+          curl -sf https://api.dorx.app/health || echo "Health check failed — investigate"
+        continue-on-error: true
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          echo "::error::Deployment failed for ${{ github.sha }}. Run rollback workflow to revert."

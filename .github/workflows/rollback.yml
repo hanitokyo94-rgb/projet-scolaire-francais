@@ -1,0 +1,74 @@
+name: Rollback Production
+
+# Manual rollback — trigger from GitHub Actions UI or API
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: "Helm revision to roll back to (leave empty for previous release)"
+        required: false
+        default: ""
+      reason:
+        description: "Reason for rollback (required for audit)"
+        required: true
+        default: "Unspecified"
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  rollback:
+    name: Helm Rollback
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://api.dorx.app
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Helm + kubectl
+        uses: azure/setup-helm@v3
+        with:
+          version: "3.14.0"
+
+      - name: Set up kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG }}" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      - name: Show current Helm history
+        run: helm history dorx -n dorx
+
+      - name: Execute rollback
+        run: |
+          REVISION="${{ github.event.inputs.revision }}"
+          if [ -z "$REVISION" ]; then
+            echo "Rolling back to previous release (revision - 1)..."
+            helm rollback dorx -n dorx --wait --timeout 5m
+          else
+            echo "Rolling back to revision $REVISION..."
+            helm rollback dorx "$REVISION" -n dorx --wait --timeout 5m
+          fi
+
+      - name: Verify rollout after rollback
+        run: |
+          kubectl rollout status deployment/dorx-api -n dorx --timeout=5m
+          kubectl rollout status deployment/dorx-bot -n dorx --timeout=5m
+
+      - name: Confirm rollback success
+        run: |
+          echo "Rollback completed."
+          echo "Reason: ${{ github.event.inputs.reason }}"
+          echo "Triggered by: ${{ github.actor }}"
+          helm status dorx -n dorx
+
+      - name: Post health check
+        run: |
+          sleep 15
+          curl -sf https://api.dorx.app/health && echo "Health OK" || echo "Health check failed — check pod logs"
+        continue-on-error: true

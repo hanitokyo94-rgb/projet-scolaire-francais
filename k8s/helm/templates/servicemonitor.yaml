@@ -1,0 +1,51 @@
+{{- if .Values.monitoring.enabled }}
+# ServiceMonitor for the API (scrapes /metrics with bearer token)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "dorx.fullname" . }}-api
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.labels" . | nindent 4 }}
+    # Must match Prometheus Operator's serviceMonitorSelector label
+    release: {{ .Values.monitoring.prometheusRelease }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "dorx.api.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: metrics
+      path: {{ .Values.api.metricsPath }}
+      interval: {{ .Values.monitoring.scrapeInterval }}
+      scheme: http
+      bearerTokenSecret:
+        name: {{ .Values.monitoring.metricsTokenSecretName }}
+        key: {{ .Values.monitoring.metricsTokenSecretKey }}
+  namespaceSelector:
+    matchNames:
+      - {{ .Values.global.namespace }}
+---
+{{- if .Values.bot.enabled }}
+# ServiceMonitor for the Bot (scrapes metrics port — no auth required for internal scrape)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "dorx.fullname" . }}-bot
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.labels" . | nindent 4 }}
+    release: {{ .Values.monitoring.prometheusRelease }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "dorx.bot.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: {{ .Values.monitoring.scrapeInterval }}
+      scheme: http
+  namespaceSelector:
+    matchNames:
+      - {{ .Values.global.namespace }}
+{{- end }}
+{{- end }}

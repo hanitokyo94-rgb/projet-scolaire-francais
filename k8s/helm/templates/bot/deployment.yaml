@@ -1,0 +1,74 @@
+{{- if .Values.bot.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dorx.fullname" . }}-bot
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.bot.labels" . | nindent 4 }}
+spec:
+  # Discord bot MUST run as exactly 1 replica.
+  # Discord sharding is managed inside the process via discord.js ShardingManager.
+  # Multiple K8s replicas would cause duplicate event handling even with idempotency keys.
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "dorx.bot.selectorLabels" . | nindent 6 }}
+  strategy:
+    # Recreate ensures the old pod is fully dead before the new one starts.
+    # This prevents two bot instances from being alive simultaneously during a deploy.
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        {{- include "dorx.bot.selectorLabels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ .Values.externalSecrets.targetSecretName | sha256sum }}
+        {{- with .Values.bot.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "dorx.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: bot
+          image: {{ include "dorx.bot.image" . }}
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: metrics
+              containerPort: {{ .Values.bot.metricsPort }}
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ include "dorx.fullname" . }}-config
+            - secretRef:
+                name: {{ .Values.externalSecrets.targetSecretName }}
+          # Bot health: check Discord WebSocket via internal HTTP (if bot exposes it)
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.bot.metricsPort }}
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.bot.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: bot-data
+              mountPath: /app/discord_bot/data
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        # Bot data dir — ephemeral; real data is in MongoDB/PG
+        - name: bot-data
+          emptyDir: {}
+      # Give Discord time to finish event processing before kill
+      terminationGracePeriodSeconds: 60
+{{- end }}

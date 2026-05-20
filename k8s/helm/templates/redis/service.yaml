@@ -1,0 +1,73 @@
+{{- if .Values.redis.enabled }}
+# Headless service for Redis API StatefulSet (DNS: dorx-redis-api-headless.dorx.svc.cluster.local)
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "dorx.fullname" . }}-redis-api-headless
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.labels" . | nindent 4 }}
+    app.kubernetes.io/component: redis-api
+spec:
+  clusterIP: None
+  selector:
+    {{- include "dorx.redis.api.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: redis
+      port: {{ .Values.redis.api.port }}
+      targetPort: {{ .Values.redis.api.port }}
+---
+# ClusterIP service for Redis API (stable DNS for app connections)
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "dorx.fullname" . }}-redis-api
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.labels" . | nindent 4 }}
+    app.kubernetes.io/component: redis-api
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "dorx.redis.api.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: redis
+      port: {{ .Values.redis.api.port }}
+      targetPort: {{ .Values.redis.api.port }}
+---
+# Headless service for Redis Queue StatefulSet
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "dorx.fullname" . }}-redis-queue-headless
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.labels" . | nindent 4 }}
+    app.kubernetes.io/component: redis-queue
+spec:
+  clusterIP: None
+  selector:
+    {{- include "dorx.redis.queue.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: redis
+      port: {{ .Values.redis.queue.port }}
+      targetPort: {{ .Values.redis.queue.port }}
+---
+# ClusterIP service for Redis Queue
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "dorx.fullname" . }}-redis-queue
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.labels" . | nindent 4 }}
+    app.kubernetes.io/component: redis-queue
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "dorx.redis.queue.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: redis
+      port: {{ .Values.redis.queue.port }}
+      targetPort: {{ .Values.redis.queue.port }}
+{{- end }}

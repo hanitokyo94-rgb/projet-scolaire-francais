@@ -1,0 +1,141 @@
+{{- if .Values.redis.enabled }}
+# =============================================================================
+# Redis API StatefulSet — cache, locks, idempotency, pub/sub
+# allkeys-lru eviction policy (safe to evict — all data has canonical source)
+# =============================================================================
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "dorx.fullname" . }}-redis-api
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.labels" . | nindent 4 }}
+    app.kubernetes.io/component: redis-api
+spec:
+  serviceName: {{ include "dorx.fullname" . }}-redis-api-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "dorx.redis.api.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "dorx.redis.api.selectorLabels" . | nindent 8 }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        fsGroup: 999
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - redis-server
+            - --save
+            - ""
+            - --appendonly
+            - "no"
+            - --maxmemory
+            - {{ .Values.redis.api.maxmemory | quote }}
+            - --maxmemory-policy
+            - {{ .Values.redis.api.maxmemoryPolicy }}
+            - --protected-mode
+            - "no"
+          ports:
+            - name: redis
+              containerPort: {{ .Values.redis.api.port }}
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.redis.api.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.redis.api.storage }}
+---
+# =============================================================================
+# Redis Queue StatefulSet — BullMQ (noeviction — never evict job keys)
+# =============================================================================
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "dorx.fullname" . }}-redis-queue
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.labels" . | nindent 4 }}
+    app.kubernetes.io/component: redis-queue
+spec:
+  serviceName: {{ include "dorx.fullname" . }}-redis-queue-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "dorx.redis.queue.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "dorx.redis.queue.selectorLabels" . | nindent 8 }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        fsGroup: 999
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - redis-server
+            # Enable AOF persistence — BullMQ jobs must survive pod restarts
+            - --appendonly
+            - "yes"
+            - --appendfsync
+            - everysec
+            - --maxmemory
+            - {{ .Values.redis.queue.maxmemory | quote }}
+            - --maxmemory-policy
+            - {{ .Values.redis.queue.maxmemoryPolicy }}
+            - --protected-mode
+            - "no"
+          ports:
+            - name: redis
+              containerPort: {{ .Values.redis.queue.port }}
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.redis.queue.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.redis.queue.storage }}
+{{- end }}

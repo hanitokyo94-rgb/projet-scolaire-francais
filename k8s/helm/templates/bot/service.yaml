@@ -1,0 +1,18 @@
+{{- if .Values.bot.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "dorx.fullname" . }}-bot
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.bot.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "dorx.bot.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: metrics
+      port: {{ .Values.bot.metricsPort }}
+      targetPort: {{ .Values.bot.metricsPort }}
+      protocol: TCP
+{{- end }}

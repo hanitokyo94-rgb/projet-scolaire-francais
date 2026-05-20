@@ -1,0 +1,101 @@
+{{- if .Values.networkPolicy.enabled }}
+# NetworkPolicy for API pods
+# Ingress: allow only from ingress-nginx and prometheus namespaces
+# Egress: DNS (CoreDNS port 53) + all external IPs (managed DBs, Discord, S3, etc.)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "dorx.fullname" . }}-api
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.api.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "dorx.api.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    {{- range .Values.networkPolicy.allowIngressNamespaces }}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+    {{- end }}
+    # Allow intra-namespace traffic (e.g. health checks from bot → api)
+    - from:
+        - podSelector: {}
+  egress:
+    {{- if .Values.networkPolicy.allowDnsEgress }}
+    # DNS resolution (CoreDNS)
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    {{- end }}
+    {{- if .Values.networkPolicy.allowExternalEgress }}
+    # Allow all external egress (managed DBs, Discord API, S3, OpenAI, etc.)
+    # Restrict to specific CIDR blocks if stricter isolation is required
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              # Block access to AWS IMDS (prevent SSRF → credential theft)
+              - 169.254.169.254/32
+              - fd00:ec2::254/128
+    {{- end }}
+    # Allow intra-namespace egress (api → bot metrics, etc.)
+    - to:
+        - podSelector: {}
+---
+{{- if .Values.bot.enabled }}
+# NetworkPolicy for Bot pods
+# Ingress: Prometheus scrape only
+# Egress: DNS + Discord API (443) + internal API + all external
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "dorx.fullname" . }}-bot
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "dorx.bot.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "dorx.bot.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Prometheus scrape
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - port: {{ .Values.bot.metricsPort }}
+    # Allow intra-namespace (e.g., readiness check from kubelet via node IP)
+    - from:
+        - podSelector: {}
+  egress:
+    {{- if .Values.networkPolicy.allowDnsEgress }}
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    {{- end }}
+    {{- if .Values.networkPolicy.allowExternalEgress }}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.169.254/32
+              - fd00:ec2::254/128
+    {{- end }}
+    - to:
+        - podSelector: {}
+{{- end }}
+{{- end }}
