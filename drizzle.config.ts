@@ -1,14 +1,13 @@
 import { defineConfig } from "drizzle-kit";
+import { getEnv } from "./shared/config/env.js";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL, ensure the database is provisioned");
-}
+const env = getEnv();
 
 export default defineConfig({
-  out: "./migrations",
-  schema: "./shared/schema.ts",
+  schema: "./server/db/postgres/schema/*.ts",
+  out: "./server/db/postgres/migrations",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL,
+    url: env.DATABASE_URL,
   },
 });

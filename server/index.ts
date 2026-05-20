@@ -5,6 +5,11 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { getRedis } from "./db/redis/client.js";
+import { getPgPool } from "./db/postgres/client.js";
+import { connectMongo } from "./db/mongo/client.js";
+import { metricsHandler } from "../shared/observability/metrics.js";
+import { getLogger } from "../shared/log/index.js";
 
 // ── Auto-setup Nginx for *.droxbot.online ─────────────────────────────────────
 function setupNginx() {
@@ -176,6 +181,68 @@ app.use((req, res, next) => {
   next();
 });
 
+// ── Health & Metrics endpoints ────────────────────────────────────────────────
+let startupComplete = false;
+
+app.get("/health/live", (_req, res) => {
+  res.status(200).json({ ok: true, ts: new Date().toISOString() });
+});
+
+app.get("/health/startup", (_req, res) => {
+  res.status(startupComplete ? 200 : 503).json({ ok: startupComplete });
+});
+
+app.get("/health/ready", async (_req, res) => {
+  const checks = await Promise.allSettled([
+    getPgPool().query("SELECT 1"),
+    getRedis().ping(),
+    connectMongo().then((m) => m.connection.db.admin().ping()),
+  ]);
+  const ok = checks.every((c) => c.status === "fulfilled");
+  res.status(ok ? 200 : 503).json({ ok, checks: checks.map((c, i) => ({
+    name: ["postgres", "redis", "mongo"][i],
+    ok: c.status === "fulfilled",
+  })) });
+});
+
+app.get("/metrics", metricsHandler);
+
+// ── Graceful shutdown ─────────────────────────────────────────────────────────
+function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
+  const shutdown = async (signal: string) => {
+    const log = getLogger();
+    log.info({ signal }, "shutdown_signal");
+    startupComplete = false;
+
+    server.close(() => {
+      log.info("server_closed");
+    });
+
+    const timer = setTimeout(() => {
+      log.error("shutdown_forced_exit");
+      process.exit(1);
+    }, 30000);
+
+    try {
+      await Promise.all([
+        import("./db/redis/client.js").then((m) => m.closeRedis()),
+        import("./db/postgres/client.js").then((m) => m.closePgPool()),
+        import("./db/mongo/client.js").then((m) => m.disconnectMongo()),
+      ]);
+      log.info("shutdown_complete");
+      clearTimeout(timer);
+      process.exit(0);
+    } catch (err) {
+      log.error({ err }, "shutdown_error");
+      clearTimeout(timer);
+      process.exit(1);
+    }
+  };
+
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+}
+
 (async () => {
   await registerRoutes(httpServer, app);
 
@@ -218,6 +285,9 @@ app.use((req, res, next) => {
     },
     () => {
       log(`serving on port ${port}`);
+      startupComplete = true;
     },
   );
+
+  setupGracefulShutdown(httpServer);
 })();

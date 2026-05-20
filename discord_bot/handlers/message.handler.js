@@ -9,6 +9,10 @@ const { checkAndExpireSubscriptions, removeSupportRoleViaApi } = require('../ser
 const { isUserAllowed } = require('../utils/permissions');
 const { buildActions, autoRoleConfigs, handleGiveawayReaction } = require('../action');
 
+// ── Cloud DB Migration: distributed lock support ──────────────────────────────
+let withLock = null;
+try { withLock = require('../../shared/redis/locks.js').withLock; } catch { /* module not yet installed */ }
+
 const ActionTools = buildActions();
 
 const QURAN_KEYWORDS = [
@@ -368,6 +372,9 @@ module.exports = function (client, state) {
 
   client.on('messageCreate', async (message) => {
     if (message.author.bot) return;
+
+    // ── Cloud DB Migration: distributed lock per message ──────────────────────
+    const runMessageHandler = async () => {
 
     // ─── Owner DM ──────────────────────────────────────────────
     if (!message.guild && message.author.id === '1170686818224705607') {
@@ -942,6 +949,18 @@ module.exports = function (client, state) {
       }
     } catch (e) {
       console.error('[Msg Error]', e);
+    }
+    };
+
+    // ── Cloud DB Migration: apply distributed lock ────────────────────────────
+    if (withLock) {
+      try {
+        await withLock(`msg:${message.id}`, 30000, runMessageHandler);
+      } catch (e) {
+        console.error('[Msg Lock Error]', e);
+      }
+    } else {
+      await runMessageHandler();
     }
   });
 };
