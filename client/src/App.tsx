@@ -246,9 +246,14 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
     } catch {}
   }
 
-  const pageName = location === "/" || location === "/dashboard" ? "Overview" :
-    guildId ? (guildName || guildId) :
-    location.split("/").pop()?.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase()) || "Overview";
+  const guildInitials = guildName?.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
+
+  const sectionName = guildId
+    ? (location.replace(/\/dashboard\/[^/]+/, "").replace(/^\//, "") || "Overview")
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, l => l.toUpperCase())
+    : location === "/" || location === "/dashboard" ? "Overview"
+    : location.split("/").pop()?.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase()) || "Overview";
 
   return (
     <header className="flex items-center gap-3 px-5 h-14 sticky top-0 z-30" style={{ background: "transparent" }}>
@@ -264,20 +269,32 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
         </svg>
       </button>
 
-      <div className="flex items-center gap-1.5">
-        <div className="w-6 h-6 rounded-full overflow-hidden shrink-0" style={{ background: isDark ? "#3A3A3C" : "#E5E5EA" }}>
-          {guildIcon ? (
-            <img src={guildIcon} alt="" className="w-full h-full object-cover" />
-          ) : userAvatar ? (
-            <img src={userAvatar} alt="" className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-[9px] font-semibold" style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}>{userInitials}</div>
-          )}
-        </div>
-        <span className="text-[13px] font-medium" style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}>/</span>
-        <span className="text-[13px] font-semibold" style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}>
-          {pageName}
-        </span>
+      <div className="flex items-center gap-1.5 min-w-0">
+        {guildId ? (
+          <>
+            <div className="w-6 h-6 rounded-full overflow-hidden shrink-0" style={{ background: isDark ? "#3A3A3C" : "#E5E5EA" }}>
+              {guildIcon ? (
+                <img src={guildIcon} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-[9px] font-semibold" style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}>{guildInitials}</div>
+              )}
+            </div>
+            <span className="text-[13px] font-semibold truncate" style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}>{guildName || guildId}</span>
+            <span className="text-[13px] font-medium shrink-0" style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}>/</span>
+            <span className="text-[13px] truncate" style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}>{sectionName}</span>
+          </>
+        ) : (
+          <>
+            <div className="w-6 h-6 rounded-full overflow-hidden shrink-0" style={{ background: isDark ? "#3A3A3C" : "#E5E5EA" }}>
+              {userAvatar ? (
+                <img src={userAvatar} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-[9px] font-semibold" style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}>{userInitials}</div>
+              )}
+            </div>
+            <span className="text-[13px] font-semibold" style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}>{sectionName}</span>
+          </>
+        )}
       </div>
       <div className="flex-1" />
     </header>
