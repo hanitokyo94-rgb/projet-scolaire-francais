@@ -588,6 +588,7 @@ export function AppSidebar() {
         setGuilds(uniqueGuilds);
         localStorage.setItem(cacheKey, JSON.stringify(uniqueGuilds));
         localStorage.setItem(cacheTimeKey, String(Date.now()));
+        sessionStorage.setItem(`guilds_${currentSession.token}`, JSON.stringify(uniqueGuilds));
       }
       // On non-ok (non-401): keep existing guilds state — don't clear it
     } catch (err) {
@@ -627,8 +628,10 @@ export function AppSidebar() {
   const isDiscordMode = !!guildId;
 
   // isBotInGuild: if we have loaded guilds, check properly.
-  // If guilds haven't loaded yet but we're on a guild URL, optimistically allow navigation.
-  const isBotInGuild = guilds.length > 0 ? !!selectedGuild?.hasBot : !!guildId;
+  // Guilds where hasBot is unknown (undefined) are treated as having the bot.
+  const isBotInGuild = guilds.length > 0
+    ? (selectedGuild ? selectedGuild.hasBot !== false : !!guildId)
+    : !!guildId;
 
   const getInitials = (name: string) =>
     name?.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2) || "?";

@@ -43,7 +43,7 @@ export function registerGuildRoutes(app: Express): void {
       const authHeader = req.headers.authorization;
       const token = authHeader?.split(" ")[1];
       const guilds: GuildData[] = [
-        { id: "default_server", name: "Default Tokyo Server", icon: undefined, owner: true }
+        { id: "default_server", name: "Default Tokyo Server", icon: undefined, owner: true, hasBot: true }
       ];
       if (token) {
         const discordToken = getDiscordToken(token);
@@ -68,7 +68,12 @@ export function registerGuildRoutes(app: Express): void {
               guilds.push(...filteredGuilds);
               guildsCache.set(discordToken, { data: guilds, expiresAt: Date.now() + GUILDS_CACHE_TTL });
             }
-          } catch (err) { console.error("Error fetching Discord guilds:", err); }
+          } catch (err) {
+            console.error("Error fetching Discord guilds:", err);
+            // On network error: serve stale cache if available
+            const stale = guildsCache.get(discordToken);
+            if (stale) return res.json(stale.data);
+          }
         }
       }
       res.json(guilds);
