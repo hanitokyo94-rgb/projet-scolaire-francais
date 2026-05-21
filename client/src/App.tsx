@@ -236,7 +236,8 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   let guildName: string | undefined;
   if (guildId && token) {
     try {
-      const cached = JSON.parse(sessionStorage.getItem(`guilds_${token}`) || "[]");
+      const raw = sessionStorage.getItem(`guilds_${token}`) || localStorage.getItem(`guilds_cache_${token}`);
+      const cached = raw ? JSON.parse(raw) : [];
       const g = cached.find((x: any) => x.id === guildId);
       if (g) {
         guildIcon = g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : undefined;
