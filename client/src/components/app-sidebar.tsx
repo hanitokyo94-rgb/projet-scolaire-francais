@@ -655,7 +655,6 @@ export function AppSidebar() {
     if (guild && !guild.hasBot) {
       const inviteUrl = `https://discord.com/api/oauth2/authorize?client_id=1317358560669208607&permissions=8&scope=bot%20applications.commands&guild_id=${value}&disable_guild_select=true`;
       window.open(inviteUrl, "_blank");
-      return;
     }
     currentSession.selectedGuildId = value;
     localStorage.setItem("auth_session", JSON.stringify(currentSession));
@@ -668,32 +667,32 @@ export function AppSidebar() {
     {
       category: lang === "ar" ? "عام" : "GENERAL",
       items: [
-        { title: lang === "ar" ? "نظرة عامة" : "Overview",         url: `/dashboard/${guildId}/overview`,    icon: IconDashboard,  disabled: false },
-        { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/serversetup`, icon: IconSetup,      disabled: !isBotInGuild },
-        { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile,   disabled: !isBotInGuild },
-        { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI,  disabled: !isBotInGuild },
-        { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage,        disabled: !isBotInGuild },
+        { title: lang === "ar" ? "نظرة عامة" : "Overview",         url: `/dashboard/${guildId}/overview`,    icon: IconDashboard },
+        { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/serversetup`, icon: IconSetup },
+        { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile },
+        { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI },
+        { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage },
       ],
     },
     {
       category: lang === "ar" ? "الإدارة" : "MODERATION",
       items: [
-        { title: lang === "ar" ? "الحماية" : "Protection",                  url: `/dashboard/${guildId}/protection`,      icon: IconProtection, disabled: !isBotInGuild },
-        { title: lang === "ar" ? "نسخ احتياطي" : "Rollback",               url: `/dashboard/${guildId}/rollback`,         icon: IconRollback,   disabled: !isBotInGuild },
-        { title: lang === "ar" ? "نظام التذاكر" : "Tickets",                url: `/dashboard/${guildId}/tickets`,          icon: IconTickets,    disabled: !isBotInGuild },
-        { title: lang === "ar" ? "نظام المستويات" : "Leveling",             url: `/dashboard/${guildId}/levels`,           icon: IconLevels,     disabled: !isBotInGuild },
-        { title: lang === "ar" ? "إعدادات الترحيب" : "Welcome Settings",   url: `/dashboard/${guildId}/welcome-settings`, icon: IconWelcome,    disabled: !isBotInGuild },
-        { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole,   disabled: !isBotInGuild },
-        { title: lang === "ar" ? "الإجراءات المخصصة" : "Custom Actions",  url: `/dashboard/${guildId}/custom-actions`,   icon: IconCustomActions, disabled: !isBotInGuild },
+        { title: lang === "ar" ? "الحماية" : "Protection",                  url: `/dashboard/${guildId}/protection`,      icon: IconProtection },
+        { title: lang === "ar" ? "نسخ احتياطي" : "Rollback",               url: `/dashboard/${guildId}/rollback`,         icon: IconRollback },
+        { title: lang === "ar" ? "نظام التذاكر" : "Tickets",                url: `/dashboard/${guildId}/tickets`,          icon: IconTickets },
+        { title: lang === "ar" ? "نظام المستويات" : "Leveling",             url: `/dashboard/${guildId}/levels`,           icon: IconLevels },
+        { title: lang === "ar" ? "إعدادات الترحيب" : "Welcome Settings",   url: `/dashboard/${guildId}/welcome-settings`, icon: IconWelcome },
+        { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole },
+        { title: lang === "ar" ? "الإجراءات المخصصة" : "Custom Actions",  url: `/dashboard/${guildId}/custom-actions`,   icon: IconCustomActions },
       ],
     },
     {
       category: lang === "ar" ? "ستريمنغ" : "STREAMING",
       items: [
-        { title: "YouTube",   url: `/dashboard/${guildId}/youtube`,   icon: IconYouTube, disabled: !isBotInGuild },
-        { title: "TikTok",    url: `/dashboard/${guildId}/tiktok`,    icon: IconTikTok,  disabled: !isBotInGuild },
-        { title: "Twitch",    url: `/dashboard/${guildId}/twitch`,    icon: IconTwitch,  disabled: !isBotInGuild },
-        { title: "Kick",      url: `/dashboard/${guildId}/kick`,      icon: IconKick,     disabled: !isBotInGuild },
+        { title: "YouTube",   url: `/dashboard/${guildId}/youtube`,   icon: IconYouTube },
+        { title: "TikTok",    url: `/dashboard/${guildId}/tiktok`,    icon: IconTikTok },
+        { title: "Twitch",    url: `/dashboard/${guildId}/twitch`,    icon: IconTwitch },
+        { title: "Kick",      url: `/dashboard/${guildId}/kick`,      icon: IconKick },
       ],
     },
   ];
