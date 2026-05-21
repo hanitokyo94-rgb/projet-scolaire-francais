@@ -55,7 +55,7 @@ export default function Subscriptions({ agentData, lang }: SubscriptionsProps) {
 
   useEffect(() => {
     const stored = session?.token
-      ? JSON.parse(sessionStorage.getItem(`guilds_${session.token}`) || "[]")
+      ? JSON.parse(localStorage.getItem(`guilds_cache_${session.token}`) || "[]")
       : [];
     setGuilds(stored);
     if (!stored.length && session?.token) {
@@ -63,7 +63,7 @@ export default function Subscriptions({ agentData, lang }: SubscriptionsProps) {
         .then(r => {
           const list = Array.isArray(r.data) ? r.data : [];
           setGuilds(list);
-          sessionStorage.setItem(`guilds_${session.token}`, JSON.stringify(list));
+          localStorage.setItem(`guilds_cache_${session.token}`, JSON.stringify(list));
         }).catch(() => {});
     }
   }, []);

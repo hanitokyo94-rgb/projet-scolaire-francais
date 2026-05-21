@@ -236,7 +236,7 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   let guildName: string | undefined;
   if (guildId && token) {
     try {
-      const raw = sessionStorage.getItem(`guilds_${token}`) || localStorage.getItem(`guilds_cache_${token}`);
+      const raw = localStorage.getItem(`guilds_cache_${token}`);
       const cached = raw ? JSON.parse(raw) : [];
       const g = cached.find((x: any) => x.id === guildId);
       if (g) {

@@ -588,7 +588,6 @@ export function AppSidebar() {
         setGuilds(uniqueGuilds);
         localStorage.setItem(cacheKey, JSON.stringify(uniqueGuilds));
         localStorage.setItem(cacheTimeKey, String(Date.now()));
-        sessionStorage.setItem(`guilds_${currentSession.token}`, JSON.stringify(uniqueGuilds));
       }
       // On non-ok (non-401): keep existing guilds state — don't clear it
     } catch (err) {
