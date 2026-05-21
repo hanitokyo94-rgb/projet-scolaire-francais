@@ -414,21 +414,23 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
   }
 
   // Register daily backup repeatable job in cleanup queue
-  try {
-    const { cleanupQueue } = await import("./queues/setup.js");
-    await cleanupQueue.add(
-      "daily-backup",
-      { type: "mongo-backup" },
-      {
-        jobId: "daily-backup",
-        repeat: { cron: "0 3 * * *" },
-        removeOnComplete: { count: 7 },
-      }
-    );
-    getLogger().info("daily_backup_job_registered");
-  } catch (e: unknown) {
-    getLogger().info({ err: String(e) }, "backup_job_skipped");
-  }
+  (async () => {
+    try {
+      const { cleanupQueue } = await import("./queues/setup.js");
+      await cleanupQueue.add(
+        "daily-backup",
+        { type: "mongo-backup" },
+        {
+          jobId: "daily-backup",
+          repeat: { cron: "0 3 * * *" },
+          removeOnComplete: { count: 7 },
+        }
+      );
+      getLogger().info("daily_backup_job_registered");
+    } catch (e: unknown) {
+      getLogger().info({ err: String(e) }, "backup_job_skipped");
+    }
+  })();
 
   // Start settings sync service
   import("./lib/sync-settings");
@@ -461,7 +463,7 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
 
   const port = parseInt(process.env.PORT || "1096", 10);
   httpServer.listen(
-    { port, host: "0.0.0.0", reusePort: true },
+    { port, host: "127.0.0.1", reusePort: true },
     () => {
       log(`serving on port ${port}`);
       startupComplete = true;

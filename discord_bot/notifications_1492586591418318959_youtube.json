@@ -1,0 +1,25 @@
+[
+  {
+    "id": "mpd4isfclnzp",
+    "streamerId": "UC3ffxSiFmwnXX9H7bW12uRA",
+    "streamerName": "Hani_A1",
+    "streamerAvatar": "https://yt3.ggpht.com/O0bJHZ5tTkDd3p5aZYSfBF3Fo7Fk5CEkDvGF5tvfAfwASUxFEIpo-RwgoIUfAB4hhLZ3VXNd=s88-c-k-c0xffffffff-no-rj-mo",
+    "streamerHandle": "Hani_A1",
+    "followerCount": 74100,
+    "platform": "youtube",
+    "enabled": true,
+    "discordChannelId": "1506134052602908763",
+    "discordChannelName": "\"🛒 المتجر\"",
+    "roleIds": [],
+    "message": {
+      "type": "embed",
+      "embedTitle": "",
+      "embedDescription": "",
+      "embedColor": "#FF0000",
+      "embedThumbnail": true,
+      "embedFooter": "",
+      "fields": []
+    },
+    "createdAt": "2026-05-19T21:07:03.913Z"
+  }
+]
