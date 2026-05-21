@@ -303,6 +303,7 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
 
 import { TranslationAssistant } from "@/components/translation-assistant";
 import { TourManager } from "@/components/TourDemo";
+import AiChatAssistant from "@/components/ai-chat-assistant";
 
 function NavigationProvider({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -411,6 +412,9 @@ function AppContent() {
 
       {/* Tour Demo — shown first time and on idle */}
       <TourManager />
+
+      {/* AI Chat Assistant — floating input bar */}
+      <AiChatAssistant />
     </div>
   );
 }

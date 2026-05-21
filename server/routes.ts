@@ -253,6 +253,13 @@ export async function registerRoutes(
     registerNotificationRoutes(app);
   } catch (err) { console.error("Failed to load notification routes:", err); }
 
+  // AI Agent routes
+  try {
+    const { registerAiAgentRoutes } = await import("./routes/ai-agent.routes.js");
+    registerAiAgentRoutes(app);
+    console.log("AI Agent routes registered");
+  } catch (err) { console.error("FAILED to load AI agent routes:", err); }
+
   // Audit routes (Phase 9.5)
   try {
     const { registerAuditRoutes } = await import("./routes/audit.routes.js");

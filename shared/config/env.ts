@@ -31,6 +31,9 @@ const envSchema = z.object({
 
   OPENROUTER_API_KEY: z.string().optional(),
   KTAI_API_KEY: z.string().optional(),
+  AI_API_KEY: z.string().optional(),
+  AI_BASE_URL: z.string().default("https://api.ktai.io/v1"),
+  AI_MODEL: z.string().default("gpt-5.4-nano"),
 
   ENCRYPTION_KEY: z.string().min(1, "ENCRYPTION_KEY is required"),
   JWT_SIGNING_KEY: z.string().min(1, "JWT_SIGNING_KEY is required"),
