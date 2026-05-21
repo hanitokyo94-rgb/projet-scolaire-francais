@@ -42,9 +42,7 @@ export function registerGuildRoutes(app: Express): void {
     try {
       const authHeader = req.headers.authorization;
       const token = authHeader?.split(" ")[1];
-      const guilds: GuildData[] = [
-        { id: "default_server", name: "Default Tokyo Server", icon: undefined, owner: true, hasBot: true }
-      ];
+      let guilds: GuildData[] = [];
       if (token) {
         const discordToken = getDiscordToken(token);
         if (discordToken) {
@@ -62,10 +60,9 @@ export function registerGuildRoutes(app: Express): void {
                 const botGuilds = await botGuildsRes.json();
                 botGuildIds = botGuilds.map((g: any) => g.id);
               }
-              const filteredGuilds = userGuilds
+              guilds = userGuilds
                 .filter((g) => (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8))
                 .map((g) => ({ id: g.id, name: g.name, icon: g.icon, owner: g.owner, hasBot: botGuildIds.includes(g.id) }));
-              guilds.push(...filteredGuilds);
               guildsCache.set(discordToken, { data: guilds, expiresAt: Date.now() + GUILDS_CACHE_TTL });
             }
           } catch (err) {
@@ -73,6 +70,8 @@ export function registerGuildRoutes(app: Express): void {
             // On network error: serve stale cache if available
             const stale = guildsCache.get(discordToken);
             if (stale) return res.json(stale.data);
+            // No cache to fall back to — tell client to retry later
+            return res.status(503).json({ error: "Failed to fetch guilds", retryAfter: 30 });
           }
         }
       }
