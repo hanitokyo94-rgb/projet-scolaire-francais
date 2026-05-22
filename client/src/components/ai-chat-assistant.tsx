@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Send, Sparkles, Bot, User, ChevronDown, Server, ArrowUpRight,
-  Plus, Trash2, PanelLeftClose, PanelLeft, Check, X, Hash, AtSign,
+  Plus, Trash2, PanelLeft, Check, X, Hash, AtSign,
   MessageSquare, Shield, Zap, Settings, Gift, Music, BookOpen,
   Bell, Activity, RefreshCw, Globe, Users, Smile, Palette,
   Crown, HelpCircle,
@@ -151,56 +151,14 @@ function saveSessions(s: ChatSession[]) { localStorage.setItem(STORAGE_KEY, JSON
 function newSessionId(): string { return `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
 function newMsgId(r: string): string { return `${r}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
 
-function SidebarContent({ sessions, currentId, onSwitch, onDelete, onNew, onClose }: {
-  sessions: ChatSession[]; currentId: string | null;
-  onSwitch: (id: string) => void; onDelete: (id: string) => void; onNew: () => void; onClose: () => void;
-}) {
-  return (
-    <>
-      <div className="flex items-center justify-between px-3 py-3 border-b border-[var(--app-border)]/20">
-        <span className="text-xs font-semibold text-[var(--app-muted)] tracking-wider uppercase">Sessions</span>
-        <button onClick={onClose} className="p-1 rounded-md hover:bg-[var(--app-border)]/15 transition-colors">
-          <PanelLeftClose className="w-3.5 h-3.5 text-[var(--app-muted)]" />
-        </button>
-      </div>
-      <button onClick={onNew} className="flex items-center gap-2 mx-3 mt-2 px-3 py-2 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-500 text-sm hover:bg-orange-500/20 transition-all">
-        <Plus className="w-3.5 h-3.5" />
-        New Chat
-      </button>
-      <div className="flex-1 overflow-y-auto px-2 py-2 space-y-0.5">
-        {sessions.map((s) => (
-          <div key={s.id} className={`group flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-all text-sm ${
-            s.id === currentId
-              ? "bg-orange-500/10 text-orange-500 border border-orange-500/20"
-              : "text-[var(--app-text)] hover:bg-[var(--app-border)]/10 border border-transparent"
-          }`} onClick={() => onSwitch(s.id)}>
-            <div className="flex-1 min-w-0">
-              <div className="truncate text-sm">{s.title}</div>
-              <div className="text-[10px] text-[var(--app-muted)] opacity-60">
-                {new Date(s.updatedAt).toLocaleDateString("ar-SA", { month: "short", day: "numeric" })}
-              </div>
-            </div>
-            <button onClick={(e) => { e.stopPropagation(); onDelete(s.id); }}
-              className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-500/15 transition-all">
-              <Trash2 className="w-3 h-3 text-red-400" />
-            </button>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function MentionAutocomplete({ guildId, onSelect, inputRef: _ir }: {
-  guildId: string | null; onSelect: (text: string) => void; inputRef: any;
+function MentionAutocomplete({ guildId, inputRef: _ir, onInputChange }: {
+  guildId: string | null; inputRef: any; onInputChange?: (v: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<"channel" | "role" | "emoji" | null>(null);
   const [items, setItems] = useState<any[]>([]);
   const [query, setQuery] = useState("");
   const [idx, setIdx] = useState(0);
-  const [pos, setPos] = useState({ top: 0, left: 0 });
-  const ref = useRef<HTMLDivElement>(null);
 
   const fetchItems = useCallback(async (t: "channel" | "role" | "emoji", q: string) => {
     if (!guildId) { setItems([]); return; }
@@ -215,9 +173,7 @@ function MentionAutocomplete({ guildId, onSelect, inputRef: _ir }: {
       let data = await res.json();
       if (t === "channel") data = data.filter((c: any) => c.type === 0 || c.type === 5 || c.type === 2);
       if (t === "role") data = data.filter((r: any) => r.name !== "@everyone");
-      const filtered = data
-        .filter((i: any) => i.name?.toLowerCase().includes(q.toLowerCase()))
-        .slice(0, 8);
+      const filtered = data.filter((i: any) => i.name?.toLowerCase().includes(q.toLowerCase())).slice(0, 8);
       setItems(filtered);
       setIdx(0);
     } catch { setItems([]); }
@@ -226,7 +182,7 @@ function MentionAutocomplete({ guildId, onSelect, inputRef: _ir }: {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const input = _ir?.current;
-      if (!input || open) return;
+      if (!input) return;
       const sel = input.selectionStart;
       const text = input.value.slice(0, sel);
       const lastHash = text.lastIndexOf("#");
@@ -244,19 +200,27 @@ function MentionAutocomplete({ guildId, onSelect, inputRef: _ir }: {
       }
       if (trigger && q.length >= 0) {
         setType(trigger); setQuery(q); setOpen(true);
-        const rect = input.getBoundingClientRect();
-        setPos({ top: rect.top - 200, left: rect.left });
         fetchItems(trigger, q);
       } else {
         setOpen(false);
       }
     };
     const input = _ir?.current;
-    if (input) {
-      input.addEventListener("keyup", handler);
-      return () => input.removeEventListener("keyup", handler);
-    }
-  }, [_ir, open, fetchItems]);
+    if (input) { input.addEventListener("keyup", handler); return () => input.removeEventListener("keyup", handler); }
+  }, [_ir, fetchItems]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => {
+      if (!open) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => Math.min(i + 1, items.length - 1)); }
+      if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => Math.max(i - 1, 0)); }
+      if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); if (items[idx]) select(items[idx]); }
+      if (e.key === "Escape") { setOpen(false); if (_ir?.current) _ir.current.blur(); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open, idx, items, type, _ir]);
 
   const select = (item: any) => {
     if (!_ir?.current) return;
@@ -267,34 +231,24 @@ function MentionAutocomplete({ guildId, onSelect, inputRef: _ir }: {
     const after = text.slice(sel);
     const lastChar = type === "emoji" ? ":" : type === "channel" ? "#" : "@";
     const lastIdx = before.lastIndexOf(lastChar);
-    const mention = type === "emoji" ? item.id ? `<:${item.name}:${item.id}>` : `:${item.name}:` : item.name;
+    const mention = type === "emoji" ? (item.id ? `<:${item.name}:${item.id}>` : `:${item.name}:`) : item.name;
     const newText = before.slice(0, lastIdx) + mention + " " + after;
     input.value = newText;
+    onInputChange?.(newText);
     const newPos = before.slice(0, lastIdx).length + mention.length + 1;
     input.setSelectionRange(newPos, newPos);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
     input.focus();
     setOpen(false);
-  };
-
-  const handleKey = (e: React.KeyboardEvent) => {
-    if (!open) return;
-    if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => Math.min(i + 1, items.length - 1)); }
-    if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => Math.max(i - 1, 0)); }
-    if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); if (items[idx]) select(items[idx]); }
-    if (e.key === "Escape") { setOpen(false); }
   };
 
   if (!open || items.length === 0) return null;
 
   return (
-    <div ref={ref}
-      className="fixed z-[400] w-56 bg-[var(--app-surface)] border border-[var(--app-border)]/30 rounded-xl shadow-xl overflow-hidden"
-      style={{ top: pos.top - 8, left: pos.left }}
-    >
-      <div className="px-3 py-1.5 border-b border-[var(--app-border)]/20 text-[10px] font-semibold text-[var(--app-muted)] uppercase tracking-wider flex items-center gap-1.5">
+    <div className="absolute bottom-full left-0 right-0 mb-1 z-[400] bg-[var(--app-surface)] border border-[var(--app-border)]/30 rounded-xl shadow-xl overflow-hidden max-h-56 overflow-y-auto">
+      <div className="px-3 py-1.5 border-b border-[var(--app-border)]/20 text-[10px] font-semibold text-[var(--app-muted)] uppercase tracking-wider flex items-center gap-1.5 sticky top-0 bg-[var(--app-surface)]">
         {type === "channel" ? <Hash className="w-3 h-3" /> : type === "role" ? <AtSign className="w-3 h-3" /> : <Smile className="w-3 h-3" />}
         {type === "channel" ? "Channels" : type === "role" ? "Roles" : "Emojis"}
+        <span className="text-[var(--app-muted)]/50 font-normal normal-case ms-auto text-[10px]">↑↓ navigate ↵ select</span>
       </div>
       {items.map((item, i) => (
         <button key={item.id || item.name} onClick={() => select(item)}
@@ -304,7 +258,7 @@ function MentionAutocomplete({ guildId, onSelect, inputRef: _ir }: {
           onMouseEnter={() => setIdx(i)}
         >
           {type === "emoji" ? (
-            item.id ? <img src={`https://cdn.discordapp.com/emojis/${item.id}.${item.animated ? "gif" : "png"}`} className="w-4 h-4" alt="" /> : <span>{item.name}</span>
+            item.id ? <img src={`https://cdn.discordapp.com/emojis/${item.id}.${item.animated ? "gif" : "png"}`} className="w-4 h-4" alt="" /> : <span>{item.name.slice(0, 2)}</span>
           ) : type === "channel" ? (
             <Hash className="w-3 h-3 text-[var(--app-muted)] shrink-0" />
           ) : (
@@ -326,7 +280,7 @@ export default function AiChatAssistant() {
   const [thinkingRound, setThinkingRound] = useState<number | null>(null);
   const [showGuildPicker, setShowGuildPicker] = useState(false);
   const [guildPickerGuilds, setGuildPickerGuilds] = useState<any[]>([]);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sessionsOpen, setSessionsOpen] = useState(false);
   const [, setLocation] = useLocation();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -535,65 +489,25 @@ export default function AiChatAssistant() {
               transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
               className="relative w-full sm:w-[calc(100%-2rem)] max-w-4xl h-[90dvh] sm:h-[85vh] sm:max-h-[780px] rounded-t-2xl sm:rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)]/50 sm:border shadow-[0_-4px_32px_rgba(0,0,0,0.12)] sm:shadow-[0_24px_80px_rgba(0,0,0,0.12)] dark:sm:shadow-[0_24px_80px_rgba(0,0,0,0.5)] flex overflow-hidden"
             >
-              {/* Desktop sidebar */}
-              <AnimatePresence>
-                {sidebarOpen && (
-                  <motion.div
-                    initial={{ width: 0, opacity: 0 }}
-                    animate={{ width: 220, opacity: 1 }}
-                    exit={{ width: 0, opacity: 0 }}
-                    transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-                    className="hidden sm:flex flex-col border-r border-[var(--app-border)]/30 shrink-0 overflow-hidden"
-                  >
-                    <SidebarContent sessions={sessions} currentId={currentId} onSwitch={(id) => { setCurrentId(id); }} onDelete={(id) => {
-                      const u = sessions.filter((s) => s.id !== id);
-                      setSessions(u); if (currentId === id) setCurrentId(u[0]?.id || null); saveSessions(u);
-                    }} onNew={newSession} onClose={() => setSidebarOpen(false)} />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Mobile sidebar drawer */}
-              <AnimatePresence>
-                {sidebarOpen && (
-                  <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
-                    className="sm:hidden fixed inset-0 z-[300]"
-                  >
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                      className="absolute inset-0 bg-black/40" onClick={() => setSidebarOpen(false)}
-                    />
-                    <motion.div
-                      initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }}
-                      transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-                      className="absolute left-0 top-0 bottom-0 w-[260px] bg-[var(--app-surface)] border-r border-[var(--app-border)]/30 flex flex-col"
-                    >
-                      <SidebarContent sessions={sessions} currentId={currentId} onSwitch={(id) => { setCurrentId(id); setSidebarOpen(false); }} onDelete={(id) => {
-                        const u = sessions.filter((s) => s.id !== id);
-                        setSessions(u); if (currentId === id) setCurrentId(u[0]?.id || null); saveSessions(u);
-                      }} onNew={() => { newSession(); setSidebarOpen(false); }} onClose={() => setSidebarOpen(false)} />
-                    </motion.div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {/* No sidebar — sessions are in a modal */}
 
               {/* Main */}
               <div className="flex-1 flex flex-col min-w-0">
                 {/* Header */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--app-border)]/30 shrink-0">
                   <div className="flex items-center gap-3 min-w-0">
-                    {!sidebarOpen && (
-                      <button onClick={() => setSidebarOpen(true)} className="p-1 rounded-md hover:bg-[var(--app-border)]/15 transition-colors shrink-0">
-                        <PanelLeft className="w-4 h-4 text-[var(--app-muted)]" />
-                      </button>
-                    )}
+                    <button onClick={() => setSessionsOpen(true)} className="p-1 rounded-md hover:bg-[var(--app-border)]/15 transition-colors shrink-0 relative">
+                      <PanelLeft className="w-4 h-4 text-[var(--app-muted)]" />
+                      {sessions.length > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-orange-500" />
+                      )}
+                    </button>
                     <img src={droxLogo} alt="" className="w-7 h-7 rounded-xl shrink-0" />
                     <div className="min-w-0">
                       <h2 className="text-sm font-semibold text-[var(--app-text)] truncate">Dashboard Agent</h2>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Full Access</span>
-                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">Tools</span>
-                      </div>
+                      <button onClick={() => setSessionsOpen(true)} className="text-[10px] text-orange-500/70 hover:text-orange-500 transition-colors text-left">
+                        {sessions.length} session{sessions.length !== 1 ? "s" : ""}
+                      </button>
                     </div>
                   </div>
                   <button onClick={toggleOpen} className="w-8 h-8 rounded-lg hover:bg-[var(--app-border)]/15 flex items-center justify-center transition-colors shrink-0">
@@ -734,10 +648,7 @@ export default function AiChatAssistant() {
                         <Send className="w-3.5 h-3.5 text-white" />
                       </button>
                     </div>
-                    <MentionAutocomplete guildId={guildId} onSelect={(t) => {
-                      setInput((prev) => prev + t);
-                      setTimeout(() => inputRef.current?.focus(), 0);
-                    }} inputRef={inputRef} />
+                    <MentionAutocomplete guildId={guildId} inputRef={inputRef} onInputChange={setInput} />
                   </div>
                   <div className="flex items-center justify-between mt-2 px-1">
                     <div className="flex items-center gap-1.5 text-[11px] text-[var(--app-muted)]">
@@ -759,6 +670,63 @@ export default function AiChatAssistant() {
                     </div>
                   </div>
                 </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Sessions modal */}
+      <AnimatePresence>
+        {sessionsOpen && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-[500] flex items-center justify-center p-4"
+          >
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-black/50" onClick={() => setSessionsOpen(false)}
+            />
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0, y: 16 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.92, opacity: 0, y: 16 }}
+              transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+              className="relative w-full max-w-sm bg-[var(--app-surface)] border border-[var(--app-border)]/50 rounded-2xl shadow-2xl overflow-hidden"
+            >
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--app-border)]/20">
+                <h3 className="text-sm font-semibold text-[var(--app-text)]">Chat Sessions</h3>
+                <button onClick={() => setSessionsOpen(false)} className="w-7 h-7 rounded-lg hover:bg-[var(--app-border)]/15 flex items-center justify-center transition-colors">
+                  <X className="w-4 h-4 text-[var(--app-muted)]" />
+                </button>
+              </div>
+              <button onClick={() => { newSession(); setSessionsOpen(false); }} className="flex items-center gap-2 mx-3 mt-3 px-3 py-2 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-500 text-sm hover:bg-orange-500/20 transition-all w-[calc(100%-1.5rem)]">
+                <Plus className="w-3.5 h-3.5" />
+                New Chat
+              </button>
+              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto">
+                {sessions.length === 0 ? (
+                  <p className="text-xs text-[var(--app-muted)] text-center py-6">No sessions yet</p>
+                ) : sessions.map((s) => (
+                  <div key={s.id} className={`group flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-all text-sm ${
+                    s.id === currentId
+                      ? "bg-orange-500/10 text-orange-500 border border-orange-500/20"
+                      : "text-[var(--app-text)] hover:bg-[var(--app-border)]/10 border border-transparent"
+                  }`} onClick={() => { setCurrentId(s.id); setSessionsOpen(false); }}>
+                    <div className="flex-1 min-w-0">
+                      <div className="truncate text-sm font-medium">{s.title}</div>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="text-[10px] text-[var(--app-muted)] opacity-60">
+                          {new Date(s.updatedAt).toLocaleDateString("ar-SA", { month: "short", day: "numeric" })}
+                        </span>
+                        <span className="text-[10px] text-[var(--app-muted)] opacity-40">{s.messages.length} msg</span>
+                      </div>
+                    </div>
+                    <button onClick={(e) => { e.stopPropagation(); const u = sessions.filter((x) => x.id !== s.id); setSessions(u); if (currentId === s.id) setCurrentId(u[0]?.id || null); saveSessions(u); }}
+                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-red-500/15 transition-all">
+                      <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                    </button>
+                  </div>
+                ))}
               </div>
             </motion.div>
           </motion.div>
