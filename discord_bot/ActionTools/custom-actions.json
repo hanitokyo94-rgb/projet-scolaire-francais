@@ -1,0 +1,31 @@
+{
+  "1492586591418318959": {
+    "panels": [
+      {
+        "id": "1506139000000000000",
+        "config": {
+          "name": "لوحة-الخصومات",
+          "type": "embed",
+          "embeds": [
+            {
+              "title": "🛒 لوحة الخصومات",
+              "description": "اختر النوع من القائمة للحصول على العروض.",
+              "color": "#00E5FF",
+              "author": {
+                "name": "Drox",
+                "icon_url": ""
+              },
+              "footer": {
+                "text": "bobo dev",
+                "icon_url": ""
+              },
+              "thumbnail": "",
+              "image": ""
+            }
+          ],
+          "components": []
+        }
+      }
+    ]
+  }
+}
