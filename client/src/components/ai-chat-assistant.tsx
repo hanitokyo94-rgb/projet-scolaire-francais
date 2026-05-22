@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Send, Sparkles, Bot, User, ChevronDown, Server, ArrowUpRight,
+  Send, Bot, User, ChevronDown, Server, ArrowUpRight,
   Plus, Trash2, PanelLeft, Check, X, Hash, AtSign,
   MessageSquare, Shield, Zap, Settings, Gift, Music, BookOpen,
   Bell, Activity, RefreshCw, Globe, Users, Smile, Palette,
@@ -282,7 +282,16 @@ export default function AiChatAssistant() {
   const [guildPickerGuilds, setGuildPickerGuilds] = useState<any[]>([]);
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const [flipIdx, setFlipIdx] = useState(0);
-  const flipTexts = [
+  const lang = typeof window !== "undefined" ? (localStorage.getItem("ui-lang") === "ar" ? "ar" : "en") : "en";
+  const flipTexts = lang === "ar" ? [
+    "اسأل الذكاء أي شيء...",
+    "🎫 إنشاء لوحة تذاكر",
+    "🛡️ إعداد الحماية",
+    "👋 ضبط الترحيب",
+    "🔧 تشخيص مشاكل البوت",
+    "📊 فحص الاشتراك",
+    "🤖 إدارة السيرفر",
+  ] : [
     "Ask AI anything...",
     "🎫 Create a ticket panel",
     "🛡️ Setup protection",
@@ -486,16 +495,6 @@ export default function AiChatAssistant() {
                   {flipTexts[flipIdx]}
                 </motion.span>
               </AnimatePresence>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-500 border border-orange-500/20">Agent</span>
-              <motion.div
-                animate={{ rotate: [0, -10, 10, -10, 0] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                className="w-7 h-7 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-[0_0_12px_hsl(var(--primary)/0.4)] group-hover:shadow-[0_0_20px_hsl(var(--primary)/0.6)] transition-shadow"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-white" />
-              </motion.div>
             </div>
           </button>
         </motion.div>
