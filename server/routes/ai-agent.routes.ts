@@ -69,21 +69,24 @@ let _cachedEmojis: { id: string; name: string; animated: boolean }[] = [];
 
 function renderReply(reply: string): string {
   let text = reply;
+  // Convert Discord mention syntax → readable names (web chat)
   for (const ch of _cachedChannels) {
-    text = text.replaceAll(`#${ch.name}`, `<#${ch.id}>`);
-    text = text.replaceAll(`#${ch.id}`, `<#${ch.id}>`);
-    text = text.replaceAll(`قناة ${ch.id}`, `<#${ch.id}>`);
-    text = text.replaceAll(`channel ${ch.id}`, `<#${ch.id}>`);
+    text = text.replaceAll(`<#${ch.id}>`, `#${ch.name}`);
+    text = text.replaceAll(`#${ch.id}`, `#${ch.name}`);
+    text = text.replaceAll(`قناة ${ch.id}`, `#${ch.name}`);
+    text = text.replaceAll(`channel ${ch.id}`, `#${ch.name}`);
   }
   for (const r of _cachedRoles) {
-    text = text.replaceAll(`@${r.name}`, `<@&${r.id}>`);
-    text = text.replaceAll(`&${r.id}`, `<@&${r.id}>`);
-    text = text.replaceAll(`رتبة ${r.id}`, `<@&${r.id}>`);
-    text = text.replaceAll(`role ${r.id}`, `<@&${r.id}>`);
+    text = text.replaceAll(`<@&${r.id}>`, `@${r.name}`);
+    text = text.replaceAll(`@${r.id}`, `@${r.name}`);
+    text = text.replaceAll(`&${r.id}`, `@${r.name}`);
+    text = text.replaceAll(`رتبة ${r.id}`, `@${r.name}`);
+    text = text.replaceAll(`role ${r.id}`, `@${r.name}`);
   }
   for (const e of _cachedEmojis) {
-    const fmt = e.animated ? `<a:${e.name}:${e.id}>` : `<:${e.name}:${e.id}>`;
-    text = text.replaceAll(`:${e.name}:`, fmt);
+    const fmt = `:${e.name}:`;
+    text = text.replaceAll(`<:${e.name}:${e.id}>`, fmt);
+    text = text.replaceAll(`<a:${e.name}:${e.id}>`, fmt);
     text = text.replaceAll(`emoji ${e.id}`, fmt);
     text = text.replaceAll(`ايموجي ${e.id}`, fmt);
     text = text.replaceAll(`e:${e.id}`, fmt);
@@ -143,7 +146,18 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   // ── Read ──
   get_settings: (_d: string, g: string) => jsonFile(g, "discord_bot/settings.json"),
   get_welcome: (_d: string, g: string) => jsonFile(g, "discord_bot/welcome.json"),
-  get_tickets: (_d: string, g: string) => jsonFile(g, "discord_bot/ActionTools/ticket-store.json"),
+  get_tickets: (_d: string, g: string) => {
+    const f = join(BASE_PATH, "discord_bot/ActionTools/ticket-store.json");
+    if (!existsSync(f)) return { success: true, data: null };
+    try {
+      const all = JSON.parse(readFileSync(f, "utf-8"));
+      const gd = all[g];
+      if (!gd) return { success: true, data: null };
+      // Normalize: expose configs as clean array for the AI
+      const configs = (gd.configs || []).map((c: any) => ({ ...(c.config || c), id: c.id }));
+      return { success: true, data: { configs, _meta: { activeTickets: gd.activeTickets || {}, staffPoints: gd.staffPoints || {}, lastClosedTickets: gd.lastClosedTickets || [] } } };
+    } catch { return { success: true, data: null }; }
+  },
   get_levels: (_d: string, g: string) => jsonFile(g, "discord_bot/setup-level.json"),
   get_autorole: (_d: string, g: string) => jsonFile(g, "discord_bot/ActionTools/autorole.json"),
   get_protection: (_d: string, g: string) => jsonFile(g, "discord_bot/protection.json"),
@@ -171,7 +185,26 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   // ── Save ──
   save_settings: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/settings.json", data),
   save_welcome: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/welcome.json", data),
-  save_tickets: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/ActionTools/ticket-store.json", data),
+  save_tickets: (_d: string, g: string, data: any) => {
+    const f = join(BASE_PATH, "discord_bot/ActionTools/ticket-store.json");
+    let all: Record<string, any> = {};
+    if (existsSync(f)) { try { all = JSON.parse(readFileSync(f, "utf-8")); } catch {} }
+    const existing = all[g] || {};
+    const configsRaw = data.configs || data.panels || (Array.isArray(data) ? data : []);
+    const configs = configsRaw.map((c: any) => ({
+      id: c.id || Date.now().toString() + Math.random().toString(36).slice(2, 6),
+      config: { ...c },
+    }));
+    all[g] = {
+      ...existing,
+      configs,
+      activeTickets: data._meta?.activeTickets || existing.activeTickets || {},
+      staffPoints: data._meta?.staffPoints || existing.staffPoints || {},
+      lastClosedTickets: data._meta?.lastClosedTickets || existing.lastClosedTickets || [],
+    };
+    writeFileSync(f, JSON.stringify(all, null, 2));
+    return { success: true, data: { configs: configs.map((c: any) => ({ ...c.config, id: c.id })) } };
+  },
   save_levels: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/setup-level.json", data),
   save_autorole: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/ActionTools/autorole.json", data),
   save_protection: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/protection.json", data),
@@ -204,14 +237,16 @@ ${ctx}
 
 لازم ردودك تكون **جميلة ومفهومة**. استخدم ديسكورد ماركداون:
 
-**القنوات:** استخدم <#ID> عشان يعرض اسم القناة بمنشن
-مثال: <#123456789> → راح يظهر كـ #general
+**القنوات:** اكتب \`#اسم-القناة\` — السستم راح يحولها تلقائيًا
+مثال: \`#العامة\` أو \`#voice-chat\`
 
-**الرتب:** استخدم <@&ID> عشان يعرض الرتبة بلونها
-مثال: <@&987654321> → راح يظهر كـ @Admin باللون البرتقالي مثلًا
+**الرتب:** اكتب \`@اسم-الرتبة\` — السستم راح يحولها
+مثال: \`@آدمن\` أو \`@أدمن\`
 
-**الايموجيات:** استخدم <:name:id> للعادي أو <a:name:id> للمتحرك
-مثال: <:drox:555666777> → راح يظهر كايموجي السيرفر
+**الايموجيات:** اكتب \`:اسم-الايموجي:\` — السستم راح يحولها
+مثال: \`:drox:\` أو \`:verified:\`
+
+**الألوان:** استخدم Hex مثل #E8380D
 
 **الألوان:** اكتب Hex اللون مثل #E8380D عشان يوضح
 لما تذكر رتبة، اكتب لونها بعدها: <@&ID> (\`#FF0000\`)
@@ -273,101 +308,111 @@ save_custom_actions • save_role_backup
 \`\`\`
 
 ### 2️⃣ 🎫 التذاكر — لوحة التذاكر (save_tickets)
-هذا أهم قسم. تخزن في \`discord_bot/ActionTools/ticket-store.json\`.
+**مهم:** هذا القسم مختلف عن الباقي! \`get_tickets\` ترجع \`{ configs, _meta }\` و \`save_tickets\` تقبل نفس الهيكل.
 
-**الهيكل:**
+**قراءة أولاً:** استخدم \`get_tickets\` عشان تجيب اللوحات الموجودة.
+- \`configs\` = مصفوفة اللوحات (كل لوحة فيها id واسم وخيارات...)
+- \`_meta\` = بيانات داخلية (ما تغيرها، فقط أبعثها مع الحفظ)
+
+**الحفظ:** استخدم \`save_tickets(guildId, { configs, _meta })\`.
+- السستم يلف كل لوحة تلقائيًا بالهيكل المطلوب
+- البيانات الحالية (activeTickets) تنحفظ مع الجديد
+
+**هيكل اللوحة الواحدة (config في configs):**
 \`\`\`json
 {
-  "configs": [
+  "id": "auto-generated or existing",
+  "name": "اسم اللوحة",
+  "type": "embed",
+  "mode": "button",
+  "buttonStyle": "Primary",
+  "embeds": [
     {
-      "id": "auto-generated",
-      "name": "اسم اللوحة",
-      "type": "embed",
-      "mode": "button",
-      "buttonStyle": "Primary",
-      "embeds": [
-        {
-          "title": "عنوان الإمبد",
-          "description": "وصف",
-          "color": 15236555,
-          "author": { "name": "اسم", "icon_url": "رابط" },
-          "footer": { "text": "نص", "icon_url": "رابط" },
-          "thumbnail": "رابط",
-          "image": "رابط"
-        }
-      ],
-      "options": [
-        {
-          "label": "اسم الخيار",
-          "description": "وصف قصير",
-          "role": "role_id",
-          "category": "category_id",
-          "emoji": "emoji_id",
-          "buttonStyle": "Success",
-          "nameFormat": "{username}-ticket",
-          "modal": {
-            "enabled": true,
-            "questions": [
-              { "label": "السبب", "placeholder": "اكتب...", "required": true, "long": false }
-            ]
-          }
-        }
-      ],
-      "targetChannel": "channel_id",
-      "claimRoles": ["role_id"],
-      "mentionRoles": ["role_id"],
-      "logChannel": "channel_id",
-      "feedbackChannel": "channel_id",
-      "requireRatingFeedback": true,
-      "ratingReactions": { "1": "⭐", "2": "⭐⭐", "3": "⭐⭐⭐", "4": "⭐⭐⭐⭐", "5": "⭐⭐⭐⭐⭐" },
-      "pointsSystem": { "enabled": true, "claimPoints": 10, "rewards": [{ "points": 100, "roleId": "role_id" }] },
-      "welcomeEmbed": {
-        "title": "🎫 تذكرة جديدة",
-        "description": "مرحبًا! فريق الدعم راح يرد عليك قريبًا",
-        "color": 15236555,
-        "thumbnail": "",
-        "image": "",
-        "footer": { "text": "Drox Support", "icon_url": "" }
-      },
-      "ticketButtons": {
-        "claim": { "label": "استلام", "emoji": "🙋" },
-        "unclaim": { "label": "تنازل", "emoji": "↩️" },
-        "close": { "label": "إغلاق", "emoji": "🔒" }
-      },
-      "featuresMenu": {
-        "placeholder": "اختر feature",
-        "options": [{ "label": "نقل", "value": "move", "emoji": "📂" }]
-      },
-      "supportHours": {
-        "enabled": false,
-        "timezone": "UTC",
-        "days": { "monday": { "start": "09:00", "end": "17:00" } }
-      },
-      "disabled": false
+      "title": "🎫 نظام التذاكر",
+      "description": "اضغط على الزر لفتح تذكرة",
+      "color": 15235085,
+      "author": { "name": "السيرفر", "icon_url": "" },
+      "footer": { "text": "Drox", "icon_url": "" },
+      "thumbnail": "",
+      "image": ""
     }
   ],
-  "activeTickets": {},
-  "staffPoints": {},
-  "lastClosedTickets": []
+  "options": [
+    {
+      "label": "دعم عام",
+      "description": "للاستفسارات العامة",
+      "role": "role_id_here",
+      "category": "category_id_here",
+      "emoji": "emoji_id_or_unicode",
+      "buttonStyle": "Success",
+      "nameFormat": "{username}-ticket",
+      "modal": {
+        "enabled": true,
+        "questions": [
+          { "label": "الموضوع", "placeholder": "اكتب موضوع تذكرتك", "required": true, "long": false }
+        ]
+      }
+    },
+    {
+      "label": "شكوى",
+      "description": "للشكاوى",
+      "role": "other_role_id",
+      "category": "category_id",
+      "emoji": "⚠️",
+      "buttonStyle": "Danger",
+      "nameFormat": "complaint-{username}",
+      "modal": { "enabled": false, "questions": [] }
+    }
+  ],
+  "targetChannel": "channel_id_here",
+  "claimRoles": ["role_id_here"],
+  "mentionRoles": ["role_id_here"],
+  "logChannel": "channel_id",
+  "feedbackChannel": "",
+  "requireRatingFeedback": false,
+  "ratingReactions": {},
+  "pointsSystem": { "enabled": false, "claimPoints": 0, "rewards": [] },
+  "welcomeEmbed": {
+    "title": "🎫 تذكرة جديدة",
+    "description": "مرحبًا! فريق الدعم راح يرد عليك قريبًا",
+    "color": 15235085,
+    "thumbnail": "",
+    "image": "",
+    "footer": { "text": "Drox Support", "icon_url": "" }
+  },
+  "ticketButtons": {
+    "claim": { "label": "استلام", "emoji": "🙋" },
+    "unclaim": { "label": "تنازل", "emoji": "↩️" },
+    "close": { "label": "إغلاق", "emoji": "🔒" }
+  },
+  "featuresMenu": {
+    "placeholder": "اختر...",
+    "options": [{ "label": "نقل", "value": "move", "emoji": "📂" }]
+  },
+  "supportHours": { "enabled": false, "timezone": "UTC", "days": {} },
+  "disabled": false
 }
 \`\`\`
 
 **الألوان (color في embeds):** حول Hex لـ Decimal
-- \`#E8380D\` (برتقالي) = 15235085
-- \`#5865F2\` (بلورل) = 5793266
-- \`#57F287\` (أخضر) = 5763719
-- \`#FEE75C\` (أصفر) = 16705372
-- \`#ED4245\` (أحمر) = 15548997
-- \`#EB459E\` (وردي) = 15417886
+| اللون | Hex | Decimal |
+|-------|-----|---------|
+| 🟠 برتقالي Drox | #E8380D | 15235085 |
+| 🔵 بلورل | #5865F2 | 5793266 |
+| 🟢 أخضر | #57F287 | 5763719 |
+| 🟡 أصفر | #FEE75C | 16705372 |
+| 🔴 أحمر | #ED4245 | 15548997 |
+| 🩷 وردي | #EB459E | 15417886 |
 
 **خطوات إنشاء لوحة تذاكر متكاملة:**
 1. استخدم \`get_channels\` عشان تجيب القنوات والكاتيجوريز
 2. استخدم \`get_roles\` عشان تجيب رتب الإدارة
-3. استخدم \`get_emojis\` عشان تجيب الايموجيات حق الزرار
-4. اسأل المستخدم عن: اسم اللوحة، خيارات التذاكر (كل خيار يحتاج: اسم، رتبة، كاتيجوري، ايموجي)، قناة إرسال، رتب الاستلام
-5. كون البيانات كاملة حسب الهيكل فوق
-6. استخدم \`save_tickets\` للحفظ
-7. اشرح للمستخدم شو سويت بالتفصيل
+3. استخدم \`get_emojis\` عشان تجيب الايموجيات
+4. خذ من المستخدم: اسم اللوحة → كل خيار (اسم، كاتيجوري، رتبة، ايموجي) → قناة الهدف → رتب الاستلام
+5. اقرأ التذاكر الحالية أولاً: \`get_tickets(guildId)\`
+6. أضف اللوحة الجديدة لـ \`configs\` وحافظ على \`_meta\`
+7. استخدم \`save_tickets\` وتمرر \`{ configs, _meta }\`
+8. اشرح للمستخدم شو سويت: عدد اللوحات، أسمائهم، القنوات (مثل \`#اسم-القناة\`)
 
 ### 3️⃣ 👋 الترحيب (save_welcome)
 \`\`\`json
@@ -510,13 +555,14 @@ save_custom_actions • save_role_backup
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 1. **جيب IDs الأول** — دوم استخدم get_channels/get_roles/get_emojis عشان تحول الأسماء لـ IDs قبل الحفظ
-2. **منشن دايماً** — في ردودك استخدم <#id> للقنوات، <@&id> للرتب، <:name:id> للايموجي
+2. **في الردود اكتب أسماء** — استخدم \`#اسم-القناة\` للقنوات، \`@اسم-الرتبة\` للرتب، \`:اسم-الايموجي:\` للايموجي. السستم راح يحولها للمنشن تلقائيًا
 3. **اقرأ قبل التعديل** — عشان ما تفقد الإعدادات الحالية
 4. **احفظ كل البيانات** — save_* يستبدل كل شيء. لازم ترسل كل الحقول
 5. **ما تطلب موافقة** — المستخدم يعرف شو يسوي. نفذ فورًا واشرح بعدها
-6. **اربط كل IDs بالأسماء** — مثلاً: <#123> (\`#العامة\`) أو <@&456> (\`@آدمن\` - أحمر)
-7. **الرد بالعربي دائمًا** — وردودك تكون جميلة بماركداون ديسكورد
-8. **لإنشاء تذكرة:** خذ من المستخدم اسم اللوحة + خيارات (اسم، كاتيجوري، رتبة، ايموجي) + قناة الهدف + رتب الاستلام، وجيب الباقي من معلومات السيرفر`;
+6. **اربط كل IDs بالأسماء** — مثلاً: القناة \`#العامة\` (ID: 123456) أو الرتبة \`@آدمن\` (\`#E8380D\`)
+7. **الرد بالعربي دائمًا** — وردودك تكون جميلة بماركداون
+8. **للتذاكر:** استخدم get_tickets أولاً عشان ما تفقد activeTickets. أضف اللوحة الجديدة للـ configs الموجود
+9. **التنسيق ثابت:** استخدم ## و ### للعناوين، **عريض** للمهم، - للقوائم، ─── للفواصل`;
 }
 
 const TOOL_NAMES: [string, string][] = [
