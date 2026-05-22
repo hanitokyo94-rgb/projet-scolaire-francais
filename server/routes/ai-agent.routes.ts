@@ -190,7 +190,11 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
     let all: Record<string, any> = {};
     if (existsSync(f)) { try { all = JSON.parse(readFileSync(f, "utf-8")); } catch {} }
     const existing = all[g] || {};
-    const configsRaw = data.configs || data.panels || (Array.isArray(data) ? data : []);
+    let configsRaw = data.configs || data.panels || (Array.isArray(data) ? data : null);
+    if (!configsRaw && data && typeof data === "object" && (data.name || data.targetChannel)) {
+      configsRaw = [data];
+    }
+    if (!configsRaw) configsRaw = [];
     const configs = configsRaw.map((c: any) => ({
       id: c.id || Date.now().toString() + Math.random().toString(36).slice(2, 6),
       config: { ...c },
@@ -591,7 +595,7 @@ const TOOL_NAMES: [string, string][] = [
   ["get_usage", "قراءة إحصائيات الاستخدام"],
   ["save_settings", "حفظ الإعدادات العامة"],
   ["save_welcome", "حفظ إعدادات الترحيب"],
-  ["save_tickets", "حفظ التذاكر"],
+  ["save_tickets", "حفظ التذاكر — data = { configs: [...], _meta: { activeTickets, staffPoints, lastClosedTickets } }"],
   ["save_levels", "حفظ المستويات"],
   ["save_autorole", "حفظ الرولات التلقائية"],
   ["save_protection", "حفظ الحماية"],
@@ -615,7 +619,12 @@ function makeToolsDef() {
   return TOOL_NAMES.map(([name, desc]) => {
     const props: Record<string, any> = {};
     if (!noGuild(name)) props.guildId = { type: "string", description: "Guild ID" };
-    if (needsData(name)) props.data = { type: "object", description: "بيانات كاملة حسب هيكل القسم" };
+    if (needsData(name)) props.data = {
+      type: "object",
+      description: name === "save_tickets"
+        ? 'البيانات كاملة: { configs: [...objects], _meta: { activeTickets, staffPoints, lastClosedTickets } }'
+        : "بيانات كاملة حسب هيكل القسم",
+    };
     return { type: "function", function: { name, description: desc, parameters: { type: "object", properties: props, required: noGuild(name) ? [] : ["guildId"] } } };
   });
 }
