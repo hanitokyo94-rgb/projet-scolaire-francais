@@ -71,5 +71,75 @@
     },
     "logChannelId": null,
     "activated": true
+  },
+  "bobo dev": {
+    "antiRaid": {
+      "enabled": true,
+      "action": "kick",
+      "maxCount": 5,
+      "interval": 10000
+    },
+    "antiSpam": {
+      "enabled": true,
+      "action": "delete",
+      "maxCount": 5,
+      "interval": 10000,
+      "duration": 60000
+    },
+    "antiLink": {
+      "enabled": true,
+      "action": "warn",
+      "maxCount": 3,
+      "interval": 10000,
+      "duration": 60000
+    },
+    "antiSwear": {
+      "enabled": true,
+      "action": "timeout",
+      "maxCount": 1,
+      "interval": 10000,
+      "duration": 300000
+    },
+    "antiMassMention": {
+      "enabled": true,
+      "action": "timeout",
+      "maxCount": 3,
+      "interval": 10000,
+      "duration": 300000
+    },
+    "antiChannelCreateDelete": {
+      "enabled": true,
+      "action": "ban",
+      "maxCount": 3,
+      "interval": 10000,
+      "duration": 0
+    },
+    "antiRoleDelete": {
+      "enabled": true,
+      "action": "ban",
+      "maxCount": 2,
+      "interval": 10000,
+      "duration": 0
+    },
+    "antiNSFW": {
+      "enabled": true,
+      "action": "delete",
+      "maxCount": 1,
+      "interval": 10000,
+      "duration": 0
+    },
+    "antiBot": {
+      "enabled": true,
+      "action": "kick",
+      "maxCount": 3,
+      "interval": 10000,
+      "duration": 0
+    },
+    "whitelist": {
+      "roles": [],
+      "channels": []
+    },
+    "autoRestore": false,
+    "logChannel": ""
   }
 }

@@ -1,1 +1,197 @@
-{}
+{
+  "bobo dev": [
+    {
+      "appearance": {
+        "name": "Tickets",
+        "messageType": "text",
+        "embed": false,
+        "openButton": true,
+        "dropDown": false
+      },
+      "options": [
+        {
+          "label": "Support",
+          "emoji": "🎫",
+          "color": "#E8380D",
+          "category": "",
+          "supportRoles": [],
+          "modalQuestions": [],
+          "description": ""
+        }
+      ],
+      "permissions": {
+        "claimRoles": [],
+        "mentionRoles": []
+      },
+      "points": {
+        "pointsPerClaim": 0,
+        "rankRewards": []
+      },
+      "features": {
+        "transcripts": true,
+        "memberControls": true,
+        "adminAlerts": false,
+        "autoClose": false,
+        "feedback": false,
+        "rating": false
+      },
+      "destination": {
+        "targetChannel": "",
+        "logChannel": "",
+        "welcomeEmbed": false,
+        "ticketButtons": []
+      }
+    }
+  ],
+  "1492586591418318959": {
+    "configs": [
+      {
+        "id": "auto-generated-random-1",
+        "config": {
+          "id": "auto-generated-random-1",
+          "name": "لوحة دعم عامة",
+          "type": "embed",
+          "mode": "button",
+          "buttonStyle": "Primary",
+          "embeds": [
+            {
+              "title": "🎫 تذكرة جديدة",
+              "description": "مرحبًا بك! فريق الدعم راح يرد عليك قريبًا.",
+              "color": 15235085,
+              "author": {
+                "name": "Drox Support",
+                "icon_url": ""
+              },
+              "footer": {
+                "text": "نظام التذاكر • bobo dev",
+                "icon_url": ""
+              },
+              "thumbnail": "",
+              "image": ""
+            }
+          ],
+          "options": [
+            {
+              "label": "الدعم الفني",
+              "description": "حل مشاكل السيرفر والـ bot",
+              "role": "1506129739797237771",
+              "category": "1506134046999052398",
+              "emoji": "",
+              "buttonStyle": "Success",
+              "nameFormat": "{username}-ticket",
+              "modal": {
+                "enabled": true,
+                "questions": [
+                  {
+                    "label": "ما المشكلة؟",
+                    "placeholder": "اكتب التفاصيل هنا...",
+                    "required": true,
+                    "long": false
+                  }
+                ]
+              }
+            },
+            {
+              "label": "اقتراح/شكوى",
+              "description": "شارك رأيك أو قدم شكوى",
+              "role": "1506137624577048739",
+              "category": "1506134058625667083",
+              "emoji": "",
+              "buttonStyle": "Success",
+              "nameFormat": "{username}-ticket",
+              "modal": {
+                "enabled": true,
+                "questions": [
+                  {
+                    "label": "اكتب اقتراحك أو شكواك",
+                    "placeholder": "اكتب...",
+                    "required": true,
+                    "long": false
+                  }
+                ]
+              }
+            }
+          ],
+          "targetChannel": "1506134166843031554",
+          "claimRoles": [
+            "1506135879226359810"
+          ],
+          "mentionRoles": [
+            "1506135879226359810"
+          ],
+          "logChannel": "1506134154583212122",
+          "feedbackChannel": "1506134114288271410",
+          "requireRatingFeedback": true,
+          "ratingReactions": {
+            "1": "⭐",
+            "2": "⭐⭐",
+            "3": "⭐⭐⭐",
+            "4": "⭐⭐⭐⭐",
+            "5": "⭐⭐⭐⭐⭐"
+          },
+          "pointsSystem": {
+            "enabled": true,
+            "claimPoints": 10,
+            "rewards": [
+              {
+                "points": 100,
+                "roleId": "1506129734084591617"
+              }
+            ]
+          },
+          "welcomeEmbed": {
+            "title": "🎫 تذكرة جديدة",
+            "description": "مرحبًا! فريق الدعم راح يرد عليك قريبًا",
+            "color": 15235085,
+            "thumbnail": "",
+            "image": "",
+            "footer": {
+              "text": "Drox Support",
+              "icon_url": ""
+            }
+          },
+          "ticketButtons": {
+            "claim": {
+              "label": "استلام",
+              "emoji": "🔋"
+            },
+            "unclaim": {
+              "label": "تنازل",
+              "emoji": "↩️"
+            },
+            "close": {
+              "label": "إغلاق",
+              "emoji": "🔒"
+            }
+          },
+          "featuresMenu": {
+            "placeholder": "اختر feature",
+            "options": [
+              {
+                "label": "نقل",
+                "value": "move",
+                "emoji": "📂"
+              }
+            ]
+          },
+          "supportHours": {
+            "enabled": false,
+            "timezone": "UTC",
+            "days": {
+              "monday": {
+                "start": "09:00",
+                "end": "17:00"
+              }
+            }
+          },
+          "disabled": false
+        },
+        "messageId": "",
+        "channelId": ""
+      }
+    ],
+    "activeTickets": {},
+    "staffPoints": {},
+    "lastClosedTickets": []
+  }
+}

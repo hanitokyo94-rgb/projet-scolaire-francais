@@ -4858,5 +4858,116 @@
       }
     ],
     "activeTickets": {}
+  },
+  "1492586591418318959": {
+    "configs": [
+      {
+        "id": "ticket_general",
+        "name": "🏷️ تذاكر عامة",
+        "type": "embed",
+        "mode": "button",
+        "buttonStyle": "Primary",
+        "embeds": [
+          {
+            "title": "نظام التذاكر",
+            "description": "مرحباً! اشرح طلبك هنا وسيقوم فريق الدعم بالرد.",
+            "color": 3447003,
+            "author": {
+              "name": "Drox Tickets",
+              "icon_url": null
+            },
+            "footer": {
+              "text": "bobo dev",
+              "icon_url": null
+            },
+            "thumbnail": null,
+            "image": null
+          }
+        ],
+        "options": [
+          {
+            "label": "فتح تذكرة",
+            "description": "اضغط لبدء التذكرة",
+            "role": "1506129711284224063",
+            "category": "1506134070310993943",
+            "emoji": "🎫",
+            "buttonStyle": "Primary",
+            "nameFormat": "ticket-{user}",
+            "modal": {
+              "enabled": true,
+              "questions": [
+                {
+                  "label": "ما سبب التذكرة؟",
+                  "placeholder": "اكتب السبب باختصار",
+                  "required": true,
+                  "long": false
+                },
+                {
+                  "label": "تفاصيل إضافية",
+                  "placeholder": "اكتب التفاصيل هنا",
+                  "required": false,
+                  "long": true
+                }
+              ]
+            }
+          }
+        ],
+        "features": [],
+        "targetChannel": "1506134046999052398",
+        "claimRoles": [
+          "1506129724706000976"
+        ],
+        "mentionRoles": [
+          "1492586591418318959"
+        ],
+        "logChannel": "1506134040347152476",
+        "feedbackChannel": "1506134040347152476",
+        "requireRatingFeedback": false,
+        "ratingReactions": {},
+        "pointsSystem": {
+          "enabled": false,
+          "claimPoints": 0,
+          "rewards": []
+        },
+        "welcomeEmbed": {
+          "title": "تم فتح التذكرة ✅",
+          "description": "تم إنشاء تذكرتك. يرجى انتظار الرد من فريق الدعم.",
+          "color": 3066993,
+          "thumbnail": null,
+          "image": null,
+          "footer": {
+            "text": "bobo dev",
+            "icon_url": null
+          }
+        },
+        "ticketButtons": {
+          "claim": {
+            "label": "استلام",
+            "emoji": "✅"
+          },
+          "unclaim": {
+            "label": "إلغاء الاستلام",
+            "emoji": "↩️"
+          },
+          "close": {
+            "label": "إغلاق",
+            "emoji": "🔒"
+          }
+        },
+        "featuresMenu": {
+          "placeholder": "اختر نوع الخدمة",
+          "options": []
+        },
+        "supportHours": {
+          "enabled": false,
+          "timezone": "Asia/Riyadh",
+          "days": {}
+        },
+        "disabled": false
+      }
+    ],
+    "activeTickets": {},
+    "staffPoints": {},
+    "lastClosedTickets": []
   }
 }
