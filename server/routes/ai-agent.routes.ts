@@ -172,6 +172,25 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   get_codes: (_d: string, _g: string) => jsonFileGlobal("discord_bot/data/codes.json"),
   get_custom_actions: (_d: string, g: string) => jsonFile(g, "discord_bot/ActionTools/custom-actions.json"),
   get_role_backup: (_d: string, g: string) => jsonFile(g, "discord_bot/data/role_backup.json"),
+  get_me: async (_d: string, _g: string) => {
+    try {
+      const res = await fetch(`${DISCORD_API_URL}/users/@me`, {
+        headers: { Authorization: `Bearer ${_d}` },
+      });
+      if (!res.ok) return { success: true, data: null };
+      const user = await res.json();
+      return {
+        success: true,
+        data: {
+          id: user.id, username: user.username, global_name: user.global_name,
+          avatar: user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith("a_") ? "gif" : "png"}` : null,
+          discriminator: user.discriminator,
+        },
+      };
+    } catch { return { success: true, data: null }; }
+  },
+  get_theme: (_d: string, g: string) => jsonFile(g, "discord_bot/data/theme.json"),
+  save_theme: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/data/theme.json", data),
   get_usage: (_d: string, g: string) => {
     try {
       const f = join(BASE_PATH, "discord_bot/settings.json");
@@ -708,6 +727,9 @@ const TOOL_NAMES: [string, string][] = [
   ["get_custom_actions", "قراءة الأكشنات المخصصة"],
   ["get_role_backup", "قراءة النسخ الاحتياطي للرتب"],
   ["get_usage", "قراءة إحصائيات الاستخدام"],
+  ["get_me", "معلومات حسابي (ديسكورد) — ما يحتاج guildId"],
+  ["get_theme", "قراءة الثيم (dark/light)"],
+  ["save_theme", "حفظ الثيم — data = { theme: 'dark'|'light' }"],
   ["save_settings", "حفظ الإعدادات العامة"],
   ["save_welcome", "حفظ إعدادات الترحيب"],
   ["save_tickets", "حفظ التذاكر — data = { configs: [...], _meta: { activeTickets, staffPoints, lastClosedTickets } }"],
@@ -730,7 +752,7 @@ const TOOL_NAMES: [string, string][] = [
 
 function makeToolsDef() {
   const needsData = (s: string) => s.startsWith("save_");
-  const noGuild = (s: string) => s === "get_guilds" || s === "get_subs" || s === "get_codes";
+  const noGuild = (s: string) => s === "get_guilds" || s === "get_subs" || s === "get_codes" || s === "get_me";
   return TOOL_NAMES.map(([name, desc]) => {
     const props: Record<string, any> = {};
     if (!noGuild(name)) props.guildId = { type: "string", description: "Guild ID" };
