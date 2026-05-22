@@ -281,6 +281,16 @@ export default function AiChatAssistant() {
   const [showGuildPicker, setShowGuildPicker] = useState(false);
   const [guildPickerGuilds, setGuildPickerGuilds] = useState<any[]>([]);
   const [sessionsOpen, setSessionsOpen] = useState(false);
+  const [flipIdx, setFlipIdx] = useState(0);
+  const flipTexts = [
+    "Ask AI anything...",
+    "🎫 Create a ticket panel",
+    "🛡️ Setup protection",
+    "👋 Configure welcome",
+    "🔧 Diagnose bot issues",
+    "📊 Check subscription",
+    "🤖 Manage your server",
+  ];
   const [, setLocation] = useLocation();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -304,12 +314,13 @@ export default function AiChatAssistant() {
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, thinkingRound, isGenerating]);
 
   useEffect(() => {
-    if (!isOpen || getCurrentGuildId()) return;
-    const token = getToken(); if (!token) return;
-    const cached = JSON.parse(localStorage.getItem(`guilds_cache_${token}`) || "[]");
-    if (cached.length === 0) return;
-    setGuildPickerGuilds(cached);
-    setShowGuildPicker(true);
+    if (isOpen) setTimeout(() => inputRef.current?.focus(), 300);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen) return;
+    const t = setInterval(() => setFlipIdx((i) => (i + 1) % flipTexts.length), 3200);
+    return () => clearInterval(t);
   }, [isOpen]);
 
   function ensureSession() {
@@ -457,16 +468,34 @@ export default function AiChatAssistant() {
           transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
           className="fixed bottom-0 z-[100] w-full px-4 pb-4 pointer-events-none"
         >
-          <button onClick={toggleOpen}
-            className="pointer-events-auto w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] shadow-[0_4px_24px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.3)] cursor-pointer transition-all duration-200 hover:shadow-[0_4px_32px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_4px_32px_rgba(0,0,0,0.4)] max-w-2xl mx-auto"
+            <button onClick={toggleOpen}
+            className="pointer-events-auto w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] shadow-[0_4px_24px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.3)] cursor-pointer transition-all duration-200 hover:shadow-[0_4px_32px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_4px_32px_rgba(0,0,0,0.4)] max-w-2xl mx-auto group"
           >
             <img src={droxLogo} alt="" className="w-6 h-6 rounded-lg shrink-0" />
-            <span className="flex-1 text-left text-sm text-[var(--app-muted)]">Ask AI anything...</span>
+            <div className="flex-1 text-left text-sm text-[var(--app-muted)] overflow-hidden h-5">
+              <AnimatePresence mode="popLayout">
+                <motion.span
+                  key={flipIdx}
+                  initial={{ y: 20, opacity: 0, rotateX: -90 }}
+                  animate={{ y: 0, opacity: 1, rotateX: 0 }}
+                  exit={{ y: -20, opacity: 0, rotateX: 90 }}
+                  transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+                  className="inline-block"
+                  style={{ transformStyle: "preserve-3d", perspective: 200 }}
+                >
+                  {flipTexts[flipIdx]}
+                </motion.span>
+              </AnimatePresence>
+            </div>
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-500 border border-orange-500/20">Agent</span>
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-[0_0_12px_hsl(var(--primary)/0.4)]">
+              <motion.div
+                animate={{ rotate: [0, -10, 10, -10, 0] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                className="w-7 h-7 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-[0_0_12px_hsl(var(--primary)/0.4)] group-hover:shadow-[0_0_20px_hsl(var(--primary)/0.6)] transition-shadow"
+              >
                 <Sparkles className="w-3.5 h-3.5 text-white" />
-              </div>
+              </motion.div>
             </div>
           </button>
         </motion.div>
