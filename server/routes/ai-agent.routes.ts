@@ -656,6 +656,8 @@ export function registerAiAgentRoutes(app: Express) {
     const systemPrompt = buildSystemPrompt(guildId, guildName);
     const toolsDef = makeToolsDef();
 
+    const SLEEP_MS = 800;
+
     async function multiRound(): Promise<{ reply: string }> {
       _cachedChannels = [];
       _cachedRoles = [];
@@ -667,8 +669,14 @@ export function registerAiAgentRoutes(app: Express) {
       ];
       const MAX_ROUNDS = 6;
       let reply = "";
+      let toolCount = 0;
 
       for (let round = 0; round < MAX_ROUNDS; round++) {
+        if (stream && round > 0) {
+          res.write(`data: ${JSON.stringify({ type: "thinking", round })}\n\n`);
+          await new Promise(r => setTimeout(r, SLEEP_MS));
+        }
+
         const response = await fetch(`${env.AI_BASE_URL}/chat/completions`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
@@ -696,17 +704,21 @@ export function registerAiAgentRoutes(app: Express) {
         msgs.push(choice.message);
 
         for (const call of toolCalls) {
+          toolCount++;
           const fnName = call.function.name;
           let args: any = {};
           try { args = JSON.parse(call.function.arguments); } catch {}
 
+          const stepLabel = fnName.replace(/_/g, " ");
           if (stream) {
-            res.write(`data: ${JSON.stringify({ type: "step", content: `🔄 ${fnName.replace(/_/g, " ")}...` })}\n\n`);
+            res.write(`data: ${JSON.stringify({ type: "step", fn: fnName, content: stepLabel, round, toolCount })}\n\n`);
+            await new Promise(r => setTimeout(r, SLEEP_MS));
           }
 
           const fn = ALL_TOOLS[fnName];
           if (!fn) {
             msgs.push({ tool_call_id: call.id, role: "tool", name: fnName, content: JSON.stringify({ success: false, error: "Tool not found" }) });
+            if (stream) res.write(`data: ${JSON.stringify({ type: "tool_result", fn: fnName, success: false })}\n\n`);
             continue;
           }
 
@@ -718,15 +730,30 @@ export function registerAiAgentRoutes(app: Express) {
           }
 
           if (result.success && result.data) {
-            if (fnName === "get_channels") _cachedChannels = result.data;
-            if (fnName === "get_roles") _cachedRoles = result.data;
-            if (fnName === "get_emojis") _cachedEmojis = result.data;
-            if (result.data.channels) _cachedChannels = result.data.channels;
-            if (result.data.roles) _cachedRoles = result.data.roles;
-            if (result.data.emojis) _cachedEmojis = result.data.emojis;
+            if (fnName === "get_channels" || result.data.channels) {
+              _cachedChannels = result.data.channels || result.data;
+            }
+            if (fnName === "get_roles" || result.data.roles) {
+              _cachedRoles = result.data.roles || result.data;
+            }
+            if (fnName === "get_emojis" || result.data.emojis) {
+              _cachedEmojis = result.data.emojis || result.data;
+            }
+          }
+
+          if (stream) {
+            const status = result.success ? "done" : "error";
+            const label = result.success
+              ? fnName.startsWith("get_") ? `📋 ${stepLabel}` : `✅ ${stepLabel}`
+              : `❌ ${stepLabel}`;
+            res.write(`data: ${JSON.stringify({ type: "tool_result", fn: fnName, content: label, success: result.success, error: result.error })}\n\n`);
           }
 
           msgs.push({ tool_call_id: call.id, role: "tool", name: fnName, content: JSON.stringify(result) });
+        }
+
+        if (stream) {
+          res.write(`data: ${JSON.stringify({ type: "round_done", round })}\n\n`);
         }
       }
 
@@ -740,6 +767,7 @@ export function registerAiAgentRoutes(app: Express) {
         Connection: "keep-alive",
       });
       try {
+        res.write(`data: ${JSON.stringify({ type: "thinking", round: 0 })}\n\n`);
         const { reply } = await multiRound();
         res.write(`data: ${JSON.stringify({ type: "summary", content: reply, done: true })}\n\n`);
       } catch (e: any) {
