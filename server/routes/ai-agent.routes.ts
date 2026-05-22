@@ -195,10 +195,17 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
       configsRaw = [data];
     }
     if (!configsRaw) configsRaw = [];
-    const configs = configsRaw.map((c: any) => ({
-      id: c.id || Date.now().toString() + Math.random().toString(36).slice(2, 6),
-      config: { ...c },
-    }));
+    const existingConfigs = existing.configs || [];
+    const configs = configsRaw.map((c: any) => {
+      const id = c.id || Date.now().toString() + Math.random().toString(36).slice(2, 6);
+      const existingPanel = existingConfigs.find((ec: any) => ec.id === id);
+      return {
+        id,
+        config: { ...c },
+        messageId: existingPanel?.messageId || "",
+        channelId: existingPanel?.channelId || "",
+      };
+    });
     all[g] = {
       ...existing,
       configs,
