@@ -43,15 +43,20 @@ interface StreamEvent {
 }
 
 function renderMarkdown(text: string): string {
-  return text
+  let html = text
     .split(/(\*\*[^*]+\*\*)/g)
     .map((part) => {
       if (part.startsWith("**") && part.endsWith("**"))
         return `<strong style="color:hsl(24, 96%, 54%)">${part.slice(2, -2)}</strong>`;
       return part;
     })
-    .join("")
-    .replace(/\n/g, "<br>");
+    .join("");
+  html = html
+    .replace(/#([\w\u0600-\u06FF-]+)/g, '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-orange-500/12 text-orange-500 border border-orange-500/20">#$1</span>')
+    .replace(/@([\w\u0600-\u06FF-]+)/g, '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-blue-500/12 text-blue-400 border border-blue-500/20">@$1</span>')
+    .replace(/:([\w-]+):/g, '<code class="text-[11px] px-1 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">:$1:</code>')
+    .replace(/#([0-9A-Fa-f]{6})\b/g, (_, hex) => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-[var(--app-bg)] border" style="border-color:#${hex}44"><span class="w-2 h-2 rounded-full" style="background:#${hex}"></span>#${hex}</span>`);
+  return html.replace(/\n/g, "<br>");
 }
 
 const SUGGESTED_PROMPTS = [
@@ -134,6 +139,50 @@ function newSessionId(): string {
 
 function newMsgId(role: string): string {
   return `${role}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function SidebarContent({ sessions, currentId, onSwitch, onDelete, onNew, onClose }: {
+  sessions: ChatSession[];
+  currentId: string | null;
+  onSwitch: (id: string) => void;
+  onDelete: (id: string) => void;
+  onNew: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <>
+      <div className="flex items-center justify-between px-3 py-3 border-b border-[var(--app-border)]/20">
+        <span className="text-xs font-semibold text-[var(--app-muted)] tracking-wider uppercase">Sessions</span>
+        <button onClick={onClose} className="p-1 rounded-md hover:bg-[var(--app-border)]/15 transition-colors">
+          <PanelLeftClose className="w-3.5 h-3.5 text-[var(--app-muted)]" />
+        </button>
+      </div>
+      <button onClick={onNew} className="flex items-center gap-2 mx-3 mt-2 px-3 py-2 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-500 text-sm hover:bg-orange-500/20 transition-all">
+        <Plus className="w-3.5 h-3.5" />
+        New Chat
+      </button>
+      <div className="flex-1 overflow-y-auto px-2 py-2 space-y-0.5">
+        {sessions.map((s) => (
+          <div key={s.id} className={`group flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-all text-sm ${
+            s.id === currentId
+              ? "bg-orange-500/10 text-orange-500 border border-orange-500/20"
+              : "text-[var(--app-text)] hover:bg-[var(--app-border)]/10 border border-transparent"
+          }`} onClick={() => onSwitch(s.id)}>
+            <div className="flex-1 min-w-0">
+              <div className="truncate text-sm">{s.title}</div>
+              <div className="text-[10px] text-[var(--app-muted)] opacity-60">
+                {new Date(s.updatedAt).toLocaleDateString("ar-SA", { month: "short", day: "numeric" })}
+              </div>
+            </div>
+            <button onClick={(e) => { e.stopPropagation(); onDelete(s.id); }}
+              className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-500/15 transition-all">
+              <Trash2 className="w-3 h-3 text-red-400" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </>
+  );
 }
 
 export default function AiChatAssistant() {
@@ -302,7 +351,7 @@ export default function AiChatAssistant() {
           guildId,
           guildName: currentGuild?.name || "",
           stream: true,
-          history: [],
+          history,
         }),
       });
 
@@ -359,7 +408,10 @@ export default function AiChatAssistant() {
         }
       }
 
-      updateLastAssistant((msg) => ({ ...msg, steps: [] }));
+      updateLastAssistant((msg) => ({
+        ...msg,
+        steps: msg.steps.map((s) => ({ ...s, status: "done" as const })),
+      }));
     } catch (err: any) {
       updateSession((s) => {
         const msgs = s.messages.filter((m) => m.id !== tempMsg.id);
@@ -431,7 +483,7 @@ export default function AiChatAssistant() {
               transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
               className="relative w-full sm:w-[calc(100%-2rem)] max-w-4xl h-[90dvh] sm:h-[85vh] sm:max-h-[780px] rounded-t-2xl sm:rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)]/50 sm:border shadow-[0_-4px_32px_rgba(0,0,0,0.12)] sm:shadow-[0_24px_80px_rgba(0,0,0,0.12)] dark:sm:shadow-[0_24px_80px_rgba(0,0,0,0.5)] flex overflow-hidden"
             >
-              {/* Sidebar */}
+              {/* Sidebar — desktop */}
               <AnimatePresence>
                 {sidebarOpen && (
                   <motion.div
@@ -441,36 +493,49 @@ export default function AiChatAssistant() {
                     transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
                     className="hidden sm:flex flex-col border-r border-[var(--app-border)]/30 shrink-0 overflow-hidden"
                   >
-                    <div className="flex items-center justify-between px-3 py-3 border-b border-[var(--app-border)]/20">
-                      <span className="text-xs font-semibold text-[var(--app-muted)] tracking-wider uppercase">Sessions</span>
-                      <button onClick={() => setSidebarOpen(false)} className="p-1 rounded-md hover:bg-[var(--app-border)]/15 transition-colors">
-                        <PanelLeftClose className="w-3.5 h-3.5 text-[var(--app-muted)]" />
-                      </button>
-                    </div>
-                    <button onClick={newSession} className="flex items-center gap-2 mx-3 mt-2 px-3 py-2 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-500 text-sm hover:bg-orange-500/20 transition-all">
-                      <Plus className="w-3.5 h-3.5" />
-                      New Chat
-                    </button>
-                    <div className="flex-1 overflow-y-auto px-2 py-2 space-y-0.5">
-                      {sessions.map((s) => (
-                        <div key={s.id} className={`group flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-all text-sm ${
-                          s.id === currentId
-                            ? "bg-orange-500/10 text-orange-500 border border-orange-500/20"
-                            : "text-[var(--app-text)] hover:bg-[var(--app-border)]/10 border border-transparent"
-                        }`} onClick={() => switchSession(s.id)}>
-                          <div className="flex-1 min-w-0">
-                            <div className="truncate text-sm">{s.title}</div>
-                            <div className="text-[10px] text-[var(--app-muted)] opacity-60">
-                              {new Date(s.updatedAt).toLocaleDateString("ar-SA", { month: "short", day: "numeric" })}
-                            </div>
-                          </div>
-                          <button onClick={(e) => { e.stopPropagation(); deleteSession(s.id); }}
-                            className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-500/15 transition-all">
-                            <Trash2 className="w-3 h-3 text-red-400" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                    <SidebarContent
+                      sessions={sessions}
+                      currentId={currentId}
+                      onSwitch={switchSession}
+                      onDelete={deleteSession}
+                      onNew={newSession}
+                      onClose={() => setSidebarOpen(false)}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Sidebar — mobile drawer */}
+              <AnimatePresence>
+                {sidebarOpen && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                    className="sm:hidden fixed inset-0 z-[300]"
+                  >
+                    <motion.div
+                      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                      className="absolute inset-0 bg-black/40"
+                      onClick={() => setSidebarOpen(false)}
+                    />
+                    <motion.div
+                      initial={{ x: -280 }}
+                      animate={{ x: 0 }}
+                      exit={{ x: -280 }}
+                      transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+                      className="absolute left-0 top-0 bottom-0 w-[260px] bg-[var(--app-surface)] border-r border-[var(--app-border)]/30 flex flex-col"
+                    >
+                      <SidebarContent
+                        sessions={sessions}
+                        currentId={currentId}
+                        onSwitch={switchSession}
+                        onDelete={deleteSession}
+                        onNew={newSession}
+                        onClose={() => setSidebarOpen(false)}
+                      />
+                    </motion.div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -546,44 +611,55 @@ export default function AiChatAssistant() {
                             <div className="inline-block text-sm leading-relaxed text-[var(--app-text)] bg-orange-500/8 dark:bg-orange-500/12 border border-orange-500/15 rounded-2xl rounded-tr-md px-4 py-2.5">{msg.content}</div>
                           ) : (
                             <>
-                              {/* Steps timeline */}
+                              {/* Steps timeline — collapsible */}
                               {msg.steps.length > 0 && (
-                                <div className="mb-3 space-y-1">
-                                  {msg.steps.map((step, i) => (
-                                    <motion.div
-                                      key={step.fn + i}
-                                      initial={{ opacity: 0, x: -8 }}
-                                      animate={{ opacity: 1, x: 0 }}
-                                      transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-                                      className="flex items-center gap-2 text-xs"
+                                <details className="mb-3 group" open={msg.steps.some((s) => s.status === "running")}>
+                                  <summary className="text-[11px] text-[var(--app-muted)] cursor-pointer select-none hover:text-[var(--app-text)] transition-colors list-none flex items-center gap-1.5 mb-1.5">
+                                    <motion.span
+                                      animate={{ rotate: 180 }}
+                                      className="inline-block text-[10px] group-open:rotate-0 group-open:duration-200"
                                     >
-                                      {step.status === "running" ? (
-                                        <motion.div
-                                          animate={{ rotate: 360 }}
-                                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                                          className="w-3 h-3 rounded-full border-2 border-orange-500/30 border-t-orange-500 shrink-0"
-                                        />
-                                      ) : step.status === "done" ? (
-                                        <div className="w-3 h-3 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
-                                          <Check className="w-2 h-2 text-emerald-400" />
-                                        </div>
-                                      ) : step.status === "error" ? (
-                                        <div className="w-3 h-3 rounded-full bg-red-500/20 flex items-center justify-center shrink-0">
-                                          <X className="w-2 h-2 text-red-400" />
-                                        </div>
-                                      ) : (
-                                        <div className="w-3 h-3 rounded-full border border-[var(--app-border)]/30 shrink-0" />
-                                      )}
-                                      <span className={`${
-                                        step.status === "error" ? "text-red-400" :
-                                        step.status === "done" ? "text-emerald-400" :
-                                        "text-[var(--app-muted)]"
-                                      }`}>
-                                        {step.label}
-                                      </span>
-                                    </motion.div>
-                                  ))}
-                                </div>
+                                      ▸
+                                    </motion.span>
+                                    Steps ({msg.steps.filter((s) => s.status === "done").length}/{msg.steps.length})
+                                  </summary>
+                                  <div className="space-y-1">
+                                    {msg.steps.map((step, i) => (
+                                      <motion.div
+                                        key={step.fn + i}
+                                        initial={{ opacity: 0, x: -8 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+                                        className="flex items-center gap-2 text-xs"
+                                      >
+                                        {step.status === "running" ? (
+                                          <motion.div
+                                            animate={{ rotate: 360 }}
+                                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                                            className="w-3 h-3 rounded-full border-2 border-orange-500/30 border-t-orange-500 shrink-0"
+                                          />
+                                        ) : step.status === "done" ? (
+                                          <div className="w-3 h-3 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
+                                            <Check className="w-2 h-2 text-emerald-400" />
+                                          </div>
+                                        ) : step.status === "error" ? (
+                                          <div className="w-3 h-3 rounded-full bg-red-500/20 flex items-center justify-center shrink-0">
+                                            <X className="w-2 h-2 text-red-400" />
+                                          </div>
+                                        ) : (
+                                          <div className="w-3 h-3 rounded-full border border-[var(--app-border)]/30 shrink-0" />
+                                        )}
+                                        <span className={`${
+                                          step.status === "error" ? "text-red-400" :
+                                          step.status === "done" ? "text-emerald-400" :
+                                          "text-[var(--app-muted)]"
+                                        }`}>
+                                          {step.label}
+                                        </span>
+                                      </motion.div>
+                                    ))}
+                                  </div>
+                                </details>
                               )}
 
                               {/* Thinking indicator */}
