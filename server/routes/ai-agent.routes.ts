@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { getEnv } from "../../shared/config/env.js";
 import { getDiscordToken, getSessionUser } from "../lib/auth.js";
+import { repos } from "../../shared/repos/registry.js";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 
@@ -56,10 +57,27 @@ function getNotificationsFiles(guildId: string) {
   return result;
 }
 
-function saveNotificationsPlatform(guildId: string, platform: string, data: any): ToolResponse {
-  const f = join(BASE_PATH, "discord_bot", `notifications_${guildId}_${platform}.json`);
-  writeFileSync(f, JSON.stringify(data, null, 2));
-  return { success: true, data };
+async function saveNotificationsPlatform(guildId: string, platform: string, data: any): Promise<ToolResponse> {
+  try {
+    const existing = await repos.streamingSubscriptionRepo.getByGuildId(guildId) as Array<Record<string, unknown>>;
+    const platformExisting = existing.filter((s) => s.platform === platform);
+    for (const item of platformExisting) {
+      if (item.id) await repos.streamingSubscriptionRepo.remove(item.id as string);
+    }
+    const list = Array.isArray(data) ? data : [];
+    for (const item of list) {
+      const id = item.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await repos.streamingSubscriptionRepo.save({
+        ...item,
+        id,
+        guildId,
+        platform,
+      });
+    }
+    return { success: true, data };
+  } catch (e: any) {
+    return { success: false, error: e.message };
+  }
 }
 
 // ── Rich reply renderer ──
@@ -144,33 +162,60 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   },
 
   // ── Read ──
-  get_settings: (_d: string, g: string) => jsonFile(g, "discord_bot/settings.json"),
-  get_welcome: (_d: string, g: string) => jsonFile(g, "discord_bot/welcome.json"),
-  get_tickets: (_d: string, g: string) => {
-    const f = join(BASE_PATH, "discord_bot/ActionTools/ticket-store.json");
-    if (!existsSync(f)) return { success: true, data: null };
+  get_settings: async (_d: string, g: string) => ({ success: true, data: await repos.guildSettingsRepo.getByGuildId(g) }),
+  get_welcome: async (_d: string, g: string) => ({ success: true, data: await repos.welcomeRepo.getByGuildId(g) }),
+  get_tickets: async (_d: string, g: string) => {
     try {
-      const all = JSON.parse(readFileSync(f, "utf-8"));
-      const gd = all[g];
-      if (!gd) return { success: true, data: null };
-      // Normalize: expose configs as clean array for the AI
-      const configs = (gd.configs || []).map((c: any) => ({ ...(c.config || c), id: c.id }));
-      return { success: true, data: { configs, _meta: { activeTickets: gd.activeTickets || {}, staffPoints: gd.staffPoints || {}, lastClosedTickets: gd.lastClosedTickets || [] } } };
+      const guildTickets = await repos.ticketRepo.getByGuildId(g);
+      const configs = Object.values(guildTickets).map((t: any) => ({ ...t }));
+      return { success: true, data: { configs, _meta: { activeTickets: {}, staffPoints: {}, lastClosedTickets: [] } } };
     } catch { return { success: true, data: null }; }
   },
-  get_levels: (_d: string, g: string) => jsonFile(g, "discord_bot/setup-level.json"),
-  get_autorole: (_d: string, g: string) => jsonFile(g, "discord_bot/ActionTools/autorole.json"),
-  get_protection: (_d: string, g: string) => jsonFile(g, "discord_bot/protection.json"),
+  get_levels: async (_d: string, g: string) => {
+    const settings = await repos.guildSettingsRepo.getByGuildId(g) as Record<string, any> | null;
+    return { success: true, data: settings?.levelSetup ?? null };
+  },
+  get_autorole: async (_d: string, g: string) => ({ success: true, data: await repos.autoroleRepo.getByGuildId(g) }),
+  get_protection: async (_d: string, g: string) => ({ success: true, data: await repos.protectionRepo.getByGuildId(g) }),
   get_botprofile: (_d: string, g: string) => jsonFile(g, "discord_bot/botprofile.json"),
-  get_characterai: (_d: string, g: string) => jsonFile(g, "discord_bot/charcters.json"),
-  get_notifications: (_d: string, g: string) => ({ success: true, data: getNotificationsFiles(g) }),
+  get_characterai: async (_d: string, g: string) => ({ success: true, data: await repos.characterPersonaRepo.getById(g) }),
+  get_notifications: async (_d: string, g: string) => {
+    try {
+      const all = await repos.streamingSubscriptionRepo.getByGuildId(g) as Array<Record<string, unknown>>;
+      const result: Record<string, any[]> = { youtube: [], twitch: [], tiktok: [], kick: [] };
+      for (const item of all) {
+        const platform = String(item.platform).toLowerCase();
+        if (result[platform]) result[platform].push(item);
+      }
+      return { success: true, data: result };
+    } catch {
+      return { success: true, data: { youtube: [], twitch: [], tiktok: [], kick: [] } };
+    }
+  },
   get_giveaway: (_d: string, g: string) => jsonFile(g, "discord_bot/data/giveaway.json"),
-  get_warns: (_d: string, g: string) => jsonFile(g, "discord_bot/data/warn.json"),
+  get_warns: async (_d: string, g: string) => ({ success: true, data: await repos.warnRepo.getByGuildId(g) }),
   get_invites: (_d: string, g: string) => jsonFile(g, "discord_bot/data/invites.json"),
   get_playlists: (_d: string, g: string) => jsonFile(g, "discord_bot/data/playlists.json"),
-  get_subs: (_d: string, _g: string) => jsonFileGlobal("discord_bot/data/subs.json"),
-  get_codes: (_d: string, _g: string) => jsonFileGlobal("discord_bot/data/codes.json"),
-  get_custom_actions: (_d: string, g: string) => jsonFile(g, "discord_bot/ActionTools/custom-actions.json"),
+  get_subs: async (_d: string, _g: string) => {
+    const all = await repos.subscriptionRepo.getAll();
+    return { success: true, data: all };
+  },
+  get_codes: async (_d: string, _g: string) => {
+    const all = await repos.redeemCodeRepo.getAll();
+    return { success: true, data: { codes: all } };
+  },
+  get_custom_actions: async (_d: string, g: string) => {
+    try {
+      const actions = await repos.customActionRepo.getByGuildId(g) as Array<Record<string, unknown>>;
+      const panels = (actions || []).map((a) => {
+        const config = (a.config ?? a) as Record<string, unknown>;
+        return { id: a.id ?? config.id, name: a.name || config.name, config };
+      });
+      return { success: true, data: { panels } };
+    } catch {
+      return { success: true, data: { panels: [] } };
+    }
+  },
   get_role_backup: (_d: string, g: string) => jsonFile(g, "discord_bot/data/role_backup.json"),
   get_me: async (_d: string, _g: string) => {
     try {
@@ -191,64 +236,102 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   },
   get_theme: (_d: string, g: string) => jsonFile(g, "discord_bot/data/theme.json"),
   save_theme: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/data/theme.json", data),
-  get_usage: (_d: string, g: string) => {
+  get_usage: async (_d: string, g: string) => {
     try {
-      const f = join(BASE_PATH, "discord_bot/settings.json");
-      if (!existsSync(f)) return { success: true, data: null };
-      const all = JSON.parse(readFileSync(f, "utf-8"));
-      const gs = all[g];
-      return { success: true, data: gs?.setupDate ? { setupDate: gs.setupDate, plan: gs.plan } : null };
+      const gs = await repos.guildSettingsRepo.getByGuildId(g) as Record<string, any> | null;
+      const customSettings = (gs?.customSettings ?? gs) as Record<string, any> | null;
+      const setupDate = gs?.setupDate ?? customSettings?.setupDate;
+      const plan = gs?.plan ?? customSettings?.plan;
+      return { success: true, data: setupDate ? { setupDate, plan } : null };
     } catch { return { success: true, data: null }; }
   },
 
   // ── Save ──
-  save_settings: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/settings.json", data),
-  save_welcome: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/welcome.json", data),
-  save_tickets: (_d: string, g: string, data: any) => {
-    const f = join(BASE_PATH, "discord_bot/ActionTools/ticket-store.json");
-    let all: Record<string, any> = {};
-    if (existsSync(f)) { try { all = JSON.parse(readFileSync(f, "utf-8")); } catch {} }
-    const existing = all[g] || {};
-    let configsRaw = data.configs || data.panels || (Array.isArray(data) ? data : null);
-    if (!configsRaw && data && typeof data === "object" && (data.name || data.targetChannel)) {
-      configsRaw = [data];
-    }
-    if (!configsRaw) configsRaw = [];
-    const existingConfigs = existing.configs || [];
-    const configs = configsRaw.map((c: any) => {
-      const id = c.id || Date.now().toString() + Math.random().toString(36).slice(2, 6);
-      const existingPanel = existingConfigs.find((ec: any) => ec.id === id);
-      return {
-        id,
-        config: { ...c },
-        messageId: existingPanel?.messageId || "",
-        channelId: existingPanel?.channelId || "",
-      };
-    });
-    all[g] = {
-      ...existing,
-      configs,
-      activeTickets: data._meta?.activeTickets || existing.activeTickets || {},
-      staffPoints: data._meta?.staffPoints || existing.staffPoints || {},
-      lastClosedTickets: data._meta?.lastClosedTickets || existing.lastClosedTickets || [],
-    };
-    writeFileSync(f, JSON.stringify(all, null, 2));
-    return { success: true, data: { configs: configs.map((c: any) => ({ ...c.config, id: c.id })) } };
+  save_settings: async (_d: string, g: string, data: any) => {
+    await repos.guildSettingsRepo.save(g, data);
+    return { success: true, data };
   },
-  save_levels: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/setup-level.json", data),
-  save_autorole: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/ActionTools/autorole.json", data),
-  save_protection: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/protection.json", data),
+  save_welcome: async (_d: string, g: string, data: any) => {
+    await repos.welcomeRepo.save(g, data);
+    return { success: true, data };
+  },
+  save_tickets: async (_d: string, g: string, data: any) => {
+    try {
+      let configsRaw = data.configs || data.panels || (Array.isArray(data) ? data : null);
+      if (!configsRaw && data && typeof data === "object" && (data.name || data.targetChannel)) {
+        configsRaw = [data];
+      }
+      if (!configsRaw) configsRaw = [];
+      for (const c of configsRaw) {
+        const id = c.id || Date.now().toString() + Math.random().toString(36).slice(2, 6);
+        const config = {
+          ...c,
+          id,
+          guildId: g,
+        };
+        await repos.ticketRepo.save(id, config);
+      }
+      return { success: true, data: { configs: configsRaw } };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_levels: async (_d: string, g: string, data: any) => {
+    const existing = await repos.guildSettingsRepo.getByGuildId(g) as Record<string, any> | null;
+    const updated = { ...(existing ?? {}), levelSetup: data };
+    await repos.guildSettingsRepo.save(g, updated);
+    return { success: true, data };
+  },
+  save_autorole: async (_d: string, g: string, data: any) => {
+    await repos.autoroleRepo.save(g, {
+      humanRoles: data.humanRoles || [],
+      botRoles: data.botRoles || [],
+      inviteRoles: data.inviteRoles || [],
+    });
+    return { success: true, data };
+  },
+  save_protection: async (_d: string, g: string, data: any) => {
+    await repos.protectionRepo.save(g, data);
+    return { success: true, data };
+  },
   save_botprofile: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/botprofile.json", data),
-  save_characterai: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/charcters.json", data),
+  save_characterai: async (_d: string, g: string, data: any) => {
+    const existing = await repos.characterPersonaRepo.getById(g) as Record<string, any> | null;
+    const updated = {
+      ...(existing ?? {}),
+      ...data,
+      guildId: g,
+      updatedAt: new Date().toISOString(),
+    };
+    await repos.characterPersonaRepo.save(g, updated);
+    return { success: true, data };
+  },
   save_notifications_youtube: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "youtube", data),
   save_notifications_twitch: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "twitch", data),
   save_notifications_tiktok: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "tiktok", data),
   save_notifications_kick: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "kick", data),
   save_giveaway: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/data/giveaway.json", data),
-  save_warns: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/data/warn.json", data),
+  save_warns: async (_d: string, g: string, data: any) => {
+    const list = Array.isArray(data) ? data : [];
+    await repos.warnRepo.save(g, list);
+    return { success: true, data };
+  },
   save_invites: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/data/invites.json", data),
   save_playlists: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/data/playlists.json", data),
-  save_custom_actions: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/ActionTools/custom-actions.json", data),
+  save_custom_actions: async (_d: string, g: string, data: any) => {
+    try {
+      const panels = data.panels || [];
+      const actions = panels.map((p: any) => ({
+        id: p.id || Date.now().toString(),
+        name: p.name || p.config?.name || "Action Panel",
+        config: p.config || p,
+      }));
+      await repos.customActionRepo.save(g, actions);
+      return { success: true, data };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
   save_role_backup: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/data/role_backup.json", data),
 };
 
@@ -811,27 +894,117 @@ export function registerAiAgentRoutes(app: Express) {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
           body: JSON.stringify({
-            model: env.AI_MODEL, messages: msgs, tools: toolsDef, tool_choice: "auto",
-            max_tokens: 4096, temperature: 0.7,
+            model: env.AI_MODEL,
+            messages: msgs,
+            tools: toolsDef,
+            tool_choice: "auto",
+            max_tokens: 4096,
+            temperature: 0.7,
+            stream: stream ? true : false,
           }),
         });
         if (!response.ok) return { reply: `AI API error: ${response.status}` };
 
-        const data = await response.json();
-        const choice = data.choices?.[0];
-        if (!choice) return { reply: "No response from AI" };
+        let contentAccumulator = "";
+        let toolCalls: any[] = [];
 
-        reply = choice.message?.content || "";
+        if (stream && response.body) {
+          const decoder = new TextDecoder();
+          let buffer = "";
 
-        if (stream) {
-          const content = choice.message?.content || "";
-          if (content) res.write(`data: ${JSON.stringify({ type: "token", content })}\n\n`);
+          // Get async iterable helper from response.body
+          const getStreamIterable = (streamObj: any) => {
+            if (Symbol.asyncIterator in streamObj) {
+              return streamObj;
+            }
+            if (typeof streamObj.getReader === "function") {
+              const reader = streamObj.getReader();
+              return {
+                async *[Symbol.asyncIterator]() {
+                  try {
+                    while (true) {
+                      const { done, value } = await reader.read();
+                      if (done) return;
+                      yield value;
+                    }
+                  } finally {
+                    reader.releaseLock();
+                  }
+                }
+              };
+            }
+            throw new Error("Response body stream is not iterable");
+          };
+
+          const iterable = getStreamIterable(response.body);
+          for await (const chunk of iterable) {
+            buffer += decoder.decode(chunk, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+
+            for (const line of lines) {
+              const cleaned = line.trim();
+              if (!cleaned.startsWith("data: ")) continue;
+              const dataStr = cleaned.slice(6).trim();
+              if (dataStr === "[DONE]") continue;
+
+              try {
+                const parsed = JSON.parse(dataStr);
+                const choice = parsed.choices?.[0];
+                if (!choice) continue;
+
+                const delta = choice.delta;
+                if (!delta) continue;
+
+                if (delta.content) {
+                  contentAccumulator += delta.content;
+                  res.write(`data: ${JSON.stringify({ type: "token", content: delta.content })}\n\n`);
+                }
+
+                if (delta.tool_calls) {
+                  for (const tc of delta.tool_calls) {
+                    const idx = tc.index;
+                    if (idx === undefined) continue;
+                    if (!toolCalls[idx]) {
+                      toolCalls[idx] = {
+                        id: tc.id || "",
+                        type: tc.type || "function",
+                        function: { name: tc.function?.name || "", arguments: tc.function?.arguments || "" }
+                      };
+                    } else {
+                      if (tc.id) toolCalls[idx].id = tc.id;
+                      if (tc.type) toolCalls[idx].type = tc.type;
+                      if (tc.function) {
+                        if (tc.function.name) toolCalls[idx].function.name += tc.function.name;
+                        if (tc.function.arguments) toolCalls[idx].function.arguments += tc.function.arguments;
+                      }
+                    }
+                  }
+                }
+              } catch (e) {
+                // Ignore chunk parsing errors
+              }
+            }
+          }
+
+          toolCalls = toolCalls.filter(Boolean);
+          reply = contentAccumulator;
+        } else {
+          // Non-streaming logic
+          const data = await response.json();
+          const choice = data.choices?.[0];
+          if (!choice) return { reply: "No response from AI" };
+          reply = choice.message?.content || "";
+          toolCalls = choice.message?.tool_calls || [];
         }
 
-        const toolCalls = choice.message?.tool_calls || [];
+        const assistantMsg: any = { role: "assistant" };
+        if (reply) assistantMsg.content = reply;
+        if (toolCalls.length > 0) assistantMsg.tool_calls = toolCalls;
+
         if (toolCalls.length === 0) break;
 
-        msgs.push(choice.message);
+        msgs.push(assistantMsg);
 
         for (const call of toolCalls) {
           toolCount++;

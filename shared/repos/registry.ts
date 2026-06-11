@@ -18,6 +18,33 @@ import {
   JsonTransactionRepo,
 } from "./json/index.js";
 
+// Cloud repos — imported lazily so the server DB modules only load on the server
+import {
+  PgUserRepo,
+  PgGuildSettingsRepo,
+  PgLevelRepo,
+  PgTicketRepo,
+  PgProtectionRepo,
+  PgWelcomeRepo,
+  PgSubscriptionRepo,
+  PgCustomActionRepo,
+  PgAutoroleRepo,
+  PgWarnRepo,
+  PgRedeemCodeRepo,
+  PgCharacterPersonaRepo,
+  PgStreamingSubscriptionRepo,
+  PgTransactionRepo,
+} from "../../server/db/postgres/repos/index.js";
+
+import {
+  MongoAIConversationRepo,
+  MongoServerMemoryRepo,
+  MongoUsageRepo,
+} from "../../server/db/mongo/repos/index.js";
+
+import { createMigratingRepo } from "../migration/migrating-repo.factory.js";
+import { applyEnvOverrides } from "../migration/migration.js";
+
 import type {
   IUserRepo,
   IGuildSettingsRepo,
@@ -38,24 +65,111 @@ import type {
   ITransactionRepo,
 } from "./interfaces.js";
 
+// Apply any MIGRATION_STAGE_* env overrides before building the registry
+applyEnvOverrides();
+
 class RepoRegistry {
-  readonly userRepo: IUserRepo = new JsonUserRepo();
-  readonly guildSettingsRepo: IGuildSettingsRepo = new JsonGuildSettingsRepo();
-  readonly levelRepo: ILevelRepo = new JsonLevelRepo();
-  readonly ticketRepo: ITicketRepo = new JsonTicketRepo();
-  readonly protectionRepo: IProtectionRepo = new JsonProtectionRepo();
-  readonly welcomeRepo: IWelcomeRepo = new JsonWelcomeRepo();
-  readonly subscriptionRepo: ISubscriptionRepo = new JsonSubscriptionRepo();
-  readonly customActionRepo: ICustomActionRepo = new JsonCustomActionRepo();
-  readonly autoroleRepo: IAutoroleRepo = new JsonAutoroleRepo();
-  readonly warnRepo: IWarnRepo = new JsonWarnRepo();
-  readonly redeemCodeRepo: IRedeemCodeRepo = new JsonRedeemCodeRepo();
-  readonly characterPersonaRepo: ICharacterPersonaRepo = new JsonCharacterPersonaRepo();
-  readonly streamingSubscriptionRepo: IStreamingSubscriptionRepo = new JsonStreamingSubscriptionRepo();
-  readonly aiConversationRepo: IAIConversationRepo = new JsonAIConversationRepo();
-  readonly serverMemoryRepo: IServerMemoryRepo = new JsonServerMemoryRepo();
-  readonly usageRepo: IUsageRepo = new JsonUsageRepo();
-  readonly transactionRepo: ITransactionRepo = new JsonTransactionRepo();
+  readonly userRepo: IUserRepo = createMigratingRepo<IUserRepo>(
+    "users",
+    new JsonUserRepo(),
+    new PgUserRepo()
+  );
+
+  readonly guildSettingsRepo: IGuildSettingsRepo = createMigratingRepo<IGuildSettingsRepo>(
+    "guild_settings",
+    new JsonGuildSettingsRepo(),
+    new PgGuildSettingsRepo()
+  );
+
+  readonly levelRepo: ILevelRepo = createMigratingRepo<ILevelRepo>(
+    "levels",
+    new JsonLevelRepo(),
+    new PgLevelRepo()
+  );
+
+  readonly ticketRepo: ITicketRepo = createMigratingRepo<ITicketRepo>(
+    "tickets",
+    new JsonTicketRepo(),
+    new PgTicketRepo()
+  );
+
+  readonly protectionRepo: IProtectionRepo = createMigratingRepo<IProtectionRepo>(
+    "protection",
+    new JsonProtectionRepo(),
+    new PgProtectionRepo()
+  );
+
+  readonly welcomeRepo: IWelcomeRepo = createMigratingRepo<IWelcomeRepo>(
+    "welcome",
+    new JsonWelcomeRepo(),
+    new PgWelcomeRepo()
+  );
+
+  readonly subscriptionRepo: ISubscriptionRepo = createMigratingRepo<ISubscriptionRepo>(
+    "subscriptions",
+    new JsonSubscriptionRepo(),
+    new PgSubscriptionRepo()
+  );
+
+  readonly customActionRepo: ICustomActionRepo = createMigratingRepo<ICustomActionRepo>(
+    "custom_actions",
+    new JsonCustomActionRepo(),
+    new PgCustomActionRepo()
+  );
+
+  readonly autoroleRepo: IAutoroleRepo = createMigratingRepo<IAutoroleRepo>(
+    "autorole",
+    new JsonAutoroleRepo(),
+    new PgAutoroleRepo()
+  );
+
+  readonly warnRepo: IWarnRepo = createMigratingRepo<IWarnRepo>(
+    "warns",
+    new JsonWarnRepo(),
+    new PgWarnRepo()
+  );
+
+  readonly redeemCodeRepo: IRedeemCodeRepo = createMigratingRepo<IRedeemCodeRepo>(
+    "redeem_codes",
+    new JsonRedeemCodeRepo(),
+    new PgRedeemCodeRepo()
+  );
+
+  readonly characterPersonaRepo: ICharacterPersonaRepo = createMigratingRepo<ICharacterPersonaRepo>(
+    "character_personas",
+    new JsonCharacterPersonaRepo(),
+    new PgCharacterPersonaRepo()
+  );
+
+  readonly streamingSubscriptionRepo: IStreamingSubscriptionRepo = createMigratingRepo<IStreamingSubscriptionRepo>(
+    "streaming_subscriptions",
+    new JsonStreamingSubscriptionRepo(),
+    new PgStreamingSubscriptionRepo()
+  );
+
+  readonly aiConversationRepo: IAIConversationRepo = createMigratingRepo<IAIConversationRepo>(
+    "ai_conversations",
+    new JsonAIConversationRepo(),
+    new MongoAIConversationRepo()
+  );
+
+  readonly serverMemoryRepo: IServerMemoryRepo = createMigratingRepo<IServerMemoryRepo>(
+    "server_memory",
+    new JsonServerMemoryRepo(),
+    new MongoServerMemoryRepo()
+  );
+
+  readonly usageRepo: IUsageRepo = createMigratingRepo<IUsageRepo>(
+    "usage",
+    new JsonUsageRepo(),
+    new MongoUsageRepo()
+  );
+
+  readonly transactionRepo: ITransactionRepo = createMigratingRepo<ITransactionRepo>(
+    "transactions",
+    new JsonTransactionRepo(),
+    new PgTransactionRepo()
+  );
 }
 
 export const repos = new RepoRegistry();

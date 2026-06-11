@@ -1,49 +1,17 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
+import { repos } from "../../shared/repos/registry.js";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 
-const SUBS_PATH = path.join(process.cwd(), "discord_bot", "subs.json");
-const CODES_PATH = path.join(process.cwd(), "discord_bot", "codes.json");
-const SETTINGS_PATH = path.join(process.cwd(), "discord_bot", "settings.json");
+// Free trials and bot-profile are still JSON-based (not in migration plan scope yet)
 const FREE_PATH = path.join(process.cwd(), "discord_bot", "free.json");
-
-const loadSubs = () => {
-  try {
-    if (!fs.existsSync(SUBS_PATH)) fs.writeFileSync(SUBS_PATH, JSON.stringify({ subscriptions: [] }, null, 2));
-    return JSON.parse(fs.readFileSync(SUBS_PATH, "utf8"));
-  } catch { return { subscriptions: [] }; }
-};
-
-const saveSubs = (data: any) => {
-  fs.writeFileSync(SUBS_PATH, JSON.stringify(data, null, 2));
-};
-
-const loadCodes = () => {
-  try { return JSON.parse(fs.readFileSync(CODES_PATH, "utf8")); }
-  catch { return { codes: {} }; }
-};
-
-const saveCodes = (data: any) => {
-  fs.writeFileSync(CODES_PATH, JSON.stringify(data, null, 2));
-};
-
 const loadFreeTrials = () => {
   try {
     if (!fs.existsSync(FREE_PATH)) fs.writeFileSync(FREE_PATH, JSON.stringify({ trials: {} }, null, 2));
     return JSON.parse(fs.readFileSync(FREE_PATH, "utf8"));
   } catch { return { trials: {} }; }
-};
-
-const setGuildPlan = (guildId: string, plan: string) => {
-  try {
-    const settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
-    if (settings[guildId]) {
-      settings[guildId].plan = plan;
-      fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2));
-    }
-  } catch (e) { console.error("setGuildPlan error:", e); }
 };
 
 const restoreBotOriginalProfile = async () => {
@@ -64,49 +32,32 @@ const restoreBotOriginalProfile = async () => {
   } catch {}
 };
 
-const checkExpiredSubs = () => {
-  const data = loadSubs();
-  const now = new Date();
-  let changed = false;
-  const kept: any[] = [];
-  for (const sub of data.subscriptions || []) {
-    if (sub.status === "active" && new Date(sub.expiresAt) <= now) {
-      setGuildPlan(sub.guildId, "free");
-      if (sub.plan === "max_monthly") {
-        try {
-          const bpPath = path.join(process.cwd(), "discord_bot", "botprofile.json");
-          if (fs.existsSync(bpPath)) {
-            const bpData = JSON.parse(fs.readFileSync(bpPath, "utf8"));
-            if (bpData[sub.guildId]) {
-              delete bpData[sub.guildId];
-              fs.writeFileSync(bpPath, JSON.stringify(bpData, null, 2));
-              const botTok = process.env.DISCORD_BOT_TOKEN || "";
-              fetch(`https://discord.com/api/v10/guilds/${sub.guildId}/members/@me`, {
-                method: "PATCH",
-                headers: { Authorization: `Bot ${botTok}`, "Content-Type": "application/json" },
-                body: JSON.stringify({ nick: null }),
-              }).catch(() => {});
-              restoreBotOriginalProfile().catch(() => {});
-            }
-          }
-        } catch {}
+const checkExpiredSubs = async () => {
+  try {
+    const all = await repos.subscriptionRepo.getAll();
+    const subs = (all.subscriptions || []) as Array<Record<string, unknown>>;
+    const now = new Date();
+    for (const sub of subs) {
+      if (sub.status === "active" && sub.expiresAt && new Date(sub.expiresAt as string) <= now) {
+        await repos.subscriptionRepo.save({ ...sub, status: "expired" });
+
+        // Update guild settings plan back to free
+        const guildSettings = (await repos.guildSettingsRepo.getByGuildId(sub.guildId as string)) as Record<string, unknown> | null;
+        if (guildSettings) {
+          guildSettings.plan = "free";
+          await repos.guildSettingsRepo.save(sub.guildId as string, guildSettings);
+        }
       }
-      changed = true;
-    } else if (sub.status === "expired" || sub.status === "cancelled") {
-      changed = true;
-    } else {
-      kept.push(sub);
     }
-  }
-  if (changed) {
-    data.subscriptions = kept;
-    saveSubs(data);
+  } catch (e) {
+    console.error("checkExpiredSubs error:", e);
   }
 };
 
 export function registerSubscriptionRoutes(app: Express): void {
-  checkExpiredSubs();
-  setInterval(checkExpiredSubs, 60 * 1000);
+  // Run expiry check on boot and then every minute
+  checkExpiredSubs().catch(() => {});
+  setInterval(() => checkExpiredSubs().catch(() => {}), 60_000);
 
   app.get("/api/free-trial/code/:code", requireAuth, (req, res) => {
     try {
@@ -125,55 +76,53 @@ export function registerSubscriptionRoutes(app: Express): void {
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.post("/api/subscriptions/redeem", requireAuth, (req, res) => {
+  app.post("/api/subscriptions/redeem", requireAuth, async (req, res) => {
     try {
       const { code, guildId, guildName } = req.body;
       const user = (req as any).user;
       if (!code || !guildId) return res.status(400).json({ error: "Missing code or guildId" });
 
-      const codesData = loadCodes();
       const codeKey = code.trim().toUpperCase();
-      const codeEntry = codesData.codes[codeKey];
+      const codeEntry = (await repos.redeemCodeRepo.getByCode(codeKey)) as Record<string, unknown> | null;
       if (!codeEntry) return res.status(404).json({ error: "invalid_code" });
       if (codeEntry.used) return res.status(400).json({ error: "code_used" });
 
-      const subsData = loadSubs();
-      if (subsData.subscriptions.find((s: any) => s.guildId === guildId && s.status === "active")) {
+      const existing = await repos.subscriptionRepo.getByGuildId(guildId) as Record<string, unknown> | null;
+      if (existing && existing.status === "active") {
         return res.status(400).json({ error: "already_subscribed" });
       }
 
       const now = new Date();
-      const expiresAt = new Date(now.getTime() + codeEntry.durationDays * 24 * 60 * 60 * 1000);
+      const durationDays = (codeEntry.durationDays as number) ?? 30;
+      const expiresAt = new Date(now.getTime() + durationDays * 24 * 60 * 60 * 1000);
       const subscription = {
         id: crypto.randomUUID(), code: codeKey, plan: codeEntry.plan,
-        durationDays: codeEntry.durationDays, price: codeEntry.price,
-        guildId, guildName: guildName || guildId,
+        durationDays, price: codeEntry.price, guildId, guildName: guildName || guildId,
         userId: user.discordId || user.id, userName: user.username,
-        activatedAt: now.toISOString(), expiresAt: expiresAt.toISOString(), status: "active"
+        activatedAt: now.toISOString(), expiresAt: expiresAt.toISOString(), status: "active",
+        currentPeriodStart: now.toISOString(), currentPeriodEnd: expiresAt.toISOString(),
+        planCode: codeEntry.plan,
       };
-      subsData.subscriptions.push(subscription);
-      saveSubs(subsData);
+      await repos.subscriptionRepo.save(subscription);
 
-      codesData.codes[codeKey].used = true;
-      codesData.codes[codeKey].usedBy = user.discordId || user.id;
-      codesData.codes[codeKey].usedAt = now.toISOString();
-      saveCodes(codesData);
+      // Mark code as used
+      await repos.redeemCodeRepo.save(codeKey, {
+        ...codeEntry,
+        used: true,
+        usedBy: user.discordId || user.id,
+        usedAt: now.toISOString(),
+        redeemedCount: ((codeEntry.redeemedCount as number) ?? 0) + 1,
+      });
 
-      if (codeEntry.isTrial && codeEntry.trialGuildId) {
-        try {
-          const freeData = loadFreeTrials();
-          if (freeData.trials?.[codeEntry.trialGuildId]) {
-            freeData.trials[codeEntry.trialGuildId].activated = true;
-            freeData.trials[codeEntry.trialGuildId].activatedAt = now.toISOString();
-            freeData.trials[codeEntry.trialGuildId].activatedBy = user.discordId || user.id;
-            fs.writeFileSync(FREE_PATH, JSON.stringify(freeData, null, 2));
-          }
-        } catch {}
+      // Update guild settings plan
+      const isMaxPlan = (codeEntry.plan as string)?.includes("max");
+      const guildSettings = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      if (guildSettings) {
+        guildSettings.plan = isMaxPlan ? "MAX" : "PRO";
+        await repos.guildSettingsRepo.save(guildId, guildSettings);
       }
 
-      const isMaxPlan = codeEntry.plan === "max_monthly" || codeEntry.plan === "max_yearly";
-      setGuildPlan(guildId, isMaxPlan ? "MAX" : "PRO");
-
+      // Assign Discord roles
       const SUPPORT_GUILD_ID = "1453206863758889146";
       const PRO_ROLE_ID = "1484006592784367699";
       const MAX_ROLE_ID = "1488341379976401119";
@@ -190,29 +139,30 @@ export function registerSubscriptionRoutes(app: Express): void {
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.get("/api/subscriptions/:guildId", requireAuth, requireGuildAccess, (req, res) => {
+  app.get("/api/subscriptions/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
-      checkExpiredSubs();
-      const data = loadSubs();
-      res.json({ subscription: data.subscriptions.find((s: any) => s.guildId === guildId && s.status === "active") || null });
+      await checkExpiredSubs();
+      const sub = await repos.subscriptionRepo.getByGuildId(guildId);
+      const active = sub && (sub as Record<string, unknown>).status === "active" ? sub : null;
+      res.json({ subscription: active });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.get("/api/subscriptions", requireAuth, (req, res) => {
+  app.get("/api/subscriptions", requireAuth, async (req, res) => {
     try {
-      checkExpiredSubs();
-      res.json(loadSubs());
+      await checkExpiredSubs();
+      res.json(await repos.subscriptionRepo.getAll());
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
   app.get("/api/mybilling", requireAuth, async (req, res) => {
     try {
-      checkExpiredSubs();
-      const data = loadSubs();
+      await checkExpiredSubs();
+      const all = await repos.subscriptionRepo.getAll();
       const userId = (req as any).user?.discordId || (req as any).user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      const userSubs = data.subscriptions.filter((s: any) => s.userId === userId);
+      const userSubs = (all.subscriptions as Array<Record<string, unknown>>).filter((s) => s.userId === userId);
       const botToken = process.env.DISCORD_BOT_TOKEN;
       const enriched = await Promise.all(userSubs.map(async (sub: any) => {
         let guildIcon: string | null = null;
@@ -235,15 +185,18 @@ export function registerSubscriptionRoutes(app: Express): void {
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.delete("/api/subscriptions/:guildId", requireAuth, requireGuildAccess, (req, res) => {
+  app.delete("/api/subscriptions/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
-      const data = loadSubs();
-      const subIndex = data.subscriptions.findIndex((s: any) => s.guildId === guildId && s.status === "active");
-      if (subIndex === -1) return res.status(404).json({ error: "No active subscription" });
-      data.subscriptions.splice(subIndex, 1);
-      saveSubs(data);
-      setGuildPlan(guildId, "free");
+      const sub = (await repos.subscriptionRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      if (!sub || sub.status !== "active") return res.status(404).json({ error: "No active subscription" });
+      await repos.subscriptionRepo.remove(guildId);
+      // Reset plan in guild settings
+      const guildSettings = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      if (guildSettings) {
+        guildSettings.plan = "free";
+        await repos.guildSettingsRepo.save(guildId, guildSettings);
+      }
       res.json({ success: true });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });

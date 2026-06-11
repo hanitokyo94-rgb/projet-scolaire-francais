@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, type CSSProperties } from "react";
 import { useLocation } from "wouter";
+import { getSession } from "@/lib/auth";
 
 const ORANGE = "#E8380D";
 
@@ -158,6 +159,10 @@ export function TourDemo({ onClose, lang = "ar" }: { onClose: () => void; lang?:
   const [showCard, setShowCard] = useState(false);
   const isDark = localStorage.getItem("app-theme") === "dark";
 
+  const session = getSession();
+  const userId = session?.user?.id || "guest";
+  const doneKey = `flyt_tour_done_${userId}`;
+
   const goToStep = useCallback((idx: number) => {
     const s = STEPS[idx];
     setShowCard(false);
@@ -184,7 +189,7 @@ export function TourDemo({ onClose, lang = "ar" }: { onClose: () => void; lang?:
     }
 
     setTimeout(() => setShowCard(true), moveDly + (s.click ? 1400 : 1050));
-  }, []);
+  }, [doneKey]);
 
   useEffect(() => {
     const t = setTimeout(() => setShowCard(true), 600);
@@ -205,7 +210,7 @@ export function TourDemo({ onClose, lang = "ar" }: { onClose: () => void; lang?:
 
   const handleClose = () => {
     window.dispatchEvent(new CustomEvent("tour-sidebar", { detail: { open: false } }));
-    localStorage.setItem("flyt_tour_done", "1");
+    localStorage.setItem(doneKey, "1");
     onClose();
   };
 
@@ -311,40 +316,44 @@ export function TourDemo({ onClose, lang = "ar" }: { onClose: () => void; lang?:
           <div
             className="rounded-2xl overflow-hidden"
             style={{
-              background: isDark ? "#181614" : "#FFFFFF",
-              border: `1px solid ${isDark ? "#2A2826" : "#EDE8E3"}`,
-              boxShadow: "0 24px 64px rgba(0,0,0,0.4), 0 4px 16px rgba(0,0,0,0.18)",
+              background: isDark ? "#141312" : "#FFFFFF",
+              border: `1px solid ${isDark ? "#282624" : "#E8E3DD"}`,
+              boxShadow: "0 20px 48px rgba(0,0,0,0.35), 0 4px 12px rgba(0,0,0,0.15)",
             }}
           >
-            {/* Orange gradient bar */}
-            <div style={{ height: 4, background: `linear-gradient(90deg, ${ORANGE} 0%, #ff7b52 100%)` }} />
+            {/* Soft thin orange gradient bar */}
+            <div style={{ height: 3, background: `linear-gradient(90deg, ${ORANGE} 0%, #ff7b52 100%)` }} />
 
             <div className="p-5">
               {/* Header row */}
               <div className="flex items-start gap-3 mb-3">
                 <span
-                  className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-xl text-xl"
-                  style={{ background: `${ORANGE}18` }}
+                  className="flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-xl text-lg"
+                  style={{ background: `${ORANGE}10` }}
                 >
                   {s.icon}
                 </span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: ORANGE }}>
-                      {ar ? `خطوة ${step + 1} من ${STEPS.length}` : `Step ${step + 1} of ${STEPS.length}`}
+                    <span className="text-[9px] font-bold uppercase tracking-[0.1em]" style={{ color: isDark ? "#E55A38" : "#C8300B" }}>
+                      {step === 0 
+                        ? (ar ? "الترحيب" : "Welcome") 
+                        : (ar ? `خطوة ${step + 1} من ${STEPS.length}` : `Step ${step + 1} of ${STEPS.length}`)}
                     </span>
-                    <button
-                      onClick={handleClose}
-                      className="text-[11px] font-medium transition-opacity hover:opacity-60"
-                      style={{ color: isDark ? "#666" : "#AAA" }}
-                    >
-                      {ar ? "تخطي" : "Skip"}
-                    </button>
+                    {step > 0 && (
+                      <button
+                        onClick={handleClose}
+                        className="text-[10.5px] font-medium transition-opacity hover:opacity-75"
+                        style={{ color: isDark ? "#8A847F" : "#9C958E" }}
+                      >
+                        {ar ? "تخطي" : "Skip"}
+                      </button>
+                    )}
                   </div>
                   <h3
-                    className="text-[15px] font-bold leading-tight"
+                    className="text-[14.5px] font-bold leading-tight"
                     dir={ar ? "rtl" : "ltr"}
-                    style={{ color: isDark ? "#F0EDE8" : "#1A1A1A" }}
+                    style={{ color: isDark ? "#ECE8E2" : "#1C1B1A" }}
                   >
                     {ar ? s.title.ar : s.title.en}
                   </h3>
@@ -352,42 +361,42 @@ export function TourDemo({ onClose, lang = "ar" }: { onClose: () => void; lang?:
               </div>
 
               {/* Divider */}
-              <div style={{ height: 1, background: isDark ? "#252220" : "#F0EAE5", margin: "0 0 12px" }} />
+              <div style={{ height: 1, background: isDark ? "#22201E" : "#F2ECE6", margin: "0 0 10px" }} />
 
               {/* Arabic desc */}
               <p
-                className="text-[13px] leading-relaxed whitespace-pre-line mb-1"
+                className="text-[12.5px] leading-relaxed whitespace-pre-line mb-1"
                 dir="rtl"
-                style={{ color: isDark ? "#D0CBC6" : "#3A3530" }}
+                style={{ color: isDark ? "#C5C0B8" : "#3C3835" }}
               >
                 {s.desc.ar}
               </p>
 
               {/* English desc */}
               <p
-                className="text-[11.5px] leading-relaxed whitespace-pre-line"
+                className="text-[11px] leading-relaxed whitespace-pre-line"
                 dir="ltr"
-                style={{ color: isDark ? "#666" : "#999", fontStyle: "italic" }}
+                style={{ color: isDark ? "#7A746E" : "#9A938C", fontStyle: "italic" }}
               >
                 {s.desc.en}
               </p>
 
               {/* Progress dots */}
-              <div className="flex items-center justify-center gap-1.5 mt-4 mb-3">
+              <div className="flex items-center justify-center gap-1 mt-4 mb-3">
                 {STEPS.map((_, i) => (
                   <button
                     key={i}
                     onClick={() => goToStep(i)}
                     title={`${ar ? "خطوة" : "Step"} ${i + 1}`}
                     style={{
-                      width: i === step ? 22 : 6,
-                      height: 6,
-                      borderRadius: 3,
-                      background: i === step ? ORANGE : i < step ? `${ORANGE}55` : (isDark ? "#333" : "#DDD"),
+                      width: i === step ? 18 : 5,
+                      height: 5,
+                      borderRadius: 2.5,
+                      background: i === step ? ORANGE : i < step ? `${ORANGE}44` : (isDark ? "#2E2C2A" : "#E2DDD7"),
                       border: "none",
                       padding: 0,
                       cursor: "pointer",
-                      transition: "all 0.3s ease",
+                      transition: "all 0.25s ease",
                       flexShrink: 0,
                     }}
                   />
@@ -395,35 +404,61 @@ export function TourDemo({ onClose, lang = "ar" }: { onClose: () => void; lang?:
               </div>
 
               {/* Navigation buttons */}
-              <div className="flex gap-2">
-                {step > 0 && (
+              {step === 0 ? (
+                <div className="flex flex-col gap-1.5 mt-2">
                   <button
-                    onClick={handlePrev}
-                    className="flex-shrink-0 px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all"
+                    onClick={handleNext}
+                    className="w-full py-2 rounded-xl text-[12.5px] font-bold text-white transition-all hover:opacity-90"
                     style={{
-                      background: isDark ? "#252220" : "#F5F0EB",
-                      color: isDark ? "#C0BAB5" : "#666",
-                      border: `1px solid ${isDark ? "#333" : "#E5E0DB"}`,
+                      background: `linear-gradient(135deg, ${ORANGE} 0%, #c0300a 100%)`,
+                      boxShadow: `0 3px 10px ${ORANGE}33`,
                     }}
                   >
-                    {ar ? "← السابق" : "← Prev"}
+                    {ar ? "ابدأ الجولة التوجيهية 🚀" : "Start Guided Tour 🚀"}
                   </button>
-                )}
-                <button
-                  onClick={handleNext}
-                  className="flex-1 py-2.5 rounded-xl text-[13px] font-bold text-white transition-all"
-                  style={{
-                    background: `linear-gradient(135deg, ${ORANGE} 0%, #c0300a 100%)`,
-                    boxShadow: `0 4px 14px ${ORANGE}55`,
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.opacity = "0.9")}
-                  onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
-                >
-                  {isLast
-                    ? (ar ? "ابدأ الآن! 🚀" : "Let's Go! 🚀")
-                    : (ar ? "التالي ←" : "Next →")}
-                </button>
-              </div>
+                  <button
+                    onClick={handleClose}
+                    className="w-full py-2 rounded-xl text-[12.5px] font-semibold transition-all border"
+                    style={{
+                      background: isDark ? "rgba(255,255,255,0.02)" : "#FCFAF9",
+                      color: isDark ? "#A59F99" : "#6E6862",
+                      borderColor: isDark ? "#282624" : "#E2DDD7",
+                    }}
+                    onMouseEnter={e => (e.currentTarget.style.background = isDark ? "rgba(255,255,255,0.05)" : "#F5EFE9")}
+                    onMouseLeave={e => (e.currentTarget.style.background = isDark ? "rgba(255,255,255,0.02)" : "#FCFAF9")}
+                  >
+                    {ar ? "تخطي الشرح وإلغائه" : "Skip & Cancel Tour"}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  {step > 0 && (
+                    <button
+                      onClick={handlePrev}
+                      className="flex-shrink-0 px-3.5 py-2 rounded-xl text-[12.5px] font-semibold transition-all"
+                      style={{
+                        background: isDark ? "#22201E" : "#F5EFE9",
+                        color: isDark ? "#C5C0B8" : "#5C5650",
+                        border: `1px solid ${isDark ? "#2A2826" : "#E2DDD7"}`,
+                      }}
+                    >
+                      {ar ? "← السابق" : "← Prev"}
+                    </button>
+                  )}
+                  <button
+                    onClick={handleNext}
+                    className="flex-1 py-2 rounded-xl text-[12.5px] font-bold text-white transition-all hover:opacity-90"
+                    style={{
+                      background: `linear-gradient(135deg, ${ORANGE} 0%, #c0300a 100%)`,
+                      boxShadow: `0 3px 10px ${ORANGE}33`,
+                    }}
+                  >
+                    {isLast
+                      ? (ar ? "ابدأ الآن! 🚀" : "Let's Go! 🚀")
+                      : (ar ? "التالي ←" : "Next →")}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -442,6 +477,10 @@ export function TourManager() {
   const hasShownIdleRef = useRef(false);
   const isDark = localStorage.getItem("app-theme") === "dark";
 
+  const session = getSession();
+  const userId = session?.user?.id || "guest";
+  const doneKey = `flyt_tour_done_${userId}`;
+
   useEffect(() => {
     const h = (e: any) => setLang(e.detail?.lang || "ar");
     window.addEventListener("lang-change", h);
@@ -456,25 +495,25 @@ export function TourManager() {
   // First-time show after login
   useEffect(() => {
     if (!isDashboard) return;
-    const done = localStorage.getItem("flyt_tour_done");
+    const done = localStorage.getItem(doneKey);
     if (!done) {
       const t = setTimeout(() => setShowTour(true), 2000);
       return () => clearTimeout(t);
     }
-  }, [isDashboard]);
+  }, [isDashboard, doneKey]);
 
   // Idle detection — 4 minutes
   const resetIdleTimer = useCallback(() => {
     if (hasShownIdleRef.current || showTour) return;
     if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
     idleTimerRef.current = setTimeout(() => {
-      const done = localStorage.getItem("flyt_tour_done");
+      const done = localStorage.getItem(doneKey);
       if (done && isDashboard && !hasShownIdleRef.current) {
         hasShownIdleRef.current = true;
         setShowIdlePrompt(true);
       }
     }, 4 * 60 * 1000);
-  }, [showTour, isDashboard]);
+  }, [showTour, isDashboard, doneKey]);
 
   useEffect(() => {
     const events = ["mousemove", "mousedown", "keydown", "scroll", "touchstart"];
@@ -495,7 +534,7 @@ export function TourManager() {
           lang={lang}
           onClose={() => {
             setShowTour(false);
-            localStorage.setItem("flyt_tour_done", "1");
+            localStorage.setItem(doneKey, "1");
           }}
         />
       )}
@@ -504,8 +543,8 @@ export function TourManager() {
         <div
           className="fixed bottom-6 right-6 z-[9998] rounded-2xl overflow-hidden"
           style={{
-            background: isDark ? "#181614" : "#FFFFFF",
-            border: `1px solid ${isDark ? "#2A2826" : "#EDE8E3"}`,
+            background: isDark ? "#141312" : "#FFFFFF",
+            border: `1px solid ${isDark ? "#282624" : "#E8E3DD"}`,
             boxShadow: "0 20px 56px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.12)",
             width: 312,
             animation: "tour-idle-in 0.4s ease forwards",
@@ -524,14 +563,14 @@ export function TourManager() {
               <p
                 className="text-[13px] font-bold"
                 dir="rtl"
-                style={{ color: isDark ? "#F0EDE8" : "#1A1A1A" }}
+                style={{ color: isDark ? "#ECE8E2" : "#1C1B1A" }}
               >
                 تبدو تائهاً في استخدام البوت؟
               </p>
             </div>
             <p
               className="text-[11.5px] mb-3"
-              style={{ color: isDark ? "#888" : "#888", fontStyle: "italic" }}
+              style={{ color: isDark ? "#7A746E" : "#8A847F", fontStyle: "italic" }}
             >
               Feeling lost? Would you like a quick tour?
             </p>
@@ -550,9 +589,9 @@ export function TourManager() {
                 onClick={() => setShowIdlePrompt(false)}
                 className="px-3 py-2 rounded-xl text-[12px] font-medium transition-opacity hover:opacity-70"
                 style={{
-                  background: isDark ? "#252220" : "#F5F0EB",
-                  color: isDark ? "#888" : "#777",
-                  border: `1px solid ${isDark ? "#333" : "#E5E0DB"}`,
+                  background: isDark ? "#22201E" : "#F5EFE9",
+                  color: isDark ? "#7A746E" : "#6E6862",
+                  border: `1px solid ${isDark ? "#2A2826" : "#E2DDD7"}`,
                 }}
               >
                 {ar ? "لا، شكراً" : "No thanks"}

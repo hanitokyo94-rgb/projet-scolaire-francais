@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 import droxLogo from "../pages/drox.png";
+import { StreamdownRenderer } from "./streamdown-renderer";
 
 interface StepEvent {
   fn: string;
@@ -69,20 +70,85 @@ function StepIcon({ fn, className }: { fn: string; className?: string }) {
 }
 
 function renderMarkdown(text: string): string {
-  let html = text
-    .split(/(\*\*[^*]+\*\*)/g)
-    .map((part) => {
-      if (part.startsWith("**") && part.endsWith("**"))
-        return `<strong style="color:hsl(24, 96%, 54%)">${part.slice(2, -2)}</strong>`;
-      return part;
-    })
-    .join("");
-  html = html
+  // 1. Extract fenced code blocks first so we don't apply formatting inside them
+  const codeBlocks: string[] = [];
+  let placeholderText = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    const displayLang = lang || "code";
+    const escapedCode = code
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    const blockHtml = `<div class="my-3 rounded-xl overflow-hidden border border-[var(--app-border)]/30 bg-[#0e1117] font-mono text-xs shadow-md">
+  <div class="flex items-center justify-between px-4 py-2 bg-[#161b22] border-b border-[var(--app-border)]/20 text-[var(--app-muted)] text-[11px] font-sans">
+    <span class="uppercase font-semibold tracking-wider text-orange-500/90">${displayLang}</span>
+    <button 
+      class="copy-code-btn flex items-center gap-1 hover:text-[var(--app-text)] transition-colors active:scale-95 cursor-pointer text-[11px] text-[var(--app-muted)]"
+      data-code="${encodeURIComponent(code.trim())}"
+      onclick="
+        navigator.clipboard.writeText(decodeURIComponent(this.getAttribute('data-code')));
+        const textSpan = this.querySelector('.copy-btn-text');
+        if (textSpan) {
+          textSpan.textContent = 'Copied!';
+          setTimeout(() => textSpan.textContent = 'Copy', 2000);
+        }
+      "
+    >
+      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+      <span class="copy-btn-text">Copy</span>
+    </button>
+  </div>
+  <pre class="p-3.5 overflow-x-auto text-[12px] leading-relaxed text-[#c9d1d9] bg-[#0d1117] text-left" style="direction: ltr;"><code class="language-${displayLang}">${escapedCode}</code></pre>
+</div>`;
+    codeBlocks.push(blockHtml);
+    return `__CODE_BLOCK_PLACEHOLDER_${idx}__`;
+  });
+
+  // 2. Parse inline elements & blocks
+
+  // Bold text: **text**
+  placeholderText = placeholderText.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:hsl(24, 96%, 54%)" class="font-semibold">$1</strong>');
+
+  // Italic text: *text*
+  placeholderText = placeholderText.replace(/\*([^*]+)\*/g, '<em class="italic text-[var(--app-text)]/85">$1</em>');
+
+  // Inline backticks: `code`
+  placeholderText = placeholderText.replace(/`([^`\n]+)`/g, '<code class="px-1.5 py-0.5 mx-0.5 rounded font-mono text-xs bg-orange-500/10 text-orange-400 border border-orange-500/15">$1</code>');
+
+  // Headers: ###, ##, #
+  placeholderText = placeholderText
+    .replace(/^### (.*$)/gim, '<h4 class="text-xs font-bold text-[var(--app-text)] mt-3 mb-1 flex items-center gap-1.5">$1</h4>')
+    .replace(/^## (.*$)/gim, '<h3 class="text-sm font-bold text-[var(--app-text)] mt-4 mb-1.5 flex items-center gap-2">$1</h3>')
+    .replace(/^# (.*$)/gim, '<h2 class="text-base font-extrabold text-[var(--app-text)] mt-5 mb-2 flex items-center gap-2">$1</h2>');
+
+  // Horizontal rules: --- or ───
+  placeholderText = placeholderText.replace(/^(?:---|───)\s*$/gim, '<hr class="my-3 border-t border-[var(--app-border)]/20" />');
+
+  // Lists: - item
+  placeholderText = placeholderText.replace(/^\s*-\s+(.*$)/gim, '<li class="list-inside list-disc ps-2 text-xs text-[var(--app-text)]/90 leading-relaxed mb-1">$1</li>');
+
+  // Discord entities and highlights
+  placeholderText = placeholderText
     .replace(/#([\w\u0600-\u06FF-]+)/g, '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-orange-500/12 text-orange-500 border border-orange-500/20">#$1</span>')
     .replace(/@([\w\u0600-\u06FF-]+)/g, '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-blue-500/12 text-blue-400 border border-blue-500/20">@$1</span>')
     .replace(/:([\w-]+):/g, '<code class="text-[11px] px-1 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">:$1:</code>')
     .replace(/#([0-9A-Fa-f]{6})\b/g, (_, hex) => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-[var(--app-bg)] border" style="border-color:#${hex}44"><span class="w-2 h-2 rounded-full" style="background:#${hex}"></span>#${hex}</span>`);
-  return html.replace(/\n/g, "<br>");
+
+  // 3. Restore code blocks and convert newlines to <br> only outside code blocks
+  const finalParts = placeholderText.split(/(__CODE_BLOCK_PLACEHOLDER_\d+__)/g);
+  const formatted = finalParts.map((part) => {
+    if (part.startsWith("__CODE_BLOCK_PLACEHOLDER_")) {
+      const idx = parseInt(part.match(/\d+/)![0], 10);
+      return codeBlocks[idx];
+    }
+    return part.replace(/\n/g, "<br>");
+  }).join("");
+
+  return formatted;
 }
 
 function getToken(): string | null {
@@ -271,8 +337,23 @@ function MentionAutocomplete({ guildId, inputRef: _ir, onInputChange }: {
   );
 }
 
-export default function AiChatAssistant() {
-  const [isOpen, setIsOpen] = useState(false);
+interface AiChatAssistantProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  width: number;
+  onWidthChange: (width: number) => void;
+  isDragging: boolean;
+  onDraggingChange: (dragging: boolean) => void;
+}
+
+export default function AiChatAssistant({
+  isOpen,
+  onOpenChange,
+  width,
+  onWidthChange,
+  isDragging,
+  onDraggingChange,
+}: AiChatAssistantProps) {
   const [input, setInput] = useState("");
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -321,10 +402,6 @@ export default function AiChatAssistant() {
   useEffect(() => { if (currentId) localStorage.setItem(CURRENT_KEY, currentId); }, [currentId]);
   useEffect(() => { if (isOpen) setTimeout(() => inputRef.current?.focus(), 300); }, [isOpen]);
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, thinkingRound, isGenerating]);
-
-  useEffect(() => {
-    if (isOpen) setTimeout(() => inputRef.current?.focus(), 300);
-  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) return;
@@ -463,7 +540,30 @@ export default function AiChatAssistant() {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
   };
 
-  const toggleOpen = () => setIsOpen((o) => !o);
+  const toggleOpen = () => onOpenChange(!isOpen);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    onDraggingChange(true);
+    
+    const startX = e.clientX;
+    const startWidth = width;
+
+    const handleMouseMove = (moveEvent: MouseEvent) => {
+      const deltaX = moveEvent.clientX - startX;
+      const newWidth = Math.max(320, Math.min(Math.min(800, window.innerWidth - 200), startWidth - deltaX));
+      onWidthChange(newWidth);
+    };
+
+    const handleMouseUp = () => {
+      onDraggingChange(false);
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+  };
 
   const currentMsgs = current?.messages || [];
 
@@ -471,56 +571,59 @@ export default function AiChatAssistant() {
     <>
       {!isOpen && (
         <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="fixed bottom-0 z-[100] w-full px-4 pb-4 pointer-events-none"
+          initial={{ scale: 0.8, opacity: 0, y: 20 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.8, opacity: 0, y: 20 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="fixed bottom-6 right-6 z-[100]"
         >
-            <button onClick={toggleOpen}
-            className="pointer-events-auto w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] shadow-[0_4px_24px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.3)] cursor-pointer transition-all duration-200 hover:shadow-[0_4px_32px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_4px_32px_rgba(0,0,0,0.4)] max-w-2xl mx-auto group"
+          <button
+            onClick={toggleOpen}
+            className="w-14 h-14 rounded-full bg-gradient-to-br from-[#E8380D] to-[#c0300a] flex items-center justify-center shadow-[0_8px_24px_rgba(232,56,13,0.35)] transition-all duration-300 hover:scale-110 hover:shadow-[0_10px_28px_rgba(232,56,13,0.45)] group active:scale-95 cursor-pointer relative"
+            title={lang === "ar" ? "شات المساعد الذكي" : "AI Assistant Chat"}
           >
-            <img src={droxLogo} alt="" className="w-6 h-6 rounded-lg shrink-0" />
-            <div className="flex-1 text-left text-sm text-[var(--app-muted)] overflow-hidden h-5">
-              <AnimatePresence mode="popLayout">
-                <motion.span
-                  key={flipIdx}
-                  initial={{ y: 20, opacity: 0, rotateX: -90 }}
-                  animate={{ y: 0, opacity: 1, rotateX: 0 }}
-                  exit={{ y: -20, opacity: 0, rotateX: 90 }}
-                  transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  className="inline-block"
-                  style={{ transformStyle: "preserve-3d", perspective: 200 }}
-                >
-                  {flipTexts[flipIdx]}
-                </motion.span>
-              </AnimatePresence>
-            </div>
+            <img 
+              src={droxLogo} 
+              alt="" 
+              className="w-7 h-7 rounded-lg group-hover:rotate-12 transition-transform duration-300 filter brightness-0 invert" 
+            />
+            {/* Subtle pulsing glow ring around the button */}
+            <span className="absolute inset-0 rounded-full border border-orange-500/30 animate-ping pointer-events-none opacity-40 scale-105" />
           </button>
         </motion.div>
       )}
 
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4"
-          >
+          <div className="fixed inset-0 z-[200] pointer-events-none">
+            {/* Mobile backdrop — dims the screen and allows click-away closing */}
             <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-[var(--app-overlay)]" onClick={toggleOpen}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="absolute inset-0 bg-black/40 sm:hidden pointer-events-auto"
+              onClick={toggleOpen}
             />
+
+            {/* Sidebar drawer on the right */}
             <motion.div
-              initial={{ scale: 0.92, opacity: 0, y: 16 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.92, opacity: 0, y: 16 }}
-              transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="relative w-full sm:w-[calc(100%-2rem)] max-w-4xl h-[90dvh] sm:h-[85vh] sm:max-h-[780px] rounded-t-2xl sm:rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)]/50 sm:border shadow-[0_-4px_32px_rgba(0,0,0,0.12)] sm:shadow-[0_24px_80px_rgba(0,0,0,0.12)] dark:sm:shadow-[0_24px_80px_rgba(0,0,0,0.5)] flex overflow-hidden"
+              style={{ width: width }}
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={isDragging ? { duration: 0 } : { type: "spring", damping: 28, stiffness: 260 }}
+              className="fixed top-0 right-0 h-full max-w-full bg-[var(--app-surface)] border-l border-[var(--app-border)]/40 shadow-[-8px_0_32px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden z-[250] pointer-events-auto"
             >
+              {/* Resizing Handle on the left border */}
+              <div
+                className="absolute left-0 top-0 w-1.5 h-full cursor-ew-resize z-[300] hover:bg-orange-500/20 active:bg-orange-500/30 transition-colors"
+                onMouseDown={handleMouseDown}
+              />
               {/* No sidebar — sessions are in a modal */}
 
               {/* Main */}
-              <div className="flex-1 flex flex-col min-w-0">
+              <div className="flex-1 flex flex-col min-w-0 min-h-0">
                 {/* Header */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--app-border)]/30 shrink-0">
                   <div className="flex items-center gap-3 min-w-0">
@@ -539,12 +642,27 @@ export default function AiChatAssistant() {
                     </div>
                   </div>
                   <button onClick={toggleOpen} className="w-8 h-8 rounded-lg hover:bg-[var(--app-border)]/15 flex items-center justify-center transition-colors shrink-0">
-                    <ChevronDown className="w-4 h-4 text-[var(--app-muted)]" />
+                    <X className="w-4 h-4 text-[var(--app-muted)]" />
                   </button>
                 </div>
 
                 {/* Messages */}
-                <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scroll-smooth">
+                <div 
+                  onClick={(e) => {
+                    const target = e.target as HTMLElement;
+                    const mentionEl = target.closest(".mention-channel, .mention-role, .emoji-code, .color-mention");
+                    if (mentionEl) {
+                      const text = mentionEl.textContent || "";
+                      setInput((prev) => {
+                        const space = prev && !prev.endsWith(" ") ? " " : "";
+                        return prev + space + text + " ";
+                      });
+                      inputRef.current?.focus();
+                      navigator.clipboard.writeText(text);
+                    }
+                  }}
+                  className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scroll-smooth [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[var(--app-border)]/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50"
+                >
                   {messages.map((msg) => (
                     <div key={msg.id}>
                       <div className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
@@ -636,7 +754,10 @@ export default function AiChatAssistant() {
                               {msg.error ? (
                                 <div className="text-sm leading-relaxed text-red-400 bg-red-500/8 border border-red-500/20 rounded-2xl px-4 py-2.5">{msg.error}</div>
                               ) : msg.content ? (
-                                <p className="text-sm leading-relaxed text-[var(--app-text)] [&_br]:content-['']" dangerouslySetInnerHTML={{ __html: renderMarkdown(msg.content) }} />
+                                <StreamdownRenderer 
+                                  content={msg.content} 
+                                  isStreaming={isGenerating && msg === current?.messages[current.messages.length - 1]} 
+                                />
                               ) : null}
                             </>
                           )}
@@ -700,7 +821,7 @@ export default function AiChatAssistant() {
                 </div>
               </div>
             </motion.div>
-          </motion.div>
+          </div>
         )}
       </AnimatePresence>
 
@@ -731,7 +852,7 @@ export default function AiChatAssistant() {
                 <Plus className="w-3.5 h-3.5" />
                 New Chat
               </button>
-              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto">
+              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[var(--app-border)]/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50">
                 {sessions.length === 0 ? (
                   <p className="text-xs text-[var(--app-muted)] text-center py-6">No sessions yet</p>
                 ) : sessions.map((s) => (
@@ -788,7 +909,7 @@ export default function AiChatAssistant() {
                   <X className="w-4 h-4 text-[var(--app-muted)]" />
                 </button>
               </div>
-              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto">
+              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[var(--app-border)]/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50">
                 {guildPickerGuilds.map((g: any) => (
                   <GuildCard key={g.id} guild={g} onSelect={() => { setLocation(`/dashboard/${g.id}`); setShowGuildPicker(false); }} />
                 ))}

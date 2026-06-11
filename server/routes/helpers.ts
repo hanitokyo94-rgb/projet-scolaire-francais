@@ -1,7 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { getSessionUser, storeDiscordToken, loadUsers, getDiscordToken, sanitizeUser } from "../lib/auth.js";
 import { getSettings, getUsageData, saveSettings } from "../lib/getjson.js";
-import { getProtectionSettings, saveProtectionSettings } from "../lib/protection.js";
 import crypto from "crypto";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
@@ -29,15 +28,23 @@ export function requireAuth(req: any, res: Response, next: NextFunction): void {
     return;
   }
   const token = authHeader.split(" ")[1];
-  let user = getSessionUser(token);
-  if (!user) {
-    const users = loadUsers();
-    user = users.find((u: any) => u.discordToken === token || u.sessionToken === token);
-    if (user && user.discordToken) storeDiscordToken(token, user.discordToken);
-  }
-  if (!user) { res.status(401).json({ message: "Unauthorized - Invalid session" }); return; }
-  req.user = user;
-  next();
+
+  // getSessionUser is now async — we resolve it and then proceed
+  (getSessionUser(token) as unknown as Promise<any>)
+    .then(async (user) => {
+      if (!user) {
+        // Fallback: search by discordToken / sessionToken in the user repo
+        const users = await (loadUsers() as unknown as Promise<any[]>);
+        user = users.find((u: any) => u.discordToken === token || u.sessionToken === token);
+        if (user && user.discordToken) storeDiscordToken(token, user.discordToken);
+      }
+      if (!user) { res.status(401).json({ message: "Unauthorized - Invalid session" }); return; }
+      req.user = user;
+      next();
+    })
+    .catch(() => {
+      res.status(401).json({ message: "Unauthorized - Session error" });
+    });
 }
 
 export async function requireGuildAccess(req: any, res: Response, next: NextFunction): Promise<void> {
@@ -77,4 +84,4 @@ export async function requireGuildAccess(req: any, res: Response, next: NextFunc
   } catch { res.status(500).json({ message: "Error verifying guild access" }); }
 }
 
-export { getSettings, getUsageData, saveSettings, getProtectionSettings, saveProtectionSettings, DISCORD_API_URL, sanitizeUser, getDiscordToken };
+export { getSettings, getUsageData, saveSettings, DISCORD_API_URL, sanitizeUser, getDiscordToken };

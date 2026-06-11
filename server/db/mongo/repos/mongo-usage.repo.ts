@@ -1,0 +1,38 @@
+import mongoose from "mongoose";
+import { UsageEventSchema } from "../schemas/index.js";
+import type { IUsageRepo } from "../../../../shared/repos/interfaces.js";
+import type { GuildId } from "../../../../shared/repos/types.js";
+
+const UsageEvent = () =>
+  mongoose.models["usage_events"] ??
+  mongoose.model("usage_events", UsageEventSchema);
+
+export class MongoUsageRepo implements IUsageRepo {
+  async get(guildId: GuildId): Promise<unknown | null> {
+    // Return a summary object of recent usage for the guild
+    const docs = await UsageEvent()
+      .find({ guildId })
+      .sort({ timestamp: -1 })
+      .limit(100)
+      .lean();
+    return docs.length ? { guildId, events: docs } : null;
+  }
+
+  async save(guildId: GuildId, data: unknown): Promise<void> {
+    const d = data as Record<string, unknown>;
+    await UsageEvent().create({
+      guildId,
+      userId: d.userId,
+      type: d.type ?? "ai_call",
+      model: d.model,
+      inputTokens: d.inputTokens,
+      outputTokens: d.outputTokens,
+      costMicroCredits: d.costMicroCredits,
+      durationMs: d.durationMs,
+      success: d.success !== false,
+      errorCode: d.errorCode,
+      metadata: d.metadata,
+      timestamp: d.timestamp ? new Date(d.timestamp as string) : new Date(),
+    });
+  }
+}

@@ -353,6 +353,12 @@ function NavigationProvider({ children }: { children: React.ReactNode }) {
 function AppContent() {
   const [location] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [aiChatOpen, setAiChatOpen] = useState(false);
+  const [aiChatWidth, setAiChatWidth] = useState(() => {
+    const saved = localStorage.getItem("ai_chat_width");
+    return saved ? parseInt(saved, 10) : 420;
+  });
+  const [isAiChatDragging, setIsAiChatDragging] = useState(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("app-theme");
@@ -402,8 +408,13 @@ function AppContent() {
         <AppSidebar />
       </div>
 
-      {/* Main content — always full width */}
-      <div className="flex flex-col w-full overflow-hidden">
+      {/* Main content — always full width unless AI chat is open */}
+      <div 
+        className={`flex flex-col overflow-hidden ${isAiChatDragging ? "" : "transition-all duration-300 ease-in-out"}`}
+        style={{
+          width: aiChatOpen ? `calc(100% - ${aiChatWidth}px)` : "100%",
+        }}
+      >
         <Header onToggleSidebar={() => setSidebarOpen(o => !o)} />
         <main className="flex-1 overflow-auto">
           <Router />
@@ -413,8 +424,18 @@ function AppContent() {
       {/* Tour Demo — shown first time and on idle */}
       <TourManager />
 
-      {/* AI Chat Assistant — floating input bar */}
-      <AiChatAssistant />
+      {/* AI Chat Assistant — floating input bar / sliding sidebar */}
+      <AiChatAssistant 
+        isOpen={aiChatOpen}
+        onOpenChange={setAiChatOpen}
+        width={aiChatWidth}
+        onWidthChange={(w) => {
+          setAiChatWidth(w);
+          localStorage.setItem("ai_chat_width", w.toString());
+        }}
+        isDragging={isAiChatDragging}
+        onDraggingChange={setIsAiChatDragging}
+      />
     </div>
   );
 }

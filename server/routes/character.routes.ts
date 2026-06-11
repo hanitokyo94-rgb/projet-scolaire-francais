@@ -1,19 +1,11 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
+import { repos } from "../../shared/repos/registry.js";
 import fs from "fs";
 import path from "path";
 
 export function registerCharacterRoutes(app: Express): void {
-  const CHARACTERS_PATH = path.join(process.cwd(), "discord_bot", "charcters.json");
   const MODALAI_PATH = path.join(process.cwd(), "discord_bot", "modalai.json");
-
-  const loadCharacters = () => {
-    try {
-      if (!fs.existsSync(CHARACTERS_PATH)) fs.writeFileSync(CHARACTERS_PATH, JSON.stringify({}, null, 2));
-      return JSON.parse(fs.readFileSync(CHARACTERS_PATH, "utf8"));
-    } catch { return {}; }
-  };
-  const saveCharacters = (data: any) => fs.writeFileSync(CHARACTERS_PATH, JSON.stringify(data, null, 2));
 
   function buildDays(stats: any, n: number) {
     const days: { date: string; chatReqs: number; chatTokens: number; imageReqs: number }[] = [];
@@ -45,10 +37,10 @@ export function registerCharacterRoutes(app: Express): void {
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 
-  app.get("/api/character/:guildId", requireAuth, requireGuildAccess, (req, res) => {
+  app.get("/api/character/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
     try {
-      const chars = loadCharacters();
-      res.json({ character: chars[req.params.guildId] || null });
+      const character = await repos.characterPersonaRepo.getById(req.params.guildId);
+      res.json({ character: character || null });
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 
@@ -56,31 +48,34 @@ export function registerCharacterRoutes(app: Express): void {
     try {
       const { guildId } = req.params;
       const { name, personality, customPrompt, chatModel, imageModel, features, channels } = req.body;
-      const chars = loadCharacters();
-      const existing = chars[guildId] || { usage: { tokens: 0, requests: 0 } };
-      chars[guildId] = {
-        ...existing, name: name || "Assistant", personality: personality || "friendly", customPrompt: customPrompt || "",
-        chatModel: chatModel || "ktai-inc-provider1/gpt-5.3-codex", imageModel: imageModel || "black-forest-labs/flux-2-pro",
-        features: features || { generateImages: false, createFiles: false, voiceMessages: false }, channels: channels || [],
+      const existing: any = (await repos.characterPersonaRepo.getById(guildId)) || { usage: { tokens: 0, requests: 0 } };
+      const updated = {
+        ...existing,
+        guildId,
+        name: name || "Assistant",
+        personality: personality || "friendly",
+        customPrompt: customPrompt || "",
+        chatModel: chatModel || "ktai-inc-provider1/gpt-5.3-codex",
+        imageModel: imageModel || "black-forest-labs/flux-2-pro",
+        features: features || { generateImages: false, createFiles: false, voiceMessages: false },
+        channels: channels || [],
         updatedAt: new Date().toISOString(),
       };
-      saveCharacters(chars);
+      await repos.characterPersonaRepo.save(guildId, updated);
       res.json({ success: true });
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 
-  app.get("/api/character/:guildId/usage", requireAuth, requireGuildAccess, (req, res) => {
+  app.get("/api/character/:guildId/usage", requireAuth, requireGuildAccess, async (req, res) => {
     try {
-      const chars = loadCharacters();
-      const char = chars[req.params.guildId];
+      const char: any = await repos.characterPersonaRepo.getById(req.params.guildId);
       res.json({ usage: char?.usage || { tokens: 0, requests: 0 } });
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 
-  app.get("/api/character/:guildId/stats", requireAuth, requireGuildAccess, (req, res) => {
+  app.get("/api/character/:guildId/stats", requireAuth, requireGuildAccess, async (req, res) => {
     try {
-      const chars = loadCharacters();
-      const char = chars[req.params.guildId];
+      const char: any = await repos.characterPersonaRepo.getById(req.params.guildId);
       if (!char) return res.json({ usage: { tokens: 0, requests: 0, imageRequests: 0 }, usageStats: { chatByDay: {}, imageByDay: {}, models: {} } });
       const stats = char.usageStats || { chatByDay: {}, imageByDay: {}, models: {} };
       const usage = char.usage || { tokens: 0, requests: 0, imageRequests: 0 };

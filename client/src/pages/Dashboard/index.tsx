@@ -46,7 +46,11 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (!isProModalSkipped()) {
+    const session = getSession();
+    const userId = session?.user?.id || "guest";
+    const isTourFinished = localStorage.getItem(`flyt_tour_done_${userId}`) === "1";
+
+    if (isTourFinished && !isProModalSkipped()) {
       const timer = setTimeout(() => setShowProModal(true), 600);
       return () => clearTimeout(timer);
     }

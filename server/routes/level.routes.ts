@@ -1,69 +1,43 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
-import fs from "fs";
-import path from "path";
-
-const LEVEL_SETUP_PATH = path.join(process.cwd(), "discord_bot", "setup-level.json");
-
-const loadLevelSetup = (): Record<string, any> => {
-  try {
-    if (!fs.existsSync(LEVEL_SETUP_PATH)) fs.writeFileSync(LEVEL_SETUP_PATH, JSON.stringify({}, null, 2));
-    return JSON.parse(fs.readFileSync(LEVEL_SETUP_PATH, "utf8"));
-  } catch { return {}; }
-};
-
-const saveLevelSetup = (data: Record<string, any>) => {
-  try { fs.writeFileSync(LEVEL_SETUP_PATH, JSON.stringify(data, null, 2)); return true; }
-  catch { return false; }
-};
+import { repos } from "../../shared/repos/registry.js";
 
 export function registerLevelRoutes(app: Express): void {
-  app.get("/api/levels/:guildId", requireAuth, requireGuildAccess, (req, res) => {
+  app.get("/api/levels/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
-      const all = loadLevelSetup();
-      res.json(all[guildId] || null);
+      // Check if there's a setup-level config in guildSettings customSettings or dedicated field
+      const settings = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      const levelSetup = settings?.levelSetup ?? null;
+      res.json(levelSetup);
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.post("/api/levels/:guildId", requireAuth, requireGuildAccess, (req, res) => {
+  app.post("/api/levels/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
       const body = req.body;
       if (!guildId) return res.status(400).json({ error: "Missing guildId" });
-      const all = loadLevelSetup();
-      all[guildId] = body;
-      const ok = saveLevelSetup(all);
-      if (ok) res.json({ success: true });
-      else res.status(500).json({ error: "Failed to save level settings" });
+
+      const existing = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      const updated = { ...(existing ?? {}), levelSetup: body };
+      await repos.guildSettingsRepo.save(guildId, updated);
+      res.json({ success: true });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 }
 
-const ACTIONS_PATH = path.join(process.cwd(), "discord_bot", "ActionTools", "custom-actions.json");
-
-const loadActions = (): Record<string, any> => {
-  try { if (fs.existsSync(ACTIONS_PATH)) return JSON.parse(fs.readFileSync(ACTIONS_PATH, "utf8")); } catch {}
-  return {};
-};
-
-const saveActions = (data: Record<string, any>): boolean => {
-  try {
-    const dir = path.dirname(ACTIONS_PATH);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(ACTIONS_PATH, JSON.stringify(data, null, 2));
-    return true;
-  } catch (e) { console.error("[CustomActions] save error:", e); return false; }
-};
-
 export function registerCustomActionRoutes(app: Express): void {
-  app.get("/api/custom-actions/:guildId", requireAuth, requireGuildAccess, (req, res) => {
+  app.get("/api/custom-actions/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
-      const all = loadActions();
-      const guildData = all[guildId];
-      if (!guildData?.panels) return res.json([]);
-      res.json(guildData.panels.map((p: any) => ({ ...p.config, id: p.id })));
+      const actions = await repos.customActionRepo.getByGuildId(guildId) as Array<Record<string, unknown>>;
+      if (!actions?.length) return res.json([]);
+      // Actions stored as flat array; each action has config inside
+      res.json(actions.map((a) => {
+        const cfg = (a.config ?? a) as Record<string, unknown>;
+        return { ...cfg, id: a.id ?? cfg.id };
+      }));
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 
@@ -71,45 +45,39 @@ export function registerCustomActionRoutes(app: Express): void {
     try {
       const { guildId } = req.params;
       const { config } = req.body;
-      const all = loadActions();
-      const guildData = all[guildId] || { panels: [] };
-      let panels: any[] = guildData.panels || [];
-
       const MAX_PANELS = 20;
-      let idx = config.id ? panels.findIndex((p: any) => p.id === config.id) : -1;
-      if (idx === -1 && panels.length >= MAX_PANELS) {
+
+      const existing = await repos.customActionRepo.getByGuildId(guildId) as Array<Record<string, unknown>>;
+      let actions = [...(existing ?? [])];
+
+      const idx = config.id ? actions.findIndex((a) => (a.id ?? (a.config as any)?.id) === config.id) : -1;
+      if (idx === -1 && actions.length >= MAX_PANELS) {
         return res.status(400).json({ error: `Maximum of ${MAX_PANELS} action panels per server reached.` });
       }
 
+      const newId = config.id || Date.now().toString();
+      config.id = newId;
       if (idx > -1) {
-        panels[idx].config = config;
+        actions[idx] = { ...actions[idx], name: config.name || newId, config };
       } else {
-        const newId = Date.now().toString();
-        config.id = newId;
-        panels.push({ id: newId, config });
-        idx = panels.length - 1;
+        actions.push({ id: newId, name: config.name || newId, config });
       }
 
-      all[guildId] = { ...guildData, panels };
-      saveActions(all);
+      await repos.customActionRepo.save(guildId, actions);
 
       const botProcess = (global as any).botProcess;
-      if (botProcess) {
-        botProcess.send({ type: "CUSTOM_ACTION_UPDATE", guildId, panelId: panels[idx].id });
-      }
+      if (botProcess) botProcess.send({ type: "CUSTOM_ACTION_UPDATE", guildId, panelId: newId });
 
-      res.json({ success: true, config: panels[idx].config });
+      res.json({ success: true, config });
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 
-  app.delete("/api/custom-actions/:guildId/:id", requireAuth, requireGuildAccess, (req, res) => {
+  app.delete("/api/custom-actions/:guildId/:id", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId, id } = req.params;
-      const all = loadActions();
-      const guildData = all[guildId] || { panels: [] };
-      guildData.panels = (guildData.panels || []).filter((p: any) => p.id !== id);
-      all[guildId] = guildData;
-      saveActions(all);
+      const existing = await repos.customActionRepo.getByGuildId(guildId) as Array<Record<string, unknown>>;
+      const filtered = (existing ?? []).filter((a) => (a.id ?? (a.config as any)?.id) !== id);
+      await repos.customActionRepo.save(guildId, filtered);
       res.json({ success: true });
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
