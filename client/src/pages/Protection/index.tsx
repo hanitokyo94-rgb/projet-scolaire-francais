@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import axios from "axios";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ReadOnlyBanner } from "@/components/permission-gate";
 import { RULES, DEFAULT_SETTINGS } from "./constants";
 import { ProtectionRule } from "./components/ProtectionRule";
 import { WhitelistSection } from "./components/WhitelistSection";
@@ -47,6 +49,8 @@ export default function Protection() {
   }[lang as 'en' | 'ar'];
 
   const { guildId } = useParams<{ guildId: string }>();
+  const { canManage } = usePermissions(guildId);
+  const readOnly = !canManage("manage_protection");
   const { toast } = useToast();
   const [showIntro, setShowIntro] = useState(false);
   const [isActivated, setIsActivated] = useState(false);
@@ -159,6 +163,7 @@ export default function Protection() {
     <div className="relative min-h-screen font-sans selection:bg-white/10 overflow-y-auto overflow-x-hidden" style={{ background: colors.bg, color: colors.text }} dir="rtl">
       <div className="p-4 md:p-8 pb-32">
         <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto space-y-10">
+          {readOnly && <ReadOnlyBanner lang={lang} />}
           <div className="space-y-3">
             <div className="flex items-center justify-between p-5 rounded-2xl transition-all" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
               <div className="text-right">
@@ -188,7 +193,7 @@ export default function Protection() {
         </motion.div>
 
         <AnimatePresence>
-          {hasChanges && (
+          {hasChanges && !readOnly && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
               className="fixed bottom-8 left-0 right-0 flex justify-center z-50 pointer-events-auto px-4">
               <button onClick={handleSave} disabled={isSaving}

@@ -1,8 +1,10 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
+import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { repos } from "../../shared/repos/registry.js";
 import fs from "fs";
 import path from "path";
+import { auditGuildAction } from "../lib/audit.js";
 
 export function registerCharacterRoutes(app: Express): void {
   const MODALAI_PATH = path.join(process.cwd(), "discord_bot", "modalai.json");
@@ -44,7 +46,7 @@ export function registerCharacterRoutes(app: Express): void {
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 
-  app.post("/api/character/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
+  app.post("/api/character/:guildId", requireAuth, requireGuildAccess, requireDashboardPermission("manage_character"), async (req, res) => {
     try {
       const { guildId } = req.params;
       const { name, personality, customPrompt, chatModel, imageModel, features, channels } = req.body;
@@ -62,6 +64,7 @@ export function registerCharacterRoutes(app: Express): void {
         updatedAt: new Date().toISOString(),
       };
       await repos.characterPersonaRepo.save(guildId, updated);
+      await auditGuildAction(req, guildId, "Updated character_persona module", { name, personality, chatModel, imageModel });
       res.json({ success: true });
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });

@@ -1,10 +1,12 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
+import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { repos } from "../../shared/repos/registry.js";
 import { getDiscordToken } from "../lib/auth.js";
 import { storage } from "../lib/storage.js";
 import fs from "fs";
 import path from "path";
+import { auditGuildAction } from "../lib/audit.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
 
@@ -22,7 +24,7 @@ export function registerTicketRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/tickets/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
+  app.post("/api/tickets/:guildId", requireAuth, requireGuildAccess, requireDashboardPermission("manage_tickets"), async (req, res) => {
     try {
       const { guildId } = req.params;
       const { config } = req.body;
@@ -38,6 +40,7 @@ export function registerTicketRoutes(app: Express): void {
         botProcess.send({ type: "UPDATE_TICKET", guildId, panelId: newId });
       }
 
+      await auditGuildAction(req, guildId, "Updated ticket settings", config);
       res.json({ success: true, config });
     } catch (error: any) {
       console.error("[Tickets API Error]", error);
@@ -90,10 +93,11 @@ export function registerTicketRoutes(app: Express): void {
     }
   });
 
-  app.delete("/api/tickets/:guildId/:id", requireAuth, requireGuildAccess, async (req, res) => {
+  app.delete("/api/tickets/:guildId/:id", requireAuth, requireGuildAccess, requireDashboardPermission("manage_tickets"), async (req, res) => {
     try {
-      const { id } = req.params;
+      const { guildId, id } = req.params;
       await repos.ticketRepo.delete(id);
+      await auditGuildAction(req, guildId, "Deleted ticket settings", { id });
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -113,15 +117,17 @@ export function registerAutoroleRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/autorole/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
+  app.post("/api/autorole/:guildId", requireAuth, requireGuildAccess, requireDashboardPermission("manage_autorole"), async (req, res) => {
     try {
       const { guildId } = req.params;
       const { humanRoles, botRoles, inviteRoles } = req.body;
-      await repos.autoroleRepo.save(guildId, {
+      const settings = {
         humanRoles: humanRoles || [],
         botRoles: botRoles || [],
         inviteRoles: inviteRoles || [],
-      });
+      };
+      await repos.autoroleRepo.save(guildId, settings);
+      await auditGuildAction(req, guildId, "Updated autorole settings", settings);
       res.json({ success: true });
     } catch (err: any) {
       res.status(500).json({ error: err.message });

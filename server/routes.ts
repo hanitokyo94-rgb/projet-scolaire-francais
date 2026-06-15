@@ -253,6 +253,12 @@ export async function registerRoutes(
     registerNotificationRoutes(app);
   } catch (err) { console.error("Failed to load notification routes:", err); }
 
+  // Dashboard permission routes
+  try {
+    const { registerPermissionRoutes } = await import("./routes/permissions.routes.js");
+    registerPermissionRoutes(app);
+  } catch (err) { console.error("Failed to load permission routes:", err); }
+
   // AI Agent routes
   try {
     const { registerAiAgentRoutes } = await import("./routes/ai-agent.routes.js");

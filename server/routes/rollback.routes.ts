@@ -1,13 +1,15 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
+import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import fs from "fs";
 import path from "path";
+import { auditGuildAction } from "../lib/audit.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
 
 export function registerRollbackRoutes(app: Express): void {
 
-  app.post("/api/rollback/backup", requireAuth, requireGuildAccess, async (req, res) => {
+  app.post("/api/rollback/backup", requireAuth, requireGuildAccess, requireDashboardPermission("manage_rollback"), async (req, res) => {
     try {
       const { guildId } = req.body;
       if (!guildId) return res.status(400).json({ error: "Missing guildId" });
@@ -54,13 +56,14 @@ export function registerRollbackRoutes(app: Express): void {
 
       backups.push(newBackup);
       fs.writeFileSync(rollbackPath, JSON.stringify(backups, null, 2));
+      await auditGuildAction(req, guildId, "Created server backup", { timestamp: newBackup.timestamp });
       res.json({ success: true });
     } catch (err: any) {
       res.status(500).json({ error: err.message });
     }
   });
 
-  app.post("/api/rollback/import", requireAuth, requireGuildAccess, async (req, res) => {
+  app.post("/api/rollback/import", requireAuth, requireGuildAccess, requireDashboardPermission("manage_rollback"), async (req, res) => {
     try {
       const { guildId, data } = req.body;
       if (!guildId || !data) return res.status(400).json({ error: "Missing data" });
@@ -88,6 +91,7 @@ export function registerRollbackRoutes(app: Express): void {
 
       backups.push(newBackup);
       fs.writeFileSync(rollbackPath, JSON.stringify(backups, null, 2));
+      await auditGuildAction(req, guildId, "Imported server backup", { timestamp: newBackup.timestamp });
       res.json({ success: true });
     } catch (err: any) {
       res.status(500).json({ error: err.message });
@@ -108,7 +112,7 @@ export function registerRollbackRoutes(app: Express): void {
     }
   });
 
-  app.delete("/api/rollback/:guildId/:timestamp", requireAuth, requireGuildAccess, (req, res) => {
+  app.delete("/api/rollback/:guildId/:timestamp", requireAuth, requireGuildAccess, requireDashboardPermission("manage_rollback"), async (req, res) => {
     try {
       const { guildId, timestamp } = req.params;
       const rollbackPath = path.join(process.cwd(), "discord_bot", "memory", guildId, "rollback.json");
@@ -116,6 +120,7 @@ export function registerRollbackRoutes(app: Express): void {
         let backups = JSON.parse(fs.readFileSync(rollbackPath, "utf8"));
         backups = backups.filter((b: any) => b.timestamp !== timestamp);
         fs.writeFileSync(rollbackPath, JSON.stringify(backups, null, 2));
+        await auditGuildAction(req, guildId, "Deleted server backup", { timestamp });
         res.json({ success: true });
       } else {
         res.status(404).json({ error: "No backups found" });
@@ -125,7 +130,7 @@ export function registerRollbackRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/rollback/restore", requireAuth, requireGuildAccess, async (req, res) => {
+  app.post("/api/rollback/restore", requireAuth, requireGuildAccess, requireDashboardPermission("manage_rollback"), async (req, res) => {
     try {
       const { guildId, timestamp, options } = req.body;
       const rollbackPath = path.join(process.cwd(), "discord_bot", "memory", guildId, "rollback.json");
@@ -240,6 +245,7 @@ export function registerRollbackRoutes(app: Express): void {
         }
       }
 
+      await auditGuildAction(req, guildId, "Restored server settings", { timestamp, options });
       res.json({ success: true, message: "Restore completed successfully" });
     } catch (err: any) {
       console.error("Restore error:", err);

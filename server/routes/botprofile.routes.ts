@@ -1,7 +1,9 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
+import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import fs from "fs";
 import path from "path";
+import { auditGuildAction } from "../lib/audit.js";
 
 export function registerBotProfileRoutes(app: Express): void {
   const BOT_PROFILE_PATH = path.join(process.cwd(), "discord_bot", "botprofile.json");
@@ -38,7 +40,7 @@ export function registerBotProfileRoutes(app: Express): void {
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.post("/api/botprofile/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
+  app.post("/api/botprofile/:guildId", requireAuth, requireGuildAccess, requireDashboardPermission("manage_botprofile"), async (req, res) => {
     try {
       const { guildId } = req.params;
       const { name, avatar, banner } = req.body;
@@ -51,6 +53,7 @@ export function registerBotProfileRoutes(app: Express): void {
         savedAt: new Date().toISOString(),
       };
       saveBotProfiles(profiles);
+      await auditGuildAction(req, guildId, "Updated botprofile module", { name, avatar });
 
       const errors: string[] = [];
       if (name) {

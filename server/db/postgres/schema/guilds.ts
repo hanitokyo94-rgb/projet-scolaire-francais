@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, jsonb, uuid, smallint, boolean, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, jsonb, uuid, smallint, boolean, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 export const guilds = pgTable("guilds", {
@@ -29,4 +29,34 @@ export const guildPermissions = pgTable("guild_permissions", {
   granted: boolean("granted").notNull(),
 }, (t) => ({
   uniq: uniqueIndex().on(t.guildId, t.roleId, t.userId, t.permission),
+}));
+
+// Dashboard custom roles — owner-defined permission bundles
+export const dashboardRoles = pgTable("dashboard_roles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  guildId: text("guild_id").notNull().references(() => guilds.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  level: text("level").notNull(),
+  permissions: jsonb("permissions").notNull().default(sql`'[]'::jsonb`),
+  color: text("color"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  createdBy: text("created_by").notNull(),
+}, (t) => ({
+  guildIdx: index("dashboard_roles_guild_idx").on(t.guildId),
+}));
+
+// Assignment of a dashboard role to a Discord user OR a Discord role
+export const dashboardRoleAssignments = pgTable("dashboard_role_assignments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  guildId: text("guild_id").notNull().references(() => guilds.id, { onDelete: "cascade" }),
+  discordUserId: text("discord_user_id"),
+  discordRoleId: text("discord_role_id"),
+  dashboardRoleId: uuid("dashboard_role_id").notNull()
+    .references(() => dashboardRoles.id, { onDelete: "cascade" }),
+  assignedBy: text("assigned_by").notNull(),
+  assignedAt: timestamp("assigned_at", { withTimezone: true }).defaultNow(),
+}, (t) => ({
+  guildIdx: index("role_assign_guild_idx").on(t.guildId),
+  userIdx: index("role_assign_user_idx").on(t.discordUserId),
+  roleIdx: index("role_assign_role_idx").on(t.discordRoleId),
 }));

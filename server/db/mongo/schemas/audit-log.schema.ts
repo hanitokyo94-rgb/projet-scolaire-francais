@@ -4,6 +4,8 @@ export const AuditLogSchema = new Schema({
   guildId: { type: String, index: true },
   actorType: { type: String, enum: ["user", "bot", "system", "ai"] },
   actorId: String,
+  actorUsername: String,
+  actorAvatar: String,
   action: { type: String, index: true },
   targetType: String,
   targetId: String,

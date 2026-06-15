@@ -10,6 +10,8 @@ import axios from "axios";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { ORANGE, PERSONALITIES, PERSONALITY_PROMPTS } from "./constants";
 import ProviderIcon from "./components/ProviderIcon";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ReadOnlyBanner } from "@/components/permission-gate";
 import ModelSelect from "./components/ModelSelect";
 import ChannelPicker from "./components/ChannelPicker";
 import FeatureToggle from "./components/FeatureToggle";
@@ -27,6 +29,8 @@ export default function CharacterAI() {
   }, []);
 
   const { guildId } = useParams<{ guildId: string }>();
+  const { canManage } = usePermissions(guildId);
+  const readOnly = !canManage("manage_character");
   const { toast } = useToast();
 
   const [subscription, setSubscription] = useState<any>(null);
@@ -135,6 +139,7 @@ export default function CharacterAI() {
     <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }}>
       <div className="p-4 md:p-8 pb-32">
         <div className="max-w-2xl mx-auto space-y-4">
+          {readOnly && <ReadOnlyBanner lang={lang} />}
 
           {/* Access Gate */}
           {accessChecked && !isMaxSub && (
@@ -520,7 +525,7 @@ export default function CharacterAI() {
 
       {/* Save Button */}
       <AnimatePresence>
-        {isMaxSub && !isLoading && (
+        {isMaxSub && !isLoading && !readOnly && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="fixed bottom-8 left-0 right-0 flex justify-center z-50 px-4">
             <button
               onClick={handleSave}

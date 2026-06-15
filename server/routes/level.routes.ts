@@ -1,6 +1,8 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
+import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { repos } from "../../shared/repos/registry.js";
+import { auditGuildAction } from "../lib/audit.js";
 
 export function registerLevelRoutes(app: Express): void {
   app.get("/api/levels/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
@@ -13,7 +15,7 @@ export function registerLevelRoutes(app: Express): void {
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.post("/api/levels/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
+  app.post("/api/levels/:guildId", requireAuth, requireGuildAccess, requireDashboardPermission("manage_levels"), async (req, res) => {
     try {
       const { guildId } = req.params;
       const body = req.body;
@@ -22,6 +24,7 @@ export function registerLevelRoutes(app: Express): void {
       const existing = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
       const updated = { ...(existing ?? {}), levelSetup: body };
       await repos.guildSettingsRepo.save(guildId, updated);
+      await auditGuildAction(req, guildId, "Updated leveling module", body);
       res.json({ success: true });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
@@ -41,7 +44,7 @@ export function registerCustomActionRoutes(app: Express): void {
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 
-  app.post("/api/custom-actions/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
+  app.post("/api/custom-actions/:guildId", requireAuth, requireGuildAccess, requireDashboardPermission("manage_custom_actions"), async (req, res) => {
     try {
       const { guildId } = req.params;
       const { config } = req.body;
@@ -68,16 +71,18 @@ export function registerCustomActionRoutes(app: Express): void {
       const botProcess = (global as any).botProcess;
       if (botProcess) botProcess.send({ type: "CUSTOM_ACTION_UPDATE", guildId, panelId: newId });
 
+      await auditGuildAction(req, guildId, idx > -1 ? "Updated custom action" : "Created custom action", config);
       res.json({ success: true, config });
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 
-  app.delete("/api/custom-actions/:guildId/:id", requireAuth, requireGuildAccess, async (req, res) => {
+  app.delete("/api/custom-actions/:guildId/:id", requireAuth, requireGuildAccess, requireDashboardPermission("manage_custom_actions"), async (req, res) => {
     try {
       const { guildId, id } = req.params;
       const existing = await repos.customActionRepo.getByGuildId(guildId) as Array<Record<string, unknown>>;
       const filtered = (existing ?? []).filter((a) => (a.id ?? (a.config as any)?.id) !== id);
       await repos.customActionRepo.save(guildId, filtered);
+      await auditGuildAction(req, guildId, "Deleted custom action", { id });
       res.json({ success: true });
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });

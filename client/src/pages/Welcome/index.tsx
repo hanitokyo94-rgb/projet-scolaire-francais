@@ -16,11 +16,15 @@ import emojiData from "@emoji-mart/data";
 import { O, RED, GREEN, BP, TABS, type Msg, type WS, DEF } from "./constants";
 import ImagePreview from "./components/ImagePreview";
 import { Card, Hdr, TRow, Inp, TA, TT, Vars, EP, CP } from "./components/UI";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ReadOnlyBanner } from "@/components/permission-gate";
 
 /* ─── Main ─────────────────────────────────────────────────────── */
 export default function Welcomesettings() {
   const { isDark, colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
+  const { canManage } = usePermissions(guildId);
+  const readOnly = !canManage("manage_welcome");
   const { toast } = useToast();
 
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "ar");
@@ -103,6 +107,8 @@ export default function Welcomesettings() {
 
       <div className="flex-1 overflow-auto">
         <div className="p-4 md:p-6 pb-36 max-w-3xl mx-auto space-y-5">
+
+          {readOnly && <ReadOnlyBanner lang={lang} />}
 
           {/* Master toggle */}
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
@@ -577,7 +583,7 @@ export default function Welcomesettings() {
 
       {/* Save bar */}
       <AnimatePresence>
-        {changed && (
+        {changed && !readOnly && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }} transition={{ type: "spring", stiffness: 300, damping: 25 }}
             className="fixed bottom-6 left-0 right-0 flex justify-center z-50 pointer-events-none px-4">

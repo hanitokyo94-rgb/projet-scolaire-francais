@@ -72,7 +72,12 @@ export async function requireGuildAccess(req: any, res: Response, next: NextFunc
     });
     if (!guildsRes.ok) { res.status(403).json({ message: "Forbidden" }); return; }
     const rawGuilds: any[] = await guildsRes.json();
-    if (!rawGuilds.some((g: any) => g.id === guildId && (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8))) {
+    const isAdmin = rawGuilds.some(
+      (g: any) => g.id === guildId && (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8)
+    );
+    if (!isAdmin) {
+      // Not a Discord admin — allow through if the owner granted them a dashboard role.
+      if (await hasDashboardAssignment(req, guildId)) return next();
       res.status(403).json({ message: "Forbidden - No admin access" });
       return;
     }
@@ -82,6 +87,17 @@ export async function requireGuildAccess(req: any, res: Response, next: NextFunc
     });
     next();
   } catch { res.status(500).json({ message: "Error verifying guild access" }); }
+}
+
+// Allow dashboard access to users assigned a custom role even without Discord ADMINISTRATOR.
+async function hasDashboardAssignment(req: any, guildId: string): Promise<boolean> {
+  try {
+    const { buildPermissionContext } = await import("../lib/dashboard-permissions.js");
+    const ctx = await buildPermissionContext(req, guildId);
+    return ctx.isFullAccess || ctx.permissions.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 export { getSettings, getUsageData, saveSettings, DISCORD_API_URL, sanitizeUser, getDiscordToken };

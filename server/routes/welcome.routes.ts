@@ -1,8 +1,10 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
+import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { repos } from "../../shared/repos/registry.js";
 import path from "path";
 import fs from "fs";
+import { auditGuildAction } from "../lib/audit.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
 
@@ -27,7 +29,7 @@ export function registerWelcomeRoutes(app: Express): void {
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.post("/api/welcome/upload-bg", requireAuth, requireGuildAccess, (req: any, res) => {
+  app.post("/api/welcome/upload-bg", requireAuth, requireGuildAccess, requireDashboardPermission("manage_welcome"), (req: any, res) => {
     try {
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       const multer = require("multer");
@@ -140,11 +142,12 @@ export function registerWelcomeRoutes(app: Express): void {
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.post("/api/welcome/update", requireAuth, requireGuildAccess, async (req, res) => {
+  app.post("/api/welcome/update", requireAuth, requireGuildAccess, requireDashboardPermission("manage_welcome"), async (req, res) => {
     try {
       const { guildId, settings } = req.body;
       if (!guildId) return res.status(400).json({ error: "Missing guildId" });
       await repos.welcomeRepo.save(guildId, settings);
+      await auditGuildAction(req, guildId, "Updated welcome module", settings);
       res.json({ success: true });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });

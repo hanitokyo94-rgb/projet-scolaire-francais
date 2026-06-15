@@ -12,6 +12,7 @@ import SettingsPage from "@/pages/Settings";
 import ServerSetupPage from "@/pages/ServerSetup";
 import ProtectionPage from "@/pages/Protection";
 import WelcomePage from "@/pages/Welcomesettings";
+import LogsPage from "@/pages/Logs";
 import RollbackServerPage from "@/pages/RollbackServer";
 import TicketSettingsPage from "@/pages/TicketSettings";
 import ServerlevelPage from "@/pages/Serverlevel";
@@ -28,6 +29,7 @@ import DocsPage from "@/pages/Docs";
 import AuthCallback from "@/pages/AuthCallback";
 import NotFound from "@/pages/not-found";
 import AdminPanelPage from "@/pages/AdminPanel";
+import PermissionsPage from "@/pages/Permissions";
 import { setSession, getSession, isAuthenticated } from "@/lib/auth";
 import React from "react";
 import { AnimatePresence } from "framer-motion";
@@ -190,6 +192,9 @@ function Router() {
       <Route path="/dashboard/:guildId/overview">
         <GuildProtectedRoute component={DashboardPage} />
       </Route>
+      <Route path="/dashboard/:guildId/logs">
+        <GuildProtectedRoute component={LogsPage} />
+      </Route>
       <Route path="/dashboard/:guildId/usage">
         <GuildProtectedRoute component={UsagePage} />
       </Route>
@@ -237,6 +242,9 @@ function Router() {
       </Route>
       <Route path="/dashboard/:guildId/kick">
         <GuildProtectedRoute component={KickNotification} />
+      </Route>
+      <Route path="/dashboard/:guildId/permissions">
+        <GuildProtectedRoute component={PermissionsPage} />
       </Route>
       
       <Route path="/usage">

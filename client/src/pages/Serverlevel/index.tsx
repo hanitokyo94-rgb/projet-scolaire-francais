@@ -11,10 +11,14 @@ import { TABS, DEFAULT_SETTINGS, uid } from "./constants";
 import { XpSlider } from "./components/XpSlider";
 import { NotifBlock } from "./components/NotifBlock";
 import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ReadOnlyBanner } from "@/components/permission-gate";
 
 export default function Serverlevel() {
   const { isDark, colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
+  const { canManage } = usePermissions(guildId);
+  const readOnly = !canManage("manage_levels");
   const { toast } = useToast();
 
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
@@ -136,6 +140,8 @@ export default function Serverlevel() {
   return (
     <div dir={isAr ? "rtl" : "ltr"} className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }}>
       <div className="p-4 md:p-6 pb-32 max-w-2xl mx-auto space-y-4">
+
+        {readOnly && <ReadOnlyBanner lang={lang} />}
 
         {/* Enable Toggle */}
         <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
@@ -526,7 +532,7 @@ export default function Serverlevel() {
 
       {/* Save Button */}
       <AnimatePresence>
-        {hasChanges && (
+        {hasChanges && !readOnly && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
             className="fixed bottom-8 left-0 right-0 flex justify-center z-50 px-4">
             <button onClick={handleSave} disabled={isSaving}

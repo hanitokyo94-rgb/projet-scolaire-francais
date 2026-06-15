@@ -1,6 +1,8 @@
 import type { Express, Request, Response } from "express";
-import { requireAuth, DISCORD_API_URL } from "./helpers.js";
+import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
 import { repos } from "../../shared/repos/registry.js";
+import { auditGuildAction } from "../lib/audit.js";
+import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 
 export function registerNotificationRoutes(app: Express): void {
   // Search for channels/streamers (no DB — external API calls)
@@ -66,7 +68,7 @@ export function registerNotificationRoutes(app: Express): void {
   });
 
   // Get all tracked streamers for a guild + platform
-  app.get("/api/notifications/:guildId/:platform", requireAuth, async (req: any, res: Response) => {
+  app.get("/api/notifications/:guildId/:platform", requireAuth, requireGuildAccess, async (req: any, res: Response) => {
     const { guildId, platform } = req.params;
     try {
       const all = await repos.streamingSubscriptionRepo.getByGuildId(guildId) as Array<Record<string, unknown>>;
@@ -75,7 +77,7 @@ export function registerNotificationRoutes(app: Express): void {
   });
 
   // Add a streamer to track
-  app.post("/api/notifications/:guildId/:platform", requireAuth, async (req: any, res: Response) => {
+  app.post("/api/notifications/:guildId/:platform", requireAuth, requireGuildAccess, requireDashboardPermission("manage_notifications"), async (req: any, res: Response) => {
     const { guildId, platform } = req.params;
     const newEntry = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -84,12 +86,13 @@ export function registerNotificationRoutes(app: Express): void {
     };
     try {
       await repos.streamingSubscriptionRepo.save(newEntry);
+      await auditGuildAction(req, guildId, `Added stream notification (${platform})`, newEntry);
       res.json(newEntry);
     } catch (err: any) { res.status(500).json({ error: err.message }); }
   });
 
   // Update a tracked streamer
-  app.put("/api/notifications/:guildId/:platform/:entryId", requireAuth, async (req: any, res: Response) => {
+  app.put("/api/notifications/:guildId/:platform/:entryId", requireAuth, requireGuildAccess, requireDashboardPermission("manage_notifications"), async (req: any, res: Response) => {
     const { guildId, platform, entryId } = req.params;
     try {
       const all = await repos.streamingSubscriptionRepo.getByGuildId(guildId) as Array<Record<string, unknown>>;
@@ -98,15 +101,17 @@ export function registerNotificationRoutes(app: Express): void {
       const updated = { ...existing, ...req.body, id: entryId, platform, guildId };
       await repos.streamingSubscriptionRepo.remove(entryId);
       await repos.streamingSubscriptionRepo.save(updated);
+      await auditGuildAction(req, guildId, `Updated stream notification (${platform})`, updated);
       res.json(updated);
     } catch (err: any) { res.status(500).json({ error: err.message }); }
   });
 
   // Delete a tracked streamer
-  app.delete("/api/notifications/:guildId/:platform/:entryId", requireAuth, async (req: any, res: Response) => {
-    const { entryId } = req.params;
+  app.delete("/api/notifications/:guildId/:platform/:entryId", requireAuth, requireGuildAccess, requireDashboardPermission("manage_notifications"), async (req: any, res: Response) => {
+    const { guildId, platform, entryId } = req.params;
     try {
       await repos.streamingSubscriptionRepo.remove(entryId);
+      await auditGuildAction(req, guildId, `Deleted stream notification (${platform})`, { entryId });
       res.json({ success: true });
     } catch (err: any) { res.status(500).json({ error: err.message }); }
   });

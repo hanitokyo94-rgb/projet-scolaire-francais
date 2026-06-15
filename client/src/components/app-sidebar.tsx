@@ -6,6 +6,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getSession, clearSession } from "@/lib/auth";
 import { ChevronDown, Check } from "lucide-react";
 import SettingsPage from "@/pages/Settings";
+import { usePermissions } from "@/hooks/use-permissions";
 const ORANGE = "#E8380D";
 const YOUTUBE = "#FF0000";
 const TIKTOK = "#FE2C55";
@@ -174,6 +175,21 @@ const IconKick = ({ active }: { active?: boolean }) => (
     <path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z" fill={active ? KICK : "currentColor"}/>
   </svg>
 );
+const IconPermissions = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <circle cx="9" cy="8" r="3.5" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M3 19c0-3.3 2.7-6 6-6 1.2 0 2.3.35 3.2.95" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M14 14l4 4 4-5" fill="none" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconLogs = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="3" y="4" width="18" height="16" rx="2" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <line x1="7" y1="9" x2="17" y2="9" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <line x1="7" y1="13" x2="17" y2="13" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <line x1="7" y1="17" x2="13" y2="17" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+  </svg>
+);
 
 /* ── Nav Item ──────────────────────────────────── */
 function NavItem({
@@ -264,7 +280,7 @@ function AccordionCategory({
   defaultOpen = true,
 }: {
   category: string;
-  items: { title: string; url: string; icon: ((p: { active?: boolean }) => React.ReactNode); disabled?: boolean }[];
+  items: { title: string; url: string; icon: ((p: { active?: boolean }) => React.ReactNode); disabled?: boolean; requiredPerm?: string }[];
   location: string;
   guildId?: string;
   theme: ReturnType<typeof useSidebarTheme>;
@@ -596,6 +612,8 @@ export function AppSidebar() {
   // guildId = URL param first, then session fallback
   const guildId = urlGuildId || session?.selectedGuildId;
 
+  const { isFullAccess, canView, isLoading: permsLoading } = usePermissions(guildId);
+
   const selectedGuild = guilds.find(g => g.id === guildId);
 
   // isDiscordMode = we have a guildId (from URL or session)
@@ -638,39 +656,53 @@ export function AppSidebar() {
     setLocation(`/dashboard/${value}/overview`);
   };
 
-  const discordCategories = [
+  const rawDiscordCategories = [
     {
       category: lang === "ar" ? "عام" : "GENERAL",
       items: [
-        { title: lang === "ar" ? "نظرة عامة" : "Overview",         url: `/dashboard/${guildId}/overview`,    icon: IconDashboard },
-        { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/serversetup`, icon: IconSetup },
-        { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile },
-        { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI },
-        { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage },
+        { title: lang === "ar" ? "نظرة عامة" : "Overview",         url: `/dashboard/${guildId}/overview`,    icon: IconDashboard, requiredPerm: "view_overview" },
+        { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/serversetup`, icon: IconSetup, requiredPerm: "manage_server_setup" },
+        { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile, requiredPerm: "manage_botprofile" },
+        { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI, requiredPerm: "manage_character" },
+        { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },
       ],
     },
     {
       category: lang === "ar" ? "الإدارة" : "MODERATION",
       items: [
-        { title: lang === "ar" ? "الحماية" : "Protection",                  url: `/dashboard/${guildId}/protection`,      icon: IconProtection },
-        { title: lang === "ar" ? "نسخ احتياطي" : "Rollback",               url: `/dashboard/${guildId}/rollback`,         icon: IconRollback },
-        { title: lang === "ar" ? "نظام التذاكر" : "Tickets",                url: `/dashboard/${guildId}/tickets`,          icon: IconTickets },
-        { title: lang === "ar" ? "نظام المستويات" : "Leveling",             url: `/dashboard/${guildId}/levels`,           icon: IconLevels },
-        { title: lang === "ar" ? "إعدادات الترحيب" : "Welcome Settings",   url: `/dashboard/${guildId}/welcome-settings`, icon: IconWelcome },
-        { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole },
-        { title: lang === "ar" ? "الإجراءات المخصصة" : "Custom Actions",  url: `/dashboard/${guildId}/custom-actions`,   icon: IconCustomActions },
+        { title: lang === "ar" ? "سجل لوحة التحكم" : "Dashboard Logs", url: `/dashboard/${guildId}/logs`, icon: IconLogs, requiredPerm: "view_logs" },
+        { title: lang === "ar" ? "الحماية" : "Protection",                  url: `/dashboard/${guildId}/protection`,      icon: IconProtection, requiredPerm: "manage_protection" },
+        { title: lang === "ar" ? "نسخ احتياطي" : "Rollback",               url: `/dashboard/${guildId}/rollback`,         icon: IconRollback, requiredPerm: "manage_rollback" },
+        { title: lang === "ar" ? "نظام التذاكر" : "Tickets",                url: `/dashboard/${guildId}/tickets`,          icon: IconTickets, requiredPerm: "manage_tickets" },
+        { title: lang === "ar" ? "نظام المستويات" : "Leveling",             url: `/dashboard/${guildId}/levels`,           icon: IconLevels, requiredPerm: "manage_levels" },
+        { title: lang === "ar" ? "إعدادات الترحيب" : "Welcome Settings",   url: `/dashboard/${guildId}/welcome-settings`, icon: IconWelcome, requiredPerm: "manage_welcome" },
+        { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole, requiredPerm: "manage_autorole" },
+        { title: lang === "ar" ? "الإجراءات المخصصة" : "Custom Actions",  url: `/dashboard/${guildId}/custom-actions`,   icon: IconCustomActions, requiredPerm: "manage_custom_actions" },
+        { title: lang === "ar" ? "إدارة الصلاحيات" : "Permissions",       url: `/dashboard/${guildId}/permissions`,      icon: IconPermissions, requiredPerm: "manage_permissions" },
       ],
     },
     {
       category: lang === "ar" ? "ستريمنغ" : "STREAMING",
       items: [
-        { title: "YouTube",   url: `/dashboard/${guildId}/youtube`,   icon: IconYouTube },
-        { title: "TikTok",    url: `/dashboard/${guildId}/tiktok`,    icon: IconTikTok },
-        { title: "Twitch",    url: `/dashboard/${guildId}/twitch`,    icon: IconTwitch },
-        { title: "Kick",      url: `/dashboard/${guildId}/kick`,      icon: IconKick },
+        { title: "YouTube",   url: `/dashboard/${guildId}/youtube`,   icon: IconYouTube, requiredPerm: "manage_notifications" },
+        { title: "TikTok",    url: `/dashboard/${guildId}/tiktok`,    icon: IconTikTok, requiredPerm: "manage_notifications" },
+        { title: "Twitch",    url: `/dashboard/${guildId}/twitch`,    icon: IconTwitch, requiredPerm: "manage_notifications" },
+        { title: "Kick",      url: `/dashboard/${guildId}/kick`,      icon: IconKick, requiredPerm: "manage_notifications" },
       ],
     },
   ];
+
+  // Filter each category's items by the user's permissions. Full-access users
+  // (owner / Discord admin) see everything. While permissions are still loading
+  // we optimistically show all items to avoid a flash of an empty sidebar.
+  const discordCategories = rawDiscordCategories
+    .map((cat) => ({
+      ...cat,
+      items: cat.items.filter((item) =>
+        isFullAccess || permsLoading || canView(item.requiredPerm)
+      ),
+    }))
+    .filter((cat) => cat.items.length > 0);
 
   const personalCategories = [
     {
