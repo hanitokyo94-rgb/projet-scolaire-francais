@@ -1,7 +1,7 @@
 
 import fs from "fs";
 import path from "path";
-import { type Project, type Message, type InsertProject, type InsertMessage } from "../shared/schema.js";
+import { type Project, type Message, type InsertProject, type InsertMessage } from "../../shared/schema.js";
 
 export interface IStorage {
   getViews(): Promise<any[]>;
@@ -98,8 +98,10 @@ export class FileStorage implements IStorage {
     const messages: Message[] = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
     const id = Date.now();
     const message: Message = {
-      ...insertMessage,
       id,
+      projectId: insertMessage.projectId,
+      role: insertMessage.role,
+      content: insertMessage.content,
       type: insertMessage.type || "text",
       createdAt: new Date(),
     };

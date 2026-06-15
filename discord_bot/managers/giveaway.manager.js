@@ -55,8 +55,9 @@ async function endGiveaway(client, key) {
         const channel = guild.channels.cache.get(g.channelId);
         if (!channel) return;
 
+        if (!g.messageId) return;
         const message = await channel.messages.fetch(g.messageId).catch(() => null);
-        if (!message) return;
+        if (!message || typeof message.edit !== 'function') return;
 
         const reaction = message.reactions.cache.find(r => r.emoji.name === '🎉');
         let winners = [];

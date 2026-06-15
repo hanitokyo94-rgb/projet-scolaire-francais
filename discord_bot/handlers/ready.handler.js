@@ -23,6 +23,12 @@ module.exports = function (client) {
     } catch (e) { console.error('[Giveaway] Failed to restore giveaways:', e.message); }
 
     try {
+      const { initGiveaways } = require('../actions/complete-actions');
+      await initGiveaways(client);
+      console.log('[Legacy Giveaway] Restored active giveaways ✅');
+    } catch (e) { console.error('[Legacy Giveaway] Failed to restore giveaways:', e.message); }
+
+    try {
       const ticketTool = require('../ActionTools/ticket');
       ticketTool.startIdleChecker(client);
     } catch (e) { console.error('[Ticket] Failed to start idle checker:', e.message); }

@@ -206,14 +206,8 @@ function ThinkingDots() {
   );
 }
 
-const STORAGE_KEY = "ai_sessions_v2";
 const CURRENT_KEY = "ai_current_session";
 
-function loadSessions(): ChatSession[] {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-  catch { return []; }
-}
-function saveSessions(s: ChatSession[]) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
 function newSessionId(): string { return `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
 function newMsgId(r: string): string { return `${r}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
 
@@ -391,15 +385,68 @@ export default function AiChatAssistant({
   const userAvatar = userAvatarUrl();
   const sessionUser = getSessionUser();
 
+  // Load sessions from API per-guild
   useEffect(() => {
-    const loaded = loadSessions();
-    setSessions(loaded);
-    const saved = localStorage.getItem(CURRENT_KEY);
-    if (saved && loaded.find((s) => s.id === saved)) setCurrentId(saved);
-    else if (loaded.length > 0) setCurrentId(loaded[0].id);
-  }, []);
+    if (!guildId) {
+      setSessions([]);
+      setCurrentId(null);
+      return;
+    }
+    const fetchSessions = async () => {
+      const token = getToken();
+      if (!token) return;
+      try {
+        const res = await fetch(`/api/ai/conversations?guildId=${guildId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setSessions(data);
+          const saved = localStorage.getItem(`${CURRENT_KEY}_${guildId}`);
+          if (saved && data.find((s: any) => s.id === saved)) {
+            setCurrentId(saved);
+          } else if (data.length > 0) {
+            setCurrentId(data[0].id);
+          } else {
+            setCurrentId(null);
+          }
+        }
+      } catch {}
+    };
+    fetchSessions();
+  }, [guildId]);
 
-  useEffect(() => { if (currentId) localStorage.setItem(CURRENT_KEY, currentId); }, [currentId]);
+  // Keep track of active session in local storage per-guild
+  useEffect(() => {
+    if (currentId && guildId) {
+      localStorage.setItem(`${CURRENT_KEY}_${guildId}`, currentId);
+    }
+  }, [currentId, guildId]);
+
+  // Fetch messages for selected session on demand
+  useEffect(() => {
+    if (!currentId || !guildId) return;
+    const currentSess = sessions.find((s) => s.id === currentId);
+    if (currentSess && currentSess.messages.length === 0) {
+      const fetchMessages = async () => {
+        const token = getToken();
+        if (!token) return;
+        try {
+          const res = await fetch(`/api/ai/conversations/${currentId}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            setSessions((prev) =>
+              prev.map((s) => (s.id === currentId ? { ...s, messages: data.messages } : s))
+            );
+          }
+        } catch {}
+      };
+      fetchMessages();
+    }
+  }, [currentId, guildId]);
+
   useEffect(() => { if (isOpen) setTimeout(() => inputRef.current?.focus(), 300); }, [isOpen]);
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, thinkingRound, isGenerating]);
 
@@ -409,44 +456,54 @@ export default function AiChatAssistant({
     return () => clearInterval(t);
   }, [isOpen]);
 
-  function ensureSession() {
-    if (currentId && sessions.find((s) => s.id === currentId)) return;
+  async function ensureSession(): Promise<string | null> {
+    if (currentId && sessions.find((s) => s.id === currentId)) return currentId;
     const token = getToken();
-    const cachedGuilds = token ? JSON.parse(localStorage.getItem(`guilds_cache_${token}`) || "[]") : [];
-    const guild = cachedGuilds.find((g: any) => g.id === getCurrentGuildId());
+    if (!token || !guildId) return null;
+    const cachedGuilds = JSON.parse(localStorage.getItem(`guilds_cache_${token}`) || "[]");
+    const guild = cachedGuilds.find((g: any) => g.id === guildId);
     const id = newSessionId();
-    const session: ChatSession = { id, title: "New Chat", guildId: getCurrentGuildId(), guildName: guild?.name || "", createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
-    const updated = [session, ...sessions];
-    setSessions(updated); setCurrentId(id); saveSessions(updated);
-  }
-
-  function newSession() {
-    const token = getToken();
-    const cachedGuilds = token ? JSON.parse(localStorage.getItem(`guilds_cache_${token}`) || "[]") : [];
-    const guild = cachedGuilds.find((g: any) => g.id === getCurrentGuildId());
-    const id = newSessionId();
-    const s: ChatSession = { id, title: "New Chat", guildId: getCurrentGuildId(), guildName: guild?.name || "", createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
-    const u = [s, ...sessions];
-    setSessions(u); setCurrentId(id); saveSessions(u);
-  }
-
-  function updateSession(updater: (s: ChatSession) => ChatSession) {
-    setSessions((prev) => { const u = prev.map((s) => s.id === currentId ? updater(s) : s); saveSessions(u); return u; });
-  }
-
-  function updateLastAssistant(setter: (msg: Message) => Message) {
-    updateSession((s) => {
-      const msgs = [...s.messages];
-      for (let i = msgs.length - 1; i >= 0; i--) {
-        if (msgs[i].role === "assistant") { msgs[i] = setter(msgs[i]); break; }
+    try {
+      const res = await fetch("/api/ai/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ id, guildId, guildName: guild?.name || "" })
+      });
+      if (res.ok) {
+        const newSess = await res.json();
+        setSessions((prev) => [newSess, ...prev]);
+        setCurrentId(id);
+        return id;
       }
-      return { ...s, messages: msgs, updatedAt: Date.now() };
-    });
+    } catch {}
+    return null;
+  }
+
+  async function newSession() {
+    const token = getToken();
+    if (!token || !guildId) return;
+    const cachedGuilds = JSON.parse(localStorage.getItem(`guilds_cache_${token}`) || "[]");
+    const guild = cachedGuilds.find((g: any) => g.id === guildId);
+    const id = newSessionId();
+    try {
+      const res = await fetch("/api/ai/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ id, guildId, guildName: guild?.name || "" })
+      });
+      if (res.ok) {
+        const newSess = await res.json();
+        setSessions((prev) => [newSess, ...prev]);
+        setCurrentId(id);
+      }
+    } catch {}
   }
 
   const handleSend = useCallback(async () => {
     if (!input.trim() || isGenerating) return;
-    ensureSession();
+    const activeId = await ensureSession();
+    if (!activeId) return;
+
     const sentInput = input;
     setInput("");
     setIsGenerating(true);
@@ -461,20 +518,23 @@ export default function AiChatAssistant({
     const userMsg: Message = { id: newMsgId("user"), role: "user", content: sentInput, steps: [] };
     const tempMsg: Message = { id: newMsgId("assistant"), role: "assistant", content: "", steps: [] };
 
-    updateSession((s) => ({
-      ...s, messages: [...s.messages, userMsg, tempMsg], updatedAt: Date.now(),
-      title: s.title === "New Chat" ? sentInput.slice(0, 50) + (sentInput.length > 50 ? "..." : "") : s.title,
-    }));
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === activeId
+          ? {
+              ...s,
+              messages: [...s.messages, userMsg, tempMsg],
+              updatedAt: Date.now(),
+            }
+          : s
+      )
+    );
 
     try {
-      const history = messages
-        .filter((m) => m.role !== "assistant" || m.content || (m as any).error)
-        .map((m) => ({ role: m.role, content: m.content || "" }));
-
       const res = await fetch("/api/ai/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message: sentInput, guildId: gId, guildName: currentGuild?.name || "", stream: true, history }),
+        body: JSON.stringify({ message: sentInput, guildId: gId, guildName: currentGuild?.name || "", stream: true, conversationId: activeId }),
       });
 
       if (!res.ok) throw new Error(res.status === 401 ? "Session expired" : `Error ${res.status}`);
@@ -495,46 +555,106 @@ export default function AiChatAssistant({
           const raw = part.slice(6).trim();
           if (!raw) continue;
           try {
-            const ev: StreamEvent = JSON.parse(raw);
+            const ev = JSON.parse(raw);
             if (ev.type === "done") continue;
             if (ev.type === "error") throw new Error(ev.content || "AI error");
             if (ev.type === "thinking") setThinkingRound(ev.round ?? null);
+            if (ev.type === "title_update" && ev.title) {
+              setSessions((prev) =>
+                prev.map((s) => (s.id === activeId ? { ...s, title: ev.title } : s))
+              );
+            }
             if (ev.type === "step" && ev.fn) {
-              updateLastAssistant((msg) => ({
-                ...msg,
-                steps: [...msg.steps, { fn: ev.fn!, label: ev.content || ev.fn, status: "running" as const }],
-              }));
+              setSessions((prev) =>
+                prev.map((s) => {
+                  if (s.id !== activeId) return s;
+                  const msgs = [...s.messages];
+                  const idx = msgs.findLastIndex((m) => m.role === "assistant");
+                  if (idx !== -1) {
+                    msgs[idx] = {
+                      ...msgs[idx],
+                      steps: [...msgs[idx].steps, { fn: ev.fn!, label: ev.content || ev.fn, status: "running" as const }],
+                    };
+                  }
+                  return { ...s, messages: msgs };
+                })
+              );
             }
             if (ev.type === "tool_result" && ev.fn) {
-              updateLastAssistant((msg) => {
-                const steps = msg.steps.map((s) =>
-                  s.fn === ev.fn ? { ...s, status: (ev.success ? "done" : "error") as "done" | "error", error: ev.error } : s
-                );
-                return { ...msg, steps };
-              });
+              setSessions((prev) =>
+                prev.map((s) => {
+                  if (s.id !== activeId) return s;
+                  const msgs = [...s.messages];
+                  const idx = msgs.findLastIndex((m) => m.role === "assistant");
+                  if (idx !== -1) {
+                    const steps = msgs[idx].steps.map((step) =>
+                      step.fn === ev.fn ? { ...step, status: (ev.success ? "done" : "error") as "done" | "error", error: ev.error, label: ev.content || step.label } : step
+                    );
+                    msgs[idx] = { ...msgs[idx], steps };
+                  }
+                  return { ...s, messages: msgs };
+                })
+              );
               setThinkingRound(null);
             }
-            if (ev.type === "token" && ev.content) updateLastAssistant((msg) => ({ ...msg, content: msg.content + ev.content! }));
-            if (ev.type === "summary" && ev.content) updateLastAssistant((msg) => ({ ...msg, content: ev.content! }));
+            if (ev.type === "token" && ev.content) {
+              setSessions((prev) =>
+                prev.map((s) => {
+                  if (s.id !== activeId) return s;
+                  const msgs = [...s.messages];
+                  const idx = msgs.findLastIndex((m) => m.role === "assistant");
+                  if (idx !== -1) {
+                    msgs[idx] = { ...msgs[idx], content: msgs[idx].content + ev.content };
+                  }
+                  return { ...s, messages: msgs };
+                })
+              );
+            }
+            if (ev.type === "summary" && ev.content) {
+              setSessions((prev) =>
+                prev.map((s) => {
+                  if (s.id !== activeId) return s;
+                  const msgs = [...s.messages];
+                  const idx = msgs.findLastIndex((m) => m.role === "assistant");
+                  if (idx !== -1) {
+                    msgs[idx] = { ...msgs[idx], content: ev.content };
+                  }
+                  return { ...s, messages: msgs };
+                })
+              );
+            }
           } catch {}
         }
       }
 
-      updateLastAssistant((msg) => ({
-        ...msg,
-        steps: msg.steps.map((s) => ({ ...s, status: "done" as const })),
-      }));
+      setSessions((prev) =>
+        prev.map((s) => {
+          if (s.id !== activeId) return s;
+          const msgs = [...s.messages];
+          const idx = msgs.findLastIndex((m) => m.role === "assistant");
+          if (idx !== -1) {
+            msgs[idx] = {
+              ...msgs[idx],
+              steps: msgs[idx].steps.map((st) => ({ ...st, status: "done" as const })),
+            };
+          }
+          return { ...s, messages: msgs, updatedAt: Date.now() };
+        })
+      );
     } catch (err: any) {
-      updateSession((s) => {
-        const msgs = s.messages.filter((m) => m.id !== tempMsg.id);
-        msgs.push({ id: newMsgId("error"), role: "assistant", content: "", steps: [], error: err.message });
-        return { ...s, messages: msgs, updatedAt: Date.now() };
-      });
+      setSessions((prev) =>
+        prev.map((s) => {
+          if (s.id !== activeId) return s;
+          const msgs = s.messages.filter((m) => m.id !== tempMsg.id);
+          msgs.push({ id: newMsgId("error"), role: "assistant", content: "", steps: [], error: err.message });
+          return { ...s, messages: msgs, updatedAt: Date.now() };
+        })
+      );
     } finally {
       setIsGenerating(false);
       setThinkingRound(null);
     }
-  }, [input, isGenerating, currentId, sessions, messages]);
+  }, [input, isGenerating, sessions, guildId]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
@@ -870,7 +990,22 @@ export default function AiChatAssistant({
                         <span className="text-[10px] text-[var(--app-muted)] opacity-40">{s.messages.length} msg</span>
                       </div>
                     </div>
-                    <button onClick={(e) => { e.stopPropagation(); const u = sessions.filter((x) => x.id !== s.id); setSessions(u); if (currentId === s.id) setCurrentId(u[0]?.id || null); saveSessions(u); }}
+                    <button onClick={async (e) => {
+                      e.stopPropagation();
+                      const token = getToken();
+                      if (!token) return;
+                      try {
+                        const res = await fetch(`/api/ai/conversations/${s.id}`, {
+                          method: "DELETE",
+                          headers: { Authorization: `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                          const u = sessions.filter((x) => x.id !== s.id);
+                          setSessions(u);
+                          if (currentId === s.id) setCurrentId(u[0]?.id || null);
+                        }
+                      } catch {}
+                    }}
                       className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-red-500/15 transition-all">
                       <Trash2 className="w-3.5 h-3.5 text-red-400" />
                     </button>

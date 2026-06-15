@@ -6,8 +6,8 @@ import path from "path";
 import fs from "fs";
 import { execSync, spawnSync } from "child_process";
 import express, { type Request, Response, NextFunction } from "express";
-import { registerRoutes } from "./routes";
-import { serveStatic } from "./static";
+import { registerRoutes } from "./routes.js";
+import { serveStatic } from "./static.js";
 import { createServer } from "http";
 import { getRedis } from "./db/redis/client.js";
 import { getPgPool } from "./db/postgres/client.js";
@@ -142,7 +142,7 @@ const httpServer = createServer(app);
         release: env.GIT_SHA,
         tracesSampleRate: env.NODE_ENV === "production" ? 0.1 : 1.0,
         integrations: [
-          Sentry.expressIntegration({ app }),
+          Sentry.expressIntegration(),
         ],
       });
       getLogger().info("sentry_initialized");
@@ -161,7 +161,8 @@ const httpServer = createServer(app);
           directives: {
             defaultSrc: ["'self'"],
             scriptSrc: ["'self'"],
-            styleSrc: ["'self'", "'unsafe-inline'"],
+            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+            fontSrc: ["'self'", "https://fonts.gstatic.com"],
             imgSrc: ["'self'", "data:", "https://cdn.discordapp.com", cdnBase].filter(Boolean),
             connectSrc: ["'self'"],
             frameAncestors: ["'none'"],
@@ -403,6 +404,12 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
 }
 
 (async () => {
+  try {
+    await connectMongo();
+  } catch (err) {
+    getLogger().error({ err }, "mongo_connect_error");
+  }
+
   await registerRoutes(httpServer, app);
 
   // Bull-board queue UI (admin only)
@@ -422,7 +429,7 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
         { type: "mongo-backup" },
         {
           jobId: "daily-backup",
-          repeat: { cron: "0 3 * * *" },
+          repeat: { cron: "0 3 * * *" } as any,
           removeOnComplete: { count: 7 },
         }
       );
@@ -433,9 +440,16 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
   })();
 
   // Start settings sync service
-  import("./lib/sync-settings");
+  import("./lib/sync-settings.js");
 
-  const uploadRouter = (await import("./lib/upload")).default;
+  // Start ModelMonitor periodic checks
+  import("./lib/model-monitor.js").then(({ ModelMonitor }) => {
+    ModelMonitor.startPeriodicCheck();
+  }).catch((err) => {
+    getLogger().error({ err }, "model_monitor_start_error");
+  });
+
+  const uploadRouter = (await import("./lib/upload.js")).default;
   app.use(uploadRouter);
 
   // Sentry error handler (must be after routes)
@@ -457,7 +471,7 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
   if (process.env.NODE_ENV === "production" || hasBuild) {
     serveStatic(app);
   } else {
-    const { setupVite } = await import("./lib/vite");
+    const { setupVite } = await import("./lib/vite.js");
     await setupVite(httpServer, app);
   }
 

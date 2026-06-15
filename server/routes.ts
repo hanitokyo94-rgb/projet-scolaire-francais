@@ -16,7 +16,7 @@ const guildsCache = new Map<string, { data: any[]; expiresAt: number }>();
 const GUILDS_CACHE_TTL = 60_000; // 60 seconds
 
 // Auth middleware to protect routes
-const requireAuth = (req: Request, res: Response, next: NextFunction) => {
+const requireAuth = async (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -26,11 +26,11 @@ const requireAuth = (req: Request, res: Response, next: NextFunction) => {
 
   const token = authHeader.split(" ")[1];
   
-  let user = getSessionUser(token);
+  let user = await getSessionUser(token);
 
   // Fallback for session recovery after restart
   if (!user) {
-    const users = loadUsers();
+    const users = await loadUsers();
     // Check if any user has this token (in case sessionStore was lost but token is still valid/stored)
     user = users.find(u => u.discordToken === token || (u as any).sessionToken === token);
     
@@ -265,6 +265,26 @@ export async function registerRoutes(
     const { registerAuditRoutes } = await import("./routes/audit.routes.js");
     registerAuditRoutes(app);
   } catch (err) { console.error("Failed to load audit routes:", err); }
+
+  // Global Admin Panel routes (/api/admin/*)
+  try {
+    const { registerAdminPanelRoutes } = await import("./routes/admin-panel.routes.js");
+    registerAdminPanelRoutes(app);
+  } catch (err) { console.error("Failed to load admin panel routes:", err); }
+
+  // Admin AI routes
+  try {
+    const { registerAdminAiRoutes } = await import("./routes/admin-ai.routes.js");
+    registerAdminAiRoutes(app);
+    console.log("Admin AI routes registered");
+  } catch (err) { console.error("Failed to load admin AI routes:", err); }
+
+  // Admin Lavalink routes
+  try {
+    const { registerAdminLavalinkRoutes } = await import("./routes/admin-lavalink.routes.js");
+    registerAdminLavalinkRoutes(app);
+    console.log("Admin Lavalink routes registered");
+  } catch (err) { console.error("Failed to load admin Lavalink routes:", err); }
 
   // Global anonymous rate limit: 30 req/min per IP on all /api/* routes (Phase 9.7.6)
   try {

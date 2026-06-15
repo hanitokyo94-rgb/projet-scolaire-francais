@@ -4,6 +4,7 @@ export const AIConversationSchema = new Schema({
   _id: { type: String, default: () => crypto.randomUUID() },
   guildId: { type: String, index: true, required: true },
   userId: { type: String, index: true, required: true },
+  title: { type: String, default: "New Chat" },
   channelId: String,
   characterId: { type: String, index: true },
   plan: { type: String, enum: ["free", "pro", "max"], required: true },

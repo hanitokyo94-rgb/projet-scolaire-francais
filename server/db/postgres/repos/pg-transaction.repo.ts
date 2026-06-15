@@ -41,6 +41,6 @@ export class PgTransactionRepo implements ITransactionRepo {
       description: t.description as string | undefined,
       reference: t.reference as string | undefined,
       idempotencyKey: t.idempotencyKey as string | undefined,
-    });
+    } as any);
   }
 }

@@ -11,7 +11,12 @@ export interface AuthRequest extends Request {
   user?: any;
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction): void {
+/** Async-safe requireAuth – resolves the session then calls next() */
+export function requireAuth(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+): void {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     res.status(401).json({ message: "Unauthorized - No token provided" });
@@ -19,27 +24,39 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   }
 
   const token = authHeader.split(" ")[1];
-  let user = getSessionUser(token);
 
-  if (!user) {
-    const users = loadUsers();
-    user = users.find(u => u.discordToken === token || (u as any).sessionToken === token);
-    if (user && user.discordToken) {
-      storeDiscordToken(token, user.discordToken);
-    }
-  }
+  // getSessionUser may be async or sync – always wrap in Promise to handle both
+  Promise.resolve(getSessionUser(token))
+    .then(async (user) => {
+      if (!user) {
+        // Fallback: search the user list by token fields
+        const users = await Promise.resolve(loadUsers());
+        user = (users as any[]).find(
+          (u: any) =>
+            u.discordToken === token || u.sessionToken === token
+        );
+        if (user?.discordToken) storeDiscordToken(token, user.discordToken);
+      }
 
-  if (!user) {
-    res.status(401).json({ message: "Unauthorized - Invalid session" });
-    return;
-  }
+      if (!user) {
+        res.status(401).json({ message: "Unauthorized - Invalid session" });
+        return;
+      }
 
-  req.user = user;
-  next();
+      req.user = user;
+      next();
+    })
+    .catch(() => {
+      res.status(401).json({ message: "Unauthorized - Session error" });
+    });
 }
 
-export function requireBotOwner(req: AuthRequest, res: Response, next: NextFunction): void {
-  const ownerId = process.env.BOT_OWNER_ID || '1170686818224705607';
+export function requireBotOwner(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+): void {
+  const ownerId = process.env.BOT_OWNER_ID || "1170686818224705607";
   if (req.user?.discordId !== ownerId) {
     res.status(403).json({ message: "Bot owner only" });
     return;
@@ -47,8 +64,16 @@ export function requireBotOwner(req: AuthRequest, res: Response, next: NextFunct
   next();
 }
 
-export async function requireGuildAccess(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
-  const guildId = req.params.guildId || req.body?.guildId || (req.query?.guildId as string);
+export async function requireGuildAccess(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  const guildId =
+    req.params.guildId ||
+    req.body?.guildId ||
+    (req.query?.guildId as string);
+
   if (!guildId) {
     res.status(400).json({ message: "Missing guildId" });
     return;
@@ -58,7 +83,6 @@ export async function requireGuildAccess(req: AuthRequest, res: Response, next: 
     return next();
   }
 
-  const user = req.user;
   const authHeader = req.headers.authorization;
   const token = authHeader?.split(" ")[1];
   if (!token) {
@@ -66,7 +90,9 @@ export async function requireGuildAccess(req: AuthRequest, res: Response, next: 
     return;
   }
 
-  const discordToken = getDiscordTokenFromUser(token);
+  const { getDiscordToken } = await import("../lib/auth.js");
+  const discordToken = getDiscordToken(token);
+
   if (!discordToken) {
     res.status(403).json({ message: "Forbidden - No Discord token" });
     return;
@@ -77,7 +103,9 @@ export async function requireGuildAccess(req: AuthRequest, res: Response, next: 
     if (cached && cached.expiresAt > Date.now()) {
       const hasAccess = cached.data.some((g: any) => g.id === guildId);
       if (!hasAccess) {
-        res.status(403).json({ message: "Forbidden - You do not have admin access to this server" });
+        res
+          .status(403)
+          .json({ message: "Forbidden - You do not have admin access to this server" });
         return;
       }
       return next();
@@ -94,16 +122,21 @@ export async function requireGuildAccess(req: AuthRequest, res: Response, next: 
 
     const rawGuilds: any[] = await guildsRes.json();
     const hasAccess = rawGuilds.some(
-      (g: any) => g.id === guildId && (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8)
+      (g: any) =>
+        g.id === guildId && (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8)
     );
 
     if (!hasAccess) {
-      res.status(403).json({ message: "Forbidden - You do not have admin access to this server" });
+      res
+        .status(403)
+        .json({ message: "Forbidden - You do not have admin access to this server" });
       return;
     }
 
     guildsCache.set(discordToken, {
-      data: rawGuilds.filter((g: any) => (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8)),
+      data: rawGuilds.filter(
+        (g: any) => (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8)
+      ),
       expiresAt: Date.now() + GUILDS_CACHE_TTL,
     });
 
@@ -112,11 +145,6 @@ export async function requireGuildAccess(req: AuthRequest, res: Response, next: 
     console.error("[GuildAccess] Error:", err);
     res.status(500).json({ message: "Error verifying guild access" });
   }
-}
-
-function getDiscordTokenFromUser(sessionToken: string): string | undefined {
-  const { getDiscordToken } = require("../auth.js");
-  return getDiscordToken(sessionToken);
 }
 
 export function getUser(req: AuthRequest) {

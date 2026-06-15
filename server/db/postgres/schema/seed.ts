@@ -28,5 +28,5 @@ export async function seedPlans(): Promise<void> {
       yearlyPrice: "199.99",
       features: { aiCalls: -1, imageGen: 200, voice: true },
     },
-  ]);
+  ] as any);
 }

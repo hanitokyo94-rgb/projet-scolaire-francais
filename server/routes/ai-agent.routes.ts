@@ -262,6 +262,7 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
         configsRaw = [data];
       }
       if (!configsRaw) configsRaw = [];
+      const configsSaved: any[] = [];
       for (const c of configsRaw) {
         const id = c.id || Date.now().toString() + Math.random().toString(36).slice(2, 6);
         const config = {
@@ -270,7 +271,20 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
           guildId: g,
         };
         await repos.ticketRepo.save(id, config);
+        configsSaved.push(config);
       }
+
+      const botProcess = (global as any).botProcess;
+      if (botProcess) {
+        for (const config of configsSaved) {
+          botProcess.send({
+            type: "TICKET_UPDATE",
+            guildId: g,
+            config,
+          });
+        }
+      }
+
       return { success: true, data: { configs: configsRaw } };
     } catch (e: any) {
       return { success: false, error: e.message };
@@ -294,7 +308,36 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
     await repos.protectionRepo.save(g, data);
     return { success: true, data };
   },
-  save_botprofile: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/botprofile.json", data),
+  save_botprofile: async (_d: string, g: string, data: any) => {
+    const res = jsonFile(g, "discord_bot/botprofile.json", data);
+    if (res.success && data) {
+      const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN || "";
+      const { name, avatar } = data;
+      if (name) {
+        try {
+          await fetch(`${DISCORD_API_URL}/guilds/${g}/members/@me`, {
+            method: "PATCH",
+            headers: { Authorization: `Bot ${BOT_TOKEN}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ nick: name }),
+          });
+        } catch (e: any) {
+          console.error("[BotProfile AI] Nickname update failed:", e.message);
+        }
+      }
+      if (avatar) {
+        try {
+          await fetch(`${DISCORD_API_URL}/guilds/${g}/members/@me`, {
+            method: "PATCH",
+            headers: { Authorization: `Bot ${BOT_TOKEN}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ avatar }),
+          });
+        } catch (e: any) {
+          console.error("[BotProfile AI] Avatar update failed:", e.message);
+        }
+      }
+    }
+    return res;
+  },
   save_characterai: async (_d: string, g: string, data: any) => {
     const existing = await repos.characterPersonaRepo.getById(g) as Record<string, any> | null;
     const updated = {
@@ -310,7 +353,40 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   save_notifications_twitch: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "twitch", data),
   save_notifications_tiktok: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "tiktok", data),
   save_notifications_kick: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "kick", data),
-  save_giveaway: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/data/giveaway.json", data),
+  save_giveaway: async (_d: string, g: string, data: any) => {
+    const res = jsonFile(g, "discord_bot/data/giveaway.json", data);
+    const botProcess = (global as any).botProcess;
+    if (botProcess && data) {
+      let userId: string | null = null;
+      try {
+        const meRes = await fetch(`${DISCORD_API_URL}/users/@me`, {
+          headers: { Authorization: `Bearer ${_d}` },
+        });
+        if (meRes.ok) {
+          const user = await meRes.json();
+          userId = user.id;
+        }
+      } catch (err: any) {
+        console.error("Failed to fetch user in save_giveaway:", err.message);
+      }
+
+      let durationMs = data.endTime ? (data.endTime - Date.now()) : 0;
+      if (durationMs <= 0) {
+        durationMs = 24 * 60 * 60 * 1000; // default to 24 hours if past/invalid
+      }
+
+      botProcess.send({
+        type: "CREATE_GIVEAWAY",
+        guildId: g,
+        channelId: data.channelId,
+        prize: data.prize,
+        winners: data.winnersCount || data.winners || 1,
+        duration: `${durationMs / 1000}s`,
+        userId: userId || data.hostedBy || null,
+      });
+    }
+    return res;
+  },
   save_warns: async (_d: string, g: string, data: any) => {
     const list = Array.isArray(data) ? data : [];
     await repos.warnRepo.save(g, list);
@@ -327,6 +403,14 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
         config: p.config || p,
       }));
       await repos.customActionRepo.save(g, actions);
+
+      const botProcess = (global as any).botProcess;
+      if (botProcess) {
+        for (const panel of actions) {
+          botProcess.send({ type: "CUSTOM_ACTION_UPDATE", guildId: g, panelId: panel.id });
+        }
+      }
+
       return { success: true, data };
     } catch (e: any) {
       return { success: false, error: e.message };
@@ -336,9 +420,11 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
 };
 
 function buildSystemPrompt(guildId?: string, guildName?: string): string {
+  const now = new Date();
+  const timeStr = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ` (${now.toISOString()})`;
   const ctx = guildId
-    ? `**السيرفر الحالي:** ${guildName || "غير معروف"} (\`${guildId}\`)\nاستخدم هذا الـ guildId في كل الأدوات`
-    : "";
+    ? `**السيرفر الحالي:** ${guildName || "غير معروف"} (\`${guildId}\`)\nاستخدم هذا الـ guildId في كل الأدوات\n**الوقت الحالي:** ${timeStr}`
+    : `**الوقت الحالي:** ${timeStr}`;
 
   return `أنت وكيل Drox — بوت ديسكورد ذكي بالكامل. عندك أدوات مباشرة تقرأ وتعدل كل إعدادات البوت بملفات JSON.
 
@@ -850,26 +936,178 @@ function makeToolsDef() {
 }
 
 export function registerAiAgentRoutes(app: Express) {
+  // ─── Chat sessions endpoints ──────────────────────────────────
+  app.get("/api/ai/conversations", async (req: Request, res: Response) => {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "Unauthorized" });
+    const token = auth.split(" ")[1];
+    const user = await getSessionUser(token);
+    if (!user) return res.status(401).json({ error: "Unauthorized" });
+
+    const guildId = req.query.guildId as string;
+    if (!guildId) return res.status(400).json({ error: "guildId is required" });
+
+    try {
+      const list = await repos.aiConversationRepo.getByGuildUser(guildId, user.discordId) as any[];
+      const mapped = list.map(c => ({
+        id: c._id,
+        title: c.title || "New Chat",
+        guildId: c.guildId,
+        guildName: c.metadata?.guildName || "",
+        createdAt: new Date(c.createdAt || Date.now()).getTime(),
+        updatedAt: new Date(c.updatedAt || Date.now()).getTime(),
+        messages: [],
+      }));
+      res.json(mapped);
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get("/api/ai/conversations/:id", async (req: Request, res: Response) => {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "Unauthorized" });
+    const token = auth.split(" ")[1];
+    const user = await getSessionUser(token);
+    if (!user) return res.status(401).json({ error: "Unauthorized" });
+
+    const { id } = req.params;
+
+    try {
+      const conv = await repos.aiConversationRepo.getById(id) as any;
+      if (!conv) return res.status(404).json({ error: "Conversation not found" });
+      if (conv.userId !== user.discordId) return res.status(403).json({ error: "Forbidden" });
+
+      const messages = await repos.aiConversationRepo.getMessages(id);
+      res.json({
+        id: conv._id,
+        title: conv.title || "New Chat",
+        guildId: conv.guildId,
+        guildName: conv.metadata?.guildName || "",
+        createdAt: new Date(conv.createdAt || Date.now()).getTime(),
+        updatedAt: new Date(conv.updatedAt || Date.now()).getTime(),
+        messages,
+      });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.post("/api/ai/conversations", async (req: Request, res: Response) => {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "Unauthorized" });
+    const token = auth.split(" ")[1];
+    const user = await getSessionUser(token);
+    if (!user) return res.status(401).json({ error: "Unauthorized" });
+
+    const { guildId, guildName } = req.body;
+    if (!guildId) return res.status(400).json({ error: "guildId is required" });
+
+    const id = req.body.id || crypto.randomUUID();
+
+    try {
+      const conv = {
+        _id: id,
+        guildId,
+        userId: user.discordId,
+        title: "New Chat",
+        plan: "free",
+        metadata: { guildName },
+      };
+      await repos.aiConversationRepo.save(id, conv);
+
+      res.json({
+        id,
+        title: "New Chat",
+        guildId,
+        guildName,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        messages: [],
+      });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.delete("/api/ai/conversations/:id", async (req: Request, res: Response) => {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "Unauthorized" });
+    const token = auth.split(" ")[1];
+    const user = await getSessionUser(token);
+    if (!user) return res.status(401).json({ error: "Unauthorized" });
+
+    const { id } = req.params;
+
+    try {
+      const conv = await repos.aiConversationRepo.getById(id) as any;
+      if (!conv) return res.status(404).json({ error: "Conversation not found" });
+      if (conv.userId !== user.discordId) return res.status(403).json({ error: "Forbidden" });
+
+      await repos.aiConversationRepo.delete(id);
+      res.json({ success: true });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // ─── Agent Generation Endpoint ────────────────────────────────
   app.post("/api/ai/agent", async (req: Request, res: Response) => {
     const auth = req.headers.authorization;
     if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "Unauthorized" });
     const token = auth.split(" ")[1];
-    const user = getSessionUser(token);
+    const user = await getSessionUser(token);
     if (!user) return res.status(401).json({ error: "Unauthorized" });
     const discordToken = getDiscordToken(token);
     if (!discordToken) return res.status(401).json({ error: "No Discord token" });
 
-    const { message, guildId, guildName, history = [], stream } = req.body;
+    const { message, guildId, guildName, conversationId, history = [], stream } = req.body;
     if (!message?.trim()) return res.status(400).json({ error: "Message is required" });
 
     const env = getEnv();
     const apiKey = env.AI_API_KEY || env.KTAI_API_KEY || process.env.OPENROUTER_API_KEY;
     if (!apiKey) return res.status(500).json({ error: "AI API key not configured" });
 
+    // Validate conversation access and load history if conversationId is provided
+    let finalHistory = history;
+    if (conversationId) {
+      let conv = await repos.aiConversationRepo.getById(conversationId) as any;
+      if (!conv) {
+        conv = {
+          _id: conversationId,
+          guildId,
+          userId: user.discordId,
+          title: "New Chat",
+          plan: "free",
+          metadata: { guildName },
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+        await repos.aiConversationRepo.save(conversationId, conv);
+      }
+      if (conv.userId !== user.discordId) return res.status(403).json({ error: "Forbidden" });
+
+      const savedMsgs = await repos.aiConversationRepo.getMessages(conversationId) as any[];
+      finalHistory = savedMsgs
+        .filter((m) => m.role !== "assistant" || m.content || m.error)
+        .map((m) => ({ role: m.role, content: m.content || "" }));
+
+      // Save user message to database immediately
+      const userMsg = {
+        id: `user_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        role: "user",
+        content: message,
+        createdAt: new Date(),
+      };
+      await repos.aiConversationRepo.addMessage(conversationId, userMsg);
+    }
+
     const systemPrompt = buildSystemPrompt(guildId, guildName);
     const toolsDef = makeToolsDef();
 
     const SLEEP_MS = 800;
+
+    const steps: any[] = [];
 
     async function multiRound(): Promise<{ reply: string }> {
       _cachedChannels = [];
@@ -877,7 +1115,7 @@ export function registerAiAgentRoutes(app: Express) {
       _cachedEmojis = [];
       const msgs: any[] = [
         { role: "system", content: systemPrompt },
-        ...history,
+        ...finalHistory,
         { role: "user", content: message },
       ];
       const MAX_ROUNDS = 6;
@@ -912,7 +1150,6 @@ export function registerAiAgentRoutes(app: Express) {
           const decoder = new TextDecoder();
           let buffer = "";
 
-          // Get async iterable helper from response.body
           const getStreamIterable = (streamObj: any) => {
             if (Symbol.asyncIterator in streamObj) {
               return streamObj;
@@ -981,16 +1218,13 @@ export function registerAiAgentRoutes(app: Express) {
                     }
                   }
                 }
-              } catch (e) {
-                // Ignore chunk parsing errors
-              }
+              } catch (e) {}
             }
           }
 
           toolCalls = toolCalls.filter(Boolean);
           reply = contentAccumulator;
         } else {
-          // Non-streaming logic
           const data = await response.json();
           const choice = data.choices?.[0];
           if (!choice) return { reply: "No response from AI" };
@@ -1013,6 +1247,8 @@ export function registerAiAgentRoutes(app: Express) {
           try { args = JSON.parse(call.function.arguments); } catch {}
 
           const stepLabel = fnName.replace(/_/g, " ");
+          steps.push({ fn: fnName, label: stepLabel, status: "running" });
+
           if (stream) {
             res.write(`data: ${JSON.stringify({ type: "step", fn: fnName, content: stepLabel, round, toolCount })}\n\n`);
             await new Promise(r => setTimeout(r, SLEEP_MS));
@@ -1021,7 +1257,15 @@ export function registerAiAgentRoutes(app: Express) {
           const fn = ALL_TOOLS[fnName];
           if (!fn) {
             msgs.push({ tool_call_id: call.id, role: "tool", name: fnName, content: JSON.stringify({ success: false, error: "Tool not found" }) });
-            if (stream) res.write(`data: ${JSON.stringify({ type: "tool_result", fn: fnName, success: false })}\n\n`);
+            
+            const stepIdx = steps.findIndex(s => s.fn === fnName && s.status === "running");
+            if (stepIdx !== -1) {
+              steps[stepIdx].status = "error";
+              steps[stepIdx].error = "Tool not found";
+              steps[stepIdx].label = `❌ ${stepLabel}`;
+            }
+
+            if (stream) res.write(`data: ${JSON.stringify({ type: "tool_result", fn: fnName, success: false, error: "Tool not found" })}\n\n`);
             continue;
           }
 
@@ -1030,6 +1274,15 @@ export function registerAiAgentRoutes(app: Express) {
             result = await fn(discordToken, args.guildId || guildId, args.data);
           } catch (e: any) {
             result = { success: false, error: e.message };
+          }
+
+          const stepIdx = steps.findIndex(s => s.fn === fnName && s.status === "running");
+          if (stepIdx !== -1) {
+            steps[stepIdx].status = result.success ? "done" : "error";
+            if (!result.success) steps[stepIdx].error = result.error;
+            steps[stepIdx].label = result.success
+              ? fnName.startsWith("get_") ? `📋 ${stepLabel}` : `✅ ${stepLabel}`
+              : `❌ ${stepLabel}`;
           }
 
           if (result.success && result.data) {
@@ -1045,7 +1298,6 @@ export function registerAiAgentRoutes(app: Express) {
           }
 
           if (stream) {
-            const status = result.success ? "done" : "error";
             const label = result.success
               ? fnName.startsWith("get_") ? `📋 ${stepLabel}` : `✅ ${stepLabel}`
               : `❌ ${stepLabel}`;
@@ -1057,6 +1309,60 @@ export function registerAiAgentRoutes(app: Express) {
 
         if (stream) {
           res.write(`data: ${JSON.stringify({ type: "round_done", round })}\n\n`);
+        }
+      }
+
+      // Save assistant message and update conversation metadata
+      if (conversationId) {
+        const assistantMsg = {
+          id: `assistant_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          role: "assistant",
+          content: reply,
+          steps,
+          createdAt: new Date(),
+        };
+        await repos.aiConversationRepo.addMessage(conversationId, assistantMsg);
+
+        const conv = await repos.aiConversationRepo.getById(conversationId) as any;
+        if (conv) {
+          conv.lastMessageAt = new Date();
+          conv.totalMessages = (conv.totalMessages || 0) + 2;
+
+          // If this is the first exchange (title is still default "New Chat"), generate a professional title using AI
+          if (conv.title === "New Chat") {
+            try {
+              const titlePrompt = `Based on the following user message to an AI assistant, write a concise, professional title for the chat conversation. The title MUST be in the same language as the user's message (Arabic if the message is in Arabic, English if the message is in English). The title should be extremely short (2 to 5 words max). Do not include quotes, markdown formatting, or any extra text. Just return the clean title.
+
+User Message: "${message}"`;
+
+              const titleRes = await fetch(`${env.AI_BASE_URL}/chat/completions`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+                body: JSON.stringify({
+                  model: env.AI_MODEL,
+                  messages: [{ role: "user", content: titlePrompt }],
+                  max_tokens: 30,
+                  temperature: 0.5,
+                }),
+              });
+              
+              if (titleRes.ok) {
+                const titleData = await titleRes.json();
+                const rawTitle = titleData.choices?.[0]?.message?.content;
+                if (rawTitle) {
+                  const cleanTitle = rawTitle.replace(/["']/g, "").trim();
+                  conv.title = cleanTitle;
+                  if (stream) {
+                    res.write(`data: ${JSON.stringify({ type: "title_update", title: cleanTitle })}\n\n`);
+                  }
+                }
+              }
+            } catch (e) {
+              conv.title = message.slice(0, 30) + (message.length > 30 ? "..." : "");
+            }
+          }
+
+          await repos.aiConversationRepo.save(conversationId, conv);
         }
       }
 

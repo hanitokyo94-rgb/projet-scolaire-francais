@@ -30,11 +30,12 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 router.post("/api/upload", upload.single("file"), (req, res) => {
-  if (!req.file) {
+  const r = req as any;
+  if (!r.file) {
     return res.status(400).json({ error: "No file uploaded" });
   }
-  const relativePath = path.relative(process.cwd(), req.file.path);
-  res.json({ url: "/" + relativePath, path: req.file.path });
+  const relativePath = path.relative(process.cwd(), r.file.path);
+  res.json({ url: "/" + relativePath, path: r.file.path });
 });
 
 export default router;

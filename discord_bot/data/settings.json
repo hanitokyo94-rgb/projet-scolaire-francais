@@ -446,7 +446,7 @@
     "Response": "mention",
     "enabled": true,
     "language": "ar",
-    "plan": "MAX",
+    "plan": "free",
     "guildId": "1492586591418318959",
     "setupDate": "2026-05-14T18:21:57.650Z",
     "responseChannel": "",

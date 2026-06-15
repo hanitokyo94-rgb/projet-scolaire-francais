@@ -27,6 +27,7 @@ import LoginPage from "@/pages/Login";
 import DocsPage from "@/pages/Docs";
 import AuthCallback from "@/pages/AuthCallback";
 import NotFound from "@/pages/not-found";
+import AdminPanelPage from "@/pages/AdminPanel";
 import { setSession, getSession, isAuthenticated } from "@/lib/auth";
 import React from "react";
 import { AnimatePresence } from "framer-motion";
@@ -53,18 +54,16 @@ function ProtectedRoute({
 }: {
   component: React.ComponentType;
 }) {
-  const [location, navigate] = useLocation();
-  const [shouldRender, setShouldRender] = useState(false);
+  const [, navigate] = useLocation();
+  const authenticated = isAuthenticated();
 
   useEffect(() => {
-    if (!isAuthenticated()) {
+    if (!authenticated) {
       navigate("/");
-    } else {
-      setShouldRender(true);
     }
-  }, [navigate]);
+  }, [authenticated, navigate]);
 
-  if (!shouldRender) return null;
+  if (!authenticated) return null;
   return <Component />;
 }
 
@@ -75,17 +74,15 @@ function GuildProtectedRoute({
   component: React.ComponentType;
 }) {
   const [location, navigate] = useLocation();
-  const [shouldRender, setShouldRender] = useState(false);
+  const authenticated = isAuthenticated();
 
   useEffect(() => {
-    if (!isAuthenticated()) {
+    if (!authenticated) {
       navigate("/");
-    } else {
-      setShouldRender(true);
     }
-  }, [navigate]);
+  }, [authenticated, navigate]);
 
-  if (!shouldRender) return null;
+  if (!authenticated) return null;
 
   // Extract guildId from URL: /dashboard/:guildId/...
   const segments = location.split("/").filter(Boolean);
@@ -186,34 +183,87 @@ function Router() {
       <Route path="/docs" component={DocsPage} />
       <Route path="/docs/:docId" component={DocsPage} />
       <Route path="/api/auth/discord/callback" component={AuthCallback} />
-      <Route path="/dashboard" component={() => <ProtectedRoute component={DashboardPage} />} />
-      <Route path="/dashboard/:guildId/overview" component={() => <GuildProtectedRoute component={DashboardPage} />} />
-      <Route path="/dashboard/:guildId/usage" component={() => <GuildProtectedRoute component={UsagePage} />} />
-      <Route path="/dashboard/:guildId/serversetup" component={() => <GuildProtectedRoute component={ServerSetupPage} />} />
-      <Route path="/dashboard/:guildId/protection" component={() => <GuildProtectedRoute component={ProtectionPage} />} />
-      <Route path="/dashboard/:guildId/welcome" component={() => <GuildProtectedRoute component={WelcomePage} />} />
-      <Route path="/dashboard/:guildId/welcome-settings" component={() => <GuildProtectedRoute component={WelcomePage} />} />
-      <Route path="/dashboard/:guildId/rollback" component={() => <GuildProtectedRoute component={RollbackServerPage} />} />
-      <Route path="/dashboard/:guildId/tickets" component={() => <GuildProtectedRoute component={TicketSettingsPage} />} />
-      <Route path="/dashboard/:guildId/levels" component={() => <GuildProtectedRoute component={ServerlevelPage} />} />
-      <Route path="/dashboard/:guildId/autorole" component={() => <GuildProtectedRoute component={AutoRolePage} />} />
-      <Route path="/dashboard/:guildId/custom-actions" component={() => <GuildProtectedRoute component={CustomActionsPage} />} />
-      <Route path="/dashboard/:guildId/botprofile" component={() => <GuildProtectedRoute component={BotProfilePage} />} />
-      <Route path="/dashboard/:guildId/characterai" component={() => <GuildProtectedRoute component={CharacterAIPage} />} />
-      <Route path="/dashboard/:guildId/youtube" component={() => <GuildProtectedRoute component={YouTubeNotification} />} />
-      <Route path="/dashboard/:guildId/tiktok" component={() => <GuildProtectedRoute component={TikTokNotification} />} />
-      <Route path="/dashboard/:guildId/twitch" component={() => <GuildProtectedRoute component={TwitchNotification} />} />
-      <Route path="/dashboard/:guildId/kick" component={() => <GuildProtectedRoute component={KickNotification} />} />
-      <Route path="/usage" component={() => <ProtectedRoute component={UsagePage} />} />
-      <Route path="/dashboard/membership" component={() => <ProtectedRoute component={DashboardPage} />} />
-      <Route path="/dashboard/settings" component={() => <ProtectedRoute component={DashboardPage} />} />
-      <Route path="/notifications" component={() => <ProtectedRoute component={DashboardPage} />} />
-      <Route path="/settings" component={() => <ProtectedRoute component={DashboardPage} />} />
-      <Route path="/server-setup" component={() => <ProtectedRoute component={ServerSetupPage} />} />
-      <Route path="/analytics" component={() => <NotFound />} />
-      <Route path="/documents" component={() => <NotFound />} />
-      <Route path="/team" component={() => <NotFound />} />
-      <Route path="/notifications" component={() => <NotFound />} />
+      
+      <Route path="/dashboard">
+        <ProtectedRoute component={DashboardPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/overview">
+        <GuildProtectedRoute component={DashboardPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/usage">
+        <GuildProtectedRoute component={UsagePage} />
+      </Route>
+      <Route path="/dashboard/:guildId/serversetup">
+        <GuildProtectedRoute component={ServerSetupPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/protection">
+        <GuildProtectedRoute component={ProtectionPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/welcome">
+        <GuildProtectedRoute component={WelcomePage} />
+      </Route>
+      <Route path="/dashboard/:guildId/welcome-settings">
+        <GuildProtectedRoute component={WelcomePage} />
+      </Route>
+      <Route path="/dashboard/:guildId/rollback">
+        <GuildProtectedRoute component={RollbackServerPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/tickets">
+        <GuildProtectedRoute component={TicketSettingsPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/levels">
+        <GuildProtectedRoute component={ServerlevelPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/autorole">
+        <GuildProtectedRoute component={AutoRolePage} />
+      </Route>
+      <Route path="/dashboard/:guildId/custom-actions">
+        <GuildProtectedRoute component={CustomActionsPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/botprofile">
+        <GuildProtectedRoute component={BotProfilePage} />
+      </Route>
+      <Route path="/dashboard/:guildId/characterai">
+        <GuildProtectedRoute component={CharacterAIPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/youtube">
+        <GuildProtectedRoute component={YouTubeNotification} />
+      </Route>
+      <Route path="/dashboard/:guildId/tiktok">
+        <GuildProtectedRoute component={TikTokNotification} />
+      </Route>
+      <Route path="/dashboard/:guildId/twitch">
+        <GuildProtectedRoute component={TwitchNotification} />
+      </Route>
+      <Route path="/dashboard/:guildId/kick">
+        <GuildProtectedRoute component={KickNotification} />
+      </Route>
+      
+      <Route path="/usage">
+        <ProtectedRoute component={UsagePage} />
+      </Route>
+      <Route path="/dashboard/membership">
+        <ProtectedRoute component={DashboardPage} />
+      </Route>
+      <Route path="/dashboard/settings">
+        <ProtectedRoute component={DashboardPage} />
+      </Route>
+      <Route path="/notifications">
+        <ProtectedRoute component={DashboardPage} />
+      </Route>
+      <Route path="/settings">
+        <ProtectedRoute component={DashboardPage} />
+      </Route>
+      <Route path="/server-setup">
+        <ProtectedRoute component={ServerSetupPage} />
+      </Route>
+      <Route path="/analytics" component={NotFound} />
+      <Route path="/documents" component={NotFound} />
+      <Route path="/team" component={NotFound} />
+      <Route path="/notifications" component={NotFound} />
+      <Route path="/admin">
+        <ProtectedRoute component={AdminPanelPage} />
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );
@@ -230,7 +280,8 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
     : undefined;
   const userInitials = user?.username?.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2) || "?";
 
-  const guildId = location.match(/\/dashboard\/([^/]+)/)?.[1];
+  const rawGuildId = location.match(/\/dashboard\/([^/]+)/)?.[1];
+  const guildId = rawGuildId && !["membership", "settings"].includes(rawGuildId) ? rawGuildId : undefined;
   const token = session?.token;
   let guildIcon: string | undefined;
   let guildName: string | undefined;
@@ -456,6 +507,23 @@ function AppContent() {
     console.error("Failed to parse session:", err);
   }
 })();
+
+// Set initial theme synchronously at module level to prevent light-mode styling flash.
+(function handleInitialTheme() {
+  try {
+    if (typeof window !== "undefined") {
+      const savedTheme = localStorage.getItem("app-theme");
+      if (savedTheme === "dark") {
+        document.documentElement.setAttribute("data-app-theme", "dark");
+      } else {
+        document.documentElement.removeAttribute("data-app-theme");
+      }
+    }
+  } catch (err) {
+    console.error("Failed to apply initial theme:", err);
+  }
+})();
+
 
 export default function App() {
   // If there's a ?session= param we already redirected above — render nothing

@@ -22,47 +22,22 @@ function cssVar(name: string, fallback: string): string {
 }
 
 function useSidebarTheme() {
-  const [theme, setTheme] = useState(() => ({
-    bg: cssVar("--app-bg", "#111111"),
-    surface: cssVar("--sidebar-accent", "#1C1C1C"),
-    surfaceHover: cssVar("--sidebar-accent", "#242424"),
-    card: cssVar("--app-surface", "#1A1A1A"),
-    text: cssVar("--app-text", "#F0EDE8"),
-    muted: cssVar("--app-muted", "#6B6866"),
-    border: cssVar("--app-border", "#2A2826"),
-    divider: cssVar("--sidebar-border", "#252220"),
+  return {
+    bg: "var(--app-bg)",
+    surface: "hsl(var(--sidebar-accent))",
+    surfaceHover: "hsl(var(--sidebar-accent))",
+    card: "var(--app-surface)",
+    text: "var(--app-text)",
+    muted: "var(--app-muted)",
+    border: "var(--app-border)",
+    divider: "hsl(var(--sidebar-border))",
     activeText: "#FFFFFF",
     activeBg: ORANGE,
     hoverBg: "rgba(232,56,13,0.10)",
-    disabledText: cssVar("--app-muted", "#3A3836"),
+    disabledText: "var(--app-muted)",
     logoutText: "#D0524A",
     logoutHover: "rgba(208,82,74,0.12)",
-  }));
-
-  useEffect(() => {
-    const refresh = () => {
-      setTheme({
-        bg: cssVar("--app-bg", "#111111"),
-        surface: cssVar("--sidebar-accent", "#1C1C1C"),
-        surfaceHover: cssVar("--sidebar-accent", "#242424"),
-        card: cssVar("--app-surface", "#1A1A1A"),
-        text: cssVar("--app-text", "#F0EDE8"),
-        muted: cssVar("--app-muted", "#6B6866"),
-        border: cssVar("--app-border", "#2A2826"),
-        divider: cssVar("--sidebar-border", "#252220"),
-        activeText: "#FFFFFF",
-        activeBg: ORANGE,
-        hoverBg: "rgba(232,56,13,0.10)",
-        disabledText: cssVar("--app-muted", "#3A3836"),
-        logoutText: "#D0524A",
-        logoutHover: "rgba(208,82,74,0.12)",
-      });
-    };
-    window.addEventListener("app-theme-change", refresh as EventListener);
-    return () => window.removeEventListener("app-theme-change", refresh as EventListener);
-  }, []);
-
-  return theme;
+  };
 }
 
 /* ── Custom SVG Icons ──────────────────────────── */
@@ -209,7 +184,7 @@ function NavItem({
   href: string;
   active: boolean;
   disabled?: boolean;
-  theme: ReturnType<typeof useTheme>;
+  theme: ReturnType<typeof useSidebarTheme>;
 }) {
   const renderedIcon = typeof icon === "function"
     ? (icon as (p: { active?: boolean }) => React.ReactNode)({ active })
@@ -292,7 +267,7 @@ function AccordionCategory({
   items: { title: string; url: string; icon: ((p: { active?: boolean }) => React.ReactNode); disabled?: boolean }[];
   location: string;
   guildId?: string;
-  theme: ReturnType<typeof useTheme>;
+  theme: ReturnType<typeof useSidebarTheme>;
   defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -366,7 +341,7 @@ function ServerSelector({
   user: any;
   lang: string;
   onSelect: (value: string) => void;
-  theme: ReturnType<typeof useTheme>;
+  theme: ReturnType<typeof useSidebarTheme>;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -703,6 +678,16 @@ export function AppSidebar() {
       items: [
         { title: lang === "ar" ? "الرئيسية" : "Dashboard",        url: "/dashboard",            icon: IconHome },
         { title: lang === "ar" ? "عضوية السيرفر" : "Membership",  url: "/dashboard/membership", icon: IconMembership },
+      ],
+    },
+    {
+      category: lang === "ar" ? "النظام" : "SYSTEM",
+      items: [
+        {
+          title: lang === "ar" ? "🔐 لوحة الأدمن" : "🔐 Admin Panel",
+          url: "/admin",
+          icon: IconProtection,
+        },
       ],
     },
   ];

@@ -50,6 +50,44 @@ process.on('message', async (msg) => {
         await ticketTool.updateTicketMessage(guild, panelId);
       }
     } catch (e) { console.error('[Bot IPC Error]', e); }
+  } else if (msg.type === 'CREATE_GIVEAWAY') {
+    try {
+      const { guildId, channelId, prize, duration, winners, userId } = msg;
+      const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
+      if (!guild) return;
+      const channel = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+      if (!channel) return;
+
+      // Clean up the temporary guild-only key from the json file if it exists
+      try {
+        const giveawayPath = require('path').join(__dirname, 'data', 'giveaway.json');
+        const fs = require('fs');
+        if (fs.existsSync(giveawayPath)) {
+          const data = JSON.parse(fs.readFileSync(giveawayPath, 'utf8'));
+          if (data[guildId]) {
+            delete data[guildId];
+            fs.writeFileSync(giveawayPath, JSON.stringify(data, null, 2), 'utf8');
+          }
+        }
+      } catch (err) {
+        console.error('[Bot IPC] Error cleaning temporary giveaway key:', err);
+      }
+
+      const mockMsg = {
+        guildId: guild.id,
+        guild: guild,
+        channelId: channel.id,
+        channel: channel,
+        author: { id: userId || client.user.id },
+        client: client,
+      };
+
+      const { buildActions } = require('./action');
+      const ActionTools = buildActions();
+      await ActionTools.create_giveaway(mockMsg, { prize, duration, winners, channelId });
+    } catch (e) {
+      console.error('[Bot IPC Create Giveaway Error]', e);
+    }
   }
 });
 

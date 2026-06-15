@@ -1,6 +1,6 @@
 
 import { z } from 'zod';
-import { insertViewSchema, views } from './schema';
+import { insertViewSchema, views } from './schema.js';
 
 export const errorSchemas = {
   validation: z.object({

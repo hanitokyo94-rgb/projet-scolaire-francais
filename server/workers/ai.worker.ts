@@ -1,5 +1,6 @@
 import { Worker } from "bullmq";
 import { getQueueRedis } from "../db/redis/queue-client.js";
+import { getRedis } from "../db/redis/client.js";
 import { getLogger } from "../../shared/log/index.js";
 import { recordBullMQFailed } from "../../shared/observability/metrics.js";
 import axios from "axios";

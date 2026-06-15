@@ -31,7 +31,7 @@ export class PgWarnRepo implements IWarnRepo {
       userId: w.userId as string,
       moderatorId: (w.moderatorId ?? w.moderator) as string,
       reason: w.reason as string | undefined,
-    });
+    } as any);
   }
 
   async save(guildId: GuildId, warnList: unknown[]): Promise<void> {

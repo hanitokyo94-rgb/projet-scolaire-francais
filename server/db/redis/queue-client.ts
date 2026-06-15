@@ -1,4 +1,4 @@
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { getEnv } from "../../../shared/config/env.js";
 import { getLogger } from "../../../shared/log/index.js";
 

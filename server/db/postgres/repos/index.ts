@@ -12,3 +12,13 @@ export { PgRedeemCodeRepo } from "./pg-redeem-code.repo.js";
 export { PgCharacterPersonaRepo } from "./pg-character-persona.repo.js";
 export { PgStreamingSubscriptionRepo } from "./pg-streaming-subscription.repo.js";
 export { PgTransactionRepo } from "./pg-transaction.repo.js";
+export {
+  PgAdminLogRepo,
+  PgBotConfigRepo,
+  PgUserBanRepo,
+  PgAIModelRepo,
+  PgAIProviderRepo,
+  PgLavalinkNodeRepo,
+  PgBotGlobalConfigRepo,
+} from "./pg-admin.repo.js";
+

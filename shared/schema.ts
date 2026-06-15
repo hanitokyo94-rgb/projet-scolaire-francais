@@ -12,9 +12,11 @@ export const views = pgTable("views", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertViewSchema = createInsertSchema(views).omit({ 
-  id: true, 
-  createdAt: true 
+export const insertViewSchema = z.object({
+  name: z.string(),
+  type: z.string().default("issue"),
+  filter: z.record(z.any()).optional(),
+  isFavorite: z.boolean().default(false).optional(),
 });
 
 export type View = typeof views.$inferSelect;

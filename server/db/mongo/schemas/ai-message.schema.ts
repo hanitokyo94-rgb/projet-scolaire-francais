@@ -9,6 +9,8 @@ export const AIMessageBucketSchema = new Schema({
     role: { type: String, enum: ["user", "assistant", "system", "tool"] },
     content: Schema.Types.Mixed,
     tools: [Schema.Types.Mixed],
+    steps: [Schema.Types.Mixed],
+    error: String,
     tokens: Number,
     createdAt: Date,
   }],

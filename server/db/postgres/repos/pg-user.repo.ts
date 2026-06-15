@@ -40,7 +40,7 @@ export class PgUserRepo implements IUserRepo {
         avatarHash: (u.avatar ?? u.avatarHash) as string | undefined,
         emailEnc: (u.email ?? u.emailEnc) as string | undefined,
         lastSeenAt: u.lastSeenAt ? new Date(u.lastSeenAt as string) : new Date(),
-      })
+      } as any)
       .onConflictDoUpdate({
         target: users.discordId,
         set: {
@@ -50,7 +50,7 @@ export class PgUserRepo implements IUserRepo {
           emailEnc: (u.email ?? u.emailEnc) as string | undefined,
           lastSeenAt: new Date(),
           updatedAt: new Date(),
-        },
+        } as any,
       });
   }
 

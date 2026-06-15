@@ -349,8 +349,9 @@ async function endGiveaway(client, key) {
     if (!guild) return;
     const channel = guild.channels.cache.get(g.channelId);
     if (!channel) return;
+    if (!g.messageId) return;
     const gMsg = await channel.messages.fetch(g.messageId).catch(() => null);
-    if (!gMsg) return;
+    if (!gMsg || typeof gMsg.edit !== 'function') return;
     const iconUrl = guild.iconURL({ dynamic: true, size: 128 }) || undefined;
     const participants = (g.participants || []).filter(uid => uid !== client.user.id);
 

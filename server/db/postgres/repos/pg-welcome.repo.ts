@@ -34,7 +34,7 @@ export class PgWelcomeRepo implements IWelcomeRepo {
         message: c.message as string | undefined,
         backgroundUrl: (c.backgroundUrl ?? c.background_url) as string | undefined,
         config: (c.config ?? c) as object,
-      })
+      } as any)
       .onConflictDoUpdate({
         target: welcomeSettings.guildId,
         set: {
@@ -43,7 +43,7 @@ export class PgWelcomeRepo implements IWelcomeRepo {
           message: c.message as string | undefined,
           backgroundUrl: (c.backgroundUrl ?? c.background_url) as string | undefined,
           config: (c.config ?? c) as object,
-        },
+        } as any,
       });
   }
 }

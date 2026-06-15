@@ -18,9 +18,8 @@ import { getMigrationConfig, MigrationStage } from "./migration.js";
 const log = getLogger();
 
 type AnyFn = (...args: unknown[]) => Promise<unknown>;
-type AnyRepo = Record<string, AnyFn>;
 
-export function createMigratingRepo<T extends AnyRepo>(
+export function createMigratingRepo<T extends object>(
   repoKey: string,
   jsonRepo: T,
   cloudRepo: T
@@ -36,8 +35,8 @@ export function createMigratingRepo<T extends AnyRepo>(
   // Build a proxy that intercepts method calls
   const proxy = new Proxy(jsonRepo, {
     get(target, prop) {
-      const jsonFn = target[prop as string];
-      const cloudFn = cloudRepo[prop as string];
+      const jsonFn = (target as any)[prop as string];
+      const cloudFn = (cloudRepo as any)[prop as string];
 
       if (typeof jsonFn !== "function") return jsonFn;
 

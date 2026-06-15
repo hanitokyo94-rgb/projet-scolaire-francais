@@ -51,4 +51,32 @@ export class JsonAIConversationRepo implements IAIConversationRepo {
     const fp = this.filePath(parts[0], parts[1]);
     if (fs.existsSync(fp)) fs.unlinkSync(fp);
   }
+
+  async getMessages(conversationId: string): Promise<unknown[]> {
+    const parts = conversationId.split(":");
+    if (parts.length < 2) return [];
+    const fp = this.filePath(parts[0], parts[1]);
+    if (!fs.existsSync(fp)) return [];
+    try {
+      const data = JSON.parse(fs.readFileSync(fp, "utf-8"));
+      return data.messages || [];
+    } catch {
+      return [];
+    }
+  }
+
+  async addMessage(conversationId: string, message: unknown): Promise<void> {
+    const parts = conversationId.split(":");
+    if (parts.length < 2) return;
+    const fp = this.filePath(parts[0], parts[1]);
+    const dir = path.dirname(fp);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    let data: any = { _id: conversationId, guildId: parts[0], characterId: parts[1], messages: [] };
+    if (fs.existsSync(fp)) {
+      try { data = JSON.parse(fs.readFileSync(fp, "utf-8")); } catch {}
+    }
+    if (!data.messages) data.messages = [];
+    data.messages.push(message);
+    fs.writeFileSync(fp, JSON.stringify(data, null, 2));
+  }
 }

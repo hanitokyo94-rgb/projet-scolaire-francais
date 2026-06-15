@@ -7,7 +7,7 @@ function acquireLock(key: string): Promise<void> {
   let release: () => void;
   const lock = new Promise<void>((resolve) => { release = resolve; });
   const prev = locks.get(key) ?? Promise.resolve();
-  locks.set(key, prev.then(() => release!));
+  locks.set(key, prev.then(() => {}));
   return prev;
 }
 

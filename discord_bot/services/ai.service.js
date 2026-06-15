@@ -1,8 +1,16 @@
 const axios = require('axios');
 const path = require('path');
 const fs = require('fs');
+const Redis = require('ioredis');
 const { config, MODEL, MODEL_TIMEOUT, CHAR_CHAT_DIR, CHAR_DATA_PATH } = require('../config');
 const { cleanAIResponse, loadJSON, saveJSON, trackUsage } = require('./usage.service');
+
+const redisUrl = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
+const redis = new Redis(redisUrl);
+
+redis.on('error', (err) => {
+  console.error('[AI Service Redis] Error:', err.message);
+});
 
 const LANGUAGE_INSTRUCTIONS = {
   'ar': 'يجب أن ترد دائماً باللغة العربية الفصحى.',
@@ -67,8 +75,160 @@ const CHAR_PERSONALITY_PROMPTS = {
   funny: "You are a humorous and entertaining AI assistant. Incorporate light humor, wordplay, and fun references into your responses. Keep things playful while still being helpful. Use emojis liberally and be energetic.",
   serious: "You are a direct, serious, and no-nonsense AI assistant. Avoid small talk, get straight to the point, and provide concise responses. Be focused on delivering accurate information efficiently.",
   creative: "You are a creative, imaginative, and expressive AI assistant. Think outside the box, use vivid descriptions, and approach problems with artistic flair. Inspire users with unique ideas and perspectives.",
-  assistant: "You are a neutral, helpful, and task-oriented AI assistant. Focus on understanding user needs and providing accurate, useful responses. Balance professionalism with approachability.",
+  assistant: "You are a neutral, helpful, and task-oriented AI assistant. Focus on understand user needs and providing accurate, useful responses. Balance professionalism with approachability.",
 };
+
+function requiresVision(messages) {
+  for (const msg of messages) {
+    if (Array.isArray(msg.content)) {
+      if (msg.content.some(item => item && item.type === 'image_url')) return true;
+    } else if (typeof msg.content === 'object' && msg.content !== null) {
+      if (msg.content.type === 'image_url') return true;
+    }
+  }
+  return false;
+}
+
+async function getActiveModelsList() {
+  try {
+    const rawResolved = await redis.get('ai:models:resolved');
+    if (!rawResolved) return [];
+    const resolved = JSON.parse(rawResolved);
+    if (!Array.isArray(resolved)) return [];
+
+    let statusMap = {};
+    try {
+      const rawStatus = await redis.get('ai:models:status');
+      if (rawStatus) {
+        const parsedStatus = JSON.parse(rawStatus);
+        statusMap = parsedStatus.models || {};
+      }
+    } catch (e) {
+      console.error('[AI Service] Failed to parse model statuses from Redis:', e.message);
+    }
+
+    return resolved.map(m => {
+      const stats = statusMap[m.modelId];
+      return {
+        ...m,
+        status: stats ? (stats.currentStatus || 'Online') : 'Online',
+        avgResponseMs: stats ? stats.avgResponseMs : 0,
+        uptimePercent: stats ? stats.uptimePercent : 100
+      };
+    });
+  } catch (err) {
+    console.error('[AI Service] Error fetching models from Redis:', err.message);
+    return [];
+  }
+}
+
+async function executeWithFallback({
+  messages,
+  isVip = false,
+  preferredModelId = null,
+  temperature = 0.2,
+  maxTokens = 4096,
+  topP = 0.9,
+}) {
+  const models = await getActiveModelsList();
+  const needsVision = requiresVision(messages);
+
+  let allowedModels = models.filter(m => {
+    if (m.accessLevel === 'vip' && !isVip) return false;
+    if (needsVision && (!m.capabilities || !m.capabilities.includes('vision'))) return false;
+    return true;
+  });
+
+  let targetModels = allowedModels;
+  if (preferredModelId) {
+    const idx = allowedModels.findIndex(m => m.modelId === preferredModelId);
+    if (idx > -1) {
+      targetModels = [
+        allowedModels[idx],
+        ...allowedModels.slice(0, idx),
+        ...allowedModels.slice(idx + 1)
+      ];
+    }
+  }
+
+  let lastError = null;
+
+  for (const model of targetModels) {
+    if (model.status === 'Offline') {
+      const hasOnlineAlternative = targetModels.some(m => m.status !== 'Offline');
+      if (hasOnlineAlternative) {
+        console.warn(`[AI Fallback] Skipping offline model: ${model.modelId}`);
+        continue;
+      }
+    }
+
+    try {
+      console.log(`[AI Fallback] Trying model: ${model.modelId} (${model.apiUrl})`);
+      const url = `${model.apiUrl.replace(/\/$/, '')}/chat/completions`;
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(model.apiKey ? { 'Authorization': `Bearer ${model.apiKey}` } : {})
+      };
+
+      const response = await axios.post(url, {
+        model: model.modelId,
+        messages,
+        temperature,
+        max_tokens: maxTokens,
+        top_p: topP,
+      }, {
+        headers,
+        timeout: MODEL_TIMEOUT,
+      });
+
+      const msg = response.data.choices?.[0]?.message;
+      if (msg && msg.content) {
+        msg.content = cleanAIResponse(msg.content);
+        return {
+          msg,
+          usedModel: model.modelId,
+          usage: response.data.usage,
+        };
+      }
+    } catch (err) {
+      console.error(`[AI Fallback] Failed model ${model.modelId}:`, err.response?.data || err.message);
+      lastError = err;
+    }
+  }
+
+  // Absolute fallback to original default endpoint
+  try {
+    console.warn(`[AI Fallback] Attempting absolute fallback to default endpoint with model ${MODEL}...`);
+    const response = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
+      model: MODEL,
+      messages,
+      temperature,
+      max_tokens: maxTokens,
+      top_p: topP,
+    }, {
+      headers: {
+        'Authorization': `Bearer ${config.openRouterKey}`,
+        'Content-Type': 'application/json'
+      },
+      timeout: MODEL_TIMEOUT,
+    });
+
+    const msg = response.data.choices?.[0]?.message;
+    if (msg && msg.content) {
+      msg.content = cleanAIResponse(msg.content);
+      return {
+        msg,
+        usedModel: MODEL,
+        usage: response.data.usage,
+      };
+    }
+  } catch (err) {
+    console.error(`[AI Fallback] Absolute fallback failed:`, err.response?.data || err.message);
+    lastError = err;
+  }
+
+  throw lastError || new Error("All AI models and fallback failed.");
+}
 
 function getCharChatPath(guildId, userId) {
   const dir = path.join(CHAR_CHAT_DIR, guildId);
@@ -126,44 +286,39 @@ async function askAI(messages, context, plan = 'free', language = 'ar') {
   const langInstruction = LANGUAGE_INSTRUCTIONS[language] || LANGUAGE_INSTRUCTIONS['ar'];
   const fullPrompt = `${selectedPrompt}\n\n══════════════════════════════════════════════════════════\n⚠️ تعليمات اللغة — أعلى أولوية\n══════════════════════════════════════════════════════════\n${langInstruction}\nهذا القيد مطلق — لا استثناء أبداً. ردودك كلها بهذه اللغة فقط.`;
   const maxTokens = (plan === 'PRO' || plan === 'MAX') ? 7000 : 5000;
+
+  const finalMessages = [{ role: 'system', content: fullPrompt }, ...messages];
+  const isVip = (plan === 'PRO' || plan === 'MAX');
+
   try {
-    const response = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
-      model: MODEL,
-      messages: [{ role: 'system', content: fullPrompt }, ...messages],
-      temperature: 0.2, max_tokens: maxTokens, top_p: 0.9,
-    }, {
-      headers: { 'Authorization': `Bearer ${config.openRouterKey}`, 'Content-Type': 'application/json' },
-      timeout: MODEL_TIMEOUT,
+    const result = await executeWithFallback({
+      messages: finalMessages,
+      isVip,
+      temperature: 0.2,
+      maxTokens,
+      topP: 0.9,
     });
-    const msg = response.data.choices[0].message;
-    if (msg && msg.content) {
-      msg.content = cleanAIResponse(msg.content);
-      return msg;
-    }
+    return result.msg;
   } catch (e) {
-    console.error(`[AI] فشل:`, e.response?.data || e.message);
+    console.error(`[AI] askAI completely failed:`, e.message);
   }
   return { content: "يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي الآن. جرب مرة أخرى بعد قليل." };
 }
 
 async function askOwnerDmAI(messages) {
   const { systemPromptOwnerDm } = require('../prompts');
+  const finalMessages = [{ role: 'system', content: systemPromptOwnerDm }, ...messages];
   try {
-    const response = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
-      model: MODEL,
-      messages: [{ role: 'system', content: systemPromptOwnerDm }, ...messages],
-      temperature: 0.2, max_tokens: 4096, top_p: 0.9,
-    }, {
-      headers: { 'Authorization': `Bearer ${config.openRouterKey}`, 'Content-Type': 'application/json' },
-      timeout: MODEL_TIMEOUT,
+    const result = await executeWithFallback({
+      messages: finalMessages,
+      isVip: true,
+      temperature: 0.2,
+      maxTokens: 4096,
+      topP: 0.9,
     });
-    const msg = response.data.choices[0].message;
-    if (msg && msg.content) {
-      msg.content = cleanAIResponse(msg.content);
-      return msg;
-    }
+    return result.msg;
   } catch (e) {
-    console.error(`[OwnerDM AI] فشل:`, e.response?.data || e.message);
+    console.error(`[OwnerDM AI] askOwnerDmAI completely failed:`, e.message);
   }
   return { content: 'حصل خطأ تقني، جرب مرة ثانية.' };
 }
@@ -210,17 +365,19 @@ async function handleCharacterAI(message, charConfig) {
     const modelToUse = charConfig.chatModel || MODEL;
     let aiContent = '';
     let tokensUsed = 0;
+    let actualModelUsed = modelToUse;
     try {
-      const aiRes = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
-        model: modelToUse,
+      const result = await executeWithFallback({
         messages: [{ role: 'system', content: systemPromptFull }, ...recentHistory],
-        temperature: 0.7, max_tokens: 1024,
-      }, {
-        headers: { 'Authorization': `Bearer ${config.openRouterKey}`, 'Content-Type': 'application/json' },
+        isVip: true,
+        preferredModelId: modelToUse,
+        temperature: 0.7,
+        maxTokens: 1024,
       });
-      const msg = aiRes.data.choices[0].message;
+      const msg = result.msg;
       aiContent = msg?.content || '';
-      tokensUsed = aiRes.data.usage?.total_tokens || Math.ceil(aiContent.length / 4);
+      actualModelUsed = result.usedModel;
+      tokensUsed = result.usage?.total_tokens || Math.ceil(aiContent.length / 4);
     } catch (e) {
       console.error('[CharAI] AI request failed:', e.message);
       await message.reply('حدث خطأ في الذكاء الاصطناعي، حاول مرة أخرى.');
@@ -236,7 +393,7 @@ async function handleCharacterAI(message, charConfig) {
     userData.history.push({ role: 'assistant', content: aiContent });
     if (userData.history.length > 30) userData.history = userData.history.slice(-30);
     saveCharUserData(guildId, userId, userData);
-    _updateCharUsage(guildId, tokensUsed, 1, modelToUse, false);
+    _updateCharUsage(guildId, tokensUsed, 1, actualModelUsed, false);
     if (features.generateImages) {
       const imgMatch = aiContent.match(/\[generate_image:\s*([^\]]+)\]/);
       if (imgMatch) {

@@ -1,4 +1,5 @@
 import type { GuildId, UserId } from "./types.js";
+export type { GuildId, UserId };
 
 export interface IUserRepo {
   getAll(): Promise<unknown[]>;
@@ -96,6 +97,8 @@ export interface IAIConversationRepo {
   getByGuildUser(guildId: GuildId, userId: UserId): Promise<unknown[]>;
   save(id: string, conv: unknown): Promise<void>;
   delete(id: string): Promise<void>;
+  getMessages(conversationId: string): Promise<unknown[]>;
+  addMessage(conversationId: string, message: unknown): Promise<void>;
 }
 
 export interface IServerMemoryRepo {
