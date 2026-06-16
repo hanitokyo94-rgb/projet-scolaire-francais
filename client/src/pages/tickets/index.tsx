@@ -21,10 +21,13 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { ImageUploader } from "@/components/ui/image-uploader";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { SkeletonSettings, doneLoading } from "@/components/ui/skeleton";
 import TicketOverview from "./TicketOverview";
 import TicketList from "./TicketList";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ReadOnlyBanner } from "@/components/permission-gate";
 
 const STEPS = [
   { id: 1, label: "المظهر",      labelEn: "Appearance" },
@@ -38,6 +41,8 @@ const STEPS = [
 export default function TicketSettings() {
   const { isDark, colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
+  const { canManage } = usePermissions(guildId);
+  const readOnly = !canManage("manage_tickets");
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
   const { toast } = useToast();
   const [view, setView] = useState<"list" | "edit" | "overview">("list");
@@ -194,7 +199,7 @@ export default function TicketSettings() {
   }, [guildId]);
 
   const handleFinish = async () => {
-    if (!guildId) return;
+    if (!guildId || readOnly) return;
     setIsSaving(true);
     try {
       const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
@@ -228,6 +233,7 @@ export default function TicketSettings() {
   };
 
   const deletePanel = async (id: string) => {
+    if (readOnly) return;
     try {
       const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
       await axios.delete(`/api/tickets/${guildId}/${id}`, {
@@ -368,6 +374,7 @@ export default function TicketSettings() {
         }}
         onDeletePanel={deletePanel}
         onViewOverview={() => { loadStats(); setView("overview"); }}
+        readOnly={readOnly}
       />
     );
   }
@@ -487,13 +494,13 @@ export default function TicketSettings() {
                       <h3 className={`font-medium text-sm ${isAr ? "text-right" : "text-left"}`}>{isAr ? "رابط الصورة" : "Image URL"}</h3>
                       <div className="flex gap-2">
                         <Input value={config.imageUrl || ""} onChange={(e) => setConfig({ ...config, imageUrl: e.target.value })} className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`} />
-                        <div className="relative shrink-0">
-                          <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (file) { try { setConfig({ ...config, imageUrl: await uploadFile(file) }); toast({ title: "Uploaded" }); } catch { toast({ variant: "destructive", title: "Error" }); } }
-                          }} />
-                          <Button variant="outline" className="h-11 px-4 rounded-xl" style={{ borderColor: colors.border }}><ImagePlus className="w-4 h-4" /></Button>
-                        </div>
+                        <ImageUploader
+                          isInline
+                          value={config.imageUrl || ""}
+                          onChange={(url) => setConfig({ ...config, imageUrl: url })}
+                          category="tickets"
+                          className="h-11 w-11"
+                        />
                       </div>
                     </div>
                   )}
@@ -554,13 +561,13 @@ export default function TicketSettings() {
                           <div className="flex gap-2">
                             <Input value={(row.nameField.includes("author") ? emb.author?.name : emb.footer?.text) || ""}
                               onChange={(e) => updateEmbed(i, row.nameField, e.target.value)} className={inputClass + " flex-1 h-9"} />
-                            <div className="relative shrink-0">
-                              <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={async (e) => {
-                                const file = e.target.files?.[0];
-                                if (file) { try { updateEmbed(i, row.fileField, await uploadFile(file)); } catch { toast({ variant: "destructive", title: "Error" }); } }
-                              }} />
-                              <Button variant="outline" size="icon" className="h-9 w-9" style={{ borderColor: colors.border }}><ImagePlus className="w-3 h-3" /></Button>
-                            </div>
+                            <ImageUploader
+                              isInline
+                              value={(row.fileField.includes("author") ? emb.author?.icon_url : emb.footer?.icon_url) || ""}
+                              onChange={(url) => updateEmbed(i, row.fileField, url)}
+                              category="tickets"
+                              className="h-9 w-9"
+                            />
                           </div>
                         </div>
                       ))}
@@ -574,13 +581,13 @@ export default function TicketSettings() {
                             <Label className="text-[10px]" style={subColor}>{img.label}</Label>
                             <div className="flex gap-1.5">
                               <Input value={emb[img.field] || ""} onChange={(e) => updateEmbed(i, img.field, e.target.value)} className={inputClass + " flex-1 h-9"} />
-                              <div className="relative shrink-0">
-                                <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={async (e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) { try { updateEmbed(i, img.field, await uploadFile(file)); } catch { toast({ variant: "destructive", title: "Error" }); } }
-                                }} />
-                                <Button variant="outline" size="icon" className="h-9 w-9" style={{ borderColor: colors.border }}><ImagePlus className="w-3 h-3" /></Button>
-                              </div>
+                              <ImageUploader
+                                isInline
+                                value={emb[img.field] || ""}
+                                onChange={(url) => updateEmbed(i, img.field, url)}
+                                category="tickets"
+                                className="h-9 w-9"
+                              />
                             </div>
                           </div>
                         ))}
@@ -1046,19 +1053,13 @@ export default function TicketSettings() {
                                 placeholder="https://..."
                                 className={inputClass + " flex-1 h-9"}
                               />
-                              <div className="relative shrink-0">
-                                <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={async (e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) {
-                                    try {
-                                      const url = await uploadFile(file);
-                                      setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), [img.field]: url } });
-                                      toast({ title: "Uploaded" });
-                                    } catch { toast({ variant: "destructive", title: "Error" }); }
-                                  }
-                                }} />
-                                <Button variant="outline" size="icon" className="h-9 w-9" style={{ borderColor: colors.border }}><ImagePlus className="w-3 h-3" /></Button>
-                              </div>
+                              <ImageUploader
+                                isInline
+                                value={config.welcomeEmbed?.[img.field] || ""}
+                                onChange={(url) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), [img.field]: url } })}
+                                category="tickets"
+                                className="h-9 w-9"
+                              />
                             </div>
                           </div>
                         ))}
@@ -1083,19 +1084,13 @@ export default function TicketSettings() {
                                 placeholder="https://..."
                                 className={inputClass + " flex-1 h-9"}
                               />
-                              <div className="relative shrink-0">
-                                <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={async (e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) {
-                                    try {
-                                      const url = await uploadFile(file);
-                                      setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), footerIconUrl: url } });
-                                      toast({ title: "Uploaded" });
-                                    } catch { toast({ variant: "destructive", title: "Error" }); }
-                                  }
-                                }} />
-                                <Button variant="outline" size="icon" className="h-9 w-9" style={{ borderColor: colors.border }}><ImagePlus className="w-3 h-3" /></Button>
-                              </div>
+                              <ImageUploader
+                                isInline
+                                value={config.welcomeEmbed?.footerIconUrl || ""}
+                                onChange={(url) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), footerIconUrl: url } })}
+                                category="tickets"
+                                className="h-9 w-9"
+                              />
                             </div>
                           </div>
                         </div>

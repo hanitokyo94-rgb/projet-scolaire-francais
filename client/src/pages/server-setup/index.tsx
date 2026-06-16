@@ -11,6 +11,8 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { getServerSetupT } from "./constants";
 import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import { LanguageSelect } from "./components/LanguageSelect";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ReadOnlyBanner } from "@/components/permission-gate";
 
 export default function ServerSetup() {
   const { isDark, colors } = useAppTheme();
@@ -25,6 +27,8 @@ export default function ServerSetup() {
   }, []);
 
   const { guildId } = useParams<{ guildId: string }>();
+  const { canManage } = usePermissions(guildId);
+  const readOnly = !canManage("manage_server_setup");
   const { toast } = useToast();
   const [showProModal, setShowProModal] = useState(false);
   const [proModalPlan, setProModalPlan] = useState<"PRO" | "MAX">("PRO");
@@ -112,7 +116,7 @@ export default function ServerSetup() {
   }, [loadingSub, subscription, initialSettings?.plan]);
 
   const handleSave = async (currentSettings?: any) => {
-    if (!guildId) return;
+    if (!guildId || readOnly) return;
     const s = currentSettings || settings;
     setIsSaving(true);
     try {
@@ -159,6 +163,8 @@ export default function ServerSetup() {
     <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }}>
       <div className="p-4 md:p-8 pb-32">
         <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto space-y-4">
+
+          {readOnly && <ReadOnlyBanner lang={lang} />}
 
           <div className="flex items-center justify-between p-6 rounded-2xl transition-all" style={cardStyle} dir={isAr ? "rtl" : "ltr"}>
             <Switch checked={settings.enabled} onCheckedChange={onSwitchChange} className="data-[state=checked]:bg-orange-500" />

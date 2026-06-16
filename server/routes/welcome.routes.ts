@@ -5,6 +5,7 @@ import { repos } from "../../shared/repos/registry.js";
 import path from "path";
 import fs from "fs";
 import { auditGuildAction } from "../lib/audit.js";
+import { getObjectStorage } from "../lib/object-storage.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
 
@@ -23,32 +24,66 @@ export function registerWelcomeRoutes(app: Express): void {
       const cfg = (await repos.welcomeRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
       const bgPath = (cfg?.backgroundUrl ?? (cfg?.config as any)?.image?.backgroundPath) as string | undefined;
       if (!bgPath) return res.status(404).end();
-      const imgPath = path.join(process.cwd(), "uploads", "welcome", path.basename(bgPath));
-      if (!fs.existsSync(imgPath)) return res.status(404).end();
-      res.sendFile(imgPath);
+
+      if (bgPath.startsWith("http")) {
+        return res.redirect(bgPath);
+      }
+
+      const filename = path.basename(bgPath);
+      const imgPath = path.join(process.cwd(), "uploads", "welcome", filename);
+      if (fs.existsSync(imgPath)) {
+        return res.sendFile(imgPath);
+      }
+
+      const isS3Configured = !!(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY && process.env.S3_SECRET_KEY);
+      if (isS3Configured) {
+        const storage = getObjectStorage();
+        const key = `uploads/welcome/${filename}`;
+        try {
+          const buffer = await storage.get(key);
+          const ext = path.extname(filename).toLowerCase();
+          const mime = ext === ".png" ? "image/png" : ext === ".gif" ? "image/gif" : "image/jpeg";
+          res.setHeader("Content-Type", mime);
+          return res.send(buffer);
+        } catch (err) {
+          return res.status(404).end();
+        }
+      }
+
+      return res.status(404).end();
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
   app.post("/api/welcome/upload-bg", requireAuth, requireGuildAccess, requireDashboardPermission("manage_welcome"), (req: any, res) => {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
       const multer = require("multer");
-      const imageDir = path.join(process.cwd(), "uploads", "welcome");
-      if (!fs.existsSync(imageDir)) fs.mkdirSync(imageDir, { recursive: true });
-
-      const guildId = (req.query?.guildId || req.body?.guildId || Date.now()) as string;
-      const storage = multer.diskStorage({
-        destination: (_req: any, _file: any, cb: any) => cb(null, imageDir),
-        filename: (_req: any, file: any, cb: any) => {
-          const ext = path.extname(file.originalname).toLowerCase() || ".png";
-          cb(null, `bg_${guildId}${ext}`);
-        },
-      });
-      const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } }).single("file");
-      upload(req, res, (err: any) => {
+      const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } }).single("file");
+      
+      upload(req, res, async (err: any) => {
         if (err) return res.status(400).json({ error: err.message });
         if (!req.file) return res.status(400).json({ error: "No file uploaded" });
-        res.json({ path: req.file.filename, success: true });
+
+        const guildId = (req.query?.guildId || req.body?.guildId || Date.now()) as string;
+        const ext = path.extname(req.file.originalname).toLowerCase() || ".png";
+        const filename = `bg_${guildId}${ext}`;
+        const key = `uploads/welcome/${filename}`;
+
+        const isS3Configured = !!(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY && process.env.S3_SECRET_KEY);
+
+        try {
+          if (isS3Configured) {
+            const storage = getObjectStorage();
+            await storage.put(key, req.file.buffer, req.file.mimetype);
+          } else {
+            const imageDir = path.join(process.cwd(), "uploads", "welcome");
+            if (!fs.existsSync(imageDir)) fs.mkdirSync(imageDir, { recursive: true });
+            fs.writeFileSync(path.join(imageDir, filename), req.file.buffer);
+          }
+          res.json({ path: filename, success: true });
+        } catch (uploadErr: any) {
+          console.error("Welcome bg upload error:", uploadErr);
+          res.status(500).json({ error: uploadErr.message });
+        }
       });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });

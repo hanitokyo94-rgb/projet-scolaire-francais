@@ -8,6 +8,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "baseUrl": ".",
+    "jsx": "react-jsx",
     "types": ["node", "vite/client"],
     "paths": {
       "@/*": ["./client/src/*"],

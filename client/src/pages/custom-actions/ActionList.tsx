@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Zap, Trash2 } from "lucide-react";
+import { ReadOnlyBanner } from "@/components/permission-gate";
 
 export default function ActionList({
   panels, channels, isAr, colors, cardStyle, subColor,
-  setConfig, setView, setStep, deletePanel, defaultConfig,
+  setConfig, setView, setStep, deletePanel, defaultConfig, readOnly = false,
 }: {
   panels: any[]; channels: any[]; isAr: boolean;
   colors: any; cardStyle: any; subColor: any;
@@ -13,20 +14,24 @@ export default function ActionList({
   setStep: (s: number) => void;
   deletePanel: (id: string) => void;
   defaultConfig: (count: number) => any;
+  readOnly?: boolean;
 }) {
   return (
     <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
       <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto p-4 md:p-8 pb-32">
+        {readOnly && <ReadOnlyBanner lang={isAr ? "ar" : "en"} />}
         <div className="flex justify-between items-center mb-4">
-          <Button
-            onClick={() => { setConfig(defaultConfig(panels.length)); setView("edit"); setStep(1); }}
-            disabled={panels.length >= 20}
-            className="rounded-full px-6 h-11 gap-2"
-            style={{ background: panels.length >= 20 ? (colors.bg === "#000" ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)") : colors.text, color: panels.length >= 20 ? colors.sub : colors.bg }}
-          >
-            <PlusCircle className="w-4 h-4" />
-            {isAr ? "إنشاء Action" : "New Action"}
-          </Button>
+          {!readOnly ? (
+            <Button
+              onClick={() => { setConfig(defaultConfig(panels.length)); setView("edit"); setStep(1); }}
+              disabled={panels.length >= 20}
+              className="rounded-full px-6 h-11 gap-2"
+              style={{ background: panels.length >= 20 ? (colors.bg === "#000" ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)") : colors.text, color: panels.length >= 20 ? colors.sub : colors.bg }}
+            >
+              <PlusCircle className="w-4 h-4" />
+              {isAr ? "إنشاء Action" : "New Action"}
+            </Button>
+          ) : <div />}
           <div className={isAr ? "text-right" : "text-left"}>
             <h2 className="font-bold text-base">{isAr ? "الإجراءات المخصصة" : "Custom Actions"}</h2>
             <p className="text-[11px]" style={subColor}>
@@ -65,12 +70,14 @@ export default function ActionList({
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" className="text-red-500/60 hover:text-red-500 h-8 w-8" onClick={() => deletePanel(panel.id)}>
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
+                  {!readOnly && (
+                    <Button variant="ghost" size="icon" className="text-red-500/60 hover:text-red-500 h-8 w-8" onClick={() => deletePanel(panel.id)}>
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  )}
                   <Button variant="outline" className="rounded-xl h-8 text-xs gap-1.5" style={{ borderColor: colors.border, color: colors.text }}
                     onClick={() => { setConfig({ ...defaultConfig(panels.length), ...panel }); setView("edit"); setStep(1); }}>
-                    {isAr ? "تعديل" : "Edit"}
+                    {readOnly ? (isAr ? "عرض" : "View") : (isAr ? "تعديل" : "Edit")}
                   </Button>
                 </div>
               </div>

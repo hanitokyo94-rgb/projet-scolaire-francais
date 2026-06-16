@@ -2,6 +2,14 @@
 import { initTracing } from "../shared/observability/tracing.js";
 initTracing().catch(() => { /* graceful no-op */ });
 
+if (
+  process.env.NODE_ENV !== "production" ||
+  process.env.PORT === "1096" ||
+  process.env.DISCORD_REDIRECT_URI?.includes("localhost")
+) {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+}
+
 import path from "path";
 import fs from "fs";
 import { execSync, spawnSync } from "child_process";
@@ -308,6 +316,27 @@ app.use(
   "/uploads/tickets",
   express.static(path.join(process.cwd(), "uploads", "tickets"))
 );
+
+// Fallback: serve from S3/R2 if not found locally
+app.use("/uploads", async (req, res, next) => {
+  const isS3Configured = !!(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY && process.env.S3_SECRET_KEY);
+  if (isS3Configured) {
+    try {
+      const { getObjectStorage } = await import("./lib/object-storage.js");
+      const storage = getObjectStorage();
+      const key = `uploads${req.path}`;
+      const buffer = await storage.get(key);
+      const ext = path.extname(req.path).toLowerCase();
+      const mime = ext === ".png" ? "image/png" : ext === ".gif" ? "image/gif" : ext === ".jpeg" || ext === ".jpg" ? "image/jpeg" : "application/octet-stream";
+      res.setHeader("Content-Type", mime);
+      res.setHeader("Cache-Control", "public, max-age=604800"); // 7 days
+      return res.send(buffer);
+    } catch (err) {
+      // Fall through to next (404)
+    }
+  }
+  next();
+});
 
 // Block direct access to sensitive files
 app.use((req: Request, res: Response, next: NextFunction) => {

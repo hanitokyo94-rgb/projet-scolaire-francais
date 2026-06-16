@@ -33,6 +33,32 @@ interface AuditLogEntry {
   detail?: any;
 }
 
+const translations = {
+  ar: {
+    title: "سجل لوحة التحكم",
+    subtitle: "سجل كامل للعمليات والتغييرات التي تمت عبر لوحة التحكم من قبل الإداريين.",
+    userHeader: "المستخدم",
+    actionHeader: "إجراء",
+    dateHeader: "التاريخ",
+    noLogs: "لا توجد سجلات عمل بعد في هذا السيرفر.",
+    failedLoad: "فشل تحميل سجلات النشاط.",
+    unknownAction: "إجراء غير معروف",
+    loading: "جاري تحميل السجلات..."
+  },
+  en: {
+    title: "Dashboard Action Log",
+    subtitle: "A complete list of settings updates and actions performed in the guild dashboard.",
+    userHeader: "User",
+    actionHeader: "Action",
+    dateHeader: "Date",
+    noLogs: "No actions have been logged in this server yet.",
+    failedLoad: "Failed to load activity logs.",
+    unknownAction: "Unknown Action",
+    loading: "Loading logs..."
+  }
+};
+
+
 export default function LogsPage() {
   const { guildId } = useParams<{ guildId?: string }>();
   const { colors, isDark } = useAppTheme();
@@ -49,30 +75,7 @@ export default function LogsPage() {
     return () => window.removeEventListener("lang-change", handleLangChange as EventListener);
   }, []);
 
-  const t = {
-    ar: {
-      title: "سجل لوحة التحكم",
-      subtitle: "سجل كامل للعمليات والتغييرات التي تمت عبر لوحة التحكم من قبل الإداريين.",
-      userHeader: "المستخدم",
-      actionHeader: "إجراء",
-      dateHeader: "التاريخ",
-      noLogs: "لا توجد سجلات عمل بعد في هذا السيرفر.",
-      failedLoad: "فشل تحميل سجلات النشاط.",
-      unknownAction: "إجراء غير معروف",
-      loading: "جاري تحميل السجلات..."
-    },
-    en: {
-      title: "Dashboard Action Log",
-      subtitle: "A complete list of settings updates and actions performed in the guild dashboard.",
-      userHeader: "User",
-      actionHeader: "Action",
-      dateHeader: "Date",
-      noLogs: "No actions have been logged in this server yet.",
-      failedLoad: "Failed to load activity logs.",
-      unknownAction: "Unknown Action",
-      loading: "Loading logs..."
-    }
-  }[lang as "ar" | "en"] || t.en;
+  const t = translations[lang as "ar" | "en"] ?? translations.en;
 
   useEffect(() => {
     const fetchLogs = async () => {
@@ -139,13 +142,13 @@ export default function LogsPage() {
 
   return (
     <div
-      className="w-full min-h-screen p-4 md:p-8 font-sans transition-colors duration-300"
+      className="w-full min-h-screen font-sans transition-colors duration-300"
       style={{ background: colors.bg, color: colors.text }}
       dir={isAr ? "rtl" : "ltr"}
     >
-      <div className="max-w-5xl mx-auto space-y-6">
-        {/* Header Section */}
-        <div className="space-y-1.5 text-right">
+      {/* Sticky top header with backdrop blur */}
+      <div className="sticky top-0 z-10 px-4 md:px-8 py-4 backdrop-blur-xl" style={{ background: isDark ? "rgba(17,17,17,0.75)" : "rgba(255,255,255,0.75)", borderBottom: `1px solid ${colors.border}` }}>
+        <div className={`max-w-5xl mx-auto flex flex-col gap-1.5 ${isAr ? "text-right" : "text-left"}`}>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight" style={{ color: colors.text }}>
             {t.title}
           </h1>
@@ -153,104 +156,108 @@ export default function LogsPage() {
             {t.subtitle}
           </p>
         </div>
+      </div>
 
-        {/* Content Section */}
-        <div
-          className="rounded-2xl border overflow-hidden transition-all duration-300"
-          style={{
-            background: colors.card,
-            borderColor: colors.border,
-            boxShadow: "0 4px 30px rgba(0, 0, 0, 0.03)"
-          }}
-        >
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
-              <p className="text-sm font-medium" style={{ color: colors.sub }}>
-                {t.loading}
-              </p>
-            </div>
-          ) : error ? (
-            <div className="flex items-center justify-center py-20">
-              <p className="text-red-500 font-semibold">{error}</p>
-            </div>
-          ) : logs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-3">
-              <Clock className="w-10 h-10" style={{ color: colors.sub }} />
-              <p className="text-sm font-medium" style={{ color: colors.sub }}>
-                {t.noLogs}
-              </p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr
-                    className="border-b text-xs font-semibold uppercase tracking-wider text-right"
-                    style={{
-                      borderColor: colors.border,
-                      background: isDark ? "rgba(255, 255, 255, 0.01)" : "rgba(0, 0, 0, 0.01)",
-                      color: colors.sub
-                    }}
-                  >
-                    <th className="px-6 py-4">{t.userHeader}</th>
-                    <th className="px-6 py-4">{t.actionHeader}</th>
-                    <th className="px-6 py-4">{t.dateHeader}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {logs.map((entry, idx) => (
-                    <motion.tr
-                      key={entry._id || idx}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: idx * 0.02, duration: 0.2 }}
-                      className="border-b hover:bg-black/5 dark:hover:bg-white/5 transition-all text-sm text-right align-middle"
-                      style={{ borderColor: colors.border }}
+      <div className="p-4 md:p-8 pb-32">
+        <div className="max-w-5xl mx-auto space-y-6">
+          {/* Content Section */}
+          <div
+            className="rounded-2xl border overflow-hidden transition-all duration-300"
+            style={{
+              background: colors.card,
+              borderColor: colors.border,
+              boxShadow: "0 4px 30px rgba(0, 0, 0, 0.03)"
+            }}
+          >
+            {isLoading ? (
+              <div className="flex flex-col items-center justify-center py-20 gap-4">
+                <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+                <p className="text-sm font-medium" style={{ color: colors.sub }}>
+                  {t.loading}
+                </p>
+              </div>
+            ) : error ? (
+              <div className="flex items-center justify-center py-20">
+                <p className="text-red-500 font-semibold">{error}</p>
+              </div>
+            ) : logs.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-20 gap-3">
+                <Clock className="w-10 h-10 animate-pulse" style={{ color: colors.sub }} />
+                <p className="text-sm font-medium" style={{ color: colors.sub }}>
+                  {t.noLogs}
+                </p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr
+                      className={`border-b text-xs font-bold uppercase tracking-wider ${isAr ? "text-right" : "text-left"}`}
+                      style={{
+                        borderColor: colors.border,
+                        background: isDark ? "rgba(255, 255, 255, 0.01)" : "rgba(0, 0, 0, 0.01)",
+                        color: colors.sub
+                      }}
                     >
-                      {/* User Column */}
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3 justify-start dir-ltr:justify-start">
-                          <img
-                            src={getAvatarUrl(entry)}
-                            alt={entry.actorUsername}
-                            className="w-10 h-10 rounded-full object-cover shrink-0 border"
-                            style={{ borderColor: colors.border }}
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = `https://cdn.discordapp.com/embed/avatars/0.png`;
-                            }}
-                          />
-                          <div className="text-right flex flex-col">
-                            <span className="font-semibold" style={{ color: colors.text }}>
-                              {entry.actorUsername}
-                            </span>
-                            <span className="text-[11px] font-mono mt-0.5" style={{ color: colors.sub }}>
-                              {entry.actorId}
+                      <th className="px-6 py-4">{t.userHeader}</th>
+                      <th className="px-6 py-4">{t.actionHeader}</th>
+                      <th className="px-6 py-4">{t.dateHeader}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {logs.map((entry, idx) => (
+                      <motion.tr
+                        key={entry._id || idx}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.02, duration: 0.2 }}
+                        className={`border-b hover:bg-black/5 dark:hover:bg-white/5 transition-all text-sm align-middle ${isAr ? "text-right" : "text-left"}`}
+                        style={{ borderColor: colors.border }}
+                      >
+                        {/* User Column */}
+                        <td className="px-6 py-4">
+                          <div className={`flex items-center gap-3 ${isAr ? "flex-row-reverse justify-start" : "flex-row justify-start"}`}>
+                            <img
+                              src={getAvatarUrl(entry)}
+                              alt={entry.actorUsername}
+                              className="w-10 h-10 rounded-full object-cover shrink-0 border shadow-sm"
+                              style={{ borderColor: colors.border }}
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = `https://cdn.discordapp.com/embed/avatars/0.png`;
+                              }}
+                            />
+                            <div className={`flex flex-col ${isAr ? "text-right" : "text-left"}`}>
+                              <span className="font-semibold" style={{ color: colors.text }}>
+                                {entry.actorUsername}
+                              </span>
+                              <span className="text-[11px] font-mono mt-0.5" style={{ color: colors.sub }}>
+                                {entry.actorId}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Action Column */}
+                        <td className="px-6 py-4">
+                          <div className={`flex items-center gap-2.5 ${isAr ? "flex-row-reverse justify-start" : "flex-row justify-start"}`}>
+                            {getActionIcon(entry.action)}
+                            <span className="font-medium" style={{ color: colors.text }}>
+                              {entry.action}
                             </span>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Action Column */}
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2.5 justify-start">
-                          {getActionIcon(entry.action)}
-                          <span className="font-medium" style={{ color: colors.text }}>
-                            {entry.action}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Date Column */}
-                      <td className="px-6 py-4 text-xs font-medium" style={{ color: colors.sub }}>
-                        {formatDate(entry.timestamp)}
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                        {/* Date Column */}
+                        <td className="px-6 py-4 text-xs font-semibold" style={{ color: colors.sub }}>
+                          {formatDate(entry.timestamp)}
+                        </td>
+                      </motion.tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

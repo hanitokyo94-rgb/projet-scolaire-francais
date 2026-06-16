@@ -540,6 +540,8 @@ export function AppSidebar() {
       s.selectedGuildId = urlGuildId;
       localStorage.setItem("auth_session", JSON.stringify(s));
       setRenderTick(t => t + 1);
+      window.dispatchEvent(new CustomEvent("guilds-changed"));
+      window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
     }
   }, [urlGuildId]);
 

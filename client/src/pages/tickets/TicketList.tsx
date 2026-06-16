@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Ticket, BarChart3, PlusCircle, Trash2, Settings } from "lucide-react";
+import { ReadOnlyBanner } from "@/components/permission-gate";
 
 interface TicketListProps {
   isAr: boolean;
@@ -13,25 +14,29 @@ interface TicketListProps {
   onEditPanel: (panel: any) => void;
   onDeletePanel: (id: string) => void;
   onViewOverview: () => void;
+  readOnly?: boolean;
 }
 
 export default function TicketList({
   isAr, colors, panels, isMaxActive, subColor, cardStyle,
-  onNewPanel, onEditPanel, onDeletePanel, onViewOverview,
+  onNewPanel, onEditPanel, onDeletePanel, onViewOverview, readOnly = false,
 }: TicketListProps) {
   return (
     <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
       <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto p-4 md:p-8 pb-32">
+        {readOnly && <ReadOnlyBanner lang={isAr ? "ar" : "en"} />}
         <div className="flex justify-between items-center mb-4">
           <Button variant="outline" onClick={onViewOverview}
             className="rounded-full px-4 h-9 gap-2 text-xs" style={{ borderColor: colors.border, color: colors.sub }}>
             <BarChart3 className="w-3.5 h-3.5" />
             {isAr ? "إحصائيات" : "Overview"}
           </Button>
-          <Button onClick={onNewPanel} className="rounded-full px-6 h-11 gap-2" style={{ background: colors.text, color: colors.bg }}>
-            <PlusCircle className="w-4 h-4" />
-            {isAr ? "إنشاء لوحة" : "New Panel"}
-          </Button>
+          {!readOnly && (
+            <Button onClick={onNewPanel} className="rounded-full px-6 h-11 gap-2" style={{ background: colors.text, color: colors.bg }}>
+              <PlusCircle className="w-4 h-4" />
+              {isAr ? "إنشاء لوحة" : "New Panel"}
+            </Button>
+          )}
         </div>
         <div className="space-y-3">
           {panels.length === 0 ? (

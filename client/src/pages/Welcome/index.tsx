@@ -18,6 +18,7 @@ import ImagePreview from "./components/ImagePreview";
 import { Card, Hdr, TRow, Inp, TA, TT, Vars, EP, CP } from "./components/UI";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
+import { ImageUploader } from "@/components/ui/image-uploader";
 
 /* ─── Main ─────────────────────────────────────────────────────── */
 export default function Welcomesettings() {
@@ -537,24 +538,21 @@ export default function Welcomesettings() {
                                     color: !s.image.useDefault ? "white" : colors.sub,
                                     boxShadow: !s.image.useDefault ? `0 1px 4px ${O}40` : "none",
                                   }}>
-                                  <ImageIcon className="w-3.5 h-3.5" />{_("رابط مخصص", "Custom URL")}
+                                  <ImageIcon className="w-3.5 h-3.5" />{_("صورة مخصصة", "Custom Image")}
                                 </button>
                               </div>
                               {!s.image.useDefault && (
                                 <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="space-y-1.5">
-                                  <label className="text-xs font-medium" style={{ color: colors.sub }}>{_("رابط صورة الخلفية", "Background Image URL")}</label>
-                                  <div className="flex gap-2">
-                                    <Inp value={s.image.backgroundPath}
-                                      onChange={e => { setImg({ backgroundPath: e.target.value }); setBgUrl(e.target.value); }}
-                                      style={{ background: ibg, border: `1px solid ${colors.border}`, color: colors.text }}
-                                      placeholder="https://example.com/background.png" dir="ltr" />
-                                    {s.image.backgroundPath && (
-                                      <button onClick={() => { setImg({ backgroundPath: "", useDefault: true }); setBgUrl(""); }}
-                                        className="text-red-400 hover:text-red-500 transition-colors px-2 hover:bg-red-500/10 rounded-xl">
-                                        <Trash2 className="w-4 h-4" />
-                                      </button>
-                                    )}
-                                  </div>
+                                  <label className="text-xs font-medium" style={{ color: colors.sub }}>{_("صورة الخلفية", "Background Image")}</label>
+                                  <ImageUploader
+                                    value={s.image.backgroundPath}
+                                    onChange={(url) => {
+                                      setImg({ backgroundPath: url });
+                                      setBgUrl(url);
+                                    }}
+                                    category="welcome"
+                                    placeholder={_("رفع صورة الخلفية", "Upload Background Image")}
+                                  />
                                 </motion.div>
                               )}
                             </div>

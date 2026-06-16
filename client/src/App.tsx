@@ -1,5 +1,5 @@
 import { Switch, Route, useLocation, useParams } from "wouter";
-import { useEffect, useState, createContext, useContext } from "react";
+import { useEffect, useState, createContext, useContext, Component } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -33,6 +33,55 @@ import PermissionsPage from "@/pages/Permissions";
 import { setSession, getSession, isAuthenticated } from "@/lib/auth";
 import React from "react";
 import { AnimatePresence } from "framer-motion";
+
+// ── Page-level Error Boundary ─────────────────────────────────────────────────
+// Catches any runtime error thrown during rendering and shows a helpful UI
+// instead of a completely blank/black screen. The sidebar and header remain
+// intact so the user can navigate away.
+interface EBState { hasError: boolean; error: Error | null; location: string }
+class PageErrorBoundary extends Component<{ children: React.ReactNode; location: string }, EBState> {
+  constructor(props: any) {
+    super(props);
+    this.state = { hasError: false, error: null, location: props.location };
+  }
+
+  static getDerivedStateFromProps(props: { location: string }, state: EBState) {
+    // Reset when the user navigates to a different page
+    if (state.hasError && props.location !== state.location) {
+      return { hasError: false, error: null, location: props.location };
+    }
+    return { location: props.location };
+  }
+
+  static getDerivedStateFromError(error: Error): Partial<EBState> {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    console.error("[PageErrorBoundary] caught:", error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh", gap: 16, padding: 32 }}>
+          <div style={{ fontSize: 40 }}>⚠️</div>
+          <p style={{ fontWeight: 700, fontSize: 18, color: "#E8380D", textAlign: "center" }}>Something went wrong</p>
+          <p style={{ fontSize: 13, color: "#888", textAlign: "center", maxWidth: 400 }}>
+            {this.state.error?.message || "An unexpected error occurred in this page."}
+          </p>
+          <button
+            onClick={() => this.setState({ hasError: false, error: null })}
+            style={{ marginTop: 8, padding: "10px 24px", borderRadius: 12, background: "#E8380D", color: "#fff", fontWeight: 600, border: "none", cursor: "pointer", fontSize: 14 }}
+          >
+            Try Again
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 // Navigation context for loading state
 const NavigationContext = createContext<{
@@ -93,8 +142,22 @@ function GuildProtectedRoute({
   return <GuildAccessGuard guildId={guildId} component={Component} />;
 }
 
-// Persist access confirmation across remounts — keyed by guildId
-const confirmedGuilds = new Map<string, true>();
+// Persist access confirmation across remounts using sessionStorage so it
+// survives React re-renders AND page refreshes (but resets on tab close).
+function isGuildConfirmed(guildId: string): boolean {
+  try {
+    return sessionStorage.getItem(`guild_access_${guildId}`) === "1";
+  } catch {
+    return false;
+  }
+}
+function confirmGuild(guildId: string): void {
+  try {
+    sessionStorage.setItem(`guild_access_${guildId}`, "1");
+  } catch {
+    // ignore — sessionStorage unavailable in some private-browsing modes
+  }
+}
 
 function GuildAccessGuard({
   guildId,
@@ -105,66 +168,84 @@ function GuildAccessGuard({
 }) {
   const [, navigate] = useLocation();
   const session = getSession();
+  const isDefaultServer = guildId === "default_server";
 
-  const { data: guilds, isPending, isError } = useQuery<any[]>({
-    queryKey: ["/api/guilds"],
-    enabled: !!session,
-    staleTime: 5 * 60_000,
-    gcTime: 10 * 60_000,
-    retry: 3,
+  // Initial state reads from sessionStorage so Refresh doesn't clear it
+  const [isAllowed, setIsAllowed] = useState<boolean | null>(() => {
+    if (!guildId) return false;
+    if (isDefaultServer) return true;
+    return isGuildConfirmed(guildId) ? true : null;
   });
 
+  // Query permissions for this specific guild — skip if already confirmed
+  const { data: perms, error, isPending, isError } = useQuery<any, Error>({
+    queryKey: [`/api/guilds/${guildId}/permissions/my`],
+    enabled: !!session && !!guildId && !isDefaultServer && !isGuildConfirmed(guildId!),
+    staleTime: 5 * 60_000,
+    gcTime: 10 * 60_000,
+    retry: (failureCount, error: any) => {
+      // Don't retry on 403 Forbidden
+      if (error?.message?.startsWith("403")) return false;
+      return failureCount < 2;
+    },
+  });
+
+  // Single merged effect — eliminates race condition between two competing effects
   useEffect(() => {
-    if (isPending || !guilds) return;
+    if (!session) {
+      navigate("/");
+      return;
+    }
 
     if (!guildId) {
-      if (!confirmedGuilds.has("no-guild")) navigate("/dashboard");
+      navigate("/dashboard");
       return;
     }
 
-    // Always allow built-in default server
-    if (guildId === "default_server") {
-      confirmedGuilds.set(guildId, true);
+    if (isDefaultServer) {
+      setIsAllowed(true);
       return;
     }
 
-    const hasAccess = guilds.some((g: any) => g.id === guildId);
-    if (hasAccess) {
-      confirmedGuilds.set(guildId, true);
-    } else if (!confirmedGuilds.has(guildId)) {
-      // Only redirect if guilds actually loaded with data (not empty race condition)
-      if (guilds.length > 0) {
-        console.warn(`[GuildGuard] Access denied to guild ${guildId}`);
+    // Already confirmed via sessionStorage — nothing to do
+    if (isGuildConfirmed(guildId)) {
+      setIsAllowed(true);
+      return;
+    }
+
+    // Still waiting for the permissions query
+    if (isPending) return;
+
+    if (perms) {
+      confirmGuild(guildId);
+      setIsAllowed(true);
+    } else if (isError) {
+      if (error?.message?.startsWith("403")) {
+        console.warn(`[GuildGuard] Access denied to guild ${guildId}:`, error.message);
         navigate("/dashboard");
+        setIsAllowed(false);
+      } else {
+        // Network / 500 errors — allow access as fallback to avoid locking users out
+        console.error(`[GuildGuard] Query error for guild ${guildId}:`, error.message);
+        confirmGuild(guildId);
+        setIsAllowed(true);
       }
+    } else {
+      // Query finished but returned no data and no error — treat as pending
+      setIsAllowed(null);
     }
-  }, [guilds, isPending, guildId, navigate]);
+  }, [guildId, session, isDefaultServer, navigate, perms, isPending, isError, error]);
 
-  // Show spinner only on the very first load with no cached data
-  if (isPending && !guilds) {
-    return (
-      <div className="flex items-center justify-center h-full w-full">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500" />
-      </div>
-    );
-  }
-
-  // On error: keep rendering — don't kick the user out due to a network issue
-  if (isError) {
+  if (isAllowed === true) {
     return <Component />;
   }
 
-  // If access was previously confirmed, keep rendering even if guilds temporarily changed
-  if (guildId && confirmedGuilds.has(guildId)) {
-    return <Component />;
-  }
-
-  // Still loading or access not yet determined
-  if (!guildId || (guilds && !guilds.some((g: any) => g.id === guildId))) {
-    return null;
-  }
-
-  return <Component />;
+  // Show a spinner while we wait (null = loading, false = transitioning away)
+  return (
+    <div className="flex items-center justify-center h-full w-full" style={{ minHeight: "60vh" }}>
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500" />
+    </div>
+  );
 }
 
 function HomeRedirect() {
@@ -173,7 +254,14 @@ function HomeRedirect() {
   useEffect(() => {
     if (authenticated) navigate("/dashboard");
   }, [navigate, authenticated]);
-  if (authenticated) return null;
+  // Show a spinner instead of a blank screen while the navigation fires
+  if (authenticated) {
+    return (
+      <div className="flex items-center justify-center h-screen w-full">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500" />
+      </div>
+    );
+  }
   return <LoginPage />;
 }
 
@@ -476,7 +564,9 @@ function AppContent() {
       >
         <Header onToggleSidebar={() => setSidebarOpen(o => !o)} />
         <main className="flex-1 overflow-auto">
-          <Router />
+          <PageErrorBoundary location={location}>
+            <Router />
+          </PageErrorBoundary>
         </main>
       </div>
 

@@ -347,11 +347,11 @@
     },
     "image": {
       "enabled": true,
-      "useDefault": true,
+      "useDefault": false,
       "backgroundPath": "",
       "avatarPos": {
-        "x": 50,
-        "y": 28
+        "x": 51.01744186046512,
+        "y": 31.20296767355591
       },
       "namePos": {
         "x": 50,

@@ -30,9 +30,10 @@ interface Props {
   lang: string;
   onUpdate: (id: string, patch: Partial<StreamerEntry>) => void;
   onDelete: (id: string) => void;
+  readOnly?: boolean;
 }
 
-export default function TrackedStreamerCard({ entry, channels, guildId, brandColor, isDark, lang, onUpdate, onDelete }: Props) {
+export default function TrackedStreamerCard({ entry, channels, guildId, brandColor, isDark, lang, onUpdate, onDelete, readOnly = false }: Props) {
   const [expanded, setExpanded] = useState(false);
 
   const textColor = isDark ? "#EBEBF0" : "#3A3A3C";
@@ -77,14 +78,17 @@ export default function TrackedStreamerCard({ entry, channels, guildId, brandCol
         <div className="flex items-center gap-2">
           <Switch
             checked={entry.enabled}
+            disabled={readOnly}
             onCheckedChange={(v) => onUpdate(entry.id, { enabled: v })}
           />
-          <button
-            onClick={() => onDelete(entry.id)}
-            className="p-1.5 rounded-lg hover:bg-red-500/10 transition-colors"
-          >
-            <Trash2 className="w-4 h-4 text-red-400" />
-          </button>
+          {!readOnly && (
+            <button
+              onClick={() => onDelete(entry.id)}
+              className="p-1.5 rounded-lg hover:bg-red-500/10 transition-colors"
+            >
+              <Trash2 className="w-4 h-4 text-red-400" />
+            </button>
+          )}
           <button
             onClick={() => setExpanded((o) => !o)}
             className="p-1.5 rounded-lg hover:bg-black/10 transition-colors"

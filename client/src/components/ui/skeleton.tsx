@@ -17,7 +17,7 @@ function Skeleton({
  * Ensures the skeleton is shown for at least `minMs` milliseconds
  * even if content loads faster.
  */
-function SkeletonWrapper({ loading, skeleton, children, minMs = 3000 }: {
+function SkeletonWrapper({ loading, skeleton, children, minMs = 200 }: {
   loading: boolean;
   skeleton: React.ReactNode;
   children: React.ReactNode;
@@ -267,7 +267,7 @@ function SkeletonConfig({ className }: { className?: string }) {
 function doneLoading(
   setter: (v: boolean) => void,
   startTime: number,
-  minMs = 3000
+  minMs = 200
 ) {
   const elapsed = Date.now() - startTime;
   const remaining = Math.max(0, minMs - elapsed);

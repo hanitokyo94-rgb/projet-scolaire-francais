@@ -9,6 +9,8 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import StreamerSearch from "./components/StreamerSearch";
 import TrackedStreamerCard, { type StreamerEntry } from "./components/TrackedStreamerCard";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ReadOnlyBanner } from "@/components/permission-gate";
 
 interface PlatformInfo {
   name: string;
@@ -63,6 +65,8 @@ const platforms: Record<string, PlatformInfo> = {
 export default function NotificationPage({ platform }: { platform: string }) {
   const { isDark } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
+  const { canManage } = usePermissions(guildId);
+  const readOnly = !canManage("manage_notifications");
   const { toast } = useToast();
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
   const isAr = lang === "ar";
@@ -178,6 +182,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
   return (
     <div className="p-6 max-w-2xl mx-auto" dir={isAr ? "rtl" : "ltr"}>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+        {readOnly && <ReadOnlyBanner lang={lang} />}
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${info.color}18` }}>
@@ -191,10 +196,12 @@ export default function NotificationPage({ platform }: { platform: string }) {
               {isAr ? `تتبع قنوات ${info.arName} واستقبل الإشعارات` : `Track ${info.name} channels and receive notifications`}
             </p>
           </div>
-          <Button onClick={() => setShowAdd((o) => !o)} className="h-9 px-4 rounded-xl text-white text-sm font-semibold" style={{ background: info.color }}>
-            <Plus className="w-4 h-4 mr-1.5" />
-            {isAr ? "إضافة" : "Add"}
-          </Button>
+          {!readOnly && (
+            <Button onClick={() => setShowAdd((o) => !o)} className="h-9 px-4 rounded-xl text-white text-sm font-semibold" style={{ background: info.color }}>
+              <Plus className="w-4 h-4 mr-1.5" />
+              {isAr ? "إضافة" : "Add"}
+            </Button>
+          )}
         </div>
 
         {/* Search panel */}
@@ -224,12 +231,13 @@ export default function NotificationPage({ platform }: { platform: string }) {
               lang={lang}
               onUpdate={handleUpdate}
               onDelete={handleDelete}
+              readOnly={readOnly}
             />
           ))}
         </div>
 
         {/* Save */}
-        {entries.length > 0 && (
+        {entries.length > 0 && !readOnly && (
           <div className="mt-6 flex justify-end">
             <Button
               onClick={handleSave}

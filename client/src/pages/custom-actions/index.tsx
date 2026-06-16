@@ -26,10 +26,15 @@ import {
 } from "./constants";
 import { SkeletonSettings, doneLoading } from "@/components/ui/skeleton";
 import ActionList from "./ActionList";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ReadOnlyBanner } from "@/components/permission-gate";
+import { ImageUploader } from "@/components/ui/image-uploader";
 
 export default function CustomActions() {
   const { isDark, colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
+  const { canManage } = usePermissions(guildId);
+  const readOnly = !canManage("manage_custom_actions");
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
   const { toast } = useToast();
 
@@ -123,7 +128,7 @@ export default function CustomActions() {
   };
 
   const handleFinish = async () => {
-    if (!guildId || !config.targetChannel) return;
+    if (!guildId || readOnly || !config.targetChannel) return;
     setIsSaving(true);
     try {
       const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
@@ -144,6 +149,7 @@ export default function CustomActions() {
   };
 
   const deletePanel = async (id: string) => {
+    if (readOnly) return;
     try {
       const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
       await axios.delete(`/api/custom-actions/${guildId}/${id}`, {
@@ -217,6 +223,7 @@ export default function CustomActions() {
         cardStyle={cardStyle} subColor={subColor}
         setConfig={setConfig} setView={setView} setStep={setStep}
         deletePanel={deletePanel} defaultConfig={defaultConfig}
+        readOnly={readOnly}
       />
     );
   }
@@ -353,13 +360,13 @@ export default function CustomActions() {
                           <Label className="text-[10px]" style={subColor}>{row.label}</Label>
                           <div className="flex gap-2">
                             <Input value={row.val || ""} onChange={(e) => updateEmbed(i, row.nameField, e.target.value)} className={inputClass + " flex-1 h-9"} />
-                            <div className="relative shrink-0">
-                              <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={async (e) => {
-                                const file = e.target.files?.[0];
-                                if (file) { try { updateEmbed(i, row.fileField, await uploadFile(file)); } catch { toast({ variant: "destructive", title: "Error" }); } }
-                              }} />
-                              <Button variant="outline" size="icon" className="h-9 w-9" style={{ borderColor: colors.border }}><ImagePlus className="w-3 h-3" /></Button>
-                            </div>
+                            <ImageUploader
+                              isInline
+                              value={row.fileField === "author.icon_url" ? (emb.author?.icon_url || "") : (emb.footer?.icon_url || "")}
+                              onChange={(url) => updateEmbed(i, row.fileField, url)}
+                              category="custom-actions"
+                              className="h-9 w-9"
+                            />
                           </div>
                         </div>
                       ))}
@@ -373,13 +380,13 @@ export default function CustomActions() {
                             <Label className="text-[10px]" style={subColor}>{img.label}</Label>
                             <div className="flex gap-1.5">
                               <Input value={emb[img.field] || ""} onChange={(e) => updateEmbed(i, img.field, e.target.value)} className={inputClass + " flex-1 h-9"} />
-                              <div className="relative shrink-0">
-                                <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={async (e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) { try { updateEmbed(i, img.field, await uploadFile(file)); } catch { toast({ variant: "destructive", title: "Error" }); } }
-                                }} />
-                                <Button variant="outline" size="icon" className="h-9 w-9" style={{ borderColor: colors.border }}><ImageIcon className="w-3 h-3" /></Button>
-                              </div>
+                              <ImageUploader
+                                isInline
+                                value={emb[img.field] || ""}
+                                onChange={(url) => updateEmbed(i, img.field, url)}
+                                category="custom-actions"
+                                className="h-9 w-9"
+                              />
                             </div>
                           </div>
                         ))}

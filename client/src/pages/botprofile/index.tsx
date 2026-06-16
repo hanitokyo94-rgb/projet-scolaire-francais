@@ -1,12 +1,15 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Upload, User, Lock } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
 import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import ProModal from "@/pages/pro";
 import axios from "axios";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ReadOnlyBanner } from "@/components/permission-gate";
+import { ImageUploader } from "@/components/ui/image-uploader";
 
 export default function BotProfile() {
   const { isDark, colors } = useAppTheme();
@@ -20,6 +23,8 @@ export default function BotProfile() {
 
   const isAr = lang === "ar";
   const { guildId } = useParams<{ guildId: string }>();
+  const { canManage } = usePermissions(guildId);
+  const readOnly = !canManage("manage_botprofile");
   const { toast } = useToast();
 
   const [subscription, setSubscription] = useState<any>(null);
@@ -32,8 +37,6 @@ export default function BotProfile() {
   const [avatarBase64, setAvatarBase64] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-
-  const avatarRef = useRef<HTMLInputElement>(null);
 
   const isMaxSub = !!subscription && subscription.status === "active" && subscription.plan === "max_monthly";
 
@@ -76,35 +79,7 @@ export default function BotProfile() {
     if (!loadingSub) fetchProfile();
   }, [guildId, isMaxSub, loadingSub]);
 
-  const toBase64Resized = (file: File, maxSize = 256): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = reject;
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onerror = reject;
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const ratio = Math.min(maxSize / img.width, maxSize / img.height, 1);
-          canvas.width = Math.round(img.width * ratio);
-          canvas.height = Math.round(img.height * ratio);
-          const ctx = canvas.getContext("2d");
-          if (!ctx) return reject(new Error("Canvas not supported"));
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.85));
-        };
-        img.src = e.target?.result as string;
-      };
-      reader.readAsDataURL(file);
-    });
 
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const b64 = await toBase64Resized(file, 256);
-    setAvatarPreview(b64);
-    setAvatarBase64(b64);
-  };
 
   const handleSave = async () => {
     if (!guildId || !isMaxSub) return;
@@ -147,6 +122,8 @@ export default function BotProfile() {
       <div className="p-4 md:p-8 pb-32">
         <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto space-y-4">
 
+          {readOnly && <ReadOnlyBanner lang={lang} />}
+
           {/* Access gate */}
           {accessChecked && !isMaxSub && (
             <div className="p-6 rounded-2xl space-y-4 text-center" style={cardStyle}>
@@ -186,29 +163,15 @@ export default function BotProfile() {
                   </p>
                 </div>
 
-                {/* Avatar Preview */}
-                <div className="flex items-center gap-4" dir={isAr ? "rtl" : "ltr"}>
-                  <div className="relative w-20 h-20 rounded-2xl overflow-hidden cursor-pointer group flex-shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#F0F0F0", border: `1px solid ${colors.border}` }} onClick={() => avatarRef.current?.click()}>
-                    {avatarPreview ? (
-                      <img src={avatarPreview} alt="avatar" className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                        <User className="w-6 h-6" style={{ color: colors.sub }} />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-2xl">
-                      <Upload className="w-4 h-4 text-white" />
-                    </div>
-                    <input ref={avatarRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
-                  </div>
-                  <div className="space-y-1 flex-1">
-                    <p className="text-xs font-medium" style={{ color: colors.text }}>{isAr ? "صورة البروفايل" : "Profile Picture"}</p>
-                    <p className="text-xs" style={{ color: colors.sub }}>{isAr ? "اضغط للتغيير" : "Click to change"}</p>
-                    <button onClick={() => avatarRef.current?.click()} className="text-xs px-3 py-1.5 rounded-lg font-medium transition-all" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB", color: colors.text }}>
-                      {isAr ? "رفع صورة" : "Upload Image"}
-                    </button>
-                  </div>
-                </div>
+                <ImageUploader
+                  asBase64
+                  value={avatarPreview || ""}
+                  onChange={(val) => {
+                    setAvatarPreview(val);
+                    setAvatarBase64(val);
+                  }}
+                  placeholder={isAr ? "رفع صورة البوت" : "Upload Bot Avatar"}
+                />
               </div>
 
               {/* Bot Name Card */}
@@ -245,7 +208,7 @@ export default function BotProfile() {
 
         {/* Save button */}
         <AnimatePresence>
-          {isMaxSub && (
+          {isMaxSub && !readOnly && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="fixed bottom-8 left-0 right-0 flex justify-center z-50 px-4">
               <button onClick={handleSave} disabled={isSaving} className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 rounded-full px-8 py-3 flex items-center gap-3 shadow-2xl transition-all active:scale-95">
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <div className="w-2 h-2 rounded-full bg-white animate-pulse" />}

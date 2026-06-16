@@ -58,7 +58,7 @@ function authHeaders() {
 
 export default function PermissionsPage() {
   const { guildId } = useParams<{ guildId: string }>();
-  const { colors } = useAppTheme();
+  const { isDark, colors } = useAppTheme();
   const { toast } = useToast();
   const perms = usePermissions(guildId);
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
@@ -140,13 +140,13 @@ export default function PermissionsPage() {
   }
 
   return (
-    <div className="min-h-screen overflow-y-auto" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
-      <div className="p-4 md:p-8 pb-32 max-w-3xl mx-auto space-y-8">
-        {/* Header */}
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
+    <div className="min-h-screen overflow-y-auto font-sans transition-colors duration-300" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
+      {/* Sticky top header with backdrop blur */}
+      <div className="sticky top-0 z-10 px-4 md:px-8 py-4 backdrop-blur-xl" style={{ background: isDark ? "rgba(17,17,17,0.75)" : "rgba(255,255,255,0.75)", borderBottom: `1px solid ${colors.border}` }}>
+        <div className={`max-w-3xl mx-auto flex flex-col gap-1.5 ${isAr ? "text-right" : "text-left"}`}>
+          <div className={`flex items-center gap-2.5 ${isAr ? "flex-row-reverse" : "flex-row"}`}>
             <Shield className="w-6 h-6" style={{ color: ORANGE }} />
-            <h1 className="text-2xl font-semibold tracking-tight">{isAr ? "إدارة الصلاحيات" : "Permissions"}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{isAr ? "إدارة الصلاحيات" : "Permissions"}</h1>
           </div>
           <p className="text-sm" style={{ color: colors.sub }}>
             {isAr
@@ -154,130 +154,154 @@ export default function PermissionsPage() {
               : "Control member access to dashboard sections via custom roles."}
           </p>
         </div>
+      </div>
 
-        {/* Info card */}
-        <div className="flex items-start gap-3 p-4 rounded-2xl" style={{ background: "rgba(232,56,13,0.08)", border: `1px solid rgba(232,56,13,0.25)` }}>
-          <Crown className="w-5 h-5 mt-0.5 shrink-0" style={{ color: ORANGE }} />
-          <p className="text-[13px] leading-relaxed" style={{ color: colors.text }}>
-            {isAr
-              ? "أونر السيرفر ومن لديه صلاحية Administrator في Discord لديهم كل الصلاحيات تلقائياً. الأدوار أدناه تمنح وصولاً إضافياً للأعضاء العاديين."
-              : "The server owner and anyone with Discord Administrator have all permissions automatically. The roles below grant additional access to regular members."}
-          </p>
-        </div>
-
-        {/* Roles */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[11px] font-bold uppercase tracking-widest" style={{ color: colors.sub }}>{isAr ? "الأدوار" : "Roles"}</h2>
-            <button
-              onClick={() => setRoleModal("new")}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold text-white transition-transform active:scale-95"
-              style={{ background: ORANGE }}
-            >
-              <Plus className="w-3.5 h-3.5" /> {isAr ? "دور جديد" : "New Role"}
-            </button>
+      <div className="p-4 md:p-8 pb-32">
+        <div className="max-w-3xl mx-auto space-y-8">
+          {/* Info card */}
+          <div className="flex items-start gap-3.5 p-5 rounded-2xl transition-all duration-300 hover:shadow-lg" style={{ background: "rgba(232,56,13,0.06)", border: `1px solid rgba(232,56,13,0.18)` }}>
+            <Crown className="w-5 h-5 mt-0.5 shrink-0" style={{ color: ORANGE }} />
+            <p className="text-[13px] leading-relaxed" style={{ color: colors.text }}>
+              {isAr
+                ? "أونر السيرفر ومن لديه صلاحية Administrator في Discord لديهم كل الصلاحيات تلقائياً. الأدوار أدناه تمنح وصولاً إضافياً للأعضاء العاديين."
+                : "The server owner and anyone with Discord Administrator have all permissions automatically. The roles below grant additional access to regular members."}
+            </p>
           </div>
 
-          {roles.length === 0 && (
-            <p className="text-[13px] py-6 text-center" style={{ color: colors.sub }}>{isAr ? "لا توجد أدوار بعد." : "No roles yet."}</p>
-          )}
+          {/* Roles */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between" dir={isAr ? "rtl" : "ltr"}>
+              <h2 className="text-[11px] font-bold uppercase tracking-widest" style={{ color: colors.sub }}>{isAr ? "الأدوار" : "Roles"}</h2>
+              <button
+                onClick={() => setRoleModal("new")}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-bold text-white transition-all hover:bg-orange-600 active:scale-95 shadow-md shadow-orange-500/10"
+                style={{ background: ORANGE }}
+              >
+                <Plus className="w-3.5 h-3.5" /> {isAr ? "دور جديد" : "New Role"}
+              </button>
+            </div>
 
-          <div className="grid gap-3">
-            {roles.map((role) => (
-              <div key={role.id} className="p-4 rounded-2xl" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full" style={{ background: role.color || ORANGE }} />
-                    <span className="font-semibold text-[15px]">{role.name}</span>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full" style={{ background: colors.bg, color: colors.sub }}>
-                      {LEVELS.find((l) => l.value === role.level)?.[isAr ? "ar" : "en"] || role.level}
-                    </span>
+            {roles.length === 0 && (
+              <p className="text-[13px] py-6 text-center" style={{ color: colors.sub }}>{isAr ? "لا توجد أدوار بعد." : "No roles yet."}</p>
+            )}
+
+            <div className="grid gap-4">
+              {roles.map((role) => (
+                <div
+                  key={role.id}
+                  className="p-5 rounded-2xl transition-all duration-300 hover:shadow-xl hover:translate-y-[-1px]"
+                  style={{ background: colors.card, border: `1px solid ${colors.border}` }}
+                >
+                  <div className="flex items-center justify-between mb-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-3.5 h-3.5 rounded-full shadow-inner animate-pulse" style={{ background: role.color || ORANGE }} />
+                      <span className="font-bold text-[15px]">{role.name}</span>
+                      <span className="text-[11px] px-2.5 py-0.5 rounded-full font-medium" style={{ background: colors.bg, color: colors.sub, border: `1px solid ${colors.border}` }}>
+                        {LEVELS.find((l) => l.value === role.level)?.[isAr ? "ar" : "en"] || role.level}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => setRoleModal(role)}
+                        className="text-[12px] font-semibold px-3 py-1.5 rounded-xl hover:bg-orange-500/10 transition-colors"
+                        style={{ color: ORANGE }}
+                      >
+                        {isAr ? "تعديل" : "Edit"}
+                      </button>
+                      <button
+                        onClick={() => deleteRole(role.id)}
+                        className="p-2 rounded-xl hover:bg-red-500/10 transition-colors"
+                        style={{ color: "#D0524A" }}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <button onClick={() => setRoleModal(role)} className="text-[12px] px-2.5 py-1 rounded-lg" style={{ color: ORANGE }}>
-                      {isAr ? "تعديل" : "Edit"}
-                    </button>
-                    <button onClick={() => deleteRole(role.id)} className="p-1.5 rounded-lg" style={{ color: "#D0524A" }}>
+                  <div className="flex flex-wrap gap-2">
+                    {role.permissions.length === 0 && (
+                      <span className="text-[12px] font-medium" style={{ color: colors.sub }}>
+                        {isAr ? "بدون صلاحيات" : "No permissions"}
+                      </span>
+                    )}
+                    {role.permissions.map((p) => (
+                      <span
+                        key={p}
+                        className="text-[11px] px-2.5 py-1 rounded-lg font-medium transition-all"
+                        style={{ background: colors.bg, border: `1px solid ${colors.border}`, color: colors.text }}
+                      >
+                        {SCOPE_LABELS[p]?.[isAr ? "ar" : "en"] || p}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-[11px] mt-3.5 font-medium" style={{ color: colors.sub }}>
+                    {assignments.filter((a) => a.dashboardRoleId === role.id).length} {isAr ? "تعيين" : "assignments"}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Assignments */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between" dir={isAr ? "rtl" : "ltr"}>
+              <h2 className="text-[11px] font-bold uppercase tracking-widest" style={{ color: colors.sub }}>{isAr ? "التعيينات" : "Assignments"}</h2>
+              <button
+                onClick={() => setAssignModal(true)}
+                disabled={roles.length === 0}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-bold text-white transition-all hover:bg-orange-600 active:scale-95 disabled:opacity-40 shadow-md shadow-orange-500/10"
+                style={{ background: ORANGE }}
+              >
+                <Plus className="w-3.5 h-3.5" /> {isAr ? "تعيين جديد" : "Assign"}
+              </button>
+            </div>
+
+            {assignments.length === 0 && (
+              <p className="text-[13px] py-6 text-center" style={{ color: colors.sub }}>{isAr ? "لا توجد تعيينات بعد." : "No assignments yet."}</p>
+            )}
+
+            <div className="rounded-2xl overflow-hidden shadow-inner transition-all duration-300" style={{ border: assignments.length ? `1px solid ${colors.border}` : "none" }}>
+              {assignments.map((a, i) => (
+                <div
+                  key={a.id}
+                  className="flex items-center justify-between px-5 py-4 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                  style={{ background: colors.card, borderTop: i > 0 ? `1px solid ${colors.border}` : "none" }}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    {a.discordUserId ? (
+                      <>
+                        {(() => {
+                          const m = members.find((x) => x.id === a.discordUserId);
+                          return m?.avatar ? (
+                            <img src={m.avatar} className="w-8 h-8 rounded-full border shadow-sm" style={{ borderColor: colors.border }} alt="" />
+                          ) : (
+                            <div className="w-8 h-8 rounded-full flex items-center justify-center shadow-sm" style={{ background: "#5865F2" }}>
+                              <Users className="w-4 h-4 text-white" />
+                            </div>
+                          );
+                        })()}
+                        <span className="text-[13px] font-bold truncate" style={{ color: colors.text }}>{memberName(a.discordUserId)}</span>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center shadow-sm" style={{ background: colors.bg, border: `1px solid ${colors.border}` }}>
+                          <span className="text-[12px] font-bold text-orange-500">@</span>
+                        </div>
+                        <span className="text-[13px] font-bold truncate" style={{ color: colors.text }}>{discordRoleName(a.discordRoleId!)}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ background: colors.bg, color: colors.sub, border: `1px solid ${colors.border}` }}>{isAr ? "رول" : "Role"}</span>
+                      </>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-[12px] px-3 py-1.5 rounded-xl font-medium border" style={{ background: colors.bg, color: colors.text, borderColor: colors.border }}>{roleName(a.dashboardRoleId)}</span>
+                    <button onClick={() => removeAssignment(a.id)} className="p-2 rounded-xl hover:bg-red-500/10 transition-colors" style={{ color: "#D0524A" }}>
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {role.permissions.length === 0 && <span className="text-[12px]" style={{ color: colors.sub }}>{isAr ? "بدون صلاحيات" : "No permissions"}</span>}
-                  {role.permissions.map((p) => (
-                    <span key={p} className="text-[11px] px-2 py-0.5 rounded-md" style={{ background: colors.bg, border: `1px solid ${colors.border}`, color: colors.text }}>
-                      {SCOPE_LABELS[p]?.[isAr ? "ar" : "en"] || p}
-                    </span>
-                  ))}
-                </div>
-                <p className="text-[11px] mt-2" style={{ color: colors.sub }}>
-                  {assignments.filter((a) => a.dashboardRoleId === role.id).length} {isAr ? "تعيين" : "assignments"}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Assignments */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[11px] font-bold uppercase tracking-widest" style={{ color: colors.sub }}>{isAr ? "التعيينات" : "Assignments"}</h2>
-            <button
-              onClick={() => setAssignModal(true)}
-              disabled={roles.length === 0}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold text-white transition-transform active:scale-95 disabled:opacity-40"
-              style={{ background: ORANGE }}
-            >
-              <Plus className="w-3.5 h-3.5" /> {isAr ? "تعيين جديد" : "Assign"}
-            </button>
-          </div>
-
-          {assignments.length === 0 && (
-            <p className="text-[13px] py-6 text-center" style={{ color: colors.sub }}>{isAr ? "لا توجد تعيينات بعد." : "No assignments yet."}</p>
-          )}
-
-          <div className="rounded-2xl overflow-hidden" style={{ border: assignments.length ? `1px solid ${colors.border}` : "none" }}>
-            {assignments.map((a, i) => (
-              <div
-                key={a.id}
-                className="flex items-center justify-between px-4 py-3"
-                style={{ background: colors.card, borderTop: i > 0 ? `1px solid ${colors.border}` : "none" }}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {a.discordUserId ? (
-                    <>
-                      {(() => {
-                        const m = members.find((x) => x.id === a.discordUserId);
-                        return m?.avatar ? (
-                          <img src={m.avatar} className="w-7 h-7 rounded-full" alt="" />
-                        ) : (
-                          <div className="w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "#5865F2" }}>
-                            <Users className="w-3.5 h-3.5 text-white" />
-                          </div>
-                        );
-                      })()}
-                      <span className="text-[13px] font-medium truncate">{memberName(a.discordUserId)}</span>
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-7 h-7 rounded-full flex items-center justify-center" style={{ background: colors.bg, border: `1px solid ${colors.border}` }}>
-                        <span className="text-[11px]" style={{ color: ORANGE }}>@</span>
-                      </div>
-                      <span className="text-[13px] font-medium truncate">{discordRoleName(a.discordRoleId!)}</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded" style={{ background: colors.bg, color: colors.sub }}>{isAr ? "رول" : "Role"}</span>
-                    </>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[12px] px-2 py-1 rounded-lg" style={{ background: colors.bg, color: colors.text }}>{roleName(a.dashboardRoleId)}</span>
-                  <button onClick={() => removeAssignment(a.id)} className="p-1.5 rounded-lg" style={{ color: "#D0524A" }}>
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        </div>
       </div>
 
       <AnimatePresence>
