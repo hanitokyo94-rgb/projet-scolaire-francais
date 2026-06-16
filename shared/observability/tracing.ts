@@ -21,7 +21,7 @@ export async function initTracing(): Promise<void> {
     const { OTLPTraceExporter } = await import(
       "@opentelemetry/exporter-trace-otlp-http"
     );
-    const { Resource } = await import("@opentelemetry/resources");
+    const { resourceFromAttributes } = await import("@opentelemetry/resources");
     const semConv = await import("@opentelemetry/semantic-conventions");
 
     const env = getEnv();
@@ -43,7 +43,7 @@ export async function initTracing(): Promise<void> {
     }
 
     const sdk = new NodeSDK({
-      resource: new Resource(resourceAttrs),
+      resource: resourceFromAttributes(resourceAttrs),
       traceExporter: exporter,
       instrumentations: [
         getNodeAutoInstrumentations({
