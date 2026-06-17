@@ -1,13 +1,13 @@
 export const ORANGE = "#E8380D";
 
 export const PERSONALITIES = [
-  { id: "friendly",      label: "Friendly",       labelAr: "ودود",           desc: "Warm, helpful, and encouraging",              descAr: "دافئ ومفيد ومشجع" },
-  { id: "professional",  label: "Professional",   labelAr: "احترافي",        desc: "Formal, precise, and business-focused",        descAr: "رسمي ودقيق وموجه للأعمال" },
-  { id: "funny",         label: "Funny",          labelAr: "فكاهي",          desc: "Humorous, playful, and entertaining",          descAr: "مرح وممتع" },
-  { id: "serious",       label: "Serious",        labelAr: "جاد",            desc: "Direct, focused, and no-nonsense",             descAr: "مباشر ومركّز" },
-  { id: "creative",      label: "Creative",       labelAr: "إبداعي",         desc: "Imaginative, artistic, and expressive",        descAr: "خيالي وفني ومعبّر" },
-  { id: "assistant",     label: "Assistant",      labelAr: "مساعد",          desc: "Neutral, helpful and task-oriented",           descAr: "محايد ومهتم بالمهام" },
-  { id: "custom",        label: "Custom",         labelAr: "مخصص",           desc: "Define your own personality prompt",          descAr: "حدد برومت الشخصية بنفسك" },
+  { id: "friendly",      label: "Friendly",       labelAr: "ودود",           labelFr: "Amical",           desc: "Warm, helpful, and encouraging",              descAr: "دافئ ومفيد ومشجع",              descFr: "Chaleureux, serviable et encourageant" },
+  { id: "professional",  label: "Professional",   labelAr: "احترافي",        labelFr: "Professionnel",    desc: "Formal, precise, and business-focused",        descAr: "رسمي ودقيق وموجه للأعمال",        descFr: "Formel, précis et axé sur les affaires" },
+  { id: "funny",         label: "Funny",          labelAr: "فكاهي",          labelFr: "Amusant",          desc: "Humorous, playful, and entertaining",          descAr: "مرح وممتع",                       descFr: "Humoristique, enjoué et divertissant" },
+  { id: "serious",       label: "Serious",        labelAr: "جاد",            labelFr: "Sérieux",          desc: "Direct, focused, and no-nonsense",             descAr: "مباشر ومركّز",                    descFr: "Direct, concentré et pragmatique" },
+  { id: "creative",      label: "Creative",       labelAr: "إبداعي",         labelFr: "Créatif",          desc: "Imaginative, artistic, and expressive",        descAr: "خيالي وفني ومعبّر",               descFr: "Imaginatif, artistique et expressif" },
+  { id: "assistant",     label: "Assistant",      labelAr: "مساعد",          labelFr: "Assistant",        desc: "Neutral, helpful and task-oriented",           descAr: "محايد ومهتم بالمهام",            descFr: "Neutre, serviable et axé sur les tâches" },
+  { id: "custom",        label: "Custom",         labelAr: "مخصص",           labelFr: "Personnalisé",     desc: "Define your own personality prompt",          descAr: "حدد برومت الشخصية بنفسك",         descFr: "Définissez votre propre prompt de personnalité" },
 ];
 
 export const PERSONALITY_PROMPTS: Record<string, string> = {

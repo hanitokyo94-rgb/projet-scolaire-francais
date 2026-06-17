@@ -173,7 +173,7 @@ export default function TicketSettings() {
         ]);
         setRoles(rolesRes.data || []);
         const allCh = channelsRes.data || [];
-        setChannels(allCh.filter((c: any) => c.type === 0));
+        setChannels(allCh.filter((c: any) => c.type === 0 || c.type === 5));
         setCategories(allCh.filter((c: any) => c.type === 4));
         setPanels(panelsRes.data || []);
         setServerEmojis(emojisRes.data || []);
@@ -337,13 +337,13 @@ export default function TicketSettings() {
   };
 
   if (view === "overview") {
-    return <TicketOverview isAr={isAr} colors={colors} stats={stats} loadingStats={loadingStats} onBack={() => setView("list")} />;
+    return <TicketOverview lang={lang} colors={colors} stats={stats} loadingStats={loadingStats} onBack={() => setView("list")} />;
   }
 
   if (view === "list") {
     return (
       <TicketList
-        isAr={isAr}
+        lang={lang}
         colors={colors}
         panels={panels}
         isMaxActive={isMaxActive}
@@ -351,7 +351,7 @@ export default function TicketSettings() {
         cardStyle={cardStyle}
         onNewPanel={() => {
           if (!isMaxActive && panels.length >= 1) {
-            toast({ variant: "destructive", title: isAr ? "تحتاج اشتراك MAX" : "MAX Required", description: isAr ? "إنشاء أكثر من لوحة يتطلب اشتراك MAX." : "Creating multiple panels requires a MAX subscription." });
+            toast({ variant: "destructive", title: lang === "ar" ? "تحتاج اشتراك MAX" : (lang === "fr" ? "Abonnement MAX requis" : "MAX Required"), description: lang === "ar" ? "إنشاء أكثر من لوحة يتطلب اشتراك MAX." : (lang === "fr" ? "La création de plusieurs panels nécessite un abonnement MAX." : "Creating multiple panels requires a MAX subscription.") });
             return;
           }
           setConfig(defaultConfig());

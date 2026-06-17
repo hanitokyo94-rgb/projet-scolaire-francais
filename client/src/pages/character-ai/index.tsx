@@ -98,7 +98,7 @@ export default function CharacterAI() {
       const s = sRes.data;
       setUsage(s.usage || { tokens: 0, requests: 0, imageRequests: 0 });
       setStats(s);
-      setChannels((chRes.data || []).filter((ch: any) => ch.type === 0 || ch.type === "text"));
+      setChannels((chRes.data || []).filter((ch: any) => ch.type === 0 || ch.type === 5 || ch.type === "text"));
     }).catch(() => {}).finally(() => doneLoading(setIsLoading, loadStart));
   }, [guildId, isMaxSub]);
 

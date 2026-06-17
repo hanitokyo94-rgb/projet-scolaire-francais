@@ -82,6 +82,18 @@ export function registerGuildRoutes(app: Express): void {
   app.get("/api/guilds/:guildId", requireAuth, requireGuildAccess, guildDetailLimiter, async (req: any, res: Response) => {
     try {
       const { guildId } = req.params;
+      if (guildId === "default_server") {
+        return res.json({
+          roles: [
+            { id: "1", name: "Admin" },
+            { id: "2", name: "Member" }
+          ],
+          members: [
+            { id: "1", username: "MockUser1", avatar: null },
+            { id: "2", username: "MockUser2", avatar: null }
+          ]
+        });
+      }
       const authHeader = req.headers.authorization;
       const token = authHeader?.split(" ")[1];
       const discordToken = getDiscordToken(token!);
@@ -116,33 +128,72 @@ export function registerGuildRoutes(app: Express): void {
   app.get("/api/guilds/:guildId/roles", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
+      if (guildId === "default_server") {
+        return res.json([
+          { id: "1", name: "Admin" },
+          { id: "2", name: "Member" }
+        ]);
+      }
       const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/roles`, {
         headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
       });
       if (response.ok) { res.json(await response.json()); }
-      else { res.status(response.status).json({ error: "Failed to fetch roles" }); }
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+      else {
+        const text = await response.text();
+        console.error(`[GuildRoles] Failed to fetch roles for guild ${guildId}: Status ${response.status}, Body: ${text}`);
+        res.status(response.status).json({ error: "Failed to fetch roles", details: text });
+      }
+    } catch (error: any) {
+      console.error(`[GuildRoles] Error fetching roles for guild ${guildId}:`, error);
+      res.status(500).json({ error: error.message });
+    }
   });
 
   app.get("/api/guilds/:guildId/channels", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
+      if (guildId === "default_server") {
+        return res.json([
+          { id: "1", name: "general", type: 0 },
+          { id: "2", name: "welcome", type: 0 },
+          { id: "3", name: "announcements", type: 5 }
+        ]);
+      }
       const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/channels`, {
         headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
       });
       if (response.ok) { res.json(await response.json()); }
-      else { res.status(response.status).json({ error: "Failed to fetch channels" }); }
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+      else {
+        const text = await response.text();
+        console.error(`[GuildChannels] Failed to fetch channels for guild ${guildId}: Status ${response.status}, Body: ${text}`);
+        res.status(response.status).json({ error: "Failed to fetch channels", details: text });
+      }
+    } catch (error: any) {
+      console.error(`[GuildChannels] Error fetching channels for guild ${guildId}:`, error);
+      res.status(500).json({ error: error.message });
+    }
   });
 
   app.get("/api/guilds/:guildId/emojis", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
+      if (guildId === "default_server") {
+        return res.json([
+          { id: "1", name: "smile" }
+        ]);
+      }
       const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/emojis`, {
         headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
       });
       if (response.ok) { res.json(await response.json()); }
-      else { res.status(response.status).json({ error: "Failed to fetch emojis" }); }
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+      else {
+        const text = await response.text();
+        console.error(`[GuildEmojis] Failed to fetch emojis for guild ${guildId}: Status ${response.status}, Body: ${text}`);
+        res.status(response.status).json({ error: "Failed to fetch emojis", details: text });
+      }
+    } catch (error: any) {
+      console.error(`[GuildEmojis] Error fetching emojis for guild ${guildId}:`, error);
+      res.status(500).json({ error: error.message });
+    }
   });
 }

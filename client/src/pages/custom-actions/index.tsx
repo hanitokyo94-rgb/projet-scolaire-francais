@@ -85,7 +85,7 @@ export default function CustomActions() {
         ]);
         setRoles(rolesRes.data || []);
         const all = channelsRes.data || [];
-        setChannels(all.filter((c: any) => c.type === 0));
+        setChannels(all.filter((c: any) => c.type === 0 || c.type === 5));
         setPanels(panelsRes.data || []);
         setServerEmojis(emojisRes.data || []);
 
@@ -219,7 +219,7 @@ export default function CustomActions() {
   if (view === "list") {
     return (
       <ActionList
-        panels={panels} channels={channels} isAr={isAr} colors={colors}
+        panels={panels} channels={channels} lang={lang} colors={colors}
         cardStyle={cardStyle} subColor={subColor}
         setConfig={setConfig} setView={setView} setStep={setStep}
         deletePanel={deletePanel} defaultConfig={defaultConfig}
@@ -238,18 +238,18 @@ export default function CustomActions() {
 
   /* ─── EDIT VIEW ─── */
   return (
-    <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
+    <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="p-4 md:p-8 pb-32">
         <div className="max-w-xl mx-auto flex items-center gap-2 mb-4">
           <Button variant="ghost" size="icon" onClick={() => { localStorage.removeItem(DRAFT_KEY); setView("list"); }} className="rounded-full shrink-0" style={{ color: colors.text }}>
-            <ChevronLeft className={isAr ? "rotate-180" : ""} />
+            <ChevronLeft className={lang === "ar" ? "rotate-180" : ""} />
           </Button>
           {autoSaveLabel && (
             <span className="text-[10px] font-medium px-2 py-0.5 rounded-full" style={{ background: isDark ? "rgba(74,222,128,0.12)" : "rgba(22,163,74,0.10)", color: "#4ade80" }}>{autoSaveLabel}</span>
           )}
           {draftRestored && (
             <span className="text-[10px] font-medium px-2 py-0.5 rounded-full" style={{ background: isDark ? "rgba(250,204,21,0.12)" : "rgba(234,179,8,0.10)", color: "#facc15" }}>
-              {isAr ? "📂 تم استرجاع المسودة" : "📂 Draft restored"}
+              {lang === "ar" ? "📂 تم استرجاع المسودة" : (lang === "fr" ? "📂 Brouillon restauré" : "📂 Draft restored")}
             </span>
           )}
         </div>

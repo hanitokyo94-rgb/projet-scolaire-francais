@@ -13,7 +13,7 @@ export const TABS = [
 ];
 
 export interface Msg {
-  enabled: boolean; type: "text" | "embed"; content: string;
+  enabled: boolean; channelId: string; type: "text" | "embed"; content: string;
   embedColor: string; embedTitle: string; embedDescription: string;
 }
 export interface BMsg {
@@ -33,8 +33,8 @@ export interface WS {
 }
 export const DEF: WS = {
   enabled: false, channelId: "",
-  welcomeMsg: { enabled: false, type: "text", content: "مرحباً {user} في {server}! 🎉", embedColor: O, embedTitle: "مرحباً بك! 👋", embedDescription: "أهلاً بك في {server}، نتمنى لك وقتاً ممتعاً!" },
-  goodbyeMsg: { enabled: false, type: "text", content: "وداعاً {user}! نتمنى أن تعود قريباً 👋", embedColor: RED, embedTitle: "وداعاً! 👋", embedDescription: "غادر {user} السيرفر" },
+  welcomeMsg: { enabled: false, channelId: "", type: "text", content: "مرحباً {user} في {server}! 🎉", embedColor: O, embedTitle: "مرحباً بك! 👋", embedDescription: "أهلاً بك في {server}، نتمنى لك وقتاً ممتعاً!" },
+  goodbyeMsg: { enabled: false, channelId: "", type: "text", content: "وداعاً {user}! نتمنى أن تعود قريباً 👋", embedColor: RED, embedTitle: "وداعاً! 👋", embedDescription: "غادر {user} السيرفر" },
   boostMsg: { enabled: false, channelId: "", type: "embed", content: "شكراً {user} على دعم {server}! 🚀💜", embedColor: BP, embedTitle: "شكراً على الـ Boost! 🚀", embedDescription: "شكراً جزيلاً {user} على دعم {server}!\nأنت رائع 💜", embedThumbnail: "", embedFooter: "", reactions: ["🚀", "💜", "⭐"] },
   greet: { enabled: false, channelId: "", message: "أهلاً {user}! مرحباً في {server} 🎉", duration: 30 },
   image: { enabled: false, useDefault: true, backgroundPath: "", avatarPos: { x: 50, y: 32 }, namePos: { x: 50, y: 60 }, textPos: { x: 50, y: 76 }, avatarSize: 80, nameFontSize: 22, textFontSize: 15, welcomeText: "Welcome to the server!", avatarShape: "circle" },

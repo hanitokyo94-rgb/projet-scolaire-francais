@@ -55,6 +55,17 @@ const translations = {
     failedLoad: "Failed to load activity logs.",
     unknownAction: "Unknown Action",
     loading: "Loading logs..."
+  },
+  fr: {
+    title: "Journal des Actions du Tableau de Bord",
+    subtitle: "Une liste complète des mises à jour des paramètres et des actions effectuées dans le tableau de bord du serveur.",
+    userHeader: "Utilisateur",
+    actionHeader: "Action",
+    dateHeader: "Date",
+    noLogs: "Aucune action n'a encore été enregistrée sur ce serveur.",
+    failedLoad: "Échec du chargement des journaux d'activité.",
+    unknownAction: "Action Inconnue",
+    loading: "Chargement des journaux..."
   }
 };
 
@@ -75,7 +86,7 @@ export default function LogsPage() {
     return () => window.removeEventListener("lang-change", handleLangChange as EventListener);
   }, []);
 
-  const t = translations[lang as "ar" | "en"] ?? translations.en;
+  const t = translations[lang as "ar" | "en" | "fr"] ?? translations.en;
 
   useEffect(() => {
     const fetchLogs = async () => {

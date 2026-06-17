@@ -109,7 +109,7 @@ export default function TrackedStreamerCard({ entry, channels, guildId, brandCol
           {/* Discord channel */}
           <div className="space-y-1.5">
             <p className="font-semibold text-sm" style={{ color: textColor }}>
-              {lang === "ar" ? "ر الإشعارات" : "Notification Channel"}
+              {lang === "ar" ? "قناة الإشعارات" : "Notification Channel"}
             </p>
             <div className="relative">
               <Hash className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: mutedColor }} />
@@ -126,7 +126,7 @@ export default function TrackedStreamerCard({ entry, channels, guildId, brandCol
                   color: textColor,
                 }}
               >
-                <option value="">{lang === "ar" ? "اختر راً" : "Select a channel..."}</option>
+                <option value="">{lang === "ar" ? "اختر قناة..." : "Select a channel..."}</option>
                 {channels.map((ch) => (
                   <option key={ch.id} value={ch.id}>#{ch.name}</option>
                 ))}

@@ -16,6 +16,11 @@ export default function AutoRolePage() {
   const { toast } = useToast();
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "ar");
   const isAr = lang === "ar";
+  const _ = (ar: string, en: string, fr: string) => {
+    if (lang === "ar") return ar;
+    if (lang === "fr") return fr;
+    return en;
+  };
 
   const [allRoles, setAllRoles] = useState<Role[]>([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -27,7 +32,11 @@ export default function AutoRolePage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<InviteRule | null>(null);
 
-  useEffect(() => { const h = (e: any) => setLang(e.detail.lang); window.addEventListener("lang-change", h as EventListener); return () => window.removeEventListener("lang-change", h as EventListener); }, []);
+  useEffect(() => {
+    const h = (e: any) => setLang(e.detail.lang);
+    window.addEventListener("lang-change", h as EventListener);
+    return () => window.removeEventListener("lang-change", h as EventListener);
+  }, []);
 
   useEffect(() => {
     if (!guildId) return;
@@ -63,8 +72,8 @@ export default function AutoRolePage() {
       await axios.post(`/api/autorole/${guildId}`, cfg, { headers: { Authorization: `Bearer ${session.token}` } });
       setInitialCfg({ ...cfg });
       setHasChanges(false);
-      toast({ title: isAr ? "تم الحفظ" : "Saved" });
-    } catch { toast({ variant: "destructive", title: isAr ? "خطأ في الحفظ" : "Save Error" }); }
+      toast({ title: _("تم الحفظ", "Saved", "Enregistré") });
+    } catch { toast({ variant: "destructive", title: _("خطأ في الحفظ", "Save Error", "Erreur d'enregistrement") }); }
     finally { setIsSaving(false); }
   };
 
@@ -86,48 +95,48 @@ export default function AutoRolePage() {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
+    <div className="min-h-screen" style={{ background: colors.bg, color: colors.text }} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="p-4 md:p-8 pb-32">
         <div className="max-w-xl mx-auto space-y-4">
 
           {/* Human Roles */}
           <div className="relative p-5 rounded-2xl" style={{ background: colors.card, border: `1px solid ${O}30`, boxShadow: `inset 0 2px 0 0 ${O}, 0 1px 3px rgba(0,0,0,0.04)` }}>
-            <div className={`flex items-start gap-3 mb-3 ${isAr ? "flex-row-reverse" : ""}`}>
+            <div className={`flex items-start gap-3 mb-3 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
               <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#ebebeb" }}>
                 <Users className="w-[18px] h-[18px]" style={{ color: "#4ade80" }} />
               </div>
-              <div className={isAr ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
-                <h3 className="font-semibold text-sm">{isAr ? "رتب البشر" : "Human Roles"}</h3>
-                <p className="text-[11px] mt-0.5" style={subColor}>{isAr ? "تُضاف تلقائياً لكل عضو بشري جديد" : "Added automatically to every new human member"}</p>
+              <div className={lang === "ar" ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
+                <h3 className="font-semibold text-sm">{_("رتب البشر", "Human Roles", "Rôles des Utilisateurs")}</h3>
+                <p className="text-[11px] mt-0.5" style={subColor}>{_("تُضاف تلقائياً لكل عضو بشري جديد", "Added automatically to every new human member", "Ajouté automatiquement à chaque nouvel utilisateur")}</p>
               </div>
             </div>
-            <RolePicker allRoles={allRoles} selectedIds={cfg.humanRoles} onChange={ids => setCfg(c => ({ ...c, humanRoles: ids }))} placeholder={isAr ? "اختر رتبة أو أكثر..." : "Select one or more roles..."} />
+            <RolePicker allRoles={allRoles} selectedIds={cfg.humanRoles} onChange={ids => setCfg(c => ({ ...c, humanRoles: ids }))} placeholder={_("اختر رتبة أو أكثر...", "Select one or more roles...", "Sélectionnez un ou plusieurs rôles...")} />
           </div>
 
           {/* Bot Roles */}
           <div className="p-5 rounded-2xl" style={{ background: colors.card, border: `1px solid ${colors.border}`, boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
-            <div className={`flex items-start gap-3 mb-3 ${isAr ? "flex-row-reverse" : ""}`}>
+            <div className={`flex items-start gap-3 mb-3 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
               <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#ebebeb" }}>
                 <Bot className="w-[18px] h-[18px]" style={{ color: "#5865f2" }} />
               </div>
-              <div className={isAr ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
-                <h3 className="font-semibold text-sm">{isAr ? "رتب البوتات" : "Bot Roles"}</h3>
-                <p className="text-[11px] mt-0.5" style={subColor}>{isAr ? "تُضاف تلقائياً لكل بوت جديد" : "Added automatically to every new bot"}</p>
+              <div className={lang === "ar" ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
+                <h3 className="font-semibold text-sm">{_("رتب البوتات", "Bot Roles", "Rôles des Bots")}</h3>
+                <p className="text-[11px] mt-0.5" style={subColor}>{_("تُضاف تلقائياً لكل بوت جديد", "Added automatically to every new bot", "Ajouté automatiquement à chaque nouveau bot")}</p>
               </div>
             </div>
-            <RolePicker allRoles={allRoles} selectedIds={cfg.botRoles} onChange={ids => setCfg(c => ({ ...c, botRoles: ids }))} placeholder={isAr ? "اختر رتبة أو أكثر..." : "Select one or more roles..."} />
+            <RolePicker allRoles={allRoles} selectedIds={cfg.botRoles} onChange={ids => setCfg(c => ({ ...c, botRoles: ids }))} placeholder={_("اختر رتبة أو أكثر...", "Select one or more roles...", "Sélectionnez un ou plusieurs rôles...")} />
           </div>
 
           {/* Restore Roles */}
           <div className="p-5 rounded-2xl transition-all" style={{ background: colors.card, border: `1px solid ${cfg.restoreRoles ? "#22c55e60" : colors.border}`, boxShadow: cfg.restoreRoles ? `inset 0 2px 0 0 #22c55e, 0 1px 3px rgba(0,0,0,0.04)` : "0 1px 3px rgba(0,0,0,0.04)" }}>
-            <div className={`flex items-center justify-between gap-4 ${isAr ? "flex-row-reverse" : ""}`}>
-              <div className={`flex items-start gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
+            <div className={`flex items-center justify-between gap-4 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
+              <div className={`flex items-start gap-3 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all" style={{ background: cfg.restoreRoles ? "#22c55e20" : (isDark ? "rgba(255,255,255,0.06)" : "#ebebeb") }}>
                   <RotateCcw className="w-[18px] h-[18px] transition-colors" style={{ color: cfg.restoreRoles ? "#22c55e" : colors.sub }} />
                 </div>
-                <div className={isAr ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
-                  <h3 className="font-semibold text-sm">{isAr ? "استرجاع الرتب" : "Restore Roles"}</h3>
-                  <p className="text-[11px] mt-0.5" style={subColor}>{isAr ? "إذا رجع عضو يُعاد له رتبه تلقائياً" : "Members rejoining get their roles back"}</p>
+                <div className={lang === "ar" ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
+                  <h3 className="font-semibold text-sm">{_("استرجاع الرتب", "Restore Roles", "Restaurer les Rôles")}</h3>
+                  <p className="text-[11px] mt-0.5" style={subColor}>{_("إذا رجع عضو يُعاد له رتبه تلقائياً", "Members rejoining get their roles back", "Les membres qui reviennent récupèrent leurs rôles")}</p>
                 </div>
               </div>
               <button type="button" onClick={() => setCfg(c => ({ ...c, restoreRoles: !c.restoreRoles }))}
@@ -138,32 +147,32 @@ export default function AutoRolePage() {
             </div>
             {cfg.restoreRoles && (
               <div className="mt-4 rounded-xl px-4 py-3 text-xs" style={{ background: "#22c55e12", color: "#22c55e", border: "1px solid #22c55e30" }}>
-                ✅ {isAr ? "مفعّلة — يحفظ الرتب ويعيدها تلقائياً" : "Active — Saves & restores roles automatically"}
+                ✅ {_("مفعّلة — يحفظ الرتب ويعيدها تلقائياً", "Active — Saves & restores roles automatically", "Actif — Enregistre et restaure les rôles automatiquement")}
               </div>
             )}
           </div>
 
           {/* Invite-Based Roles */}
           <div className="p-5 rounded-2xl" style={{ background: colors.card, border: `1px solid ${cfg.inviteRoles.length > 0 ? O + "30" : colors.border}`, boxShadow: cfg.inviteRoles.length > 0 ? `inset 0 2px 0 0 ${O}, 0 1px 3px rgba(0,0,0,0.04)` : "0 1px 3px rgba(0,0,0,0.04)" }}>
-            <div className={`flex items-center justify-between mb-3 ${isAr ? "flex-row-reverse" : ""}`}>
-              <div className={`flex items-start gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
+            <div className={`flex items-center justify-between mb-3 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
+              <div className={`flex items-start gap-3 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#ebebeb" }}>
                   <Link2 className="w-[18px] h-[18px]" style={{ color: "#f59e0b" }} />
                 </div>
-                <div className={isAr ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
-                  <h3 className="font-semibold text-sm">{isAr ? "رتبة حسب رابط الدعوة" : "Invite-Based Roles"}</h3>
-                  <p className="text-[11px] mt-0.5" style={subColor}>{isAr ? "رتب حسب رابط الدعوة المستخدم" : "Assign roles based on invite link"}</p>
+                <div className={lang === "ar" ? "text-right" : "text-left"} style={{ marginTop: 2 }}>
+                  <h3 className="font-semibold text-sm">{_("رتبة حسب رابط الدعوة", "Invite-Based Roles", "Rôles par Invitation")}</h3>
+                  <p className="text-[11px] mt-0.5" style={subColor}>{_("رتب حسب رابط الدعوة المستخدم", "Assign roles based on invite link", "Attribuer des rôles en fonction du lien d'invitation")}</p>
                 </div>
               </div>
               <button type="button" onClick={openAddModal} className="flex items-center gap-1.5 h-8 rounded-xl px-3 text-xs font-semibold transition-all active:scale-95" style={{ background: `${O}12`, color: O }}>
-                <Plus className="w-3.5 h-3.5" />{isAr ? "إضافة" : "Add"}
+                <Plus className="w-3.5 h-3.5" />{_("إضافة", "Add", "Ajouter")}
               </button>
             </div>
 
             {cfg.inviteRoles.length === 0 ? (
               <div className="text-center py-8 rounded-2xl" style={{ border: `1px dashed ${colors.border}` }}>
                 <Link2 className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: colors.sub }} />
-                <p className="text-xs" style={subColor}>{isAr ? "اضغط إضافة لإنشاء قاعدة" : "Click Add to create a rule"}</p>
+                <p className="text-xs" style={subColor}>{_("اضغط إضافة لإنشاء قاعدة", "Click Add to create a rule", "Cliquez sur Ajouter pour créer une règle")}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -173,7 +182,7 @@ export default function AutoRolePage() {
                     <div key={rule.id} className="p-4 rounded-2xl cursor-pointer transition-all hover:shadow-md active:scale-[0.99]"
                       style={{ background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)", border: `1px solid ${colors.border}` }}
                       onClick={() => openEditModal(rule)}>
-                      <div className="flex items-center justify-between mb-2">
+                      <div className={`flex items-center justify-between mb-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
                         <div className="flex items-center gap-2">
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: `${O}12`, color: O }}>#{rule.code || "—"}</span>
                           {rule.label && <span className="text-xs font-medium" style={subColor}>{rule.label}</span>}
@@ -190,7 +199,7 @@ export default function AutoRolePage() {
                         </div>
                       </div>
                       {assignedRoles.length > 0 ? (
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className={`flex flex-wrap gap-1.5 ${lang === "ar" ? "justify-start flex-row-reverse" : ""}`}>
                           {assignedRoles.map(r => (
                             <span key={r.id} className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold"
                               style={{ background: `${roleColor(r.color)}18`, color: roleColor(r.color), border: `1px solid ${roleColor(r.color)}30` }}>
@@ -198,7 +207,7 @@ export default function AutoRolePage() {
                             </span>
                           ))}
                         </div>
-                      ) : <p className="text-[10px]" style={subColor}>{isAr ? "لم تختر رتباً بعد" : "No roles selected"}</p>}
+                      ) : <p className="text-[10px]" style={subColor}>{_("لم تختر رتباً بعد", "No roles selected", "Aucun rôle sélectionné")}</p>}
                     </div>
                   );
                 })}
@@ -213,10 +222,10 @@ export default function AutoRolePage() {
               className="fixed bottom-6 left-0 right-0 flex justify-center z-50 pointer-events-none px-4">
               <div className="pointer-events-auto flex items-center gap-4 px-5 py-2.5 rounded-2xl shadow-2xl"
                 style={{ background: isDark ? "rgba(28,28,32,0.95)" : "rgba(255,255,255,0.95)", backdropFilter: "blur(16px)", border: `1px solid ${O}30` }}>
-                <span className="text-xs" style={subColor}>{isAr ? "تغييرات غير محفوظة" : "Unsaved changes"}</span>
+                <span className="text-xs" style={subColor}>{_("تغييرات غير محفوظة", "Unsaved changes", "Modifications non enregistrées")}</span>
                 <button onClick={handleSave} disabled={isSaving}
                   className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 rounded-full px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition-all active:scale-95">
-                  {isSaving ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{isAr ? "حفظ..." : "Saving..."}</span> : (isAr ? "حفظ" : "Save")}
+                  {isSaving ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{_("حفظ...", "Saving...", "Enregistrement...")}</span> : _("حفظ", "Save", "Enregistrer")}
                 </button>
               </div>
             </motion.div>

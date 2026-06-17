@@ -8,7 +8,7 @@ export function LogChannelSection({ settings, channels, onUpdate, colors, isDark
   colors: any;
   isDark: boolean;
 }) {
-  const textChannels = channels.filter((c: any) => c.type === 0 || c.type === "text");
+  const textChannels = channels.filter((c: any) => c.type === 0 || c.type === 5 || c.type === "text");
   const selectedChannel = textChannels.find((c: any) => c.id === settings.logChannelId);
   const selBg = isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0";
 

@@ -354,6 +354,17 @@ function applyTheme(theme: "light" | "dark") {
   localStorage.setItem("app-theme", theme);
   window.dispatchEvent(new CustomEvent("app-theme-change", { detail: { theme } }));
 }
+
+const WIDTH_OPTIONS = [
+  { key: "compact", value: "760px", label: "Compact" },
+  { key: "comfortable", value: "960px", label: "Comfortable" },
+  { key: "wide", value: "1200px", label: "Wide" },
+  { key: "full", value: "100%", label: "Full" },
+];
+function applyContentWidth(value: string) {
+  document.documentElement.style.setProperty("--page-max-width", value);
+  localStorage.setItem("content-width", value);
+}
 function applyLang(lang: string) {
   localStorage.setItem("ui-lang", lang);
   window.dispatchEvent(new CustomEvent("lang-change", { detail: { lang } }));
@@ -372,6 +383,9 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
   const [fontStyle, setFontStyle] = useState("default");
   const [language, setLanguage] = useState(
     () => localStorage.getItem("ui-lang") || "en"
+  );
+  const [contentWidth, setContentWidth] = useState(
+    () => localStorage.getItem("content-width") || "960px"
   );
   const [isDark, setIsDark] = useState(
     () => localStorage.getItem("app-theme") === "dark" || document.documentElement.getAttribute("data-app-theme") === "dark"
@@ -405,6 +419,11 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
     applyLang(val);
     savePrefs(themeMap[interfaceTheme] || "light", val);
     toast({ title: "Saved", description: "Language updated" });
+  };
+
+  const handleWidthChange = (val: string) => {
+    setContentWidth(val);
+    applyContentWidth(val);
   };
 
   const tabs = ["Profile", "Appearance", "Notification", "Account"];
@@ -504,6 +523,25 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
                 <div className="text-[13px] mt-0.5" style={{ color: "#8E8E93" }}>Make sidebar background transparent</div>
               </div>
               <ToggleSwitch enabled={transparentSidebar} onChange={setTransparentSidebar} isDark={isDark} />
+            </div>
+            <Divider isDark={isDark} />
+            <div>
+              <SectionLabel title="Content Width" subtitle="Set how wide pages appear on large screens" isDark={isDark} />
+              <div className="flex gap-2">
+                {WIDTH_OPTIONS.map(opt => (
+                  <button
+                    key={opt.key}
+                    onClick={() => handleWidthChange(opt.value)}
+                    className="flex-1 py-2 rounded-lg text-[13px] font-medium transition-all active:scale-95"
+                    style={{
+                      background: contentWidth === opt.value ? ACCENT : cl(isDark, "#F2F2F7", "#3A3A3C"),
+                      color: contentWidth === opt.value ? "#FFFFFF" : cl(isDark, "#3A3A3C", "#EBEBF0"),
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
             <Divider isDark={isDark} />
             <div>

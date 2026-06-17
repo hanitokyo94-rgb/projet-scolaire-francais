@@ -64,8 +64,9 @@ export default function UserOverview({ lang }: UserOverviewProps) {
 
   const t = {
     en: { welcome: "Welcome", balance: "Account Balance", requests: "Daily Requests", recentTransactions: "Recent Transactions", type: "Type", amount: "Amount", time: "Time", status: "Status", completed: "Completed", pending: "Pending" },
-    ar: { welcome: "أهلا وسهلا", balance: "رصيد الحساب", requests: "الطلبات اليومية", recentTransactions: "التحويلات الأخيرة", type: "النوع", amount: "المبلغ", time: "الوقت", status: "الحالة", completed: "مكتمل", pending: "قيد الانتظار" }
-  }[lang as 'en' | 'ar'] || { welcome: "Welcome", balance: "Account Balance", requests: "Daily Requests", recentTransactions: "Recent Transactions", type: "Type", amount: "Amount", time: "Time", status: "Status", completed: "Completed", pending: "Pending" };
+    ar: { welcome: "أهلا وسهلا", balance: "رصيد الحساب", requests: "الطلبات اليومية", recentTransactions: "التحويلات الأخيرة", type: "النوع", amount: "المبلغ", time: "الوقت", status: "الحالة", completed: "مكتمل", pending: "قيد الانتظار" },
+    fr: { welcome: "Bienvenue", balance: "Solde du Compte", requests: "Requêtes Quotidiennes", recentTransactions: "Transactions Récentes", type: "Type", amount: "Montant", time: "Temps", status: "Statut", completed: "Terminé", pending: "En attente" }
+  }[(lang as 'en' | 'ar' | 'fr') || 'en'] || { welcome: "Welcome", balance: "Account Balance", requests: "Daily Requests", recentTransactions: "Recent Transactions", type: "Type", amount: "Amount", time: "Time", status: "Status", completed: "Completed", pending: "Pending" };
 
   const requestsData = { today: 2847, limit: 10000, percentUsed: 28.47 };
 

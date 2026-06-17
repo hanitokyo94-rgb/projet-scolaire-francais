@@ -22,6 +22,17 @@ export function getServerSetupT(lang: string) {
       blockedDesc: "البوت لا يستجيب في هذه القنوات أبداً",
       channel: "روم مخصص", nickname: "كنية مخصصة", mention: "عند المنشن",
     },
+    fr: {
+      title: "Paramètres", desc: "Gérer la configuration du bot de votre serveur.", save: "Sauvegarder", saving: "Sauvegarde...", saved: "Enregistré", error: "Erreur de sauvegarde",
+      lang: "Langue", langDesc: "Langue de réponse du bot.", response: "Méthode de Réponse", responseDesc: "Comment le bot interagit avec les utilisateurs.",
+      plan: "Plan", planDesc: "Plan d'abonnement actuel.", free: "Gratuit", pro: "PRO",
+      freeDesc: "Chat et analyse d'images uniquement", proDesc: "Actions administratives complètes + toutes les fonctionnalités", maxDesc: "Actions illimitées + toutes les fonctionnalités PRO",
+      noSub: "Aucun abonnement actif", upgrade: "Passer à PRO", activeSub: "Abonnement actif",
+      allowedChannels: "Canaux Autorisés", blockedChannels: "Canaux Bloqués",
+      allowedDesc: "Le bot répond uniquement dans ces canaux (laisser vide pour tous)",
+      blockedDesc: "Le bot ne répond jamais dans ces canaux",
+      channel: "Canal", nickname: "Surnom", mention: "Mention",
+    },
   };
   return t[lang] || t.en;
 }

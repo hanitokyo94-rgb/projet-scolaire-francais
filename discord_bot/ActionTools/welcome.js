@@ -215,8 +215,9 @@ async function handleMemberAdd(member) {
     if (!cfg?.enabled) return;
 
     // Welcome message
-    if (cfg.welcomeMsg?.enabled && cfg.channelId) {
-        const channel = member.guild.channels.cache.get(cfg.channelId);
+    const wChId = cfg.welcomeMsg?.channelId || cfg.channelId;
+    if (cfg.welcomeMsg?.enabled && wChId) {
+        const channel = member.guild.channels.cache.get(wChId);
         if (channel?.isTextBased()) {
             try {
                 let payload = {};
@@ -275,9 +276,10 @@ async function handleMemberAdd(member) {
 async function handleMemberRemove(member) {
     const cfg = getGuildSettings(member.guild.id);
     if (!cfg?.enabled) return;
-    if (!cfg.goodbyeMsg?.enabled || !cfg.channelId) return;
+    const gChId = cfg.goodbyeMsg?.channelId || cfg.channelId;
+    if (!cfg.goodbyeMsg?.enabled || !gChId) return;
 
-    const channel = member.guild.channels.cache.get(cfg.channelId);
+    const channel = member.guild.channels.cache.get(gChId);
     if (!channel?.isTextBased()) return;
 
     try {
@@ -379,8 +381,14 @@ function startMonitor(client) {
                 if (!guild) continue;
 
                 // Verify welcome channel still exists
-                if (cfg.channelId && !guild.channels.cache.has(cfg.channelId)) {
-                    console.warn(`[Welcome] Channel ${cfg.channelId} not found in guild ${guildId}`);
+                const wChId = cfg.welcomeMsg?.channelId || cfg.channelId;
+                if (wChId && !guild.channels.cache.has(wChId)) {
+                    console.warn(`[Welcome] Welcome channel ${wChId} not found in guild ${guildId}`);
+                }
+                // Verify goodbye channel still exists
+                const gChId = cfg.goodbyeMsg?.channelId || cfg.channelId;
+                if (gChId && !guild.channels.cache.has(gChId)) {
+                    console.warn(`[Welcome] Goodbye channel ${gChId} not found in guild ${guildId}`);
                 }
 
                 // Verify greet channel still exists
