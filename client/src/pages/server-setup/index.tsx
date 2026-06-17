@@ -62,7 +62,7 @@ export default function ServerSetup() {
         try {
           const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
           const res = await axios.get(`/api/guilds/${guildId}/channels`, { headers: { Authorization: `Bearer ${session.token}` } });
-          setChannels(res.data.filter((c: any) => c.type === 0));
+          setChannels(res.data.filter((c: any) => c.type === 0 || c.type === 5));
         } catch { console.error("Failed to fetch channels"); } finally { setLoadingChannels(false); }
       }
     };

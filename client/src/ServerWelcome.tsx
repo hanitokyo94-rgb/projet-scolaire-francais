@@ -15,8 +15,9 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
 
   const t = {
     en: { members: "Members", joins: "Joins", leaves: "Leaves", messages: "Messages Today", activity: "Activity", logs: "Usage Logs", lastWeek: "Last 7 days", lastMonth: "Last 30 days" },
-    ar: { members: "الأعضاء", joins: "الدخول", leaves: "الخروج", messages: "الرسائل اليوم", activity: "النشاط", logs: "سجلات الاستخدام", lastWeek: "آخر 7 أيام", lastMonth: "آخر 30 يوم" }
-  }[lang as 'en' | 'ar'] || { members: "Members", joins: "Joins", leaves: "Leaves", messages: "Messages Today", activity: "Activity", logs: "Usage Logs", lastWeek: "Last 7 days", lastMonth: "Last 30 days" };
+    ar: { members: "الأعضاء", joins: "الدخول", leaves: "الخروج", messages: "الرسائل اليوم", activity: "النشاط", logs: "سجلات الاستخدام", lastWeek: "آخر 7 أيام", lastMonth: "آخر 30 يوم" },
+    fr: { members: "Membres", joins: "Arrivées", leaves: "Départs", messages: "Messages Aujourd'hui", activity: "Activité", logs: "Journaux d'Utilisation", lastWeek: "7 derniers jours", lastMonth: "30 derniers jours" }
+  }[lang as 'en' | 'ar' | 'fr'] || { members: "Members", joins: "Joins", leaves: "Leaves", messages: "Messages Today", activity: "Activity", logs: "Usage Logs", lastWeek: "Last 7 days", lastMonth: "Last 30 days" };
 
   const stats = serverData?.stats || { joins: 0, leaves: 0, agent_uses: 0 };
   const chartData = serverData?.chartData || [];
@@ -134,7 +135,7 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
             ))
           ) : (
             <div className="p-8 text-center" style={{ color: colors.sub }}>
-              {lang === 'ar' ? 'لا توجد بيانات متاحة' : 'No data available'}
+              {lang === 'ar' ? 'لا توجد بيانات متاحة' : (lang === 'fr' ? 'Aucune donnée disponible' : 'No data available')}
             </div>
           )}
         </div>

@@ -306,9 +306,10 @@
   },
   "1478551599830794353": {
     "enabled": true,
-    "channelId": "1489030313018658856",
+    "channelId": "",
     "welcomeMsg": {
       "enabled": true,
+      "channelId": "",
       "type": "text",
       "content": "مرحباً {user} في {server}! 🎉",
       "embedColor": "#E8380D",
@@ -316,7 +317,8 @@
       "embedDescription": "أهلاً بك في {server}، نتمنى لك وقتاً ممتعاً!"
     },
     "goodbyeMsg": {
-      "enabled": true,
+      "enabled": false,
+      "channelId": "",
       "type": "text",
       "content": "وداعاً {user}! نتمنى أن تعود قريباً 👋",
       "embedColor": "#ED4245",
@@ -324,7 +326,7 @@
       "embedDescription": "غادر {user} السيرفر"
     },
     "boostMsg": {
-      "enabled": true,
+      "enabled": false,
       "channelId": "",
       "type": "embed",
       "content": "شكراً {user} على دعم {server}! 🚀💜",
@@ -340,18 +342,18 @@
       ]
     },
     "greet": {
-      "enabled": true,
-      "channelId": "1489030313018658856",
+      "enabled": false,
+      "channelId": "",
       "message": "أهلاً {user}! مرحباً في {server} 🎉",
       "duration": 30
     },
     "image": {
       "enabled": true,
       "useDefault": false,
-      "backgroundPath": "",
+      "backgroundPath": "http://localhost:1096/uploads/welcome/1781669435621-465770970.png",
       "avatarPos": {
-        "x": 51.01744186046512,
-        "y": 31.20296767355591
+        "x": 50.45871559633027,
+        "y": 23.548103859179665
       },
       "namePos": {
         "x": 50,
@@ -361,8 +363,8 @@
         "x": 50,
         "y": 76
       },
-      "avatarSize": 80,
-      "nameFontSize": 22,
+      "avatarSize": 140,
+      "nameFontSize": 23,
       "textFontSize": 15,
       "welcomeText": "Welcome to the server!",
       "avatarShape": "circle"

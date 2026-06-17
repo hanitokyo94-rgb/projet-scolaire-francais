@@ -522,6 +522,27 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
+    const savedLang = localStorage.getItem("ui-lang") || "en";
+    document.documentElement.setAttribute("dir", savedLang === "ar" ? "rtl" : "ltr");
+    if (savedLang === "ar") {
+      document.body.classList.add("rtl-mode");
+    } else {
+      document.body.classList.remove("rtl-mode");
+    }
+    const handler = (e: any) => {
+      const l = e.detail?.lang || "en";
+      document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+      if (l === "ar") {
+        document.body.classList.add("rtl-mode");
+      } else {
+        document.body.classList.remove("rtl-mode");
+      }
+    };
+    window.addEventListener("lang-change", handler as EventListener);
+    return () => window.removeEventListener("lang-change", handler as EventListener);
+  }, []);
+
+  useEffect(() => {
     const handler = (e: any) => setSidebarOpen(e.detail?.open ?? false);
     window.addEventListener("tour-sidebar", handler as EventListener);
     return () => window.removeEventListener("tour-sidebar", handler as EventListener);
@@ -619,6 +640,19 @@ function AppContent() {
     }
   } catch (err) {
     console.error("Failed to apply initial theme:", err);
+  }
+})();
+
+// Apply the user's saved content width synchronously so config pages don't
+// flash at the default width before the preference loads.
+(function handleInitialContentWidth() {
+  try {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("content-width");
+      if (saved) document.documentElement.style.setProperty("--page-max-width", saved);
+    }
+  } catch (err) {
+    console.error("Failed to apply content width:", err);
   }
 })();
 

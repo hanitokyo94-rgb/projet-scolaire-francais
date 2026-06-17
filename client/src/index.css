@@ -66,6 +66,10 @@
   --app-muted: #888888;
   --app-overlay: rgba(0,0,0,0.4);
   --app-grabber: #D1D1D6;
+
+  /* Max content width for config pages on large screens.
+     User-adjustable from Settings → Appearance → Content Width. */
+  --page-max-width: 960px;
 }
 
 [data-app-theme="dark"] {
@@ -185,5 +189,21 @@
 
   .text-secondary {
     @apply text-muted-foreground;
+  }
+}
+
+/* Config page wrappers: cap at a comfortable, user-adjustable width and stay
+   centered on large screens, instead of stretching edge-to-edge. The narrow
+   Tailwind caps (xl/2xl/3xl) are widened up to --page-max-width but never
+   forced beyond it, so forms keep readable line lengths on wide monitors. */
+@media (min-width: 1024px) {
+  main .max-w-xl,
+  main .max-w-2xl,
+  main .max-w-3xl,
+  main .max-w-4xl,
+  main .max-w-5xl {
+    max-width: var(--page-max-width) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
   }
 }

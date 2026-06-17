@@ -32,8 +32,14 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
       successRate: "نسبة النجاح", avgExecution: "وقت الاستجابة",
       usageOverTime: "تحليلات الاستخدام", joins: "الدخول", leaves: "الخروج",
       messagesToday: "الرسائل اليوم",
+    },
+    fr: {
+      messagesAnalyzed: "Messages", commandsGenerated: "Commandes",
+      successRate: "Taux de Réussite", avgExecution: "Latence",
+      usageOverTime: "Analyses d'Utilisation", joins: "Arrivées", leaves: "Départs",
+      messagesToday: "Messages Aujourd'hui",
     }
-  }[lang as 'en' | 'ar'] || {
+  }[(lang as 'en' | 'ar' | 'fr') || 'en'] || {
     messagesAnalyzed: "Messages", commandsGenerated: "Commands",
     successRate: "Success Rate", avgExecution: "Latency",
     usageOverTime: "Usage Analytics", joins: "Joins", leaves: "Leaves",

@@ -159,7 +159,7 @@ export default function TicketPanel({
         ]);
         setRoles(rolesRes.data || []);
         const allCh = channelsRes.data || [];
-        setChannels(allCh.filter((c: any) => c.type === 0));
+        setChannels(allCh.filter((c: any) => c.type === 0 || c.type === 5));
         setCategories(allCh.filter((c: any) => c.type === 4));
         setServerEmojis(emojisRes.data || []);
       } catch (err) { console.error(err); }

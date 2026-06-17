@@ -34,6 +34,19 @@ export function RolePicker({
   const [search, setSearch] = useState("");
   const ref = useRef<HTMLDivElement>(null);
 
+  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "ar");
+  useEffect(() => {
+    const h = (e: any) => setLang(e.detail.lang);
+    window.addEventListener("lang-change", h);
+    return () => window.removeEventListener("lang-change", h);
+  }, []);
+
+  const _ = (ar: string, en: string, fr: string) => {
+    if (lang === "ar") return ar;
+    if (lang === "fr") return fr;
+    return en;
+  };
+
   useEffect(() => {
     const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("mousedown", h);
@@ -61,7 +74,7 @@ export function RolePicker({
         onClick={() => setOpen(o => !o)}
       >
         {selected.length === 0 && (
-          <span className="text-xs" style={{ color: colors.sub }}>{placeholder || "اختر رتبة..."}</span>
+          <span className="text-xs" style={{ color: colors.sub }}>{placeholder || _("اختر رتبة...", "Select a role...", "Choisir un rôle...")}</span>
         )}
         {selected.map(role => (
           <RoleTag key={role.id} role={role} onRemove={(e?: any) => { e?.stopPropagation?.(); toggle(role.id); }} />
@@ -79,14 +92,14 @@ export function RolePicker({
               autoFocus
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="ابحث عن رتبة..."
+              placeholder={_("ابحث عن رتبة...", "Search for a role...", "Rechercher un rôle...")}
               className="w-full h-8 rounded-lg px-3 text-xs outline-none"
               style={{ background: isDark ? "rgba(0,0,0,0.3)" : "#f0f0f0", color: colors.text }}
             />
           </div>
           <div className="max-h-48 overflow-y-auto pb-2">
             {filtered.length === 0 ? (
-              <p className="text-xs text-center py-4" style={{ color: colors.sub }}>لا توجد رتب</p>
+              <p className="text-xs text-center py-4" style={{ color: colors.sub }}>{_("لا توجد رتب", "No roles found", "Aucun rôle trouvé")}</p>
             ) : filtered.map(role => (
               <button
                 key={role.id}

@@ -81,12 +81,12 @@ export function TT({ value, onChange, color }: { value: "text" | "embed"; onChan
   );
 }
 
-export function Vars({ isAr: isArProp }: { isAr?: boolean }) {
+export function Vars({ isAr: isArProp, onSelect }: { isAr?: boolean; onSelect?: (v: string) => void }) {
   return (
     <div className={`flex flex-wrap items-center gap-1.5 text-[10px] ${isArProp ? "flex-row-reverse" : ""}`} style={{ color: "var(--muted-foreground)" }}>
-      <span className="opacity-50">{isArProp ? "المتغيرات:" : "Variables:"}</span>
+      <span className="opacity-50">{isArProp ? "المتغيرات (اضغط للنسخ):" : "Variables (click to copy):"}</span>
       {["{user}", "{server}", "{tag}", "{count}"].map(v => (
-        <code key={v} className="px-1.5 py-0.5 rounded-md font-mono text-[9px]" style={{ background: `${O}10`, color: O }}>{v}</code>
+        <code key={v} onClick={() => onSelect?.(v)} className="px-1.5 py-0.5 rounded-md font-mono text-[9px] cursor-pointer hover:bg-orange-500/20 active:scale-95 transition-all select-none" style={{ background: `${O}10`, color: O }}>{v}</code>
       ))}
     </div>
   );

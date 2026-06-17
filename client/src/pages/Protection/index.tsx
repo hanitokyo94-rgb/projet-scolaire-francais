@@ -45,8 +45,25 @@ export default function Protection() {
       mainToggleDesc: "تشغيل أو إيقاف كافة ميزات الحماية.",
       whitelist: "الاستثناءات (Whitelist)",
       whitelistDesc: "الرتب والمستخدمين الذين يتجاهلهم نظام الحماية."
+    },
+    fr: {
+      title: "Protection du Serveur",
+      desc: "Personnalisation complète de la sécurité et de la gestion de votre serveur.",
+      rules: "Règles de Protection",
+      mainToggle: "Activer le Système de Protection",
+      mainToggleDesc: "Activer ou désactiver toutes les fonctionnalités de protection.",
+      whitelist: "Exceptions (Liste Blanche)",
+      whitelistDesc: "Rôles et utilisateurs ignorés par le système de protection."
     }
-  }[lang as 'en' | 'ar'];
+  }[(lang as 'en' | 'ar' | 'fr') || 'en'] || {
+    title: "Server Protection",
+    desc: "Full customization for your server's security and management.",
+    rules: "Protection Rules",
+    mainToggle: "Enable Protection System",
+    mainToggleDesc: "Turn all protection features on or off.",
+    whitelist: "Exceptions (Whitelist)",
+    whitelistDesc: "Roles and users ignored by the protection system."
+  };
 
   const { guildId } = useParams<{ guildId: string }>();
   const { canManage } = usePermissions(guildId);

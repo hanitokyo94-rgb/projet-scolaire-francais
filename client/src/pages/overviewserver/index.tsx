@@ -11,8 +11,9 @@ export default function OverviewServer({ serverData, isDiscordMode, lang }: Over
 
   const t = {
     en: { recentLogs: "Recent Activity" },
-    ar: { recentLogs: "النشاط الأخير" }
-  }[lang as 'en' | 'ar'] || { recentLogs: "Recent Activity" };
+    ar: { recentLogs: "النشاط الأخير" },
+    fr: { recentLogs: "Activité Récente" }
+  }[(lang as 'en' | 'ar' | 'fr') || 'en'] || { recentLogs: "Recent Activity" };
 
   return (
     <div className="space-y-6">
