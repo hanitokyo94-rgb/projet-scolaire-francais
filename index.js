@@ -1,7 +1,6 @@
 import { execSync, spawn, execFileSync } from "child_process";
 import { existsSync, rmSync, copyFileSync } from "fs";
-import { resolve, parse } from "path";
-import { createInterface } from "readline";
+import { resolve } from "path";
 
 const ROOT = resolve(import.meta.dirname, ".");
 const PKG = JSON.parse(existsSync(resolve(ROOT, "package.json"))
@@ -21,14 +20,6 @@ const RESTART_DELAY = 2000;
 let child = null;
 let restartCount = 0;
 let isShuttingDown = false;
-
-function checkDeps() {
-  const nm = resolve(ROOT, "node_modules");
-  if (!existsSync(nm)) {
-    console.log("[bootstrap] node_modules missing — installing ...");
-    execSync("npm install", { cwd: ROOT, stdio: "inherit" });
-  }
-}
 
 function checkEnv() {
   const env = resolve(ROOT, ".env");
@@ -129,7 +120,6 @@ process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGHUP", () => shutdown("SIGHUP"));
 
 console.log(BANNER);
-checkDeps();
 checkEnv();
 checkPort();
 checkGit();
