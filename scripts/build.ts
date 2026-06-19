@@ -59,6 +59,21 @@ async function buildAll() {
     external: externals,
     logLevel: "info",
   });
+
+  console.log("building bot...");
+  await esbuild({
+    entryPoints: ["discord_bot/index.js"],
+    platform: "node",
+    bundle: true,
+    format: "cjs",
+    outfile: "dist/bot.cjs",
+    define: {
+      "process.env.NODE_ENV": '"production"',
+    },
+    minify: true,
+    external: externals,
+    logLevel: "info",
+  });
 }
 
 buildAll().catch((err) => {

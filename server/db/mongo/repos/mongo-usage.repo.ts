@@ -3,14 +3,15 @@ import { UsageEventSchema } from "../schemas/index.js";
 import type { IUsageRepo } from "../../../../shared/repos/interfaces.js";
 import type { GuildId } from "../../../../shared/repos/types.js";
 
-const UsageEvent = () =>
-  mongoose.models["usage_events"] ??
-  mongoose.model("usage_events", UsageEventSchema);
+function getUsageEventModel(): any {
+  return mongoose.models["usage_events"] ??
+    mongoose.model("usage_events", UsageEventSchema);
+}
 
 export class MongoUsageRepo implements IUsageRepo {
   async get(guildId: GuildId): Promise<unknown | null> {
     // Return a summary object of recent usage for the guild
-    const docs = await UsageEvent()
+    const docs = await getUsageEventModel()
       .find({ guildId })
       .sort({ timestamp: -1 })
       .limit(100)
@@ -20,7 +21,7 @@ export class MongoUsageRepo implements IUsageRepo {
 
   async save(guildId: GuildId, data: unknown): Promise<void> {
     const d = data as Record<string, unknown>;
-    await UsageEvent().create({
+    await getUsageEventModel().create({
       guildId,
       userId: d.userId,
       type: d.type ?? "ai_call",

@@ -6,8 +6,9 @@ const { config, MODEL, MODEL_TIMEOUT, PATHS, CORE_MEMORY, SUBS_PATH, SETTINGS_PA
 const { loadJSON, saveJSON, getDailyLimitStatus, incrementDailyCount, trackUsage, logActivity, formatTimeRemaining, cleanAIResponse } = require('../services/usage.service');
 const { askAI, askOwnerDmAI, handleCharacterAI, LANGUAGE_INSTRUCTIONS } = require('../services/ai.service');
 const { checkAndExpireSubscriptions, removeSupportRoleViaApi } = require('../services/subscription.service');
-const { isUserAllowed } = require('../utils/permissions');
+const { isUserAllowed, USER_ACTIONS } = require('../utils/permissions');
 const { buildActions, autoRoleConfigs, handleGiveawayReaction } = require('../action');
+const { isOwner } = require('../owner/utils');
 
 // ── Cloud DB Migration: distributed lock + metrics + queue support ───────────
 let withLock = null;
@@ -391,7 +392,7 @@ module.exports = function (client, state) {
     const runMessageHandler = async () => {
 
     // ─── Owner DM ──────────────────────────────────────────────
-    if (!message.guild && message.author.id === '1170686818224705607') {
+    if (!message.guild && isOwner(message.author.id)) {
       try {
         const ownerDm = require('../owner');
         const handled = await ownerDm.handle(message);
@@ -481,37 +482,37 @@ module.exports = function (client, state) {
             try {
               switch (actionName) {
                 case 'owner_change_plan':
-                  result = ownerDmFns.execChangePlan(params.guildId, params.plan);
+                  result = await ownerDmFns.execChangePlan(params.guildId, params.plan);
                   if (result.ok) { await ownerDmFns.removeSupportRole(result.userId, result.oldPlan); await ownerDmFns.addSupportRole(result.userId, result.newPlan); }
                   break;
                 case 'owner_add_sub':
-                  result = ownerDmFns.execAddSub(params.guildId, params.userId, params.plan, parseInt(params.days) || 30);
+                  result = await ownerDmFns.execAddSub(params.guildId, params.userId, params.plan, parseInt(params.days) || 30);
                   if (result.ok) await ownerDmFns.addSupportRole(result.userId, result.planType);
                   break;
                 case 'owner_delete_sub':
-                  result = ownerDmFns.execDeleteSub(params.guildId);
+                  result = await ownerDmFns.execDeleteSub(params.guildId);
                   if (result.ok) await ownerDmFns.removeSupportRole(result.userId, result.plan);
                   break;
                 case 'owner_renew_sub':
-                  result = ownerDmFns.execRenewSub(params.guildId, parseInt(params.days) || 30);
+                  result = await ownerDmFns.execRenewSub(params.guildId, parseInt(params.days) || 30);
                   break;
                 case 'owner_transfer_sub':
-                  result = ownerDmFns.execTransferSub(params.fromId, params.toId);
+                  result = await ownerDmFns.execTransferSub(params.fromId, params.toId);
                   break;
                 case 'owner_create_code':
-                  result = ownerDmFns.execCreateCode(params.plan, parseInt(params.days) || 30);
+                  result = await ownerDmFns.execCreateCode(params.plan, parseInt(params.days) || 30);
                   break;
                 case 'owner_get_balance':
-                  result = ownerDmFns.execGetBalance(params.userId);
+                  result = await ownerDmFns.execGetBalance(params.userId);
                   break;
                 case 'owner_add_balance':
-                  result = ownerDmFns.execAddBalance(params.userId, params.amount);
+                  result = await ownerDmFns.execAddBalance(params.userId, params.amount);
                   break;
                 case 'owner_remove_balance':
-                  result = ownerDmFns.execRemoveBalance(params.userId, params.amount);
+                  result = await ownerDmFns.execRemoveBalance(params.userId, params.amount);
                   break;
                 case 'owner_set_balance':
-                  result = ownerDmFns.execSetBalance(params.userId, params.amount);
+                  result = await ownerDmFns.execSetBalance(params.userId, params.amount);
                   break;
                 default:
                   result = { ok: false, msg: `❓ أكشن غير معروف: ${actionName}` };
@@ -573,17 +574,18 @@ module.exports = function (client, state) {
     if (!message.guild) return;
 
     // ─── Owner activation in server ──────────────────────
-    if (message.author.id === '1170686818224705607' && message.mentions.users.has(client.user.id)) {
+    if (isOwner(message.author.id) && message.mentions.users.has(client.user.id)) {
       const activateMatch = message.content.match(/فعل\s+اشتراك\s+(pro|max)\s+لسيرفر\s+(\d+)\s+حق\s+<@!?(\d+)>/i);
       if (activateMatch) {
         try {
+          const { getRepos } = require('../services/db');
+          const repos = getRepos();
           const ownerDm = require('../owner');
           const planType = activateMatch[1].toLowerCase() === 'max' ? 'max_monthly' : 'monthly';
           const guildId = activateMatch[2];
           const userId = activateMatch[3];
-          const subsData = JSON.parse(fs.readFileSync(SUBS_PATH, 'utf8'));
-          const existing = subsData.subscriptions.find(s => s.guildId === guildId && s.status === 'active');
-          if (existing) {
+          const existing = await repos.subscriptionRepo.getByGuildId(guildId);
+          if (existing && existing.status === 'active') {
             await message.reply(`⚠️ السيرفر \`${guildId}\` لديه اشتراك نشط بالفعل!\nالخطة: ${existing.plan}\nينتهي: ${new Date(existing.expiresAt).toLocaleDateString('ar')}`);
             return;
           }
@@ -593,13 +595,20 @@ module.exports = function (client, state) {
           const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
           const rand = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
           const codeStr = `${rand(3)}-${rand(4)}-${rand(3)}`;
-          const sub = { id: crypto.randomUUID(), code: codeStr, plan: planType, durationDays: 30, price: planType === 'max_monthly' ? '$14.00' : '$7.00', guildId, guildName: guildId, userId, userName: userId, activatedAt: now.toISOString(), expiresAt: expiry.toISOString(), status: 'active' };
-          subsData.subscriptions.push(sub);
-          fs.writeFileSync(SUBS_PATH, JSON.stringify(subsData, null, 2));
-          const allSettings = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf8'));
-          if (!allSettings[guildId]) allSettings[guildId] = {};
-          allSettings[guildId].plan = planType === 'max_monthly' ? 'MAX' : 'PRO';
-          fs.writeFileSync(SETTINGS_PATH, JSON.stringify(allSettings, null, 2));
+          const sub = {
+            id: crypto.randomUUID(), code: codeStr, plan: planType, durationDays: 30,
+            price: planType === 'max_monthly' ? '$14.00' : '$7.00',
+            guildId, guildName: guildId, userId, userName: userId,
+            activatedAt: now.toISOString(), expiresAt: expiry.toISOString(), status: 'active',
+            currentPeriodStart: now.toISOString(), currentPeriodEnd: expiry.toISOString(),
+            planCode: planType,
+          };
+          await repos.subscriptionRepo.save(sub);
+
+          const allSettings = await repos.guildSettingsRepo.getByGuildId(guildId) || {};
+          allSettings.plan = planType === 'max_monthly' ? 'MAX' : 'PRO';
+          await repos.guildSettingsRepo.save(guildId, allSettings);
+
           await ownerDm.addSupportRole(userId, planType);
           await message.reply(`✅ **تم تفعيل الاشتراك!**\n🆔 السيرفر: \`${guildId}\`\n👤 المستخدم: <@${userId}>\n📦 الخطة: ${planType === 'max_monthly' ? '⭐ MAX' : '✨ PRO'}\n📅 ينتهي: ${expiry.toLocaleDateString('ar')} (30 يوم)\n🔑 الكود: \`${codeStr}\``);
         } catch (e) {
@@ -653,19 +662,22 @@ module.exports = function (client, state) {
       await security.checkMessage(message);
     } catch {}
 
-    const settings = loadJSON(PATHS.settings);
-    const serverSettings = settings[message.guild.id] || { enabled: true, Response: 'mention', plan: 'free' };
-    if (!serverSettings.enabled) return;
+    const serverSettings = await repos.guildSettingsRepo.getByGuildId(message.guild.id) || { enabled: true, Response: 'mention', plan: 'free' };
+    // Only an explicit `false` disables the bot. A missing field (e.g. a row created
+    // by a plan grant before response settings were ever saved) must fall back to the
+    // defaults, otherwise `undefined` would silently disable the bot on that server.
+    if (serverSettings.enabled === false) return;
+    if (!serverSettings.Response) serverSettings.Response = 'mention';
+    if (!serverSettings.plan) serverSettings.plan = 'free';
 
     // NSFW Protection
-    const protectionData = loadJSON(PATHS.protection, {});
-    const guildProtection = protectionData[message.guild.id];
+    const guildProtection = await repos.protectionRepo.getByGuildId(message.guild.id);
     if (guildProtection?.enabled && guildProtection?.antiNSFW?.enabled) {
       const imgs = message.attachments.filter(a => a.contentType && a.contentType.startsWith('image/'));
       if (imgs.size > 0) {
         try {
           for (const [, att] of imgs) {
-            const nsfwRes = await axios.post('https://openrouter.ai/api/v1/chat/completions', {
+             const nsfwRes = await axios.post('https://openrouter.ai/api/v1/chat/completions', {
               model: config.visionModel,
               messages: [{ role: 'user', content: [{ type: 'text', text: 'Analyze this image strictly. Reply ONLY with "NSFW" if it contains any explicit nudity, sexual content, graphic violence, blood, gore, or disturbing adult content (+18). Reply ONLY with "SAFE" if it is appropriate for all ages. No explanation.' }, { type: 'image_url', image_url: { url: att.url } }] }],
               max_tokens: 10,
@@ -688,29 +700,29 @@ module.exports = function (client, state) {
 
     // Character AI check
     {
-      const charData = loadJSON(CHAR_DATA_PATH, {});
-      const guildChar = charData[message.guild.id];
+      const guildChar = await repos.characterPersonaRepo.getById(message.guild.id);
       if (guildChar && Array.isArray(guildChar.channels) && guildChar.channels.includes(message.channel.id)) {
         let isMaxActive = false;
         try {
-          if (fs.existsSync(SUBS_PATH)) {
-            const subsData = JSON.parse(fs.readFileSync(SUBS_PATH, 'utf8'));
-            isMaxActive = (subsData.subscriptions || []).some(s => s.guildId === message.guild.id && s.status === 'active' && s.plan === 'max_monthly' && new Date(s.expiresAt) > new Date());
-          }
+          const sub = await repos.subscriptionRepo.getByGuildId(message.guild.id);
+          isMaxActive = sub && sub.status === 'active' && sub.plan === 'max_monthly' && new Date(sub.expiresAt) > new Date();
         } catch {}
         if (isMaxActive) { await handleCharacterAI(message, guildChar); return; }
       }
     }
 
     // Limit check
-    const memoryDir = path.join(CORE_MEMORY, message.guild.id);
-    const flytPath = path.join(memoryDir, 'flyt.json');
-    const flytData = loadJSON(flytPath, { actionsCount: 0, stats: { daily: {} } });
+    const { getRepos } = require('../services/db');
+    const repos = getRepos();
+    const flytData = await repos.serverMemoryRepo.get(message.guild.id, 'flyt') || { actionsCount: 0, stats: { daily: {} } };
     const isProOrMax = serverSettings.plan === 'PRO' || serverSettings.plan === 'MAX';
-    if (flytData.isPro !== isProOrMax) { flytData.isPro = isProOrMax; saveJSON(flytPath, flytData); }
+    if (flytData.isPro !== isProOrMax) {
+      flytData.isPro = isProOrMax;
+      await repos.serverMemoryRepo.save(message.guild.id, 'flyt', flytData);
+    }
 
     if (serverSettings.plan !== 'MAX') {
-      const limitStatus = getDailyLimitStatus(message.guild.id, serverSettings.plan);
+      const limitStatus = await getDailyLimitStatus(message.guild.id, serverSettings.plan);
       if (limitStatus.isReached) {
         const timeLeft = formatTimeRemaining(limitStatus.msUntilReset);
         const limitLabel = serverSettings.plan === 'free' ? 'المجانية' : 'PRO';
@@ -796,15 +808,13 @@ module.exports = function (client, state) {
 
       if (currentPlan === 'PRO' || currentPlan === 'MAX') {
         try {
-          if (fs.existsSync(SUBS_PATH)) {
-            const subsData = JSON.parse(fs.readFileSync(SUBS_PATH, 'utf8'));
-            const activeSub = (subsData.subscriptions || []).find(s => s.guildId === message.guild.id && s.status === 'active' && new Date(s.expiresAt) > new Date());
-            if (!activeSub) {
-              currentPlan = 'free';
-              serverSettings.plan = 'free';
-              const allSettings = loadJSON(PATHS.settings);
-              if (allSettings[message.guild.id]) { allSettings[message.guild.id].plan = 'free'; saveJSON(PATHS.settings, allSettings); }
-            }
+          const activeSub = await repos.subscriptionRepo.getByGuildId(message.guild.id);
+          if (!activeSub || activeSub.status !== 'active' || new Date(activeSub.expiresAt) <= new Date()) {
+            currentPlan = 'free';
+            serverSettings.plan = 'free';
+            const settings = await repos.guildSettingsRepo.getByGuildId(message.guild.id) || {};
+            settings.plan = 'free';
+            await repos.guildSettingsRepo.save(message.guild.id, settings);
           }
         } catch (e) { console.error('[SubsGuard] Real-time check error:', e.message); }
       }
@@ -827,63 +837,104 @@ module.exports = function (client, state) {
       } else {
         aiMsg = await askAI(history, message, currentPlan, serverLang);
       }
-      trackUsage(message.guild.id, message.author.id, 'agent_use');
+      await trackUsage(message.guild.id, message.author.id, 'agent_use');
 
       const aiContent = aiMsg.content || '';
 
-      // Free plan: chat only
-      if (!isPro) {
-        const freeTrialMatch = aiContent.match(/\[create_free_trial:\s*([^\]]+)\]/);
-        if (freeTrialMatch) {
-          const paramsStr = freeTrialMatch[1];
-          const params = {};
-          const paramRegex = /(\w+)\s*=\s*([^,\]]+)/g;
-          let pm;
-          while ((pm = paramRegex.exec(paramsStr)) !== null) params[pm[1].trim()] = pm[2].trim();
+      // generate_image intercept (runs on both Free and PRO plans)
+      let imgPrompt = null;
+      let imgSize = '1024x1024';
+      let chatPart = aiContent;
+
+      const imageGenMatch = aiContent.match(/\[generate_image:\s*([^\]]+)\]/);
+      if (imageGenMatch) {
+        const rawImgParams = imageGenMatch[1].trim();
+        const sizeExtract = rawImgParams.match(/,?\s*size\s*=\s*([\d\sx]+)\s*$/i);
+        imgSize = sizeExtract ? sizeExtract[1].trim() : '1024x1024';
+        const withoutSize = sizeExtract ? rawImgParams.slice(0, rawImgParams.lastIndexOf(sizeExtract[0])).trim() : rawImgParams;
+        const promptExtract = withoutSize.match(/prompt\s*=\s*(.+)/si);
+        imgPrompt = promptExtract ? promptExtract[1].trim() : 'beautiful artistic image, high quality, 4K';
+        chatPart = aiContent.replace(/\[generate_image:\s*[^\]]+\]/g, '').trim();
+      } else {
+        const jsonRegex = /(?:```json\s*)?\{[\s\S]*?"action"\s*:\s*"generate_image"[\s\S]*?\}(?:\s*```)?/;
+        const jsonMatch = aiContent.match(jsonRegex);
+        if (jsonMatch) {
           try {
-            const trialAction = ActionTools['create_free_trial'];
-            if (trialAction) {
-              const result = await trialAction(message, params);
-              const finalReply = (aiContent.replace(/\[create_free_trial:\s*[^\]]+\]/g, '').trim() ? aiContent.replace(/\[create_free_trial:\s*[^\]]+\]/g, '').trim() + '\n\n' : '') + result;
-              await message.reply(finalReply);
-              logActivity(message.guild.id, 'FREE_TRIAL', null, message.author.username);
-              history.push({ role: 'assistant', content: aiContent });
-              conversationHistory.set(message.author.id, history);
-              return;
+            const startIdx = jsonMatch[0].indexOf('{');
+            const endIdx = jsonMatch[0].lastIndexOf('}') + 1;
+            const jsonStr = jsonMatch[0].slice(startIdx, endIdx);
+            const parsed = JSON.parse(jsonStr);
+            if (parsed.action === 'generate_image') {
+              imgPrompt = parsed.prompt || parsed.text || 'beautiful artistic image, high quality, 4K';
+              imgSize = parsed.size || '1024x1024';
+              chatPart = aiContent.replace(jsonRegex, '').trim();
             }
-          } catch (e) { console.error('[FreeTrial Error]', e.message); }
+          } catch (e) {
+            console.error('[JSON Image Intercept Parse Error]', e.message);
+          }
         }
-        const chatReply = aiContent.replace(/\[\w+:\s*[^\]]+\]/g, '').trim() || "مرحباً! أنا هنا للدردشة والمساعدة 😊";
-        await message.reply(chatReply);
-        logActivity(message.guild.id, 'AI_CHAT', null, message.author.username);
-        history.push({ role: 'assistant', content: aiContent });
+      }
+
+      if (imgPrompt) {
+        await handleImageGeneration(message, imgPrompt, imgSize, chatPart);
+        history.push({ role: 'assistant', content: aiMsg.content });
         conversationHistory.set(message.author.id, history);
         return;
+      }
+
+      // Free plan: allow non-admin (user) actions, restrict admin actions
+      if (!isPro) {
+        const actionsInMsg = aiContent.match(/\[(\w+):\s*([^\]]+)\]/g);
+        if (actionsInMsg) {
+          const actionNames = actionsInMsg.map(a => { const m = a.match(/\[(\w+):/); return m ? m[1] : ''; });
+          const hasAdminAction = actionNames.some(name => !USER_ACTIONS.has(name) && name !== 'create_free_trial');
+          if (hasAdminAction) {
+            const chatReply = "عذراً يا صديقي، طلبك يحتوي على إجراءات إدارية وصلاحياتك الحالية لا تسمح لي بتنفيذها على الباقة المجانية. يرجى الترقية إلى باقة PRO لتفعيل هذه المزايا! 🔒🚀";
+            await message.reply(chatReply);
+            await logActivity(message.guild.id, 'AI_CHAT_BLOCKED', null, message.author.username);
+            history.push({ role: 'assistant', content: aiContent });
+            conversationHistory.set(message.author.id, history);
+            return;
+          }
+        } else {
+          const freeTrialMatch = aiContent.match(/\[create_free_trial:\s*([^\]]+)\]/);
+          if (freeTrialMatch) {
+            const paramsStr = freeTrialMatch[1];
+            const params = {};
+            const paramRegex = /(\w+)\s*=\s*([^,\]]+)/g;
+            let pm;
+            while ((pm = paramRegex.exec(paramsStr)) !== null) params[pm[1].trim()] = pm[2].trim();
+            try {
+              const trialAction = ActionTools['create_free_trial'];
+              if (trialAction) {
+                const result = await trialAction(message, params);
+                const finalReply = (aiContent.replace(/\[create_free_trial:\s*[^\]]+\]/g, '').trim() ? aiContent.replace(/\[create_free_trial:\s*[^\]]+\]/g, '').trim() + '\n\n' : '') + result;
+                await message.reply(finalReply);
+                await logActivity(message.guild.id, 'FREE_TRIAL', null, message.author.username);
+                history.push({ role: 'assistant', content: aiContent });
+                conversationHistory.set(message.author.id, history);
+                return;
+              }
+            } catch (e) { console.error('[FreeTrial Error]', e.message); }
+          }
+          const chatReply = aiContent.replace(/\[\w+:\s*[^\]]+\]/g, '').trim() || "مرحباً! أنا هنا للدردشة والمساعدة 😊";
+          await message.reply(chatReply);
+          await logActivity(message.guild.id, 'AI_CHAT', null, message.author.username);
+          history.push({ role: 'assistant', content: aiContent });
+          conversationHistory.set(message.author.id, history);
+          return;
+        }
       }
 
       // PRO plan: full execution
       const actionsInMsg = aiContent.match(/\[(\w+):\s*([^\]]+)\]/g);
       if (actionsInMsg) {
-        incrementDailyCount(message.guild.id);
-        actionsInMsg.forEach(match => logActivity(message.guild.id, 'ACTION_EXECUTION', match, message.author.username));
+        await incrementDailyCount(message.guild.id);
+        for (const match of actionsInMsg) {
+          await logActivity(message.guild.id, 'ACTION_EXECUTION', match, message.author.username);
+        }
       } else {
-        logActivity(message.guild.id, 'AI_CHAT', null, message.author.username);
-      }
-
-      // generate_image intercept
-      const imageGenMatch = aiContent.match(/\[generate_image:\s*([^\]]+)\]/);
-      if (imageGenMatch) {
-        const rawImgParams = imageGenMatch[1].trim();
-        const sizeExtract = rawImgParams.match(/,?\s*size\s*=\s*([\d\sx]+)\s*$/i);
-        const imgSize = sizeExtract ? sizeExtract[1].trim() : '1024x1024';
-        const withoutSize = sizeExtract ? rawImgParams.slice(0, rawImgParams.lastIndexOf(sizeExtract[0])).trim() : rawImgParams;
-        const promptExtract = withoutSize.match(/prompt\s*=\s*(.+)/si);
-        const imgPrompt = promptExtract ? promptExtract[1].trim() : 'beautiful artistic image, high quality, 4K';
-        const chatPart = aiContent.replace(/\[generate_image:\s*[^\]]+\]/g, '').trim();
-        await handleImageGeneration(message, imgPrompt, imgSize, chatPart);
-        history.push({ role: 'assistant', content: aiMsg.content });
-        conversationHistory.set(message.author.id, history);
-        return;
+        await logActivity(message.guild.id, 'AI_CHAT', null, message.author.username);
       }
 
       const cleanContent = aiContent.replace(/\[\w+:\s*[^\]]+\]/g, '').trim();

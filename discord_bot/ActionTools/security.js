@@ -1,10 +1,5 @@
-const fs = require('fs');
-const path = require('path');
 const axios = require('axios');
-
-const PROTECTION_FILE = path.join(__dirname, '..', 'data', 'protection.json');
-const MEMORY_BASE_DIR  = path.join(__dirname, '..', 'memory');
-const SETTINGS_FILE    = path.join(__dirname, '..', 'data', 'settings.json');
+const { getRepos } = require('../services/db');
 
 // ──────────────────────────────────────────────────────────────
 //  AI Config — أقوى موديل
@@ -24,46 +19,20 @@ const spamTrackers   = new Map(); // guild → userId → { count, lastMsg }
 // ══════════════════════════════════════════════════════════════
 //  Helpers
 // ══════════════════════════════════════════════════════════════
-function loadJSON(filePath, fallback = {}) {
-    try {
-        if (!fs.existsSync(filePath)) return fallback;
-        return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    } catch { return fallback; }
+async function loadSecurityLogs(guildId) {
+    const repos = getRepos();
+    return await repos.serverMemoryRepo.get(guildId, 'security_log') || { userWarnings: {} };
 }
 
-function saveJSON(filePath, data) {
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
-}
-
-function getLogPath(guildId) {
-    const dir = path.join(MEMORY_BASE_DIR, guildId);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    return path.join(dir, 'security-log.json');
+async function saveSecurityLogs(guildId, logs) {
+    const repos = getRepos();
+    await repos.serverMemoryRepo.save(guildId, 'security_log', logs);
 }
 
 // ══════════════════════════════════════════════════════════════
 //  AI: التحليل الذكي للرسالة
 // ══════════════════════════════════════════════════════════════
 async function analyzeMessage(content, context) {
-    /*
-     * context = {
-     *   bannedWords: string[],    // كلمات محددة من الأدمن
-     *   bannedTopics: string[],   // مواضيع محظورة
-     *   userHistory: number,      // عدد مخالفات العضو السابقة
-     *   antiSwear: boolean,
-     *   antiLink: boolean,
-     *   hasLink: boolean,
-     * }
-     *
-     * الموديل يعيد JSON:
-     * {
-     *   violation: boolean,
-     *   severity: "low" | "medium" | "high" | "critical",
-     *   reason: string,
-     *   category: "spam"|"link"|"swear"|"hate"|"threat"|"banned_word"|"other"|"none"
-     * }
-     */
-
     const bannedList = context.bannedWords?.length
         ? `الكلمات والمواضيع المحظورة في هذا السيرفر:\n${[...context.bannedWords, ...(context.bannedTopics || [])].map(w => `- "${w}"`).join('\n')}`
         : 'لا توجد كلمات محظورة محددة.';
@@ -123,9 +92,6 @@ antiLink مفعّل: ${context.antiLink ? 'نعم' : 'لا'}
 //  AI: توليد رسالة التحذير
 // ══════════════════════════════════════════════════════════════
 async function generateWarningMessage(data) {
-    /*
-     * data = { userMention, reason, category, severity, warnCount, action, lang }
-     */
     const systemPrompt = `أنت نظام حماية احترافي لسيرفر Discord. اكتب رسالة تحذير رسمية ومنظمة.
 الرسالة يجب أن:
 - تكون باللغة ${data.lang === 'en' ? 'الإنجليزية' : 'العربية'}
@@ -170,7 +136,6 @@ async function punish(guild, userId, reason, severity, warnCount) {
     const member = await guild.members.fetch(userId).catch(() => null);
     if (!member) return 'unknown';
 
-    // إذا كان أدمن أو أعلى رتبة من البوت — تجاهل
     if (member.permissions.has('Administrator')) return 'skipped';
     const botMember = guild.members.me;
     if (member.roles.highest.position >= botMember.roles.highest.position) return 'skipped';
@@ -184,11 +149,10 @@ async function punish(guild, userId, reason, severity, warnCount) {
             await member.kick(`[Security] ${reason}`);
             actionDone = 'kick';
         } else if (severity === 'medium' || warnCount >= 3) {
-            const duration = Math.min(warnCount * 5, 60) * 60 * 1000; // 5–60 دقيقة
+            const duration = Math.min(warnCount * 5, 60) * 60 * 1000;
             await member.timeout(duration, `[Security] ${reason}`);
             actionDone = `timeout ${Math.min(warnCount * 5, 60)}m`;
         }
-        // low → حذف الرسالة فقط بدون عقوبة إضافية
     } catch (e) {
         console.error('[Security] Punish error:', e.message);
     }
@@ -201,10 +165,10 @@ async function punish(guild, userId, reason, severity, warnCount) {
 async function handleViolation(message, aiResult) {
     const guildId  = message.guild.id;
     const userId   = message.author.id;
-    const logPath  = getLogPath(guildId);
-    const logs     = loadJSON(logPath, { userWarnings: {} });
-    const settings = loadJSON(SETTINGS_FILE);
-    const lang     = settings[guildId]?.language === 'en' ? 'en' : 'ar';
+    const logs     = await loadSecurityLogs(guildId);
+    const repos    = getRepos();
+    const settings = await repos.guildSettingsRepo.getByGuildId(guildId) || {};
+    const lang     = settings.language === 'en' ? 'en' : 'ar';
 
     if (!logs.userWarnings[userId]) logs.userWarnings[userId] = { count: 0, history: [] };
     logs.userWarnings[userId].count++;
@@ -215,17 +179,12 @@ async function handleViolation(message, aiResult) {
         timestamp: new Date().toISOString(),
         content:   message.content,
     });
-    saveJSON(logPath, logs);
+    await saveSecurityLogs(guildId, logs);
 
     const warnCount = logs.userWarnings[userId].count;
-
-    // حذف الرسالة
     await message.delete().catch(() => {});
-
-    // عقوبة
     const actionDone = await punish(message.guild, userId, aiResult.reason, aiResult.severity, warnCount);
 
-    // رسالة التحذير بالذكاء الاصطناعي
     const warningText = await generateWarningMessage({
         userMention: `<@${userId}>`,
         reason:      aiResult.reason,
@@ -236,27 +195,32 @@ async function handleViolation(message, aiResult) {
         lang,
     });
 
-    // قناة اللوق
-    const logChannelId = settings[guildId]?.securityLogChannel;
-    let logChannel = logChannelId
-        ? message.guild.channels.cache.get(logChannelId)
-        : message.guild.channels.cache.find(c =>
-            c.type === 0 && (
-                c.name.includes('security') || c.name.includes('log') ||
-                c.name.includes('حماية')   || c.name.includes('سجل') ||
-                c.name.includes('admin')   || c.name.includes('ادارة')
-            )
-        );
+    await message.channel.send(warningText).catch(() => {});
 
-    await (logChannel || message.channel).send(warningText).catch(() => {});
-
-    // DM للمستخدم
-    message.author.createDM()
-        .then(dm => dm.send(`🛡️ **Security Alert**\n${warningText}`))
-        .catch(() => {});
-
-    // سجل الكونسول
-    console.log(`[Security] ✅ ${aiResult.severity.toUpperCase()} | ${message.author.tag} | ${aiResult.category} | ${actionDone}`);
+    if (settings.securityLogChannel) {
+        const ch = message.guild.channels.cache.get(settings.securityLogChannel);
+        if (ch) {
+            const { ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MessageFlags } = require('discord.js');
+            const logContainer = new ContainerBuilder()
+                .setAccentColor(0xdc2626)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`## 🛡️ سجل مخالفة أمنية`)
+                )
+                .addSeparatorComponents(s => s.setSpacing(1))
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(
+                        `**العضو:** <@${userId}> (${userId})\n` +
+                        `**النوع:** ${aiResult.category}\n` +
+                        `**الشدة:** ${aiResult.severity}\n` +
+                        `**السبب:** ${aiResult.reason}\n` +
+                        `**الإجراء:** ${actionDone}\n` +
+                        `**المحتوى:**\n\`\`\`\n${message.content}\n\`\`\``
+                    )
+                );
+            ch.send({ components: [logContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+        }
+    }
+    return actionDone;
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -265,11 +229,10 @@ async function handleViolation(message, aiResult) {
 async function checkMessage(message) {
     if (!message.guild || message.author.bot) return;
 
-    const protection     = loadJSON(PROTECTION_FILE);
-    const guildProtection = protection[message.guild.id];
+    const repos = getRepos();
+    const guildProtection = await repos.protectionRepo.getByGuildId(message.guild.id);
     if (!guildProtection?.enabled) return;
 
-    // تجاهل المالك والقائمة البيضاء
     if (message.author.id === message.guild.ownerId) return;
     if (guildProtection.whitelistedUsers?.includes(message.author.id)) return;
     if (guildProtection.whitelistedRoles?.some(r => message.member?.roles.cache.has(r))) return;
@@ -279,7 +242,6 @@ async function checkMessage(message) {
 
     const hasLink = /(https?:\/\/[^\s]+)/i.test(content);
 
-    // ── فحص سريع للسبام قبل الذكاء الاصطناعي ──
     if (guildProtection.antiSpam?.enabled) {
         if (!spamTrackers.has(message.guild.id)) spamTrackers.set(message.guild.id, new Map());
         const gs   = spamTrackers.get(message.guild.id);
@@ -299,9 +261,7 @@ async function checkMessage(message) {
         }
     }
 
-    // ── تجميع سياق الفحص ──
-    const logPath   = getLogPath(message.guild.id);
-    const logs      = loadJSON(logPath, { userWarnings: {} });
+    const logs = await loadSecurityLogs(message.guild.id);
     const userWarnCount = logs.userWarnings[message.author.id]?.count || 0;
 
     const bannedWords = [
@@ -318,7 +278,6 @@ async function checkMessage(message) {
         hasLink,
     };
 
-    // ── تحليل الذكاء الاصطناعي ──
     const aiResult = await analyzeMessage(content, context);
 
     if (aiResult.violation) {
@@ -330,8 +289,8 @@ async function checkMessage(message) {
 //  Audit Log Violations (Channel/Role Delete-Create)
 // ══════════════════════════════════════════════════════════════
 async function handleAuditLogViolation(guild, protectionKey) {
-    const protection      = loadJSON(PROTECTION_FILE);
-    const guildProtection = protection[guild.id];
+    const repos = getRepos();
+    const guildProtection = await repos.protectionRepo.getByGuildId(guild.id);
     if (!guildProtection?.enabled || !guildProtection[protectionKey]?.enabled) return;
 
     const actionTypeMap = {
@@ -364,11 +323,10 @@ async function handleAuditLogViolation(guild, protectionKey) {
 
         if (gc[executor.id][protectionKey] >= limit) {
             gc[executor.id][protectionKey] = 0;
-            const logPath = getLogPath(guild.id);
-            const secLogs = loadJSON(logPath, { userWarnings: {} });
+            const secLogs = await loadSecurityLogs(guild.id);
             if (!secLogs.userWarnings[executor.id]) secLogs.userWarnings[executor.id] = { count: 0, history: [] };
             secLogs.userWarnings[executor.id].count++;
-            saveJSON(logPath, secLogs);
+            await saveSecurityLogs(guild.id, secLogs);
             const warnCount = secLogs.userWarnings[executor.id].count;
             await punish(guild, executor.id, `${protectionKey} Limit Exceeded`, 'high', warnCount);
             console.log(`[Security] Audit violation: ${executor.tag} | ${protectionKey} | action: ${action}`);
@@ -388,8 +346,8 @@ function init(client) {
     client.on('roleCreate',    r => r.guild && handleAuditLogViolation(r.guild, 'antiRoleCreate'));
 
     client.on('guildMemberAdd', async (member) => {
-        const protection      = loadJSON(PROTECTION_FILE);
-        const guildProtection = protection[member.guild.id];
+        const repos = getRepos();
+        const guildProtection = await repos.protectionRepo.getByGuildId(member.guild.id);
         if (!guildProtection?.enabled) return;
 
         if (guildProtection.antiBot?.enabled && member.user.bot) {
@@ -412,14 +370,14 @@ function init(client) {
 // ══════════════════════════════════════════════════════════════
 async function execute(message, args) {
     const guildId = message.guild.id;
-    const settings = loadJSON(SETTINGS_FILE);
-    if (!settings[guildId]) settings[guildId] = {};
+    const repos = getRepos();
+    const settings = await repos.guildSettingsRepo.getByGuildId(guildId) || {};
 
     if (args[0] === 'log') {
         const channel = message.mentions.channels.first();
         if (!channel) return 'mention a channel. Example: `security log #channel`';
-        settings[guildId].securityLogChannel = channel.id;
-        saveJSON(SETTINGS_FILE, settings);
+        settings.securityLogChannel = channel.id;
+        await repos.guildSettingsRepo.save(guildId, settings);
         return `✅ سيتم إرسال سجلات الأمان إلى ${channel}.`;
     }
     return '🛡️ نظام الحماية الذكي نشط. استخدم `security log #channel` لتحديد قناة السجلات.';

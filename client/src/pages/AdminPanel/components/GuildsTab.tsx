@@ -3,10 +3,17 @@ import { Server, Edit2, Check, BarChart3, Loader2, ShieldAlert, Sparkles, Image,
 import { useAdminApi } from "../hooks/useAdminApi";
 import { apiFetch } from "../hooks/useAdminApi";
 
-const PLANS = [
-  { code: "free", name: "Free Plan" },
-  { code: "pro", name: "Pro Plan" },
-  { code: "max", name: "Max Plan" },
+const PLAN_OPTIONS = [
+  { code: "free", name: "Free" },
+  { code: "monthly", name: "PRO" },
+  { code: "max_monthly", name: "MAX" },
+];
+
+const DURATION_OPTIONS = [
+  { days: 30, label: "1 Month" },
+  { days: 90, label: "3 Months" },
+  { days: 180, label: "6 Months" },
+  { days: 365, label: "1 Year" },
 ];
 
 export function GuildsTab() {
@@ -15,6 +22,10 @@ export function GuildsTab() {
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [tempNote, setTempNote] = useState("");
+  const [grantDialogOpen, setGrantDialogOpen] = useState(false);
+  const [grantGuildId, setGrantGuildId] = useState<string | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState("monthly");
+  const [selectedDuration, setSelectedDuration] = useState(30);
 
   // Usage stats state
   const [expandedUsageId, setExpandedUsageId] = useState<string | null>(null);
@@ -37,13 +48,26 @@ export function GuildsTab() {
     );
   };
 
-  const handlePlanChange = (guildId: string, planCode: string) => {
-    if (confirm(`Change subscription plan of guild ${guildId} to ${planCode.toUpperCase()}?`)) {
-      api.updateGuildPlan.mutate({ guildId, planCode }, {
-        onSuccess: () => alert("Guild plan updated successfully!"),
+  const openGrantDialog = (guildId: string) => {
+    setGrantGuildId(guildId);
+    setSelectedPlan("monthly");
+    setSelectedDuration(30);
+    setGrantDialogOpen(true);
+  };
+
+  const handleGrantPlan = () => {
+    if (!grantGuildId) return;
+    api.updateGuildPlan.mutate(
+      { guildId: grantGuildId, plan: selectedPlan, durationDays: selectedDuration },
+      {
+        onSuccess: () => {
+          alert("Guild plan updated successfully!");
+          setGrantDialogOpen(false);
+          setGrantGuildId(null);
+        },
         onError: (err: any) => alert(`Failed to update plan: ${err.message}`),
-      });
-    }
+      }
+    );
   };
 
   const toggleUsage = async (guildId: string) => {
@@ -151,21 +175,16 @@ export function GuildsTab() {
 
               {/* Action Buttons row */}
               <div className="flex items-center gap-2.5 self-end md:self-auto flex-wrap">
-                {/* Subscription Selector */}
+                {/* Subscription Grant Button */}
                 <div className="flex flex-col gap-0.5">
                   <span className="text-[9px] text-[var(--ap-muted)] font-semibold select-none">PLAN LEVEL</span>
-                  <select
-                    className="ap-input py-1 px-2.5 bg-[#161822] text-xs font-semibold rounded-lg text-white border border-white/10 cursor-pointer"
-                    value={g.plan}
-                    onChange={(e) => handlePlanChange(g.id, e.target.value)}
+                  <button
+                    className="ap-input py-1 px-3 bg-[#161822] text-xs font-semibold rounded-lg text-white border border-white/10 cursor-pointer hover:border-[#E8380D]/50 hover:bg-[#E8380D]/10 transition-colors"
+                    onClick={() => openGrantDialog(g.id)}
                     disabled={api.updateGuildPlan.isPending}
                   >
-                    {PLANS.map((p) => (
-                      <option key={p.code} value={p.code}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
+                    {g.plan || "free"} → Grant Plan
+                  </button>
                 </div>
 
                 {/* View Usage Toggle */}
@@ -286,6 +305,71 @@ export function GuildsTab() {
           </div>
         );
       })}
+
+      {/* Grant Plan Dialog */}
+      {grantDialogOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setGrantDialogOpen(false)}>
+          <div className="bg-[var(--ap-surface)] border border-[var(--ap-border)] rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-bold text-[var(--ap-text)] mb-4">Grant Subscription Plan</h3>
+
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs font-semibold text-[var(--ap-muted)] block mb-2">Plan Tier</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {PLAN_OPTIONS.map((p) => (
+                    <button
+                      key={p.code}
+                      onClick={() => setSelectedPlan(p.code)}
+                      className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
+                        selectedPlan === p.code
+                          ? "bg-[#E8380D] text-white border-2 border-[#E8380D]"
+                          : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-[#E8380D]/30"
+                      }`}
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-[var(--ap-muted)] block mb-2">Duration</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {DURATION_OPTIONS.map((d) => (
+                    <button
+                      key={d.days}
+                      onClick={() => setSelectedDuration(d.days)}
+                      className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
+                        selectedDuration === d.days
+                          ? "bg-[#E8380D] text-white border-2 border-[#E8380D]"
+                          : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-[#E8380D]/30"
+                      }`}
+                    >
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-4">
+                <button
+                  onClick={() => setGrantDialogOpen(false)}
+                  className="flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-transparent border border-white/10 text-[var(--ap-muted)] hover:bg-white/5 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleGrantPlan}
+                  disabled={api.updateGuildPlan.isPending}
+                  className="flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-[#E8380D] text-white hover:bg-[#E8380D]/90 transition-colors disabled:opacity-50"
+                >
+                  {api.updateGuildPlan.isPending ? "Granting..." : "Grant Plan"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

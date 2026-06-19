@@ -187,7 +187,6 @@ const ACTION_ALIASES = {
   member_count: 'member_count',
   boosters_count: 'boosters_count',
   boosters_list: 'boosters_list',
-  server_info: 'server_info',
   
   // deploy/update
   deploy: 'deploy_commands',

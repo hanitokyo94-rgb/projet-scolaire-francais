@@ -27,6 +27,23 @@
       "activatedAt": "2026-04-07T15:18:57.679Z",
       "expiresAt": "2027-04-07T15:18:57.679Z",
       "status": "active"
+    },
+    {
+      "id": "ca868c31-87b5-4872-90fa-228d9630d69f",
+      "code": "5VJ-4Y7B-YR8",
+      "plan": "monthly",
+      "durationDays": 90,
+      "price": "$21.00",
+      "guildId": "1331796390858199091",
+      "guildName": "𝗞𝗮𝗷𝗶 𝗧𝗲𝗿𝗿𝗮 𝗦𝘁𝗼𝗿𝗲",
+      "userId": "1046437379935834152",
+      "userName": "ut.b",
+      "activatedAt": "2026-06-19T22:46:54.248Z",
+      "expiresAt": "2026-09-17T22:46:54.248Z",
+      "status": "active",
+      "currentPeriodStart": "2026-06-19T22:46:54.248Z",
+      "currentPeriodEnd": "2026-09-17T22:46:54.248Z",
+      "planCode": "monthly"
     }
   ]
 }

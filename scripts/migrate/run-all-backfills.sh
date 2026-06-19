@@ -9,7 +9,7 @@
 set -euo pipefail
 
 DRY=${1:-}
-RUNNER="npx ts-node --esm"
+RUNNER="npx tsx"
 
 SCRIPTS=(
   "backfill-guild-settings.ts"

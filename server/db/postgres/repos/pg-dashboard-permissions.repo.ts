@@ -51,7 +51,7 @@ export class PgDashboardPermissionsRepo {
         permissions: data.permissions,
         color: data.color ?? null,
         createdBy: data.createdBy,
-      })
+      } as any)
       .returning();
     return normalizeRole(row);
   }
@@ -66,7 +66,7 @@ export class PgDashboardPermissionsRepo {
     if (data.permissions !== undefined) set.permissions = data.permissions;
     if (data.color !== undefined) set.color = data.color;
     if (Object.keys(set).length === 0) return this.getRoleById(roleId);
-    const [row] = await this.db.update(dashboardRoles).set(set).where(eq(dashboardRoles.id, roleId)).returning();
+    const [row] = await this.db.update(dashboardRoles).set(set as any).where(eq(dashboardRoles.id, roleId)).returning();
     return row ? normalizeRole(row) : null;
   }
 
@@ -90,7 +90,7 @@ export class PgDashboardPermissionsRepo {
         discordRoleId: data.discordRoleId ?? null,
         dashboardRoleId: data.dashboardRoleId,
         assignedBy: data.assignedBy,
-      })
+      } as any)
       .returning();
     return row;
   }

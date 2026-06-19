@@ -33,6 +33,7 @@ interface ChatSession {
   guildName: string;
   createdAt: number;
   updatedAt: number;
+  totalMessages?: number;
   messages: Message[];
 }
 
@@ -475,7 +476,11 @@ export default function AiChatAssistant({
         setCurrentId(id);
         return id;
       }
-    } catch {}
+      const errText = await res.text().catch(() => "");
+      console.error("[AiChat] Failed to create conversation:", res.status, errText);
+    } catch (e) {
+      console.error("[AiChat] Error creating conversation:", e);
+    }
     return null;
   }
 
@@ -495,8 +500,13 @@ export default function AiChatAssistant({
         const newSess = await res.json();
         setSessions((prev) => [newSess, ...prev]);
         setCurrentId(id);
+      } else {
+        const errText = await res.text().catch(() => "");
+        console.error("[AiChat] Failed to create new session:", res.status, errText);
       }
-    } catch {}
+    } catch (e) {
+      console.error("[AiChat] Error creating new session:", e);
+    }
   }
 
   const handleSend = useCallback(async () => {
@@ -987,7 +997,7 @@ export default function AiChatAssistant({
                         <span className="text-[10px] text-[var(--app-muted)] opacity-60">
                           {new Date(s.updatedAt).toLocaleDateString("ar-SA", { month: "short", day: "numeric" })}
                         </span>
-                        <span className="text-[10px] text-[var(--app-muted)] opacity-40">{s.messages.length} msg</span>
+                        <span className="text-[10px] text-[var(--app-muted)] opacity-40">{s.totalMessages !== undefined ? s.totalMessages : s.messages.length} msg</span>
                       </div>
                     </div>
                     <button onClick={async (e) => {

@@ -8,7 +8,10 @@ async function handleTicketUpdate(guild, config) {
 
         const channelId = config.targetChannel;
         const channel = await guild.channels.fetch(channelId).catch(() => null);
-        if (!channel) return;
+        if (!channel) {
+            console.warn(`[handleTicketUpdate] Failed to fetch target channel ${channelId} for guild ${guild.id}. Panel will not be sent.`);
+            return;
+        }
 
         const existingPanel = (guildData.configs || []).find(p => p.id === config.id);
         if (existingPanel?.messageId && existingPanel?.channelId) {

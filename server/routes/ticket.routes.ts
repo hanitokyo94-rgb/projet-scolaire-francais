@@ -37,7 +37,7 @@ export function registerTicketRoutes(app: Express): void {
 
       const botProcess = (global as any).botProcess;
       if (botProcess) {
-        botProcess.send({ type: "UPDATE_TICKET", guildId, panelId: newId });
+        botProcess.send({ type: "TICKET_UPDATE", guildId, config });
       }
 
       await auditGuildAction(req, guildId, "Updated ticket settings", config);

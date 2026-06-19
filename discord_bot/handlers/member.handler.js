@@ -8,8 +8,8 @@ module.exports = function (client, state) {
   const { inviteCache } = state;
 
   client.on('guildMemberAdd', async (member) => {
-    trackUsage(member.guild.id, member.id, 'join');
-    logActivity(member.guild.id, 'MEMBER_JOIN', null, member.user.username);
+    await trackUsage(member.guild.id, member.id, 'join').catch(() => {});
+    await logActivity(member.guild.id, 'MEMBER_JOIN', null, member.user.username).catch(() => {});
     const autoRoleCfg = autoRoleConfigs.get(member.guild.id);
     if (autoRoleCfg?.enabled) {
       const role = member.guild.roles.cache.get(autoRoleCfg.roleId);
@@ -26,8 +26,8 @@ module.exports = function (client, state) {
   });
 
   client.on('guildMemberRemove', async (member) => {
-    trackUsage(member.guild.id, member.id, 'leave');
-    logActivity(member.guild.id, 'MEMBER_LEAVE', null, member.user.username);
+    await trackUsage(member.guild.id, member.id, 'leave').catch(() => {});
+    await logActivity(member.guild.id, 'MEMBER_LEAVE', null, member.user.username).catch(() => {});
     try {
       const invPath = path.join(__dirname, '..', 'data', 'invites.json');
       let invData = {};

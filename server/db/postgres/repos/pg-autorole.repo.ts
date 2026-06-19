@@ -26,10 +26,10 @@ export class PgAutoroleRepo implements IAutoroleRepo {
   async save(guildId: GuildId, config: unknown): Promise<void> {
     await this.db
       .insert(autoroles)
-      .values({ guildId, config: config as object })
+      .values({ guildId, config: config as object } as any)
       .onConflictDoUpdate({
         target: autoroles.guildId,
-        set: { config: config as object },
+        set: { config: config as object } as any,
       });
   }
 }

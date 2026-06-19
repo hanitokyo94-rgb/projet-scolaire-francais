@@ -35,7 +35,7 @@ export class PgCustomActionRepo implements ICustomActionRepo {
         name: a.name as string,
         config: (a.config ?? a) as object,
         enabled: a.enabled !== false,
-      });
+      } as any);
     }
   }
 }

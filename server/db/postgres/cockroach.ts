@@ -19,7 +19,7 @@ export function getCockroachPool(): pg.Pool {
       max: 3,
       backoff: (i: number) => Math.min(100 * Math.pow(2, i), 2000),
     },
-  });
+  } as any);
 
   _pool.on("error", (err) => {
     getLogger().error({ err }, "cockroach_pool_error");

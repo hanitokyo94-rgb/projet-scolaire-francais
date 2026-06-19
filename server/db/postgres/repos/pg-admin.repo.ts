@@ -241,10 +241,10 @@ export class PgAIModelRepo {
       if (!targetModel[0]) throw new Error("Model not found");
 
       // Update all primary models to fallback
-      await tx.update(aiModels).set({ role: "fallback" }).where(eq(aiModels.role, "primary"));
+      await (tx.update(aiModels) as any).set({ role: "fallback" }).where(eq(aiModels.role, "primary"));
 
       // Set target to primary
-      await tx.update(aiModels).set({ role: "primary", isEnabled: true }).where(eq(aiModels.id, id));
+      await (tx.update(aiModels) as any).set({ role: "primary", isEnabled: true }).where(eq(aiModels.id, id));
     });
   }
 
@@ -386,7 +386,7 @@ export class PgLavalinkNodeRepo {
     secure?: boolean;
     isEnabled?: boolean;
   }): Promise<typeof lavalinkNodes.$inferSelect> {
-    const rows = await this.db.insert(lavalinkNodes).values(data).returning();
+    const rows = await (this.db.insert(lavalinkNodes) as any).values(data).returning();
     return rows[0];
   }
 
@@ -398,7 +398,7 @@ export class PgLavalinkNodeRepo {
     secure?: boolean;
     isEnabled?: boolean;
   }): Promise<typeof lavalinkNodes.$inferSelect> {
-    const rows = await this.db.update(lavalinkNodes).set(data).where(eq(lavalinkNodes.id, id)).returning();
+    const rows = await (this.db.update(lavalinkNodes) as any).set(data).where(eq(lavalinkNodes.id, id)).returning();
     return rows[0];
   }
 

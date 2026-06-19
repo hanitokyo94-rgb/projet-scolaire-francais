@@ -439,6 +439,14 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
     getLogger().error({ err }, "mongo_connect_error");
   }
 
+  // Ensure the subscription plans referenced by subscriptions.plan_code (FK) exist.
+  try {
+    const { seedPlans } = await import("./db/postgres/schema/seed.js");
+    await seedPlans();
+  } catch (err) {
+    getLogger().error({ err }, "seed_plans_error");
+  }
+
   await registerRoutes(httpServer, app);
 
   // Bull-board queue UI (admin only)

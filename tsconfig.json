@@ -4,6 +4,7 @@
   "compilerOptions": {
     "incremental": true,
     "tsBuildInfoFile": "./node_modules/typescript/tsbuildinfo",
+    "skipLibCheck": true,
     "noEmit": true,
     "module": "NodeNext",
     "moduleResolution": "NodeNext",

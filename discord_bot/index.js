@@ -1,7 +1,22 @@
 const { Client, GatewayIntentBits, Partials } = require('discord.js');
 const { config } = require('./config');
 const state = require('./state');
+const { initDb } = require('./services/db');
 const { checkAndExpireSubscriptions } = require('./services/subscription.service');
+
+// Initialize database registry asynchronously
+initDb().then(() => {
+  console.log('[DB] Database registry loaded successfully.');
+  // Start subscriptions guard after DB load
+  checkAndExpireSubscriptions().catch(err => console.error('[SubsGuard] Startup error:', err));
+  setInterval(() => {
+    checkAndExpireSubscriptions().catch(err => console.error('[SubsGuard] Run error:', err));
+  }, 30 * 1000);
+  console.log('[SubsGuard] ✅ Subscription guard started (every 30s)');
+}).catch(err => {
+  console.error('[DB] Database failed to load:', err);
+  process.exit(1);
+});
 
 const client = new Client({
   intents: [
@@ -30,10 +45,7 @@ welcomeTool.startMonitor(client);
 const customActionsTool = require('./ActionTools/custom-actions');
 customActionsTool.setup(client);
 
-// ─── Subscriptions guard ──────────────────────────────────────
-checkAndExpireSubscriptions();
-setInterval(checkAndExpireSubscriptions, 30 * 1000);
-console.log('[SubsGuard] ✅ Subscription guard started (every 30s)');
+
 
 // ─── IPC handlers ─────────────────────────────────────────────
 process.on('message', async (msg) => {
