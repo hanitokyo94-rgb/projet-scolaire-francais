@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from "express";
+import crypto from "crypto";
 import { getEnv } from "../../shared/config/env.js";
 import { getDiscordToken, getSessionUser } from "../lib/auth.js";
 import { repos } from "../../shared/repos/registry.js";
@@ -264,6 +265,9 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
       if (!configsRaw) configsRaw = [];
       const configsSaved: any[] = [];
       for (const c of configsRaw) {
+        if (!c.targetChannel) {
+          return { success: false, error: "targetChannel is required for each ticket panel. Specify the channel ID where the panel should be sent." };
+        }
         const id = c.id || Date.now().toString() + Math.random().toString(36).slice(2, 6);
         const config = {
           ...c,
@@ -417,14 +421,249 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
     }
   },
   save_role_backup: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/data/role_backup.json", data),
+
+  owner_change_plan: async (_d: string, guildId: string, args: any) => {
+    try {
+      const plan = args.plan;
+      const newType = (plan === 'max' || plan === 'MAX') ? 'max_monthly' : 'monthly';
+      const sub = await repos.subscriptionRepo.getByGuildId(guildId) as any;
+      if (!sub) return { success: false, error: `لا يوجد اشتراك نشط للسيرفر ${guildId}` };
+      sub.plan = newType;
+      await repos.subscriptionRepo.save(sub);
+
+      const settings = await repos.guildSettingsRepo.getByGuildId(guildId) as any || {};
+      settings.plan = newType === 'max_monthly' ? 'MAX' : 'PRO';
+      await repos.guildSettingsRepo.save(guildId, settings);
+      return { success: true, data: { guildId, plan: newType } };
+    } catch (e: any) { return { success: false, error: e.message }; }
+  },
+
+  owner_add_sub: async (_d: string, guildId: string, args: any) => {
+    try {
+      const { userId, plan, days } = args;
+      const planType = (plan === 'max' || plan === 'MAX') ? 'max_monthly' : 'monthly';
+      const existing = await repos.subscriptionRepo.getByGuildId(guildId) as any;
+      if (existing && existing.status === 'active') return { success: false, error: `السيرفر ${guildId} لديه اشتراك نشط بالفعل` };
+      
+      const now = new Date();
+      const expiry = new Date(now.getTime() + days * 86400000);
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const rand = (n: number) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      const codeStr = `${rand(3)}-${rand(4)}-${rand(3)}`;
+      
+      const sub = {
+        id: crypto.randomUUID(), code: codeStr, plan: planType, durationDays: days,
+        price: planType === 'max_monthly' ? '$14.00' : '$7.00',
+        guildId, guildName: guildId, userId, userName: userId,
+        activatedAt: now.toISOString(), expiresAt: expiry.toISOString(), status: 'active',
+        currentPeriodStart: now.toISOString(), currentPeriodEnd: expiry.toISOString(),
+        planCode: planType,
+      };
+      await repos.subscriptionRepo.save(sub);
+
+      const settings = await repos.guildSettingsRepo.getByGuildId(guildId) as any || {};
+      settings.plan = planType === 'max_monthly' ? 'MAX' : 'PRO';
+      await repos.guildSettingsRepo.save(guildId, settings);
+
+      return { success: true, data: { sub, code: codeStr } };
+    } catch (e: any) { return { success: false, error: e.message }; }
+  },
+
+  owner_delete_sub: async (_d: string, guildId: string) => {
+    try {
+      const sub = await repos.subscriptionRepo.getByGuildId(guildId) as any;
+      if (!sub) return { success: false, error: `لا يوجد اشتراك نشط للسيرفر ${guildId}` };
+      await repos.subscriptionRepo.remove(guildId);
+
+      const settings = await repos.guildSettingsRepo.getByGuildId(guildId) as any;
+      if (settings) {
+        settings.plan = 'free';
+        await repos.guildSettingsRepo.save(guildId, settings);
+      }
+      return { success: true, data: { guildId } };
+    } catch (e: any) { return { success: false, error: e.message }; }
+  },
+
+  owner_renew_sub: async (_d: string, guildId: string, args: any) => {
+    try {
+      const days = Number(args.days) || 30;
+      const sub = await repos.subscriptionRepo.getByGuildId(guildId) as any;
+      if (!sub) return { success: false, error: `لا يوجد اشتراك نشط للسيرفر ${guildId}` };
+      const newExpiry = new Date(Math.max(Date.now(), new Date(sub.expiresAt).getTime()) + days * 86400000);
+      sub.expiresAt = newExpiry.toISOString();
+      sub.currentPeriodEnd = newExpiry.toISOString();
+      await repos.subscriptionRepo.save(sub);
+      return { success: true, data: { guildId, expiresAt: newExpiry.toISOString() } };
+    } catch (e: any) { return { success: false, error: e.message }; }
+  },
+
+  owner_transfer_sub: async (_d: string, _g: string, args: any) => {
+    try {
+      const { fromId, toId } = args;
+      const sub = await repos.subscriptionRepo.getByGuildId(fromId) as any;
+      if (!sub) return { success: false, error: `لا يوجد اشتراك نشط للسيرفر ${fromId}` };
+      const target = await repos.subscriptionRepo.getByGuildId(toId) as any;
+      if (target && target.status === 'active') return { success: false, error: `السيرفر ${toId} لديه اشتراك نشط بالفعل` };
+
+      const fromSettings = await repos.guildSettingsRepo.getByGuildId(fromId) as any;
+      if (fromSettings) {
+        fromSettings.plan = 'free';
+        await repos.guildSettingsRepo.save(fromId, fromSettings);
+      }
+      await repos.subscriptionRepo.remove(fromId);
+
+      sub.guildId = toId;
+      sub.guildName = toId;
+      await repos.subscriptionRepo.save(sub);
+
+      const toSettings = await repos.guildSettingsRepo.getByGuildId(toId) as any || {};
+      toSettings.plan = sub.plan === 'max_monthly' ? 'MAX' : 'PRO';
+      await repos.guildSettingsRepo.save(toId, toSettings);
+
+      return { success: true, data: { fromId, toId } };
+    } catch (e: any) { return { success: false, error: e.message }; }
+  },
+
+  owner_create_code: async (_d: string, _g: string, args: any) => {
+    try {
+      const { plan, days } = args;
+      const planType = (plan === 'max' || plan === 'MAX') ? 'max_monthly' : 'monthly';
+      const OWNER_ID = "1046437379935834152";
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const rand = (n: number) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      
+      let code;
+      let attempts = 0;
+      do {
+        code = `${rand(3)}-${rand(4)}-${rand(3)}`;
+        attempts++;
+        const existing = await repos.redeemCodeRepo.getByCode(code);
+        if (!existing) break;
+      } while (attempts < 100);
+
+      const pricePerMonth = planType === 'max_monthly' ? 14 : 7;
+      const price = `$${Math.round((days / 30) * pricePerMonth)}.00`;
+
+      const codeData = {
+        plan: planType,
+        durationDays: days,
+        price,
+        used: false,
+        usedBy: null,
+        usedAt: null,
+        createdBy: OWNER_ID,
+        createdAt: new Date().toISOString(),
+      };
+      await repos.redeemCodeRepo.save(code, codeData);
+
+      return { success: true, data: { code, plan: planType, durationDays: days, price } };
+    } catch (e: any) { return { success: false, error: e.message }; }
+  },
+
+  owner_get_balance: async (_d: string, _g: string, args: any) => {
+    try {
+      const { userId } = args;
+      const user = await repos.userRepo.getByDiscordId(userId) as any;
+      const bal = user ? user.balance : 0;
+      return { success: true, data: { userId, balance: bal } };
+    } catch (e: any) { return { success: false, error: e.message }; }
+  },
+
+  owner_add_balance: async (_d: string, _g: string, args: any) => {
+    try {
+      const { userId, amount } = args;
+      let user = await repos.userRepo.getByDiscordId(userId) as any;
+      if (!user) {
+        user = {
+          id: crypto.randomUUID(),
+          discordId: userId,
+          username: `user_${userId}`,
+          createdAt: new Date().toISOString(),
+          balance: 0,
+          currency: 'USD',
+        };
+      }
+      const prev = user.balance;
+      if (amount === '&%' || amount === 'unlimited') {
+        user.balance = '&%';
+      } else {
+        const amt = parseFloat(amount);
+        if (isNaN(amt) || amt <= 0) return { success: false, error: 'مبلغ غير صالح' };
+        const prevNum = prev === '&%' ? 0 : (parseFloat(prev) || 0);
+        user.balance = Math.round((prevNum + amt) * 100) / 100;
+      }
+      await repos.userRepo.save(user);
+      return { success: true, data: { userId, balance: user.balance } };
+    } catch (e: any) { return { success: false, error: e.message }; }
+  },
+
+  owner_remove_balance: async (_d: string, _g: string, args: any) => {
+    try {
+      const { userId, amount } = args;
+      let user = await repos.userRepo.getByDiscordId(userId) as any;
+      if (!user) return { success: false, error: 'المستخدم غير موجود' };
+      const prev = user.balance;
+      if (prev === '&%') return { success: false, error: 'رصيد المستخدم غير محدود' };
+      const amt = parseFloat(amount);
+      if (isNaN(amt) || amt <= 0) return { success: false, error: 'مبلغ غير صالح' };
+      const prevNum = parseFloat(prev) || 0;
+      user.balance = Math.max(0, Math.round((prevNum - amt) * 100) / 100);
+      await repos.userRepo.save(user);
+      return { success: true, data: { userId, balance: user.balance } };
+    } catch (e: any) { return { success: false, error: e.message }; }
+  },
+
+  owner_set_balance: async (_d: string, _g: string, args: any) => {
+    try {
+      const { userId, amount } = args;
+      let user = await repos.userRepo.getByDiscordId(userId) as any;
+      if (!user) {
+        user = {
+          id: crypto.randomUUID(),
+          discordId: userId,
+          username: `user_${userId}`,
+          createdAt: new Date().toISOString(),
+          balance: 0,
+          currency: 'USD',
+        };
+      }
+      if (amount === '&%' || amount === 'unlimited' || amount === 'غير محدود') {
+        user.balance = '&%';
+      } else {
+        const amt = parseFloat(amount);
+        if (isNaN(amt) || amt < 0) return { success: false, error: 'مبلغ غير صالح' };
+        user.balance = Math.round(amt * 100) / 100;
+      }
+      await repos.userRepo.save(user);
+      return { success: true, data: { userId, balance: user.balance } };
+    } catch (e: any) { return { success: false, error: e.message }; }
+  },
 };
 
-function buildSystemPrompt(guildId?: string, guildName?: string): string {
+function buildSystemPrompt(guildId?: string, guildName?: string, isUserOwner: boolean = false): string {
   const now = new Date();
   const timeStr = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ` (${now.toISOString()})`;
   const ctx = guildId
     ? `**السيرفر الحالي:** ${guildName || "غير معروف"} (\`${guildId}\`)\nاستخدم هذا الـ guildId في كل الأدوات\n**الوقت الحالي:** ${timeStr}`
     : `**الوقت الحالي:** ${timeStr}`;
+
+  let ownerPrompt = "";
+  if (isUserOwner) {
+    ownerPrompt = `
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 👑 صلاحيات مالك البوت (أنت تتعامل مع المالك الفعلي للبوت)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+لديك الصلاحيات والأدوات التالية التي يمكنك استخدامها فقط لأن المستخدم الحالي هو مالك البوت:
+1. تغيير خطط الاشتراكات للسيرفرات (owner_change_plan)
+2. إضافة اشتراكات سيرفرات بالكامل (owner_add_sub)
+3. حذف اشتراكات سيرفرات (owner_delete_sub)
+4. تجديد اشتراك سيرفر بعدد أيام معين (owner_renew_sub)
+5. نقل اشتراك سيرفر لسيرفر آخر (owner_transfer_sub)
+6. توليد كود ترقية وتفعيل جديد (owner_create_code)
+7. الاستعلام عن رصيد حساب مستخدم وتعديله (owner_get_balance, owner_add_balance, owner_remove_balance, owner_set_balance)
+نفذ جميع طلباته المتعلقة بهذه الأوامر فوراً ودون تردد.
+`;
+  }
 
   return `أنت وكيل Drox — بوت ديسكورد ذكي بالكامل. عندك أدوات مباشرة تقرأ وتعدل كل إعدادات البوت بملفات JSON.
 
@@ -516,6 +755,7 @@ save_custom_actions • save_role_backup
 **الحفظ:** استخدم \`save_tickets(guildId, { configs, _meta })\`.
 - السستم يلف كل لوحة تلقائيًا بالهيكل المطلوب
 - البيانات الحالية (activeTickets) تنحفظ مع الجديد
+- **⚠️ إلزامي:** كل لوحة يجب أن تحتوي على \`targetChannel\` (معرّف القناة التي سيُرسل فيها البوت اللوحة). بدونه لن تُرسل اللوحة.
 
 **هيكل اللوحة الواحدة (config في configs):**
 \`\`\`json
@@ -869,7 +1109,9 @@ save_custom_actions • save_role_backup
 10. **للاشتراكات:** get_subs و get_codes ما يحتاجون guildId — ناديهم بدون
 11. **تاريخ الشات** في الـ history — ارجع له إذا المستخدم يقول "رجعت" أو "كمل" أو "زبطنا قبل كذا"
 12. **كن استباقي** — إذا شفت إعداد غريب أو محتمل يسبب مشكلة، حذر المستخدم واقترح تحسين
-13. **أبلغ عن كل خطوة** — المستخدم يحب يعرف شو سويت بالضبط`;
+13. **أبلغ عن كل خطوة** — المستخدم يحب يعرف شو سويت بالضبط
+
+${ownerPrompt}`;
 }
 
 const TOOL_NAMES: [string, string][] = [
@@ -919,19 +1161,75 @@ const TOOL_NAMES: [string, string][] = [
   ["save_role_backup", "حفظ النسخ الاحتياطي للرتب"],
 ];
 
-function makeToolsDef() {
-  const needsData = (s: string) => s.startsWith("save_");
-  const noGuild = (s: string) => s === "get_guilds" || s === "get_subs" || s === "get_codes" || s === "get_me";
-  return TOOL_NAMES.map(([name, desc]) => {
+function makeToolsDef(isUserOwner: boolean = false) {
+  const needsData = (s: string) => s.startsWith("save_") || s.startsWith("owner_");
+  const noGuild = (s: string) => s === "get_guilds" || s === "get_subs" || s === "get_codes" || s === "get_me" || s === "owner_create_code" || s === "owner_get_balance" || s === "owner_add_balance" || s === "owner_remove_balance" || s === "owner_set_balance";
+
+  const tools = [...TOOL_NAMES];
+  if (isUserOwner) {
+    tools.push(
+      ["owner_change_plan", "تغيير خطة اشتراك سيرفر (max/pro)"],
+      ["owner_add_sub", "إضافة اشتراك سيرفر جديد (pro/max) بالمدة والأيام"],
+      ["owner_delete_sub", "حذف اشتراك سيرفر"],
+      ["owner_renew_sub", "تجديد اشتراك سيرفر بعدد أيام معين"],
+      ["owner_transfer_sub", "نقل اشتراك سيرفر من سيرفر لآخر"],
+      ["owner_create_code", "إنشاء كود ترقية وتفعيل جديد (pro/max) بالمدة والأيام"],
+      ["owner_get_balance", "عرض رصيد حساب مستخدم بالدولار"],
+      ["owner_add_balance", "إضافة رصيد لحساب مستخدم (رقم أو unlimited/غير محدود)"],
+      ["owner_remove_balance", "طرح/سحب رصيد من حساب مستخدم"],
+      ["owner_set_balance", "تعيين رصيد محدد لحساب مستخدم"]
+    );
+  }
+
+  return tools.map(([name, desc]) => {
     const props: Record<string, any> = {};
-    if (!noGuild(name)) props.guildId = { type: "string", description: "Guild ID" };
-    if (needsData(name)) props.data = {
-      type: "object",
-      description: name === "save_tickets"
-        ? 'البيانات كاملة: { configs: [...objects], _meta: { activeTickets, staffPoints, lastClosedTickets } }'
-        : "بيانات كاملة حسب هيكل القسم",
-    };
-    return { type: "function", function: { name, description: desc, parameters: { type: "object", properties: props, required: noGuild(name) ? [] : ["guildId"] } } };
+
+    if (name === "owner_create_code") {
+      props.plan = { type: "string", description: "Plan: pro or max" };
+      props.days = { type: "number", description: "Duration in days (e.g. 30, 90, 365)" };
+    } else if (name === "owner_change_plan") {
+      props.guildId = { type: "string", description: "Target Guild ID" };
+      props.plan = { type: "string", description: "Plan: pro or max" };
+    } else if (name === "owner_add_sub") {
+      props.guildId = { type: "string", description: "Target Guild ID" };
+      props.userId = { type: "string", description: "Discord User ID who owns the sub" };
+      props.plan = { type: "string", description: "Plan: pro or max" };
+      props.days = { type: "number", description: "Duration in days" };
+    } else if (name === "owner_delete_sub") {
+      props.guildId = { type: "string", description: "Target Guild ID" };
+    } else if (name === "owner_renew_sub") {
+      props.guildId = { type: "string", description: "Target Guild ID" };
+      props.days = { type: "number", description: "Duration in days to add" };
+    } else if (name === "owner_transfer_sub") {
+      props.fromId = { type: "string", description: "Source Guild ID" };
+      props.toId = { type: "string", description: "Destination Guild ID" };
+    } else if (name === "owner_get_balance") {
+      props.userId = { type: "string", description: "Discord User ID" };
+    } else if (name === "owner_add_balance" || name === "owner_set_balance") {
+      props.userId = { type: "string", description: "Discord User ID" };
+      props.amount = { type: "string", description: "Amount (number or unlimited/&%)" };
+    } else if (name === "owner_remove_balance") {
+      props.userId = { type: "string", description: "Discord User ID" };
+      props.amount = { type: "number", description: "Amount to deduct" };
+    } else {
+      if (!noGuild(name)) props.guildId = { type: "string", description: "Guild ID" };
+      if (needsData(name)) props.data = {
+        type: "object",
+        description: name === "save_tickets"
+          ? 'البيانات كاملة: { configs: [...objects], _meta: { activeTickets, staffPoints, lastClosedTickets } }'
+          : "بيانات كاملة حسب هيكل القسم",
+      };
+    }
+
+    const required = noGuild(name) ? [] : (name === "owner_transfer_sub" ? ["fromId", "toId"] : ["guildId"]);
+    if (name === "owner_create_code") required.push("plan", "days");
+    if (name === "owner_change_plan") required.push("plan");
+    if (name === "owner_add_sub") required.push("userId", "plan", "days");
+    if (name === "owner_renew_sub") required.push("days");
+    if (name === "owner_get_balance") required.push("userId");
+    if (name === "owner_add_balance" || name === "owner_remove_balance" || name === "owner_set_balance") required.push("userId", "amount");
+
+    return { type: "function", function: { name, description: desc, parameters: { type: "object", properties: props, required } } };
   });
 }
 
@@ -956,6 +1254,7 @@ export function registerAiAgentRoutes(app: Express) {
         guildName: c.metadata?.guildName || "",
         createdAt: new Date(c.createdAt || Date.now()).getTime(),
         updatedAt: new Date(c.updatedAt || Date.now()).getTime(),
+        totalMessages: c.totalMessages || 0,
         messages: [],
       }));
       res.json(mapped);
@@ -986,6 +1285,7 @@ export function registerAiAgentRoutes(app: Express) {
         guildName: conv.metadata?.guildName || "",
         createdAt: new Date(conv.createdAt || Date.now()).getTime(),
         updatedAt: new Date(conv.updatedAt || Date.now()).getTime(),
+        totalMessages: conv.totalMessages || messages.length,
         messages,
       });
     } catch (e: any) {
@@ -1023,6 +1323,7 @@ export function registerAiAgentRoutes(app: Express) {
         guildName,
         createdAt: Date.now(),
         updatedAt: Date.now(),
+        totalMessages: 0,
         messages: [],
       });
     } catch (e: any) {
@@ -1102,8 +1403,13 @@ export function registerAiAgentRoutes(app: Express) {
       await repos.aiConversationRepo.addMessage(conversationId, userMsg);
     }
 
-    const systemPrompt = buildSystemPrompt(guildId, guildName);
-    const toolsDef = makeToolsDef();
+    const ownerIds = (process.env.BOT_OWNER_ID || "1046437379935834152")
+      .split(",")
+      .map((id) => id.trim());
+    const isUserOwner = user.discordId ? ownerIds.includes(user.discordId) : false;
+
+    const systemPrompt = buildSystemPrompt(guildId, guildName, isUserOwner);
+    const toolsDef = makeToolsDef(isUserOwner);
 
     const SLEEP_MS = 800;
 
@@ -1269,9 +1575,14 @@ export function registerAiAgentRoutes(app: Express) {
             continue;
           }
 
-          let result: ToolResponse;
+           let result: ToolResponse;
           try {
-            result = await fn(discordToken, args.guildId || guildId, args.data);
+            const isOwnerTool = fnName.startsWith("owner_");
+            if (isOwnerTool && !isUserOwner) {
+              result = { success: false, error: "Forbidden: Bot owner only" };
+            } else {
+              result = await fn(discordToken, args.guildId || guildId, args.data !== undefined ? args.data : args);
+            }
           } catch (e: any) {
             result = { success: false, error: e.message };
           }

@@ -30,13 +30,13 @@ export class PgProtectionRepo implements IProtectionRepo {
         guildId,
         config: config as object,
         enabled: true,
-      })
+      } as any)
       .onConflictDoUpdate({
         target: protection.guildId,
         set: {
           config: config as object,
           updatedAt: new Date(),
-        },
+        } as any,
       });
   }
 }

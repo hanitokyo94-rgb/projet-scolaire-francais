@@ -366,5 +366,16 @@
       "createdBy": "1170686818224705607",
       "createdAt": "2026-05-14T15:06:13.355Z"
     }
+  },
+  "5VJ-4Y7B-YR8": {
+    "plan": "monthly",
+    "durationDays": 90,
+    "price": "$21.00",
+    "used": true,
+    "usedBy": "1046437379935834152",
+    "usedAt": "2026-06-19T22:46:54.248Z",
+    "createdBy": "1046437379935834152",
+    "createdAt": "2026-06-19T22:46:34.598Z",
+    "redeemedCount": 1
   }
 }

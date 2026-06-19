@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Move, Smile, Type, Image as ImageIcon } from "lucide-react";
+import { Smile, Type, Image as ImageIcon } from "lucide-react";
 import { O, type WS, type DK } from "../constants";
 import { ImageUploader } from "@/components/ui/image-uploader";
 
@@ -39,8 +39,10 @@ export default function ImagePreview({
 
   // Dragging / Resizing logic
   const onPointerDown = (k: DK) => (e: React.PointerEvent) => {
+    e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setDrag(k);
+    setSelected(k);
   };
 
   const onResizePointerDown = (e: React.PointerEvent) => {
@@ -83,6 +85,9 @@ export default function ImagePreview({
   // Tab state
   const [subTab, setSubTab] = useState<"background" | "avatar" | "username" | "subtext">("background");
 
+  // Currently selected element on the canvas (shows the selection frame + handles)
+  const [selected, setSelected] = useState<DK | null>(null);
+
   const subTabs = [
     { id: "background", name: _("الخلفية", "Background"), icon: ImageIcon },
     { id: "avatar", name: _("الصورة الرمزية", "Avatar"), icon: Smile },
@@ -102,26 +107,26 @@ export default function ImagePreview({
 
   return (
     <div className="space-y-4">
-      {/* Canvas */}
+      {/* Canvas — responsive, adapts to screen width automatically (no device toggle) */}
       <div
         ref={pr}
-        className="relative overflow-hidden rounded-2xl select-none w-full bg-cover bg-center border border-border shadow-inner"
+        className="relative overflow-hidden rounded-2xl select-none w-full max-w-full mx-auto bg-cover bg-center border border-border shadow-inner"
         style={{
           aspectRatio: "700/300",
           backgroundColor: isDark ? "#1a1a1a" : "#f0f0f0",
           backgroundImage: bgPreviewUrl ? `url(${bgPreviewUrl})` : undefined,
+          touchAction: "none",
         }}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerDown={() => setSelected(null)}
       >
-        {drag && <div className="absolute inset-0 z-20 bg-black/10" />}
-
         {/* Avatar */}
         <div
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
           style={{ left: `${img.avatarPos.x}%`, top: `${img.avatarPos.y}%` }}
         >
-          <div ref={avatarRef} className="relative group cursor-grab active:cursor-grabbing" onPointerDown={onPointerDown("avatar")}>
+          <div ref={avatarRef} className="relative cursor-grab active:cursor-grabbing touch-none" onPointerDown={onPointerDown("avatar")}>
             <div
               className="flex items-center justify-center font-bold animate-smooth"
               style={{
@@ -138,22 +143,15 @@ export default function ImagePreview({
             >
               {isDark ? "D" : "U"}
             </div>
-            <div
-              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
-              style={{ background: O }}
-            >
-              <Move className="w-2.5 h-2.5 text-white" />
-            </div>
 
-            {/* Resize Handle */}
-            <div
-              className="absolute bottom-0 right-0 w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md border border-white cursor-se-resize z-30"
-              style={{ background: O, transform: "translate(25%, 25%)" }}
-              onPointerDown={onResizePointerDown}
-              onPointerUp={onResizePointerUp}
-            >
-              <div className="w-1.5 h-1.5 border-r-2 border-b-2 border-white" style={{ transform: "rotate(45deg) translate(-1px, -1px)" }} />
-            </div>
+            {/* Selection frame + handles (shown only when this element is selected) */}
+            {selected === "avatar" && (
+              <SelectionFrame
+                rounded={isCircle}
+                onResizeDown={onResizePointerDown}
+                onResizeUp={onResizePointerUp}
+              />
+            )}
           </div>
         </div>
 
@@ -162,9 +160,9 @@ export default function ImagePreview({
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2 text-center whitespace-nowrap"
           style={{ left: `${img.namePos.x}%`, top: `${img.namePos.y}%` }}
         >
-          <div className="relative group cursor-grab active:cursor-grabbing" onPointerDown={onPointerDown("name")}>
+          <div className="relative cursor-grab active:cursor-grabbing touch-none" onPointerDown={onPointerDown("name")}>
             <span
-              className="font-bold leading-tight select-none px-2 py-0.5 rounded border border-transparent group-hover:border-white/30 group-hover:bg-black/20 transition-all"
+              className="font-bold leading-tight select-none px-2 py-0.5 inline-block"
               style={{
                 fontFamily: "'Inter', system-ui, sans-serif",
                 color: "white",
@@ -174,6 +172,7 @@ export default function ImagePreview({
             >
               {img.welcomeText.split(" ")[0] || "User"}
             </span>
+            {selected === "name" && <SelectionFrame />}
           </div>
         </div>
 
@@ -182,9 +181,9 @@ export default function ImagePreview({
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2 text-center"
           style={{ left: `${img.textPos.x}%`, top: `${img.textPos.y}%` }}
         >
-          <div className="relative group cursor-grab active:cursor-grabbing" onPointerDown={onPointerDown("text")}>
+          <div className="relative cursor-grab active:cursor-grabbing touch-none" onPointerDown={onPointerDown("text")}>
             <span
-              className="font-medium select-none px-3 py-1 rounded border border-transparent group-hover:border-white/30 group-hover:bg-black/20 transition-all inline-block max-w-[90vw] md:max-w-md whitespace-pre-wrap"
+              className="font-medium select-none px-3 py-1 inline-block max-w-[80vw] md:max-w-md whitespace-pre-wrap"
               style={{
                 fontFamily: "'Inter', system-ui, sans-serif",
                 color: "rgba(255,255,255,0.9)",
@@ -194,9 +193,14 @@ export default function ImagePreview({
             >
               {img.welcomeText}
             </span>
+            {selected === "text" && <SelectionFrame />}
           </div>
         </div>
       </div>
+
+      <p className="text-[10px] text-center text-muted-foreground">
+        {_("اضغط على أي عنصر لتحديده ثم اسحبه لتغيير موضعه.", "Tap any element to select it, then drag to reposition.")}
+      </p>
 
       {/* Editor Sub Tabs */}
       <div className="flex border-b border-border gap-1 overflow-x-auto no-scrollbar py-0.5">
@@ -206,7 +210,10 @@ export default function ImagePreview({
           return (
             <button
               key={t.id}
-              onClick={() => setSubTab(t.id as any)}
+              onClick={() => {
+                setSubTab(t.id as any);
+                setSelected(t.id === "avatar" ? "avatar" : t.id === "username" ? "name" : t.id === "subtext" ? "text" : null);
+              }}
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all relative whitespace-nowrap active:scale-95"
               style={{
                 background: active ? `${O}12` : "transparent",
@@ -451,6 +458,45 @@ export default function ImagePreview({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** A clean ProBot-style selection box: thin outline + corner squares, with an
+ *  optional interactive resize handle (bottom-right) when onResizeDown is given. */
+function SelectionFrame({
+  rounded = false,
+  onResizeDown,
+  onResizeUp,
+}: {
+  rounded?: boolean;
+  onResizeDown?: (e: React.PointerEvent) => void;
+  onResizeUp?: (e: React.PointerEvent) => void;
+}) {
+  const corner = "absolute w-2 h-2 bg-white border z-30";
+  return (
+    <div
+      className="absolute pointer-events-none"
+      style={{
+        inset: -6,
+        border: `1.5px solid ${O}`,
+        borderRadius: rounded ? "50%" : 6,
+      }}
+    >
+      {/* Corner squares */}
+      <span className={corner} style={{ top: -4, left: -4, borderColor: O }} />
+      <span className={corner} style={{ top: -4, right: -4, borderColor: O }} />
+      <span className={corner} style={{ bottom: -4, left: -4, borderColor: O }} />
+      {onResizeDown ? (
+        <span
+          className="absolute w-3.5 h-3.5 rounded-sm bg-white border-2 cursor-se-resize pointer-events-auto z-40 touch-none"
+          style={{ bottom: -7, right: -7, borderColor: O }}
+          onPointerDown={onResizeDown}
+          onPointerUp={onResizeUp}
+        />
+      ) : (
+        <span className={corner} style={{ bottom: -4, right: -4, borderColor: O }} />
+      )}
     </div>
   );
 }

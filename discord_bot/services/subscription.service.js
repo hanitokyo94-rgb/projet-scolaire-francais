@@ -1,5 +1,5 @@
-const fs = require('fs');
-const { SUBS_PATH, SETTINGS_PATH, SUPPORT_GUILD_ID, PRO_ROLE_ID, MAX_ROLE_ID } = require('../config');
+const { getRepos } = require('./db');
+const { SUPPORT_GUILD_ID, PRO_ROLE_ID, MAX_ROLE_ID } = require('../config');
 
 async function removeSupportRoleViaApi(userId, plan) {
   try {
@@ -16,38 +16,26 @@ async function removeSupportRoleViaApi(userId, plan) {
   }
 }
 
-function checkAndExpireSubscriptions() {
+async function checkAndExpireSubscriptions() {
   try {
-    if (!fs.existsSync(SUBS_PATH)) return;
-    const subsData = JSON.parse(fs.readFileSync(SUBS_PATH, 'utf8'));
+    const repos = getRepos();
+    const res = await repos.subscriptionRepo.getAll();
+    const subscriptions = Array.isArray(res) ? res : (res?.subscriptions || []);
     const now = new Date();
-    let changed = false;
-    const kept = [];
-    for (const sub of (subsData.subscriptions || [])) {
+    for (const sub of subscriptions) {
       if (sub.status === 'active' && new Date(sub.expiresAt) <= now) {
-        changed = true;
+        sub.status = 'expired';
+        await repos.subscriptionRepo.save(sub);
         try {
-          if (fs.existsSync(SETTINGS_PATH)) {
-            const settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf8'));
-            if (settings[sub.guildId]) {
-              settings[sub.guildId].plan = 'free';
-              fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2));
-              console.log(`[SubsGuard] 🔻 Guild ${sub.guildId} → free | expired: ${sub.expiresAt}`);
-            }
-          }
+          const settings = await repos.guildSettingsRepo.getByGuildId(sub.guildId) || {};
+          settings.plan = 'free';
+          await repos.guildSettingsRepo.save(sub.guildId, settings);
+          console.log(`[SubsGuard] 🔻 Guild ${sub.guildId} → free | expired: ${sub.expiresAt}`);
         } catch (e) {
           console.error(`[SubsGuard] Failed to downgrade guild ${sub.guildId}:`, e.message);
         }
-        if (sub.userId) removeSupportRoleViaApi(sub.userId, sub.plan);
-      } else if (sub.status === 'expired' || sub.status === 'cancelled') {
-        changed = true;
-      } else {
-        kept.push(sub);
+        if (sub.userId) await removeSupportRoleViaApi(sub.userId, sub.plan);
       }
-    }
-    if (changed) {
-      subsData.subscriptions = kept;
-      fs.writeFileSync(SUBS_PATH, JSON.stringify(subsData, null, 2));
     }
   } catch (e) {
     console.error('[SubsGuard] Check error:', e.message);

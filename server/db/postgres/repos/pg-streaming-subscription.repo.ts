@@ -34,7 +34,7 @@ export class PgStreamingSubscriptionRepo implements IStreamingSubscriptionRepo {
         mentionRoles: s.mentionRoles as string[] | undefined,
         customEmbed: s.customEmbed as object | undefined,
         active: s.active !== false,
-      })
+      } as any)
       .onConflictDoUpdate({
         target: [
           streamingSubscriptions.guildId,
@@ -46,7 +46,7 @@ export class PgStreamingSubscriptionRepo implements IStreamingSubscriptionRepo {
           mentionRoles: s.mentionRoles as string[] | undefined,
           customEmbed: s.customEmbed as object | undefined,
           active: s.active !== false,
-        },
+        } as any,
       });
   }
 

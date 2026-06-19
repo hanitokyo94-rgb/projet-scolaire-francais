@@ -33,9 +33,11 @@ export function registerAuditRoutes(app: Express): void {
 
         // Cross-guild query requires bot owner
         if (!guildId) {
-          const ownerId = process.env.BOT_OWNER_ID ?? "1170686818224705607";
+          const ownerIds = (process.env.BOT_OWNER_ID ?? "1046437379935834152")
+            .split(",")
+            .map((id) => id.trim());
           const user = (req as Request & { user?: { discordId?: string } }).user;
-          if (user?.discordId !== ownerId) {
+          if (!user?.discordId || !ownerIds.includes(user.discordId)) {
             res.status(403).json({ error: "FORBIDDEN", message: "Bot owner required for cross-guild audit" });
             return;
           }

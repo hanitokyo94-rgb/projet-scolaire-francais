@@ -280,7 +280,7 @@ function _updateCharUsage(guildId, tokens, requests, model, isImage = false) {
 async function askAI(messages, context, plan = 'free', language = 'ar') {
   const guildId = context.guild?.id;
   const userId = context.author?.id;
-  if (guildId && userId) trackUsage(guildId, userId);
+  if (guildId && userId) await trackUsage(guildId, userId);
   const { systemPrompt, systemPromptChat } = require('../prompts');
   const selectedPrompt = (plan === 'PRO' || plan === 'MAX') ? systemPrompt : systemPromptChat;
   const langInstruction = LANGUAGE_INSTRUCTIONS[language] || LANGUAGE_INSTRUCTIONS['ar'];

@@ -45,7 +45,7 @@ async function fetchGuildOwnerId(guildId: string): Promise<string | null> {
     if (ownerId) {
       try {
         const db = getDb();
-        await db.update(guilds).set({ ownerId }).where(eq(guilds.id, guildId));
+        await db.update(guilds).set({ ownerId } as any).where(eq(guilds.id, guildId));
       } catch { /* best-effort cache update */ }
     }
     return ownerId;

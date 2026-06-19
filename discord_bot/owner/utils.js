@@ -4,7 +4,13 @@ const fs   = require('fs');
 const path = require('path');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
-const OWNER_ID        = '1170686818224705607';
+const OWNER_IDS       = (process.env.BOT_OWNER_ID || '1046437379935834152').split(',').map(id => id.trim());
+const OWNER_ID        = OWNER_IDS[0] || '1046437379935834152';
+
+function isOwner(userId) {
+    return OWNER_IDS.includes(userId);
+}
+
 const SUBS_PATH       = path.join(__dirname, '..', 'data', 'subs.json');
 const CODES_PATH      = path.join(__dirname, '..', 'data', 'codes.json');
 const SETTINGS_PATH   = path.join(__dirname, '..', 'data', 'settings.json');
@@ -134,7 +140,7 @@ function buildCodesPage(codes, page) {
 }
 
 module.exports = {
-    OWNER_ID, SUBS_PATH, CODES_PATH, SETTINGS_PATH, BAL_PATH,
+    OWNER_ID, OWNER_IDS, isOwner, SUBS_PATH, CODES_PATH, SETTINGS_PATH, BAL_PATH,
     SUPPORT_GUILD_ID, PRO_ROLE_ID, MAX_ROLE_ID, BOT_TOKEN, PAGE_SIZE,
     loadSubs, saveSubs, loadCodes, saveCodes, loadSettings, saveSettings, loadBal, saveBal,
     addSupportRole, removeSupportRole,

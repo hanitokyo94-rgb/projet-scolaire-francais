@@ -137,14 +137,19 @@ export function registerGuildRoutes(app: Express): void {
       const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/roles`, {
         headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
       });
-      if (response.ok) { res.json(await response.json()); }
+      if (response.ok) {
+        const roles = await response.json();
+        // Sort by position descending (highest first, as Discord displays)
+        roles.sort((a: any, b: any) => (b.position || 0) - (a.position || 0));
+        res.json(roles);
+      }
       else {
         const text = await response.text();
         console.error(`[GuildRoles] Failed to fetch roles for guild ${guildId}: Status ${response.status}, Body: ${text}`);
         res.status(response.status).json({ error: "Failed to fetch roles", details: text });
       }
     } catch (error: any) {
-      console.error(`[GuildRoles] Error fetching roles for guild ${guildId}:`, error);
+      console.error(`[GuildRoles] Error fetching roles for guild ${req.params?.guildId}:`, error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -162,14 +167,25 @@ export function registerGuildRoutes(app: Express): void {
       const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/channels`, {
         headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
       });
-      if (response.ok) { res.json(await response.json()); }
+      if (response.ok) {
+        const channels = await response.json();
+        // Sort by position ascending (categories type=4 first, then their children)
+        channels.sort((a: any, b: any) => {
+          // Categories (type 4) come before non-categories with same position
+          if (a.type === 4 && b.type !== 4) return -1;
+          if (a.type !== 4 && b.type === 4) return 1;
+          // Otherwise sort by position
+          return (a.position || 0) - (b.position || 0);
+        });
+        res.json(channels);
+      }
       else {
         const text = await response.text();
         console.error(`[GuildChannels] Failed to fetch channels for guild ${guildId}: Status ${response.status}, Body: ${text}`);
         res.status(response.status).json({ error: "Failed to fetch channels", details: text });
       }
     } catch (error: any) {
-      console.error(`[GuildChannels] Error fetching channels for guild ${guildId}:`, error);
+      console.error(`[GuildChannels] Error fetching channels for guild ${req.params?.guildId}:`, error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -192,7 +208,7 @@ export function registerGuildRoutes(app: Express): void {
         res.status(response.status).json({ error: "Failed to fetch emojis", details: text });
       }
     } catch (error: any) {
-      console.error(`[GuildEmojis] Error fetching emojis for guild ${guildId}:`, error);
+      console.error(`[GuildEmojis] Error fetching emojis for guild ${req.params?.guildId}:`, error);
       res.status(500).json({ error: error.message });
     }
   });

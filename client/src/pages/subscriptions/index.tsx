@@ -24,7 +24,6 @@ export default function Credits({ agentData, lang }: CreditsProps) {
   const [codeLoading, setCodeLoading] = useState(false);
   const [codeError, setCodeError] = useState("");
   const [activatedSub, setActivatedSub] = useState<any>(null);
-  const [payMethod, setPayMethod] = useState<"paypal" | "code" | null>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -185,31 +184,38 @@ export default function Credits({ agentData, lang }: CreditsProps) {
           <div className="grid gap-3">
             {PLANS.map(p => {
               const price = yearly ? p.yearlyPrice : p.monthlyPrice;
+              const isMax = p.id === "max";
               return (
                 <div key={p.id} onClick={() => handlePickPlan({ ...p, price })}
-                  className="group p-4 rounded-xl border cursor-pointer transition-all duration-200 hover:border-primary/50 hover:shadow-sm"
-                  style={{ borderColor: colors.border, background: colors.card }}>
+                  className="group relative p-5 rounded-2xl border cursor-pointer transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
+                  style={{ borderColor: isMax ? "var(--primary)" : colors.border, background: colors.card, borderWidth: isMax ? 2 : 1 }}>
+                  {isMax && (
+                    <span className="absolute -top-2.5 end-4 text-[10px] font-bold px-2.5 py-0.5 rounded-full" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+                      {isAr ? "الأكثر تميزاً" : "RECOMMENDED"}
+                    </span>
+                  )}
                   <div className="flex items-center justify-between mb-3">
                     <div>
-                      <h3 className="font-semibold text-sm" style={{ color: colors.text }}>{isAr ? p.nameAr : p.name}</h3>
+                      <h3 className="font-bold text-base" style={{ color: colors.text }}>{isAr ? p.nameAr : p.name}</h3>
                       <p className="text-xs mt-0.5" style={{ color: colors.sub }}>{isAr ? (yearly ? p.descYearly.ar : p.desc.ar) : (yearly ? p.descYearly.en : p.desc.en)}</p>
                     </div>
                     <div className="text-right overflow-hidden">
-                      <div className="relative h-7">
-                        <p className="text-lg font-semibold" style={{ color: colors.text }} key={`price-${p.id}-${yearly}`}>${price}</p>
-                      </div>
+                      <p className="text-2xl font-bold" style={{ color: colors.text }} key={`price-${p.id}-${yearly}`}>${price}</p>
                       <p className="text-[10px]" style={{ color: colors.sub }}>{yearly ? (isAr ? "السنة" : "/yr") : (isAr ? "الشهر" : "/mo")}</p>
                     </div>
                   </div>
                   <div className="h-px mb-3" style={{ background: colors.border }} />
-                  <ul className="space-y-1">
+                  <ul className="space-y-1.5">
                     {(isAr ? p.featuresAr : p.features).map((f, i) => (
                       <li key={i} className="text-xs flex items-center gap-2" style={{ color: colors.sub }}>
-                        <svg className="w-3 h-3 shrink-0 transition-colors duration-200 group-hover:stroke-primary" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
                         {f}
                       </li>
                     ))}
                   </ul>
+                  <div className="mt-4 h-9 rounded-xl flex items-center justify-center text-xs font-semibold transition-all" style={{ background: isMax ? "var(--primary)" : "transparent", color: isMax ? "var(--primary-foreground)" : "var(--primary)", border: isMax ? "none" : "1px solid var(--primary)" }}>
+                    {isAr ? "اختر هذه الباقة" : "Choose Plan"}
+                  </div>
                 </div>
               );
             })}
@@ -269,52 +275,49 @@ export default function Credits({ agentData, lang }: CreditsProps) {
 
       {step === "pay" && (
         <div className="space-y-3">
-          <div className="p-4 rounded-xl border" style={{ background: colors.card, borderColor: colors.border }}>
-            <p className="text-xs mb-3" style={{ color: colors.sub }}>{isAr ? "ملخص" : "Summary"}</p>
-            <div className="space-y-2 text-sm">
-              {[
-                { label: isAr ? "الخطة" : "Plan", value: isAr ? selectedPlan?.nameAr : selectedPlan?.name },
-                { label: isAr ? "السعر" : "Price", value: `$${selectedPlan?.price}` },
-                { label: isAr ? "السيرفر" : "Server", value: selectedGuild?.name },
-              ].map(r => (
-                <div key={r.label} className="flex justify-between">
-                  <span style={{ color: colors.sub }}>{r.label}</span>
-                  <span style={{ color: colors.text }}>{r.value}</span>
-                </div>
-              ))}
+          {/* Order summary */}
+          <div className="p-5 rounded-2xl border" style={{ background: colors.card, borderColor: colors.border }}>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+              </div>
+              <div>
+                <p className="text-sm font-semibold" style={{ color: colors.text }}>{isAr ? selectedPlan?.nameAr : selectedPlan?.name}</p>
+                <p className="text-xs" style={{ color: colors.sub }}>{selectedGuild?.name}</p>
+              </div>
+              <div className="ms-auto text-right">
+                <p className="text-lg font-bold" style={{ color: colors.text }}>${selectedPlan?.price}</p>
+                <p className="text-[10px]" style={{ color: colors.sub }}>{yearly ? (isAr ? "سنوي" : "/yr") : (isAr ? "شهري" : "/mo")}</p>
+              </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl border" style={{ background: colors.card, borderColor: colors.border }}>
-            <p className="text-xs mb-3" style={{ color: colors.sub }}>{isAr ? "طريقة الدفع" : "Payment Method"}</p>
-            <div className="space-y-2">
-              <button onClick={() => { setPayMethod("paypal"); window.open(`https://paypal.me/YOUR_PAYPAL/${selectedPlan?.price}`, "_blank"); }}
-                className="w-full p-3 rounded-lg border text-sm text-left flex items-center gap-3 transition-all hover:border-primary/50"
-                style={{ borderColor: payMethod === "paypal" ? "var(--primary)" : colors.border, background: payMethod === "paypal" ? "var(--primary)" : "transparent" }}>
-                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="#0070BA"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797H9.217c-.566 0-1.044.353-1.2.88l-.942 3.93c-.116.48-.478.837-.976.837l-3.017.001c-.358 0-.659-.242-.725-.586l.164.831c.066.344.367.586.724.586h3.016c.5 0 .862-.357.976-.837l.944-3.93c.157-.527.634-.88 1.2-.88h1.49c4.298 0 7.663-1.747 8.647-6.797.03-.149.054-.294.077-.437.292-1.868-.003-3.138-1.012-4.287C17.938.543 15.928 0 13.358 0H5.998c-.524 0-.972.382-1.054.902L2.472 18.502c-.046.288.174.543.463.543H7.54l.536-3.245.219-1.356a.641.641 0 0 1 .633-.504h1.49c3.387 0 5.847-1.23 6.637-4.778.04-.184.074-.37.1-.558.37-1.924-.22-3.34-1.675-4.214-.912-.547-2.19-.788-3.582-.788H8.575c-.498 0-.933.344-1.02.82L5.362 18.896Z"/></svg>
-                <span className="flex-1" style={{ color: payMethod === "paypal" ? "var(--primary-foreground)" : colors.text }}>PayPal</span>
-              </button>
-              <button onClick={() => setPayMethod(payMethod === "code" ? null : "code")}
-                className="w-full p-3 rounded-lg border text-sm text-left flex items-center gap-3 transition-all hover:border-primary/50"
-                style={{ borderColor: payMethod === "code" ? "var(--primary)" : colors.border, background: payMethod === "code" ? "var(--primary)" : "transparent" }}>
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                <span className="flex-1" style={{ color: payMethod === "code" ? "var(--primary-foreground)" : colors.text }}>{isAr ? "كود اشتراك" : "Code"}</span>
-              </button>
+          {/* Subscription code entry */}
+          <div className="p-5 rounded-2xl border" style={{ background: colors.card, borderColor: colors.border }}>
+            <div className="flex items-center gap-2 mb-1">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <p className="text-sm font-semibold" style={{ color: colors.text }}>{isAr ? "كود الاشتراك" : "Subscription Code"}</p>
             </div>
+            <p className="text-xs mb-4" style={{ color: colors.sub }}>{isAr ? "أدخل كود التفعيل الذي حصلت عليه لتفعيل اشتراكك فوراً." : "Enter your activation code to unlock your subscription instantly."}</p>
 
-            {payMethod === "code" && (
-              <div className="mt-4 space-y-3">
-                <Input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setCodeError(""); }}
-                  onKeyDown={e => e.key === "Enter" && setStep("redeem")}
-                  placeholder={isAr ? "أدخل الكود" : "Enter code"}
-                  className="h-11 rounded-lg text-sm font-mono tracking-widest" style={{ borderColor: colors.border, background: colors.bg }} />
-                {codeError && <p className="text-xs" style={{ color: "var(--destructive)" }}>{codeError}</p>}
-                <button onClick={() => { setStep("redeem"); handleRedeem(); }}
-                  className="w-full h-11 rounded-xl text-sm font-medium" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
-                  {isAr ? "تفعيل" : "Redeem"}
-                </button>
+            <Input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setCodeError(""); }}
+              onKeyDown={e => e.key === "Enter" && code.trim() && handleRedeem()}
+              placeholder={isAr ? "مثال: PRO-ABCD-1234" : "e.g. PRO-ABCD-1234"}
+              className="h-12 rounded-xl text-center text-base font-mono tracking-[0.2em] uppercase"
+              style={{ borderColor: codeError ? "var(--destructive)" : colors.border, background: colors.bg }} />
+
+            {codeError && (
+              <div className="flex items-center gap-1.5 mt-2">
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="var(--destructive)" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <p className="text-xs" style={{ color: "var(--destructive)" }}>{codeError}</p>
               </div>
             )}
+
+            <button onClick={handleRedeem} disabled={codeLoading || !code.trim()}
+              className="w-full mt-4 h-12 rounded-xl text-sm font-semibold transition-all disabled:opacity-40 active:scale-[0.99]"
+              style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+              {codeLoading ? (isAr ? "...جاري التفعيل" : "Activating...") : (isAr ? "تفعيل الكود" : "Activate Code")}
+            </button>
           </div>
         </div>
       )}
@@ -370,7 +373,7 @@ export default function Credits({ agentData, lang }: CreditsProps) {
               </div>
             </div>
           </div>
-          <button onClick={() => { setStep("plans"); setSelectedPlan(null); setCode(""); setActivatedSub(null); setPayMethod(null); }}
+          <button onClick={() => { setStep("plans"); setSelectedPlan(null); setCode(""); setActivatedSub(null); }}
             className="w-full h-10 rounded-xl border text-xs" style={{ borderColor: colors.border, color: colors.sub }}>
             {isAr ? "رجوع" : "Back"}
           </button>

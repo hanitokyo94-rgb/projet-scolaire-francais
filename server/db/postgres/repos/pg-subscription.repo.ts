@@ -9,9 +9,18 @@ export class PgSubscriptionRepo implements ISubscriptionRepo {
     return getDb();
   }
 
+  private mapRow(row: any): Record<string, unknown> | null {
+    if (!row) return null;
+    return {
+      ...row,
+      plan: row.planCode,
+      expiresAt: row.currentPeriodEnd instanceof Date ? row.currentPeriodEnd.toISOString() : row.currentPeriodEnd,
+    };
+  }
+
   async getAll(): Promise<{ subscriptions: unknown[] }> {
     const rows = await this.db.select().from(subscriptions);
-    return { subscriptions: rows };
+    return { subscriptions: rows.map((r) => this.mapRow(r)!) };
   }
 
   async getByGuildId(guildId: GuildId): Promise<unknown | null> {
@@ -20,7 +29,7 @@ export class PgSubscriptionRepo implements ISubscriptionRepo {
       .from(subscriptions)
       .where(eq(subscriptions.guildId, guildId))
       .limit(1);
-    return rows[0] ?? null;
+    return rows[0] ? this.mapRow(rows[0]) : null;
   }
 
   async save(sub: unknown): Promise<void> {
@@ -31,32 +40,48 @@ export class PgSubscriptionRepo implements ISubscriptionRepo {
       : now;
     const periodEnd = s.currentPeriodEnd
       ? new Date(s.currentPeriodEnd as string)
-      : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      : s.expiresAt
+        ? new Date(s.expiresAt as string)
+        : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
-    await this.db
-      .insert(subscriptions)
-      .values({
-        id: s.id as string | undefined,
-        guildId: s.guildId as string,
-        planCode: (s.planCode ?? s.plan ?? "free") as string,
-        status: (s.status ?? "active") as "active" | "past_due" | "canceled" | "trialing" | "expired",
-        currentPeriodStart: periodStart,
-        currentPeriodEnd: periodEnd,
-        cancelAtPeriodEnd: !!s.cancelAtPeriodEnd,
-      })
-      .onConflictDoUpdate({
-        target: subscriptions.id,
-        set: {
+    let existingId = s.id as string | undefined;
+    if (!existingId && s.guildId) {
+      const existing = await this.getByGuildId(s.guildId as string) as any;
+      if (existing) {
+        existingId = existing.id;
+      }
+    }
+
+    if (existingId) {
+      await this.db
+        .update(subscriptions)
+        .set({
+          guildId: s.guildId as string,
           planCode: (s.planCode ?? s.plan ?? "free") as string,
           status: (s.status ?? "active") as "active" | "past_due" | "canceled" | "trialing" | "expired",
+          currentPeriodStart: periodStart,
           currentPeriodEnd: periodEnd,
           cancelAtPeriodEnd: !!s.cancelAtPeriodEnd,
           updatedAt: now,
-        },
-      });
+        } as any)
+        .where(eq(subscriptions.id, existingId));
+    } else {
+      await this.db
+        .insert(subscriptions)
+        .values({
+          id: s.id as string | undefined,
+          guildId: s.guildId as string,
+          planCode: (s.planCode ?? s.plan ?? "free") as string,
+          status: (s.status ?? "active") as "active" | "past_due" | "canceled" | "trialing" | "expired",
+          currentPeriodStart: periodStart,
+          currentPeriodEnd: periodEnd,
+          cancelAtPeriodEnd: !!s.cancelAtPeriodEnd,
+        } as any);
+    }
   }
 
   async remove(guildId: GuildId): Promise<void> {
     await this.db.delete(subscriptions).where(eq(subscriptions.guildId, guildId));
   }
 }
+

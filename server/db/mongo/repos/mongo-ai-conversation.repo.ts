@@ -8,21 +8,23 @@ import {
 import type { IAIConversationRepo } from "../../../../shared/repos/interfaces.js";
 import type { GuildId, UserId } from "../../../../shared/repos/types.js";
 
-const AIConversation = () =>
-  mongoose.models["ai_conversations"] ??
-  mongoose.model("ai_conversations", AIConversationSchema);
+function getAIConversationModel(): any {
+  return mongoose.models["ai_conversations"] ??
+    mongoose.model("ai_conversations", AIConversationSchema);
+}
 
-const AIMessageBucket = () =>
-  mongoose.models["ai_messages"] ??
-  mongoose.model("ai_messages", AIMessageBucketSchema);
+function getAIMessageBucketModel(): any {
+  return mongoose.models["ai_messages"] ??
+    mongoose.model("ai_messages", AIMessageBucketSchema);
+}
 
 export class MongoAIConversationRepo implements IAIConversationRepo {
   async getById(id: string): Promise<unknown | null> {
-    return AIConversation().findById(id).lean();
+    return getAIConversationModel().findById(id).lean();
   }
 
   async getByGuildUser(guildId: GuildId, userId: UserId): Promise<unknown[]> {
-    return AIConversation()
+    return getAIConversationModel()
       .find({ guildId, userId })
       .sort({ lastMessageAt: -1 })
       .lean();
@@ -30,7 +32,7 @@ export class MongoAIConversationRepo implements IAIConversationRepo {
 
   async save(id: string, conv: unknown): Promise<void> {
     const c = conv as Record<string, unknown>;
-    await AIConversation().findByIdAndUpdate(
+    await getAIConversationModel().findByIdAndUpdate(
       id,
       { $set: { ...c, _id: id } },
       { upsert: true, new: true }
@@ -38,12 +40,12 @@ export class MongoAIConversationRepo implements IAIConversationRepo {
   }
 
   async delete(id: string): Promise<void> {
-    await AIConversation().findByIdAndDelete(id);
-    await AIMessageBucket().deleteMany({ conversationId: id });
+    await getAIConversationModel().findByIdAndDelete(id);
+    await getAIMessageBucketModel().deleteMany({ conversationId: id });
   }
 
   async getMessages(conversationId: string): Promise<unknown[]> {
-    const buckets = await AIMessageBucket()
+    const buckets = await getAIMessageBucketModel()
       .find({ conversationId })
       .sort({ bucketIndex: 1 })
       .lean();
@@ -51,7 +53,7 @@ export class MongoAIConversationRepo implements IAIConversationRepo {
   }
 
   async addMessage(conversationId: string, message: unknown): Promise<void> {
-    const latestBucket = await AIMessageBucket()
+    const latestBucket = await getAIMessageBucketModel()
       .findOne({ conversationId })
       .sort({ bucketIndex: -1 });
 
@@ -59,7 +61,7 @@ export class MongoAIConversationRepo implements IAIConversationRepo {
     if (!msg.createdAt) msg.createdAt = new Date();
 
     if (!latestBucket) {
-      await AIMessageBucket().create({
+      await getAIMessageBucketModel().create({
         _id: `${conversationId}:0`,
         conversationId,
         bucketIndex: 0,
@@ -69,7 +71,7 @@ export class MongoAIConversationRepo implements IAIConversationRepo {
         endAt: msg.createdAt,
       });
     } else if (latestBucket.count < 100) {
-      await AIMessageBucket().findByIdAndUpdate(
+      await getAIMessageBucketModel().findByIdAndUpdate(
         latestBucket._id,
         {
           $push: { messages: msg },
@@ -79,7 +81,7 @@ export class MongoAIConversationRepo implements IAIConversationRepo {
       );
     } else {
       const nextIndex = latestBucket.bucketIndex + 1;
-      await AIMessageBucket().create({
+      await getAIMessageBucketModel().create({
         _id: `${conversationId}:${nextIndex}`,
         conversationId,
         bucketIndex: nextIndex,

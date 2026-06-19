@@ -4,22 +4,7 @@
  *  نظام XP والمستويات الكامل مع حماية ضد الغش
  * ═══════════════════════════════════════════════════════
  */
-const fs   = require('fs');
-const path = require('path');
-
-const LEVEL_DATA_PATH  = path.join(__dirname, '..', 'data', 'level.json');
-const LEVEL_SETUP_PATH = path.join(__dirname, '..', 'data', 'setup-level.json');
-
-// ─── JSON Helpers ─────────────────────────────────────────────────────────────
-function loadJSON(filePath, def = {}) {
-    try {
-        if (!fs.existsSync(filePath)) return def;
-        return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    } catch { return def; }
-}
-function saveJSON(filePath, data) {
-    try { fs.writeFileSync(filePath, JSON.stringify(data, null, 2)); } catch (e) { console.error('[Level] saveJSON error:', e.message); }
-}
+const { getRepos } = require('../services/db');
 
 // ─── XP Formula (same as Mee6) ────────────────────────────────────────────────
 function xpForLevel(level) {
@@ -37,8 +22,10 @@ function getLevelFromXp(xp) {
 }
 
 // ─── Setup loader ─────────────────────────────────────────────────────────────
-function getSetup(guildId) {
-    const all = loadJSON(LEVEL_SETUP_PATH, {});
+async function getSetup(guildId) {
+    const repos = getRepos();
+    const settings = await repos.guildSettingsRepo.getByGuildId(guildId) || {};
+    const lvlSetup = settings.levelSetup || {};
     const def = {
         enabled: false,
         xpText:     { min: 5,  max: 45, cooldown: 240 },
@@ -60,24 +47,26 @@ function getSetup(guildId) {
         roleMultipliers: [],
         channelMultipliers: [],
     };
-    return { ...def, ...(all[guildId] || {}) };
+    return { ...def, ...lvlSetup };
 }
 
 // ─── User data ────────────────────────────────────────────────────────────────
-function getUserData(guildId, userId) {
-    const all = loadJSON(LEVEL_DATA_PATH, {});
-    if (!all[guildId]) all[guildId] = {};
-    if (!all[guildId][userId]) {
-        all[guildId][userId] = {
-            textXp: 0, textLevel: 0,
-            voiceXp: 0, voiceLevel: 0,
-            reactionXp: 0, reactionLevel: 0,
-            lastTextMsg: 0, lastReaction: 0,
-        };
-    }
-    return { all, user: all[guildId][userId] };
+async function getUserData(guildId, userId) {
+    const repos = getRepos();
+    const row = await repos.levelRepo.getByUserId(guildId, userId);
+    const def = {
+        textXp: 0, textLevel: 0,
+        voiceXp: 0, voiceLevel: 0,
+        reactionXp: 0, reactionLevel: 0,
+        lastTextMsg: 0, lastReaction: 0,
+    };
+    const user = row ? { ...def, ...row } : def;
+    return { user };
 }
-function saveUserData(all) { saveJSON(LEVEL_DATA_PATH, all); }
+async function saveUserData(guildId, userId, user) {
+    const repos = getRepos();
+    await repos.levelRepo.save(guildId, userId, user);
+}
 
 // ─── Apply multipliers ────────────────────────────────────────────────────────
 function applyMultipliers(baseXp, setup, member, channelId) {
@@ -222,7 +211,7 @@ async function handleTextXp(client, message) {
     if (!message.guild || message.author.bot) return;
     const guildId  = message.guild.id;
     const userId   = message.author.id;
-    const setup    = getSetup(guildId);
+    const setup    = await getSetup(guildId);
 
     if (!setup.enabled) return;
 
@@ -230,7 +219,7 @@ async function handleTextXp(client, message) {
     if (!member) return;
     if (isExcluded(setup, member, message.channel.id)) return;
 
-    const { all, user } = getUserData(guildId, userId);
+    const { user } = await getUserData(guildId, userId);
     const now = Date.now();
     const cooldownMs = (setup.xpText.cooldown || 240) * 1000;
 
@@ -244,7 +233,7 @@ async function handleTextXp(client, message) {
     user.textXp   += gainXp;
     user.textLevel = getLevelFromXp(user.textXp);
 
-    saveUserData(all);
+    await saveUserData(guildId, userId, user);
 
     if (user.textLevel > oldLevel) {
         const roleName = await grantRewardRoles(client, message.guild, member, setup, user);
@@ -260,15 +249,14 @@ async function handleReactionXp(client, reaction, user) {
 
     const guildId = message.guild.id;
     const userId  = user.id;
-    const setup   = getSetup(guildId);
+    const setup   = await getSetup(guildId);
     if (!setup.enabled) return;
 
     const member = await message.guild.members.fetch(userId).catch(() => null);
     if (!member) return;
     if (isExcluded(setup, member, message.channel.id)) return;
 
-    const { all, userData } = getUserData(guildId, userId);
-    const u = all[guildId][userId];
+    const { user: u } = await getUserData(guildId, userId);
     const now = Date.now();
     const cooldownMs = (setup.xpReaction.cooldown || 60) * 1000;
 
@@ -282,7 +270,7 @@ async function handleReactionXp(client, reaction, user) {
     u.reactionXp   += gainXp;
     u.reactionLevel = getLevelFromXp(u.reactionXp);
 
-    saveUserData(all);
+    await saveUserData(guildId, userId, u);
 
     if (u.reactionLevel > oldLevel) {
         const roleName = await grantRewardRoles(client, message.guild, member, setup, u);
@@ -318,7 +306,7 @@ function handleVoiceStateUpdate(oldState, newState) {
 async function tickVoiceXp(client) {
     for (const [guildId, guildTracker] of voiceTracker.entries()) {
         if (guildTracker.size === 0) continue;
-        const setup = getSetup(guildId);
+        const setup = await getSetup(guildId);
         if (!setup.enabled) continue;
 
         const guild = client.guilds.cache.get(guildId);
@@ -337,14 +325,14 @@ async function tickVoiceXp(client) {
             const realMembers = voiceChannel.members.filter(m => !m.user.bot);
             if (realMembers.size < 1) continue;
 
-            const { all, user } = getUserData(guildId, userId);
+            const { user } = await getUserData(guildId, userId);
             const rawXp  = Math.floor(Math.random() * (setup.xpVoice.max - setup.xpVoice.min + 1)) + setup.xpVoice.min;
             const gainXp = applyMultipliers(rawXp, setup, member, info.channelId);
 
             const oldLevel = user.voiceLevel;
             user.voiceXp   += gainXp;
             user.voiceLevel = getLevelFromXp(user.voiceXp);
-            saveUserData(all);
+            await saveUserData(guildId, userId, user);
 
             if (user.voiceLevel > oldLevel) {
                 const roleName = await grantRewardRoles(client, guild, member, setup, user);

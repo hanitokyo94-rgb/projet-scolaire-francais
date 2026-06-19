@@ -56,10 +56,10 @@ module.exports = function (client, state) {
         const guildId = parts[2];
         const curPage = parseInt(parts[3]) || 1;
         const newPage = direction === 'next' ? curPage + 1 : curPage - 1;
-        const { getUserData } = require('../level');
+        const { getRepos } = require('../services/db');
+        const repos = getRepos();
         const PAGE_SIZE = 5;
-        const { all } = getUserData(guildId, interaction.user.id);
-        const allUsers = all[guildId] || {};
+        const allUsers = await repos.levelRepo.getByGuildId(guildId) || {};
         const sorted = Object.entries(allUsers)
           .map(([uid, d]) => ({ userId: uid, textXp: d.textXp || 0, textLevel: d.textLevel || 0, voiceXp: d.voiceXp || 0, voiceLevel: d.voiceLevel || 0 }))
           .sort((a, b) => (b.textXp + b.voiceXp) - (a.textXp + a.voiceXp));

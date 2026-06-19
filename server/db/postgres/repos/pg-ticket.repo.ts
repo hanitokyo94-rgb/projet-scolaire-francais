@@ -38,7 +38,7 @@ export class PgTicketRepo implements ITicketRepo {
         claimedBy: t.claimedBy as string | undefined,
         rating: typeof t.rating === "number" ? t.rating : undefined,
         transcriptKey: t.transcriptKey as string | undefined,
-      })
+      } as any)
       .onConflictDoUpdate({
         target: tickets.id,
         set: {
@@ -47,7 +47,7 @@ export class PgTicketRepo implements ITicketRepo {
           rating: typeof t.rating === "number" ? t.rating : undefined,
           closedAt: t.closedAt ? new Date(t.closedAt as string) : undefined,
           transcriptKey: t.transcriptKey as string | undefined,
-        },
+        } as any,
       });
   }
 

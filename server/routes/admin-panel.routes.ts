@@ -26,6 +26,8 @@ import { guilds as guildsTable, guildSettings as guildSettingsTable } from "../d
 import { subscriptions as subscriptionsTable } from "../db/postgres/schema/subscriptions.js";
 import { users as usersTable } from "../db/postgres/schema/identity.js";
 import { userBans as userBansTable } from "../db/postgres/schema/admin.js";
+import { repos } from "../../shared/repos/registry.js";
+import crypto from "crypto";
 
 const adminLogRepo = new PgAdminLogRepo();
 const botConfigRepo = new PgBotConfigRepo();
@@ -197,68 +199,123 @@ export function registerAdminPanelRoutes(app: Express): void {
     async (req: Request, res: Response) => {
       try {
         const { guildId } = req.params;
-        const { planCode } = req.body ?? {};
-        if (!planCode) {
-          res.status(400).json({ error: "planCode is required" });
+        const { plan, durationDays } = req.body ?? {};
+        if (!plan) {
+          res.status(400).json({ error: "plan is required" });
           return;
         }
 
-        const db = getDb();
-        const now = new Date();
-        const periodStart = now;
-        const periodEnd = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 days default
+        // Normalize plan to the tier values gates expect: monthly/max_monthly
+        const normalized = plan === "max" || plan === "MAX" || plan === "max_monthly"
+          ? "max_monthly"
+          : plan === "pro" || plan === "PRO" || plan === "monthly"
+          ? "monthly"
+          : plan;
 
-        // 1. Update/upsert the subscriptions table
-        const existingSub = await db.select().from(subscriptionsTable).where(eq(subscriptionsTable.guildId, guildId)).limit(1);
-        
-        if (existingSub[0]) {
-          await db.update(subscriptionsTable)
-            .set({
-              planCode: planCode,
-              status: "active",
-              currentPeriodStart: periodStart,
-              currentPeriodEnd: periodEnd,
-              updatedAt: now,
-            } as any)
-            .where(eq(subscriptionsTable.guildId, guildId));
-        } else {
-          await db.insert(subscriptionsTable)
-            .values({
-              guildId,
-              planCode,
-              status: "active",
-              currentPeriodStart: periodStart,
-              currentPeriodEnd: periodEnd,
-            });
-        }
+        const days = typeof durationDays === "number" && durationDays > 0 ? durationDays : 30;
+        const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 
-        // 2. Sync with guildSettings table
-        const existingSettings = await db.select().from(guildSettingsTable).where(eq(guildSettingsTable.guildId, guildId)).limit(1);
-        if (existingSettings[0]) {
-          const customSettings = (existingSettings[0].customSettings ?? {}) as Record<string, any>;
-          customSettings.plan = planCode;
-          
-          await db.update(guildSettingsTable)
-            .set({
-              customSettings,
-              updatedAt: now,
-            } as any)
-            .where(eq(guildSettingsTable.guildId, guildId));
-        } else {
-          await db.insert(guildSettingsTable)
-            .values({
-              guildId,
-              customSettings: { plan: planCode },
-            } as any);
-        }
+        // Use the unified subscription repo (respects CLOUD_ONLY migration)
+        const sub = {
+          guildId,
+          plan: normalized,
+          status: "active",
+          expiresAt: expiresAt.toISOString(),
+          activatedAt: new Date().toISOString(),
+          source: "admin_grant",
+        };
+        await repos.subscriptionRepo.save(guildId, sub);
 
-        // 3. Write audit log
-        await audit(req, "update_guild_plan", "guild", guildId, { planCode });
+        // Update guildSettings.plan via the repo (safe merge)
+        const existing = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, any> | null;
+        const updated = { ...(existing ?? {}), plan: normalized };
+        await repos.guildSettingsRepo.save(guildId, updated);
 
-        res.json({ success: true, plan: planCode });
+        await audit(req, "update_guild_plan", "guild", guildId, { plan: normalized, durationDays: days });
+
+        res.json({ success: true, plan: normalized, expiresAt });
       } catch (err) {
         console.error("[Admin] Failed to update guild plan:", err);
         res.status(500).json({ error: "Failed to update guild plan" });
+      }
+    }
+  );
+
+  // ── POST /api/admin/codes ────────────────────────────────────────────────
+  app.post(
+    "/api/admin/codes",
+    requireAuth as any,
+    requireGlobalAdmin as any,
+    async (req: Request, res: Response) => {
+      try {
+        const { plan, durationDays, price } = req.body ?? {};
+        if (!plan || typeof durationDays !== "number" || durationDays <= 0) {
+          res.status(400).json({ error: "plan and durationDays are required" });
+          return;
+        }
+
+        const normalized = plan === "max" || plan === "MAX" || plan === "max_monthly"
+          ? "max_monthly"
+          : plan === "pro" || plan === "PRO" || plan === "monthly"
+          ? "monthly"
+          : plan;
+
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const rand = (n: number) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+
+        let code;
+        let attempts = 0;
+        do {
+          code = `${rand(3)}-${rand(4)}-${rand(3)}`;
+          attempts++;
+          const existing = await repos.redeemCodeRepo.getByCode(code);
+          if (!existing) break;
+        } while (attempts < 100);
+
+        if (attempts >= 100) {
+          res.status(500).json({ error: "Failed to generate unique code" });
+          return;
+        }
+
+        const pricePerMonth = normalized === "max_monthly" ? 14 : 7;
+        const calculatedPrice = price ?? `$${Math.round((durationDays / 30) * pricePerMonth)}.00`;
+
+        const user = (req as any).user;
+        const codeData = {
+          plan: normalized,
+          durationDays,
+          price: calculatedPrice,
+          used: false,
+          usedBy: null,
+          usedAt: null,
+          createdBy: user?.discordId || "admin",
+          createdAt: new Date().toISOString(),
+        };
+        await repos.redeemCodeRepo.save(code, codeData);
+
+        await audit(req, "create_code", "code", code, { plan: normalized, durationDays });
+
+        res.json({ success: true, code, plan: normalized, durationDays, price: calculatedPrice });
+      } catch (err) {
+        console.error("[Admin] Failed to create code:", err);
+        res.status(500).json({ error: "Failed to create code" });
+      }
+    }
+  );
+
+  // ── GET /api/admin/codes ─────────────────────────────────────────────────
+  app.get(
+    "/api/admin/codes",
+    requireAuth as any,
+    requireGlobalAdmin as any,
+    async (req: Request, res: Response) => {
+      try {
+        const all = await repos.redeemCodeRepo.getAll();
+        const codes = Object.entries(all).map(([code, data]) => ({ code, ...(data as object) }));
+        res.json(codes);
+      } catch (err) {
+        console.error("[Admin] Failed to list codes:", err);
+        res.status(500).json({ error: "Failed to list codes" });
       }
     }
   );

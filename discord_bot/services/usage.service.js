@@ -1,6 +1,4 @@
-const path = require('path');
-const fs = require('fs');
-const { CORE_MEMORY, PRO_DAILY_LIMIT, FREE_DAILY_LIMIT } = require('../config');
+const { getRepos } = require('./db');
 
 const ACTION_LABELS_AR = {
   play_music: 'تشغيل الموسيقى', stop_music: 'إيقاف الموسيقى', skip_music: 'تخطي الأغنية',
@@ -32,13 +30,17 @@ function cleanAIResponse(text) {
 
 function loadJSON(filePath, fallback = {}) {
   try {
+    const fs = require('fs');
     if (!fs.existsSync(filePath)) return fallback;
     return JSON.parse(fs.readFileSync(filePath, 'utf8'));
   } catch { return fallback; }
 }
 
 function saveJSON(filePath, data) {
-  try { fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8'); } catch {}
+  try {
+    const fs = require('fs');
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  } catch {}
 }
 
 function getNextMidnightMs() {
@@ -54,10 +56,11 @@ function formatTimeRemaining(ms) {
   return `${hours} ساعة و${minutes} دقيقة`;
 }
 
-function getDailyLimitStatus(guildId, plan = 'free') {
-  const overviewPath = path.join(CORE_MEMORY, guildId, 'overviewserver.json');
-  const overviewData = loadJSON(overviewPath, {});
+async function getDailyLimitStatus(guildId, plan = 'free') {
+  const repos = getRepos();
+  const overviewData = await repos.serverMemoryRepo.get(guildId, 'overviewserver') || {};
   const today = new Date().toISOString().split('T')[0];
+  const { PRO_DAILY_LIMIT, FREE_DAILY_LIMIT } = require('../config');
   const limit = plan === 'free' ? FREE_DAILY_LIMIT : (plan === 'MAX' ? Infinity : PRO_DAILY_LIMIT);
   const limitData = overviewData.daily_limit || { date: today, count: 0 };
   if (limitData.date !== today) {
@@ -72,35 +75,32 @@ function getDailyLimitStatus(guildId, plan = 'free') {
   };
 }
 
-function incrementDailyCount(guildId) {
-  const memoryDir = path.join(CORE_MEMORY, guildId);
-  if (!fs.existsSync(memoryDir)) fs.mkdirSync(memoryDir, { recursive: true });
-  const overviewPath = path.join(memoryDir, 'overviewserver.json');
-  const overviewData = loadJSON(overviewPath, {});
+async function incrementDailyCount(guildId) {
+  const repos = getRepos();
+  const overviewData = await repos.serverMemoryRepo.get(guildId, 'overviewserver') || {};
   const today = new Date().toISOString().split('T')[0];
+  const { PRO_DAILY_LIMIT } = require('../config');
   if (!overviewData.daily_limit || overviewData.daily_limit.date !== today) {
     overviewData.daily_limit = { date: today, count: 0, limit: PRO_DAILY_LIMIT };
   }
   overviewData.daily_limit.count++;
-  saveJSON(overviewPath, overviewData);
+  await repos.serverMemoryRepo.save(guildId, 'overviewserver', overviewData);
 }
 
-function trackUsage(guildId, userId, type = 'agent_use') {
-  const memoryDir = path.join(CORE_MEMORY, guildId);
-  if (!fs.existsSync(memoryDir)) fs.mkdirSync(memoryDir, { recursive: true });
-  const flytPath = path.join(memoryDir, 'flyt.json');
+async function trackUsage(guildId, userId, type = 'agent_use') {
+  const repos = getRepos();
+  const flytData = await repos.serverMemoryRepo.get(guildId, 'flyt') || { actionsCount: 0, stats: { daily: {}, totalActions: 0 }, details: [] };
   const now = new Date();
   const dateStr = now.toISOString().split('T')[0];
-  const flytData = loadJSON(flytPath, { actionsCount: 0, stats: { daily: {}, totalActions: 0 }, details: [] });
   if (!flytData.details) flytData.details = [];
   flytData.actionsCount++;
   flytData.stats.totalActions++;
   flytData.stats.daily[dateStr] = (flytData.stats.daily[dateStr] || 0) + 1;
   flytData.details.unshift({ timestamp: Date.now(), userId, type });
   if (flytData.details.length > 100) flytData.details.pop();
-  saveJSON(flytPath, flytData);
-  const overviewPath = path.join(memoryDir, 'overviewserver.json');
-  const overviewData = loadJSON(overviewPath, { stats: { joins: 0, leaves: 0, agent_uses: 0 }, daily_stats: [], recent_activity: [] });
+  await repos.serverMemoryRepo.save(guildId, 'flyt', flytData);
+
+  const overviewData = await repos.serverMemoryRepo.get(guildId, 'overviewserver') || { stats: { joins: 0, leaves: 0, agent_uses: 0 }, daily_stats: [], recent_activity: [] };
   if (!overviewData.stats) overviewData.stats = { joins: 0, leaves: 0, agent_uses: 0 };
   if (!overviewData.daily_stats) overviewData.daily_stats = [];
   if (!overviewData.recent_activity) overviewData.recent_activity = [];
@@ -116,15 +116,24 @@ function trackUsage(guildId, userId, type = 'agent_use') {
   if (type === 'join') daily.joins++;
   if (type === 'leave') daily.leaves++;
   if (overviewData.daily_stats.length > 30) overviewData.daily_stats.shift();
-  saveJSON(overviewPath, overviewData);
+  await repos.serverMemoryRepo.save(guildId, 'overviewserver', overviewData);
+
+  try {
+    await repos.usageRepo.save(guildId, {
+      userId,
+      type: type === 'agent_use' ? 'ai_call' : type,
+      timestamp: new Date(),
+    });
+  } catch (err) {
+    console.error('[UsageService] failed to save usage event:', err.message);
+  }
+
   return flytData;
 }
 
-function logActivity(guildId, type, rawDetail, username = '') {
-  const memoryDir = path.join(CORE_MEMORY, guildId);
-  if (!fs.existsSync(memoryDir)) fs.mkdirSync(memoryDir, { recursive: true });
-  const overviewPath = path.join(memoryDir, 'overviewserver.json');
-  const overviewData = loadJSON(overviewPath, { recent_activity: [] });
+async function logActivity(guildId, type, rawDetail, username = '') {
+  const repos = getRepos();
+  const overviewData = await repos.serverMemoryRepo.get(guildId, 'overviewserver') || { recent_activity: [] };
   if (!overviewData.recent_activity) overviewData.recent_activity = [];
   let actionLabel = '';
   let detail = '';
@@ -153,7 +162,7 @@ function logActivity(guildId, type, rawDetail, username = '') {
   }
   overviewData.recent_activity.unshift({ action: actionLabel, detail, timestamp: Date.now() });
   if (overviewData.recent_activity.length > 50) overviewData.recent_activity.pop();
-  saveJSON(overviewPath, overviewData);
+  await repos.serverMemoryRepo.save(guildId, 'overviewserver', overviewData);
 }
 
 module.exports = {

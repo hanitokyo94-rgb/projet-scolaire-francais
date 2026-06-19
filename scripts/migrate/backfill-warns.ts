@@ -20,17 +20,25 @@ async function run(): Promise<void> {
   const all = await repo.getAll();
   const stats = { label: "warns", total: 0, inserted: 0, skipped: 0, errors: 0 };
 
-  for (const [guildId, warns] of Object.entries(all)) {
-    for (const warn of warns as unknown[]) {
-      const w = warn as Record<string, unknown>;
-      stats.total++;
-      if (DRY_RUN) { log.info({ guildId, userId: w.userId }, "dry_run_warn"); stats.inserted++; continue; }
-      try {
-        await col.insertOne({ guildId, ...w, _migratedAt: new Date() });
-        stats.inserted++;
-      } catch (e) {
-        log.error({ guildId, err: (e as Error).message }, "warn_insert_error");
-        stats.errors++;
+  for (const [guildId, userWarnsMap] of Object.entries(all)) {
+    if (!userWarnsMap || typeof userWarnsMap !== "object") continue;
+    for (const [userId, warnsList] of Object.entries(userWarnsMap as Record<string, unknown[]>)) {
+      if (!Array.isArray(warnsList)) continue;
+      for (const warn of warnsList) {
+        const w = warn as Record<string, unknown>;
+        stats.total++;
+        if (DRY_RUN) {
+          log.info({ guildId, userId, warnId: w.id }, "dry_run_warn");
+          stats.inserted++;
+          continue;
+        }
+        try {
+          await col.insertOne({ guildId, userId, ...w, _migratedAt: new Date() });
+          stats.inserted++;
+        } catch (e) {
+          log.error({ guildId, userId, err: (e as Error).message }, "warn_insert_error");
+          stats.errors++;
+        }
       }
     }
   }

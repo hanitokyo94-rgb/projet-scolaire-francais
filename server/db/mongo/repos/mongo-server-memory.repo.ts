@@ -3,18 +3,19 @@ import { ServerMemorySchema } from "../schemas/index.js";
 import type { IServerMemoryRepo } from "../../../../shared/repos/interfaces.js";
 import type { GuildId } from "../../../../shared/repos/types.js";
 
-const ServerMemory = () =>
-  mongoose.models["server_memory"] ??
-  mongoose.model("server_memory", ServerMemorySchema);
+function getServerMemoryModel(): any {
+  return mongoose.models["server_memory"] ??
+    mongoose.model("server_memory", ServerMemorySchema);
+}
 
 export class MongoServerMemoryRepo implements IServerMemoryRepo {
   async get(guildId: GuildId, key: string): Promise<unknown | null> {
-    const doc = await ServerMemory().findOne({ guildId, key }).lean();
+    const doc = await getServerMemoryModel().findOne({ guildId, key }).lean();
     return (doc as Record<string, unknown> | null)?.data ?? null;
   }
 
   async save(guildId: GuildId, key: string, data: unknown): Promise<void> {
-    await ServerMemory().findOneAndUpdate(
+    await getServerMemoryModel().findOneAndUpdate(
       { guildId, key },
       { $set: { data, updatedAt: new Date() } },
       { upsert: true }
@@ -22,6 +23,6 @@ export class MongoServerMemoryRepo implements IServerMemoryRepo {
   }
 
   async delete(guildId: GuildId, key: string): Promise<void> {
-    await ServerMemory().deleteOne({ guildId, key });
+    await getServerMemoryModel().deleteOne({ guildId, key });
   }
 }

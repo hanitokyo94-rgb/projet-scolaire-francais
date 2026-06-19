@@ -11,7 +11,19 @@ export class PgGuildSettingsRepo implements IGuildSettingsRepo {
 
   async getAll(): Promise<Record<GuildId, unknown>> {
     const rows = await this.db.select().from(guildSettings);
-    return Object.fromEntries(rows.map((r) => [r.guildId, r]));
+    return Object.fromEntries(
+      rows.map((r) => {
+        const custom = (r.customSettings || {}) as Record<string, unknown>;
+        const mapped = {
+          ...custom,
+          guildId: r.guildId,
+          prefix: r.prefix ?? "!",
+          language: r.language ?? "ar",
+          features: r.features ?? {},
+        };
+        return [r.guildId, mapped];
+      })
+    );
   }
 
   async getByGuildId(guildId: GuildId): Promise<unknown | null> {
@@ -20,7 +32,16 @@ export class PgGuildSettingsRepo implements IGuildSettingsRepo {
       .from(guildSettings)
       .where(eq(guildSettings.guildId, guildId))
       .limit(1);
-    return rows[0] ?? null;
+    if (!rows[0]) return null;
+    const r = rows[0];
+    const custom = (r.customSettings || {}) as Record<string, unknown>;
+    return {
+      ...custom,
+      guildId: r.guildId,
+      prefix: r.prefix ?? "!",
+      language: r.language ?? "ar",
+      features: r.features ?? {},
+    };
   }
 
   async save(guildId: GuildId, settings: unknown): Promise<void> {
@@ -33,8 +54,19 @@ export class PgGuildSettingsRepo implements IGuildSettingsRepo {
         name: (s.name as string) ?? guildId,
         iconHash: s.iconHash as string | undefined,
         ownerId: s.ownerId as string | undefined,
-      })
+      } as any)
       .onConflictDoNothing();
+
+    // Read existing customSettings to merge with incoming data (safe merge)
+    const existing = await this.db
+      .select()
+      .from(guildSettings)
+      .where(eq(guildSettings.guildId, guildId))
+      .limit(1);
+
+    const existingCustom = (existing[0]?.customSettings || {}) as Record<string, unknown>;
+    const incomingCustom = (s.customSettings || s) as Record<string, unknown>;
+    const mergedCustom = { ...existingCustom, ...incomingCustom };
 
     await this.db
       .insert(guildSettings)
@@ -43,17 +75,17 @@ export class PgGuildSettingsRepo implements IGuildSettingsRepo {
         language: (s.language as string) ?? "ar",
         prefix: (s.prefix as string) ?? "!",
         features: (s.features as object) ?? {},
-        customSettings: (s.customSettings ?? s) as object,
-      })
+        customSettings: mergedCustom,
+      } as any)
       .onConflictDoUpdate({
         target: guildSettings.guildId,
         set: {
           language: (s.language as string) ?? "ar",
           prefix: (s.prefix as string) ?? "!",
           features: (s.features as object) ?? {},
-          customSettings: (s.customSettings ?? s) as object,
+          customSettings: mergedCustom,
           updatedAt: new Date(),
-        },
+        } as any,
       });
   }
 

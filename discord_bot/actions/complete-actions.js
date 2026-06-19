@@ -1438,7 +1438,54 @@ function buildActions() {
         },
 
         create_free_trial: async (msg, p) => {
-            return `🔑 تم إنشاء كود تجريبي`;
+            const guildId = p.guildId || msg.guildId;
+            const userId = p.ownerId || msg.author.id;
+            if (!guildId) throw new Error('لم يتم العثور على معرّف السيرفر');
+
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+
+            // Load settings to check if trial was already used
+            const settings = await repos.guildSettingsRepo.getByGuildId(guildId) || {};
+            if (settings.usedFreeTrial) {
+                return '⚠️ عذراً، هذا السيرفر قد حصل بالفعل على فترة تجريبية مجانية من قبل ولا يمكن تفعيلها مرة أخرى.';
+            }
+
+            // Check if there is an active trial/subscription for this guild
+            const activeSub = await repos.subscriptionRepo.getByGuildId(guildId);
+            if (activeSub && activeSub.status === 'active') {
+                return '⚠️ السيرفر لديه اشتراك أو فترة تجريبية نشطة بالفعل حالياً.';
+            }
+
+            // Activate internally
+            const crypto = require('crypto');
+            const now = new Date();
+            const expiry = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000); // 3 days
+
+            const sub = {
+                id: crypto.randomUUID(),
+                code: 'FREE-TRIAL',
+                plan: 'monthly', // Mapped to PRO plan
+                durationDays: 3,
+                price: 'Free',
+                guildId: guildId,
+                guildName: msg.guild?.name || guildId,
+                userId: userId,
+                userName: userId,
+                activatedAt: now.toISOString(),
+                expiresAt: expiry.toISOString(),
+                status: 'active',
+                isTrial: true
+            };
+
+            await repos.subscriptionRepo.save(sub);
+
+            // Update settings to change the plan to PRO and mark trial as used
+            settings.plan = 'PRO';
+            settings.usedFreeTrial = true;
+            await repos.guildSettingsRepo.save(guildId, settings);
+
+            return `🎉 **تهانينا!** لقد تم تفعيل الفترة التجريبية المجانية لباقة **PRO** لمدة 3 أيام تلقائياً لهذا السيرفر بدون الحاجة لأي كود! 🚀`;
         },
 
         generate_image: async (msg, p) => {
@@ -1611,19 +1658,6 @@ function buildActions() {
         },
 
         // ── Timed Actions ──
-
-        assign_role_timed: async (msg, p) => {
-            const member = await mem(msg.guild, p.userId);
-            if (!member) throw new Error('لم يتم العثور على العضو');
-            const role = resolveRole(msg, p.roleId);
-            if (!role) throw new Error('لم يتم العثور على الرتبة');
-            if (!isRoleManageable(msg.guild, role)) throw new Error('لا يمكن إدارة هذه الرتبة');
-            await member.roles.add(role, p.reason || '');
-            const ms = parseDuration(p.duration || p.time || '10m');
-            const id = `timed_role_${member.id}_${role.id}`;
-            addTimer(msg.guildId, id, { type: 'assign_role', userId: member.id, roleId: role.id, expiresAt: Date.now() + ms, notifyChannelId: msg.channelId });
-            return `⏳ تم إعطاء **${role.name}** لـ **${member.user.tag}** لمدة ${formatDuration(ms)}`;
-        },
 
         lock_channel_timed: async (msg, p) => {
             const target = p.channelId ? ch(msg.guild, p.channelId) : msg.channel;

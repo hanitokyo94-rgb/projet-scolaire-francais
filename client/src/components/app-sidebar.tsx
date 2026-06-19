@@ -736,10 +736,18 @@ export function AppSidebar() {
       ? `https://cdn.discordapp.com/banners/${user.discordId}/${user.banner}${user.banner.startsWith("a_") ? ".gif" : ".png"}?size=600`
       : undefined;
 
+  const selectedGuildBanner =
+    isDiscordMode && selectedGuild?.banner
+      ? `https://cdn.discordapp.com/banners/${selectedGuild.id}/${selectedGuild.banner}${selectedGuild.banner.startsWith("a_") ? ".gif" : ".png"}?size=600`
+      : undefined;
+
   const bannerGuildIcon =
     isDiscordMode && selectedGuild?.icon
       ? `https://cdn.discordapp.com/icons/${selectedGuild.id}/${selectedGuild.icon}.png`
       : undefined;
+
+  const displayBanner = isDiscordMode ? (selectedGuildBanner || bannerGuildIcon) : userBanner;
+  const displayAvatar = isDiscordMode ? bannerGuildIcon : avatarSrc;
 
   const displayName = isDiscordMode && selectedGuild ? selectedGuild.name : user?.username || "User";
   const displayTag  = isDiscordMode && selectedGuild
@@ -758,11 +766,11 @@ export function AppSidebar() {
       {/* ── Banner + Avatar ── */}
       <div className="relative flex-shrink-0">
         <div className="h-20 w-full overflow-hidden relative">
-          {userBanner ? (
-            <img src={userBanner} alt="" className="w-full h-full object-cover" />
-          ) : avatarSrc ? (
+          {displayBanner ? (
+            <img src={displayBanner} alt="" className="w-full h-full object-cover" />
+          ) : displayAvatar ? (
             <>
-              <img src={avatarSrc} alt="" className="w-full h-full object-cover scale-150 blur-sm" />
+              <img src={displayAvatar} alt="" className="w-full h-full object-cover scale-150 blur-sm" />
               <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.65) 100%)' }} />
             </>
           ) : (
@@ -770,7 +778,7 @@ export function AppSidebar() {
               background: `linear-gradient(135deg, ${ORANGE}22 0%, transparent 100%)`,
             }} />
           )}
-          {userBanner && <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%)' }} />}
+          {displayBanner && <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%)' }} />}
           {/* Top-right utilities */}
           <div className="absolute top-2 right-2 flex gap-1 z-20 items-center">
               <button
@@ -797,10 +805,8 @@ export function AppSidebar() {
             style={{ background: theme.bg, boxShadow: "0 4px 20px rgba(0,0,0,0.16)" }}
           >
             <Avatar className="w-14 h-14 rounded-xl">
-              {isDiscordMode && selectedGuild ? (
-                bannerGuildIcon ? <AvatarImage src={bannerGuildIcon} className="rounded-xl" /> : null
-              ) : avatarSrc ? (
-                <AvatarImage src={avatarSrc} className="rounded-xl" />
+              {displayAvatar ? (
+                <AvatarImage src={displayAvatar} className="rounded-xl" />
               ) : null}
               <AvatarFallback
                 className="rounded-xl text-base font-bold text-white"

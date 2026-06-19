@@ -12,6 +12,7 @@ import {
   FileText,
   Lock,
   Users,
+  Ticket,
 } from "lucide-react";
 
 import { useAdminApi } from "./hooks/useAdminApi";
@@ -25,6 +26,7 @@ import { GuildsTab } from "./components/GuildsTab";
 import { BansTab } from "./components/BansTab";
 import { AuditLogTab } from "./components/AuditLogTab";
 import { UsersTab } from "./components/UsersTab";
+import { CodesTab } from "./components/CodesTab";
 
 const TABS = [
   { id: "models", label: "Model Status", icon: Activity },
@@ -33,6 +35,7 @@ const TABS = [
   { id: "lavalink", label: "Lavalink Nodes", icon: Music },
   { id: "config", label: "Bot Config", icon: Settings },
   { id: "guilds", label: "Guilds", icon: Server },
+  { id: "codes", label: "Subscription Codes", icon: Ticket },
   { id: "users", label: "Bot Users", icon: Users },
   { id: "bans", label: "User Bans", icon: Ban },
   { id: "logs", label: "Audit Logs", icon: FileText },
@@ -246,6 +249,7 @@ export default function AdminPanelPage() {
           {activeTab === "lavalink" && <LavalinkTab />}
           {activeTab === "config" && <BotConfigTab />}
           {activeTab === "guilds" && <GuildsTab />}
+          {activeTab === "codes" && <CodesTab />}
           {activeTab === "users" && <UsersTab />}
           {activeTab === "bans" && <BansTab />}
           {activeTab === "logs" && <AuditLogTab />}
