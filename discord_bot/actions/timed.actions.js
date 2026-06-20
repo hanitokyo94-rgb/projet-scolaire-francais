@@ -49,7 +49,7 @@ module.exports = {
   },
 
   auto_role_on_join: async (msg, p) => {
-    const dataPath = require('path').join(__dirname, '../../data/autorole.json');
+    const dataPath = require('path').join(global.BOT_ROOT || require('path').join(__dirname, '..', '..'), 'data', 'autorole.json');
     const fs = require('fs');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
@@ -59,7 +59,7 @@ module.exports = {
   },
 
   auto_role_remove: async (msg, p) => {
-    const dataPath = require('path').join(__dirname, '../../data/autorole.json');
+    const dataPath = require('path').join(global.BOT_ROOT || require('path').join(__dirname, '..', '..'), 'data', 'autorole.json');
     const fs = require('fs');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}

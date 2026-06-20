@@ -11,10 +11,10 @@ function isOwner(userId) {
     return OWNER_IDS.includes(userId);
 }
 
-const SUBS_PATH       = path.join(__dirname, '..', 'data', 'subs.json');
-const CODES_PATH      = path.join(__dirname, '..', 'data', 'codes.json');
-const SETTINGS_PATH   = path.join(__dirname, '..', 'data', 'settings.json');
-const BAL_PATH        = path.join(__dirname, '..', '..', 'JSON', 'credits.json');
+const SUBS_PATH       = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'subs.json');
+const CODES_PATH      = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'codes.json');
+const SETTINGS_PATH   = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'settings.json');
+const BAL_PATH        = path.join(global.PROJECT_ROOT || path.join(__dirname, '..', '..'), 'JSON', 'credits.json');
 
 const SUPPORT_GUILD_ID = '1453206863758889146';
 const PRO_ROLE_ID      = '1484006592784367699';

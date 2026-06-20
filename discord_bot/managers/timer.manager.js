@@ -2,7 +2,7 @@ const fs   = require('fs');
 const path = require('path');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
-const MEMORY_DIR = path.join(__dirname, '..', 'memory');
+const MEMORY_DIR = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'memory');
 
 function getTempPath(guildId) {
     const dir = path.join(MEMORY_DIR, guildId);

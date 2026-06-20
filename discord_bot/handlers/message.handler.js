@@ -390,6 +390,8 @@ module.exports = function (client, state) {
 
     // ── Cloud DB Migration: distributed lock per message ──────────────────────
     const runMessageHandler = async () => {
+      const { getRepos } = require('../services/db');
+      const repos = getRepos();
 
     // ─── Owner DM ──────────────────────────────────────────────
     if (!message.guild && isOwner(message.author.id)) {
@@ -578,8 +580,6 @@ module.exports = function (client, state) {
       const activateMatch = message.content.match(/فعل\s+اشتراك\s+(pro|max)\s+لسيرفر\s+(\d+)\s+حق\s+<@!?(\d+)>/i);
       if (activateMatch) {
         try {
-          const { getRepos } = require('../services/db');
-          const repos = getRepos();
           const ownerDm = require('../owner');
           const planType = activateMatch[1].toLowerCase() === 'max' ? 'max_monthly' : 'monthly';
           const guildId = activateMatch[2];
@@ -712,8 +712,6 @@ module.exports = function (client, state) {
     }
 
     // Limit check
-    const { getRepos } = require('../services/db');
-    const repos = getRepos();
     const flytData = await repos.serverMemoryRepo.get(message.guild.id, 'flyt') || { actionsCount: 0, stats: { daily: {} } };
     const isProOrMax = serverSettings.plan === 'PRO' || serverSettings.plan === 'MAX';
     if (flytData.isPro !== isProOrMax) {

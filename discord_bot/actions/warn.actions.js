@@ -3,7 +3,7 @@ const fs = require('fs');
 
 module.exports = {
   warn: async (msg, p) => {
-    const dataPath = path.join(__dirname, '../../data/warnings.json');
+    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'warnings.json');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
     if (!data[msg.guild.id]) data[msg.guild.id] = {};
@@ -18,7 +18,7 @@ module.exports = {
   },
 
   warnings: async (msg, p) => {
-    const dataPath = path.join(__dirname, '../../data/warnings.json');
+    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'warnings.json');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
     const warns = data[msg.guild.id]?.[p.userId] || [];
@@ -27,7 +27,7 @@ module.exports = {
   },
 
   clear_warnings: async (msg, p) => {
-    const dataPath = path.join(__dirname, '../../data/warnings.json');
+    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'warnings.json');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
     if (data[msg.guild.id]) data[msg.guild.id][p.userId] = [];
@@ -36,7 +36,7 @@ module.exports = {
   },
 
   remove_warn: async (msg, p) => {
-    const dataPath = path.join(__dirname, '../../data/warnings.json');
+    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'warnings.json');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
     const warns = data[msg.guild.id]?.[p.userId] || [];

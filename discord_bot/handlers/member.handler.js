@@ -29,7 +29,7 @@ module.exports = function (client, state) {
     await trackUsage(member.guild.id, member.id, 'leave').catch(() => {});
     await logActivity(member.guild.id, 'MEMBER_LEAVE', null, member.user.username).catch(() => {});
     try {
-      const invPath = path.join(__dirname, '..', 'data', 'invites.json');
+      const invPath = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'invites.json');
       let invData = {};
       if (fs.existsSync(invPath)) invData = JSON.parse(fs.readFileSync(invPath, 'utf8'));
       const guildTracker = invData[member.guild.id] || {};
