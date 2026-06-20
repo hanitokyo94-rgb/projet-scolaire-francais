@@ -7,7 +7,7 @@ const KTAI_KEY    = process.env.KTAI_API_KEY || process.env.OPENROUTER_API_KEY |
 const KTAI_BASE   = 'https://ktai.koyeb.app/v1';
 const IMG_MODEL   = 'black-forest-labs/flux-2-pro';
 const CHAT_MODEL  = 'ktai-inc-provider1/gpt-5.3-codex';
-const PERSIST_DIR = path.join(__dirname, '../data/droxy');
+const PERSIST_DIR = path.join(global.BOT_ROOT || path.join(__dirname, '../..'), 'ActionTools', 'data', 'droxy');
 
 if (!fs.existsSync(PERSIST_DIR)) fs.mkdirSync(PERSIST_DIR, { recursive: true });
 

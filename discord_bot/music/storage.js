@@ -3,7 +3,7 @@
 const fs   = require('fs');
 const path = require('path');
 
-const PLAYLISTS_PATH = path.join(__dirname, '..', 'data', 'playlists.json');
+const PLAYLISTS_PATH = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'playlists.json');
 
 function loadPlaylists() {
     try {

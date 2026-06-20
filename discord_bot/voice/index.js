@@ -108,7 +108,7 @@ async function generateTTS(text) {
 // ── STT — Audio Buffer → Text ─────────────────────────────────────────────────
 
 async function transcribeAudio(wavBuffer) {
-  const tmpPath = path.join(__dirname, '..', `tmp_va_${Date.now()}.wav`);
+  const tmpPath = path.join(global.BOT_ROOT || path.join(__dirname, '..'), `tmp_va_${Date.now()}.wav`);
   fs.writeFileSync(tmpPath, wavBuffer);
 
   try {

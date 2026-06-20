@@ -1,3 +1,8 @@
+const path = require('path');
+const isProduction = process.env.NODE_ENV === 'production' || __dirname.endsWith('dist') || __dirname.includes('dist');
+global.PROJECT_ROOT = path.join(__dirname, '..');
+global.BOT_ROOT = isProduction ? path.join(__dirname, '..', 'discord_bot') : __dirname;
+
 const { Client, GatewayIntentBits, Partials } = require('discord.js');
 const { config } = require('./config');
 const state = require('./state');
@@ -5,8 +10,19 @@ const { initDb } = require('./services/db');
 const { checkAndExpireSubscriptions } = require('./services/subscription.service');
 
 // Initialize database registry asynchronously
-initDb().then(() => {
+initDb().then(async () => {
   console.log('[DB] Database registry loaded successfully.');
+  // Connect Mongoose explicitly. Postgres connects lazily through its pool on the
+  // first query, but Mongoose buffers every op until connect() is called and then
+  // times out after 10s — which is what produced the `server_memory ... buffering
+  // timed out` warnings and a 10s stall on each shadow write in this process.
+  try {
+    const { connectMongo } = await import('../server/db/mongo/client.js');
+    await connectMongo();
+    console.log('[DB] Mongo connected.');
+  } catch (err) {
+    console.error('[DB] Mongo connection failed (cloud writes will be skipped):', err.message);
+  }
   // Start subscriptions guard after DB load
   checkAndExpireSubscriptions().catch(err => console.error('[SubsGuard] Startup error:', err));
   setInterval(() => {
@@ -72,7 +88,7 @@ process.on('message', async (msg) => {
 
       // Clean up the temporary guild-only key from the json file if it exists
       try {
-        const giveawayPath = require('path').join(__dirname, 'data', 'giveaway.json');
+        const giveawayPath = require('path').join(global.BOT_ROOT || __dirname, 'data', 'giveaway.json');
         const fs = require('fs');
         if (fs.existsSync(giveawayPath)) {
           const data = JSON.parse(fs.readFileSync(giveawayPath, 'utf8'));

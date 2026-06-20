@@ -93,8 +93,11 @@ async function trackUsage(guildId, userId, type = 'agent_use') {
   const now = new Date();
   const dateStr = now.toISOString().split('T')[0];
   if (!flytData.details) flytData.details = [];
+  if (!flytData.stats) flytData.stats = { daily: {}, totalActions: 0 };
+  if (!flytData.stats.daily) flytData.stats.daily = {};
+  if (typeof flytData.actionsCount !== 'number') flytData.actionsCount = 0;
   flytData.actionsCount++;
-  flytData.stats.totalActions++;
+  flytData.stats.totalActions = (flytData.stats.totalActions || 0) + 1;
   flytData.stats.daily[dateStr] = (flytData.stats.daily[dateStr] || 0) + 1;
   flytData.details.unshift({ timestamp: Date.now(), userId, type });
   if (flytData.details.length > 100) flytData.details.pop();

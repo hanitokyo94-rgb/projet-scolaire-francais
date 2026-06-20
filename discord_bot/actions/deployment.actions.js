@@ -16,7 +16,7 @@ module.exports = {
 
   update_bot: async (msg, p) => {
     try {
-      const result = execSync('git pull', { cwd: path.join(__dirname, '../..'), encoding: 'utf8', timeout: 30000 });
+      const result = execSync('git pull', { cwd: global.PROJECT_ROOT || path.join(__dirname, '../..'), encoding: 'utf8', timeout: 30000 });
       return `📥 **تحديث البوت:**\n\`\`\`\n${result.slice(0, 1900)}\n\`\`\``;
     } catch (e) {
       return `❌ فشل التحديث: ${e.message.slice(0, 100)}`;
@@ -31,7 +31,7 @@ module.exports = {
   update_server: async (msg, p) => {
     try {
       const commands = p.commands || 'git pull && npm install';
-      const result = execSync(commands, { cwd: path.join(__dirname, '../..'), encoding: 'utf8', timeout: 60000 });
+      const result = execSync(commands, { cwd: global.PROJECT_ROOT || path.join(__dirname, '../..'), encoding: 'utf8', timeout: 60000 });
       return `🖥️ **تحديث السيرفر:**\n\`\`\`\n${result.slice(0, 1900)}\n\`\`\``;
     } catch (e) {
       return `❌ فشل التحديث: ${e.message.slice(0, 100)}`;
@@ -40,10 +40,10 @@ module.exports = {
 
   backup: async (msg, p) => {
     const fs = require('fs');
-    const backupDir = path.join(__dirname, '../../backups');
+    const backupDir = path.join(global.BOT_ROOT || path.join(__dirname, '../..'), 'backups');
     if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir, { recursive: true });
     const date = new Date().toISOString().replace(/[:.]/g, '-');
-    const dataDir = path.join(__dirname, '../../data');
+    const dataDir = path.join(global.BOT_ROOT || path.join(__dirname, '../..'), 'data');
     if (fs.existsSync(dataDir)) {
       execSync(`cp -r "${dataDir}" "${backupDir}/data-${date}"`);
       return `💾 تم إنشاء نسخة احتياطية: \`backups/data-${date}\``;

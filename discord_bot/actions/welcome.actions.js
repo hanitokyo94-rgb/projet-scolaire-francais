@@ -3,7 +3,7 @@ const fs = require('fs');
 
 module.exports = {
   set_welcome: async (msg, p) => {
-    const dataPath = path.join(__dirname, '../../data/welcome.json');
+    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'welcome.json');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
     data[msg.guild.id] = {
@@ -16,7 +16,7 @@ module.exports = {
   },
 
   set_leave: async (msg, p) => {
-    const dataPath = path.join(__dirname, '../../data/leave.json');
+    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'leave.json');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
     data[msg.guild.id] = {
@@ -29,7 +29,7 @@ module.exports = {
   },
 
   test_welcome: async (msg, p) => {
-    const dataPath = path.join(__dirname, '../../data/welcome.json');
+    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'welcome.json');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
     const welcome = data[msg.guild.id];
@@ -38,7 +38,7 @@ module.exports = {
   },
 
   test_leave: async (msg, p) => {
-    const dataPath = path.join(__dirname, '../../data/leave.json');
+    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'leave.json');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
     const leave = data[msg.guild.id];
@@ -47,7 +47,7 @@ module.exports = {
   },
 
   disable_welcome: async (msg, p) => {
-    const dataPath = path.join(__dirname, '../../data/welcome.json');
+    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'welcome.json');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
     if (data[msg.guild.id]) data[msg.guild.id].enabled = false;
@@ -56,7 +56,7 @@ module.exports = {
   },
 
   disable_leave: async (msg, p) => {
-    const dataPath = path.join(__dirname, '../../data/leave.json');
+    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'leave.json');
     let data = {};
     try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
     if (data[msg.guild.id]) data[msg.guild.id].enabled = false;
