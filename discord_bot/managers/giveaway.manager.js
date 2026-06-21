@@ -1,18 +1,12 @@
-const fs   = require('fs');
-const path = require('path');
+const { getRepos } = require('../services/db');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, TextDisplayBuilder, SectionBuilder, ThumbnailBuilder, SeparatorBuilder, MessageFlags } = require('discord.js');
 
-const GIVEAWAY_PATH = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'giveaway.json');
-
-function loadGiveaways() {
-    try {
-        if (!fs.existsSync(GIVEAWAY_PATH)) return {};
-        return JSON.parse(fs.readFileSync(GIVEAWAY_PATH, 'utf8'));
-    } catch { return {}; }
+async function loadGiveaways() {
+    return getRepos().jsonDocumentRepo.getOrDefault('giveaways', 'active', {});
 }
 
-function saveGiveaways(data) {
-    try { fs.writeFileSync(GIVEAWAY_PATH, JSON.stringify(data, null, 2), 'utf8'); } catch (e) { console.error('[Giveaway] save error:', e.message); }
+async function saveGiveaways(data) {
+    await getRepos().jsonDocumentRepo.save('giveaways', 'active', data);
 }
 
 function gKey(guildId, messageId) {
@@ -44,7 +38,7 @@ function buildActiveGiveawayContainer(g, guildIconUrl) {
 }
 
 async function endGiveaway(client, key) {
-    const allGiveaways = loadGiveaways();
+    const allGiveaways = await loadGiveaways();
     const g = allGiveaways[key];
     if (!g) return;
 
@@ -83,20 +77,20 @@ async function endGiveaway(client, key) {
     } catch (e) { console.error('[Giveaway] endGiveaway error:', e.message); }
 
     delete allGiveaways[key];
-    saveGiveaways(allGiveaways);
+    await saveGiveaways(allGiveaways);
 }
 
 async function handleGiveawayReaction(reaction, user, added) {
     if (reaction.emoji.name !== '🎉') return;
     if (user.bot) return;
     const key = gKey(reaction.message.guildId, reaction.message.id);
-    const allGiveaways = loadGiveaways();
+    const allGiveaways = await loadGiveaways();
     if (!allGiveaways[key]) return;
     // Just track — persistence happens via JSON
 }
 
 async function initGiveaways(client) {
-    const allGiveaways = loadGiveaways();
+    const allGiveaways = await loadGiveaways();
     for (const [key, g] of Object.entries(allGiveaways)) {
         const remaining = new Date(g.endsAt).getTime() - Date.now();
         if (remaining <= 0) {

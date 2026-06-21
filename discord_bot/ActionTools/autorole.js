@@ -1,70 +1,55 @@
-const fs = require('fs');
-const path = require('path');
+const { getRepos } = require('../services/db');
 
-const AUTOROLE_FILE     = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'autorole.json');
-const INVITES_FILE      = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'invites.json');
-const ROLE_BACKUP_FILE  = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'role_backup.json');
-
-function loadInviteData() {
-    try {
-        if (!fs.existsSync(INVITES_FILE)) return {};
-        return JSON.parse(fs.readFileSync(INVITES_FILE, 'utf8'));
-    } catch { return {}; }
+async function loadInviteData() {
+    return getRepos().jsonDocumentRepo.getOrDefault('invite_tracking', 'all', {});
 }
 
-function saveInviteData(data) {
-    try {
-        fs.writeFileSync(INVITES_FILE, JSON.stringify(data, null, 2), 'utf8');
-    } catch (e) { console.error('[InviteTracker] save error:', e.message); }
+async function saveInviteData(data) {
+    await getRepos().jsonDocumentRepo.save('invite_tracking', 'all', data);
 }
 
-function loadTracker(guildId) {
-    const all = loadInviteData();
+async function loadTracker(guildId) {
+    const all = await loadInviteData();
     return all[guildId] || {};
 }
 
-function saveTracker(guildId, guildData) {
-    const all = loadInviteData();
+async function saveTracker(guildId, guildData) {
+    const all = await loadInviteData();
     all[guildId] = guildData;
-    saveInviteData(all);
+    await saveInviteData(all);
 }
 
-function loadConfig() {
-    if (!fs.existsSync(AUTOROLE_FILE)) return {};
-    try { return JSON.parse(fs.readFileSync(AUTOROLE_FILE, 'utf8')); } catch { return {}; }
+async function loadConfig(guildId) {
+    if (guildId) return (await getRepos().autoroleRepo.getByGuildId(guildId)) || null;
+    return getRepos().autoroleRepo.getAll();
 }
 
 // ── Role Backup helpers ────────────────────────────────────────────────────
-function loadRoleBackup() {
-    try {
-        if (!fs.existsSync(ROLE_BACKUP_FILE)) return {};
-        return JSON.parse(fs.readFileSync(ROLE_BACKUP_FILE, 'utf8'));
-    } catch { return {}; }
+async function loadRoleBackup() {
+    return getRepos().jsonDocumentRepo.getOrDefault('role_backup', 'all', {});
 }
 
-function saveRoleBackup(data) {
-    try {
-        fs.writeFileSync(ROLE_BACKUP_FILE, JSON.stringify(data, null, 2), 'utf8');
-    } catch (e) { console.error('[RoleBackup] save error:', e.message); }
+async function saveRoleBackup(data) {
+    await getRepos().jsonDocumentRepo.save('role_backup', 'all', data);
 }
 
-function backupUserRoles(guildId, userId, roleIds) {
-    const all = loadRoleBackup();
+async function backupUserRoles(guildId, userId, roleIds) {
+    const all = await loadRoleBackup();
     if (!all[guildId]) all[guildId] = {};
     all[guildId][userId] = roleIds;
-    saveRoleBackup(all);
+    await saveRoleBackup(all);
 }
 
-function getBackupRoles(guildId, userId) {
-    const all = loadRoleBackup();
+async function getBackupRoles(guildId, userId) {
+    const all = await loadRoleBackup();
     return (all[guildId] && all[guildId][userId]) || [];
 }
 
-function clearBackupRoles(guildId, userId) {
-    const all = loadRoleBackup();
+async function clearBackupRoles(guildId, userId) {
+    const all = await loadRoleBackup();
     if (all[guildId]) {
         delete all[guildId][userId];
-        saveRoleBackup(all);
+        await saveRoleBackup(all);
     }
 }
 
@@ -78,15 +63,14 @@ async function refreshInviteCache(guild, inviteCache) {
 }
 
 async function handleMemberAdd(member, inviteCache) {
-    const allCfg = loadConfig();
-    const cfg = allCfg[member.guild.id];
+    const cfg = await loadConfig(member.guild.id);
     if (!cfg) return;
 
     const isBot = member.user.bot;
 
     // ── استرجاع الرتب — restore backed-up roles if enabled ────────────────
     if (!isBot && cfg.restoreRoles) {
-        const savedRoles = getBackupRoles(member.guild.id, member.id);
+        const savedRoles = await getBackupRoles(member.guild.id, member.id);
         if (savedRoles.length > 0) {
             for (const roleId of savedRoles) {
                 try {
@@ -96,7 +80,7 @@ async function handleMemberAdd(member, inviteCache) {
                     console.error(`[RoleRestore] Failed to restore role ${roleId} to ${member.user.tag}:`, e.message);
                 }
             }
-            clearBackupRoles(member.guild.id, member.id);
+            await clearBackupRoles(member.guild.id, member.id);
             console.log(`[RoleRestore] Restored ${savedRoles.length} role(s) for ${member.user.tag}`);
         }
     }
@@ -134,12 +118,12 @@ async function handleMemberAdd(member, inviteCache) {
                     const usedInvite = currentInvites.get(usedCode);
                     const inviterId = usedInvite?.inviterId || usedInvite?.inviter?.id;
                     if (inviterId) {
-                        const tracker = loadTracker(member.guild.id);
+                        const tracker = await loadTracker(member.guild.id);
                         if (!tracker[inviterId]) tracker[inviterId] = { joined: [], left: [] };
                         if (!tracker[inviterId].joined.includes(member.id)) {
                             tracker[inviterId].joined.push(member.id);
                         }
-                        saveTracker(member.guild.id, tracker);
+                        await saveTracker(member.guild.id, tracker);
                     }
                 } catch (te) { console.error('[InviteTracker] track join error:', te.message); }
 
@@ -180,12 +164,12 @@ async function handleMemberAdd(member, inviteCache) {
                 const usedInvite = currentInvites.get(usedCode);
                 const inviterId = usedInvite?.inviterId || usedInvite?.inviter?.id;
                 if (inviterId) {
-                    const tracker = loadTracker(member.guild.id);
+                    const tracker = await loadTracker(member.guild.id);
                     if (!tracker[inviterId]) tracker[inviterId] = { joined: [], left: [] };
                     if (!tracker[inviterId].joined.includes(member.id)) {
                         tracker[inviterId].joined.push(member.id);
                     }
-                    saveTracker(member.guild.id, tracker);
+                    await saveTracker(member.guild.id, tracker);
                 }
             }
             inviteCache.set(member.guild.id, new Map(currentInvites.map(i => [i.code, i.uses])));
@@ -196,8 +180,7 @@ async function handleMemberAdd(member, inviteCache) {
 // ── handleMemberRemove — حفظ رتب العضو عند خروجه ──────────────────────────
 async function handleMemberRemove(member) {
     try {
-        const allCfg = loadConfig();
-        const cfg = allCfg[member.guild.id];
+        const cfg = await loadConfig(member.guild.id);
         if (!cfg || !cfg.restoreRoles) return;
         if (member.user?.bot) return;
 
@@ -207,7 +190,7 @@ async function handleMemberRemove(member) {
             .map(r => r.id);
 
         if (roleIds.length > 0) {
-            backupUserRoles(member.guild.id, member.id, roleIds);
+            await backupUserRoles(member.guild.id, member.id, roleIds);
             console.log(`[RoleBackup] Saved ${roleIds.length} role(s) for ${member.user.tag}`);
         }
     } catch (e) {

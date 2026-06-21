@@ -1,9 +1,8 @@
 const axios = require('axios');
-const path = require('path');
-const fs = require('fs');
+const { getRepos } = require('./db');
 const Redis = require('ioredis');
-const { config, MODEL, MODEL_TIMEOUT, CHAR_CHAT_DIR, CHAR_DATA_PATH } = require('../config');
-const { cleanAIResponse, loadJSON, saveJSON, trackUsage } = require('./usage.service');
+const { config, MODEL, MODEL_TIMEOUT } = require('../config');
+const { cleanAIResponse, trackUsage } = require('./usage.service');
 
 const redisUrl = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
 const redis = new Redis(redisUrl);
@@ -231,25 +230,33 @@ async function executeWithFallback({
 }
 
 function getCharChatPath(guildId, userId) {
-  const dir = path.join(CHAR_CHAT_DIR, guildId);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, `${userId}.json`);
+  return `character:${guildId}:${userId}`;
 }
 
-function loadCharUserData(guildId, userId) {
-  const p = getCharChatPath(guildId, userId);
-  return loadJSON(p, { userId, facts: [], history: [] });
+async function loadCharUserData(guildId, userId) {
+  const conv = await getRepos().aiConversationRepo.getById(getCharChatPath(guildId, userId));
+  if (!conv) return { id: getCharChatPath(guildId, userId), guildId, userId, facts: [], history: [] };
+  return { ...(conv.metadata || {}), id: conv._id || conv.id, guildId, userId };
 }
 
-function saveCharUserData(guildId, userId, data) {
-  saveJSON(getCharChatPath(guildId, userId), data);
+async function saveCharUserData(guildId, userId, data) {
+  await getRepos().aiConversationRepo.save(getCharChatPath(guildId, userId), {
+    guildId,
+    userId,
+    title: data.displayName || data.username || 'Character Chat',
+    plan: 'free',
+    totalMessages: data.history?.length || 0,
+    lastMessageAt: new Date(),
+    metadata: data,
+  });
 }
 
-function _updateCharUsage(guildId, tokens, requests, model, isImage = false) {
+async function _updateCharUsage(guildId, tokens, requests, model, isImage = false) {
   try {
-    const charData = loadJSON(CHAR_DATA_PATH, {});
-    if (!charData[guildId]) charData[guildId] = {};
-    const g = charData[guildId];
+    const repos = getRepos();
+    const personas = await repos.characterPersonaRepo.getByGuildId(guildId);
+    const current = personas?.[0] || { guildId, name: 'Assistant', config: {} };
+    const g = current.config || current;
     if (!g.usage) g.usage = { tokens: 0, requests: 0 };
     if (!g.usageStats) g.usageStats = { chatByDay: {}, imageByDay: {}, models: {} };
     const today = new Date().toISOString().slice(0, 10);
@@ -273,8 +280,10 @@ function _updateCharUsage(guildId, tokens, requests, model, isImage = false) {
         g.usageStats.models[model].requests = (g.usageStats.models[model].requests || 0) + requests;
       }
     }
-    saveJSON(CHAR_DATA_PATH, charData);
-  } catch {}
+    await repos.characterPersonaRepo.save(current.id || guildId, { ...g, guildId, name: g.name || current.name || 'Assistant' });
+  } catch (err) {
+    console.error('[CharAI] usage update failed:', err.message);
+  }
 }
 
 async function askAI(messages, context, plan = 'free', language = 'ar') {
@@ -332,7 +341,7 @@ async function handleCharacterAI(message, charConfig) {
     const joinedAt = member?.joinedAt ? member.joinedAt.toISOString() : null;
     const createdAt = message.author.createdAt?.toISOString() || null;
     const memberRoles = member?.roles?.cache?.filter(r => r.id !== message.guild.id)?.map(r => r.name)?.slice(0, 8) || [];
-    const userData = loadCharUserData(guildId, userId);
+    const userData = await loadCharUserData(guildId, userId);
     userData.userId = userId;
     userData.username = message.author.username;
     userData.displayName = member?.displayName || message.author.username;
@@ -392,8 +401,8 @@ async function handleCharacterAI(message, charConfig) {
     userData.history.push(userMsg);
     userData.history.push({ role: 'assistant', content: aiContent });
     if (userData.history.length > 30) userData.history = userData.history.slice(-30);
-    saveCharUserData(guildId, userId, userData);
-    _updateCharUsage(guildId, tokensUsed, 1, actualModelUsed, false);
+    await saveCharUserData(guildId, userId, userData);
+    await _updateCharUsage(guildId, tokensUsed, 1, actualModelUsed, false);
     if (features.generateImages) {
       const imgMatch = aiContent.match(/\[generate_image:\s*([^\]]+)\]/);
       if (imgMatch) {
@@ -417,7 +426,7 @@ async function handleCharacterAI(message, charConfig) {
           const imgRes = await axios.get(imageUrl, { responseType: 'arraybuffer', timeout: 60000 });
           const attachment = new AttachmentBuilder(Buffer.from(imgRes.data), { name: 'generated.png' });
           await statusMsg.edit({ content: chatPart || '✅', files: [attachment] });
-          _updateCharUsage(guildId, 0, 0, imgModel, true);
+          await _updateCharUsage(guildId, 0, 0, imgModel, true);
         } catch (imgErr) {
           await statusMsg.edit(`${chatPart || ''}\n❌ فشل توليد الصورة: ${imgErr.message}`.trim());
         }

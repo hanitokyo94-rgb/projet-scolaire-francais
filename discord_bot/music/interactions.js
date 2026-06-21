@@ -84,7 +84,7 @@ async function handleMusicSelect(interaction) {
         const index  = parseInt(parts[parts.length - 1]);
         const source = parts.slice(1, parts.length - 1).join('_');
 
-        const userData = getUserPlaylists(userId);
+        const userData = await getUserPlaylists(userId);
         let song = null;
         if (source === 'fav') {
             song = userData.favorites?.[index];
@@ -125,13 +125,13 @@ async function handleMusicSelect(interaction) {
             await interaction.followUp({ content: '❌ لا توجد أغنية تُشغَّل الآن.', ephemeral: true }).catch(() => {});
             return true;
         }
-        addToFavorites(userId, track);
+        await addToFavorites(userId, track);
         await interaction.followUp({ content: `❤️ أُضيفت **${track.title}** للمفضلة!`, ephemeral: true }).catch(() => {});
         return true;
     }
 
     if (value === 'fav_play_all') {
-        const userData = getUserPlaylists(userId);
+        const userData = await getUserPlaylists(userId);
         const favs     = userData.favorites || [];
         if (!favs.length) {
             await interaction.followUp({ content: '📖 مفضلتك فارغة.', ephemeral: true }).catch(() => {});
@@ -155,7 +155,7 @@ async function handleMusicSelect(interaction) {
     }
 
     if (value === 'fav_pick') {
-        const userData = getUserPlaylists(userId);
+        const userData = await getUserPlaylists(userId);
         const favs     = userData.favorites || [];
         if (!favs.length) {
             await interaction.followUp({ content: '📖 مفضلتك فارغة.', ephemeral: true }).catch(() => {});
@@ -171,7 +171,7 @@ async function handleMusicSelect(interaction) {
 
     if (value.startsWith('pl_play_')) {
         const listName = value.slice('pl_play_'.length);
-        const userData = getUserPlaylists(userId);
+        const userData = await getUserPlaylists(userId);
         const songs    = userData.lists?.[listName] || [];
         if (!songs.length) {
             await interaction.followUp({ content: `📋 **${listName}** فارغة.`, ephemeral: true }).catch(() => {});
@@ -196,7 +196,7 @@ async function handleMusicSelect(interaction) {
 
     if (value.startsWith('pl_pick_')) {
         const listName = value.slice('pl_pick_'.length);
-        const userData = getUserPlaylists(userId);
+        const userData = await getUserPlaylists(userId);
         const songs    = userData.lists?.[listName] || [];
         if (!songs.length) {
             await interaction.followUp({ content: `📋 **${listName}** فارغة.`, ephemeral: true }).catch(() => {});
@@ -216,7 +216,7 @@ async function handleMusicSelect(interaction) {
             await interaction.followUp({ content: '❌ لا توجد أغنية تُشغَّل الآن.', ephemeral: true }).catch(() => {});
             return true;
         }
-        const count = addToPlaylist(userId, listName, track);
+        const count = await addToPlaylist(userId, listName, track);
         await interaction.followUp({
             content: `📃 أُضيفت **${track.title}** لـ **${listName}** (${count} أغنية)`,
             ephemeral: true,
@@ -234,10 +234,10 @@ async function handleMusicSelect(interaction) {
             filter: m => m.author.id === userId,
             max: 1, time: 30_000,
         });
-        collector.on('collect', m => {
+        collector.on('collect', async (m) => {
             const name = m.content.trim().slice(0, 40);
             if (!name) return;
-            createPlaylist(userId, name);
+            await createPlaylist(userId, name);
             m.reply(`✅ تم إنشاء قائمة **${name}**!`).catch(() => {});
             m.delete().catch(() => {});
         });

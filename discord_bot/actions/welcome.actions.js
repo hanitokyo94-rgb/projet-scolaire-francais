@@ -1,70 +1,78 @@
-const path = require('path');
-const fs = require('fs');
+const { getRepos } = require('../services/db');
+
+async function getConfig(guildId) {
+  const repos = getRepos();
+  return repos.welcomeRepo.getByGuildId(guildId);
+}
+
+async function saveConfig(guildId, patch) {
+  const repos = getRepos();
+  const current = (await repos.welcomeRepo.getByGuildId(guildId)) || {};
+  const config = current.config || current;
+  const next = { ...config, ...patch };
+  await repos.welcomeRepo.save(guildId, next);
+  return next;
+}
 
 module.exports = {
   set_welcome: async (msg, p) => {
-    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'welcome.json');
-    let data = {};
-    try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
-    data[msg.guild.id] = {
+    await saveConfig(msg.guild.id, {
       channelId: p.channelId || msg.channelId,
+      channel: p.channelId || msg.channelId,
       message: p.message || 'مرحباً {user} في {server}',
       enabled: true,
-    };
-    fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+      welcomeMsg: {
+        enabled: true,
+        channelId: p.channelId || msg.channelId,
+        content: p.message || 'مرحباً {user} في {server}',
+      },
+    });
     return `✅ تم ضبط رسالة الترحيب في <#${p.channelId || msg.channelId}>`;
   },
 
   set_leave: async (msg, p) => {
-    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'leave.json');
-    let data = {};
-    try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
-    data[msg.guild.id] = {
-      channelId: p.channelId || msg.channelId,
-      message: p.message || 'وداعاً {user}',
+    await saveConfig(msg.guild.id, {
       enabled: true,
-    };
-    fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+      goodbyeMsg: {
+        enabled: true,
+        channelId: p.channelId || msg.channelId,
+        content: p.message || 'وداعاً {user}',
+      },
+    });
     return `✅ تم ضبط رسالة المغادرة في <#${p.channelId || msg.channelId}>`;
   },
 
-  test_welcome: async (msg, p) => {
-    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'welcome.json');
-    let data = {};
-    try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
-    const welcome = data[msg.guild.id];
-    if (!welcome) throw new Error('لم يتم ضبط الترحيب بعد');
-    return welcome.message.replace('{user}', `<@${msg.author.id}>`).replace('{server}', msg.guild.name);
+  test_welcome: async (msg) => {
+    const stored = await getConfig(msg.guild.id);
+    const cfg = stored?.config || stored;
+    const template = cfg?.welcomeMsg?.content || cfg?.message;
+    if (!template) throw new Error('لم يتم ضبط الترحيب بعد');
+    return template.replace('{user}', `<@${msg.author.id}>`).replace('{server}', msg.guild.name);
   },
 
-  test_leave: async (msg, p) => {
-    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'leave.json');
-    let data = {};
-    try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
-    const leave = data[msg.guild.id];
-    if (!leave) throw new Error('لم يتم ضبط رسالة المغادرة بعد');
-    return leave.message.replace('{user}', `<@${msg.author.id}>`).replace('{server}', msg.guild.name);
+  test_leave: async (msg) => {
+    const stored = await getConfig(msg.guild.id);
+    const cfg = stored?.config || stored;
+    const template = cfg?.goodbyeMsg?.content || cfg?.leaveMessage;
+    if (!template) throw new Error('لم يتم ضبط رسالة المغادرة بعد');
+    return template.replace('{user}', `<@${msg.author.id}>`).replace('{server}', msg.guild.name);
   },
 
-  disable_welcome: async (msg, p) => {
-    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'welcome.json');
-    let data = {};
-    try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
-    if (data[msg.guild.id]) data[msg.guild.id].enabled = false;
-    fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+  disable_welcome: async (msg) => {
+    const stored = await getConfig(msg.guild.id);
+    const cfg = stored?.config || stored || {};
+    await saveConfig(msg.guild.id, { ...cfg, enabled: false, welcomeMsg: { ...(cfg.welcomeMsg || {}), enabled: false } });
     return `⛔ تم إيقاف الترحيب`;
   },
 
-  disable_leave: async (msg, p) => {
-    const dataPath = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'leave.json');
-    let data = {};
-    try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
-    if (data[msg.guild.id]) data[msg.guild.id].enabled = false;
-    fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+  disable_leave: async (msg) => {
+    const stored = await getConfig(msg.guild.id);
+    const cfg = stored?.config || stored || {};
+    await saveConfig(msg.guild.id, { ...cfg, goodbyeMsg: { ...(cfg.goodbyeMsg || {}), enabled: false } });
     return `⛔ تم إيقاف رسالة المغادرة`;
   },
 
-  set_welcome_image: async (msg, p) => {
+  set_welcome_image: async () => {
     return '✅ تم ضبط صورة الترحيب (يتم رفع الصورة عبر attachment)';
   },
 };
