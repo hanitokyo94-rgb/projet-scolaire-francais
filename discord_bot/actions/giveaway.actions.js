@@ -12,7 +12,7 @@ module.exports = {
     const gMsg = await c.send(`🎉 **سحب على ${prize}** 🎉\n⏰ ينتهي: <t:${Math.floor(endsAt.getTime() / 1000)}:R>\n👥 الفائزون: ${winners}\n\nتفاعل بـ 🎉 للمشاركة!`);
     await gMsg.react('🎉');
     const key = managers.giveaway.gKey(msg.guild.id, gMsg.id);
-    const all = managers.giveaway.loadGiveaways();
+    const all = await managers.giveaway.loadGiveaways();
     all[key] = {
       guildId: msg.guild.id,
       channelId,
@@ -22,7 +22,7 @@ module.exports = {
       endsAt: endsAt.toISOString(),
       createdAt: new Date().toISOString(),
     };
-    managers.giveaway.saveGiveaways(all);
+    await managers.giveaway.saveGiveaways(all);
     setTimeout(() => managers.giveaway.endGiveaway(msg.client, key), duration * 60 * 1000);
     return `🎉 تم بدء السحب على **${prize}** في ${c}`;
   },
@@ -31,7 +31,7 @@ module.exports = {
     const messageId = p.messageId;
     if (!messageId) throw new Error('يرجى تقديم ID الرسالة');
     const key = managers.giveaway.gKey(msg.guild.id, messageId);
-    const all = managers.giveaway.loadGiveaways();
+    const all = await managers.giveaway.loadGiveaways();
     if (!all[key]) throw new Error('لم يتم العثور على السحب');
     await managers.giveaway.endGiveaway(msg.client, key);
     return `✅ تم إنهاء السحب`;
@@ -54,7 +54,7 @@ module.exports = {
   },
 
   list_giveaways: async (msg, p) => {
-    const all = managers.giveaway.loadGiveaways();
+    const all = await managers.giveaway.loadGiveaways();
     const guildGiveaways = Object.entries(all).filter(([k]) => k.startsWith(msg.guild.id));
     if (!guildGiveaways.length) return 'لا يوجد سحوبات نشطة';
     return guildGiveaways.map(([k, g]) => {

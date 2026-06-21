@@ -1,9 +1,7 @@
 import axios from 'axios';
-import fs from 'fs';
-import path from 'path';
+import { repos } from '../../shared/repos/registry.js';
 
 const REMOTE_URL = process.env.REMOTE_SETTINGS_URL;
-const SETTINGS_PATH = path.join(process.cwd(), 'JSON', 'settings.json');
 
 async function syncSettings() {
     if (!REMOTE_URL) {
@@ -13,14 +11,9 @@ async function syncSettings() {
     try {
         const response = await axios.get(REMOTE_URL);
         const data = response.data;
-        
-        const dir = path.dirname(SETTINGS_PATH);
-        if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir, { recursive: true });
-        }
-
-        fs.writeFileSync(SETTINGS_PATH, JSON.stringify(data, null, 2), 'utf8');
-        console.log('Settings synchronized successfully at', new Date().toISOString());
+        const entries = data && typeof data === 'object' ? Object.entries(data) : [];
+        await Promise.all(entries.map(([guildId, settings]) => repos.guildSettingsRepo.save(guildId, settings)));
+        console.log('Settings synchronized to cloud database successfully at', new Date().toISOString());
     } catch (error: any) {
         console.error('Error syncing settings:', error.message);
     }

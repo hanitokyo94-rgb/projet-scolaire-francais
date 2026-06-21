@@ -119,6 +119,16 @@ export const characterPersonas = pgTable("character_personas", {
   guildIdx: index().on(t.guildId),
 }));
 
+export const cloudJsonDocuments = pgTable("cloud_json_documents", {
+  namespace: text("namespace").notNull(),
+  key: text("key").notNull(),
+  data: jsonb("data").notNull().default(sql`'{}'::jsonb`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.namespace, t.key] }),
+  namespaceIdx: index().on(t.namespace),
+}));
+
 export const streamingSubscriptions = pgTable("streaming_subscriptions", {
   id: uuid("id").primaryKey().defaultRandom(),
   guildId: text("guild_id").notNull(),

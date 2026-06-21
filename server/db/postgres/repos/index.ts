@@ -22,3 +22,5 @@ export {
   PgBotGlobalConfigRepo,
 } from "./pg-admin.repo.js";
 
+
+export { PgJsonDocumentRepo, pgJsonDocuments } from "./pg-json-document.repo.js";

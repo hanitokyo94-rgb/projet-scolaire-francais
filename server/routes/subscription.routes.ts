@@ -1,24 +1,15 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
 import { repos } from "../../shared/repos/registry.js";
-import fs from "fs";
-import path from "path";
+import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
 import crypto from "crypto";
 
-// Free trials and bot-profile are still JSON-based (not in migration plan scope yet)
-const FREE_PATH = path.join(process.cwd(), "discord_bot", "free.json");
-const loadFreeTrials = () => {
-  try {
-    if (!fs.existsSync(FREE_PATH)) fs.writeFileSync(FREE_PATH, JSON.stringify({ trials: {} }, null, 2));
-    return JSON.parse(fs.readFileSync(FREE_PATH, "utf8"));
-  } catch { return { trials: {} }; }
-};
+const loadFreeTrials = () => pgJsonDocuments.getOrDefault<{ trials: Record<string, any> }>("free_trials", "trials", { trials: {} });
 
 const restoreBotOriginalProfile = async () => {
-  const bpPath = path.join(process.cwd(), "discord_bot", "botprofile.json");
   const botTok = process.env.DISCORD_BOT_TOKEN || "";
   try {
-    const profiles = JSON.parse(fs.readFileSync(bpPath, "utf8"));
+    const profiles = await pgJsonDocuments.getOrDefault<Record<string, any>>("botprofile", "profiles", {});
     const backup = profiles._backup;
     if (!backup) return;
     const body: any = {};
@@ -59,19 +50,19 @@ export function registerSubscriptionRoutes(app: Express): void {
   checkExpiredSubs().catch(() => {});
   setInterval(() => checkExpiredSubs().catch(() => {}), 60_000);
 
-  app.get("/api/free-trial/code/:code", requireAuth, (req, res) => {
+  app.get("/api/free-trial/code/:code", requireAuth, async (req, res) => {
     try {
       const code = req.params.code.trim().toUpperCase();
-      const freeData = loadFreeTrials();
+      const freeData = await loadFreeTrials();
       const trial = Object.values(freeData.trials || {}).find((t: any) => t.code === code) || null;
       res.json({ trial });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
-  app.get("/api/free-trial/:guildId", requireAuth, requireGuildAccess, (req, res) => {
+  app.get("/api/free-trial/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
-      const freeData = loadFreeTrials();
+      const freeData = await loadFreeTrials();
       res.json({ trial: freeData.trials?.[guildId] || null });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });

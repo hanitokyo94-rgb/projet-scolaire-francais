@@ -66,13 +66,25 @@ export function setMigrationStage(repoKey: string, stage: MigrationStage): void 
   }
 }
 
+const REPO_KEY_ALIASES: Record<string, string> = {
+  // Historical env names kept the dashboard in DUAL_WRITE because they did not
+  // exactly match registry keys. Accept them so existing deployments cut over.
+  autoroles: "autorole",
+  servermemory: "server_memory",
+};
+
+function normalizeRepoKey(rawKey: string): string {
+  const lower = rawKey.toLowerCase();
+  return REPO_KEY_ALIASES[lower] ?? lower;
+}
+
 /** Read migration stage from env override: MIGRATION_STAGE_<KEY>=cloud_reads */
 export function applyEnvOverrides(): void {
   const prefix = "MIGRATION_STAGE_";
   for (const [envKey, value] of Object.entries(process.env)) {
     if (!envKey.startsWith(prefix)) continue;
-    const repoKey = envKey.slice(prefix.length).toLowerCase();
-    const stage = value as MigrationStage;
+    const repoKey = normalizeRepoKey(envKey.slice(prefix.length));
+    const stage = String(value).toLowerCase() as MigrationStage;
     if (Object.values(MigrationStage).includes(stage)) {
       setMigrationStage(repoKey, stage);
     }

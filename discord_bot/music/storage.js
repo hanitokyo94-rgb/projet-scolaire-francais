@@ -1,32 +1,23 @@
 'use strict';
 
-const fs   = require('fs');
-const path = require('path');
+const { getRepos } = require('../services/db');
 
-const PLAYLISTS_PATH = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'playlists.json');
-
-function loadPlaylists() {
-    try {
-        if (!fs.existsSync(PLAYLISTS_PATH)) return {};
-        return JSON.parse(fs.readFileSync(PLAYLISTS_PATH, 'utf8'));
-    } catch { return {}; }
+async function loadPlaylists() {
+    return getRepos().jsonDocumentRepo.getOrDefault('music_playlists', 'all', {});
 }
 
-function savePlaylists(data) {
-    try {
-        fs.mkdirSync(path.dirname(PLAYLISTS_PATH), { recursive: true });
-        fs.writeFileSync(PLAYLISTS_PATH, JSON.stringify(data, null, 2));
-    } catch (e) { console.error('[Playlists] Save error:', e.message); }
+async function savePlaylists(data) {
+    await getRepos().jsonDocumentRepo.save('music_playlists', 'all', data);
 }
 
-function getUserPlaylists(userId) {
-    const all = loadPlaylists();
+async function getUserPlaylists(userId) {
+    const all = await loadPlaylists();
     if (!all[userId]) all[userId] = { favorites: [], lists: {} };
     return all[userId];
 }
 
-function addToFavorites(userId, track) {
-    const all = loadPlaylists();
+async function addToFavorites(userId, track) {
+    const all = await loadPlaylists();
     if (!all[userId]) all[userId] = { favorites: [], lists: {} };
     const existing = all[userId].favorites.find(t => t.title === track.title);
     if (!existing) {
@@ -37,11 +28,11 @@ function addToFavorites(userId, track) {
             artworkUrl: track.artworkUrl  || null,
         });
     }
-    savePlaylists(all);
+    await savePlaylists(all);
 }
 
-function addToPlaylist(userId, listName, track) {
-    const all = loadPlaylists();
+async function addToPlaylist(userId, listName, track) {
+    const all = await loadPlaylists();
     if (!all[userId]) all[userId] = { favorites: [], lists: {} };
     if (!all[userId].lists[listName]) all[userId].lists[listName] = [];
     const existing = all[userId].lists[listName].find(t => t.title === track.title);
@@ -53,15 +44,15 @@ function addToPlaylist(userId, listName, track) {
             artworkUrl: track.artworkUrl  || null,
         });
     }
-    savePlaylists(all);
+    await savePlaylists(all);
     return all[userId].lists[listName].length;
 }
 
-function createPlaylist(userId, listName) {
-    const all = loadPlaylists();
+async function createPlaylist(userId, listName) {
+    const all = await loadPlaylists();
     if (!all[userId]) all[userId] = { favorites: [], lists: {} };
     if (!all[userId].lists[listName]) all[userId].lists[listName] = [];
-    savePlaylists(all);
+    await savePlaylists(all);
 }
 
 module.exports = {

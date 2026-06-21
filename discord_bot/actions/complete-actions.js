@@ -306,14 +306,14 @@ const autoRoleConfigs = new Map();
 //  🎉 Giveaway System
 // ══════════════════════════════════════════════════════════════
 
-const GIVEAWAY_PATH = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'giveaway.json');
-
-function loadGiveaways() {
-    try { if (!fs.existsSync(GIVEAWAY_PATH)) return {}; return JSON.parse(fs.readFileSync(GIVEAWAY_PATH, 'utf8')); } catch { return {}; }
+async function loadGiveaways() {
+    const { getRepos } = require('../services/db');
+    return getRepos().jsonDocumentRepo.getOrDefault('giveaways', 'active', {});
 }
 
-function saveGiveaways(data) {
-    try { fs.writeFileSync(GIVEAWAY_PATH, JSON.stringify(data, null, 2), 'utf8'); } catch {}
+async function saveGiveaways(data) {
+    const { getRepos } = require('../services/db');
+    await getRepos().jsonDocumentRepo.save('giveaways', 'active', data);
 }
 
 function gKey(guildId, messageId) { return `${guildId}_${messageId}`; }
@@ -340,11 +340,11 @@ function buildActiveGiveawayContainer(g, guildIconUrl) {
 }
 
 async function endGiveaway(client, key) {
-    const data = loadGiveaways();
+    const data = await loadGiveaways();
     const g    = data[key];
     if (!g || g.ended) return;
     g.ended = true;
-    saveGiveaways(data);
+    await saveGiveaways(data);
     const guild = client.guilds.cache.get(g.guildId);
     if (!guild) return;
     const channel = guild.channels.cache.get(g.channelId);
@@ -360,7 +360,7 @@ async function endGiveaway(client, key) {
             .setAccentColor(0xFF4444)
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🎉 انتهت الهدية!\n> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يشارك أحد!**`));
         await gMsg.edit({ components: [noWinContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
-        delete data[key]; saveGiveaways(data);
+        delete data[key]; await saveGiveaways(data);
         return;
     }
     if (participants.length < g.winnersCount) {
@@ -369,7 +369,7 @@ async function endGiveaway(client, key) {
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🎉 انتهت الهدية!\n> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يكن هناك فائز!**\n> 👥 **المشاركون:** ${participants.length} شخص\n> 🎊 **الفائزين المطلوبين:** ${g.winnersCount}\n\nعدد المشاركين أقل من عدد الفائزين المطلوب.`));
         await gMsg.edit({ components: [notEnoughContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
         await channel.send(`❌ **انتهت الهدية بدون فائز!** عدد المشاركين (${participants.length}) أقل من عدد الفائزين المطلوب (${g.winnersCount}).`).catch(() => {});
-        delete data[key]; saveGiveaways(data);
+        delete data[key]; await saveGiveaways(data);
         return;
     }
     const shuffled = [...participants].sort(() => Math.random() - 0.5);
@@ -384,7 +384,7 @@ async function endGiveaway(client, key) {
         .addTextDisplayComponents(new TextDisplayBuilder().setContent('-# 🎉 انتهت الهدية!'));
     await gMsg.edit({ components: [endedContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
     await channel.send(`🎉 مبروك ${winMention}! فزتم بـ **${g.prize}**! 🎊`).catch(() => {});
-    delete data[key]; saveGiveaways(data);
+    delete data[key]; await saveGiveaways(data);
 }
 
 async function handleGiveawayReaction(reaction, user, added) {
@@ -394,12 +394,12 @@ async function handleGiveawayReaction(reaction, user, added) {
     const messageId = reaction.message.id;
     if (!guildId || !messageId) return;
     const key  = gKey(guildId, messageId);
-    const data = loadGiveaways();
+    const data = await loadGiveaways();
     const g    = data[key];
     if (!g || g.ended) return;
     if (added) { if (!g.participants.includes(user.id)) g.participants.push(user.id); }
     else { g.participants = g.participants.filter(uid => uid !== user.id); }
-    saveGiveaways(data);
+    await saveGiveaways(data);
     const guild   = reaction.message.guild;
     const channel = guild.channels.cache.get(g.channelId);
     if (!channel) return;
@@ -411,7 +411,7 @@ async function handleGiveawayReaction(reaction, user, added) {
 }
 
 async function initGiveaways(client) {
-    const data = loadGiveaways();
+    const data = await loadGiveaways();
     for (const [key, g] of Object.entries(data)) {
         if (g.ended) continue;
         const delay = Math.max(g.endTime - Date.now(), 0);
@@ -1071,39 +1071,31 @@ function buildActions() {
         },
 
         warn_member: async (msg, p) => {
-            const warnsPath = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'warn.json');
-            let warns = {};
-            try { warns = JSON.parse(fs.readFileSync(warnsPath, 'utf8')); } catch {}
-            if (!warns[msg.guildId]) warns[msg.guildId] = [];
-            warns[msg.guildId].push({ userId: p.userId, reason: p.reason || 'بدون سبب', by: msg.author.id, at: Date.now() });
-            fs.writeFileSync(warnsPath, JSON.stringify(warns, null, 2));
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            await repos.warnRepo.add(msg.guildId, { userId: p.userId, moderatorId: msg.author.id, reason: p.reason || 'بدون سبب', createdAt: new Date().toISOString() });
             return `⚠️ تم تحذير <@${p.userId}>${p.reason ? ` بسبب: ${p.reason}` : ''}`;
         },
 
         get_warns: async (msg, p) => {
-            const warnsPath = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'warn.json');
-            let warns = {};
-            try { warns = JSON.parse(fs.readFileSync(warnsPath, 'utf8')); } catch {}
-            const guildWarns = warns[msg.guildId] || [];
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const guildWarns = await repos.warnRepo.getByGuildId(msg.guildId);
             const userWarns = p.userId ? guildWarns.filter(w => w.userId === p.userId) : guildWarns;
             if (!userWarns.length) return '📋 لا توجد تحذيرات';
             let text = `**📋 التحذيرات (${userWarns.length})**\n`;
             for (const w of userWarns.slice(-10)) {
-                text += `• <@${w.userId}> — ${w.reason} — <t:${Math.floor(w.at / 1000)}:R>\n`;
+                const ts = new Date(w.createdAt || w.at || Date.now()).getTime();
+                text += `• <@${w.userId}> — ${w.reason} — <t:${Math.floor(ts / 1000)}:R>\n`;
             }
             return text;
         },
 
         clear_warns: async (msg, p) => {
-            const warnsPath = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'warn.json');
-            let warns = {};
-            try { warns = JSON.parse(fs.readFileSync(warnsPath, 'utf8')); } catch {}
-            if (p.userId) {
-                warns[msg.guildId] = (warns[msg.guildId] || []).filter(w => w.userId !== p.userId);
-            } else {
-                warns[msg.guildId] = [];
-            }
-            fs.writeFileSync(warnsPath, JSON.stringify(warns, null, 2));
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const guildWarns = await repos.warnRepo.getByGuildId(msg.guildId);
+            await repos.warnRepo.save(msg.guildId, p.userId ? guildWarns.filter(w => w.userId !== p.userId) : []);
             return `✅ تم مسح التحذيرات`;
         },
 
@@ -1419,21 +1411,26 @@ function buildActions() {
             const gMsg = await target.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
             g.messageId = gMsg.id;
 
-            const data = loadGiveaways();
+            const data = await loadGiveaways();
             data[key] = g;
-            saveGiveaways(data);
+            await saveGiveaways(data);
             setTimeout(() => endGiveaway(msg.client, key), durationMs);
 
             return `🎉 **تم إنشاء هدية!** 🎉\n> 🏆 الجائزة: **${prize}**\n> 🏅 الفائزون: ${winners}\n> ⏰ المدة: ${formatDuration(durationMs)}\n> 📍 القناة: ${target}`;
         },
 
         create_code: async (msg, p) => {
-            const codesPath = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'codes.json');
-            let codes = {};
-            try { codes = JSON.parse(fs.readFileSync(codesPath, 'utf8')); } catch {}
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
             const code = (p.code || Math.random().toString(36).substring(2, 8).toUpperCase());
-            codes[code] = { type: p.type || 'subscription', plan: p.plan || 'monthly', duration: p.duration || '30d', createdAt: Date.now(), used: false };
-            fs.writeFileSync(codesPath, JSON.stringify(codes, null, 2));
+            await repos.redeemCodeRepo.save(code, {
+                type: p.type || 'subscription',
+                plan: p.plan || 'monthly',
+                duration: p.duration || '30d',
+                durationDays: parseInt(p.durationDays || p.days || '30'),
+                createdAt: new Date().toISOString(),
+                used: false,
+            });
             return `🔑 تم إنشاء كود: \`${code}\``;
         },
 

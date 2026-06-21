@@ -1,5 +1,4 @@
-const fs   = require("fs");
-const path = require("path");
+const { getRepos } = require('../services/db');
 
 const {
     ContainerBuilder,
@@ -12,13 +11,24 @@ const {
     MessageFlags,
 } = require("discord.js");
 
-const DATA_PATH = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', "custom-actions.json");
+function normalizeAction(action) {
+    const config = action?.config || action || {};
+    return { ...config, id: action?.id || config.id, messageId: config.messageId || action?.messageId };
+}
 
-function loadData() {
-    try {
-        if (fs.existsSync(DATA_PATH)) return JSON.parse(fs.readFileSync(DATA_PATH, "utf8"));
-    } catch {}
-    return {};
+async function loadData() {
+    const rowsByGuild = await getRepos().customActionRepo.getAll();
+    return Object.fromEntries(Object.entries(rowsByGuild || {}).map(([guildId, actions]) => [
+        guildId,
+        { panels: (Array.isArray(actions) ? actions : actions?.panels || []).map(normalizeAction) },
+    ]));
+}
+
+async function saveData(data) {
+    await Promise.all(Object.entries(data || {}).map(([guildId, guildData]) => {
+        const panels = Array.isArray(guildData) ? guildData : guildData?.panels || [];
+        return getRepos().customActionRepo.save(guildId, panels);
+    }));
 }
 
 function resolveEmoji(emojiStr) {
@@ -174,14 +184,14 @@ function findReactionPanel(data, guildId, messageId) {
     return data[guildId]?.panels?.find(p => p.messageId === messageId) || null;
 }
 
-function saveMessageId(guildId, panelId, messageId) {
+async function saveMessageId(guildId, panelId, messageId) {
     try {
-        const all = loadData();
+        const all = await loadData();
         const guildData = all[guildId] || { panels: [] };
         const panel = guildData.panels.find(p => p.id === panelId);
         if (panel) panel.messageId = messageId;
         all[guildId] = guildData;
-        fs.writeFileSync(DATA_PATH, JSON.stringify(all, null, 2));
+        await saveData(all);
     } catch (e) {
         console.error("[CustomActions] Failed to save messageId:", e.message);
     }
@@ -251,12 +261,12 @@ module.exports = {
         process.on("message", async (ipcMsg) => {
             if (!ipcMsg || ipcMsg.type !== "CUSTOM_ACTION_UPDATE") return;
             const { guildId, panelId } = ipcMsg;
-            const data = loadData();
+            const data = await loadData();
             const panelEntry = findPanelEntry(data, guildId, panelId);
             if (!panelEntry) { console.warn(`[CustomActions] Panel ${panelId} not found`); return; }
             try {
                 const { msg, isNew } = await deployPanel(client, guildId, panelEntry);
-                if (isNew) saveMessageId(guildId, panelId, msg.id);
+                if (isNew) await saveMessageId(guildId, panelId, msg.id);
             } catch (e) {
                 console.error(`[CustomActions] Deploy failed for panel ${panelId}:`, e.message);
             }
@@ -269,7 +279,7 @@ module.exports = {
 
             await interaction.deferReply({ flags: MessageFlags.Ephemeral }).catch(() => {});
 
-            const data      = loadData();
+            const data      = await loadData();
             const guildId   = interaction.guildId;
             const guildData = data[guildId];
             if (!guildData?.panels) return;
@@ -321,7 +331,7 @@ module.exports = {
             if (user.bot) return;
             const guildId = reaction.message.guildId;
             if (!guildId) return;
-            const data = loadData();
+            const data = await loadData();
             const panelEntry = findReactionPanel(data, guildId, reaction.message.id);
             if (!panelEntry) return;
             const emojiKey = reaction.emoji.id
@@ -349,7 +359,7 @@ module.exports = {
             if (user.bot) return;
             const guildId = reaction.message.guildId;
             if (!guildId) return;
-            const data = loadData();
+            const data = await loadData();
             const panelEntry = findReactionPanel(data, guildId, reaction.message.id);
             if (!panelEntry) return;
             const emojiKey = reaction.emoji.id

@@ -34,6 +34,7 @@ import {
   PgCharacterPersonaRepo,
   PgStreamingSubscriptionRepo,
   PgTransactionRepo,
+  PgJsonDocumentRepo,
 } from "../../server/db/postgres/repos/index.js";
 
 import {
@@ -69,6 +70,8 @@ import type {
 applyEnvOverrides();
 
 class RepoRegistry {
+  readonly jsonDocumentRepo = new PgJsonDocumentRepo();
+
   readonly userRepo: IUserRepo = createMigratingRepo<IUserRepo>(
     "users",
     new JsonUserRepo(),

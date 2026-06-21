@@ -49,22 +49,18 @@ module.exports = {
   },
 
   auto_role_on_join: async (msg, p) => {
-    const dataPath = require('path').join(global.BOT_ROOT || require('path').join(__dirname, '..', '..'), 'data', 'autorole.json');
-    const fs = require('fs');
-    let data = {};
-    try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
-    data[msg.guild.id] = { roleId: p.roleId, enabled: true };
-    fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+    const { getRepos } = require('../services/db');
+    const repos = getRepos();
+    const current = (await repos.autoroleRepo.getByGuildId(msg.guild.id)) || {};
+    await repos.autoroleRepo.save(msg.guild.id, { ...current, roleId: p.roleId, enabled: true });
     return `✅ تم ضبط الرتبة التلقائية للوافدين الجدد`;
   },
 
-  auto_role_remove: async (msg, p) => {
-    const dataPath = require('path').join(global.BOT_ROOT || require('path').join(__dirname, '..', '..'), 'data', 'autorole.json');
-    const fs = require('fs');
-    let data = {};
-    try { data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch {}
-    if (data[msg.guild.id]) data[msg.guild.id].enabled = false;
-    fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+  auto_role_remove: async (msg) => {
+    const { getRepos } = require('../services/db');
+    const repos = getRepos();
+    const current = (await repos.autoroleRepo.getByGuildId(msg.guild.id)) || {};
+    await repos.autoroleRepo.save(msg.guild.id, { ...current, enabled: false });
     return `⛔ تم إيقاف الرتبة التلقائية`;
   },
 };

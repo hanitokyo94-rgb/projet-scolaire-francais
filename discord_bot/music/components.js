@@ -35,8 +35,8 @@ function buildMusicButtons(guildId, paused = false) {
     );
 }
 
-function buildPlaylistSelect(userId) {
-    const userData = getUserPlaylists(userId);
+async function buildPlaylistSelect(userId) {
+    const userData = await getUserPlaylists(userId);
     const options  = [];
 
     options.push({
@@ -116,13 +116,13 @@ async function buildMusicPanel(guildId, userId, trackInfo, paused = false) {
         const imgBuffer  = await generateSongCard(trackInfo, paused);
         const attachment = new AttachmentBuilder(imgBuffer, { name: 'now_playing.png' });
         const btnRow     = buildMusicButtons(guildId, paused);
-        const selectRow  = buildPlaylistSelect(userId);
+        const selectRow  = await buildPlaylistSelect(userId);
 
         return { embed: null, attachment, components: [btnRow, selectRow] };
     } catch (e) {
         console.error('[MusicPanel] Canvas error:', e.message);
         const btnRow    = buildMusicButtons(guildId, paused);
-        const selectRow = buildPlaylistSelect(userId);
+        const selectRow = await buildPlaylistSelect(userId);
         return { embed: null, attachment: null, components: [btnRow, selectRow] };
     }
 }

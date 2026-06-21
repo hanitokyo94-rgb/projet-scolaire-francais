@@ -2,13 +2,10 @@ import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
 import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { repos } from "../../shared/repos/registry.js";
-import fs from "fs";
-import path from "path";
+import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
 import { auditGuildAction } from "../lib/audit.js";
 
 export function registerCharacterRoutes(app: Express): void {
-  const MODALAI_PATH = path.join(process.cwd(), "discord_bot", "modalai.json");
-
   function buildDays(stats: any, n: number) {
     const days: { date: string; chatReqs: number; chatTokens: number; imageReqs: number }[] = [];
     for (let i = n - 1; i >= 0; i--) {
@@ -32,10 +29,9 @@ export function registerCharacterRoutes(app: Express): void {
     return months;
   }
 
-  app.get("/api/modalai", requireAuth, (_req, res) => {
+  app.get("/api/modalai", requireAuth, async (_req, res) => {
     try {
-      if (!fs.existsSync(MODALAI_PATH)) return res.json({ chatModels: [], imageModels: [] });
-      res.json(JSON.parse(fs.readFileSync(MODALAI_PATH, "utf8")));
+      res.json(await pgJsonDocuments.getOrDefault("modalai", "models", { chatModels: [], imageModels: [] }));
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 

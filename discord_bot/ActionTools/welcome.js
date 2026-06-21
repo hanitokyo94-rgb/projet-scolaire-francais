@@ -16,26 +16,28 @@ const {
     MessageFlags
 } = require('discord.js');
 
-const WELCOME_JSON = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'welcome.json');
+const { getRepos } = require('../services/db');
 const IMAGE_DIR    = path.join(global.PROJECT_ROOT || path.join(__dirname, '..', '..'), 'uploads', 'welcome');
 
 // Ensure directories exist
 if (!fs.existsSync(IMAGE_DIR)) fs.mkdirSync(IMAGE_DIR, { recursive: true });
 
 // ─── Storage helpers ───────────────────────────────────────────
-function loadAll() {
-    try {
-        if (!fs.existsSync(WELCOME_JSON)) return {};
-        return JSON.parse(fs.readFileSync(WELCOME_JSON, 'utf8'));
-    } catch { return {}; }
+async function loadAll() {
+    const repos = getRepos();
+    const rows = await repos.welcomeRepo.getAll();
+    return Object.fromEntries(Object.entries(rows || {}).map(([guildId, value]) => [guildId, value?.config || value]));
 }
 
-function saveAll(data) {
-    try { fs.writeFileSync(WELCOME_JSON, JSON.stringify(data, null, 2), 'utf8'); } catch (e) { console.error('[Welcome] saveAll error:', e.message); }
+async function saveAll(data) {
+    const repos = getRepos();
+    await Promise.all(Object.entries(data || {}).map(([guildId, config]) => repos.welcomeRepo.save(guildId, config)));
 }
 
-function getGuildSettings(guildId) {
-    return loadAll()[guildId] || null;
+async function getGuildSettings(guildId) {
+    const repos = getRepos();
+    const value = await repos.welcomeRepo.getByGuildId(guildId);
+    return value?.config || value || null;
 }
 
 // ─── Image generation using canvas ─────────────────────────────
@@ -211,7 +213,7 @@ function scheduleDelete(msg, seconds) {
 
 // ─── Handle member join ─────────────────────────────────────────
 async function handleMemberAdd(member) {
-    const cfg = getGuildSettings(member.guild.id);
+    const cfg = await getGuildSettings(member.guild.id);
     if (!cfg?.enabled) return;
 
     // Welcome message
@@ -274,7 +276,7 @@ async function handleMemberAdd(member) {
 
 // ─── Handle member leave ────────────────────────────────────────
 async function handleMemberRemove(member) {
-    const cfg = getGuildSettings(member.guild.id);
+    const cfg = await getGuildSettings(member.guild.id);
     if (!cfg?.enabled) return;
     const gChId = cfg.goodbyeMsg?.channelId || cfg.channelId;
     if (!cfg.goodbyeMsg?.enabled || !gChId) return;
@@ -312,7 +314,7 @@ async function handleBoost(oldMember, newMember) {
     const isBooster  = !!newMember.premiumSince;
     if (wasBooster || !isBooster) return;
 
-    const cfg = getGuildSettings(newMember.guild.id);
+    const cfg = await getGuildSettings(newMember.guild.id);
     if (!cfg?.enabled || !cfg.boostMsg?.enabled || !cfg.boostMsg.channelId) return;
 
     const channel = newMember.guild.channels.cache.get(cfg.boostMsg.channelId);
@@ -372,9 +374,9 @@ function startMonitor(client) {
     _client = client;
     if (_monitorInterval) clearInterval(_monitorInterval);
 
-    _monitorInterval = setInterval(() => {
+    _monitorInterval = setInterval(async () => {
         try {
-            const all = loadAll();
+            const all = await loadAll();
             for (const [guildId, cfg] of Object.entries(all)) {
                 if (!cfg.enabled) continue;
                 const guild = client.guilds.cache.get(guildId);
