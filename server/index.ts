@@ -117,6 +117,14 @@ process.on("uncaughtException", (err: Error & { code?: string }) => {
     const Sentry = require("@sentry/node");
     Sentry.captureException(err);
   } catch { /* Sentry not installed */ }
+
+  // Only exit on truly fatal errors (OOM, stack overflow, etc.)
+  const FATAL_CODES = new Set(["EADDRINUSE"]);
+  if (FATAL_CODES.has(err?.code ?? "")) {
+    getLogger().error({ err }, "fatal_exception_exit");
+    process.exit(1);
+  }
+  // All other errors: log and continue
 });
 
 process.on("unhandledRejection", (reason: unknown) => {
@@ -132,6 +140,7 @@ process.on("unhandledRejection", (reason: unknown) => {
     return;
   }
   getLogger().error({ reason }, "unhandled_rejection");
+  // Never exit on unhandled rejection — log and continue
 });
 
 const app = express();

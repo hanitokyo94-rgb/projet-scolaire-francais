@@ -924,106 +924,141 @@ module.exports = function (client, state) {
         }
       }
 
-      // PRO plan: full execution
-      const actionsInMsg = aiContent.match(/\[(\w+):\s*([^\]]+)\]/g);
-      if (actionsInMsg) {
+      // ═══════════════════════════════════════════════════════════════════════
+      // Agentic ReAct Loop — يمرر الرد الأول ويستمر في loop حتى الرد النهائي
+      // ═══════════════════════════════════════════════════════════════════════
+      const { runAgentLoop, stripToolSyntax } = require('../core/agent-loop');
+
+      const firstActionsInMsg = aiContent.match(/\[(\w+):\s*([^\]]+)\]/g);
+
+      // Logging
+      if (firstActionsInMsg) {
         await incrementDailyCount(message.guild.id);
-        for (const match of actionsInMsg) {
+        for (const match of firstActionsInMsg) {
           await logActivity(message.guild.id, 'ACTION_EXECUTION', match, message.author.username);
         }
       } else {
         await logActivity(message.guild.id, 'AI_CHAT', null, message.author.username);
       }
 
-      const cleanContent = aiContent.replace(/\[\w+:\s*[^\]]+\]/g, '').trim();
-      const isTicketSetup = aiContent.includes('[ticket:');
-      const isDroxyDesign = aiContent.includes('[droxy_generate:');
-      const baseResponse = cleanContent || (actionsInMsg ? "جاري معالجة طلبك..." : "لم أتمكن من صياغة رد مناسب.");
-      const initialResponse = (isTicketSetup || isDroxyDesign) ? null : (actionsInMsg ? `${baseResponse}\n-# thinking...` : baseResponse);
-      let sentMessage;
-      if (initialResponse) sentMessage = await message.reply(initialResponse);
-
-      if (actionsInMsg) {
-        const actionNames = actionsInMsg.map(a => { const m = a.match(/\[(\w+):/); return m ? m[1] : ''; });
-        if (!isUserAllowed(actionNames.map(name => ({ action: name })), message.member)) {
+      // Permission check on first AI response
+      if (firstActionsInMsg) {
+        const firstActionNames = firstActionsInMsg.map(a => { const m = a.match(/\[(\w+):/); return m ? m[1] : ''; });
+        // Allow search_tools for everyone
+        const nonSearchActions = firstActionNames.filter(n => n !== 'search_tools');
+        if (nonSearchActions.length > 0 && !isUserAllowed(nonSearchActions.map(name => ({ action: name })), message.member)) {
           const permError = "عذراً يا صديقي، طلبك يحتوي على إجراءات إدارية وصلاحياتك الحالية لا تسمح لي بتنفيذها. يرجى طلب شيء يناسب صلاحياتك.";
-          if (sentMessage) await sentMessage.edit(permError);
-          else await message.reply(permError);
+          await message.reply(permError);
+          history.push({ role: 'assistant', content: aiContent });
+          conversationHistory.set(message.author.id, history);
           return;
         }
       }
 
-      try {
-        if (actionsInMsg) {
-          const extractedActionNames = actionsInMsg.map(m => { const match = m.match(/\[(\w+):/); return match ? match[1] : 'action'; });
-          message._actionResult = { files: [], embeds: [], components: [] };
-          const report = await executeDeployment(message, aiContent, sentMessage);
-          if (report && report.error) {
-            if (sentMessage) await sentMessage.edit({ content: `${baseResponse}\n\n⚠️ ${report.error}`, components: [] });
-            else await message.reply(`⚠️ ${report.error}`);
-          } else if (!report) {
-            const hasDangerous = actionsInMsg.some(a => a.includes('delete_all_channels'));
-            if (!hasDangerous) {
-              if (sentMessage) await sentMessage.edit({ content: `${baseResponse}\n\n⚠️ لم أتمكن من فهم صيغة الأوامر بشكل صحيح، يرجى تبسيط الطلب.`, components: [] });
-              else await message.reply(`⚠️ لم أتمكن من فهم صيغة الأوامر بشكل صحيح.`);
-            }
-          } else {
-            const summary = buildExecutionSummary(report, extractedActionNames, actionsInMsg || []);
-            const displayExtra = message._actionResult?.displayContent || '';
-            const baseWithSummary = summary ? `${baseResponse}\n${summary}` : (baseResponse || '✅ تم تنفيذ الإجراءات بنجاح');
-            const finalText = displayExtra ? `${baseWithSummary}\n\n${displayExtra}` : baseWithSummary;
-            const hasMusicAction = extractedActionNames.some(a => a === 'play_music');
-            if (hasMusicAction && report.steps.some(s => s.status === 'success')) {
-              try {
-                const { buildMusicPanel } = require('../music');
-                const { getQueue } = require('../lavalink');
-                const q = getQueue(message.guild.id);
-                const track = q?.current;
-                if (track) {
-                  const panel = await buildMusicPanel(message.guild.id, message.author.id, track, false);
-                  if (panel) {
-                    if (panel.attachment) message._actionResult.files.push(panel.attachment);
-                    if (panel.embed) message._actionResult.embeds.push(panel.embed);
-                    if (panel.components?.length) message._actionResult.components = panel.components;
-                  }
-                }
-              } catch (e) { console.error('[MusicPanel] Error:', e.message); }
-            }
-            const ar = message._actionResult;
-            const hasFiles = ar.files.length > 0;
-            let finalSentMsg;
-            if (hasFiles) {
-              if (sentMessage) await sentMessage.delete().catch(() => {});
-              finalSentMsg = await message.reply({ content: finalText, files: ar.files, embeds: ar.embeds, components: ar.components }).catch(() => null);
-            } else {
-              const editOpts = { content: finalText, embeds: ar.embeds, components: ar.components };
-              if (sentMessage) { await sentMessage.edit(editOpts).catch(() => {}); finalSentMsg = sentMessage; }
-              else finalSentMsg = await message.reply(editOpts);
-            }
-            if (hasMusicAction && finalSentMsg) {
-              try {
-                const { getQueue } = require('../lavalink');
-                const q = getQueue(message.guild.id);
-                if (q) { q.panelMessage = finalSentMsg; q.panelUserId = message.author.id; q.panelGuildId = message.guild.id; }
-              } catch {}
-            }
-            const hasSuccessfulGiveaway = extractedActionNames.some((name, idx) => name === 'create_giveaway' && report.steps[idx]?.status === 'success');
-            if (hasSuccessfulGiveaway) {
-              try { if (finalSentMsg) await finalSentMsg.delete().catch(() => {}); } catch {}
-              try { await message.delete().catch(() => {}); } catch {}
-            }
-          }
-        }
-      } catch (err) {
-        console.error('[Execution Error]', err);
-        const errMsg = `⚠️ حدث خطأ أثناء التنفيذ: ${err.message}`;
-        if (sentMessage) await sentMessage.edit({ content: `${baseResponse}\n\n${errMsg}`, components: [] });
-        else await message.reply(errMsg);
+      // Special layout cases handled by executor (no initial message needed)
+      const isTicketSetup = aiContent.includes('[ticket:');
+      const isDroxyDesign = aiContent.includes('[droxy_generate:');
+
+      // Send initial status message
+      const baseText      = stripToolSyntax(aiContent);
+      const hasFirstTools = Boolean(firstActionsInMsg?.length);
+      let sentMessage     = null;
+      if (!isTicketSetup && !isDroxyDesign) {
+        const initialContent = hasFirstTools
+          ? `${baseText || 'جاري معالجة طلبك...'}\n-# <a:loading:1479773012692828192> thinking...`
+          : (baseText || null);
+        if (initialContent) sentMessage = await message.reply(initialContent);
       }
 
-      if (aiMsg.content) {
-        history.push({ role: 'assistant', content: aiMsg.content });
+      // ── Run the Agentic Loop ─────────────────────────────────────────────────
+      message._actionResult = { files: [], embeds: [], components: [] };
+      let finalContent, loopHistory, report;
+      try {
+        ({ finalContent, history: loopHistory, report } = await runAgentLoop({
+          history,
+          message,
+          plan: currentPlan,
+          language: serverLang,
+          statusMsg: sentMessage,
+          firstAIContent: aiContent,   // avoids a redundant AI API call
+        }));
+      } catch (err) {
+        console.error('[AgentLoop Error]', err);
+        const errMsg = `⚠️ حدث خطأ أثناء التنفيذ: ${err.message}`;
+        if (sentMessage) await sentMessage.edit({ content: errMsg, components: [] }).catch(() => {});
+        else await message.reply(errMsg);
+        history.push({ role: 'assistant', content: aiContent });
         conversationHistory.set(message.author.id, history);
+        return;
+      }
+
+      // ── Save conversation history (from loop output) ─────────────────────────
+      const trimmedHistory = loopHistory.slice(-20);
+      conversationHistory.set(message.author.id, trimmedHistory);
+
+      // ── Build final display text ─────────────────────────────────────────────
+      const extractedActionNames = firstActionsInMsg
+        ? firstActionsInMsg.map(m => { const match = m.match(/\[(\w+):/); return match ? match[1] : 'action'; })
+        : [];
+      const summary      = report ? buildExecutionSummary(report, extractedActionNames, firstActionsInMsg || []) : '';
+      const cleanFinal   = stripToolSyntax(finalContent);
+      const displayExtra = message._actionResult?.displayContent || '';
+      const baseDisplay  = summary ? `${cleanFinal || ''}\n${summary}` : (cleanFinal || '');
+      const displayText  = displayExtra ? `${baseDisplay}\n\n${displayExtra}` : (baseDisplay || (hasFirstTools ? '✅ تم التنفيذ بنجاح!' : ''));
+
+      // ── Music panel ──────────────────────────────────────────────────────────
+      const hasMusicAction = extractedActionNames.some(a => a === 'play_music') ||
+        (loopHistory || []).some(h => h.role === 'assistant' && (h.content || '').includes('[play_music:'));
+      if (hasMusicAction && report?.steps?.some(s => s.status === 'success')) {
+        try {
+          const { buildMusicPanel } = require('../music');
+          const { getQueue }        = require('../lavalink');
+          const q     = getQueue(message.guild.id);
+          const track = q?.current;
+          if (track) {
+            const panel = await buildMusicPanel(message.guild.id, message.author.id, track, false);
+            if (panel) {
+              if (panel.attachment) message._actionResult.files.push(panel.attachment);
+              if (panel.embed)      message._actionResult.embeds.push(panel.embed);
+              if (panel.components?.length) message._actionResult.components = panel.components;
+            }
+          }
+        } catch (e) { console.error('[MusicPanel] Error:', e.message); }
+      }
+
+      // ── Send / edit final message ────────────────────────────────────────────
+      const ar       = message._actionResult;
+      const hasFiles = ar.files.length > 0;
+      let   finalSentMsg;
+      if (hasFiles) {
+        if (sentMessage) await sentMessage.delete().catch(() => {});
+        finalSentMsg = await message.reply({ content: displayText, files: ar.files, embeds: ar.embeds, components: ar.components }).catch(() => null);
+      } else {
+        const editOpts = { content: displayText || undefined, embeds: ar.embeds, components: ar.components };
+        if (sentMessage && displayText) {
+          await sentMessage.edit(editOpts).catch(() => {});
+          finalSentMsg = sentMessage;
+        } else if (displayText) {
+          finalSentMsg = await message.reply(editOpts);
+        }
+      }
+
+      // Store panel message ref for music controls
+      if (hasMusicAction && finalSentMsg) {
+        try {
+          const { getQueue } = require('../lavalink');
+          const q = getQueue(message.guild.id);
+          if (q) { q.panelMessage = finalSentMsg; q.panelUserId = message.author.id; q.panelGuildId = message.guild.id; }
+        } catch {}
+      }
+
+      // Giveaway cleanup — delete bot message after successful create_giveaway
+      const hasSuccessfulGiveaway = extractedActionNames.some((name, idx) =>
+        name === 'create_giveaway' && report?.steps?.[idx]?.status === 'success'
+      );
+      if (hasSuccessfulGiveaway) {
+        try { if (finalSentMsg) await finalSentMsg.delete().catch(() => {}); } catch {}
+        try { await message.delete().catch(() => {}); } catch {}
       }
     } catch (e) {
       console.error('[Msg Error]', e);
