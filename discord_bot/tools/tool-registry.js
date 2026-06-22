@@ -1,0 +1,380 @@
+'use strict';
+
+/**
+ * FLYT Tool Registry
+ * قاموس كل أدوات النظام مع keywords للبحث
+ * يستخدم مع search_tools لتوجيه الـ AI للأدوات الصحيحة
+ */
+
+const REGISTRY = {
+  roles: {
+    keywords: ['role', 'رتبة', 'رتب', 'permission', 'rank', 'color', 'hoist', 'assign', 'give role', 'منح رتبة'],
+    tools: {
+      create_role:                  { params: 'name=ROLE_NAME, color=HEX_COLOR, hoist=BOOL',                  desc: 'Creates a new role' },
+      delete_role:                  { params: 'role=NAME_OR_ID',                                              desc: 'Deletes a role permanently' },
+      assign_role:                  { params: 'role=NAME_OR_ID, user=NAME_OR_ID',                             desc: 'Assigns a role to a member' },
+      remove_role:                  { params: 'role=NAME_OR_ID, user=NAME_OR_ID',                             desc: 'Removes a role from a member' },
+      rename_role:                  { params: 'role=NAME_OR_ID, name=NEW_NAME',                               desc: 'Renames a role' },
+      toggle_role:                  { params: 'userId=ID, roleId=ID',                                         desc: 'Toggles role on/off for a user' },
+      set_role_color:               { params: 'roleId=ID, color=#HEX_COLOR',                                  desc: 'Changes role color' },
+      set_role_hoist:               { params: 'roleId=ID, hoist=true|false',                                  desc: 'Toggles separate display in member list' },
+      set_role_mentionable:         { params: 'roleId=ID, mentionable=true|false',                            desc: 'Toggles whether role can be @mentioned' },
+      set_role_permissions:         { params: 'roleId=ID, permissions=ARRAY_OR_PIPE_SEPARATED',               desc: 'Sets role permissions' },
+      edit_role_perms:              { params: 'role=NAME_OR_ID, permissions=["PERM:true","PERM2:false"]',     desc: 'Edit role permissions by name' },
+      add_role_to_all:              { params: 'roleId=ID',                                                    desc: 'Gives role to every human member' },
+      remove_role_from_all:         { params: 'roleId=ID',                                                    desc: 'Removes role from every member' },
+      add_role_bots:                { params: 'roleId=ID',                                                    desc: 'Gives role to all bots' },
+      remove_role_bots:             { params: 'roleId=ID',                                                    desc: 'Removes role from all bots' },
+      set_role_position:            { params: 'roleId=ID, position=NUMBER',                                   desc: 'Sets role position in hierarchy' },
+      role_info:                    { params: 'role=NAME_OR_ID',                                              desc: 'Shows detailed role info + ID + permissions' },
+      list_roles:                   { params: '',                                                              desc: 'Lists ALL server roles with IDs and colors' },
+      create_role_with_permissions: { params: 'name=NAME, color=HEX, permissions=COMMA_SEPARATED_LIST',       desc: 'Creates role with specific permissions in one step' },
+    }
+  },
+
+  channels: {
+    keywords: ['channel', 'قناة', 'قنوات', 'category', 'forum', 'stage', 'thread', 'topic', 'slowmode', 'webhook', 'invite', 'nsfw', 'lock', 'hide', 'nuke'],
+    tools: {
+      create_text_channel:      { params: 'name=NAME, categoryId=ID, topic=TEXT, slowmode=SECONDS',        desc: 'Creates a text channel' },
+      create_voice_channel:     { params: 'name=NAME, categoryId=ID, limit=NUMBER',                        desc: 'Creates a voice channel' },
+      create_category:          { params: 'name=NAME',                                                     desc: 'Creates a channel category' },
+      create_stage_channel:     { params: 'name=NAME, categoryId=ID',                                      desc: 'Creates a stage channel' },
+      create_forum_channel:     { params: 'name=NAME, categoryId=ID, topic=TEXT',                          desc: 'Creates a forum channel' },
+      delete_channel:           { params: 'channel=NAME_OR_ID',                                            desc: 'Deletes a channel permanently' },
+      rename_channel:           { params: 'channel=NAME_OR_ID, name=NEW_NAME',                             desc: 'Renames a channel' },
+      set_channel_topic:        { params: 'channel=NAME_OR_ID, topic="DESCRIPTION"',                       desc: 'Changes channel topic/description' },
+      set_channel_nsfw:         { params: 'channelId=ID, nsfw=true|false',                                 desc: 'Toggles NSFW mode on channel' },
+      set_channel_slowmode:     { params: 'channelId=ID, seconds=SECONDS',                                 desc: 'Sets slowmode on channel' },
+      set_channel_position:     { params: 'channelId=ID, position=NUMBER',                                 desc: 'Sets channel position' },
+      move_channel:             { params: 'channel=NAME_OR_ID, category=CATEGORY_NAME',                    desc: 'Moves channel to a different category' },
+      clone_channel:            { params: 'channel=NAME_OR_ID, name=NEW_NAME',                             desc: 'Clones (copies) a channel' },
+      lock_channel:             { params: 'channel=NAME_OR_ID',                                            desc: 'Locks channel — members cannot send messages' },
+      unlock_channel:           { params: 'channel=NAME_OR_ID',                                            desc: 'Unlocks channel' },
+      hide_channel:             { params: 'channel=NAME_OR_ID',                                            desc: 'Hides channel from everyone' },
+      show_channel:             { params: 'channelId=ID, roleId=ID',                                       desc: 'Makes channel visible to a role' },
+      hide_channel_for_user:    { params: 'channelId=ID, userId=ID',                                       desc: 'Hides channel from a specific user' },
+      show_channel_for_user:    { params: 'channelId=ID, userId=ID',                                       desc: 'Shows channel to a specific user' },
+      reset_channel_permissions:{ params: 'channelId=ID',                                                  desc: 'Resets all permission overwrites on channel' },
+      set_channel_permissions:  { params: 'channelId=ID, roleId=ID, allow=PERMS, deny=PERMS',              desc: 'Sets channel permission overwrites for a role' },
+      allow_role_in_channel:    { params: 'channelId=ID, roleId=ID, perms=PERMS',                          desc: 'Allows specific permissions for a role in channel' },
+      deny_role_in_channel:     { params: 'channelId=ID, roleId=ID, perms=PERMS',                          desc: 'Denies specific permissions for a role in channel' },
+      hide_category:            { params: 'categoryId=ID',                                                 desc: 'Hides an entire category and all its channels' },
+      show_category:            { params: 'categoryId=ID',                                                 desc: 'Shows a category and all its channels' },
+      lock_category:            { params: 'categoryId=ID',                                                 desc: 'Locks all channels inside a category' },
+      unlock_category:          { params: 'categoryId=ID',                                                 desc: 'Unlocks all channels inside a category' },
+      delete_category:          { params: 'categoryId=ID, deleteChildren=true|false',                      desc: 'Deletes a category (optionally with its channels)' },
+      rename_category:          { params: 'categoryId=ID, newName=NAME',                                   desc: 'Renames a category' },
+      set_category_permissions: { params: 'categoryId=ID, roleId=ID, allow=PERMS, deny=PERMS',             desc: 'Sets category permission overwrites' },
+      set_category_position:    { params: 'categoryId=ID, position=NUMBER',                                desc: 'Sets category position' },
+      nuke_channel:             { params: 'channel=NAME_OR_ID',                                            desc: 'Deletes and recreates channel (purge all history)' },
+      slowmode:                 { params: 'channel=NAME_OR_ID, seconds=NUMBER',                            desc: 'Quick set slowmode on a channel' },
+      create_webhook:           { params: 'channel=NAME_OR_ID, name=NAME',                                 desc: 'Creates a webhook in a channel' },
+      create_invite:            { params: 'channel=NAME_OR_ID, maxAge=SECONDS, maxUses=NUMBER',            desc: 'Creates an invite link' },
+      channel_info:             { params: 'channel=NAME_OR_ID',                                            desc: 'Displays channel information and ID' },
+      create_thread:            { params: 'channelId=ID, name=TEXT, message=TEXT',                         desc: 'Creates a thread inside a channel' },
+      archive_thread:           { params: 'channelId=ID',                                                  desc: 'Archives a thread' },
+      unarchive_thread:         { params: 'channelId=ID',                                                  desc: 'Unarchives a thread' },
+    }
+  },
+
+  members: {
+    keywords: ['member', 'user', 'عضو', 'أعضاء', 'kick', 'ban', 'unban', 'timeout', 'mute', 'unmute', 'warn', 'nickname', 'dm', 'avatar', 'voice', 'deafen', 'disconnect', 'boost'],
+    tools: {
+      kick:               { params: 'user=NAME_OR_ID, reason="REASON"',                    desc: 'Kicks a member from server' },
+      ban:                { params: 'user=NAME_OR_ID, reason="REASON"',                    desc: 'Bans a member permanently' },
+      unban:              { params: 'user=NAME_OR_ID',                                     desc: 'Unbans a member' },
+      timeout:            { params: 'user=NAME_OR_ID, duration=DURATION, reason="REASON"', desc: 'Times out a member (duration: 10m, 1h, 1d, 7d)' },
+      remove_timeout:     { params: 'user=NAME_OR_ID',                                     desc: 'Removes timeout from member' },
+      warn:               { params: 'user=NAME_OR_ID, reason="REASON"',                    desc: 'Issues a warning to a member' },
+      get_member_info:    { params: 'userId=USER_ID',                                      desc: 'Gets full member info: ID, roles, join date, etc.' },
+      dm_member:          { params: 'user=NAME_OR_ID, message="TEXT"',                     desc: 'Sends a direct message to a member' },
+      set_nickname:       { params: 'user=NAME_OR_ID, name=NICKNAME',                      desc: 'Sets a member\'s nickname' },
+      reset_nickname:     { params: 'userId=ID',                                           desc: 'Resets a member\'s nickname to default' },
+      move_member:        { params: 'user=NAME_OR_ID, channel=VOICE_CHANNEL_NAME',         desc: 'Moves member to a different voice channel' },
+      move_all_members:   { params: 'fromChannelId=ID, toChannelId=ID',                    desc: 'Moves all members from one VC to another' },
+      disconnect_member:  { params: 'userId=ID',                                           desc: 'Disconnects a member from voice channel' },
+      deafen_member:      { params: 'user=NAME_OR_ID',                                     desc: 'Server-deafens a member in VC' },
+      undeafen_member:    { params: 'userId=ID',                                           desc: 'Removes server-deafen from member' },
+      mute_member:        { params: 'user=NAME_OR_ID',                                     desc: 'Server-mutes a member in VC' },
+      unmute_member:      { params: 'user=NAME_OR_ID',                                     desc: 'Removes server-mute from member' },
+      add_reaction:       { params: 'messageId=ID, emoji=TEXT, channelId=ID',              desc: 'Adds a reaction to a specific message' },
+      avatar:             { params: 'userId=ID',                                           desc: 'Gets member avatar URL' },
+      member_count:       { params: '',                                                     desc: 'Shows member breakdown (humans/bots/total)' },
+      boosters_count:     { params: '',                                                     desc: 'Shows number of server boosters' },
+      boosters_list:      { params: '',                                                     desc: 'Lists all server boosters' },
+    }
+  },
+
+  messages: {
+    keywords: ['message', 'رسالة', 'رسائل', 'send', 'embed', 'announce', 'pin', 'delete message', 'bulk', 'thread', 'say', 'إعلان', 'إيمبد'],
+    tools: {
+      send_message:      { params: 'channel=NAME_OR_ID, message="TEXT"',                              desc: 'Sends a text message to a channel' },
+      edit_message:      { params: 'messageId=ID, channel=NAME_OR_ID, newMessage="TEXT"',             desc: 'Edits an existing message (bot messages only)' },
+      delete_message:    { params: 'messageId=ID, channelId=ID',                                      desc: 'Deletes a specific message by ID' },
+      pin_message:       { params: 'messageId=ID, channel=NAME_OR_ID',                                desc: 'Pins a message' },
+      unpin_message:     { params: 'messageId=ID, channel=NAME_OR_ID',                                desc: 'Unpins a message' },
+      crosspost_message: { params: 'messageId=ID, channelId=ID',                                      desc: 'Publishes a message in announcement channel' },
+      create_embed:      { params: 'channel=NAME_OR_ID, title=TITLE, description="TEXT", color=#HEX', desc: 'Sends a formatted embed message' },
+      embed_message:     { params: 'channelId=ID, title=TEXT, description=TEXT, color=#hex',          desc: 'Sends embed using channel ID' },
+      embed_edit:        { params: 'messageId=ID, channelId=ID, title=TEXT, description=TEXT',        desc: 'Edits an existing embed message' },
+      announce:          { params: 'channel=NAME_OR_ID, title=TITLE, message="CONTENT", color=#HEX',  desc: 'Sends a formatted announcement' },
+      say:               { params: 'message="TEXT"',                                                  desc: 'Repeats text in the current channel' },
+      bulk_delete:       { params: 'channelId=ID, amount=NUMBER',                                     desc: 'Deletes 2-99 recent messages' },
+    }
+  },
+
+  music: {
+    keywords: ['music', 'موسيقى', 'أغنية', 'play', 'song', 'queue', 'volume', 'skip', 'pause', 'resume', 'loop', 'shuffle', 'voice', 'youtube', 'شغل'],
+    tools: {
+      play_music:   { params: 'song=SONG_NAME, userId=USER_ID', desc: 'Plays a song from YouTube (requires userId of requester)' },
+      stop_music:   { params: '',                               desc: 'Stops music and clears the queue' },
+      skip_music:   { params: '',                               desc: 'Skips the current song' },
+      pause_music:  { params: '',                               desc: 'Pauses playback' },
+      resume_music: { params: '',                               desc: 'Resumes paused playback' },
+      show_queue:   { params: '',                               desc: 'Shows the music queue' },
+      set_volume:   { params: 'volume=0-100',                   desc: 'Sets volume level (0-100)' },
+      toggle_loop:  { params: '',                               desc: 'Toggles repeat/loop mode' },
+      join_voice:   { params: '',                               desc: 'Joins the user\'s voice channel' },
+      leave_voice:  { params: '',                               desc: 'Leaves the voice channel' },
+      now_playing:  { params: '',                               desc: 'Shows currently playing track details' },
+      shuffle:      { params: '',                               desc: 'Shuffles the queue randomly' },
+      remove_track: { params: 'index=NUMBER',                   desc: 'Removes a song at a specific queue position' },
+      clear_queue:  { params: '',                               desc: 'Clears the entire queue' },
+      move_song:    { params: 'fromIndex=NUMBER, toIndex=NUMBER', desc: 'Moves a song to a different position in queue' },
+    }
+  },
+
+  moderation: {
+    keywords: ['purge', 'clear messages', 'lockdown', 'slowmode all', 'حذف رسائل', 'تنظيف', 'إغلاق السيرفر', 'ban all'],
+    tools: {
+      purge_all:         { params: 'channel=NAME_OR_ID, amount=NUMBER',        desc: 'Deletes messages including those older than 14d' },
+      purge_user:        { params: 'channelId=ID, userId=ID, amount=NUMBER',   desc: 'Deletes messages from a specific user' },
+      purge_bots:        { params: 'channelId=ID, amount=NUMBER',              desc: 'Deletes bot messages only' },
+      purge_links:       { params: 'channelId=ID, amount=NUMBER',              desc: 'Deletes messages containing links' },
+      purge_attachments: { params: 'channelId=ID, amount=NUMBER',              desc: 'Deletes messages with file attachments' },
+      lockdown:          { params: '',                                          desc: 'Locks the current channel' },
+      lockdown_all:      { params: '',                                          desc: 'Locks every channel in the server' },
+      unlock_all:        { params: '',                                          desc: 'Unlocks all server channels' },
+      slowmode_all:      { params: 'seconds=NUMBER',                           desc: 'Sets slowmode on every channel in the server' },
+    }
+  },
+
+  levels: {
+    keywords: ['level', 'xp', 'rank', 'leaderboard', 'مستوى', 'نقطة', 'xp rate', 'rewards', 'welcome', 'leave', 'ترحيب', 'وداع'],
+    tools: {
+      show_rank:       { params: '',                                        desc: 'Shows user rank, level, and XP' },
+      show_top_level:  { params: '',                                        desc: 'Shows the XP leaderboard' },
+      give_xp:         { params: 'user=NAME_OR_ID, amount=NUMBER',         desc: 'Awards XP to a user' },
+      set_level:       { params: 'user=NAME_OR_ID, level=NUMBER',          desc: 'Sets user level directly' },
+      reset_levels:    { params: 'userId=ID',                              desc: 'Resets user XP and level to zero' },
+      set_xp_rate:     { params: 'multiplier=NUMBER',                      desc: 'Sets the global XP earn multiplier' },
+      level_rewards:   { params: '',                                        desc: 'Lists role rewards for reaching levels' },
+      set_welcome:     { params: 'channel=NAME_OR_ID, message="TEXT"',     desc: 'Enables welcome message for new members' },
+      set_leave:       { params: 'channel=NAME_OR_ID, message="TEXT"',     desc: 'Enables leave message when members leave' },
+      test_welcome:    { params: '',                                        desc: 'Tests the welcome message' },
+      test_leave:      { params: '',                                        desc: 'Tests the leave message' },
+      disable_welcome: { params: '',                                        desc: 'Disables the welcome message' },
+      disable_leave:   { params: '',                                        desc: 'Disables the leave message' },
+    }
+  },
+
+  giveaways: {
+    keywords: ['giveaway', 'هدية', 'prize', 'winners', 'سحب', 'reroll', 'مسابقة'],
+    tools: {
+      create_giveaway: { params: 'prize=PRIZE, winners=NUMBER, duration=DURATION, channel=NAME_OR_ID', desc: 'Creates a giveaway (duration: 1d, 12h, 30m)' },
+      reroll_giveaway: { params: 'messageId=ID',                                                       desc: 'Picks new winners for a finished giveaway' },
+      end_giveaway:    { params: 'messageId=ID',                                                       desc: 'Ends a giveaway early and picks winners' },
+      list_giveaways:  { params: '',                                                                    desc: 'Lists all currently active giveaways' },
+    }
+  },
+
+  tickets: {
+    keywords: ['ticket', 'تذكرة', 'support', 'دعم', 'help channel'],
+    tools: {
+      create_ticket:           { params: 'name=NAME, userId=USER_ID, category=CATEGORY', desc: 'Creates a ticket channel' },
+      close_ticket:            { params: '',                                              desc: 'Closes the current ticket channel' },
+      add_user_to_ticket:      { params: 'user=USER_ID',                                 desc: 'Adds a user to the current ticket' },
+      remove_user_from_ticket: { params: 'user=USER_ID',                                 desc: 'Removes a user from the current ticket' },
+      rename_ticket:           { params: 'name=NEW_NAME',                                desc: 'Renames the current ticket channel' },
+    }
+  },
+
+  polls: {
+    keywords: ['poll', 'استفتاء', 'vote', 'تصويت', 'yes no'],
+    tools: {
+      create_poll: { params: 'question=QUESTION, options=OPT1|OPT2|OPT3, channelId=ID, duration=MINUTES', desc: 'Creates a multi-option poll' },
+      quick_poll:  { params: 'question=TEXT, channelId=ID',                                               desc: 'Creates a simple Yes/No poll' },
+      end_poll:    { params: 'messageId=ID, channelId=ID',                                                desc: 'Ends an active poll and shows results' },
+    }
+  },
+
+  timed: {
+    keywords: ['schedule', 'timer', 'remind', 'cron', 'delay', 'auto role', 'تذكير', 'جدولة', 'delayed', 'repeating'],
+    tools: {
+      schedule_message:   { params: 'channelId=ID, message=TEXT, time=TEXT',               desc: 'Schedules a one-time message at a date/time' },
+      schedule_repeating: { params: 'channelId=ID, message=TEXT, cron=CRON_STRING',        desc: 'Schedules a repeating message via cron' },
+      cancel_scheduled:   { params: 'taskId=ID',                                           desc: 'Cancels a scheduled task by ID' },
+      list_scheduled:     { params: '',                                                     desc: 'Lists all scheduled tasks' },
+      delayed_action:     { params: 'delay=SECONDS, actionName=TEXT, params=JSON',         desc: 'Runs any action after a delay in seconds' },
+      auto_role_on_join:  { params: 'roleId=ID, type=human|bot',                           desc: 'Sets a role to auto-assign when members join' },
+      auto_role_remove:   { params: 'type=human|bot',                                      desc: 'Removes the auto-role-on-join setting' },
+      remind_me:          { params: 'duration=DURATION, message="REMINDER"',               desc: 'Sets a reminder (e.g. duration=30m)' },
+      timer:              { params: 'duration=DURATION',                                   desc: 'Starts a visible countdown timer' },
+    }
+  },
+
+  server: {
+    keywords: ['server', 'سيرفر', 'guild', 'icon', 'banner', 'name', 'description', 'verification', 'emoji', 'sticker', 'invite', 'prune', 'webhook', 'splash'],
+    tools: {
+      server_info:             { params: '',                      desc: 'Shows all server details and stats' },
+      set_server_name:         { params: 'name=TEXT',             desc: 'Renames the server' },
+      set_server_description:  { params: 'description=TEXT',      desc: 'Changes server description' },
+      set_server_icon:         { params: 'url=IMAGE_URL',         desc: 'Changes server icon' },
+      set_server_banner:       { params: 'url=IMAGE_URL',         desc: 'Changes server banner' },
+      set_server_splash:       { params: 'url=IMAGE_URL',         desc: 'Changes server splash screen' },
+      set_server_verification: { params: 'level=0|1|2|3|4',      desc: 'Sets server verification level' },
+      create_emoji:            { params: 'name=NAME, url=IMAGE_URL', desc: 'Creates a custom emoji' },
+      delete_emoji:            { params: 'emoji=EMOJI_NAME',      desc: 'Deletes a custom emoji' },
+      rename_emoji:            { params: 'emoji=NAME, newName=NEW', desc: 'Renames a custom emoji' },
+      list_emojis:             { params: '',                      desc: 'Lists all custom emojis with IDs' },
+      list_stickers:           { params: '',                      desc: 'Lists server stickers' },
+      list_channels:           { params: '',                      desc: 'Lists ALL channels with IDs and types' },
+      list_bans:               { params: '',                      desc: 'Lists all banned users' },
+      list_invites:            { params: '',                      desc: 'Lists all active server invites' },
+      list_webhooks:           { params: '',                      desc: 'Lists all webhooks' },
+      prune_members:           { params: 'days=NUMBER, dryRun=true|false', desc: 'Prunes inactive members (not active in N days)' },
+      invite_info:             { params: 'code=TEXT',             desc: 'Gets details about an invite code' },
+      server_avatar:           { params: '',                      desc: 'Shows server icon as image link' },
+      banner:                  { params: '',                      desc: 'Shows server banner as image link' },
+      member_count:            { params: '',                      desc: 'Shows member count breakdown' },
+      boosters_count:          { params: '',                      desc: 'Shows booster count' },
+      boosters_list:           { params: '',                      desc: 'Lists all server boosters' },
+    }
+  },
+
+  utility: {
+    keywords: ['weather', 'translate', 'calculate', 'random', 'choose', 'crypto', 'urban', 'generate image', 'ping', 'deploy', 'restart', 'backup', 'update'],
+    tools: {
+      generate_image:    { params: 'prompt="DETAILED ENGLISH DESCRIPTION"',   desc: 'Generates an AI image from a text prompt (always English)' },
+      ping:              { params: '',                                          desc: 'Checks bot latency' },
+      choose:            { params: 'options=OPT1|OPT2|OPT3',                  desc: 'Randomly picks one of the given options' },
+      random_number:     { params: 'min=NUMBER, max=NUMBER',                   desc: 'Generates a random number in range' },
+      calculate:         { params: 'expression="MATH_EXPRESSION"',            desc: 'Evaluates a math expression' },
+      weather:           { params: 'city=CITY_NAME',                           desc: 'Gets current weather for a city' },
+      translate:         { params: 'text="TEXT", target=LANGUAGE_CODE',        desc: 'Translates text (e.g. target=en, ar, fr)' },
+      urban_dictionary:  { params: 'term=TEXT',                                desc: 'Looks up slang/word definition' },
+      crypto_price:      { params: 'coin=COIN_SYMBOL',                         desc: 'Gets current cryptocurrency price' },
+      show_invite_stats: { params: '',                                          desc: 'Shows invite ranking for the server' },
+      show_staff_points: { params: '',                                          desc: 'Shows staff activity leaderboard' },
+      create_poll:       { params: 'question=Q, options=A|B|C, channelId=ID, duration=MINUTES', desc: 'Creates a poll' },
+      deploy_commands:   { params: '',                                          desc: 'Deploys slash commands to the server' },
+      deploy_slash:      { params: '',                                          desc: 'Deploys global slash commands' },
+      sync_commands:     { params: '',                                          desc: 'Syncs slash commands' },
+      update_bot:        { params: '',                                          desc: 'Updates bot from GitHub' },
+      restart_bot:       { params: '',                                          desc: 'Restarts the bot process' },
+      update_server:     { params: '',                                          desc: 'Pulls latest server updates' },
+      backup:            { params: '',                                          desc: 'Performs a system backup' },
+    }
+  },
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Search function
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Searches the tool registry by keyword or category name.
+ * @param {string} query - keyword to search (e.g. "channels", "ban", "role color")
+ * @returns {string} - formatted tool list for AI consumption
+ */
+function searchTools(query) {
+  if (!query || typeof query !== 'string' || query.trim() === '') {
+    return listAllCategories();
+  }
+
+  const q       = query.toLowerCase().trim();
+  const results = {};
+
+  for (const [category, data] of Object.entries(REGISTRY)) {
+    // 1. Direct category name match
+    if (category.toLowerCase() === q || category.toLowerCase().startsWith(q)) {
+      results[category] = data.tools;
+      continue;
+    }
+
+    // 2. Category keyword match
+    const kwMatch = data.keywords.some(kw =>
+      kw.toLowerCase().includes(q) || q.includes(kw.toLowerCase())
+    );
+    if (kwMatch) {
+      results[category] = data.tools;
+      continue;
+    }
+
+    // 3. Individual tool name / description / params match
+    const matchedTools = {};
+    for (const [toolName, toolData] of Object.entries(data.tools)) {
+      if (
+        toolName.toLowerCase().includes(q) ||
+        toolData.desc.toLowerCase().includes(q) ||
+        toolData.params.toLowerCase().includes(q)
+      ) {
+        matchedTools[toolName] = toolData;
+      }
+    }
+    if (Object.keys(matchedTools).length > 0) {
+      results[category] = matchedTools;
+    }
+  }
+
+  if (Object.keys(results).length === 0) {
+    return [
+      `❌ No tools found for query: "${query}"`,
+      `Available categories: ${Object.keys(REGISTRY).join(', ')}`,
+      `Try: [search_tools: query=roles] or [search_tools: query=channels]`
+    ].join('\n');
+  }
+
+  return formatResults(results, query);
+}
+
+function formatResults(results, query) {
+  const lines = [
+    `🔍 TOOL SEARCH RESULTS — query: "${query}"`,
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+  ];
+
+  for (const [category, tools] of Object.entries(results)) {
+    lines.push(`\n📂 ${category.toUpperCase()} (${Object.keys(tools).length} tools):`);
+    for (const [name, data] of Object.entries(tools)) {
+      const paramStr = data.params ? `: ${data.params}` : '';
+      lines.push(`  [${name}${paramStr}]`);
+      lines.push(`    → ${data.desc}`);
+    }
+  }
+
+  lines.push('');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('Use the exact [tool_name: param=value] syntax shown above.');
+
+  return lines.join('\n');
+}
+
+function listAllCategories() {
+  const cats = Object.entries(REGISTRY).map(([name, data]) =>
+    `  ${name}: ${Object.keys(data.tools).length} tools`
+  );
+  return [
+    '📚 TOOL REGISTRY — All Categories:',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    ...cats,
+    '',
+    'Usage: [search_tools: query=CATEGORY_OR_KEYWORD]',
+    'Examples:',
+    '  [search_tools: query=roles]',
+    '  [search_tools: query=ban]',
+    '  [search_tools: query=schedule message]'
+  ].join('\n');
+}
+
+module.exports = { searchTools, REGISTRY };

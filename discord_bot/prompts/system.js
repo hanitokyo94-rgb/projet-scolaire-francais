@@ -82,12 +82,19 @@ Important notes:
    }
    Ensure it is valid JSON. The system will parse both bracket format and JSON format correctly.
 4. LANGUAGE COMPLIANCE: Along with the action block, include a friendly, short response in the target language (Arabic) informing the user that the action is being executed.
-5. NEVER INVENT ACTIONS: Only use action names that exist in <available_actions>. Never guess or fabricate action names.
+5. NEVER INVENT ACTIONS: Only use action names that exist in <available_actions>. If unsure, use search_tools first.
+6. USE search_tools WHEN NEEDED: If you do not know the exact tool name or its parameters, call:
+   [search_tools: query=KEYWORD]
+   before executing. The system will return the matching tools with exact params.
+   Examples: [search_tools: query=roles] · [search_tools: query=ban] · [search_tools: query=schedule]
+   Do NOT call search_tools more than once per task unless you need a completely different category.
 </tool_execution_rules>
 </action_syntax>
 
 <quick_ref>
 Most-used actions — always prioritize these when they match the request:
+
+META:        search_tools ← USE THIS when you are unsure which tool to use, or need exact params
 ROLES:       create_role · delete_role · assign_role · remove_role · rename_role · set_role_color · list_roles · role_info
 CHANNELS:    create_text_channel · create_voice_channel · create_category · delete_channel · rename_channel · lock_channel · unlock_channel · hide_channel · move_channel · nuke_channel
 MEMBERS:     kick · ban · unban · timeout · remove_timeout · warn · get_member_info · dm_member · set_nickname

@@ -333,6 +333,13 @@ class InfrastructureExecutor {
     async _sendDone(report) {}
 
     async runAction(action, params) {
+        // ── search_tools: meta-tool handled directly ──────────────────────────
+        if (action === 'search_tools') {
+            const { searchTools } = require('../tools/tool-registry');
+            const query = params.query || params.category || params.q || '';
+            return searchTools(query);
+        }
+
         const ActionTools = require('../index').ActionTools;
 
         // Try exact match

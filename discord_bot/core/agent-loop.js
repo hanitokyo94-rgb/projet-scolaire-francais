@@ -1,0 +1,266 @@
+'use strict';
+
+/**
+ * FLYT Agentic ReAct Loop
+ * ──────────────────────────────────────────────────────────────────────────
+ * نظام ReAct (Reason + Act): الـ AI ينفذ أداة، يرى النتيجة، يقرر الخطوة التالية.
+ *
+ * Flow:
+ *   1. AI يفكر ويختار أداة
+ *   2. النظام ينفذ الأداة
+ *   3. النتيجة ترجع للـ AI
+ *   4. AI يقرر: هل انتهت المهمة؟ أم يستدعي أداة أخرى؟
+ *   5. تكرار حتى الرد النهائي أو MAX_ITERATIONS
+ */
+
+const MAX_ITERATIONS = 8;
+const SEARCH_ACTION = 'search_tools';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Utility — Parser
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Removes tool call syntax from AI content, returning only human-readable text.
+ * @param {string} content
+ * @returns {string}
+ */
+function stripToolSyntax(content) {
+  if (!content) return '';
+  return content
+    .replace(/\[\w+:\s*[^\]]*\]/g, '')
+    .replace(/(?:```json\s*)?\{[\s\S]*?"action"\s*:\s*"\w+"[\s\S]*?\}(?:\s*```)?/g, '')
+    .trim();
+}
+
+/**
+ * Parses all tool calls from AI content.
+ * Supports: [action_name: param1=val1, param2="val2"] and JSON fallback.
+ * @param {string} aiContent
+ * @returns {Array<{ action: string, params: Object, raw: string }>}
+ */
+function parseToolCalls(aiContent) {
+  if (!aiContent) return [];
+  const calls = [];
+
+  // ── Bracket syntax ───────────────────────────────────────────────────────
+  const bracketRegex = /\[(\w+):\s*([^\]]*)\]/g;
+  let m;
+  while ((m = bracketRegex.exec(aiContent)) !== null) {
+    const params = {};
+    // Match both quoted values param="value with spaces" and unquoted param=value
+    const paramRegex = /(\w+)\s*=\s*(?:"([^"]*)"|((?:[^,\]"\\]|\\.)*))/g;
+    let pm;
+    while ((pm = paramRegex.exec(m[2])) !== null) {
+      const key = pm[1].trim();
+      const val = (pm[2] !== undefined ? pm[2] : pm[3]).trim();
+      if (key) params[key] = val;
+    }
+    calls.push({ action: m[1], params, raw: m[0] });
+  }
+
+  // ── JSON fallback (for models that output JSON instead of brackets) ───────
+  if (calls.length === 0) {
+    const jsonRegex = /(?:```json\s*)?\{[\s\S]*?"action"\s*:\s*"(\w+)"[\s\S]*?\}(?:\s*```)?/g;
+    while ((m = jsonRegex.exec(aiContent)) !== null) {
+      try {
+        const start = m[0].indexOf('{');
+        const end = m[0].lastIndexOf('}') + 1;
+        const obj = JSON.parse(m[0].slice(start, end));
+        const { action, ...params } = obj;
+        if (action) calls.push({ action, params, raw: m[0] });
+      } catch { /* invalid JSON — skip */ }
+    }
+  }
+
+  return calls;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
+function buildParamStr(params) {
+  return Object.entries(params || {}).map(([k, v]) => `${k}=${v}`).join(', ');
+}
+
+async function safeUpdateStatus(statusMsg, text) {
+  if (!statusMsg || !text) return;
+  try { await statusMsg.edit(text); } catch { /* message may have been deleted */ }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main Loop
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Runs the ReAct agentic loop.
+ *
+ * @param {Object} opts
+ * @param {Array}  opts.history         - Conversation history (userMsg included, no first AI response yet)
+ * @param {Object} opts.message         - Discord Message object
+ * @param {string} opts.plan            - Subscription plan: 'free' | 'PRO' | 'MAX'
+ * @param {string} opts.language        - Response language code
+ * @param {Object} [opts.statusMsg]     - Discord Message to edit with progress updates (nullable)
+ * @param {string} [opts.firstAIContent]- First AI response already obtained (to avoid extra API call)
+ *
+ * @returns {Promise<{ finalContent: string, history: Array, report: Object|null }>}
+ */
+async function runAgentLoop({ history, message, plan, language, statusMsg = null, firstAIContent = null }) {
+  const { askAI } = require('../services/ai.service');
+  const { searchTools } = require('../tools/tool-registry');
+  const InfrastructureExecutor = require('./executor');
+
+  const loopHistory = [...history];   // working copy — we'll push to this
+  let iteration = 0;
+  let lastReport = null;
+  let pendingContent = firstAIContent; // Iteration 1 uses this if provided
+
+  // ─── Loop ─────────────────────────────────────────────────────────────────
+  while (iteration < MAX_ITERATIONS) {
+    iteration++;
+    console.log(`[AgentLoop] ── Iteration ${iteration}/${MAX_ITERATIONS} ──`);
+
+    // ── Step 1: Get AI response ──────────────────────────────────────────────
+    let aiContent;
+    if (pendingContent !== null) {
+      aiContent = pendingContent;
+      pendingContent = null; // only use once
+      console.log(`[AgentLoop] Using pre-fetched response (${aiContent.length} chars)`);
+    } else {
+      try {
+        const aiMsg = await askAI(loopHistory, message, plan, language);
+        aiContent = aiMsg?.content || '';
+      } catch (err) {
+        console.error(`[AgentLoop] askAI error at iteration ${iteration}:`, err.message);
+        return {
+          finalContent: `⚠️ حدث خطأ في الاتصال بالنموذج: ${err.message}`,
+          history: loopHistory,
+          report: lastReport,
+        };
+      }
+    }
+
+    // ── Step 2: Parse tool calls ─────────────────────────────────────────────
+    const toolCalls = parseToolCalls(aiContent);
+    const textPart = stripToolSyntax(aiContent);
+
+    console.log(`[AgentLoop] Detected ${toolCalls.length} tool call(s): ${toolCalls.map(t => t.action).join(', ') || 'none'}`);
+
+    // ── Step 3: No tools → Final response ───────────────────────────────────
+    if (toolCalls.length === 0) {
+      loopHistory.push({ role: 'assistant', content: aiContent });
+      console.log(`[AgentLoop] Final response at iteration ${iteration}`);
+      return { finalContent: aiContent, history: loopHistory, report: lastReport };
+    }
+
+    // ── Step 4: Handle search_tools ─────────────────────────────────────────
+    const searchCall = toolCalls.find(t => t.action === SEARCH_ACTION);
+    if (searchCall) {
+      const query = searchCall.params.query
+        || searchCall.params.category
+        || searchCall.params.q
+        || '';
+      console.log(`[AgentLoop] search_tools("${query}")`);
+
+      const searchResult = searchTools(query);
+      await safeUpdateStatus(
+        statusMsg,
+        `${textPart || '⚙️ جاري البحث...'}\n-# 🔍 searching tools for: ${query}`
+      );
+
+      // Feed results back to AI
+      loopHistory.push({ role: 'assistant', content: aiContent });
+      loopHistory.push({
+        role: 'user',
+        content: [
+          `[TOOL_RESULT: search_tools(query=${query})]`,
+          searchResult,
+          `[/TOOL_RESULT]`,
+          `Now use the appropriate tools from the results above to complete the user's request.`,
+          `Do NOT call search_tools again unless you need a completely different category.`
+        ].join('\n'),
+      });
+      continue; // Back to AI
+    }
+
+    // ── Step 5: Execute regular tools ───────────────────────────────────────
+    const regularCalls = toolCalls.filter(t => t.action !== SEARCH_ACTION);
+    if (regularCalls.length === 0) {
+      // Edge case: no regular tools left
+      loopHistory.push({ role: 'assistant', content: aiContent });
+      return { finalContent: aiContent, history: loopHistory, report: lastReport };
+    }
+
+    // Update progress indicator
+    const actionLabel = regularCalls.map(c => c.action.replace(/_/g, ' ')).join(' + ');
+    await safeUpdateStatus(
+      statusMsg,
+      `${textPart ? textPart + '\n' : ''}-# <a:emoji_1:1454482109380034725> executing: ${actionLabel}...`
+    );
+
+    // Build executor plan
+    const plan_steps = regularCalls.map((c, i) => ({
+      id: `loop${iteration}_s${i + 1}`,
+      action: c.action,
+      params: c.params,
+    }));
+
+    // Execute
+    let report = null;
+    let resultText = '';
+
+    try {
+      const executor = new InfrastructureExecutor(message, message.client);
+      report = await executor.execute({ plan: plan_steps, mode: 'agent' });
+      lastReport = report;
+
+      const successCount = report.steps.filter(s => s.status === 'success').length;
+      const allOk = successCount === report.steps.length;
+
+      // Build result text for AI
+      const resultLines = report.steps.map((step, i) => {
+        const call = regularCalls[i];
+        const ok = step.status === 'success';
+        const ps = buildParamStr(call?.params);
+        const outcome = step.result || step.error || (ok ? 'done' : 'unknown error');
+        return `${ok ? '✅' : '❌'} ${call?.action}(${ps}) → ${outcome}`;
+      });
+
+      resultText = [
+        `[TOOL_RESULTS] ${successCount}/${report.steps.length} succeeded`,
+        ...resultLines,
+        `[/TOOL_RESULTS]`,
+        allOk
+          ? `All done. If the task is fully complete, give a brief final confirmation to the user in Arabic. If more steps are needed, continue.`
+          : `Some steps failed. Review and decide: retry, use alternative approach, or inform the user.`,
+      ].join('\n');
+
+      console.log(`[AgentLoop] Executed ${successCount}/${report.steps.length} successfully`);
+
+    } catch (err) {
+      console.error(`[AgentLoop] Executor error at iteration ${iteration}:`, err.message);
+      resultText = [
+        `[TOOL_RESULTS] 0/${regularCalls.length} succeeded`,
+        `❌ ${regularCalls.map(c => c.action).join('+')} → Error: ${err.message}`,
+        `[/TOOL_RESULTS]`,
+        `Execution threw an error. Inform the user or try a different approach.`,
+      ].join('\n');
+    }
+
+    // Push this iteration to history
+    loopHistory.push({ role: 'assistant', content: aiContent });
+    loopHistory.push({ role: 'user', content: resultText });
+
+  } // end while
+
+  // ── Max iterations reached ───────────────────────────────────────────────
+  console.warn(`[AgentLoop] Max iterations (${MAX_ITERATIONS}) reached`);
+  return {
+    finalContent: '✅ تم تنفيذ المهام!',
+    history: loopHistory,
+    report: lastReport,
+  };
+}
+
+module.exports = { runAgentLoop, parseToolCalls, stripToolSyntax };
