@@ -303,9 +303,9 @@ async function askAI(messages, context, plan = 'free', language = 'ar') {
     const result = await executeWithFallback({
       messages: finalMessages,
       isVip,
-      temperature: 0.2,
+      temperature: 0.15,
       maxTokens,
-      topP: 0.9,
+      topP: 0.85,
     });
     return result.msg;
   } catch (e) {
