@@ -17,7 +17,10 @@ export async function registerRoutes(
   console.log("\x1b[36m%s\x1b[0m", "┌──────────────────────────────────────────────────┐");
   console.log("\x1b[36m%s\x1b[0m", "│             TOKYO AI SYSTEM STARTUP              │");
   console.log("\x1b[36m%s\x1b[0m", "├──────────────────────────────────────────────────┤");
-  console.log("\x1b[36m%s\x1b[0m", `│  Dashboard:  http://localhost:5000               │`);
+  const port = process.env.PORT || "1096";
+  const url = `http://localhost:${port}`;
+  const padding = " ".repeat(50 - 14 - url.length);
+  console.log("\x1b[36m%s\x1b[0m", `│  Dashboard:  ${url}${padding}│`);
   
   if (missingKeys.length > 0) {
     console.log("\x1b[31m%s\x1b[0m", `│  Config:     Missing ${missingKeys.length} Keys!              │`);

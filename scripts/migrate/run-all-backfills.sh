@@ -25,6 +25,7 @@ SCRIPTS=(
   "backfill-redeem-codes.ts"
   "backfill-streaming-subs.ts"
   "backfill-users.ts"
+  "backfill-interactions.ts"
 )
 
 FAILED=0
