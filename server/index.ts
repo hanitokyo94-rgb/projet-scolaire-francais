@@ -522,8 +522,9 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
   }
 
   const port = parseInt(process.env.PORT || "1096", 10);
+  const host = process.env.HOST || "0.0.0.0";
   httpServer.listen(
-    { port, host: "127.0.0.1", reusePort: true },
+    { port, host, reusePort: true },
     () => {
       log(`serving on port ${port}`);
       startupComplete = true;

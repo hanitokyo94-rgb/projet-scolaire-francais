@@ -28,7 +28,7 @@ export default function GuildTicker() {
         {doubled.map((g, i) => (
           <div key={`${g.id}-${i}`} className="flex items-center gap-3.5 flex-shrink-0 px-5">
             {g.icon ? (
-              <img src={`https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${g.icon.startsWith("a_") ? "gif" : "png"}?size=64`}
+              <img src={g.icon}
                 alt={g.name} className="w-8 h-8 rounded-full object-cover" style={{ boxShadow: "0 0 0 2px rgba(0,0,0,0.06)" }} />
             ) : (
               <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: "rgba(0,0,0,0.06)", color: "rgba(0,0,0,0.3)" }}>
