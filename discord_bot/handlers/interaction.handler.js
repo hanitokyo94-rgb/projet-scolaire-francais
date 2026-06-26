@@ -149,7 +149,7 @@ module.exports = function (client, state) {
     try {
       const cleanInitial = (data.initialContent || '').replace(/\[\w+:\s*[^\]]+\]/g, '').trim();
       if (action === 'approve') {
-        await interaction.update({ content: `${cleanInitial}\n\n⏳ جاري تنفيذ الإجراء المعتمد...`, components: [] });
+        await interaction.update({ content: `${cleanInitial}\n\n<a:loading_tik:1519369614067499160> جاري تنفيذ الإجراء المعتمد...`, components: [] });
         try {
           const Executor = require('../core/executor');
           const executor = new Executor(data.message, client);

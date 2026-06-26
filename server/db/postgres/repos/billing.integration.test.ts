@@ -56,7 +56,7 @@ describe("PG Billing Flow", () => {
       CREATE TABLE IF NOT EXISTS user_balances (
         user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
         balance NUMERIC(18,6) NOT NULL DEFAULT 0,
-        currency NUMERIC(18,6) NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'USD',
         version INTEGER NOT NULL DEFAULT 0,
         updated_at TIMESTAMPTZ DEFAULT NOW()
       );
@@ -71,7 +71,7 @@ describe("PG Billing Flow", () => {
   it("transactional purchase with SELECT FOR UPDATE", async () => {
     const [user] = await db.insert(users).values({ discordId: "d1", username: "test" }).returning();
     await db.insert(plans).values({ code: "pro", name: "Pro", features: "{}" });
-    await db.insert(userBalances).values({ userId: user.id, balance: "100", currency: "0" });
+    await db.insert(userBalances).values({ userId: user.id, balance: "100", currency: "USD" });
 
     const idempotencyKey = "purchase:1";
 

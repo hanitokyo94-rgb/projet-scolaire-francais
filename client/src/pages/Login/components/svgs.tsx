@@ -1,4 +1,4 @@
-import { ORANGE, DARK_CARD, PEACH, DARK, GRAY_CARD } from "../constants";
+import { ORANGE } from "../constants";
 
 export function AgentChatSVG() {
   return (
@@ -50,98 +50,80 @@ export function DiscordBotSVG() {
   );
 }
 
-export function CodexSVG() {
+export function ProtectionSVG() {
   return (
     <svg viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-      <rect x="10" y="10" width="130" height="180" rx="14" fill="rgba(0,0,0,0.06)" stroke="rgba(0,0,0,0.1)" strokeWidth="1"/>
-      <rect x="10" y="10" width="130" height="26" rx="14" fill="rgba(0,0,0,0.05)"/>
-      <rect x="10" y="28" width="130" height="8" fill="rgba(0,0,0,0.05)"/>
-      <text x="75" y="28" fill="rgba(0,0,0,0.3)" fontSize="8" textAnchor="middle" fontFamily="system-ui" fontWeight="600">Drox Codex</text>
-      <rect x="18" y="48" width="114" height="20" rx="10" fill="rgba(0,0,0,0.07)"/>
-      <text x="26" y="62" fill="rgba(0,0,0,0.45)" fontSize="8" fontFamily="system-ui">ابنِ موقع portfolio</text>
-      <rect x="18" y="75" width="114" height="44" rx="10" fill={ORANGE} fillOpacity="0.12" stroke={ORANGE} strokeWidth="0.8" strokeOpacity="0.3"/>
-      <rect x="26" y="83" width="70" height="5" rx="2.5" fill={ORANGE} fillOpacity="0.5"/>
-      <rect x="26" y="93" width="95" height="4" rx="2" fill="rgba(0,0,0,0.1)"/>
-      <rect x="26" y="102" width="80" height="4" rx="2" fill="rgba(0,0,0,0.08)"/>
-      {["index.html","style.css","app.js"].map((f,i) => (
-        <g key={f}>
-          <circle cx="22" cy={132 + i * 16} r="4" fill={i === 0 ? "#22c55e" : i === 1 ? ORANGE : "rgba(0,0,0,0.1)"}/>
-          <text x="30" y={136 + i * 16} fill="rgba(0,0,0,0.4)" fontSize="7" fontFamily="monospace">{f}</text>
+      <rect x="10" y="10" width="280" height="180" rx="16" fill="rgba(0,0,0,0.05)" stroke="rgba(0,0,0,0.08)" strokeWidth="1"/>
+      <rect x="10" y="10" width="280" height="28" rx="16" fill="rgba(0,0,0,0.04)"/>
+      <rect x="10" y="28" width="280" height="12" fill="rgba(0,0,0,0.04)"/>
+      <text x="26" y="29" fill="rgba(0,0,0,0.4)" fontSize="9" fontFamily="system-ui" fontWeight="600">سجل الحماية</text>
+      <circle cx="262" cy="24" r="6" fill="#22c55e" fillOpacity="0.85"/>
+      <text x="262" y="27" fill="white" fontSize="7" textAnchor="middle" fontWeight="700">✓</text>
+      {/* Shield */}
+      <path d="M150 52 l30 12 0 26 c0 22 -14 34 -30 42 c-16 -8 -30 -20 -30 -42 l0 -26 z"
+        fill={ORANGE} fillOpacity="0.12" stroke={ORANGE} strokeWidth="1.5"/>
+      <path d="M140 92 l7 8 14 -16" stroke={ORANGE} strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+      {/* Log entry */}
+      <rect x="22" y="150" width="256" height="30" rx="8" fill="rgba(0,0,0,0.04)"/>
+      <circle cx="38" cy="165" r="5" fill="#E53E3E" fillOpacity="0.8"/>
+      <text x="50" y="162" fill="rgba(0,0,0,0.55)" fontSize="8" fontFamily="system-ui" fontWeight="600">حظر سبام · إزالة رابط مشبوه</text>
+      <text x="50" y="173" fill="rgba(0,0,0,0.3)" fontSize="7" fontFamily="system-ui">الحماية نشطة · 0 تهديدات الآن</text>
+    </svg>
+  );
+}
+
+export function TicketsSVG() {
+  return (
+    <svg viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+      <rect x="14" y="14" width="272" height="172" rx="16" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)" strokeWidth="1"/>
+      <rect x="14" y="14" width="272" height="30" rx="16" fill="rgba(255,255,255,0.06)"/>
+      <rect x="14" y="30" width="272" height="14" fill="rgba(255,255,255,0.06)"/>
+      <text x="30" y="33" fill="rgba(255,255,255,0.7)" fontSize="9" fontFamily="system-ui" fontWeight="600">نظام التذاكر</text>
+      {/* Open ticket card */}
+      <rect x="26" y="56" width="248" height="40" rx="10" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+      <circle cx="46" cy="76" r="9" fill="rgba(255,255,255,0.2)"/>
+      <text x="46" y="80" fill="white" fontSize="9" textAnchor="middle" fontWeight="700">A</text>
+      <rect x="62" y="66" width="90" height="6" rx="3" fill="rgba(255,255,255,0.45)"/>
+      <rect x="62" y="78" width="140" height="5" rx="2.5" fill="rgba(255,255,255,0.2)"/>
+      <rect x="226" y="68" width="40" height="16" rx="8" fill="white" fillOpacity="0.9"/>
+      <text x="246" y="80" fill={ORANGE} fontSize="8" textAnchor="middle" fontFamily="system-ui" fontWeight="700">مفتوح</text>
+      {/* Buttons row */}
+      {["استلام", "إغلاق", "أرشفة"].map((b, i) => (
+        <g key={b}>
+          <rect x={26 + i * 84} y="110" width="76" height="26" rx="13" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.22)" strokeWidth="1"/>
+          <text x={64 + i * 84} y="127" fill="white" fontSize="9" textAnchor="middle" fontFamily="system-ui" fontWeight="600">{b}</text>
         </g>
       ))}
-      <rect x="148" y="10" width="142" height="180" rx="14" fill={DARK_CARD}/>
-      <rect x="148" y="10" width="142" height="22" rx="14" fill="#2A2A2A"/>
-      <rect x="148" y="24" width="142" height="8" fill="#2A2A2A"/>
-      <rect x="156" y="42" width="70" height="5" rx="2.5" fill="rgba(255,255,255,0.15)"/>
-      <rect x="156" y="53" width="110" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
-      <rect x="156" y="63" width="90" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
-      <rect x="156" y="80" width="120" height="60" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-      <text x="170" y="100" fill="rgba(255,255,255,0.5)" fontSize="7" fontFamily="monospace">{'const App = () => ('}</text>
-      <text x="170" y="114" fill="rgba(255,255,255,0.3)" fontSize="7" fontFamily="monospace">&lt;h1&gt;Hello World&lt;/h1&gt;</text>
-      <text x="170" y="128" fill="rgba(255,255,255,0.5)" fontSize="7" fontFamily="monospace">);</text>
-      <rect x="156" y="151" width="124" height="20" rx="10" fill="#22c55e" fillOpacity="0.15"/>
-      <text x="170" y="165" fill="#22c55e" fontSize="7" fontFamily="system-ui" fontWeight="600">Live preview ↗</text>
-      <rect x="148" y="172" width="142" height="18" rx="0" fill="rgba(255,255,255,0.03)"/>
+      {/* Transcript line */}
+      <rect x="26" y="150" width="248" height="24" rx="8" fill="rgba(255,255,255,0.08)"/>
+      <circle cx="42" cy="162" r="4" fill="white" fillOpacity="0.7"/>
+      <text x="54" y="166" fill="rgba(255,255,255,0.65)" fontSize="8" fontFamily="system-ui">حفظ نسخة المحادثة تلقائياً ✓</text>
     </svg>
   );
 }
 
-export function WebsiteSVG() {
-  return (
-    <svg viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-      <rect x="10" y="10" width="280" height="180" rx="14" fill="rgba(0,0,0,0.05)" stroke="rgba(0,0,0,0.08)" strokeWidth="1"/>
-      <rect x="10" y="10" width="280" height="24" rx="14" fill="rgba(0,0,0,0.03)"/>
-      <rect x="10" y="24" width="280" height="10" fill="rgba(0,0,0,0.03)"/>
-      <circle cx="36" cy="22" r="5" fill="rgba(0,0,0,0.04)" stroke="rgba(0,0,0,0.06)" strokeWidth="1"/>
-      <rect x="48" y="16" width="120" height="12" rx="6" fill="rgba(0,0,0,0.04)"/>
-      <rect x="48" y="18" width="40" height="3" rx="1.5" fill="rgba(0,0,0,0.2)"/>
-      <rect x="48" y="24" width="80" height="2" rx="1" fill="rgba(0,0,0,0.06)"/>
-      <rect x="60" y="48" width="180" height="12" rx="6" fill="rgba(0,0,0,0.06)"/>
-      <rect x="60" y="48" width="100" height="3" rx="1.5" fill="rgba(0,0,0,0.2)"/>
-      <rect x="60" y="54" width="140" height="3" rx="1.5" fill="rgba(0,0,0,0.08)"/>
-      <rect x="60" y="72" width="180" height="24" rx="8" fill={ORANGE} fillOpacity="0.08" stroke={ORANGE} strokeWidth="0.8" strokeOpacity="0.2"/>
-      <text x="80" y="88" fill={ORANGE} fontSize="9" fontFamily="system-ui" fontWeight="600">Your portfolio is ready!</text>
-      <rect x="60" y="108" width="180" height="5" rx="2.5" fill="rgba(0,0,0,0.08)"/>
-      <rect x="60" y="120" width="160" height="5" rx="2.5" fill="rgba(0,0,0,0.06)"/>
-      <rect x="60" y="132" width="170" height="5" rx="2.5" fill="rgba(0,0,0,0.05)"/>
-      <rect x="60" y="144" width="120" height="5" rx="2.5" fill={ORANGE} fillOpacity="0.3"/>
-      <rect x="60" y="156" width="60" height="5" rx="2.5" fill="rgba(0,0,0,0.1)"/>
-    </svg>
-  );
-}
-
-export function InfraSVG() {
+export function LevelsSVG() {
   return (
     <svg viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
       <rect x="12" y="12" width="276" height="176" rx="16" fill="rgba(0,0,0,0.05)" stroke="rgba(0,0,0,0.08)" strokeWidth="1"/>
       <rect x="12" y="12" width="276" height="28" rx="16" fill="rgba(0,0,0,0.04)"/>
       <rect x="12" y="28" width="276" height="12" fill="rgba(0,0,0,0.04)"/>
-      <circle cx="30" cy="26" r="4" fill="rgba(0,0,0,0.1)"/>
-      <circle cx="44" cy="26" r="4" fill="rgba(0,0,0,0.1)"/>
-      <circle cx="58" cy="26" r="4" fill="rgba(0,0,0,0.1)"/>
-      <rect x="72" y="18" width="60" height="16" rx="8" fill={ORANGE} fillOpacity="0.15"/>
-      <text x="102" y="30" fill={ORANGE} fontSize="8" textAnchor="middle" fontFamily="monospace" fontWeight="600">bot.js</text>
-      <rect x="136" y="18" width="60" height="16" rx="8" fill="rgba(0,0,0,0.05)"/>
-      <text x="166" y="30" fill="rgba(0,0,0,0.3)" fontSize="8" textAnchor="middle" fontFamily="monospace">index.js</text>
+      <text x="28" y="29" fill="rgba(0,0,0,0.4)" fontSize="9" fontFamily="system-ui" fontWeight="600">لوحة المتصدرين</text>
       {[
-        { indent: 0, w: 80, c: "#5865F2", o: 0.7 },
-        { indent: 16, w: 100, c: "rgba(0,0,0,0.15)", o: 1 },
-        { indent: 16, w: 130, c: ORANGE, o: 0.6 },
-        { indent: 16, w: 90, c: "rgba(0,0,0,0.15)", o: 1 },
-        { indent: 16, w: 110, c: "#22c55e", o: 0.6 },
-        { indent: 16, w: 80, c: "rgba(0,0,0,0.1)", o: 1 },
-        { indent: 0, w: 60, c: "rgba(0,0,0,0.2)", o: 1 },
-        { indent: 16, w: 120, c: ORANGE, o: 0.5 },
-        { indent: 16, w: 90, c: "rgba(0,0,0,0.12)", o: 1 },
-      ].map((l, i) => (
-        <rect key={i} x={20 + l.indent} y={50 + i * 13} width={l.w} height="5" rx="2.5" fill={l.c} fillOpacity={l.o}/>
+        { rank: "1", w: 230, lvl: "Lv 42", medal: "#F59E0B" },
+        { rank: "2", w: 180, lvl: "Lv 37", medal: "#9CA3AF" },
+        { rank: "3", w: 140, lvl: "Lv 29", medal: "#B45309" },
+        { rank: "4", w: 110, lvl: "Lv 21", medal: "rgba(0,0,0,0.15)" },
+      ].map((r, i) => (
+        <g key={i}>
+          <circle cx="30" cy={62 + i * 32} r="9" fill={r.medal} fillOpacity={i < 3 ? 0.9 : 0.5}/>
+          <text x="30" y={66 + i * 32} fill={i < 3 ? "white" : "rgba(0,0,0,0.4)"} fontSize="9" textAnchor="middle" fontWeight="700">{r.rank}</text>
+          <circle cx="52" cy={62 + i * 32} r="8" fill="rgba(0,0,0,0.08)"/>
+          <rect x="66" y={56 + i * 32} width={r.w * 0.5} height="12" rx="6" fill={ORANGE} fillOpacity={0.18 + (3 - i) * 0.06}/>
+          <rect x="66" y={56 + i * 32} width={r.w * 0.5} height="12" rx="6" fill="none" stroke={ORANGE} strokeWidth="0.8" strokeOpacity="0.3"/>
+          <text x="72" y={65 + i * 32} fill="rgba(0,0,0,0.5)" fontSize="7.5" fontFamily="system-ui" fontWeight="600">{r.lvl}</text>
+        </g>
       ))}
-      <rect x="12" y="164" width="276" height="24" rx="0" fill="rgba(0,0,0,0.04)"/>
-      <rect x="12" y="164" width="276" height="3" fill="rgba(0,0,0,0.05)"/>
-      <circle cx="28" cy="176" r="4" fill="#22c55e" fillOpacity="0.8"/>
-      <text x="38" y="180" fill="rgba(0,0,0,0.3)" fontSize="7.5" fontFamily="system-ui">Bot Online · 42ms</text>
-      <rect x="220" y="169" width="56" height="14" rx="7" fill={ORANGE} fillOpacity="0.15"/>
-      <text x="248" y="180" fill={ORANGE} fontSize="7.5" textAnchor="middle" fontFamily="system-ui" fontWeight="600">نشر ✓</text>
     </svg>
   );
 }

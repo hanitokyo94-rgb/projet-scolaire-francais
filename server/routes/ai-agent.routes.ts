@@ -1359,7 +1359,7 @@ export function registerAiAgentRoutes(app: Express) {
     const token = auth.split(" ")[1];
     const user = await getSessionUser(token);
     if (!user) return res.status(401).json({ error: "Unauthorized" });
-    const discordToken = getDiscordToken(token);
+    const discordToken = await getDiscordToken(token);
     if (!discordToken) return res.status(401).json({ error: "No Discord token" });
 
     const { message, guildId, guildName, conversationId, history = [], stream } = req.body;

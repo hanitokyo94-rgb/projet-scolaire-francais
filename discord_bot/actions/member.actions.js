@@ -1,32 +1,46 @@
-const { resolveRole, resolveChannel } = require('../utils/helpers');
+const { resolveRole, resolveChannel, mem } = require('../utils/helpers');
 
 module.exports = {
   kick_member: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     await member.kick(p.reason || 'تم الطرد بواسطة Flyt');
     return `👢 تم طرد **${member.user.username}** من السيرفر`;
   },
 
   ban_member: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     const days = parseInt(p.deleteMessageDays) || 0;
     const reason = p.reason || 'تم الحظر بواسطة Flyt';
+    const targetId = member ? member.id : p.userId;
     if (member) {
       await member.ban({ deleteMessageSeconds: days * 86400, reason });
     } else {
-      await msg.guild.bans.create(p.userId, { deleteMessageSeconds: days * 86400, reason });
+      await msg.guild.bans.create(targetId, { deleteMessageSeconds: days * 86400, reason });
     }
-    return `🔨 تم حظر <@${p.userId}> من السيرفر`;
+    return `🔨 تم حظر <@${targetId}> من السيرفر`;
   },
 
   unban_member: async (msg, p) => {
-    await msg.guild.bans.remove(p.userId, p.reason || 'تم إلغاء الحظر');
-    return `✅ تم إلغاء حظر <@${p.userId}>`;
+    let targetId = p.userId;
+    if (p.userId && !/^\d{17,20}$/.test(p.userId)) {
+      const bans = await msg.guild.bans.fetch().catch(() => null);
+      if (bans) {
+        const searchStr = String(p.userId).replace(/^@/, '').toLowerCase();
+        const found = bans.find(b => 
+          b.user.id === searchStr ||
+          b.user.username.toLowerCase() === searchStr ||
+          b.user.tag?.toLowerCase() === searchStr
+        );
+        if (found) targetId = found.user.id;
+      }
+    }
+    await msg.guild.bans.remove(targetId, p.reason || 'تم إلغاء الحظر');
+    return `✅ تم إلغاء حظر <@${targetId}>`;
   },
 
   timeout_member: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     const minutes = parseInt(p.minutes) || 10;
     await member.timeout(minutes * 60 * 1000, p.reason || 'تم الإسكات بواسطة Flyt');
@@ -34,7 +48,7 @@ module.exports = {
   },
 
   remove_timeout: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     await member.timeout(null);
     return `🔊 تم إلغاء الإسكات عن **${member.user.username}**`;
@@ -45,7 +59,7 @@ module.exports = {
   },
 
   move_member: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     const target = resolveChannel(msg, p.channelId);
     if (!target || target.type !== 2) throw new Error('القناة المستهدفة ليست صوتية');
@@ -67,7 +81,7 @@ module.exports = {
   },
 
   disconnect_member: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     if (member.voice.channelId) {
       await member.voice.disconnect();
@@ -77,42 +91,42 @@ module.exports = {
   },
 
   mute_member: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     await member.voice.setMute(true);
     return `🔇 تم كتم **${member.user.username}** في الصوت`;
   },
 
   unmute_member: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     await member.voice.setMute(false);
     return `🔊 تم إلغاء كتم **${member.user.username}** في الصوت`;
   },
 
   deafen_member: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     await member.voice.setDeaf(true);
     return `🙉 تم إصماع **${member.user.username}** في الصوت`;
   },
 
   undeafen_member: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     await member.voice.setDeaf(false);
     return `🙉 تم إلغاء إصماع **${member.user.username}** في الصوت`;
   },
 
   set_nickname: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     await member.setNickname(p.nickname || p.name || '');
     return `✏️ تم تغيير اللقب لـ **${member.user.username}**`;
   },
 
   reset_nickname: async (msg, p) => {
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
     if (!member) throw new Error('العضو غير موجود');
     await member.setNickname(null);
     return `🔄 تم إعادة تعيين اللقب لـ **${member.user.username}**`;
@@ -127,9 +141,9 @@ module.exports = {
   },
 
   user_info: async (msg, p) => {
-    const user = await msg.client.users.fetch(p.userId).catch(() => null);
+    const member = await mem(msg.guild, p.userId);
+    const user = member ? member.user : (await msg.client.users.fetch(p.userId).catch(() => null));
     if (!user) throw new Error('المستخدم غير موجود');
-    const member = await msg.guild.members.fetch(p.userId).catch(() => null);
     const roles = member ? member.roles.cache.filter(r => r.name !== '@everyone').map(r => r.name).join(', ') || 'بدون رتب' : 'غير موجود في السيرفر';
     const joined = member ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:R>` : 'غير موجود';
     return [
@@ -143,7 +157,8 @@ module.exports = {
   },
 
   avatar: async (msg, p) => {
-    const user = await msg.client.users.fetch(p.userId || p.user).catch(() => null);
+    const member = await mem(msg.guild, p.userId || p.user);
+    const user = member ? member.user : (await msg.client.users.fetch(p.userId || p.user).catch(() => null));
     if (!user) throw new Error('المستخدم غير موجود');
     return user.displayAvatarURL({ size: 2048, extension: 'png' });
   },

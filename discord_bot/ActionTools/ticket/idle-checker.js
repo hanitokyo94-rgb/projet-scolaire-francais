@@ -20,8 +20,8 @@ try {
     withLock = require('../../../shared/redis/locks.js').withLock;
 } catch { /* not yet available */ }
 
-function updateLastMessage(guildId, channelId, userId) {
-    const tickets = loadTickets();
+async function updateLastMessage(guildId, channelId, userId) {
+    const tickets = await loadTickets();
     const guildData = tickets[guildId];
     if (!guildData?.activeTickets?.[channelId]) return;
 
@@ -41,12 +41,12 @@ function updateLastMessage(guildId, channelId, userId) {
 
     guildData.activeTickets[channelId] = ticketData;
     tickets[guildId] = guildData;
-    saveTickets(tickets);
+    await saveTickets(tickets);
 }
 
 async function processGuildIdleTickets(client, guildId) {
     const run = async () => {
-        const tickets = loadTickets();
+        const tickets = await loadTickets();
         const now = Date.now();
         const guildData = tickets[guildId];
         if (!guildData) return;
@@ -76,14 +76,14 @@ async function processGuildIdleTickets(client, guildId) {
                     activeTickets[channelId] = ticketData;
                     guildData.activeTickets = activeTickets;
                     tickets[guildId] = guildData;
-                    saveTickets(tickets);
+                    await saveTickets(tickets);
 
                     try {
                         await channel.send({ content: `⏰ **إغلاق تلقائي** — لم يكن هناك نشاط خلال **2 ساعة**. سيتم إغلاقها تلقائياً خلال **5 دقائق**.` });
                     } catch {}
 
                     setTimeout(async () => {
-                        const fresh = loadTickets();
+                        const fresh = await loadTickets();
                         const td = fresh[guildId]?.activeTickets?.[channelId];
                         if (!td) return;
                         const lastCheck = td.lastMessageAt || td.openedAt;
@@ -94,7 +94,7 @@ async function processGuildIdleTickets(client, guildId) {
                             await channel.delete();
                         } catch {}
                         delete fresh[guildId].activeTickets[channelId];
-                        saveTickets(fresh);
+                        await saveTickets(fresh);
                     }, 5 * 60 * 1000);
                     continue;
                 }
@@ -129,10 +129,10 @@ async function processGuildIdleTickets(client, guildId) {
                     activeTickets[channelId] = ticketData;
                     guildData.activeTickets = activeTickets;
                     tickets[guildId] = guildData;
-                    saveTickets(tickets);
+                    await saveTickets(tickets);
 
                     setTimeout(async () => {
-                        const fresh = loadTickets();
+                        const fresh = await loadTickets();
                         const td = fresh[guildId]?.activeTickets?.[channelId];
                         if (!td) return;
                         const freshSupport = td.supportRespondedAt;
@@ -149,7 +149,7 @@ async function processGuildIdleTickets(client, guildId) {
                             }
                         } catch {}
                         delete fresh[guildId].activeTickets[channelId];
-                        saveTickets(fresh);
+                        await saveTickets(fresh);
                     }, OWNER_WAIT_NOTIFY);
                 }
             } catch (e) {
@@ -159,7 +159,7 @@ async function processGuildIdleTickets(client, guildId) {
 
         guildData.activeTickets = activeTickets;
         tickets[guildId] = guildData;
-        saveTickets(tickets);
+        await saveTickets(tickets);
     };
 
     // Use distributed lock if available, else run directly
@@ -185,7 +185,7 @@ function startIdleChecker(client) {
 
     // Fallback: local interval (single-instance only)
     setInterval(async () => {
-        const tickets = loadTickets();
+        const tickets = await loadTickets();
         const guildIds = Object.keys(tickets);
         for (const guildId of guildIds) {
             try {

@@ -1,6 +1,11 @@
 import crypto from "crypto";
 import dotenv from "dotenv";
 import { repos } from "../../shared/repos/registry.js";
+import {
+  setSession as redisSetSession,
+  getSession as redisGetSession,
+  deleteSession as redisDeleteSession,
+} from "../db/redis/session-store.js";
 
 dotenv.config();
 
@@ -26,8 +31,14 @@ export function sanitizeUser(user: User): Partial<User> {
   return safeUser;
 }
 
-// In-memory token store: sessionToken → accessToken
-const tokenStore: Map<string, string> = new Map();
+/** Persist a session: sessionToken → { discordId, accessToken } (Redis-backed). */
+export async function storeSession(
+  sessionToken: string,
+  discordId: string,
+  accessToken?: string
+): Promise<void> {
+  await redisSetSession(sessionToken, { discordId, accessToken });
+}
 
 export async function loadUsers(): Promise<User[]> {
   try {
@@ -100,27 +111,27 @@ export function generateSessionToken(): string {
   return crypto.randomBytes(32).toString("hex");
 }
 
-export function storeDiscordToken(sessionToken: string, accessToken: string): void {
-  tokenStore.set(sessionToken, accessToken);
+export async function storeDiscordToken(sessionToken: string, accessToken: string): Promise<void> {
+  const existing = await redisGetSession(sessionToken);
+  if (existing) {
+    await redisSetSession(sessionToken, { ...existing, accessToken });
+  }
 }
 
-export function getDiscordToken(sessionToken: string): string | undefined {
-  return tokenStore.get(sessionToken);
+export async function getDiscordToken(sessionToken: string): Promise<string | undefined> {
+  const session = await redisGetSession(sessionToken);
+  return session?.accessToken;
+}
+
+export async function clearSession(sessionToken: string): Promise<void> {
+  await redisDeleteSession(sessionToken);
 }
 
 export async function getSessionUser(sessionToken: string): Promise<User | undefined> {
-  const discordToken = tokenStore.get(sessionToken);
-  if (discordToken) {
-    const users = await loadUsers();
-    const found = users.find((u) => u.discordToken === discordToken);
-    if (found) return found;
-  }
-  // Fallback: search by sessionToken field stored in the user record
-  const users = await loadUsers();
-  const user = users.find((u) => (u as any).sessionToken === sessionToken);
-  if (user) {
-    if (user.discordToken) tokenStore.set(sessionToken, user.discordToken);
-    return user;
+  const session = await redisGetSession(sessionToken);
+  if (session?.discordId) {
+    const user = (await repos.userRepo.getByDiscordId(session.discordId)) as User | null;
+    if (user) return user;
   }
   return undefined;
 }

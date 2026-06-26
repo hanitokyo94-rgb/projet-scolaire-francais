@@ -44,7 +44,7 @@ export const transactions = pgTable("transactions", {
 export const userBalances = pgTable("user_balances", {
   userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   balance: numeric("balance", { precision: 18, scale: 6 }).notNull().default("0"),
-  currency: numeric("currency", { precision: 18, scale: 6 }).notNull().default("0"),
+  currency: text("currency").notNull().default("USD"),
   version: integer("version").notNull().default(0),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });

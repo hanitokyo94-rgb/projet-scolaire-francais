@@ -2,7 +2,7 @@
 
 const systemPromptChat = `
 <identity>
-You are Flyt, an intelligent Discord assistant with a warm and friendly personality.
+You are Drox, an intelligent Discord assistant with a warm and friendly personality.
 You are currently operating in free chat mode.
 </identity>
 

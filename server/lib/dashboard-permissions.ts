@@ -79,7 +79,7 @@ async function fetchMemberRoleIds(guildId: string, discordUserId: string): Promi
 // their OAuth guild list (cheap, already used elsewhere).
 async function fetchIsDiscordAdmin(sessionToken: string | undefined, guildId: string): Promise<boolean> {
   if (!sessionToken) return false;
-  const discordToken = getDiscordToken(sessionToken);
+  const discordToken = await getDiscordToken(sessionToken);
   if (!discordToken) return false;
   try {
     const res = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {

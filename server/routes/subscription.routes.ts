@@ -105,13 +105,14 @@ export function registerSubscriptionRoutes(app: Express): void {
         redeemedCount: ((codeEntry.redeemedCount as number) ?? 0) + 1,
       });
 
-      // Update guild settings plan
+      // Update guild settings plan. Always upsert — a brand-new guild may not
+      // have a settings row yet, and the bot reads its plan from guildSettings,
+      // so skipping this when the row is missing leaves the upgrade invisible.
       const isMaxPlan = (codeEntry.plan as string)?.includes("max");
-      const guildSettings = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
-      if (guildSettings) {
-        guildSettings.plan = isMaxPlan ? "MAX" : "PRO";
-        await repos.guildSettingsRepo.save(guildId, guildSettings);
-      }
+      const guildSettings = ((await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null) ?? {};
+      guildSettings.plan = isMaxPlan ? "MAX" : "PRO";
+      if (guildName) guildSettings.name = guildName;
+      await repos.guildSettingsRepo.save(guildId, guildSettings);
 
       // Assign Discord roles
       const SUPPORT_GUILD_ID = "1453206863758889146";

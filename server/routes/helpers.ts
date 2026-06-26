@@ -1,5 +1,5 @@
-import type { Request, Response, NextFunction } from "express";
-import { getSessionUser, storeDiscordToken, loadUsers, getDiscordToken, sanitizeUser } from "../lib/auth.js";
+import type { Response, NextFunction } from "express";
+import { getSessionUser, getDiscordToken, sanitizeUser } from "../lib/auth.js";
 import { getSettings, getUsageData, saveSettings } from "../lib/getjson.js";
 import crypto from "crypto";
 import { getDb } from "../db/postgres/client.js";
@@ -31,15 +31,8 @@ export function requireAuth(req: any, res: Response, next: NextFunction): void {
   }
   const token = authHeader.split(" ")[1];
 
-  // getSessionUser is now async — we resolve it and then proceed
-  (getSessionUser(token) as unknown as Promise<any>)
-    .then(async (user) => {
-      if (!user) {
-        // Fallback: search by discordToken / sessionToken in the user repo
-        const users = await (loadUsers() as unknown as Promise<any[]>);
-        user = users.find((u: any) => u.discordToken === token || u.sessionToken === token);
-        if (user && user.discordToken) storeDiscordToken(token, user.discordToken);
-      }
+  getSessionUser(token)
+    .then((user) => {
       if (!user) { res.status(401).json({ message: "Unauthorized - Invalid session" }); return; }
       req.user = user;
       next();
@@ -73,7 +66,7 @@ export async function requireGuildAccess(req: any, res: Response, next: NextFunc
   const authHeader = req.headers.authorization;
   const token = authHeader?.split(" ")[1];
   if (!token) { res.status(401).json({ message: "Unauthorized" }); return; }
-  const discordToken = getDiscordToken(token);
+  const discordToken = await getDiscordToken(token);
   if (!discordToken) { res.status(403).json({ message: "Forbidden - No Discord token" }); return; }
 
   try {

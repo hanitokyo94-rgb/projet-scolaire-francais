@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { getSessionUser, storeDiscordToken, loadUsers, sanitizeUser } from "../lib/auth.js";
+import { getSessionUser, sanitizeUser } from "../lib/auth.js";
 import { AuthError, PermissionError } from "./error-handler.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
@@ -25,19 +25,8 @@ export function requireAuth(
 
   const token = authHeader.split(" ")[1];
 
-  // getSessionUser may be async or sync – always wrap in Promise to handle both
-  Promise.resolve(getSessionUser(token))
-    .then(async (user) => {
-      if (!user) {
-        // Fallback: search the user list by token fields
-        const users = await Promise.resolve(loadUsers());
-        user = (users as any[]).find(
-          (u: any) =>
-            u.discordToken === token || u.sessionToken === token
-        );
-        if (user?.discordToken) storeDiscordToken(token, user.discordToken);
-      }
-
+  getSessionUser(token)
+    .then((user) => {
       if (!user) {
         res.status(401).json({ message: "Unauthorized - Invalid session" });
         return;
@@ -93,7 +82,7 @@ export async function requireGuildAccess(
   }
 
   const { getDiscordToken } = await import("../lib/auth.js");
-  const discordToken = getDiscordToken(token);
+  const discordToken = await getDiscordToken(token);
 
   if (!discordToken) {
     res.status(403).json({ message: "Forbidden - No Discord token" });

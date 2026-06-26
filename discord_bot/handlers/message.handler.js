@@ -356,7 +356,7 @@ async function executeDeployment(message, aiResponse, sentMessage = null) {
         message._progressBase = sentMessage.content;
         message._progressLines = [];
         message._progressMsg = sentMessage;
-        await sentMessage.edit(`${sentMessage.content}\n⚙️ preparing plan...`).catch(() => {});
+        await sentMessage.edit(`${sentMessage.content}\n<a:loading_tik:1519369614067499160> preparing plan...`).catch(() => {});
     }
     const report = await executor.execute({ plan: actions, mode: 'update' });
     const { conversationHistory } = require('../state');
@@ -469,7 +469,7 @@ module.exports = function (client, state) {
         const hasServer = serverActions.length > 0;
         const cleanText = aiContent.replace(/\[\w+:\s*[^\]]*\]/g, '').trim();
         if (cleanText) await message.reply(cleanText);
-        else if (hasOwner || hasServer) await message.channel.send('⏳ جاري التنفيذ...');
+        else if (hasOwner || hasServer) await message.channel.send('<a:loading_tik:1519369614067499160> جاري التنفيذ...');
 
         if (hasOwner) {
           const ownerDmFns = require('../owner');
@@ -621,9 +621,9 @@ module.exports = function (client, state) {
     // Ticket message tracking
     try {
       const ticketTool = require('../ActionTools/ticket');
-      const tickets = ticketTool.loadTickets();
+      const tickets = await ticketTool.loadTickets();
       if (tickets[message.guild.id]?.activeTickets?.[message.channel.id]) {
-        ticketTool.updateLastMessage(message.guild.id, message.channel.id, message.author.id);
+        await ticketTool.updateLastMessage(message.guild.id, message.channel.id, message.author.id);
       }
     } catch {}
 
@@ -632,7 +632,7 @@ module.exports = function (client, state) {
       if (data.userId === message.author.id && (message.content.includes('موافق') || message.content.includes('إلغاء'))) {
         if (message.content.includes('موافق')) {
           try {
-            await message.react('⏳');
+            await message.react('1519369614067499160').catch(() => message.react('⏳'));
             const Executor = require('../core/executor');
             const executor = new Executor(data.message, client);
             const report = await executor.execute({ plan: data.actions, mode: 'update' });
@@ -965,7 +965,7 @@ module.exports = function (client, state) {
       let sentMessage     = null;
       if (!isTicketSetup && !isDroxyDesign) {
         const initialContent = hasFirstTools
-          ? `${baseText || 'جاري معالجة طلبك...'}\n-# <a:loading:1479773012692828192> thinking...`
+          ? `${baseText || 'جاري معالجة طلبك...'}\n-# <a:loading_tik:1519369614067499160> thinking...`
           : (baseText || null);
         if (initialContent) sentMessage = await message.reply(initialContent);
       }

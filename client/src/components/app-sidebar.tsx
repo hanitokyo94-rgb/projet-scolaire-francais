@@ -522,6 +522,20 @@ export function AppSidebar() {
     } catch { return []; }
   });
 
+  // Whether the logged-in user is a global admin (discordId in ADMIN_DISCORD_IDS).
+  // Verified server-side via /api/admin/me, which 403s non-admins.
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const s = getSession();
+    if (!s?.token) { setIsAdmin(false); return; }
+    let cancelled = false;
+    fetch("/api/admin/me", { headers: { Authorization: `Bearer ${s.token}` } })
+      .then((res) => { if (!cancelled) setIsAdmin(res.ok); })
+      .catch(() => { if (!cancelled) setIsAdmin(false); });
+    return () => { cancelled = true; };
+  }, [renderTick]);
+
   // Extract guildId from the URL path — this is the source of truth
   const urlGuildId = (() => {
     const segs = location.split("/").filter(Boolean);
@@ -714,7 +728,8 @@ export function AppSidebar() {
         { title: lang === "ar" ? "عضوية السيرفر" : "Membership",  url: "/dashboard/membership", icon: IconMembership },
       ],
     },
-    {
+    // Admin Panel is only shown to global admins (discordId in ADMIN_DISCORD_IDS).
+    ...(isAdmin ? [{
       category: lang === "ar" ? "النظام" : "SYSTEM",
       items: [
         {
@@ -723,7 +738,7 @@ export function AppSidebar() {
           icon: IconProtection,
         },
       ],
-    },
+    }] : []),
   ];
 
   const avatarSrc =

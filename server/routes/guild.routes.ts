@@ -44,7 +44,7 @@ export function registerGuildRoutes(app: Express): void {
       const token = authHeader?.split(" ")[1];
       let guilds: GuildData[] = [];
       if (token) {
-        const discordToken = getDiscordToken(token);
+        const discordToken = await getDiscordToken(token);
         if (discordToken) {
           const cached = guildsCache.get(discordToken);
           if (cached && cached.expiresAt > Date.now()) return res.json(cached.data);
@@ -96,8 +96,8 @@ export function registerGuildRoutes(app: Express): void {
       }
       const authHeader = req.headers.authorization;
       const token = authHeader?.split(" ")[1];
-      const discordToken = getDiscordToken(token!);
-      
+      const discordToken = await getDiscordToken(token!);
+
       if (!discordToken) return res.status(401).json({ error: "No discord token" });
 
       // Fetch roles

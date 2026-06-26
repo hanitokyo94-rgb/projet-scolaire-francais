@@ -27,7 +27,7 @@ async function generatePackage(msg, opts) {
         content: [
             `🖌️ **دروكسي** يشتغل على بكج **${serverName}**`,
             `📐 الستايل: **${designStyle}** • 🎨 الألوان: **${colorScheme}**`,
-            `⏳ جاري توليد \`${items.length}\` تصاميم — يرجى الانتظار...`,
+            `<a:loading_tik:1519369614067499160> جاري توليد \`${items.length}\` تصاميم — يرجى الانتظار...`,
         ].join('\n'),
     });
 

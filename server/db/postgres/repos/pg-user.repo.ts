@@ -101,7 +101,7 @@ export class PgUserRepo implements IUserRepo {
 
     if (internalUserId && (u.balance !== undefined || u.currency !== undefined)) {
       const balanceVal = u.balance === "&%" ? "-1" : String(u.balance ?? "0");
-      const currencyVal = String(u.currency ?? "0");
+      const currencyVal = String(u.currency ?? "USD");
       await this.db
         .insert(userBalances)
         .values({

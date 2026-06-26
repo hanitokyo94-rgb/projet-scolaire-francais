@@ -37,7 +37,7 @@ async function handleInteraction(interaction) {
     // ── Rating (works in DMs and guilds) ──────────────────────
     if (interaction.isButton() && interaction.customId.startsWith('ticket_rate_') && !interaction.customId.endsWith('_done')) {
         const stars = parseInt(interaction.customId.replace('ticket_rate_', ''));
-        const allTickets = loadTickets();
+        const allTickets = await loadTickets();
 
         let requireFeedback = false;
         for (const [, gData] of Object.entries(allTickets)) {
@@ -111,7 +111,7 @@ async function handleInteraction(interaction) {
     if (interaction.isModalSubmit() && interaction.customId.startsWith('ticket_rate_modal_')) {
         const stars = parseInt(interaction.customId.replace('ticket_rate_modal_', ''));
         const feedbackText = interaction.fields.getTextInputValue('feedback_text') || '';
-        const allTickets = loadTickets();
+        const allTickets = await loadTickets();
         let ticketData = null;
         let staffId = null;
 
@@ -147,7 +147,7 @@ async function handleInteraction(interaction) {
     // ── Everything below needs guild ──────────────────────────
     if (!interaction.guild) return;
 
-    const tickets = loadTickets();
+    const tickets = await loadTickets();
     const guildId = interaction.guild.id;
     const guildData = tickets[guildId];
     if (!guildData) return;
@@ -202,7 +202,7 @@ async function handleInteraction(interaction) {
             ticketData.optionLabel = newOption.label || 'تذكرة';
             ticketData.claimedBy = [];
             activeTickets[targetChannelId] = ticketData;
-            saveActiveTickets(tickets, guildId, activeTickets);
+            await saveActiveTickets(tickets, guildId, activeTickets);
 
             const reassignContainer = new ContainerBuilder()
                 .setAccentColor(0x5865F2)
@@ -296,12 +296,12 @@ async function handleInteraction(interaction) {
                 idleWarnSent: false,
                 answers
             };
-            saveActiveTickets(tickets, guildId, activeTickets);
+            await saveActiveTickets(tickets, guildId, activeTickets);
 
             const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, selectedOption, answers);
             if (welcomeMsg) {
                 activeTickets[channel.id].ticketMessageId = welcomeMsg.id;
-                saveActiveTickets(tickets, guildId, activeTickets);
+                await saveActiveTickets(tickets, guildId, activeTickets);
             }
             await interaction.editReply({ content: `✅ تم فتح تذكرتك بنجاح: ${channel}` });
         } catch (e) {
@@ -431,12 +431,12 @@ async function handleInteraction(interaction) {
                 idleWarnSent: false,
                 answers: []
             };
-            saveActiveTickets(tickets, guildId, activeTickets);
+            await saveActiveTickets(tickets, guildId, activeTickets);
 
             const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, selectedOption, []);
             if (welcomeMsg) {
                 activeTickets[channel.id].ticketMessageId = welcomeMsg.id;
-                saveActiveTickets(tickets, guildId, activeTickets);
+                await saveActiveTickets(tickets, guildId, activeTickets);
             }
             await interaction.editReply({ content: `✅ تم فتح تذكرتك بنجاح: ${channel}` });
         } catch (e) {
@@ -465,11 +465,11 @@ async function handleInteraction(interaction) {
 
         if (!ticketData.claimedBy) ticketData.claimedBy = [];
         ticketData.claimedBy.push(interaction.user.id);
-        saveActiveTickets(tickets, guildId, activeTickets);
+        await saveActiveTickets(tickets, guildId, activeTickets);
 
         await adjustPoints(interaction.guild, guildId, interaction.user.id, config?.pointsSystem?.claimPoints || 1, config);
 
-        const currentPoints = (loadTickets()[guildId]?.staffPoints?.[interaction.user.id]) || 0;
+        const currentPoints = ((await loadTickets())[guildId]?.staffPoints?.[interaction.user.id]) || 0;
         const pointsMsg = config?.pointsSystem?.enabled ? ` | 🏆 نقاطك: **${currentPoints}**` : '';
 
         try {
@@ -498,12 +498,12 @@ async function handleInteraction(interaction) {
 
         ticketData.claimedBy = ticketData.claimedBy.filter(id => id !== interaction.user.id);
         const stillClaimed = ticketData.claimedBy.length > 0;
-        saveActiveTickets(tickets, guildId, activeTickets);
+        await saveActiveTickets(tickets, guildId, activeTickets);
 
         const { config } = resolveConfig(guildData, ticketData.panelId);
         await adjustPoints(interaction.guild, guildId, interaction.user.id, -(config?.pointsSystem?.claimPoints || 1), config);
 
-        const currentPoints = (loadTickets()[guildId]?.staffPoints?.[interaction.user.id]) || 0;
+        const currentPoints = ((await loadTickets())[guildId]?.staffPoints?.[interaction.user.id]) || 0;
         const pointsMsg = config?.pointsSystem?.enabled ? ` | 🏆 نقاطك: **${currentPoints}**` : '';
 
         try {
@@ -568,7 +568,7 @@ async function handleInteraction(interaction) {
             setTimeout(async () => {
                 try {
                     await sendCloseDM(client, ticketData, channelName, guildName);
-                    const fresh = loadTickets();
+                    const fresh = await loadTickets();
                     if (!fresh[guildId].lastClosedTickets) fresh[guildId].lastClosedTickets = [];
                     fresh[guildId].lastClosedTickets.unshift({ ...ticketData, closedAt: Date.now() });
                     fresh[guildId].lastClosedTickets = fresh[guildId].lastClosedTickets.slice(0, 20);
@@ -591,7 +591,7 @@ async function handleInteraction(interaction) {
                     if (fresh[guildId]?.activeTickets) {
                         delete fresh[guildId].activeTickets[channelId];
                     }
-                    saveTickets(fresh);
+                    await saveTickets(fresh);
                 } catch (e) { console.error(e); }
             }, 5000);
             return;
@@ -688,7 +688,7 @@ async function handleInteraction(interaction) {
             try {
                 if (ticketData) {
                     await sendCloseDM(client, ticketData, channelName, guildName);
-                    const fresh = loadTickets();
+                    const fresh = await loadTickets();
                     if (!fresh[guildId].lastClosedTickets) fresh[guildId].lastClosedTickets = [];
                     fresh[guildId].lastClosedTickets.unshift({ ...ticketData, closedAt: Date.now() });
                     fresh[guildId].lastClosedTickets = fresh[guildId].lastClosedTickets.slice(0, 20);
@@ -696,7 +696,7 @@ async function handleInteraction(interaction) {
                     if (fresh[guildId]?.activeTickets) {
                         delete fresh[guildId].activeTickets[channelId];
                     }
-                    saveTickets(fresh);
+                    await saveTickets(fresh);
                 }
                 await closeChannel.delete();
             } catch (e) { console.error(e); }

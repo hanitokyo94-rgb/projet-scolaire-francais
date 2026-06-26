@@ -8,7 +8,7 @@ const {
     AttachmentBuilder,
     MessageFlags,
 } = require('discord.js');
-const { loadTickets, formatDuration } = require('./utils');
+const { formatDuration } = require('./utils');
 const { collectTranscript, generateHtmlTranscript } = require('./transcript');
 
 async function sendLogToLogChannel(client, guild, guildData, ticketData, channel, panelId = null) {

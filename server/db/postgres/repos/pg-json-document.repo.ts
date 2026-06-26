@@ -21,6 +21,14 @@ export class PgJsonDocumentRepo {
     return (value ?? fallback) as T;
   }
 
+  async getByNamespace(namespace: string): Promise<Record<string, unknown>> {
+    const rows = await this.db
+      .select()
+      .from(cloudJsonDocuments)
+      .where(eq(cloudJsonDocuments.namespace, namespace));
+    return Object.fromEntries(rows.map((r) => [r.key, r.data]));
+  }
+
   async save(namespace: string, key: string, data: unknown): Promise<void> {
     await this.db
       .insert(cloudJsonDocuments)

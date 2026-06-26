@@ -58,7 +58,7 @@ export function registerTicketRoutes(app: Express): void {
 
       const authHeader = req.headers.authorization;
       const token = authHeader?.split(" ")[1];
-      const discordToken = getDiscordToken(token!);
+      const discordToken = await getDiscordToken(token!);
 
       let staffDetails: any[] = [];
       if (discordToken) {

@@ -166,7 +166,7 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
       const searchResult = searchTools(query);
       await safeUpdateStatus(
         statusMsg,
-        `${textPart || '⚙️ جاري البحث...'}\n-# 🔍 searching tools for: ${query}`
+        `${textPart || '<a:loading_tik:1519369614067499160> جاري البحث...'}\n-# 🔍 searching tools for: ${query}`
       );
 
       // Feed results back to AI
@@ -196,7 +196,7 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
     const actionLabel = regularCalls.map(c => c.action.replace(/_/g, ' ')).join(' + ');
     await safeUpdateStatus(
       statusMsg,
-      `${textPart ? textPart + '\n' : ''}-# <a:emoji_1:1454482109380034725> executing: ${actionLabel}...`
+      `${textPart ? textPart + '\n' : ''}-# <a:loading_tik:1519369614067499160> executing: ${actionLabel}...`
     );
 
     // Build executor plan

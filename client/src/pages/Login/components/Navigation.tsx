@@ -1,6 +1,6 @@
 import { useState, ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Plus, Minus, Globe, Bot, Wrench, UserPlus, MessageSquare, Shield, BookOpen, FileCode, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Minus, Bot, Ticket, BarChart2, UserPlus, MessageSquare, Shield, BookOpen, FileCode, Star } from "lucide-react";
 import { ORANGE, DARK } from "../constants";
 
 function MenuSection({ title, children, defaultOpen = false, isAr = false }: { title: string; children: ReactNode; defaultOpen?: boolean; isAr?: boolean }) {
@@ -46,30 +46,30 @@ function SimpleLink({ label, onClick, isAr = false }: { label: string; onClick?:
 }
 
 export default function FullScreenMenu({
-  onLogin, loading, onClose, onDocsPage, onDocsAgent, onDocsPro, onDocsCodex, isAr = false,
+  onLogin, loading, onClose, onDocsPage, onDocsAgent, onDocsPro, isAr = false,
 }: {
   onLogin: () => void; loading: boolean; onClose: () => void; onDocsPage: () => void;
-  onDocsAgent: () => void; onDocsPro: () => void; onDocsCodex: () => void; isAr?: boolean;
+  onDocsAgent: () => void; onDocsPro: () => void; isAr?: boolean;
 }) {
   return (
     <div className="flex flex-col flex-1">
       <div className="flex-1">
-        <MenuSection title="Drox Codex" defaultOpen>
-          <MenuItem icon={<Globe className="w-5 h-5" style={{ color: ORANGE }} />} title="Codex Builder" desc="صانع مواقع ويب وتطبيقات كاملة" onClick={onLogin} isAr={isAr} />
-          <MenuItem icon={<Bot className="w-5 h-5" style={{ color: "#5865F2" }} />} title="Codex Discord" desc="بناء بوتات Discord احترافية" onClick={onLogin} isAr={isAr} />
-          <MenuItem icon={<Wrench className="w-5 h-5 opacity-60" />} title="Codex Tools" desc="أدوات Node.js وسكريبتات قوية" onClick={onLogin} isAr={isAr} />
-        </MenuSection>
-        <MenuSection title="Drox Agent">
-          <MenuItem icon={<UserPlus className="w-5 h-5" style={{ color: ORANGE }} />} title="أضف البوت لسيرفرك" desc="أضف Drox Agent مباشرةً إلى Discord"
+        <MenuSection title="الوكيل الذكي" defaultOpen>
+          <MenuItem icon={<UserPlus className="w-5 h-5" style={{ color: ORANGE }} />} title="أضف البوت لسيرفرك" desc="أضف Drox مباشرةً إلى Discord"
             onClick={() => window.open("https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot", "_blank")} isAr={isAr} />
           <MenuItem icon={<MessageSquare className="w-5 h-5 opacity-60" />} title="وكيل السيرفر" desc="أوامر تتحوّل إلى إجراءات فعلية" onClick={onLogin} isAr={isAr} />
-          <MenuItem icon={<Shield className="w-5 h-5 opacity-60" />} title="إدارة السيرفر" desc="أدوار، أعضاء، قنوات — كل شيء بالكلام" onClick={onLogin} isAr={isAr} />
+          <MenuItem icon={<Bot className="w-5 h-5 opacity-60" />} title="إدارة بالكلام" desc="أدوار، أعضاء، قنوات — كل شيء بالكلام" onClick={onLogin} isAr={isAr} />
+        </MenuSection>
+        <MenuSection title="الأنظمة">
+          <MenuItem icon={<Shield className="w-5 h-5" style={{ color: ORANGE }} />} title="نظام الحماية" desc="حماية ذكية من السبام والروابط المشبوهة" onClick={onLogin} isAr={isAr} />
+          <MenuItem icon={<Ticket className="w-5 h-5" style={{ color: "#5865F2" }} />} title="نظام التذاكر" desc="دعم منظّم بأزرار وحفظ المحادثات" onClick={onLogin} isAr={isAr} />
+          <MenuItem icon={<BarChart2 className="w-5 h-5 opacity-60" />} title="المستويات والترحيب" desc="نقاط خبرة، متصدرون، وأدوار تلقائية" onClick={onLogin} isAr={isAr} />
         </MenuSection>
         <MenuSection title="Drox Docs">
           <MenuItem icon={<BookOpen className="w-5 h-5" style={{ color: ORANGE }} />} title="Docs page" desc="صفحة المستندات الكاملة" onClick={onDocsPage} isAr={isAr} />
-          <MenuItem icon={<Bot className="w-5 h-5 opacity-60" />} title="دليل Drox Agent" desc="شرح كامل لأوامر وكيل السيرفر" onClick={onDocsAgent} isAr={isAr} />
+          <MenuItem icon={<Bot className="w-5 h-5 opacity-60" />} title="دليل الوكيل الذكي" desc="شرح كامل لأوامر وكيل السيرفر" onClick={onDocsAgent} isAr={isAr} />
           <MenuItem icon={<Star className="w-5 h-5 opacity-60" />} title="نظام الاشتراكات" desc="الفرق بين المجاني وPRO وكيف تفعّل" onClick={onDocsPro} isAr={isAr} />
-          <MenuItem icon={<FileCode className="w-5 h-5 opacity-60" />} title="Drox Codex" desc="دليل بناء المشاريع بالذكاء الاصطناعي" onClick={onDocsCodex} isAr={isAr} />
+          <MenuItem icon={<FileCode className="w-5 h-5 opacity-60" />} title="جميع المميزات" desc="دليل أنظمة البوت الكاملة" onClick={onDocsPage} isAr={isAr} />
         </MenuSection>
         <div className="px-5 pt-6 pb-2">
           <p className="text-xs font-semibold opacity-40 uppercase tracking-wider mb-3">روابط سريعة</p>

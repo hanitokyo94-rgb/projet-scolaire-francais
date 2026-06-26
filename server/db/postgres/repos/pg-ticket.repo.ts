@@ -1,57 +1,38 @@
-import { and, eq } from "drizzle-orm";
-import { getDb } from "../client.js";
-import { tickets } from "../schema/domain.js";
 import type { ITicketRepo } from "../../../../shared/repos/interfaces.js";
 import type { GuildId } from "../../../../shared/repos/types.js";
+import { pgJsonDocuments } from "./pg-json-document.repo.js";
+
+// Dashboard "tickets" are panel-config blobs (embeds, options, mode, etc.)
+// keyed by a free-form id (guildId or a Date.now() string), NOT ticket
+// instances. They do not fit the `tickets` table (uuid id, status enum), so
+// they are stored as JSON documents under the "tickets" namespace — mirroring
+// JsonTicketRepo's contract (id -> blob, filtered by blob.guildId).
+const NAMESPACE = "tickets";
 
 export class PgTicketRepo implements ITicketRepo {
-  private get db() {
-    return getDb();
-  }
-
   async getAll(): Promise<Record<string, unknown>> {
-    const rows = await this.db.select().from(tickets);
-    return Object.fromEntries(rows.map((r) => [r.id, r]));
+    const docs = await pgJsonDocuments.getByNamespace(NAMESPACE);
+    return docs;
   }
 
   async getById(id: string): Promise<unknown | null> {
-    const rows = await this.db.select().from(tickets).where(eq(tickets.id, id)).limit(1);
-    return rows[0] ?? null;
+    return (await pgJsonDocuments.get(NAMESPACE, id)) ?? null;
   }
 
   async getByGuildId(guildId: GuildId): Promise<Record<string, unknown>> {
-    const rows = await this.db.select().from(tickets).where(eq(tickets.guildId, guildId));
-    return Object.fromEntries(rows.map((r) => [r.id, r]));
+    const all = await this.getAll();
+    const filtered: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(all)) {
+      if ((v as Record<string, unknown>)?.guildId === guildId) filtered[k] = v;
+    }
+    return filtered;
   }
 
-  async save(_id: string, ticket: unknown): Promise<void> {
-    const t = ticket as Record<string, unknown>;
-    await this.db
-      .insert(tickets)
-      .values({
-        id: t.id as string,
-        guildId: t.guildId as string,
-        channelId: t.channelId as string | undefined,
-        userId: t.userId as string,
-        category: t.category as string | undefined,
-        status: (t.status as "open" | "claimed" | "closed") ?? "open",
-        claimedBy: t.claimedBy as string | undefined,
-        rating: typeof t.rating === "number" ? t.rating : undefined,
-        transcriptKey: t.transcriptKey as string | undefined,
-      } as any)
-      .onConflictDoUpdate({
-        target: tickets.id,
-        set: {
-          status: (t.status as "open" | "claimed" | "closed") ?? "open",
-          claimedBy: t.claimedBy as string | undefined,
-          rating: typeof t.rating === "number" ? t.rating : undefined,
-          closedAt: t.closedAt ? new Date(t.closedAt as string) : undefined,
-          transcriptKey: t.transcriptKey as string | undefined,
-        } as any,
-      });
+  async save(id: string, ticket: unknown): Promise<void> {
+    await pgJsonDocuments.save(NAMESPACE, id, ticket);
   }
 
   async delete(id: string): Promise<void> {
-    await this.db.delete(tickets).where(eq(tickets.id, id));
+    await pgJsonDocuments.delete(NAMESPACE, id);
   }
 }

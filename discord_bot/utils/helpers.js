@@ -85,7 +85,29 @@ async function searchYoutube(title) {
 // ─── Discord Resolvers ────────────────────────────────────────
 const ch = (g, id) => g?.channels?.cache?.find(c => c.id === id || c.name === id);
 const ro = (g, id) => g?.roles?.cache?.find(r => r.id === id || r.name === id);
-const mem = async (g, id) => { try { return await g.members.fetch(id); } catch { return null; } };
+const mem = async (g, id) => {
+    if (!id || !g) return null;
+    const cleanId = String(id).replace(/[<@!>\s]/g, '');
+    try {
+        const byId = await g.members.fetch(cleanId);
+        if (byId) return byId;
+    } catch {}
+
+    const searchStr = String(id).replace(/^@/, '').toLowerCase();
+    let found = g.members.cache.find(m => 
+        m.user.username.toLowerCase() === searchStr ||
+        m.user.tag?.toLowerCase() === searchStr ||
+        m.displayName?.toLowerCase() === searchStr
+    );
+    if (found) return found;
+
+    try {
+        const fetched = await g.members.fetch({ query: id, limit: 1 });
+        if (fetched && fetched.first()) return fetched.first();
+    } catch {}
+
+    return null;
+};
 
 function resolveChannel(msg, id) {
     if (!id) return msg.channel;

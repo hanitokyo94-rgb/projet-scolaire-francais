@@ -11,7 +11,7 @@ const { loadTickets, resolveConfig, formatDuration } = require('./utils');
 
 async function sendRatingToFeedbackChannel(client, guildId, stars, ticketData, staffId, feedbackText = '') {
     try {
-        const tickets = loadTickets();
+        const tickets = await loadTickets();
         const guildData = tickets[guildId];
         if (!guildData) return;
 

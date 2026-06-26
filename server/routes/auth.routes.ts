@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, sanitizeUser, getDiscordToken, DISCORD_API_URL } from "./helpers.js";
-import { getSessionUser, generateSessionToken, storeDiscordToken, loadUsers, createUser } from "../lib/auth.js";
+import { getSessionUser, generateSessionToken, storeSession, createUser } from "../lib/auth.js";
 import { repos } from "../../shared/repos/registry.js";
 
 export function registerAuthRoutes(app: Express): void {
@@ -19,8 +19,9 @@ export function registerAuthRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/me", requireAuth, (req: any, res: Response) => {
+  app.get("/api/me", requireAuth, async (req: any, res: Response) => {
     const user = req.user;
+    const token = req.headers.authorization?.split(" ")[1];
     res.json({
       id: user.id,
       discordId: user.discordId,
@@ -28,7 +29,7 @@ export function registerAuthRoutes(app: Express): void {
       avatar: user.avatar,
       banner: user.banner,
       email: user.email,
-      discordToken: !!getDiscordToken(user.token),
+      discordToken: token ? !!(await getDiscordToken(token)) : false,
       tokenExpiresAt: user.tokenExpiresAt,
     });
   });
@@ -111,14 +112,8 @@ export function registerAuthRoutes(app: Express): void {
 
       const sessionToken = generateSessionToken();
 
-      // Persist session token on the user record
-      const userRecord = (await repos.userRepo.getByDiscordId(user.discordId)) as Record<string, unknown> | null;
-      if (userRecord) {
-        userRecord.sessionToken = sessionToken;
-        await repos.userRepo.save(userRecord);
-      }
-
-      storeDiscordToken(sessionToken, accessToken);
+      // Register the session in Redis: sessionToken → { discordId, accessToken }
+      await storeSession(sessionToken, user.discordId, accessToken);
 
       const sessionObject = { user, token: sessionToken };
       const sessionData = encodeURIComponent(JSON.stringify(sessionObject));

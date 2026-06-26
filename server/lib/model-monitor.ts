@@ -3,10 +3,21 @@ import { getRedis } from "../db/redis/client.js";
 import { aiModels, aiProviders, aiModelHealth } from "../db/postgres/schema/admin.js";
 import { decrypt } from "./admin-crypto.js";
 import { eq, desc } from "drizzle-orm";
-import fetch from "node-fetch";
+// ملحوظة: ما تستوردش node-fetch هنا. Node 18+ عنده fetch مدمج (global)،
+// واستيراد node-fetch بشكل صريح في بيئة CJS/ESM متعارضة كان بيرجع
+// "(0 , fq.default) is not a function" بدل ما يرمي خطأ شبكة حقيقي.
+// الـ admin-ai-routes.ts شغال صح لأنه أصلاً مستخدم الـ global fetch وملوش
+// import خالص.
 
 const MODELS_RESOLVED_KEY = "ai:models:resolved";
 const MODELS_STATUS_KEY = "ai:models:status";
+
+if (typeof fetch !== "function") {
+  console.error(
+    "[ModelMonitor] [DEBUG] global fetch is NOT available in this runtime. " +
+    "You're likely on Node < 18 — either upgrade Node or install/import a fetch polyfill explicitly."
+  );
+}
 
 export class ModelMonitor {
   private static checking = false;
@@ -57,18 +68,34 @@ export class ModelMonitor {
         if (p) {
           try {
             apiUrl = decrypt(p.baseUrlEncrypted);
-          } catch {
+          } catch (e: any) {
+            console.error(`[ModelMonitor] [DEBUG] decrypt(baseUrl) failed for provider=${p.id} (${p.name}):`, e.message);
             apiUrl = "";
           }
 
           try {
             const keysJson = decrypt(p.apiKeysEncrypted || "");
             const keys = JSON.parse(keysJson || "[]");
-            const entry = keys.find((k: any) => k.label === m.apiKeyLabel) || keys[0];
+            // نفس الفولباك بتاع /test endpoint بالظبط: دور على label المطلوب،
+            // ولو ملقيتوش دور على "default" — ميرجعش أول مفتاح في المصفوفة (keys[0])
+            // لأن ده ممكن يكون مفتاح غلط خالص لو فيه أكتر من مفتاح محفوظ.
+            const entry = keys.find((k: any) => k.label === m.apiKeyLabel)
+              || keys.find((k: any) => k.label === "default");
             apiKey = entry ? entry.key : "";
-          } catch {
+
+            if (!apiKey) {
+              console.warn(
+                `[ModelMonitor] [DEBUG] No matching API key for model=${m.modelId} ` +
+                `(wanted label="${m.apiKeyLabel}") provider=${p.id} (${p.name}). ` +
+                `Available labels: [${keys.map((k: any) => k.label).join(", ")}]`
+              );
+            }
+          } catch (e: any) {
+            console.error(`[ModelMonitor] [DEBUG] decrypt/parse(apiKeys) failed for provider=${p.id} (${p.name}):`, e.message);
             apiKey = "";
           }
+        } else {
+          console.warn(`[ModelMonitor] [DEBUG] Model ${m.modelId} has no linked provider (providerId=${m.providerId ?? "null"})`);
         }
 
         const capabilities = Array.isArray(m.capabilities) ? m.capabilities : [];
@@ -128,6 +155,7 @@ export class ModelMonitor {
 
     const checkPromises = resolvedModels.map(async (m: any) => {
       if (!m.apiUrl) {
+        console.warn(`[ModelMonitor] [DEBUG] model=${m.modelId} has empty apiUrl -> marking offline without network check`);
         statuses[m.modelId] = {
           status: "offline",
           avgResponseMs: null,
@@ -142,10 +170,15 @@ export class ModelMonitor {
       let errorMsg: string | undefined;
       let latency = 0;
 
+      console.log(
+        `[ModelMonitor] [DEBUG] Checking model=${m.modelId} url=${m.apiUrl}/chat/completions ` +
+        `hasApiKey=${!!m.apiKey} apiKeyPreview=${m.apiKey ? m.apiKey.slice(0, 7) + "..." : "(none)"}`
+      );
+
       try {
         const testUrl = `${m.apiUrl.replace(/\/$/, "")}/chat/completions`;
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 6000); // 6s timeout
+        const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout (cold starts على Render free tier ممكن تاخد وقت)
 
         const res = await fetch(testUrl, {
           method: "POST",
@@ -167,12 +200,15 @@ export class ModelMonitor {
 
         if (res.ok) {
           success = true;
+          console.log(`[ModelMonitor] [DEBUG] model=${m.modelId} -> HTTP ${res.status} OK in ${latency}ms`);
         } else {
           errorMsg = `HTTP ${res.status}: ${res.statusText}`;
+          console.warn(`[ModelMonitor] [DEBUG] model=${m.modelId} -> ${errorMsg} in ${latency}ms`);
         }
       } catch (err: any) {
         latency = Date.now() - t0;
-        errorMsg = err.name === "AbortError" ? "Timeout" : err.message;
+        errorMsg = err.name === "AbortError" ? `Timeout after ${latency}ms (server may be slow/cold-starting, not necessarily down)` : err.message;
+        console.warn(`[ModelMonitor] [DEBUG] model=${m.modelId} -> fetch threw "${errorMsg}" after ${latency}ms`);
       }
 
       // Write health check to DB
@@ -239,6 +275,11 @@ export class ModelMonitor {
         lastError: success ? null : (errorMsg || "Unknown error"),
         history,
       };
+
+      console.log(
+        `[ModelMonitor] [DEBUG] model=${m.modelId} FINAL status=${status} ` +
+        `(thisCheckSuccess=${success}, uptimePercent=${uptimePercent}, avgResponseMs=${avgResponseMs}, lastError=${errorMsg ?? "null"})`
+      );
     });
 
     await Promise.all(checkPromises);

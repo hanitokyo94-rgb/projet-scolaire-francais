@@ -28,25 +28,28 @@ export interface MigrationConfig {
   label: string;
 }
 
-// Per-repo migration configs — advance stage-by-stage
+// Per-repo migration configs. The cloud DB is now the single source of truth,
+// so every repo defaults to CLOUD_ONLY (reads + writes hit the DB only). JSON
+// is retained solely as a one-off migration source via the backfill scripts.
+// A specific repo can still be pinned back via MIGRATION_STAGE_<KEY> env override.
 const CONFIGS: Record<string, MigrationConfig> = {
-  guild_settings:         { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "GuildSettings" },
-  tickets:                { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "Tickets" },
-  levels:                 { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "Levels" },
-  subscriptions:          { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "Subscriptions" },
-  custom_actions:         { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "CustomActions" },
-  autorole:               { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "Autorole" },
-  warns:                  { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "Warns" },
-  redeem_codes:           { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "RedeemCodes" },
-  character_personas:     { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "CharacterPersonas" },
-  streaming_subscriptions:{ stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "StreamingSubs" },
-  ai_conversations:       { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "AIConversations" },
-  server_memory:          { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "ServerMemory" },
-  usage:                  { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "Usage" },
-  transactions:           { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "Transactions" },
-  welcome:                { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "Welcome" },
-  protection:             { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "Protection" },
-  users:                  { stage: MigrationStage.DUAL_WRITE,  shadowWrite: true, label: "Users" },
+  guild_settings:         { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "GuildSettings" },
+  tickets:                { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Tickets" },
+  levels:                 { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Levels" },
+  subscriptions:          { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Subscriptions" },
+  custom_actions:         { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "CustomActions" },
+  autorole:               { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Autorole" },
+  warns:                  { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Warns" },
+  redeem_codes:           { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "RedeemCodes" },
+  character_personas:     { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "CharacterPersonas" },
+  streaming_subscriptions:{ stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "StreamingSubs" },
+  ai_conversations:       { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "AIConversations" },
+  server_memory:          { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "ServerMemory" },
+  usage:                  { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Usage" },
+  transactions:           { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Transactions" },
+  welcome:                { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Welcome" },
+  protection:             { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Protection" },
+  users:                  { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Users" },
 };
 
 export function getMigrationConfig(repoKey: string): MigrationConfig {

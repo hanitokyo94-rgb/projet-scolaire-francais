@@ -321,7 +321,7 @@ class InfrastructureExecutor {
     async _sendProgress(step, index, total) {
         try {
             const actionLabel = step.action.replace(/_/g, ' ');
-            const progressLine = `<a:loading:1479773012692828192> ${index + 1}/${total} ${actionLabel}`;
+            const progressLine = `<a:loading_tik:1519369614067499160> ${index + 1}/${total} ${actionLabel}`;
             const base = this.message._progressBase || '';
             const newContent = base + '\n' + progressLine;
             if (this.message._progressMsg) {

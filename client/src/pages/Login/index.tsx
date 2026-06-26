@@ -5,7 +5,7 @@ import { Menu, X, ArrowRight, ArrowLeft, Plus, Minus } from "lucide-react";
 import { isAuthenticated } from "@/lib/auth";
 import flytLogo from "../drox.png";
 import { ORANGE, BG, DARK, PEACH, GRAY_CARD, DARK_CARD } from "./constants";
-import { AgentChatSVG, DiscordBotSVG, CodexSVG, WebsiteSVG, InfraSVG } from "./components/svgs";
+import { AgentChatSVG, DiscordBotSVG, ProtectionSVG, TicketsSVG, LevelsSVG } from "./components/svgs";
 import { useScrollReveal } from "./hooks/useScrollReveal";
 import GuildTicker from "./components/GuildTicker";
 import CardCarousel from "./components/CardCarousel";
@@ -13,18 +13,18 @@ import DetailCard from "./components/DetailCard";
 import FullScreenMenu from "./components/Navigation";
 
 const cards = [
-  { tag: "Drox Agent", title: "كلّمه. ينفّذ فوراً.", desc: "وكيل ذكاء اصطناعي يعيش داخل سيرفرك — يضيف رول، يحجب عضو، يرسل رسالة. كل شيء بكلمة واحدة.", bg: DARK_CARD, textColor: "white", svg: <AgentChatSVG /> },
-  { tag: "Drox Agent", title: "سيرفرك يدار بالكلام", desc: "اكتب طلبك بالعربي أو الإنجليزي — الوكيل يفهم، ينفّذ، ويبلّغك بالنتيجة في ثوانٍ. بدون لمس أي إعداد.", bg: "#5865F2", textColor: "white", svg: <DiscordBotSVG /> },
-  { tag: "Drox Codex", title: "ابنِ بحرية مع الذكاء", desc: "صف مشروعك — الذكاء الاصطناعي يكتب الكود، يثبّت الحزم، ويشغّل المشروع في الوقت نفسه وأنت تراقب.", bg: PEACH, textColor: DARK, svg: <CodexSVG /> },
-  { tag: "Drox Codex", title: "أطلق موقعك في ثوانٍ", desc: "من فكرة إلى موقع React احترافي مع Vite وTailwind — جاهز للنشر وبين يدي زوارك فوراً.", bg: ORANGE, textColor: "white", svg: <WebsiteSVG /> },
-  { tag: "Drox Codex", title: "بوتات Discord باحتراف", desc: "اطلب بوتاً بأوامر مخصصة ومعالجة أحداث — الكود يُكتب ويُنشر مباشرة على سيرفرك بدون أي إعداد يدوي.", bg: GRAY_CARD, textColor: DARK, svg: <InfraSVG /> },
+  { tag: "وكيل الذكاء الاصطناعي", title: "كلّمه. ينفّذ فوراً.", desc: "وكيل ذكاء اصطناعي يعيش داخل سيرفرك — يضيف رول، يحجب عضو، يرسل رسالة. كل شيء بكلمة واحدة.", bg: DARK_CARD, textColor: "white", svg: <AgentChatSVG /> },
+  { tag: "الأوامر والإدارة", title: "سيرفرك يدار بالكلام", desc: "اكتب طلبك بالعربي أو الإنجليزي — البوت يفهم، ينفّذ، ويبلّغك بالنتيجة في ثوانٍ. بدون لمس أي إعداد.", bg: "#5865F2", textColor: "white", svg: <DiscordBotSVG /> },
+  { tag: "نظام الحماية", title: "حماية تعمل وحدها", desc: "حجب السبام، الروابط المشبوهة، ورفع الرتب المفاجئ — حماية ذكية تحرس سيرفرك على مدار الساعة.", bg: PEACH, textColor: DARK, svg: <ProtectionSVG /> },
+  { tag: "نظام التذاكر", title: "دعم منظّم لأعضائك", desc: "تذاكر بضغطة زر، استلام وإغلاق وأرشفة، وحفظ تلقائي لنسخة كل محادثة. دعم احترافي بلا فوضى.", bg: ORANGE, textColor: "white", svg: <TicketsSVG /> },
+  { tag: "نظام المستويات", title: "تفاعل يكافئ أعضاءك", desc: "نقاط خبرة، مستويات، ولوحة متصدرين تشجّع النشاط — مع أدوار تلقائية لكل مستوى يصله العضو.", bg: GRAY_CARD, textColor: DARK, svg: <LevelsSVG /> },
 ];
 
 const bentoItems = [
-  { label: "وكيل سيرفر Discord", bg: "#5865F2", text: "white" },
-  { label: "صانع مواقع React", bg: GRAY_CARD, text: DARK },
-  { label: "بوتات Discord احترافية", bg: DARK_CARD, text: "white" },
-  { label: "مشاريع بالذكاء الاصطناعي", bg: PEACH, text: DARK },
+  { label: "وكيل ذكاء اصطناعي", bg: "#5865F2", text: "white" },
+  { label: "حماية متقدمة", bg: GRAY_CARD, text: DARK },
+  { label: "تذاكر وترحيب", bg: DARK_CARD, text: "white" },
+  { label: "مستويات وموسيقى", bg: PEACH, text: DARK },
 ];
 
 export default function LoginPage() {
@@ -95,9 +95,9 @@ export default function LoginPage() {
           {/* Desktop nav links */}
           <div className="hidden lg:flex items-center gap-1">
             {[
-              { label: "Drox Agent", href: "#" },
-              { label: "Drox Codex", href: "#" },
-              { label: "Developers", href: "#" },
+              { label: "المميزات", href: "#" },
+              { label: "الأنظمة", href: "#" },
+              { label: "الأسعار", href: "#" },
               { label: "Docs", href: "#" },
             ].map(item => (
               <a
@@ -163,7 +163,6 @@ export default function LoginPage() {
               onDocsPage={() => { setMobileMenuOpen(false); goToDocs(); }}
               onDocsAgent={() => { setMobileMenuOpen(false); goToDocs("agent-overview"); }}
               onDocsPro={() => { setMobileMenuOpen(false); goToDocs("plans"); }}
-              onDocsCodex={() => { setMobileMenuOpen(false); goToDocs("codex-overview"); }}
             />
           </motion.div>
         )}
@@ -204,17 +203,17 @@ export default function LoginPage() {
               >
                 <p className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-6"
                   style={{ background: `${ORANGE}15`, color: ORANGE }}>
-                  ✦ وكيل ذكاء اصطناعي لسيرفرك
+                  ✦ بوت Discord بذكاء اصطناعي
                 </p>
 
                 <h1 className="font-bold leading-[0.95] mb-6"
                   style={{ fontSize: "clamp(52px, 9vw, 100px)", letterSpacing: "-3px" }}>
                   <span style={{ color: ORANGE }}>Drox</span><br />
-                  Agent
+                  Bot
                 </h1>
 
                 <p className="text-base lg:text-lg leading-relaxed opacity-60 max-w-md lg:max-w-lg mx-auto lg:mx-0 mb-10">
-                  حوّل كلامك إلى إجراء فعلي داخل سيرفر Discord — الوكيل يفهم طلبك وينفّذه مباشرةً. وأيضاً يبني مشاريعك مع <strong>Drox Codex</strong>.
+                  بوت Discord واحد يدير سيرفرك بالكامل — وكيل ذكاء اصطناعي ينفّذ أوامرك بالكلام، مع حماية وتذاكر وترحيب ومستويات وموسيقى. كل شيء في مكان واحد.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-3">
@@ -227,11 +226,11 @@ export default function LoginPage() {
                     {loading ? "جارٍ التحميل..." : "ابدأ مجاناً"}
                   </button>
                   <button
-                    onClick={handleLogin}
+                    onClick={() => window.open("https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot", "_blank")}
                     className="px-6 py-3.5 rounded-full font-semibold text-base transition-all hover:opacity-90 flex items-center gap-2"
                     style={{ background: "#D6D0C9", color: DARK }}
                   >
-                    <span style={{ color: ORANGE }}>Drox Codex</span>
+                    <span style={{ color: ORANGE }}>أضف البوت لسيرفرك</span>
                     <ForwardIcon className="w-4 h-4" style={{ color: ORANGE }} />
                   </button>
                 </div>
@@ -240,8 +239,8 @@ export default function LoginPage() {
                 <div className="hidden lg:flex items-center gap-8 mt-12">
                   {[
                     { n: "Discord", label: "متكامل مع" },
-                    { n: "2 منتج", label: "Agent + Codex" },
-                    { n: "∞", label: "مشاريع بلا حد" },
+                    { n: "+10", label: "أنظمة متكاملة" },
+                    { n: "∞", label: "سيرفرات بلا حد" },
                   ].map(s => (
                     <div key={s.n}>
                       <p className="font-bold text-xl" style={{ color: ORANGE }}>{s.n}</p>
@@ -268,12 +267,12 @@ export default function LoginPage() {
                   boxShadow: "0 12px 48px rgba(0,0,0,0.28)",
                 }}
               >
-                <p className="text-xs font-semibold mb-1 uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.4)" }}>Drox Agent</p>
+                <p className="text-xs font-semibold mb-1 uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.4)" }}>Drox Bot</p>
                 <h3 className="text-xl lg:text-2xl font-bold mb-2">
                   وكيل ذكاء اصطناعي<br />
                   <span style={{ color: ORANGE }}>لسيرفر Discord</span>
                 </h3>
-                <p className="text-sm leading-relaxed mb-4" style={{ color: "rgba(255,255,255,0.5)" }}>اكتب طلبك — الوكيل ينفّذه في سيرفرك فوراً.</p>
+                <p className="text-sm leading-relaxed mb-4" style={{ color: "rgba(255,255,255,0.5)" }}>اكتب طلبك — البوت ينفّذه في سيرفرك فوراً.</p>
                 <div className="h-28 lg:h-36">
                   <AgentChatSVG />
                 </div>
@@ -286,7 +285,7 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              {/* Codex mini-card */}
+              {/* Protection mini-card */}
               <div
                 className={`rounded-3xl p-5 ${isAr ? "text-right" : "text-left"} relative overflow-hidden flex gap-4 items-center`}
                 style={{
@@ -295,20 +294,20 @@ export default function LoginPage() {
                 }}
               >
                 <div className="flex-1">
-                  <p className="text-xs font-semibold mb-1 uppercase tracking-wider" style={{ color: ORANGE }}>Drox Codex</p>
+                  <p className="text-xs font-semibold mb-1 uppercase tracking-wider" style={{ color: ORANGE }}>نظام الحماية</p>
                   <p className="font-bold text-lg leading-tight" style={{ color: DARK }}>
-                    صانع المشاريع<br />
-                    <span style={{ color: ORANGE }}>بالذكاء الاصطناعي</span>
+                    حماية ذكية<br />
+                    <span style={{ color: ORANGE }}>على مدار الساعة</span>
                   </p>
                 </div>
                 <div className="w-28 h-20 flex-shrink-0">
-                  <CodexSVG />
+                  <ProtectionSVG />
                 </div>
               </div>
 
               {/* Bottom tag row */}
               <div className="hidden lg:flex items-center gap-2 flex-wrap">
-                {["Discord Bot", "Websites", "Node.js Tools", "AI Agent"].map(tag => (
+                {["وكيل ذكي", "حماية", "تذاكر", "مستويات", "موسيقى"].map(tag => (
                   <span
                     key={tag}
                     className="px-3 py-1.5 rounded-full text-xs font-semibold"
@@ -342,8 +341,8 @@ export default function LoginPage() {
           className="px-6 mb-10 max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"
         >
           <div>
-            <p className="text-xs font-semibold opacity-40 uppercase tracking-wider mb-2">المنتجات</p>
-            <h2 className="text-3xl lg:text-4xl font-bold" style={{ letterSpacing: "-1px" }}>قدرتان. منصة واحدة.</h2>
+            <p className="text-xs font-semibold opacity-40 uppercase tracking-wider mb-2">المميزات</p>
+            <h2 className="text-3xl lg:text-4xl font-bold" style={{ letterSpacing: "-1px" }}>بوت واحد. كل ما يحتاجه سيرفرك.</h2>
           </div>
           <p className="opacity-40 text-sm sm:text-base pb-1">مرّر أو تصفّح</p>
         </motion.div>
@@ -383,7 +382,7 @@ export default function LoginPage() {
           transition={{ duration: 0.6 }}
           className="mb-10"
         >
-          <p className="text-xs font-semibold opacity-40 uppercase tracking-wider mb-2">Drox Platform</p>
+          <p className="text-xs font-semibold opacity-40 uppercase tracking-wider mb-2">Drox Bot</p>
           <h2 className="text-3xl lg:text-4xl font-bold" style={{ letterSpacing: "-1px" }}>كل شيء في مكان واحد</h2>
         </motion.div>
 
@@ -412,12 +411,12 @@ export default function LoginPage() {
           style={{ background: DARK_CARD, color: "white", minHeight: 180 }}
         >
           <div>
-            <p className="text-xs font-semibold opacity-40 uppercase tracking-wider mb-2">Drox Platform</p>
+            <p className="text-xs font-semibold opacity-40 uppercase tracking-wider mb-2">Drox Bot</p>
             <h3 className="text-2xl lg:text-3xl font-bold leading-tight">
-              وكيل سيرفرك +{" "}
-              <span style={{ color: ORANGE }}>صانع مشاريعك</span>
+              بوت واحد يدير{" "}
+              <span style={{ color: ORANGE }}>سيرفرك بالكامل</span>
             </h3>
-            <p className="text-sm opacity-50 mt-2">Drox Agent · Drox Codex · مواقع · بوتات Discord</p>
+            <p className="text-sm opacity-50 mt-2">وكيل ذكي · حماية · تذاكر · ترحيب · مستويات · موسيقى</p>
           </div>
           <button
             onClick={handleLogin}
@@ -443,35 +442,35 @@ export default function LoginPage() {
           viewport={{ once: true }}
           className="mb-10"
         >
-          <p className="text-xs font-semibold opacity-40 uppercase tracking-wider mb-2">المنتجات</p>
-          <h2 className="text-3xl lg:text-4xl font-bold" style={{ letterSpacing: "-1px" }}>اثنان. هدف واحد.</h2>
+          <p className="text-xs font-semibold opacity-40 uppercase tracking-wider mb-2">الأنظمة</p>
+          <h2 className="text-3xl lg:text-4xl font-bold" style={{ letterSpacing: "-1px" }}>أنظمة كثيرة. سيرفر واحد.</h2>
         </motion.div>
 
         {/* Mobile: stacked | Desktop: 2-col top row + full-width bottom */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
           <DetailCard
-            tag="Drox Agent — وكيل سيرفر Discord"
+            tag="الوكيل الذكي — إدارة بالكلام"
             title="كلّمه. ينفّذ فوراً."
-            desc="الوكيل يعيش داخل سيرفرك ويحوّل طلباتك إلى إجراءات حقيقية — يضيف رول، يحجب عضو، يرسل رسالة، يعدّل القناة. كل هذا بكلمة واحدة."
+            desc="البوت يعيش داخل سيرفرك ويحوّل طلباتك إلى إجراءات حقيقية — يضيف رول، يحجب عضو، يرسل رسالة، يعدّل القناة. كل هذا بكلمة واحدة."
             bg={DARK_CARD}
             svg={<AgentChatSVG />}
             textColor="white"
           />
           <DetailCard
-            tag="Drox Codex — بوتات Discord"
-            title="ابنِ بوت في ثوانٍ"
-            desc="من فكرة إلى بوت Discord شغّال — أوامر مخصصة، معالجة أحداث، ونشر فوري. الذكاء الاصطناعي يكتب الكود ويشغّله مباشرة على سيرفرك."
+            tag="نظام التذاكر — دعم منظّم"
+            title="دعم احترافي بضغطة زر"
+            desc="تذاكر دعم بأزرار استلام وإغلاق وأرشفة، مع حفظ تلقائي لنسخة كل محادثة. نظّم دعم أعضائك بدون أي فوضى."
             bg="#5865F2"
-            svg={<DiscordBotSVG />}
+            svg={<TicketsSVG />}
             textColor="white"
           />
         </div>
         <DetailCard
-          tag="Drox Codex — ابنِ بحرية"
-          title="صف. شوف. أطلق."
-          desc="صف مشروعك بلغتك — الذكاء الاصطناعي يكتب الكود ويثبّت الحزم ويشغّل المشروع أمام عينيك. مواقع، بوتات، أدوات — كل شيء في مكان واحد."
+          tag="الحماية والمستويات — سيرفر آمن ونشط"
+          title="احمِ. كافئ. راقب."
+          desc="حماية ذكية تحجب السبام والروابط المشبوهة على مدار الساعة، ونظام مستويات بنقاط خبرة ولوحة متصدرين وأدوار تلقائية يكافئ أنشط أعضائك."
           bg={PEACH}
-          svg={<CodexSVG />}
+          svg={<LevelsSVG />}
           textColor={DARK}
         />
       </section>
@@ -487,7 +486,7 @@ export default function LoginPage() {
             سيرفرك يستحق وكيلاً.
           </h2>
           <p className="text-base opacity-50 mb-8 max-w-sm mx-auto">
-            ابدأ مجاناً — سواء أردت وكيل Discord أو صانع مشاريع بالذكاء الاصطناعي.
+            أضف Drox لسيرفرك وابدأ مجاناً — وكيل ذكي وحماية وتذاكر ومستويات في بوت واحد.
           </p>
           <button
             onClick={handleLogin}
@@ -512,26 +511,26 @@ export default function LoginPage() {
                 </div>
                 <p className="font-bold text-lg tracking-tight">drox</p>
               </div>
-              <p className="text-sm opacity-40 max-w-xs">منصة ذكاء اصطناعي متكاملة — وكيل Discord وصانع مشاريع.</p>
+              <p className="text-sm opacity-40 max-w-xs">بوت Discord متكامل بذكاء اصطناعي — إدارة وحماية وتذاكر ومستويات.</p>
             </div>
 
             {/* Links grid */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-sm flex-1 lg:max-w-xl">
               <div className="flex flex-col gap-2.5">
-                <p className="font-semibold text-xs opacity-40 uppercase tracking-wider mb-1">Drox Agent</p>
-                {["وكيل السيرفر", "إضافة البوت", "إدارة الأعضاء", "الأوامر"].map(l => (
+                <p className="font-semibold text-xs opacity-40 uppercase tracking-wider mb-1">المميزات</p>
+                {["الوكيل الذكي", "إضافة البوت", "إدارة الأعضاء", "الأوامر"].map(l => (
                   <a key={l} href="#" className="opacity-60 hover:opacity-100 transition-opacity">{l}</a>
                 ))}
               </div>
               <div className="flex flex-col gap-2.5">
-                <p className="font-semibold text-xs opacity-40 uppercase tracking-wider mb-1">Drox Codex</p>
-                {["Codex Builder", "Codex Discord", "Codex Tools", "المشاريع"].map(l => (
+                <p className="font-semibold text-xs opacity-40 uppercase tracking-wider mb-1">الأنظمة</p>
+                {["نظام الحماية", "نظام التذاكر", "المستويات", "الترحيب والموسيقى"].map(l => (
                   <a key={l} href="#" className="opacity-60 hover:opacity-100 transition-opacity">{l}</a>
                 ))}
               </div>
               <div className="flex flex-col gap-2.5">
-                <p className="font-semibold text-xs opacity-40 uppercase tracking-wider mb-1">Developers</p>
-                {["API Docs", "Webhooks", "SDK", "Open Source"].map(l => (
+                <p className="font-semibold text-xs opacity-40 uppercase tracking-wider mb-1">المصادر</p>
+                {["Docs", "الأسعار", "الدعم", "لوحة التحكم"].map(l => (
                   <a key={l} href="#" className="opacity-60 hover:opacity-100 transition-opacity">{l}</a>
                 ))}
               </div>

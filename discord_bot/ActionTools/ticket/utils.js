@@ -1,20 +1,57 @@
 const { PermissionFlagsBits, ButtonStyle } = require('discord.js');
-const fs = require('fs');
 const path = require('path');
+const { getRepos } = require('../../services/db');
 
 const TICKET_FILE = path.join(global.BOT_ROOT || path.join(__dirname, '..', '..'), 'data', 'ticket-store.json');
 
-function loadTickets() {
-    if (!fs.existsSync(TICKET_FILE)) return {};
+// Ticket state is stored in the cloud DB via the shared repo registry
+// (cloud_json_documents, namespace "tickets"), keyed by guildId — the same
+// single source of truth the dashboard writes to. The on-disk ticket-store.json
+// is no longer read/written; TICKET_FILE is kept only for legacy backfill refs.
+//
+// A short read cache mirrors the old JsonStore's 5s TTL: loadTickets() is on the
+// per-message hot path, so a full namespace scan per message would regress. The
+// cache is invalidated on every write so read-modify-write stays correct.
+const READ_CACHE_TTL = 5000;
+let _cache = null;
+let _cacheAt = 0;
+
+async function loadTickets() {
+    if (_cache && Date.now() - _cacheAt < READ_CACHE_TTL) return _cache;
     try {
-        return JSON.parse(fs.readFileSync(TICKET_FILE, 'utf8'));
+        _cache = await getRepos().ticketRepo.getAll();
+        _cacheAt = Date.now();
+        return _cache;
     } catch (e) {
-        return {};
+        console.error('[Tickets] loadTickets failed:', e.message);
+        return _cache || {};
     }
 }
 
-function saveTickets(data) {
-    fs.writeFileSync(TICKET_FILE, JSON.stringify(data, null, 2));
+async function saveTickets(data) {
+    const repo = getRepos().ticketRepo;
+    const next = data || {};
+    // Replace-whole-map semantics: upsert every present guild, drop any that
+    // were removed since the last read (mirrors the old whole-file rewrite).
+    // Read fresh (not cached) so the delete-diff reflects the real DB state.
+    let prevKeys = [];
+    try {
+        prevKeys = Object.keys(await repo.getAll());
+    } catch { /* first write / read failure — fall through to upserts */ }
+
+    await Promise.all(Object.entries(next).map(([guildId, guildData]) =>
+        repo.save(guildId, guildData)
+    ));
+
+    const nextKeys = new Set(Object.keys(next));
+    await Promise.all(prevKeys
+        .filter((k) => !nextKeys.has(k))
+        .map((k) => repo.delete(k))
+    );
+
+    // Invalidate so the next read reflects this write.
+    _cache = null;
+    _cacheAt = 0;
 }
 
 function resolveConfig(guildData, panelId = null) {
@@ -28,10 +65,10 @@ function resolveConfig(guildData, panelId = null) {
     return { config, panel: null };
 }
 
-function saveActiveTickets(tickets, guildId, activeTickets) {
+async function saveActiveTickets(tickets, guildId, activeTickets) {
     if (!tickets[guildId]) tickets[guildId] = {};
     tickets[guildId].activeTickets = activeTickets;
-    saveTickets(tickets);
+    await saveTickets(tickets);
 }
 
 function formatDuration(ms) {
@@ -70,14 +107,14 @@ function hasClaimRole(member, claimRoles, supportRoleId) {
 
 async function adjustPoints(guild, guildId, userId, delta, config) {
     if (!config?.pointsSystem?.enabled) return;
-    const tickets = loadTickets();
+    const tickets = await loadTickets();
     if (!tickets[guildId]) tickets[guildId] = {};
     if (!tickets[guildId].staffPoints) tickets[guildId].staffPoints = {};
 
     const prev = tickets[guildId].staffPoints[userId] || 0;
     const next = Math.max(0, prev + delta);
     tickets[guildId].staffPoints[userId] = next;
-    saveTickets(tickets);
+    await saveTickets(tickets);
 
     const rewards = config.pointsSystem.rewards || [];
     for (const reward of rewards) {

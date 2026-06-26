@@ -3,7 +3,7 @@ const { generateMessageOptions } = require('./components');
 
 async function handleTicketUpdate(guild, config) {
     try {
-        const tickets = loadTickets();
+        const tickets = await loadTickets();
         const guildData = tickets[guild.id] || { configs: [], activeTickets: {} };
 
         const channelId = config.targetChannel;
@@ -37,14 +37,14 @@ async function handleTicketUpdate(guild, config) {
         }
 
         tickets[guild.id] = guildData;
-        saveTickets(tickets);
+        await saveTickets(tickets);
     } catch (e) {
         console.error('[handleTicketUpdate Error]', e);
     }
 }
 
 async function updateTicketMessage(guild, panelId) {
-    const tickets = loadTickets();
+    const tickets = await loadTickets();
     const guildData = tickets[guild.id];
     if (!guildData) return;
 

@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ORANGE, DARK_CARD, PEACH, DARK, GRAY_CARD } from "../constants";
-import { AgentChatSVG, DiscordBotSVG, CodexSVG, WebsiteSVG, InfraSVG } from "./svgs";
+import { AgentChatSVG, DiscordBotSVG, ProtectionSVG, TicketsSVG, LevelsSVG } from "./svgs";
 
 const cards = [
-  { tag: "Drox Agent", title: "كلّمه. ينفّذ فوراً.", desc: "وكيل ذكاء اصطناعي يعيش داخل سيرفرك — يضيف رول، يحجب عضو، يرسل رسالة. كل شيء بكلمة واحدة.", bg: DARK_CARD, textColor: "white", svg: <AgentChatSVG /> },
-  { tag: "Drox Agent", title: "سيرفرك يدار بالكلام", desc: "اكتب طلبك بالعربي أو الإنجليزي — الوكيل يفهم، ينفّذ، ويبلّغك بالنتيجة في ثوانٍ. بدون لمس أي إعداد.", bg: "#5865F2", textColor: "white", svg: <DiscordBotSVG /> },
-  { tag: "Drox Codex", title: "ابنِ بحرية مع الذكاء", desc: "صف مشروعك — الذكاء الاصطناعي يكتب الكود، يثبّت الحزم، ويشغّل المشروع في الوقت نفسه وأنت تراقب.", bg: PEACH, textColor: DARK, svg: <CodexSVG /> },
-  { tag: "Drox Codex", title: "أطلق موقعك في ثوانٍ", desc: "من فكرة إلى موقع React احترافي مع Vite وTailwind — جاهز للنشر وبين يدي زوارك فوراً.", bg: ORANGE, textColor: "white", svg: <WebsiteSVG /> },
-  { tag: "Drox Codex", title: "بوتات Discord باحتراف", desc: "اطلب بوتاً بأوامر مخصصة ومعالجة أحداث — الكود يُكتب ويُنشر مباشرة على سيرفرك بدون أي إعداد يدوي.", bg: GRAY_CARD, textColor: DARK, svg: <InfraSVG /> },
+  { tag: "وكيل الذكاء الاصطناعي", title: "كلّمه. ينفّذ فوراً.", desc: "وكيل ذكاء اصطناعي يعيش داخل سيرفرك — يضيف رول، يحجب عضو، يرسل رسالة. كل شيء بكلمة واحدة.", bg: DARK_CARD, textColor: "white", svg: <AgentChatSVG /> },
+  { tag: "الأوامر والإدارة", title: "سيرفرك يدار بالكلام", desc: "اكتب طلبك بالعربي أو الإنجليزي — البوت يفهم، ينفّذ، ويبلّغك بالنتيجة في ثوانٍ. بدون لمس أي إعداد.", bg: "#5865F2", textColor: "white", svg: <DiscordBotSVG /> },
+  { tag: "نظام الحماية", title: "حماية تعمل وحدها", desc: "حجب السبام، الروابط المشبوهة، ورفع الرتب المفاجئ — حماية ذكية تحرس سيرفرك على مدار الساعة.", bg: PEACH, textColor: DARK, svg: <ProtectionSVG /> },
+  { tag: "نظام التذاكر", title: "دعم منظّم لأعضائك", desc: "تذاكر بضغطة زر، استلام وإغلاق وأرشفة، وحفظ تلقائي لنسخة كل محادثة. دعم احترافي بلا فوضى.", bg: ORANGE, textColor: "white", svg: <TicketsSVG /> },
+  { tag: "نظام المستويات", title: "تفاعل يكافئ أعضاءك", desc: "نقاط خبرة، مستويات، ولوحة متصدرين تشجّع النشاط — مع أدوار تلقائية لكل مستوى يصله العضو.", bg: GRAY_CARD, textColor: DARK, svg: <LevelsSVG /> },
 ];
 
 export default function CardCarousel() {
