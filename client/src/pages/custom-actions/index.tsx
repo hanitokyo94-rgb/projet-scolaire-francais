@@ -14,8 +14,7 @@ import {
   ToggleLeft, UserPlus, UserMinus, AtSign, Eye, EyeOff
 } from "lucide-react";
 import axios from "axios";
-import Picker from "@emoji-mart/react";
-import data from "@emoji-mart/data";
+import { EmojiPicker } from "@/components/ui/emoji-picker";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -460,12 +459,18 @@ export default function CustomActions() {
                                 </div>
                                 <div className="space-y-1.5">
                                   <Label className="text-[10px]" style={subColor}>{isAr ? "الإيموجي" : "Emoji"}</Label>
-                                  <button type="button" onClick={() => setEmojiTarget({ type: "button", id: btn.id })}
-                                    className="w-full h-10 rounded-xl flex items-center justify-between px-3"
-                                    style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9", border: `1px solid ${colors.border}` }}>
-                                    <ChevronRight className="w-3 h-3" style={subColor} />
-                                    {emojiDisplay(btn.emoji)}
-                                  </button>
+                                  <div className="flex gap-2 items-center">
+                                    <EmojiPicker
+                                      guildId={guildId || ""}
+                                      isAr={isAr}
+                                      onSelect={(emoji) => {
+                                        setConfig({ ...config, buttons: config.buttons.map((b: any) => b.id === btn.id ? { ...b, emoji } : b) });
+                                      }}
+                                      triggerClassName="w-full h-10 bg-black/20"
+                                      placeholderText={isAr ? "اختر إيموجي" : "Select Emoji"}
+                                    />
+                                    {btn.emoji && <div className="text-xl shrink-0">{emojiDisplay(btn.emoji)}</div>}
+                                  </div>
                                 </div>
                               </div>
 
@@ -637,12 +642,23 @@ export default function CustomActions() {
                                           </div>
                                           <div className="space-y-1">
                                             <Label className="text-[9px]" style={subColor}>{isAr ? "الإيموجي" : "Emoji"}</Label>
-                                            <button type="button" onClick={() => setEmojiTarget({ type: "select_opt", id: sel.id, optId: opt.id })}
-                                              className="w-full h-10 rounded-xl flex items-center justify-between px-3"
-                                              style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9", border: `1px solid ${colors.border}` }}>
-                                              <ChevronRight className="w-3 h-3" style={subColor} />
-                                              {emojiDisplay(opt.emoji)}
-                                            </button>
+                                            <div className="flex gap-2 items-center">
+                                              <EmojiPicker
+                                                guildId={guildId || ""}
+                                                isAr={isAr}
+                                                onSelect={(emoji) => {
+                                                  setConfig({
+                                                    ...config,
+                                                    selects: config.selects.map((s: any) => s.id === sel.id
+                                                      ? { ...s, options: s.options.map((o: any) => o.id === opt.id ? { ...o, emoji } : o) }
+                                                      : s),
+                                                  });
+                                                }}
+                                                triggerClassName="w-full h-10 bg-black/20"
+                                                placeholderText={isAr ? "اختر إيموجي" : "Select Emoji"}
+                                              />
+                                              {opt.emoji && <div className="text-xl shrink-0">{emojiDisplay(opt.emoji)}</div>}
+                                            </div>
                                           </div>
                                         </div>
                                         <div className="space-y-1">
@@ -753,12 +769,18 @@ export default function CustomActions() {
                               {/* Emoji */}
                               <div className="space-y-1.5">
                                 <Label className="text-[10px]" style={subColor}>{isAr ? "الإيموجي" : "Emoji"}</Label>
-                                <button type="button" onClick={() => setEmojiTarget({ type: "reaction", id: rxn.id })}
-                                  className="w-full h-12 rounded-xl flex items-center justify-between px-4"
-                                  style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9", border: `1px solid ${colors.border}` }}>
-                                  <span className="text-xs" style={subColor}>{isAr ? "اضغط لاختيار إيموجي" : "Click to pick emoji"}</span>
-                                  <span className="text-2xl">{emojiDisplay(rxn.emoji)}</span>
-                                </button>
+                                <div className="flex gap-2 items-center">
+                                  <EmojiPicker
+                                    guildId={guildId || ""}
+                                    isAr={isAr}
+                                    onSelect={(emoji) => {
+                                      setConfig({ ...config, reactions: config.reactions.map((r: any) => r.id === rxn.id ? { ...r, emoji } : r) });
+                                    }}
+                                    triggerClassName="w-full h-11 bg-black/20"
+                                    placeholderText={isAr ? "اختر إيموجي" : "Select Emoji"}
+                                  />
+                                  {rxn.emoji && <div className="text-xl shrink-0">{emojiDisplay(rxn.emoji)}</div>}
+                                </div>
                               </div>
 
                               {/* Action type */}
@@ -878,16 +900,7 @@ export default function CustomActions() {
           </div>
         </motion.div>
       </div>
-
-      {/* Emoji Picker Overlay */}
-      {emojiTarget && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}
-          onClick={() => setEmojiTarget(null)}>
-          <div style={{ width: "100%", maxWidth: "352px", borderRadius: "16px", overflow: "hidden" }} onClick={(e) => e.stopPropagation()}>
-            <Picker data={data} custom={customEmojis} onEmojiSelect={onEmojiSelect} theme={isDark ? "dark" : "light"} perLine={8} />
-          </div>
-        </div>
-      )}
+      {/* Emoji Picker Overlay removed */}
     </div>
   );
 }

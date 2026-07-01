@@ -7,7 +7,7 @@ const {
     AttachmentBuilder,
 } = require('discord.js');
 const { droxyPackages, persistSave, persistDelete, getPkg,
-        buildItemList, itemLabel, itemSize } = require('./utils');
+    buildItemList, itemLabel, itemSize } = require('./utils');
 const { autoDetectStyle, translateToEnglish, analyzeShowcaseStyle, buildFallbackStyleRecipe } = require('./style');
 const { buildShowcasePrompt, buildAssetPrompt } = require('./prompt-builder');
 const { generateImage } = require('./image-generator');
@@ -19,7 +19,7 @@ async function generatePackage(msg, opts) {
     console.log(`[Droxy] Auto-detected style: ${designStyle}`);
 
     const serverNameEn = await translateToEnglish(serverName);
-    const botNamesEn   = await Promise.all((botNames || []).map(n => translateToEnglish(n)));
+    const botNamesEn = await Promise.all((botNames || []).map(n => translateToEnglish(n)));
 
     const items = buildItemList(packageType, botNames);
 
@@ -31,7 +31,7 @@ async function generatePackage(msg, opts) {
         ].join('\n'),
     });
 
-    await loadMsg.edit({ content: `🎨 **دروكسي** يولّد الـ Visual Identity Presentation...` }).catch(() => {});
+    await loadMsg.edit({ content: `🎨 **دروكسي** يولّد الـ Visual Identity Presentation...` }).catch(() => { });
     const showcasePrompt = buildShowcasePrompt(serverNameEn, colorScheme, designStyle);
     let showcaseResult = null;
     try {
@@ -43,7 +43,7 @@ async function generatePackage(msg, opts) {
 
     let extractedStyle = null;
     if (showcaseResult) {
-        await loadMsg.edit({ content: `🔍 **دروكسي** يحلل الـ Visual Identity ويستخرج الستايل...` }).catch(() => {});
+        await loadMsg.edit({ content: `🔍 **دروكسي** يحلل الـ Visual Identity ويستخرج الستايل...` }).catch(() => { });
         extractedStyle = await analyzeShowcaseStyle(showcaseResult.value, serverNameEn);
     }
     if (!extractedStyle) {
@@ -63,7 +63,7 @@ async function generatePackage(msg, opts) {
         if (item === 'showcase') continue;
 
         const label = itemLabel(item);
-        await loadMsg.edit({ content: `🖌️ **دروكسي** يعمل على: **${label}**\n⚡ يستخدم نفس ستايل الـ Presentation...` }).catch(() => {});
+        await loadMsg.edit({ content: `🖌️ **دروكسي** يعمل على: **${label}**\n⚡ يستخدم نفس ستايل الـ Presentation...` }).catch(() => { });
 
         try {
             let prompt;
@@ -112,8 +112,8 @@ async function renderPresentation(targetMsg, pkgId) {
     const pkg = getPkg(pkgId);
     if (!pkg) return;
 
-    const total    = pkg.images.length;
-    const mainImg  = pkg.images.find(i => i.item === 'showcase') || pkg.images[0];
+    const total = pkg.images.length;
+    const mainImg = pkg.images.find(i => i.item === 'showcase') || pkg.images[0];
     const safeName = `visual_identity_${pkgId}.png`;
 
     const itemLines = pkg.images.map((img, i) => `\`${i + 1}\` ${img.label}`).join('\n');
@@ -155,8 +155,8 @@ async function renderDesign(targetMsg, pkgId, index) {
     const pkg = getPkg(pkgId);
     if (!pkg) return;
 
-    const img    = pkg.images[index];
-    const total  = pkg.images.length;
+    const img = pkg.images[index];
+    const total = pkg.images.length;
     const isLast = index === total - 1;
     const safeName = `design_${pkgId}_${index}.png`;
 
@@ -213,12 +213,12 @@ async function renderAll(interaction, pkgId) {
         return;
     }
 
-    await interaction.deferUpdate().catch(() => {});
+    await interaction.deferUpdate().catch(() => { });
 
     for (let i = 0; i < pkg.images.length; i++) {
         const img = pkg.images[i];
         if (!img.result?.value) continue;
-        const files   = [new AttachmentBuilder(img.result.value, { name: `design_${i}.png` })];
+        const files = [new AttachmentBuilder(img.result.value, { name: `design_${i}.png` })];
         const content = `${img.label} — **${pkg.serverName}** (${i + 1}/${pkg.images.length})`;
         await interaction.channel.send({ content, files });
     }
@@ -232,14 +232,14 @@ async function renderAll(interaction, pkgId) {
         files: [],
         embeds: [],
         components: [row],
-    }).catch(() => {});
+    }).catch(() => { });
 }
 
 async function handleButton(interaction) {
-    const parts  = interaction.customId.split('_');
+    const parts = interaction.customId.split('_');
     const action = parts[1];
-    const pkgId  = parts[2];
-    const index  = parseInt(parts[3] ?? '-1');
+    const pkgId = parts[2];
+    const index = parseInt(parts[3] ?? '-1');
 
     if (action === 'done') {
         const pkg = getPkg(pkgId);
@@ -259,7 +259,7 @@ async function handleButton(interaction) {
         pkg.currentIndex = -1;
         droxyPackages.set(pkgId, pkg);
         persistSave(pkgId, pkg);
-        await interaction.deferUpdate().catch(() => {});
+        await interaction.deferUpdate().catch(() => { });
         await renderPresentation(interaction.message, pkgId);
         return;
     }
@@ -270,7 +270,7 @@ async function handleButton(interaction) {
         pkg.currentIndex = 0;
         droxyPackages.set(pkgId, pkg);
         persistSave(pkgId, pkg);
-        await interaction.deferUpdate().catch(() => {});
+        await interaction.deferUpdate().catch(() => { });
         await renderDesign(interaction.message, pkgId, 0);
         return;
     }
@@ -280,7 +280,7 @@ async function handleButton(interaction) {
 
     const newIndex = action === 'next' ? index + 1 : index - 1;
     if (newIndex < 0 || newIndex >= pkg.images.length) {
-        await interaction.deferUpdate().catch(() => {});
+        await interaction.deferUpdate().catch(() => { });
         return;
     }
 
@@ -288,7 +288,7 @@ async function handleButton(interaction) {
     droxyPackages.set(pkgId, pkg);
     persistSave(pkgId, pkg);
 
-    await interaction.deferUpdate().catch(() => {});
+    await interaction.deferUpdate().catch(() => { });
     await renderDesign(interaction.message, pkgId, newIndex);
 }
 

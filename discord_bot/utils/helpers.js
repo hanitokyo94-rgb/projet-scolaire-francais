@@ -83,7 +83,50 @@ async function searchYoutube(title) {
 
 // ─── Music Queue (Legacy) ─────────────────────────────────────
 // ─── Discord Resolvers ────────────────────────────────────────
-const ch = (g, id) => g?.channels?.cache?.find(c => c.id === id || c.name === id);
+
+// Normalize a channel/role name so decorated ("zakhrafa") names match plain
+// queries. NFKD folds fancy unicode fonts (e.g. 𝓰𝓮𝓷𝓮𝓻𝓪𝓵 → general) and
+// fullwidth chars; we then drop everything that isn't a letter or digit
+// (separators like ・「」【】, emojis, dashes, spaces). Arabic letters are kept.
+function normalizeName(str) {
+    return String(str || '')
+        .normalize('NFKD')
+        .toLowerCase()
+        .replace(/[̀-ͯ]/g, '')        // strip combining diacritics
+        .replace(/[^\p{L}\p{N}]/gu, '');         // keep only letters/digits
+}
+
+// Resolve a channel by id, mention, exact name, or normalized (decoration-
+// insensitive) name. Works for every channel type (text, voice, category…).
+// Optional typeFilter narrows to a specific ChannelType.
+function findChannel(g, id, typeFilter = null) {
+    if (!g || !id) return undefined;
+    let cache = g.channels?.cache;
+    if (!cache) return undefined;
+    if (typeFilter != null) cache = cache.filter(c => c.type === typeFilter);
+
+    const raw = String(id).trim();
+    // 1. exact id
+    const byId = cache.get(raw);
+    if (byId) return byId;
+    // 2. mention <#id>
+    const mentionId = raw.replace(/[<#>]/g, '');
+    if (mentionId !== raw) {
+        const m = cache.get(mentionId);
+        if (m) return m;
+    }
+    // 3. exact name (with/without leading #)
+    const plain = raw.replace(/^#/, '');
+    const exact = cache.find(c => c.name === plain || c.name === raw);
+    if (exact) return exact;
+    // 4. normalized name — exact, then contains (decoration-insensitive)
+    const norm = normalizeName(plain);
+    if (!norm) return undefined;
+    return cache.find(c => normalizeName(c.name) === norm)
+        || cache.find(c => normalizeName(c.name).includes(norm));
+}
+
+const ch = (g, id, typeFilter = null) => findChannel(g, id, typeFilter);
 const ro = (g, id) => g?.roles?.cache?.find(r => r.id === id || r.name === id);
 const mem = async (g, id) => {
     if (!id || !g) return null;
@@ -111,12 +154,7 @@ const mem = async (g, id) => {
 
 function resolveChannel(msg, id) {
     if (!id) return msg.channel;
-    const byId = msg.guild.channels.cache.get(id);
-    if (byId) return byId;
-    const byName = msg.guild.channels.cache.find(c => c.name === id);
-    if (byName) return byName;
-    const mention = id.replace(/[<#>\s]/g, '');
-    return msg.guild.channels.cache.get(mention) || msg.channel;
+    return findChannel(msg.guild, id) || msg.channel;
 }
 
 function resolveRole(msg, id) {
@@ -209,7 +247,7 @@ function buildPermObj(str, val) {
 
 module.exports = {
     getSpotifyToken, resolveSpotifyUrl, searchYoutube,
-    ch, ro, mem,
+    ch, ro, mem, findChannel, normalizeName,
     resolveChannel, resolveRole, isRoleManageable, isMemberManageable,
     canRequesterManage, canRequesterManageRole, PERMS, buildPermObj
 };

@@ -1,15 +1,26 @@
 const { loadTickets, saveTickets, resolveConfig } = require('./utils');
 const { generateMessageOptions } = require('./components');
+const { findChannel } = require('../../utils/helpers');
 
 async function handleTicketUpdate(guild, config) {
     try {
         const tickets = await loadTickets();
         const guildData = tickets[guild.id] || { configs: [], activeTickets: {} };
 
-        const channelId = config.targetChannel;
-        const channel = await guild.channels.fetch(channelId).catch(() => null);
+        const rawTarget = config.targetChannel;
+        // targetChannel may be a raw snowflake, a <#id> mention, or a (possibly
+        // decorated) channel name when set by the AI agent. Resolve all forms,
+        // then ensure the resolved channel is actually fetched into cache.
+        let channel = findChannel(guild, rawTarget);
+        if (!channel && rawTarget) {
+            channel = await guild.channels.fetch(String(rawTarget).replace(/[<#>]/g, '')).catch(() => null);
+        }
+        if (channel && typeof channel.isTextBased === 'function' && !channel.isTextBased()) {
+            console.warn(`[handleTicketUpdate] Target channel ${channel.id} is not text-based for guild ${guild.id}. Panel will not be sent.`);
+            return;
+        }
         if (!channel) {
-            console.warn(`[handleTicketUpdate] Failed to fetch target channel ${channelId} for guild ${guild.id}. Panel will not be sent.`);
+            console.warn(`[handleTicketUpdate] Could not resolve target channel "${rawTarget}" for guild ${guild.id}. Panel will not be sent.`);
             return;
         }
 

@@ -98,6 +98,13 @@ customActionsTool.setup(client);
 
 // ─── IPC handlers ─────────────────────────────────────────────
 process.on('message', async (msg) => {
+  if (msg.type === 'RUN_SCHEDULED_TASK') {
+    try {
+      const { handleRunScheduledTask } = require('./handlers/scheduler.ipc');
+      await handleRunScheduledTask(client, msg);
+    } catch (e) { console.error('[Bot IPC Scheduler Error]', e.message); }
+    return;
+  }
   if (msg.type === 'TICKET_UPDATE' || msg.type === 'UPDATE_TICKET') {
     try {
       const { guildId, config: cfg, panelId } = msg;
@@ -111,6 +118,15 @@ process.on('message', async (msg) => {
         await ticketTool.updateTicketMessage(guild, panelId);
       }
     } catch (e) { console.error('[Bot IPC Error]', e); }
+  } else if (msg.type === 'TEMP_VOICE_UPDATE') {
+    try {
+      const { guildId, config: cfg } = msg;
+      const tempVoiceTool = require('./ActionTools/tempvoice');
+      tempVoiceTool.invalidate(guildId);
+      const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
+      if (!guild) return;
+      await tempVoiceTool.handleTempVoiceUpdate(guild, cfg);
+    } catch (e) { console.error('[Bot IPC TempVoice Error]', e); }
   } else if (msg.type === 'CREATE_GIVEAWAY') {
     try {
       const { guildId, channelId, prize, duration, winners, userId } = msg;
@@ -149,6 +165,59 @@ process.on('message', async (msg) => {
     } catch (e) {
       console.error('[Bot IPC Create Giveaway Error]', e);
     }
+  } else if (msg.type === 'LOGS_UPDATE') {
+    try {
+      const { invalidateLogsConfig } = require('./logs/cache');
+      invalidateLogsConfig(msg.guildId);
+    } catch (e) { console.error('[Bot IPC Logs Update Error]', e); }
+  } else if (msg.type === 'AUTO_SYSTEMS_UPDATE') {
+    try {
+      const { invalidateCache } = require('./ActionTools/auto-systems');
+      invalidateCache(msg.guildId);
+    } catch (e) { console.error('[Bot IPC AutoSystems Update Error]', e); }
+  } else if (msg.type === 'CUSTOM_MESSAGES_UPDATE') {
+    try {
+      const { invalidateCustomMessagesCache } = require('./ActionTools/custom-messages-cache');
+      invalidateCustomMessagesCache(msg.guildId);
+    } catch (e) { console.error('[Bot IPC CustomMessages Update Error]', e); }
+  } else if (msg.type === 'SEND_VERIFY_PANEL') {
+    try {
+      const { sendVerificationPanel } = require('./ActionTools/verification-dispatcher');
+      await sendVerificationPanel(client, msg.guildId, msg.config);
+    } catch (e) { console.error('[Bot IPC Send Verify Panel Error]', e); }
+  } else if (msg.type === 'APPLICATIONS_UPDATE') {
+    try {
+      const { invalidateApplicationsCache } = require('./ActionTools/applications-handler');
+      invalidateApplicationsCache(msg.guildId);
+    } catch (e) { console.error('[Bot IPC Applications Update Error]', e); }
+  } else if (msg.type === 'SEND_APPLICATION_PANEL') {
+    try {
+      const { sendApplicationPanel } = require('./ActionTools/applications-handler');
+      await sendApplicationPanel(client, msg.guildId, msg.panel);
+    } catch (e) { console.error('[Bot IPC Send Application Panel Error]', e); }
+  } else if (msg.type === 'LOGS_TEST') {
+    try {
+      const { dispatchLog } = require('./logs/dispatcher');
+      const guild = client.guilds.cache.get(msg.guildId) || await client.guilds.fetch(msg.guildId).catch(() => null);
+      if (guild) {
+        const user = client.users.cache.get(msg.userId) || await client.users.fetch(msg.userId).catch(() => null);
+        dispatchLog({
+          guild,
+          category: 'server',
+          event: 'roleCreate',
+          client,
+          payload: {
+            title: '⚙️ Drox Server Logs Test',
+            description: `This is a test log requested by **${user ? user.tag : 'Admin'}** to verify log channel settings.`,
+            fields: [
+              { name: 'Status', value: '🟢 Connection Successful', inline: true },
+              { name: 'Timestamp', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
+            ],
+            priority: 1
+          }
+        });
+      }
+    } catch (e) { console.error('[Bot IPC Logs Test Error]', e); }
   }
 });
 
@@ -165,6 +234,8 @@ require('./handlers/ready.handler')(client);
 require('./handlers/member.handler')(client, state);
 require('./handlers/interaction.handler')(client, state);
 require('./handlers/message.handler')(client, state);
+require('./handlers/voice.handler')(client, state);
+require('./handlers/logs/index')(client);
 
 // ─── Login ────────────────────────────────────────────────────
 if (config.discordToken) {

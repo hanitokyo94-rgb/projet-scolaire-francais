@@ -14,8 +14,8 @@ import {
   FileText
 } from "lucide-react";
 import axios from "axios";
-import Picker from "@emoji-mart/react";
-import data from "@emoji-mart/data";
+import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { SmartTextarea } from "@/components/ui/smart-textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -28,7 +28,12 @@ const STEPS = [
   { id: 3, label: "الصلاحيات",   labelEn: "Permissions" },
   { id: 4, label: "النقاط",      labelEn: "Points" },
   { id: 5, label: "المميزات",    labelEn: "Features" },
-  { id: 6, label: "الوجهة",      labelEn: "Destination" },
+];
+
+const TICKET_PLACEHOLDERS = [
+  { value: "{user}", descAr: "منشن العضو فاتح التذكرة", descEn: "Mentions the ticket creator" },
+  { value: "{username}", descAr: "اسم العضو فاتح التذكرة", descEn: "Username of the ticket creator" },
+  { value: "{label}", descAr: "اسم خيار التذكرة المحدد", descEn: "The selected ticket option label" },
 ];
 
 interface TicketPanelProps {
@@ -892,7 +897,14 @@ export default function TicketPanel({
                         {/* Description */}
                         <div className="space-y-1.5">
                           <Label className="text-[10px]" style={subColor}>{isAr ? "النص (متغيرات: {user} {username} {label})" : "Text (vars: {user} {username} {label})"}</Label>
-                          <textarea value={config.welcomeEmbed?.description || ""} onChange={(e) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), description: e.target.value } })} placeholder={isAr ? "مرحباً بك {user} في تذكرتك..." : "Welcome {user} to your ticket..."} className="w-full min-h-[70px] rounded-xl p-3 text-xs focus:outline-none resize-none" style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9", border: `1px solid ${colors.border}`, color: colors.text }} />
+                          <SmartTextarea
+                            value={config.welcomeEmbed?.description || ""}
+                            onChange={(val) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), description: val } })}
+                            placeholder={isAr ? "مرحباً بك {user} في تذكرتك..." : "Welcome {user} to your ticket..."}
+                            rows={3}
+                            placeholders={TICKET_PLACEHOLDERS}
+                            isAr={isAr}
+                          />
                         </div>
                         {/* Thumbnail + Image */}
                         {[
@@ -981,12 +993,18 @@ export default function TicketPanel({
                                 </div>
                                 <div className="space-y-1.5">
                                   <Label className="text-[10px]" style={subColor}>{isAr ? "الإيموجي" : "Emoji"}</Label>
-                                  <button type="button" onClick={() => setButtonEmojiPicker(buttonEmojiPicker === btn.key ? null : btn.key)}
-                                    className="w-full h-10 rounded-xl flex items-center justify-between px-3 transition-all"
-                                    style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9", border: `1px solid ${buttonEmojiPicker === btn.key ? colors.text : colors.border}` }}>
-                                    <ChevronRight className="w-3 h-3" style={subColor} />
-                                    <span className="text-lg">{btnCfg.emoji || "➕"}</span>
-                                  </button>
+                                  <div className="flex gap-2 items-center">
+                                    <EmojiPicker
+                                      guildId={guildId || ""}
+                                      isAr={isAr}
+                                      onSelect={(emoji) => {
+                                        updateBtn('emoji', emoji);
+                                      }}
+                                      triggerClassName="w-full h-10 bg-black/20"
+                                      placeholderText={isAr ? "اختر إيموجي" : "Select Emoji"}
+                                    />
+                                    {btnCfg.emoji && <span className="text-lg shrink-0">{btnCfg.emoji}</span>}
+                                  </div>
                                 </div>
                               </div>
                               <div className="space-y-1.5">
@@ -1013,41 +1031,7 @@ export default function TicketPanel({
                     )}
                   </div>
 
-                  {/* Button Emoji Picker */}
-                  {buttonEmojiPicker !== null && (
-                    <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}
-                      onClick={() => setButtonEmojiPicker(null)}>
-                      <div style={{ width: "100%", maxWidth: "352px", borderRadius: "16px", overflow: "hidden" }} onClick={(e) => e.stopPropagation()}>
-                        <Picker data={data} custom={customEmojis}
-                          onEmojiSelect={(emoji: any) => {
-                            const emojiStr = emoji.src ? `<${serverEmojis.find((e: any) => e.id === emoji.id)?.animated ? "a" : ""}:${emoji.name}:${emoji.id}>` : emoji.native;
-                            const key = buttonEmojiPicker!;
-                            const btnCfg = config.ticketButtons?.[key] || {};
-                            setConfig({ ...config, ticketButtons: { ...(config.ticketButtons || {}), [key]: { ...btnCfg, emoji: emojiStr } } });
-                            setButtonEmojiPicker(null);
-                          }}
-                          theme={isDark ? "dark" : "light"} perLine={8} />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Emoji Picker Modal */}
-                  {openEmojiPicker !== null && (
-                    <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}
-                      onClick={() => setOpenEmojiPicker(null)}>
-                      <div style={{ width: "100%", maxWidth: "352px", borderRadius: "16px", overflow: "hidden" }} onClick={(e) => e.stopPropagation()}>
-                        <Picker data={data} custom={customEmojis}
-                          categories={serverEmojis.length > 0 ? ["server", "frequent", "people", "nature", "foods", "activity", "places", "objects", "symbols", "flags"] : undefined}
-                          onEmojiSelect={(emoji: any) => {
-                            const o = [...config.options];
-                            o[openEmojiPicker].emoji = resolveEmoji(emoji);
-                            setConfig({ ...config, options: o });
-                            setOpenEmojiPicker(null);
-                          }}
-                          theme={isDark ? "dark" : "light"} perLine={8} />
-                      </div>
-                    </div>
-                  )}
+                  {/* Emoji Picker Modals removed */}
                 </>
               )}
 
@@ -1284,11 +1268,18 @@ export default function TicketPanel({
                                 <div key={fi} className="p-3 rounded-xl space-y-2" style={{ background: isDark ? "rgba(0,0,0,0.15)" : "rgba(0,0,0,0.03)", border: `1px solid ${colors.border}` }}>
                                   <p className="text-[10px] font-semibold" style={subColor}>{fOpt.value}</p>
                                   <div className="flex items-center gap-2">
-                                    <button type="button" onClick={() => setFeatureEmojiPicker(featureEmojiPicker === fi ? null : fi)}
-                                      className="h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-lg transition-all"
-                                      style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9", border: `1px solid ${featureEmojiPicker === fi ? colors.text : colors.border}` }}>
-                                      {fOpt.emoji || "➕"}
-                                    </button>
+                                    <EmojiPicker
+                                      guildId={guildId}
+                                      onSelect={(emojiStr) => {
+                                        const idx = fi;
+                                        const opts = [...(config.featuresMenu?.options || [])];
+                                        opts[idx] = { ...opts[idx], emoji: emojiStr };
+                                        setConfig({ ...config, featuresMenu: { ...(config.featuresMenu || {}), options: opts } });
+                                      }}
+                                      isAr={isAr}
+                                      triggerClassName="h-9 w-9 shrink-0 border-white/10 bg-black/20 text-lg rounded-lg"
+                                      placeholderText={fOpt.emoji || "➕"}
+                                    />
                                     <Input value={fOpt.label || ""} onChange={(e) => updateFOpt('label', e.target.value)} className={inputClass + " flex-1"} placeholder={isAr ? "اسم الخيار..." : "Option label..."} />
                                   </div>
                                   <Input value={fOpt.description || ""} onChange={(e) => updateFOpt('description', e.target.value)} className={inputClass} placeholder={isAr ? "وصف اختياري..." : "Description (optional)..."} maxLength={100} />

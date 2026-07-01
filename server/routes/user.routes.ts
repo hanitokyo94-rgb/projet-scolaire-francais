@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth } from "./helpers.js";
+import { requireGlobalAdmin } from "../middleware/require-admin.js";
 import { repos } from "../../shared/repos/registry.js";
 
 export function registerUserRoutes(app: Express): void {
@@ -28,7 +29,8 @@ export function registerUserRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/users", requireAuth, async (req: Request, res: Response) => {
+  // SECURITY: Secure this global endpoint to only be accessible by global admins
+  app.get("/api/users", requireAuth, requireGlobalAdmin as any, async (req: Request, res: Response) => {
     try {
       const users = await repos.userRepo.getAll();
       const sanitized = (users as Array<Record<string, unknown>>).map((u) => ({

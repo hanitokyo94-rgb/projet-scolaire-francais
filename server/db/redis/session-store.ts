@@ -1,4 +1,6 @@
-import { getRedis } from "./client.js";
+import { getDb } from "../postgres/client.js";
+import { sessions, users } from "../postgres/schema/identity.js";
+import { eq } from "drizzle-orm";
 import { getLogger } from "../../../shared/log/index.js";
 
 const log = getLogger();
@@ -8,14 +10,13 @@ export interface SessionRecord {
   accessToken?: string;
 }
 
-const KEY_PREFIX = "session:";
 // Sessions live 30 days; refreshed on each successful read.
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 
-let redisOk = true;
+let dbOk = true;
 
-// In-memory fallback used only when Redis is unreachable, mirroring the
-// rate-limiter's failover approach so auth keeps working in degraded mode.
+// In-memory fallback used only when PostgreSQL is unreachable, mirroring the
+// original failover approach so auth keeps working in degraded mode.
 interface FallbackEntry {
   record: SessionRecord;
   expiresAt: number;
@@ -38,46 +39,101 @@ function fallbackGet(token: string): SessionRecord | undefined {
 
 export async function setSession(token: string, record: SessionRecord): Promise<void> {
   fallbackSet(token, record);
-  if (!redisOk) return;
   try {
-    const redis = getRedis();
-    await redis.set(KEY_PREFIX + token, JSON.stringify(record), "EX", SESSION_TTL_SECONDS);
+    const db = getDb();
+    
+    // Find the user's UUID in the Postgres users table using their discordId
+    const rows = await db.select().from(users).where(eq(users.discordId, record.discordId)).limit(1);
+    const user = rows[0];
+    if (!user) {
+      log.error(`User not found for discordId: ${record.discordId} when storing session.`);
+      return;
+    }
+
+    const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
+    
+    await db
+      .insert(sessions)
+      .values({
+        id: token,
+        userId: user.id,
+        accessToken: record.accessToken || null,
+        expiresAt,
+      } as any)
+      .onConflictDoUpdate({
+        target: sessions.id,
+        set: {
+          userId: user.id,
+          accessToken: record.accessToken || null,
+          expiresAt,
+        } as any,
+      });
+
+    dbOk = true;
   } catch (err: any) {
-    redisOk = false;
-    log.warn({ err: err?.message }, "session_store_redis_failover_memory");
+    dbOk = false;
+    log.warn({ err: err?.message }, "session_store_postgres_failover_memory");
   }
 }
 
 export async function getSession(token: string): Promise<SessionRecord | undefined> {
-  if (redisOk) {
-    try {
-      const redis = getRedis();
-      const raw = await redis.get(KEY_PREFIX + token);
-      if (!raw) return fallbackGet(token);
-      const record = JSON.parse(raw) as SessionRecord;
-      // Sliding expiration: refresh TTL on access.
-      await redis.expire(KEY_PREFIX + token, SESSION_TTL_SECONDS);
-      return record;
-    } catch (err: any) {
-      redisOk = false;
-      log.warn({ err: err?.message }, "session_store_redis_failover_memory");
+  try {
+    const db = getDb();
+    
+    // Join sessions and users table to get the user's discordId directly
+    const rows = await db
+      .select({
+        sessionId: sessions.id,
+        expiresAt: sessions.expiresAt,
+        accessToken: sessions.accessToken,
+        discordId: users.discordId,
+      })
+      .from(sessions)
+      .innerJoin(users, eq(sessions.userId, users.id))
+      .where(eq(sessions.id, token))
+      .limit(1);
+
+    const session = rows[0];
+    if (!session) return fallbackGet(token);
+    
+    // Safety check for expired sessions
+    if (session.expiresAt && new Date(session.expiresAt) <= new Date()) {
+      await db.delete(sessions).where(eq(sessions.id, token)).catch(() => {});
+      return fallbackGet(token);
     }
+    
+    // Sliding expiration: refresh TTL on access.
+    const newExpiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
+    await db
+      .update(sessions)
+      .set({ expiresAt: newExpiresAt } as any)
+      .where(eq(sessions.id, token))
+      .catch(() => {});
+    
+    dbOk = true;
+    return {
+      discordId: session.discordId,
+      accessToken: session.accessToken || undefined,
+    };
+  } catch (err: any) {
+    dbOk = false;
+    log.warn({ err: err?.message }, "session_store_postgres_failover_memory");
   }
   return fallbackGet(token);
 }
 
 export async function deleteSession(token: string): Promise<void> {
   fallbackStore.delete(token);
-  if (!redisOk) return;
   try {
-    const redis = getRedis();
-    await redis.del(KEY_PREFIX + token);
+    const db = getDb();
+    await db.delete(sessions).where(eq(sessions.id, token));
+    dbOk = true;
   } catch (err: any) {
-    redisOk = false;
-    log.warn({ err: err?.message }, "session_store_redis_failover_memory");
+    dbOk = false;
+    log.warn({ err: err?.message }, "session_store_postgres_failover_memory");
   }
 }
 
 export function resetSessionRedisOk(): void {
-  redisOk = true;
+  dbOk = true;
 }

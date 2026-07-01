@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../db/postgres/client.js";
 import { guilds } from "../db/postgres/schema/guilds.js";
 import { dashboardPermissionsRepo } from "../db/postgres/repos/pg-dashboard-permissions.repo.js";
-import { getDiscordToken } from "./auth.js";
+import { getDiscordToken, fetchUserGuilds } from "./auth.js";
 import { isGlobalAdmin } from "../middleware/require-admin.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
@@ -24,7 +24,7 @@ function extractDiscordId(user: any): string | undefined {
   return user?.discordId ?? user?.discord_id ?? user?.id;
 }
 
-async function fetchGuildOwnerId(guildId: string): Promise<string | null> {
+export async function fetchGuildOwnerId(guildId: string): Promise<string | null> {
   // Prefer the cached value in Postgres; refresh from Discord if missing.
   try {
     const db = getDb();
@@ -82,11 +82,7 @@ async function fetchIsDiscordAdmin(sessionToken: string | undefined, guildId: st
   const discordToken = await getDiscordToken(sessionToken);
   if (!discordToken) return false;
   try {
-    const res = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {
-      headers: { Authorization: `Bearer ${discordToken}` },
-    });
-    if (!res.ok) return false;
-    const list: any[] = await res.json();
+    const list = await fetchUserGuilds(discordToken);
     return list.some((g) => g.id === guildId && (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8));
   } catch {
     return false;

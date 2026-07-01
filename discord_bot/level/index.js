@@ -120,20 +120,39 @@ async function sendLevelUp(client, guild, member, newLevel, type, setup, roleNam
     if (channelId && channelId !== 'none') {
         const ch = guild.channels.cache.get(channelId);
         if (ch?.isTextBased()) {
-            if (msgType === 'embed') {
+            // Load custom messages config for level up
+            let customLevelTitle = '## 🏆 Level Up!';
+            let customLevelColor = 0xe8380d;
+            let customLevelType  = msgType;
+            try {
+                const { getCustomMessagesConfig } = require('../ActionTools/custom-messages-cache');
+                const customCfg = await getCustomMessagesConfig(guild.id);
+                if (!customCfg.levelUp.enabled) return;
+                customLevelType  = customCfg.levelUp.type === 'text' ? 'text' : (msgType || 'embed');
+                customLevelTitle = customCfg.levelUp.embedTitle || customLevelTitle;
+                const colorStr = (customCfg.levelUp.embedColor || '#E8380D').replace('#', '');
+                customLevelColor = parseInt(colorStr, 16) || 0xe8380d;
+                if (customCfg.levelUp.embedDescription) {
+                    msgTemplate = customCfg.levelUp.embedDescription;
+                }
+            } catch {}
+
+            const finalText = formatMsg(msgTemplate || '', member.user, newLevel, roleName);
+
+            if (customLevelType === 'embed') {
                 const { ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MessageFlags } = require('discord.js');
                 const levelContainer = new ContainerBuilder()
-                    .setAccentColor(0xe8380d)
+                    .setAccentColor(customLevelColor)
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`## 🏆 Level Up!`)
+                        new TextDisplayBuilder().setContent(customLevelTitle)
                     )
                     .addSeparatorComponents(s => s.setSpacing(1))
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(text)
+                        new TextDisplayBuilder().setContent(finalText)
                     );
                 ch.send({ components: [levelContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
             } else {
-                ch.send(text).catch(() => {});
+                ch.send(finalText).catch(() => {});
             }
         }
     }

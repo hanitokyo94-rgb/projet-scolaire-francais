@@ -7,9 +7,9 @@ export const BP = "#FF73FA";
 
 export const TABS = [
   { id: "settings", la: "الإعدادات", le: "Settings", icon: Settings2 },
-  { id: "message",  la: "الرسالة",    le: "Message",  icon: MessageSquare },
-  { id: "image",    la: "الصورة",     le: "Image",    icon: ImageIcon },
-  { id: "boost",    la: "الشكر 🚀",   le: "Boost 🚀", icon: Zap },
+  { id: "message", la: "الرسالة", le: "Message", icon: MessageSquare },
+  { id: "image", la: "الصورة", le: "Image", icon: ImageIcon },
+  { id: "boost", la: "الشكر 🚀", le: "Boost 🚀", icon: Zap },
 ];
 
 export interface Msg {

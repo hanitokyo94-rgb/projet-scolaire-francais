@@ -42,11 +42,11 @@ async function execAddSub(guildId, userId, plan, days) {
         currentPeriodStart: now.toISOString(), currentPeriodEnd: expiry.toISOString(),
         planCode: planType,
     };
-    await repos.subscriptionRepo.save(sub);
-
     const settings = await repos.guildSettingsRepo.getByGuildId(guildId) || {};
     settings.plan = planType === 'max_monthly' ? 'MAX' : 'PRO';
     await repos.guildSettingsRepo.save(guildId, settings);
+
+    await repos.subscriptionRepo.save(sub);
 
     return { ok: true, userId, planType, days, expiry: expiry.toISOString(), code: codeStr, msg: `✅ تم إضافة الاشتراك\nالسيرفر: ${guildId}\nالخطة: ${planLabel(planType)}\nالمدة: ${days} يوم\nينتهي: ${dateStr(expiry.toISOString())}\nالكود: ${codeStr}` };
 }
@@ -92,11 +92,11 @@ async function execTransferSub(fromId, toId) {
 
     sub.guildId = toId;
     sub.guildName = toId;
-    await repos.subscriptionRepo.save(sub);
-
     const toSettings = await repos.guildSettingsRepo.getByGuildId(toId) || {};
     toSettings.plan = sub.plan === 'max_monthly' ? 'MAX' : 'PRO';
     await repos.guildSettingsRepo.save(toId, toSettings);
+
+    await repos.subscriptionRepo.save(sub);
 
     return { ok: true, msg: `✅ تم نقل الاشتراك\nمن: ${fromId} → إلى: ${toId}\nالخطة: ${planLabel(sub.plan)}` };
 }

@@ -127,6 +127,74 @@ export async function clearSession(sessionToken: string): Promise<void> {
   await redisDeleteSession(sessionToken);
 }
 
+const DISCORD_API_URL = "https://discord.com/api/v10";
+const guildsCache = new Map<string, { data: any[]; expiresAt: number }>();
+const activeGuildsFetches = new Map<string, Promise<any[]>>();
+const GUILDS_CACHE_TTL = 30_000; // 30 seconds
+
+export async function fetchUserGuilds(discordToken: string): Promise<any[]> {
+  const cached = guildsCache.get(discordToken);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
+  }
+
+  let activeFetch = activeGuildsFetches.get(discordToken);
+  if (!activeFetch) {
+    activeFetch = (async () => {
+      try {
+        const res = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {
+          headers: { Authorization: `Bearer ${discordToken}` },
+        });
+        if (!res.ok) {
+          throw new Error(`Discord API responded with status ${res.status}`);
+        }
+        const data = await res.json() as any[];
+        guildsCache.set(discordToken, { data, expiresAt: Date.now() + GUILDS_CACHE_TTL });
+        return data;
+      } catch (err) {
+        activeGuildsFetches.delete(discordToken);
+        throw err;
+      } finally {
+        activeGuildsFetches.delete(discordToken);
+      }
+    })();
+    activeGuildsFetches.set(discordToken, activeFetch);
+  }
+
+  return activeFetch;
+}
+
+let botGuildsCache: { data: string[]; expiresAt: number } | null = null;
+let activeBotGuildsFetch: Promise<string[]> | null = null;
+const BOT_GUILDS_CACHE_TTL = 60_000; // 60 seconds
+
+export async function fetchBotGuildIds(): Promise<string[]> {
+  if (botGuildsCache && botGuildsCache.expiresAt > Date.now()) {
+    return botGuildsCache.data;
+  }
+  if (!activeBotGuildsFetch) {
+    activeBotGuildsFetch = (async () => {
+      try {
+        const token = process.env.DISCORD_BOT_TOKEN;
+        if (!token) return [];
+        const res = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {
+          headers: { Authorization: `Bot ${token}` },
+        });
+        if (!res.ok) return [];
+        const data = await res.json() as any[];
+        const ids = data.map((g: any) => g.id);
+        botGuildsCache = { data: ids, expiresAt: Date.now() + BOT_GUILDS_CACHE_TTL };
+        return ids;
+      } catch {
+        return [];
+      } finally {
+        activeBotGuildsFetch = null;
+      }
+    })();
+  }
+  return activeBotGuildsFetch;
+}
+
 export async function getSessionUser(sessionToken: string): Promise<User | undefined> {
   const session = await redisGetSession(sessionToken);
   if (session?.discordId) {

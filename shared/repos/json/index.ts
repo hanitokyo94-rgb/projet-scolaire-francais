@@ -15,3 +15,4 @@ export { JsonAIConversationRepo } from "./json-ai-conversation.repo.js";
 export { JsonServerMemoryRepo } from "./json-server-memory.repo.js";
 export { JsonUsageRepo } from "./json-usage.repo.js";
 export { JsonTransactionRepo } from "./json-transaction.repo.js";
+export { JsonTempVoiceConfigRepo } from "./json-temp-voice.repo.js";

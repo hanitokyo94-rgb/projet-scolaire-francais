@@ -293,7 +293,10 @@ async function playNextTrack(guildId, channel) {
         if (channel) channel.send(`⚠️ فشل تشغيل **${track.title}**: ${err.message} — أحاول الأغنية التالية...`).catch(() => {});
         queue.tracks.shift();
         if (queue.tracks.length) await playNextTrack(guildId, channel);
-        else { queue.playing = false; if (channel) channel.send('❌ انتهت القائمة ولم يمكن تشغيل أي أغنية.').catch(() => {}); }
+        else {
+            queue.playing = false;
+            if (channel) channel.send('❌ انتهت القائمة ولم يمكن تشغيل أي أغنية.').catch(() => {});
+        }
     }
 }
 
@@ -318,24 +321,37 @@ async function saveGiveaways(data) {
 
 function gKey(guildId, messageId) { return `${guildId}_${messageId}`; }
 
-function buildActiveGiveawayContainer(g, guildIconUrl) {
+async function buildActiveGiveawayContainer(g, guildIconUrl) {
+    const { getCustomMessagesConfig } = require('../ActionTools/custom-messages-cache');
+    const customConfig = await getCustomMessagesConfig(g.guildId);
+    const giveawayCfg = customConfig.giveaway;
     const endTs = Math.floor(g.endTime / 1000);
-    const bodyText = `> 🏆 **الجائزة:** ${g.prize}\n> 🎟️ **المشاركون:** **${g.participants.length}** شخص\n> 🏅 **عدد الفائزين:** **${g.winnersCount}**\n> ⏰ **ينتهي:** <t:${endTs}:R> — <t:${endTs}:f>\n> 👤 **بواسطة:** <@${g.hostedBy}>`;
 
-    const container = new ContainerBuilder().setAccentColor(0xFF6600);
+    let desc = giveawayCfg.embedDescription || '';
+    desc = desc
+        .replace(/\{prize\}/gi, g.prize)
+        .replace(/\{participants_count\}/gi, String(g.participants.length))
+        .replace(/\{winners_count\}/gi, String(g.winnersCount))
+        .replace(/\{ends_at_relative\}/gi, `<t:${endTs}:R>`)
+        .replace(/\{ends_at_full\}/gi, `<t:${endTs}:f>`)
+        .replace(/\{host\}/gi, `<@${g.hostedBy}>`);
+
+    const colorInt = giveawayCfg.embedColor ? parseInt(giveawayCfg.embedColor.replace('#', ''), 16) : 0xFF6600;
+    const container = new ContainerBuilder().setAccentColor(isNaN(colorInt) ? 0xFF6600 : colorInt);
+
+    const embedTitle = giveawayCfg.embedTitle || '## 🎉  G I V E A W A Y  🎉';
+
     if (guildIconUrl) {
         container.addSectionComponents(
             new SectionBuilder()
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent('## 🎉  G I V E A W A Y  🎉'))
+                .addTextDisplayComponents(new TextDisplayBuilder().setContent(embedTitle))
                 .setThumbnailAccessory(new ThumbnailBuilder().setURL(guildIconUrl))
         );
     } else {
-        container.addTextDisplayComponents(new TextDisplayBuilder().setContent('## 🎉  G I V E A W A Y  🎉'));
+        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(embedTitle));
     }
     container.addSeparatorComponents(s => s.setSpacing(1))
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText))
-        .addSeparatorComponents(s => s.setSpacing(1))
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(`🎊 اضغط على **🎉** للمشاركة في الهدية!\n-# 🏆 ${g.winnersCount} فائز • ينتهي في <t:${endTs}:R>`));
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(desc));
     return container;
 }
 
@@ -355,9 +371,14 @@ async function endGiveaway(client, key) {
     const iconUrl = guild.iconURL({ dynamic: true, size: 128 }) || undefined;
     const participants = (g.participants || []).filter(uid => uid !== client.user.id);
 
+    const { getCustomMessagesConfig } = require('../ActionTools/custom-messages-cache');
+    const customConfig = await getCustomMessagesConfig(g.guildId);
+    const giveawayCfg = customConfig.giveaway;
+    const embedColor = giveawayCfg.embedColor ? parseInt(giveawayCfg.embedColor.replace('#', ''), 16) : 0xFF6600;
+
     if (!participants.length) {
         const noWinContainer = new ContainerBuilder()
-            .setAccentColor(0xFF4444)
+            .setAccentColor(isNaN(embedColor) ? 0xFF4444 : embedColor)
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🎉 انتهت الهدية!\n> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يشارك أحد!**`));
         await gMsg.edit({ components: [noWinContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
         delete data[key]; await saveGiveaways(data);
@@ -365,7 +386,7 @@ async function endGiveaway(client, key) {
     }
     if (participants.length < g.winnersCount) {
         const notEnoughContainer = new ContainerBuilder()
-            .setAccentColor(0xFF4444)
+            .setAccentColor(isNaN(embedColor) ? 0xFF4444 : embedColor)
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🎉 انتهت الهدية!\n> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يكن هناك فائز!**\n> 👥 **المشاركون:** ${participants.length} شخص\n> 🎊 **الفائزين المطلوبين:** ${g.winnersCount}\n\nعدد المشاركين أقل من عدد الفائزين المطلوب.`));
         await gMsg.edit({ components: [notEnoughContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
         await channel.send(`❌ **انتهت الهدية بدون فائز!** عدد المشاركين (${participants.length}) أقل من عدد الفائزين المطلوب (${g.winnersCount}).`).catch(() => {});
@@ -375,11 +396,20 @@ async function endGiveaway(client, key) {
     const shuffled = [...participants].sort(() => Math.random() - 0.5);
     const winners  = shuffled.slice(0, Math.min(g.winnersCount, participants.length));
     const winMention = winners.map(w => `<@${w}>`).join(', ');
+
+    const endedTitle = giveawayCfg.endedTitle || '## 🎉 انتهت الهدية!';
+    let endedDesc = giveawayCfg.endedDescription || '';
+    endedDesc = endedDesc
+        .replace(/\{prize\}/gi, g.prize)
+        .replace(/\{winners\}/gi, winMention)
+        .replace(/\{participants_count\}/gi, String(participants.length))
+        .replace(/\{host\}/gi, `<@${g.hostedBy}>`);
+
     const endedContainer = new ContainerBuilder()
-        .setAccentColor(0xFF6600)
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent('## 🎉 انتهت الهدية!'))
+        .setAccentColor(isNaN(embedColor) ? 0xFF6600 : embedColor)
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(endedTitle))
         .addSeparatorComponents(s => s.setSpacing(1))
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(`> 🏆 **الجائزة:** ${g.prize}\n> 🎊 **الفائزون:** ${winMention}\n> 🎟️ **المشاركون:** ${participants.length} شخص\n> 👤 **بواسطة:** <@${g.hostedBy}>`))
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(endedDesc))
         .addSeparatorComponents(s => s.setSpacing(1))
         .addTextDisplayComponents(new TextDisplayBuilder().setContent('-# 🎉 انتهت الهدية!'));
     await gMsg.edit({ components: [endedContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
@@ -389,10 +419,17 @@ async function endGiveaway(client, key) {
 
 async function handleGiveawayReaction(reaction, user, added) {
     if (user.bot) return;
-    if (reaction.emoji.name !== '🎉') return;
     const guildId   = reaction.message.guild?.id;
     const messageId = reaction.message.id;
     if (!guildId || !messageId) return;
+
+    const { getCustomMessagesConfig } = require('../ActionTools/custom-messages-cache');
+    const customConfig = await getCustomMessagesConfig(guildId);
+    const giveawayCfg = customConfig.giveaway;
+    const reactionEmoji = giveawayCfg.buttonEmoji || '🎉';
+
+    if (reaction.emoji.name !== reactionEmoji) return;
+
     const key  = gKey(guildId, messageId);
     const data = await loadGiveaways();
     const g    = data[key];
@@ -400,14 +437,38 @@ async function handleGiveawayReaction(reaction, user, added) {
     if (added) { if (!g.participants.includes(user.id)) g.participants.push(user.id); }
     else { g.participants = g.participants.filter(uid => uid !== user.id); }
     await saveGiveaways(data);
+
     const guild   = reaction.message.guild;
     const channel = guild.channels.cache.get(g.channelId);
     if (!channel) return;
     const gMsg = await channel.messages.fetch(messageId).catch(() => null);
     if (!gMsg) return;
     const iconUrl = guild.iconURL({ dynamic: true, size: 128 }) || undefined;
-    const updatedContainer = buildActiveGiveawayContainer(g, iconUrl);
-    await gMsg.edit({ components: [updatedContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+    const updatedContainer = await buildActiveGiveawayContainer(g, iconUrl);
+
+    const components = [updatedContainer];
+    if (giveawayCfg.entryMode === 'button' || giveawayCfg.entryMode === 'both') {
+        const { ActionRowBuilder, ButtonBuilder } = require('discord.js');
+        const button = new ButtonBuilder()
+            .setCustomId('giveaway_entry')
+            .setLabel(giveawayCfg.buttonLabel || 'شارك');
+
+        const mapButtonStyle = (styleStr) => {
+            switch (styleStr) {
+                case 'Secondary': return 2;
+                case 'Success': return 3;
+                case 'Danger': return 4;
+                default: return 1;
+            }
+        };
+        button.setStyle(mapButtonStyle(giveawayCfg.buttonColor));
+        if (giveawayCfg.buttonEmoji) {
+            button.setEmoji(giveawayCfg.buttonEmoji);
+        }
+        components.push(new ActionRowBuilder().addComponents(button));
+    }
+
+    await gMsg.edit({ components, flags: MessageFlags.IsComponentsV2 }).catch(() => {});
 }
 
 async function initGiveaways(client) {
@@ -423,7 +484,10 @@ async function initGiveaways(client) {
 
 // ── Helpers ────────────────────────────────────────────────
 
-const ch  = (g, id) => g.channels.cache.get(id) || g.channels.cache.find(c => c.name === id);
+const { findChannel } = require('../utils/helpers');
+// Resolve by id, mention, exact name, or decoration-insensitive ("zakhrafa")
+// name — across every channel type (text, voice, category…).
+const ch  = (g, id) => findChannel(g, id);
 const ro  = (g, id) => g.roles.cache.get(id)    || g.roles.cache.find(r => r.name === id);
 const mem = async (g, id) => {
     if (!id || !g) return null;
@@ -600,7 +664,7 @@ function buildActions() {
                 type: ChannelType.GuildCategory,
                 permissionOverwrites: permOverwrites.length ? permOverwrites : undefined,
             });
-            return `✅ تم إنشاء الفئة **${c.name}**`;
+            return `✅ تم إنشاء الفئة **${c.name}** (ID: ${c.id})\nℹ️ لإنشاء قنوات داخلها مرّر categoryId=${c.id}`;
         },
 
         create_voice_channel_with_perms: async (msg, p) => {
@@ -1074,6 +1138,12 @@ function buildActions() {
             if (!member) throw new Error('لم يتم العثور على العضو');
             if (!isMemberManageable(msg.guild, member)) throw new Error('لا يمكن طرد هذا العضو');
             if (!canRequesterManage(msg.guild, msg.member, member)) throw new Error('لا يمكنك طرد هذا العضو');
+            const { getCustomMessagesConfig: getKickCfg } = require('../ActionTools/custom-messages-cache');
+            const kickCustConfig = await getKickCfg(msg.guildId);
+            if (kickCustConfig.moderation.kickEnabled) {
+                const kickDmText = (kickCustConfig.moderation.kickMessage || '').replace(/\{server\}/gi, msg.guild.name).replace(/\{reason\}/gi, p.reason || 'لم يتم تحديد سبب');
+                await member.send(kickDmText).catch(() => {});
+            }
             await member.kick(p.reason || 'لم يتم تحديد سبب');
             return `👢 تم طرد العضو **${member.user.tag}**${p.reason ? ` بسبب: ${p.reason}` : ''}`;
         },
@@ -1081,8 +1151,19 @@ function buildActions() {
         ban_member: async (msg, p) => {
             const user = await msg.client.users.fetch(p.userId).catch(() => null);
             if (!user) throw new Error('لم يتم العثور على المستخدم');
+            const { getCustomMessagesConfig: getBanCfg } = require('../ActionTools/custom-messages-cache');
+            const banCustConfig = await getBanCfg(msg.guildId);
+            if (banCustConfig.moderation.banEnabled) {
+                const banDmText = (banCustConfig.moderation.banMessage || '').replace(/\{server\}/gi, msg.guild.name).replace(/\{reason\}/gi, p.reason || '');
+                await user.send(banDmText).catch(() => {});
+            }
             await msg.guild.bans.create(user.id, { reason: p.reason || '', deleteMessageSeconds: parseInt(p.deleteDays) * 86400 || 0 });
             return `🔨 تم حظر **${user.tag}**${p.reason ? ` بسبب: ${p.reason}` : ''}`;
+        },
+
+        unban_member: async (msg, p) => {
+            const user = await msg.client.users.fetch(p.userId).catch(() => null);
+            if (!user) throw new Error('لم يتم العثور على المستخدم');
         },
 
         unban_member: async (msg, p) => {
@@ -1092,10 +1173,33 @@ function buildActions() {
             return `🔓 تم فك الحظر عن **${user.tag}**`;
         },
 
+        dm_embed_member: async (msg, p) => {
+            const member = await mem(msg.guild, p.userId);
+            if (!member) throw new Error('لم يتم العثور على العضو');
+            const rawColor = p.color || '#5865F2';
+            const accentColor = parseInt(String(rawColor).replace('#', ''), 16) || 0x5865F2;
+            const container = new ContainerBuilder()
+                .setAccentColor(accentColor)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`## ${p.title || 'رسالة'}\n${p.description || p.message || ''}`)
+                );
+            await member.send({ components: [container], flags: MessageFlags.IsComponentsV2 }).catch(() => { throw new Error('لا يمكن إرسال رسالة خاصة'); });
+            return `📧 تم إرسال إمبد خاص إلى **${member.user.tag}**`;
+        },
+
         warn_member: async (msg, p) => {
             const { getRepos } = require('../services/db');
             const repos = getRepos();
+            const { getCustomMessagesConfig: getWarnCfg } = require('../ActionTools/custom-messages-cache');
+            const warnCustConfig = await getWarnCfg(msg.guildId);
             await repos.warnRepo.add(msg.guildId, { userId: p.userId, moderatorId: msg.author.id, reason: p.reason || 'بدون سبب', createdAt: new Date().toISOString() });
+            if (warnCustConfig.moderation.warnEnabled) {
+                const warnUser = await msg.client.users.fetch(p.userId).catch(() => null);
+                if (warnUser) {
+                    const warnDmText = (warnCustConfig.moderation.warnMessage || '').replace(/\{server\}/gi, msg.guild.name).replace(/\{reason\}/gi, p.reason || 'بدون سبب');
+                    await warnUser.send(warnDmText).catch(() => {});
+                }
+            }
             return `⚠️ تم تحذير <@${p.userId}>${p.reason ? ` بسبب: ${p.reason}` : ''}`;
         },
 
@@ -1127,6 +1231,12 @@ function buildActions() {
             if (!isMemberManageable(msg.guild, member)) throw new Error('لا يمكن تقييد هذا العضو');
             if (!canRequesterManage(msg.guild, msg.member, member)) throw new Error('لا يمكنك تقييد هذا العضو');
             const ms = parseDuration(p.duration || p.time || '10m');
+            const { getCustomMessagesConfig: getMuteCfg } = require('../ActionTools/custom-messages-cache');
+            const muteCustConfig = await getMuteCfg(msg.guildId);
+            if (muteCustConfig.moderation.muteEnabled) {
+                const muteDmText = (muteCustConfig.moderation.muteMessage || '').replace(/\{server\}/gi, msg.guild.name).replace(/\{reason\}/gi, p.reason || '').replace(/\{duration\}/gi, formatDuration(ms));
+                await member.send(muteDmText).catch(() => {});
+            }
             await member.timeout(ms, p.reason || '');
             return `🔇 تم تقييد **${member.user.tag}** لمدة ${formatDuration(ms)}`;
         },
@@ -1165,7 +1275,10 @@ function buildActions() {
         dm_embed_member: async (msg, p) => {
             const member = await mem(msg.guild, p.userId);
             if (!member) throw new Error('لم يتم العثور على العضو');
-            await member.send({ embeds: [{ title: p.title || 'رسالة', description: p.description || p.message || '', color: parseInt(p.color) || 0x5865f2 }] }).catch(() => { throw new Error('لا يمكن إرسال رسالة خاصة'); });
+            const rawColor = p.color || '#5865F2';
+            const accentColor = parseInt(String(rawColor).replace('#', ''), 16) || 0x5865F2;
+            const container = new ContainerBuilder().setAccentColor(accentColor).addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${p.title || 'رسالة'}\n${p.description || p.message || ''}`));
+            await member.send({ components: [container], flags: MessageFlags.IsComponentsV2 }).catch(() => { throw new Error('لا يمكن إرسال رسالة خاصة'); });
             return `📧 تم إرسال إمبد خاص إلى **${member.user.tag}**`;
         },
 
@@ -1296,7 +1409,29 @@ function buildActions() {
             if (p.fields) {
                 try { embed.fields = typeof p.fields === 'string' ? JSON.parse(p.fields) : p.fields; } catch {}
             }
-            const m = await target.send({ embeds: [embed] });
+            const rawColor = p.color || '#5865F2';
+            const accentColor = parseInt(String(rawColor).replace('#', ''), 16) || 0x5865F2;
+            const container = new ContainerBuilder().setAccentColor(accentColor);
+            let bodyText = "";
+            if (p.title) bodyText += `## ${p.title}\n`;
+            bodyText += p.description || p.message || '';
+            if (p.fields) {
+                try {
+                    const fields = typeof p.fields === 'string' ? JSON.parse(p.fields) : p.fields;
+                    if (Array.isArray(fields)) {
+                        const fieldLines = fields.map(f => `**${f.name}**\n${f.value}`);
+                        if (fieldLines.length > 0) bodyText += "\n\n" + fieldLines.join('\n\n');
+                    }
+                } catch {}
+            }
+            if (p.thumbnail) {
+                container.addSectionComponents(new SectionBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText.substring(0, 4000))).setThumbnailAccessory(new ThumbnailBuilder().setURL(p.thumbnail)));
+            } else if (bodyText) {
+                container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText.substring(0, 4000)));
+            }
+            if (p.image) container.addMediaGalleryComponents(mg => mg.addItems({ media: { url: p.image } }));
+            if (p.footer) container.addSeparatorComponents(s => s.setSpacing(1)).addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${p.footer}`));
+            const m = await target.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
             return `📇 تم إنشاء الإمبد في ${target}`;
         },
 
@@ -1306,7 +1441,22 @@ function buildActions() {
             let fields = [];
             try { fields = typeof p.fields === 'string' ? JSON.parse(p.fields) : (p.fields || []); } catch {}
             const embed = { title: p.title || '', description: p.description || '', color: parseInt(p.color) || 0x5865f2, fields, footer: p.footer ? { text: p.footer } : undefined, image: p.image ? { url: p.image } : undefined };
-            const m = await target.send({ embeds: [embed] });
+            const rawColor = p.color || '#5865F2';
+            const accentColor = parseInt(String(rawColor).replace('#', ''), 16) || 0x5865F2;
+            const container = new ContainerBuilder().setAccentColor(accentColor);
+            let bodyText = "";
+            if (p.title) bodyText += `## ${p.title}\n`;
+            bodyText += p.description || '';
+            if (fields.length > 0) {
+                const fieldLines = fields.map(f => `**${f.name}**\n${f.value}`);
+                bodyText += "\n\n" + fieldLines.join('\n\n');
+            }
+            if (bodyText) {
+                container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText.substring(0, 4000)));
+            }
+            if (p.image) container.addMediaGalleryComponents(mg => mg.addItems({ media: { url: p.image } }));
+            if (p.footer) container.addSeparatorComponents(s => s.setSpacing(1)).addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${p.footer}`));
+            const m = await target.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
             return `📇 تم إنشاء الإمبد مع ${fields.length} حقل في ${target}`;
         },
 
@@ -1429,9 +1579,25 @@ function buildActions() {
             };
 
             const iconUrl = msg.guild.iconURL({ dynamic: true, size: 128 }) || undefined;
-            const container = buildActiveGiveawayContainer(g, iconUrl);
-            const gMsg = await target.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
+            const container = await buildActiveGiveawayContainer(g, iconUrl);
+            const { getCustomMessagesConfig: getGiveawayCfg } = require('../ActionTools/custom-messages-cache');
+            const gvCfg = (await getGiveawayCfg(msg.guildId)).giveaway;
+            const gvComponents = [container];
+            if (gvCfg.entryMode === 'button' || gvCfg.entryMode === 'both') {
+                const btnStyle = { Primary: 1, Secondary: 2, Success: 3, Danger: 4 }[gvCfg.buttonColor] || 1;
+                const gvButton = new ButtonBuilder()
+                    .setCustomId('giveaway_entry')
+                    .setLabel(gvCfg.buttonLabel || 'شارك')
+                    .setStyle(btnStyle);
+                if (gvCfg.buttonEmoji) gvButton.setEmoji(gvCfg.buttonEmoji);
+                gvComponents.push(new ActionRowBuilder().addComponents(gvButton));
+            }
+            const gMsg = await target.send({ components: gvComponents, flags: MessageFlags.IsComponentsV2 });
             g.messageId = gMsg.id;
+            if (gvCfg.entryMode === 'reaction' || gvCfg.entryMode === 'both') {
+                const emoji = gvCfg.buttonEmoji || '🎉';
+                await gMsg.react(emoji).catch((e) => console.error(`[Giveaway] failed to seed ${emoji} reaction:`, e.message));
+            }
 
             const data = await loadGiveaways();
             data[key] = g;
@@ -1497,12 +1663,12 @@ function buildActions() {
                 isTrial: true
             };
 
-            await repos.subscriptionRepo.save(sub);
-
             // Update settings to change the plan to PRO and mark trial as used
             settings.plan = 'PRO';
             settings.usedFreeTrial = true;
             await repos.guildSettingsRepo.save(guildId, settings);
+
+            await repos.subscriptionRepo.save(sub);
 
             return `🎉 **تهانينا!** لقد تم تفعيل الفترة التجريبية المجانية لباقة **PRO** لمدة 3 أيام تلقائياً لهذا السيرفر بدون الحاجة لأي كود! 🚀`;
         },

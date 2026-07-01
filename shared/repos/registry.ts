@@ -16,6 +16,7 @@ import {
   JsonServerMemoryRepo,
   JsonUsageRepo,
   JsonTransactionRepo,
+  JsonTempVoiceConfigRepo,
 } from "./json/index.js";
 
 // Cloud repos — imported lazily so the server DB modules only load on the server
@@ -41,6 +42,7 @@ import {
   MongoAIConversationRepo,
   MongoServerMemoryRepo,
   MongoUsageRepo,
+  MongoTempVoiceConfigRepo,
 } from "../../server/db/mongo/repos/index.js";
 
 import { createMigratingRepo } from "../migration/migrating-repo.factory.js";
@@ -64,6 +66,7 @@ import type {
   IServerMemoryRepo,
   IUsageRepo,
   ITransactionRepo,
+  ITempVoiceConfigRepo,
 } from "./interfaces.js";
 
 // Apply any MIGRATION_STAGE_* env overrides before building the registry
@@ -172,6 +175,12 @@ class RepoRegistry {
     "transactions",
     new JsonTransactionRepo(),
     new PgTransactionRepo()
+  );
+
+  readonly tempVoiceConfigRepo: ITempVoiceConfigRepo = createMigratingRepo<ITempVoiceConfigRepo>(
+    "temp_voice_config",
+    new JsonTempVoiceConfigRepo(),
+    new MongoTempVoiceConfigRepo()
   );
 }
 

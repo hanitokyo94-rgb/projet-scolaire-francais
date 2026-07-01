@@ -3,6 +3,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { getObjectStorage } from "./object-storage.js";
+import { requireAuth } from "../routes/helpers.js";
 
 const router = Router();
 
@@ -17,7 +18,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
 });
 
-router.post("/api/upload", upload.single("file"), async (req, res) => {
+router.post("/api/upload", requireAuth, upload.single("file"), async (req, res) => {
   try {
     const r = req as any;
     if (!r.file) {
@@ -71,7 +72,7 @@ router.post("/api/upload", upload.single("file"), async (req, res) => {
     }
   } catch (error: any) {
     console.error("Upload error:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 

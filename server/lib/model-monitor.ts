@@ -24,8 +24,10 @@ export class ModelMonitor {
 
   public static async startPeriodicCheck(intervalMs = 5 * 60 * 1000) {
     console.log("[ModelMonitor] Running initial model health check...");
-    await this.checkAllModels();
-    console.log(`[ModelMonitor] Initial check done. Scheduling every ${Math.round(intervalMs / 60000)} minute(s).`);
+    this.checkAllModels().catch((err) => {
+      console.error("[ModelMonitor] Initial health check failed:", err.message);
+    });
+    console.log(`[ModelMonitor] Initial check scheduled. Scheduling every ${Math.round(intervalMs / 60000)} minute(s).`);
 
     setInterval(async () => {
       if (this.checking) {
@@ -285,7 +287,11 @@ export class ModelMonitor {
     await Promise.all(checkPromises);
 
     // Save status cache in Redis
-    await redis.set(MODELS_STATUS_KEY, JSON.stringify({ models: statuses, checkedAt: new Date().toISOString() }));
+    try {
+      await redis.set(MODELS_STATUS_KEY, JSON.stringify({ models: statuses, checkedAt: new Date().toISOString() }));
+    } catch (redisErr: any) {
+      console.error("[ModelMonitor] Failed to save status cache in Redis (likely OOM or connection issue):", redisErr.message);
+    }
     console.log("[ModelMonitor] Model health check completed and cached in Redis.");
   }
 }

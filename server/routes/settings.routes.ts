@@ -1,15 +1,40 @@
 import type { Express, Request, Response } from "express";
-import { requireAuth, requireGuildAccess } from "./helpers.js";
+import { requireAuth, requireGuildAccess, getDiscordToken } from "./helpers.js";
 import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
+import { requireGlobalAdmin } from "../middleware/require-admin.js";
+import { fetchUserGuilds } from "../lib/auth.js";
 import { repos } from "../../shared/repos/registry.js";
 
 export function registerSettingsRoutes(app: Express): void {
   app.get("/api/settings/get", requireAuth, async (req, res) => {
     try {
+      const authHeader = req.headers.authorization;
+      const token = authHeader?.split(" ")[1];
+      if (!token) return res.status(401).json({ error: "Unauthorized" });
+
+      const discordToken = await getDiscordToken(token);
+      if (!discordToken) return res.status(403).json({ error: "Forbidden - No Discord token" });
+
+      const userGuilds = await fetchUserGuilds(discordToken);
+      const adminGuildIds = new Set(
+        userGuilds
+          .filter((g: any) => (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8))
+          .map((g: any) => g.id)
+      );
+
       const all = await repos.guildSettingsRepo.getAll();
-      res.json(all);
+      const filtered: Record<string, any> = {};
+
+      // SECURITY: Only return settings for guilds that the user has admin access to
+      // or "default_server" if it exists.
+      for (const [gid, settings] of Object.entries(all)) {
+        if (adminGuildIds.has(gid) || gid === "default_server") {
+          filtered[gid] = settings;
+        }
+      }
+      res.json(filtered);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
@@ -26,16 +51,17 @@ export function registerSettingsRoutes(app: Express): void {
       await repos.guildSettingsRepo.save(guildId, updated);
       res.json({ success: true, settings: updated });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
-  app.get("/api/settings/export", requireAuth, async (req: Request, res: Response) => {
+  // SECURITY: Restrict settings export to global admins only
+  app.get("/api/settings/export", requireAuth, requireGlobalAdmin as any, async (req: Request, res: Response) => {
     try {
       const all = await repos.guildSettingsRepo.getAll();
       res.json(all);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 }

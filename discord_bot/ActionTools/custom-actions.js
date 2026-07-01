@@ -13,7 +13,12 @@ const {
 
 function normalizeAction(action) {
     const config = action?.config || action || {};
-    return { ...config, id: action?.id || config.id, messageId: config.messageId || action?.messageId };
+    return {
+        id: action?.id || config.id,
+        name: action?.name || config.name || action?.id || config.id,
+        messageId: action?.messageId || config.messageId || action?.config?.messageId,
+        config: config
+    };
 }
 
 async function loadData() {
@@ -256,6 +261,11 @@ function buildReplyResponse(content) {
 
 module.exports = {
     name: "customActions",
+    deployPanel,
+    saveMessageId,
+    loadData,
+    saveData,
+    findPanelEntry,
     setup(client) {
 
         process.on("message", async (ipcMsg) => {

@@ -97,31 +97,49 @@ async function sendCloseDM(client, ticketData, channelName, guildName) {
             ? ticketData.claimedBy.map(id => `<@${id}>`).join(', ')
             : 'لم يتم الاستلام';
 
+        // Load custom messages config
+        let closeTitleText = '## 🎫 تم إغلاق تذكرتك';
+        let closeAccentColor = 0x5865F2;
+        let descTemplate = `📋 **اسم التذكرة:** {ticket}\n🏷️ **نوع التذكرة:** {category}\n🏠 **السيرفر:** {server}\n\n🕐 **وقت الفتح:** {opened_at}\n🕒 **وقت الإغلاق:** {closed_at}\n⏱️ **المدة:** {duration}\n🙋‍♂️ **الدعم الفني:** {claimers}`;
+        let ratingPromptText = '-# ⭐ قيّم تجربتك بالضغط على النجوم أدناه';
+        try {
+            const { getCustomMessagesConfig } = require('../custom-messages-cache');
+            const guildId = ticketData.guildId;
+            if (guildId) {
+                const customCfg = await getCustomMessagesConfig(guildId);
+                const tc = customCfg.ticketClose;
+                closeTitleText = tc.embedTitle || closeTitleText;
+                const colorStr = (tc.embedColor || '#5865F2').replace('#', '');
+                closeAccentColor = parseInt(colorStr, 16) || 0x5865F2;
+                descTemplate = tc.embedDescription || descTemplate;
+                ratingPromptText = tc.ratingPrompt || ratingPromptText;
+            }
+        } catch {}
+
+        // Resolve placeholders in description
+        const openedTs = `<t:${Math.floor(ticketData.openedAt / 1000)}:F>`;
+        const closedTs = `<t:${Math.floor(Date.now() / 1000)}:F>`;
+        const descResolved = descTemplate
+            .replace(/\{ticket\}/gi, channelName || 'غير معروف')
+            .replace(/\{category\}/gi, ticketData.optionLabel || 'غير محدد')
+            .replace(/\{server\}/gi, guildName || 'غير معروف')
+            .replace(/\{opened_at\}/gi, openedTs)
+            .replace(/\{closed_at\}/gi, closedTs)
+            .replace(/\{duration\}/gi, duration)
+            .replace(/\{claimers\}/gi, claimersText);
+
         const closeContainer = new ContainerBuilder()
-            .setAccentColor(0x5865F2)
+            .setAccentColor(isNaN(closeAccentColor) ? 0x5865F2 : closeAccentColor)
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent('## 🎫 تم إغلاق تذكرتك')
+                new TextDisplayBuilder().setContent(closeTitleText)
             )
             .addSeparatorComponents(s => s.setSpacing(1))
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(
-                    `📋 **اسم التذكرة:** ${channelName || 'غير معروف'}\n` +
-                    `🏷️ **نوع التذكرة:** ${ticketData.optionLabel || 'غير محدد'}\n` +
-                    `🏠 **السيرفر:** ${guildName || 'غير معروف'}`
-                )
+                new TextDisplayBuilder().setContent(descResolved)
             )
             .addSeparatorComponents(s => s.setSpacing(1))
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(
-                    `🕐 **وقت الفتح:** <t:${Math.floor(ticketData.openedAt / 1000)}:F>\n` +
-                    `🕒 **وقت الإغلاق:** <t:${Math.floor(Date.now() / 1000)}:F>\n` +
-                    `⏱️ **المدة:** ${duration}\n` +
-                    `🙋‍♂️ **الدعم الفني:** ${claimersText}`
-                )
-            )
-            .addSeparatorComponents(s => s.setSpacing(1))
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent('-# ⭐ قيّم تجربتك بالضغط على النجوم أدناه')
+                new TextDisplayBuilder().setContent(ratingPromptText)
             );
 
         const rateRow = new ActionRowBuilder().addComponents(

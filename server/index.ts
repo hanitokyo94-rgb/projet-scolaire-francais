@@ -177,11 +177,12 @@ const httpServer = createServer(app);
         contentSecurityPolicy: {
           directives: {
             defaultSrc: ["'self'"],
-            scriptSrc: ["'self'"],
+            scriptSrc: ["'self'", "https://www.paypal.com", "https://www.paypalobjects.com"],
             styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
             fontSrc: ["'self'", "https://fonts.gstatic.com"],
-            imgSrc: ["'self'", "data:", "https://cdn.discordapp.com", cdnBase].filter(Boolean),
-            connectSrc: ["'self'"],
+            imgSrc: ["'self'", "data:", "https://cdn.discordapp.com", "https://www.paypalobjects.com", cdnBase].filter(Boolean),
+            connectSrc: ["'self'", "https://www.paypal.com", "https://www.sandbox.paypal.com"],
+            frameSrc: ["https://www.paypal.com", "https://www.sandbox.paypal.com"],
             frameAncestors: ["'none'"],
           },
         },
@@ -482,6 +483,19 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
       getLogger().info("daily_backup_job_registered");
     } catch (e: unknown) {
       getLogger().info({ err: String(e) }, "backup_job_skipped");
+    }
+  })();
+
+  // Start the task scheduler: instantiate its worker (side-effect of import)
+  // and register the minute-by-minute repeatable tick. Execution of each due
+  // task is handed to the bot process via IPC.
+  (async () => {
+    try {
+      const { registerSchedulerTick } = await import("./workers/scheduler.worker.js");
+      await registerSchedulerTick();
+      getLogger().info("scheduler_started");
+    } catch (e: unknown) {
+      getLogger().info({ err: String(e) }, "scheduler_skipped");
     }
   })();
 

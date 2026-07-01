@@ -21,9 +21,13 @@ const warnActions        = require('./warn.actions');
 const pollActions        = require('./poll.actions');
 const aiActions          = require('./ai.actions');
 const deploymentActions  = require('./deployment.actions');
+const protectionActions  = require('./protection.actions');
+const configLevelActions = require('./config-level.actions');
+const configAutoroleActions = require('./config-autorole.actions');
+const configCustomactionActions = require('./config-customaction.actions');
 
 function buildActions() {
-    return {
+    const actions = {
         ...channelActions,
         ...roleActions,
         ...memberActions,
@@ -43,7 +47,29 @@ function buildActions() {
         ...pollActions,
         ...aiActions,
         ...deploymentActions,
+        ...protectionActions,
+        ...configLevelActions,
+        ...configAutoroleActions,
+        ...configCustomactionActions,
     };
+
+    // Parity aliases
+    actions.get_channels = actions.list_channels;
+    actions.get_roles = actions.list_roles;
+    actions.get_emojis = actions.list_emojis;
+    actions.get_guilds = async (msg) => {
+        return `🏢 السيرفر الحالي: **${msg.guild.name}** (\`${msg.guild.id}\`)`;
+    };
+    actions.get_members = async (msg) => {
+        const fetched = await msg.guild.members.fetch({ limit: 50 }).catch(() => null);
+        if (!fetched) return "لا يمكن جلب قائمة الأعضاء حالياً.";
+        return fetched.map(m => `👤 **${m.user.username}** — \`${m.id}\``).join('\n');
+    };
+    actions.get_me = async (msg) => {
+        return `👤 مستخدم الديسكورد الحالي: <@${msg.author.id}> (\`${msg.author.id}\`)`;
+    };
+
+    return actions;
 }
 
 module.exports = { buildActions };

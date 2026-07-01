@@ -112,6 +112,13 @@ export interface IUsageRepo {
   save(guildId: GuildId, data: unknown): Promise<void>;
 }
 
+export interface ITempVoiceConfigRepo {
+  getAll(): Promise<Record<GuildId, unknown>>;
+  getByGuildId(guildId: GuildId): Promise<unknown | null>;
+  save(guildId: GuildId, config: unknown): Promise<void>;
+  delete(guildId: GuildId): Promise<void>;
+}
+
 export interface ITransactionRepo {
   getAll(): Promise<unknown[]>;
   getByUserId(userId: string): Promise<unknown[]>;

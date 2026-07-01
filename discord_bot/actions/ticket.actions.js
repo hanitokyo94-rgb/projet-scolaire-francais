@@ -42,4 +42,95 @@ module.exports = {
     await c.setName(p.name || p.newName);
     return `✏️ تم تغيير اسم التذكرة إلى **${p.name || p.newName}**`;
   },
+
+  get_tickets: async (msg, p) => {
+    const { getRepos } = require('../services/db');
+    const repos = getRepos();
+    const guildTickets = await repos.ticketRepo.getByGuildId(msg.guild.id);
+    if (!guildTickets || Object.keys(guildTickets).length === 0) {
+      return '🎫 لا توجد إعدادات لوحات تذاكر مسجلة حالياً لهذا السيرفر.';
+    }
+    const configs = Object.values(guildTickets).map(t => t);
+    return `🎫 **لوحات التذاكر المتاحة:**\n\`\`\`json\n${JSON.stringify(configs, null, 2)}\n\`\`\``;
+  },
+
+  save_tickets: async (msg, p) => {
+    const { getRepos } = require('../services/db');
+    const repos = getRepos();
+    const ticketTool = require('../ActionTools/ticket');
+
+    const panelId = p.panelId || Date.now().toString();
+    const targetChannel = p.channelId ? p.channelId.replace(/[<#>]/g, '') : msg.channelId;
+    const name = p.panelName || 'نظام التذاكر';
+    const supportRole = p.supportRoleId ? p.supportRoleId.replace(/[<@&\s]/g, '') : '';
+    const category = p.categoryId ? p.categoryId.replace(/[<#>\s]/g, '') : '';
+
+    const guildTickets = await repos.ticketRepo.getByGuildId(msg.guild.id) || {};
+    const existing = guildTickets[panelId] || {};
+
+    const option = {
+      label: p.buttonLabel || 'الدعم الفني',
+      description: 'افتح تذكرة للتواصل مع الإدارة',
+      role: supportRole || existing.options?.[0]?.role || '',
+      category: category || existing.options?.[0]?.category || '',
+      emoji: '🎫',
+      buttonStyle: p.buttonStyle || 'Primary',
+      nameFormat: '{username}-ticket',
+      modal: { enabled: false, questions: [] }
+    };
+
+    const config = {
+      id: panelId,
+      name,
+      type: 'embed',
+      mode: 'button',
+      buttonStyle: p.buttonStyle || 'Primary',
+      embeds: [
+        {
+          title: p.embedTitle || `🎫 ${name}`,
+          description: p.embedDescription || 'اضغط على الزر أدناه لفتح تذكرة تواصل مع فريق الدعم الفني.',
+          color: 15235085,
+          author: { name: msg.guild.name, icon_url: msg.guild.iconURL() || '' },
+          footer: { text: 'Drox Support System', icon_url: '' }
+        }
+      ],
+      options: [option],
+      targetChannel,
+      claimRoles: supportRole ? [supportRole] : [],
+      mentionRoles: supportRole ? [supportRole] : [],
+      logChannel: p.logChannelId ? p.logChannelId.replace(/[<#>]/g, '') : (existing.logChannel || ''),
+      feedbackChannel: '',
+      requireRatingFeedback: false,
+      ratingReactions: {},
+      pointsSystem: { enabled: false, claimPoints: 0, rewards: [] },
+      welcomeEmbed: {
+        title: '🎫 تذكرة جديدة',
+        description: 'مرحبًا بك! فريق الدعم الفني سيتواجد للرد عليك في أقرب وقت.',
+        color: 15235085,
+      },
+      ticketButtons: {
+        claim: { label: 'استلام', emoji: '🙋' },
+        unclaim: { label: 'تنازل', emoji: '↩️' },
+        close: { label: 'إغلاق', emoji: '🔒' }
+      },
+      featuresMenu: {
+        placeholder: 'اختر...',
+        options: [{ label: 'نقل', value: 'move', emoji: '📂' }]
+      },
+      supportHours: { enabled: false, timezone: 'UTC', days: {} },
+      disabled: false,
+      guildId: msg.guild.id,
+    };
+
+    await repos.ticketRepo.save(panelId, config);
+
+    try {
+      await ticketTool.handleTicketUpdate(msg.guild, config);
+    } catch (e) {
+      console.error('[Ticket Setup Action] handleTicketUpdate failed:', e.message);
+      return `⚠️ تم حفظ الإعدادات بنجاح، ولكن فشل إرسال اللوحة في الديسكورد: ${e.message}`;
+    }
+
+    return `✅ تم حفظ نظام التذاكر **${name}** ونشر اللوحة بنجاح في القناة!`;
+  },
 };

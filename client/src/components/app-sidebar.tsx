@@ -63,6 +63,13 @@ const IconUsage = ({ active }: { active?: boolean }) => (
     <rect x="17" y="3" width="4" height="18" rx="1.5" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
   </svg>
 );
+const IconBilling = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="2" y="5" width="20" height="14" rx="2.5" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M2 10h20" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M6 15h4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.8} strokeLinecap="round"/>
+  </svg>
+);
 const IconProtection = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
@@ -83,6 +90,18 @@ const IconTickets = ({ active }: { active?: boolean }) => (
     <circle cx="8.5" cy="10" r="1" fill={active ? ORANGE : "currentColor"}/>
     <circle cx="12" cy="10" r="1" fill={active ? ORANGE : "currentColor"}/>
     <circle cx="15.5" cy="10" r="1" fill={active ? ORANGE : "currentColor"}/>
+  </svg>
+);
+const IconTempVoice = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="9" y="2" width="6" height="11" rx="3" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M5 10a7 7 0 0 0 14 0M12 17v4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+  </svg>
+);
+const IconScheduler = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <circle cx="12" cy="13" r="8" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M12 9v4l2.5 2M9 2h6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
   </svg>
 );
 const IconLevels = ({ active }: { active?: boolean }) => (
@@ -188,6 +207,36 @@ const IconLogs = ({ active }: { active?: boolean }) => (
     <line x1="7" y1="9" x2="17" y2="9" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
     <line x1="7" y1="13" x2="17" y2="13" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
     <line x1="7" y1="17" x2="13" y2="17" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+  </svg>
+);
+const IconServerLogs = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="3" y="3" width="18" height="18" rx="2" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <circle cx="8" cy="8" r="1.5" fill={active ? ORANGE : "currentColor"}/>
+    <circle cx="8" cy="12" r="1.5" fill={active ? ORANGE : "currentColor"}/>
+    <circle cx="8" cy="16" r="1.5" fill={active ? ORANGE : "currentColor"}/>
+    <line x1="12" y1="8" x2="17" y2="8" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <line x1="12" y1="12" x2="17" y2="12" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <line x1="12" y1="16" x2="17" y2="16" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+  </svg>
+);
+const IconAutoSystems = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="3" y="3" width="7" height="7" rx="2" fill={active ? ORANGE : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="14" y="3" width="7" height="7" rx="2" fill={active ? `${ORANGE}30` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="3" y="14" width="7" height="7" rx="2" fill={active ? `${ORANGE}30` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <path d="M14 17.5h7M17.5 14v7" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+  </svg>
+);
+const IconCustomizeMsg = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconApplications = ({ active }: { active?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+    <rect x="4" y="4" width="16" height="16" rx="2" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} />
+    <path d="M9 9h6M9 13h6M9 17h4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" />
   </svg>
 );
 
@@ -681,20 +730,37 @@ export function AppSidebar() {
         { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile, requiredPerm: "manage_botprofile" },
         { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI, requiredPerm: "manage_character" },
         { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },
+        { title: lang === "ar" ? "الفواتير والاشتراك" : "Billing",   url: `/dashboard/${guildId}/billing`,     icon: IconBilling, requiredPerm: "view_overview" },
       ],
     },
     {
-      category: lang === "ar" ? "الإدارة" : "MODERATION",
+      category: lang === "ar" ? "الأمن والحماية" : "SECURITY",
       items: [
         { title: lang === "ar" ? "سجل لوحة التحكم" : "Dashboard Logs", url: `/dashboard/${guildId}/logs`, icon: IconLogs, requiredPerm: "view_logs" },
+        { title: lang === "ar" ? "سجلات السيرفر" : "Server Logs", url: `/dashboard/${guildId}/server-logs`, icon: IconServerLogs, requiredPerm: "manage_logs" },
         { title: lang === "ar" ? "الحماية" : "Protection",                  url: `/dashboard/${guildId}/protection`,      icon: IconProtection, requiredPerm: "manage_protection" },
         { title: lang === "ar" ? "نسخ احتياطي" : "Rollback",               url: `/dashboard/${guildId}/rollback`,         icon: IconRollback, requiredPerm: "manage_rollback" },
-        { title: lang === "ar" ? "نظام التذاكر" : "Tickets",                url: `/dashboard/${guildId}/tickets`,          icon: IconTickets, requiredPerm: "manage_tickets" },
+        { title: lang === "ar" ? "إدارة الصلاحيات" : "Permissions",       url: `/dashboard/${guildId}/permissions`,      icon: IconPermissions, requiredPerm: "manage_permissions" },
+      ],
+    },
+    {
+      category: lang === "ar" ? "التفاعل والأنظمة" : "ENGAGEMENT",
+      items: [
         { title: lang === "ar" ? "نظام المستويات" : "Leveling",             url: `/dashboard/${guildId}/levels`,           icon: IconLevels, requiredPerm: "manage_levels" },
         { title: lang === "ar" ? "إعدادات الترحيب" : "Welcome Settings",   url: `/dashboard/${guildId}/welcome-settings`, icon: IconWelcome, requiredPerm: "manage_welcome" },
         { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole, requiredPerm: "manage_autorole" },
+        { title: lang === "ar" ? "الأنظمة التلقائية" : "Auto Systems",    url: `/dashboard/${guildId}/auto-systems`,     icon: IconAutoSystems,   requiredPerm: "manage_auto_systems" },
+        { title: lang === "ar" ? "تخصيص الرسائل" : "Customize Messages", url: `/dashboard/${guildId}/customize-msg`,    icon: IconCustomizeMsg,  requiredPerm: "manage_custom_messages" },
+      ],
+    },
+    {
+      category: lang === "ar" ? "الأدوات والخدمات" : "UTILITIES",
+      items: [
+        { title: lang === "ar" ? "نظام التذاكر" : "Tickets",                url: `/dashboard/${guildId}/tickets`,          icon: IconTickets, requiredPerm: "manage_tickets" },
+        { title: lang === "ar" ? "الرومات المؤقتة" : "Temp Voice",          url: `/dashboard/${guildId}/tempvoice`,        icon: IconTempVoice, requiredPerm: "manage_tempvoice" },
+        { title: lang === "ar" ? "جدولة المهام" : "Task Scheduler",         url: `/dashboard/${guildId}/scheduler`,        icon: IconScheduler, requiredPerm: "manage_scheduler" },
         { title: lang === "ar" ? "الإجراءات المخصصة" : "Custom Actions",  url: `/dashboard/${guildId}/custom-actions`,   icon: IconCustomActions, requiredPerm: "manage_custom_actions" },
-        { title: lang === "ar" ? "إدارة الصلاحيات" : "Permissions",       url: `/dashboard/${guildId}/permissions`,      icon: IconPermissions, requiredPerm: "manage_permissions" },
+        { title: lang === "ar" ? "نظام التقديمات" : "Applications",       url: `/dashboard/${guildId}/applications`,     icon: IconApplications, requiredPerm: "manage_applications" },
       ],
     },
     {

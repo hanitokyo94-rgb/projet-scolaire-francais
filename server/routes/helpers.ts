@@ -1,14 +1,11 @@
 import type { Response, NextFunction } from "express";
-import { getSessionUser, getDiscordToken, sanitizeUser } from "../lib/auth.js";
+import { getSessionUser, getDiscordToken, sanitizeUser, fetchUserGuilds } from "../lib/auth.js";
 import { getSettings, getUsageData, saveSettings } from "../lib/getjson.js";
 import crypto from "crypto";
 import { getDb } from "../db/postgres/client.js";
 import { guilds } from "../db/postgres/schema/guilds.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
-
-const guildsCache = new Map<string, { data: any[]; expiresAt: number }>();
-const GUILDS_CACHE_TTL = 60_000;
 
 const ENCRYPTION_KEY = process.env.RESPONSE_ENCRYPTION_KEY || "";
 export const encryptData = (data: any) => {
@@ -61,7 +58,13 @@ async function ensureGuildExists(guildId: string, name?: string, iconHash?: stri
 export async function requireGuildAccess(req: any, res: Response, next: NextFunction): Promise<void> {
   const guildId = req.params.guildId || req.body?.guildId || (req.query?.guildId as string);
   if (!guildId) { res.status(400).json({ message: "Missing guildId" }); return; }
-  if (guildId === "default_server") return next();
+
+  // SECURITY: default_server is a mock/dev guild. Still requires a valid authenticated session
+  // to prevent unauthenticated data access. The user must be logged in even for mock data.
+  if (guildId === "default_server") {
+    if (!req.user) { res.status(401).json({ message: "Unauthorized" }); return; }
+    return next();
+  }
 
   const authHeader = req.headers.authorization;
   const token = authHeader?.split(" ")[1];
@@ -70,31 +73,10 @@ export async function requireGuildAccess(req: any, res: Response, next: NextFunc
   if (!discordToken) { res.status(403).json({ message: "Forbidden - No Discord token" }); return; }
 
   try {
-    const cached = guildsCache.get(discordToken);
-    if (cached && cached.expiresAt > Date.now()) {
-      const cachedGuild = cached.data.find((g: any) => g.id === guildId);
-      if (cachedGuild) {
-        await ensureGuildExists(guildId, cachedGuild.name, cachedGuild.icon);
-        return next();
-      } else {
-        // Not admin in cache, check if has dashboard assignment
-        if (await hasDashboardAssignment(req, guildId)) {
-          await ensureGuildExists(guildId);
-          return next();
-        }
-        res.status(403).json({ message: "Forbidden - No admin access" });
-        return;
-      }
-    }
-    const guildsRes = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {
-      headers: { Authorization: `Bearer ${discordToken}` },
-    });
-    if (!guildsRes.ok) { res.status(403).json({ message: "Forbidden" }); return; }
-    const rawGuilds: any[] = await guildsRes.json();
+    const rawGuilds = await fetchUserGuilds(discordToken);
     const matchedGuild = rawGuilds.find((g: any) => g.id === guildId);
     const isAdmin = matchedGuild && (BigInt(matchedGuild.permissions) & BigInt(0x8)) === BigInt(0x8);
     if (!isAdmin) {
-      // Not a Discord admin — allow through if the owner granted them a dashboard role.
       if (await hasDashboardAssignment(req, guildId)) {
         await ensureGuildExists(guildId, matchedGuild?.name, matchedGuild?.icon);
         return next();
@@ -102,13 +84,11 @@ export async function requireGuildAccess(req: any, res: Response, next: NextFunc
       res.status(403).json({ message: "Forbidden - No admin access" });
       return;
     }
-    guildsCache.set(discordToken, {
-      data: rawGuilds.filter((g: any) => (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8)),
-      expiresAt: Date.now() + GUILDS_CACHE_TTL,
-    });
     await ensureGuildExists(guildId, matchedGuild?.name, matchedGuild?.icon);
     next();
-  } catch { res.status(500).json({ message: "Error verifying guild access" }); }
+  } catch {
+    res.status(500).json({ message: "Error verifying guild access" });
+  }
 }
 
 // Allow dashboard access to users assigned a custom role even without Discord ADMINISTRATOR.

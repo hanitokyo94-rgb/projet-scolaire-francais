@@ -1,9 +1,10 @@
 import { Card } from "@/components/ui/card";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { useState } from "react";
-import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { useLocation, useParams } from "wouter";
 import OverviewServer from "../overviewserver";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { Sparkles, Shield, Trophy, Users, CheckCircle, Circle, ArrowRight, ArrowLeft } from "lucide-react";
 
 interface OverviewProps {
   agentData: any;
@@ -16,6 +17,28 @@ const ORANGE = "#E8380D";
 
 export default function Overview({ agentData, serverData, isDiscordMode, lang }: OverviewProps) {
   const [, setLocation] = useLocation();
+  const { guildId } = useParams<{ guildId?: string }>();
+  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!guildId) return;
+    try {
+      const stored = localStorage.getItem(`dorx_wizard_${guildId}`);
+      if (stored) setCompletedSteps(JSON.parse(stored));
+    } catch (err) {
+      console.error(err);
+    }
+  }, [guildId]);
+
+  const toggleStep = (stepId: string) => {
+    if (!guildId) return;
+    const next = completedSteps.includes(stepId)
+      ? completedSteps.filter(id => id !== stepId)
+      : [...completedSteps, stepId];
+    setCompletedSteps(next);
+    localStorage.setItem(`dorx_wizard_${guildId}`, JSON.stringify(next));
+  };
+
   const { isDark, colors } = useAppTheme();
   const [aiSuggestion, setAiSuggestion] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -83,6 +106,117 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {isDiscordMode && (
+        <div className="p-6 rounded-3xl border border-white/5 bg-white/[0.02] space-y-6">
+          <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-4 ${lang === "ar" ? "text-right" : "text-left"}`}>
+            <div>
+              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-orange-500" />
+                {lang === "ar" ? "🚀 مرشد الإعداد السريع لسيرفرك" : "🚀 Quick Server Onboarding Wizard"}
+              </h3>
+              <p className="text-xs text-[var(--app-muted)] mt-1">
+                {lang === "ar"
+                  ? "أهلاً بك! دعنا نساعدك في تهيئة البوت وتشغيله في سيرفرك بخطوات بسيطة."
+                  : "Welcome! Let's get the bot fully configured and running in your server."}
+              </p>
+            </div>
+            
+            {/* Progress bar info */}
+            <div className="flex flex-col items-end gap-1.5 w-full md:w-auto">
+              <span className="text-xs font-bold text-orange-400">
+                {completedSteps.length} / 4 {lang === "ar" ? "خطوات مكتملة" : "steps completed"} ({Math.round((completedSteps.length / 4) * 100)}%)
+              </span>
+              <div className="w-full md:w-48 h-2 rounded-full bg-white/10 overflow-hidden">
+                <div
+                  className="h-full bg-orange-600 rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(232,56,13,0.4)]"
+                  style={{ width: `${(completedSteps.length / 4) * 100}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              {
+                id: "logs",
+                titleAr: "إعداد سجلات السيرفر (Server Logs)",
+                titleEn: "Setup Server Logs",
+                descAr: "تحديد قنوات استقبال سجلات أحداث ديسكورد وحذف الرسائل ودخول الأعضاء.",
+                descEn: "Configure log channels for message edits/deletions, member joins etc.",
+                url: `/dashboard/${guildId}/server-logs`,
+                icon: Shield
+              },
+              {
+                id: "verify",
+                titleAr: "لوحة التفعيل والتحقق (Verification Panel)",
+                titleEn: "Verification Setup",
+                descAr: "إنشاء إمبيد التحقق الذاتي لحماية السيرفر وإعطاء رتبة للعضو المفعل.",
+                descEn: "Create self-verification embed, customized button, and select roles.",
+                url: `/dashboard/${guildId}/customize-msg`,
+                icon: Users
+              },
+              {
+                id: "welcome",
+                titleAr: "رسائل الترحيب والوداع (Welcoming)",
+                titleEn: "Welcome Settings",
+                descAr: "تفعيل رسائل ترحيب منسقة وجميلة في قنوات محددة عند دخول عضو جديد.",
+                descEn: "Enable rich welcome & leave embed cards with custom messages.",
+                url: `/dashboard/${guildId}/welcome`,
+                icon: Trophy
+              },
+              {
+                id: "character",
+                titleAr: "شخصية الذكاء الاصطناعي (AI Character)",
+                titleEn: "AI Bot Personality",
+                descAr: "تخصيص هوية وطبيعة ردود مساعد الذكاء الاصطناعي للبوت في السيرفر.",
+                descEn: "Set custom prompts and identity for the bot's AI assistant loop.",
+                url: `/dashboard/${guildId}/characterai`,
+                icon: Sparkles
+              }
+            ].map((step) => {
+              const done = completedSteps.includes(step.id);
+              const StepIcon = step.icon;
+              return (
+                <div
+                  key={step.id}
+                  className={`p-4 rounded-2xl border transition-all flex items-start gap-3.5 group relative hover:border-orange-500/30 ${
+                    done ? "bg-orange-500/[0.02] border-orange-500/10" : "bg-white/[0.01] border-white/5"
+                  }`}
+                >
+                  {/* Checkbox */}
+                  <button
+                    type="button"
+                    onClick={() => toggleStep(step.id)}
+                    className="mt-0.5 text-orange-500 hover:scale-115 transition-transform cursor-pointer"
+                  >
+                    {done ? (
+                      <CheckCircle className="w-5 h-5 fill-orange-500 text-[#1a1a1a]" />
+                    ) : (
+                      <Circle className="w-5 h-5 text-white/20 hover:text-white/40" />
+                    )}
+                  </button>
+
+                  <div className="flex-1 space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => setLocation(step.url)}
+                      className="font-bold text-sm text-white text-left hover:underline flex items-center gap-1.5 cursor-pointer group-hover:text-orange-400 transition-colors"
+                      style={{ textAlign: lang === "ar" ? "right" : "left" }}
+                    >
+                      <StepIcon className="w-4 h-4 text-orange-500/80" />
+                      <span>{lang === "ar" ? step.titleAr : step.titleEn}</span>
+                      {lang === "ar" ? <ArrowLeft className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1" /> : <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1" />}
+                    </button>
+                    <p className="text-[11px] text-[var(--app-muted)] leading-relaxed">
+                      {lang === "ar" ? step.descAr : step.descEn}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

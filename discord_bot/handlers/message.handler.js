@@ -1,4 +1,4 @@
-const { ChannelType, PermissionFlagsBits, AttachmentBuilder } = require('discord.js');
+const { ChannelType, PermissionFlagsBits, AttachmentBuilder, MessageFlags } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
@@ -388,6 +388,14 @@ module.exports = function (client, state) {
   client.on('messageCreate', async (message) => {
     if (message.author.bot) return;
 
+    // Execute Auto Systems (Auto Line, Auto Reaction)
+    try {
+      const autoSystems = require('../ActionTools/auto-systems');
+      await autoSystems.handleMessage(message);
+    } catch (err) {
+      console.error('[messageCreate] AutoSystems error:', err.message);
+    }
+
     // ── Cloud DB Migration: distributed lock per message ──────────────────────
     const runMessageHandler = async () => {
       const { getRepos } = require('../services/db');
@@ -603,11 +611,11 @@ module.exports = function (client, state) {
             currentPeriodStart: now.toISOString(), currentPeriodEnd: expiry.toISOString(),
             planCode: planType,
           };
-          await repos.subscriptionRepo.save(sub);
-
           const allSettings = await repos.guildSettingsRepo.getByGuildId(guildId) || {};
           allSettings.plan = planType === 'max_monthly' ? 'MAX' : 'PRO';
           await repos.guildSettingsRepo.save(guildId, allSettings);
+
+          await repos.subscriptionRepo.save(sub);
 
           await ownerDm.addSupportRole(userId, planType);
           await message.reply(`✅ **تم تفعيل الاشتراك!**\n🆔 السيرفر: \`${guildId}\`\n👤 المستخدم: <@${userId}>\n📦 الخطة: ${planType === 'max_monthly' ? '⭐ MAX' : '✨ PRO'}\n📅 ينتهي: ${expiry.toLocaleDateString('ar')} (30 يوم)\n🔑 الكود: \`${codeStr}\``);
@@ -730,11 +738,28 @@ module.exports = function (client, state) {
     }
 
     let shouldRespond = false;
-    if (serverSettings.Response === 'mention') shouldRespond = message.mentions.users.has(client.user.id);
-    else if (serverSettings.Response === 'channel') shouldRespond = message.channel.id === serverSettings.responseChannel;
+    let isReplyToBot = false;
+    if (message.reference && message.reference.messageId) {
+      if (message.mentions.repliedUser) {
+        isReplyToBot = message.mentions.repliedUser.id === client.user.id;
+      } else {
+        const refMsg = message.channel.messages.cache.get(message.reference.messageId) || 
+                       await message.channel.messages.fetch(message.reference.messageId).catch(() => null);
+        if (refMsg) {
+          isReplyToBot = refMsg.author.id === client.user.id;
+        }
+      }
+    }
+
+    if (serverSettings.Response === 'mention') {
+      shouldRespond = message.mentions.users.has(client.user.id) || isReplyToBot;
+    }
+    else if (serverSettings.Response === 'channel') {
+      shouldRespond = message.channel.id === serverSettings.responseChannel || isReplyToBot;
+    }
     else if (serverSettings.Response === 'nickname') {
       const trigger = serverSettings.responseNickname?.toLowerCase();
-      if (trigger && message.content.toLowerCase().includes(trigger)) shouldRespond = true;
+      shouldRespond = (trigger && message.content.toLowerCase().includes(trigger)) || isReplyToBot;
     }
 
     if (shouldRespond && (serverSettings.Response === 'mention' || serverSettings.Response === 'nickname')) {
@@ -1029,12 +1054,24 @@ module.exports = function (client, state) {
       // ── Send / edit final message ────────────────────────────────────────────
       const ar       = message._actionResult;
       const hasFiles = ar.files.length > 0;
+      const hasV2 = ar.components && ar.components.some(c => c.type === 17 || (c.constructor && c.constructor.name === 'ContainerBuilder'));
       let   finalSentMsg;
       if (hasFiles) {
         if (sentMessage) await sentMessage.delete().catch(() => {});
-        finalSentMsg = await message.reply({ content: displayText, files: ar.files, embeds: ar.embeds, components: ar.components }).catch(() => null);
+        const sendOpts = { content: displayText, files: ar.files, components: ar.components };
+        if (hasV2) {
+          sendOpts.flags = MessageFlags.IsComponentsV2;
+        } else {
+          sendOpts.embeds = ar.embeds;
+        }
+        finalSentMsg = await message.reply(sendOpts).catch(() => null);
       } else {
-        const editOpts = { content: displayText || undefined, embeds: ar.embeds, components: ar.components };
+        const editOpts = { content: displayText || undefined, components: ar.components };
+        if (hasV2) {
+          editOpts.flags = MessageFlags.IsComponentsV2;
+        } else {
+          editOpts.embeds = ar.embeds;
+        }
         if (sentMessage && displayText) {
           await sentMessage.edit(editOpts).catch(() => {});
           finalSentMsg = sentMessage;
@@ -1076,6 +1113,8 @@ module.exports = function (client, state) {
           return;
         }
         console.error('[Msg Lock Error]', e);
+        // Fallback: run message handler even if Redis is down or OOM
+        await runMessageHandler();
       }
     } else {
       await runMessageHandler();

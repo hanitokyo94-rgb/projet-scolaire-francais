@@ -5,6 +5,7 @@ import axios from "axios";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { PLANS, ERROR_MSGS, formatDate, daysLeft, type Step, type CreditsProps } from "./constants";
 import { ServerSelect } from "./components/ServerSelect";
+import { PayPalCheckout } from "./components/PayPalCheckout";
 
 export default function Credits({ agentData, lang }: CreditsProps) {
   const isAr = lang === "ar";
@@ -25,6 +26,8 @@ export default function Credits({ agentData, lang }: CreditsProps) {
   const [codeError, setCodeError] = useState("");
   const [activatedSub, setActivatedSub] = useState<any>(null);
   const [open, setOpen] = useState(false);
+  const [trialLoading, setTrialLoading] = useState(false);
+  const [trialError, setTrialError] = useState("");
 
   useEffect(() => {
     const stored = session?.token
@@ -123,6 +126,34 @@ export default function Credits({ agentData, lang }: CreditsProps) {
       setCodeError(msgs?.[isAr ? "ar" : "en"] || (isAr ? "حدث خطأ" : "Something went wrong"));
     } finally {
       setCodeLoading(false);
+    }
+  };
+
+  const handleActivateTrial = async () => {
+    if (!selectedGuildId) {
+      setCheckError(isAr ? "اختر سيرفر أولاً" : "Please select a server");
+      return;
+    }
+    setTrialLoading(true);
+    setTrialError("");
+    const guild = guilds.find(g => g.id === selectedGuildId);
+    try {
+      const res = await axios.post(
+        `/api/free-trial/${selectedGuildId}/activate`,
+        { guildName: guild?.name || selectedGuildId },
+        { headers: { Authorization: `Bearer ${session?.token}` } }
+      );
+      setActivatedSub(res.data.subscription);
+      setStep("success");
+    } catch (err: any) {
+      const e = err?.response?.data?.error;
+      const map: Record<string, { ar: string; en: string }> = {
+        trial_used: { ar: "هذا السيرفر استخدم الفترة التجريبية المجانية سابقاً", en: "This server already used its free trial" },
+        already_subscribed: { ar: "هذا السيرفر لديه اشتراك فعال مسبقاً", en: "This server already has an active subscription" },
+      };
+      setTrialError(map[e]?.[isAr ? "ar" : "en"] || (isAr ? "تعذّر تفعيل الفترة التجريبية" : "Could not activate the free trial"));
+    } finally {
+      setTrialLoading(false);
     }
   };
 
@@ -269,6 +300,21 @@ export default function Credits({ agentData, lang }: CreditsProps) {
               style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
               {checking ? (isAr ? "...جاري" : "Checking...") : (isAr ? "متابعة" : "Continue")}
             </button>
+
+            {selectedGuildId && !existingSub && !freeTrial && (
+              <div className="mt-3">
+                <button onClick={handleActivateTrial} disabled={trialLoading}
+                  className="w-full h-11 rounded-xl text-sm font-medium transition-all disabled:opacity-40"
+                  style={{ background: "transparent", color: "var(--primary)", border: "1px dashed var(--primary)" }}>
+                  {trialLoading
+                    ? (isAr ? "...جاري التفعيل" : "Activating...")
+                    : (isAr ? "🎁 فعّل تجربة PRO مجاناً 3 أيام" : "🎁 Activate 3-day PRO free trial")}
+                </button>
+                {trialError && (
+                  <p className="text-xs mt-2 text-center" style={{ color: "var(--destructive)" }}>{trialError}</p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -290,6 +336,34 @@ export default function Credits({ agentData, lang }: CreditsProps) {
                 <p className="text-[10px]" style={{ color: colors.sub }}>{yearly ? (isAr ? "سنوي" : "/yr") : (isAr ? "شهري" : "/mo")}</p>
               </div>
             </div>
+          </div>
+
+          {/* PayPal — primary payment method with auto-renewal */}
+          <div className="p-5 rounded-2xl border" style={{ background: colors.card, borderColor: colors.border }}>
+            <div className="flex items-center gap-2 mb-1">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2"><path d="M6 9V7a4 4 0 0 1 4-4h4a4 4 0 0 1 0 8h-3l-1 6H6l1-4"/><path d="M5 13l-1 6"/></svg>
+              <p className="text-sm font-semibold" style={{ color: colors.text }}>{isAr ? "الدفع عبر PayPal" : "Pay with PayPal"}</p>
+            </div>
+            <p className="text-xs mb-4" style={{ color: colors.sub }}>
+              {isAr ? "اشترك بأمان ويتجدد تلقائياً كل فترة. يمكنك الإلغاء في أي وقت." : "Subscribe securely — renews automatically each cycle. Cancel anytime."}
+            </p>
+            {selectedGuildId && selectedPlan && (
+              <PayPalCheckout
+                plan={selectedPlan.id}
+                yearly={yearly}
+                guildId={selectedGuildId}
+                guildName={selectedGuild?.name || selectedGuildId}
+                isAr={isAr}
+                onSuccess={(sub) => { setActivatedSub(sub); setStep("success"); }}
+              />
+            )}
+          </div>
+
+          {/* Divider */}
+          <div className="flex items-center gap-3 py-1">
+            <div className="flex-1 h-px" style={{ background: colors.border }} />
+            <span className="text-[11px]" style={{ color: colors.sub }}>{isAr ? "أو استخدم كوداً" : "or use a code"}</span>
+            <div className="flex-1 h-px" style={{ background: colors.border }} />
           </div>
 
           {/* Subscription code entry */}

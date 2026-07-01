@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
 import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
+import { requireGlobalAdmin } from "../middleware/require-admin.js";
 import { repos } from "../../shared/repos/registry.js";
 import path from "path";
 import fs from "fs";
@@ -170,11 +171,12 @@ export function registerWelcomeRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/welcome", requireAuth, async (req, res) => {
+  // SECURITY: Secure this global endpoint to only be accessible by global admins
+  app.get("/api/welcome", requireAuth, requireGlobalAdmin as any, async (req, res) => {
     try {
       const all = await repos.welcomeRepo.getAll();
       res.json(all ?? {});
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
   });
 
   app.post("/api/welcome/update", requireAuth, requireGuildAccess, requireDashboardPermission("manage_welcome"), async (req, res) => {

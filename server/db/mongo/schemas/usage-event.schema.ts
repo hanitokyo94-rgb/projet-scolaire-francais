@@ -3,7 +3,7 @@ import { Schema } from "mongoose";
 export const UsageEventSchema = new Schema({
   guildId: { type: String, index: true, required: true },
   userId: { type: String, index: true },
-  type: { type: String, enum: ["ai_call", "action", "image_gen", "voice", "tool"], required: true },
+  type: { type: String, enum: ["ai_call", "action", "image_gen", "voice", "tool", "join", "leave"], required: true },
   model: String,
   inputTokens: Number,
   outputTokens: Number,

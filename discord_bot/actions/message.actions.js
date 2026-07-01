@@ -1,3 +1,4 @@
+const { ContainerBuilder, TextDisplayBuilder, SectionBuilder, ThumbnailBuilder, SeparatorBuilder, MessageFlags } = require('discord.js');
 const { resolveChannel } = require('../utils/helpers');
 
 module.exports = {
@@ -49,20 +50,44 @@ module.exports = {
 
   embed_message: async (msg, p) => {
     const c = resolveChannel(msg, p.channelId || msg.channelId);
-    const embed = {
-      title: p.title,
-      description: p.description,
-      color: p.color ? parseInt(p.color.replace('#', ''), 16) : 0x5865f2,
-      fields: p.fields ? p.fields.split('|').map(f => {
+    const rawColor = p.color || '#5865F2';
+    const accentColor = parseInt(rawColor.replace('#', ''), 16) || 0x5865F2;
+    const container = new ContainerBuilder().setAccentColor(accentColor);
+
+    let bodyText = "";
+    if (p.title) bodyText += `## ${p.title}\n`;
+    if (p.description) bodyText += p.description;
+
+    if (p.fields) {
+      const fieldLines = p.fields.split('|').map(f => {
         const [name, value] = f.split(':');
-        return { name: name?.trim(), value: value?.trim(), inline: true };
-      }) : undefined,
-      image: p.image ? { url: p.image } : undefined,
-      thumbnail: p.thumbnail ? { url: p.thumbnail } : undefined,
-      footer: p.footer ? { text: p.footer } : undefined,
-      timestamp: p.timestamp === 'true' ? new Date() : undefined,
-    };
-    await c.send({ embeds: [embed] });
+        return `**${name?.trim()}**\n${value?.trim()}`;
+      });
+      if (fieldLines.length > 0) {
+        bodyText += "\n\n" + fieldLines.join('\n\n');
+      }
+    }
+
+    if (p.thumbnail) {
+      container.addSectionComponents(
+        new SectionBuilder()
+          .addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText.substring(0, 4000)))
+          .setThumbnailAccessory(new ThumbnailBuilder().setURL(p.thumbnail))
+      );
+    } else if (bodyText) {
+      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText.substring(0, 4000)));
+    }
+
+    if (p.image) {
+      container.addMediaGalleryComponents(mg => mg.addItems({ media: { url: p.image } }));
+    }
+
+    if (p.footer) {
+      container.addSeparatorComponents(s => s.setSpacing(1));
+      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${p.footer}`));
+    }
+
+    await c.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
     return `📇 تم إرسال الـ Embed في **${c.name}**`;
   },
 
@@ -70,16 +95,30 @@ module.exports = {
     const c = resolveChannel(msg, p.channelId || msg.channelId);
     const m = await c.messages.fetch(p.messageId).catch(() => null);
     if (!m) throw new Error('الرسالة غير موجودة');
-    const embed = {
-      title: p.title,
-      description: p.description,
-      color: p.color ? parseInt(p.color.replace('#', ''), 16) : 0x5865f2,
-      fields: p.fields ? p.fields.split('|').map(f => {
+
+    const rawColor = p.color || '#5865F2';
+    const accentColor = parseInt(rawColor.replace('#', ''), 16) || 0x5865F2;
+    const container = new ContainerBuilder().setAccentColor(accentColor);
+
+    let bodyText = "";
+    if (p.title) bodyText += `## ${p.title}\n`;
+    if (p.description) bodyText += p.description;
+
+    if (p.fields) {
+      const fieldLines = p.fields.split('|').map(f => {
         const [name, value] = f.split(':');
-        return { name: name?.trim(), value: value?.trim(), inline: true };
-      }) : undefined,
-    };
-    await m.edit({ embeds: [embed] });
+        return `**${name?.trim()}**\n${value?.trim()}`;
+      });
+      if (fieldLines.length > 0) {
+        bodyText += "\n\n" + fieldLines.join('\n\n');
+      }
+    }
+
+    if (bodyText) {
+      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText.substring(0, 4000)));
+    }
+
+    await m.edit({ components: [container], flags: MessageFlags.IsComponentsV2 });
     return `✏️ تم تعديل الـ Embed`;
   },
 

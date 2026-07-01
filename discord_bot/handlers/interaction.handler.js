@@ -7,8 +7,21 @@ module.exports = function (client, state) {
   const { conversationHistory, pendingActions } = state;
 
   client.on('interactionCreate', async (interaction) => {
+    // Applications actions (buttons, modals)
+    if (interaction.customId && (interaction.customId.startsWith('app_') || interaction.customId.startsWith('app_apply_') || interaction.customId.startsWith('app_reason_modal_'))) {
+      try {
+        const appHandler = require('../ActionTools/applications-handler');
+        await appHandler.execute(interaction);
+      } catch (e) {
+        console.error('[Applications Interaction Error]', e.message);
+        await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+      }
+      return;
+    }
+
+    let ticketTool = null;
     try {
-      const ticketTool = require('../ActionTools/ticket');
+      ticketTool = require('../ActionTools/ticket');
       await ticketTool.execute(interaction);
     } catch (e) {
       console.error('Error handling interaction:', e);
@@ -21,6 +34,22 @@ module.exports = function (client, state) {
         await ownerDm.handleButton(interaction);
       } catch (e) {
         console.error('[OwnerDM Button Error]', e.message);
+        await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+      }
+      return;
+    }
+
+    // Temp Voice control panel (buttons, modals, user-selects) — prefix tv_
+    if (interaction.customId && interaction.customId.startsWith('tv_')) {
+      try {
+        const tempVoice = require('../ActionTools/tempvoice');
+        if (interaction.isUserSelectMenu && interaction.isUserSelectMenu()) {
+          await tempVoice.handleUserSelect(interaction);
+        } else {
+          await tempVoice.handleInteraction(interaction);
+        }
+      } catch (e) {
+        console.error('[TempVoice Interaction Error]', e.message);
         await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
       }
       return;
@@ -105,16 +134,55 @@ module.exports = function (client, state) {
       return;
     }
 
+    // Giveaway entry button
+    if (interaction.customId === 'giveaway_entry') {
+      try {
+        const { loadGiveaways, saveGiveaways, gKey } = require('../managers/giveaway.manager');
+        const { buildActiveGiveawayContainer } = require('../actions/complete-actions');
+        const guildId = interaction.guildId;
+        const userId  = interaction.user.id;
+        // We need to find which giveaway this message belongs to
+        const allGiveaways = await loadGiveaways();
+        const key = Object.keys(allGiveaways).find(k => allGiveaways[k].messageId === interaction.message.id);
+        if (!key || !allGiveaways[key] || allGiveaways[key].ended) {
+          return interaction.reply({ content: '❌ هذه الهدية انتهت أو غير موجودة.', ephemeral: true });
+        }
+        const g = allGiveaways[key];
+        const alreadyIn = g.participants.includes(userId);
+        if (alreadyIn) {
+          g.participants = g.participants.filter(id => id !== userId);
+          await saveGiveaways(allGiveaways);
+          return interaction.reply({ content: '🚪 **تم إلغاء مشاركتك** في الهدية.', ephemeral: true });
+        } else {
+          g.participants.push(userId);
+          await saveGiveaways(allGiveaways);
+          // Re-render the container
+          const iconUrl = interaction.guild?.iconURL({ dynamic: true, size: 128 }) || undefined;
+          const updatedContainer = await buildActiveGiveawayContainer(g, iconUrl);
+          await interaction.update({ components: [updatedContainer, ...interaction.message.components.slice(1)] }).catch(() => {});
+          return interaction.followUp({ content: `🎉 **تمت مشاركتك** في الهدية! الجائزة: **${g.prize}** — المشاركون: **${g.participants.length}**`, ephemeral: true }).catch(() => {});
+        }
+      } catch (e) {
+        console.error('[Giveaway Entry Button Error]', e.message);
+        await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+      }
+      return;
+    }
+
     // Verify button
     if (interaction.customId === 'verify_me') {
       try {
-        const verifyRole = interaction.guild.roles.cache.find(r => r.name === '👤 عضو');
+        const { getCustomMessagesConfig } = require('../ActionTools/custom-messages-cache');
+        const customCfg = await getCustomMessagesConfig(interaction.guildId);
+        const verifyCfg = customCfg.verify;
+        // Use configured role if set, else fall back to name-based search
+        let verifyRole = verifyCfg.roleId ? interaction.guild.roles.cache.get(verifyCfg.roleId) : null;
+        if (!verifyRole) verifyRole = interaction.guild.roles.cache.find(r => r.name === '👤 عضو');
         if (verifyRole) {
           await interaction.member.roles.add(verifyRole);
-          await interaction.reply({ content: '✅ **تم التحقق بنجاح!** مرحباً بك في السيرفر 🎉', ephemeral: true });
-        } else {
-          await interaction.reply({ content: '✅ تم التحقق!', ephemeral: true });
         }
+        const successMsg = verifyCfg.successMessage || '✅ **تم التحقق بنجاح!** مرحباً بك في السيرفر 🎉';
+        await interaction.reply({ content: successMsg, ephemeral: true });
       } catch (e) {
         console.error('[Verify Button Error]', e.message);
         await interaction.reply({ content: '❌ حدث خطأ في التحقق.', ephemeral: true }).catch(() => {});

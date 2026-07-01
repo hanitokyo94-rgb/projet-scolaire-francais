@@ -1,10 +1,11 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, encryptData } from "./helpers.js";
+import { requireBotOwner } from "../middleware/auth.js";
 import fs from "fs";
 import path from "path";
 
 export function registerFileRoutes(app: Express): void {
-  app.get("/api/files/all", requireAuth, async (req, res) => {
+  app.get("/api/files/all", requireAuth, requireBotOwner, async (req, res) => {
     try {
       const getFilesRecursively = (dir: string, relative: string = ""): any => {
         const name = path.basename(dir);
@@ -19,10 +20,10 @@ export function registerFileRoutes(app: Express): void {
       };
       const fileData = getFilesRecursively(process.cwd());
       res.json(encryptData(fileData));
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
   });
 
-  app.get("/api/files", requireAuth, async (req, res) => {
+  app.get("/api/files", requireAuth, requireBotOwner, async (req, res) => {
     try {
       const getFilesRecursively = (dir: string): any => {
         const items = fs.readdirSync(dir);
@@ -48,10 +49,10 @@ export function registerFileRoutes(app: Express): void {
       };
       const fileData = getFilesRecursively(process.cwd());
       res.json(encryptData(fileData));
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
   });
 
-  app.get("/api/files/content", requireAuth, async (req, res) => {
+  app.get("/api/files/content", requireAuth, requireBotOwner, async (req, res) => {
     try {
       const filePath = req.query.path as string;
       if (!filePath) return res.status(400).json({ error: "Path parameter is required" });
@@ -59,10 +60,10 @@ export function registerFileRoutes(app: Express): void {
       if (!fullPath.startsWith(process.cwd())) return res.status(403).json({ error: "Forbidden" });
       if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) return res.status(404).json({ error: "File not found" });
       res.send(fs.readFileSync(fullPath, "utf8"));
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
   });
 
-  app.post("/api/files/save", requireAuth, async (req, res) => {
+  app.post("/api/files/save", requireAuth, requireBotOwner, async (req, res) => {
     try {
       const { path: filePath, content } = req.body;
       if (!filePath || content === undefined) return res.status(400).json({ error: "Path and content are required" });
@@ -72,6 +73,6 @@ export function registerFileRoutes(app: Express): void {
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(fullPath, content, "utf8");
       res.json({ success: true });
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
   });
 }

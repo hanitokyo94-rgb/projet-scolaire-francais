@@ -13,13 +13,19 @@ import ServerSetupPage from "@/pages/ServerSetup";
 import ProtectionPage from "@/pages/Protection";
 import WelcomePage from "@/pages/Welcomesettings";
 import LogsPage from "@/pages/Logs";
+import ServerLogsPage from "@/pages/ServerLogs";
 import RollbackServerPage from "@/pages/RollbackServer";
 import TicketSettingsPage from "@/pages/TicketSettings";
+import TempVoicePage from "@/pages/tempvoice";
+import SchedulerPage from "@/pages/scheduler";
 import ServerlevelPage from "@/pages/Serverlevel";
 import AutoRolePage from "@/pages/autorole";
 import BotProfilePage from "@/pages/botprofile";
 import CharacterAIPage from "@/pages/charctareai";
 import CustomActionsPage from "@/pages/custom-actions";
+import AutoSystemsPage from "@/pages/AutoSystems";
+import CustomizeMsgPage from "@/pages/CustomizeMsg";
+import ApplicationsPage from "@/pages/Applications";
 import YouTubeNotification from "@/pages/notifications/youtube";
 import TikTokNotification from "@/pages/notifications/tiktok";
 import TwitchNotification from "@/pages/notifications/twitch";
@@ -30,6 +36,7 @@ import AuthCallback from "@/pages/AuthCallback";
 import NotFound from "@/pages/not-found";
 import AdminPanelPage from "@/pages/AdminPanel";
 import PermissionsPage from "@/pages/Permissions";
+import BillingPage from "@/pages/Billing";
 import { setSession, getSession, isAuthenticated } from "@/lib/auth";
 import React from "react";
 import { AnimatePresence } from "framer-motion";
@@ -292,6 +299,9 @@ function Router() {
       <Route path="/dashboard/:guildId/protection">
         <GuildProtectedRoute component={ProtectionPage} />
       </Route>
+      <Route path="/dashboard/:guildId/server-logs">
+        <GuildProtectedRoute component={ServerLogsPage} />
+      </Route>
       <Route path="/dashboard/:guildId/welcome">
         <GuildProtectedRoute component={WelcomePage} />
       </Route>
@@ -304,6 +314,12 @@ function Router() {
       <Route path="/dashboard/:guildId/tickets">
         <GuildProtectedRoute component={TicketSettingsPage} />
       </Route>
+      <Route path="/dashboard/:guildId/tempvoice">
+        <GuildProtectedRoute component={TempVoicePage} />
+      </Route>
+      <Route path="/dashboard/:guildId/scheduler">
+        <GuildProtectedRoute component={SchedulerPage} />
+      </Route>
       <Route path="/dashboard/:guildId/levels">
         <GuildProtectedRoute component={ServerlevelPage} />
       </Route>
@@ -312,6 +328,12 @@ function Router() {
       </Route>
       <Route path="/dashboard/:guildId/custom-actions">
         <GuildProtectedRoute component={CustomActionsPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/auto-systems">
+        <GuildProtectedRoute component={AutoSystemsPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/customize-msg">
+        <GuildProtectedRoute component={CustomizeMsgPage} />
       </Route>
       <Route path="/dashboard/:guildId/botprofile">
         <GuildProtectedRoute component={BotProfilePage} />
@@ -333,6 +355,12 @@ function Router() {
       </Route>
       <Route path="/dashboard/:guildId/permissions">
         <GuildProtectedRoute component={PermissionsPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/billing">
+        <GuildProtectedRoute component={BillingPage} />
+      </Route>
+      <Route path="/dashboard/:guildId/applications">
+        <GuildProtectedRoute component={ApplicationsPage} />
       </Route>
       
       <Route path="/usage">

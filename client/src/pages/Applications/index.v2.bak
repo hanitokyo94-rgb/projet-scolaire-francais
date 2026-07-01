@@ -1,0 +1,973 @@
+import { useState, useEffect, useMemo, useRef } from "react";
+import { useParams } from "wouter";
+import axios from "axios";
+import { motion, AnimatePresence } from "framer-motion";
+import { useToast } from "@/hooks/use-toast";
+import { useAppTheme } from "@/lib/use-app-theme";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ReadOnlyBanner } from "@/components/permission-gate";
+import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SmartTextarea } from "@/components/ui/smart-textarea";
+import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { createPortal } from "react-dom";
+import {
+  FileText, Plus, Trash2, ShieldCheck, Users, Settings2,
+  Send, ChevronDown, Check, Loader2, Sparkles, Search, Hash,
+  Lock, UserCheck, UserX, MessageSquare, AlertCircle, ClipboardList,
+} from "lucide-react";
+
+interface SelectOption {
+  value: string;
+  label: string;
+  icon?: React.ReactNode;
+  disabled?: boolean;
+}
+
+const ORANGE = "#E8380D";
+
+interface Question {
+  id: string;
+  text: string;
+  type: "short" | "long";
+  required: boolean;
+}
+
+interface Panel {
+  id: string;
+  name: string;
+  channelId: string;
+  reviewChannelId: string;
+  managerRoles: string[];
+  requiredRoles: string[];
+  ignoredRoles: string[];
+  addRolesOnAccept: string[];
+  removeRolesOnAccept: string[];
+  addRolesOnReject: string[];
+  dmMessageOnAccept: string;
+  dmMessageOnReject: string;
+  blockAfterReject: boolean;
+  blockAfterAccept: boolean;
+  buttonLabel: string;
+  buttonEmoji: string;
+  questions: Question[];
+}
+
+const PLACEHOLDERS = [
+  { value: "{user}", descAr: "منشن العضو المتقدم", descEn: "Applicant mention" },
+  { value: "{server}", descAr: "اسم السيرفر", descEn: "Server name" },
+  { value: "{panel}", descAr: "اسم التقديم", descEn: "Application panel name" },
+  { value: "{manager}", descAr: "منشن المسؤول الذي اتخذ القرار", descEn: "Manager mention" },
+  { value: "{reason}", descAr: "سبب الرفض (للرفض فقط)", descEn: "Rejection reason (rejection only)" },
+];
+
+function CustomSelect({
+  value,
+  onChange,
+  options,
+  colors,
+  disabled,
+  placeholder,
+  searchable = true,
+  searchPlaceholder,
+  emptyLabel,
+  isAr,
+  triggerStyle,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  options: SelectOption[];
+  colors: any;
+  disabled?: boolean;
+  placeholder?: string;
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  emptyLabel?: string;
+  isAr?: boolean;
+  triggerStyle?: React.CSSProperties;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const selected = options.find((o) => o.value === value);
+
+  const filtered = useMemo(() => {
+    if (!query.trim()) return options;
+    const q = query.trim().toLowerCase();
+    return options.filter((o) => o.label.toLowerCase().includes(q));
+  }, [options, query]);
+
+  const updatePosition = () => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const panelHeight = 320;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUpward = spaceBelow < panelHeight && rect.top > panelHeight;
+    setCoords({
+      top: openUpward ? rect.top - panelHeight - 8 : rect.bottom + 8,
+      left: rect.left,
+      width: rect.width,
+    });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    updatePosition();
+    const handle = () => updatePosition();
+    window.addEventListener("scroll", handle, true);
+    window.addEventListener("resize", handle);
+    return () => {
+      window.removeEventListener("scroll", handle, true);
+      window.removeEventListener("resize", handle);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleClick = (e: MouseEvent) => {
+      if (
+        triggerRef.current?.contains(e.target as Node) ||
+        panelRef.current?.contains(e.target as Node)
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (open && searchable) {
+      requestAnimationFrame(() => searchRef.current?.focus());
+    }
+    if (!open) setQuery("");
+  }, [open, searchable]);
+
+  const optionHoverBg = "rgba(128,128,128,0.08)";
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen((o) => !o)}
+        className={`group w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold outline-none transition-all
+          ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+        style={{
+          ...triggerStyle,
+          color: colors.text,
+          borderColor: open ? ORANGE : colors.border,
+          boxShadow: open ? `0 0 0 2px ${ORANGE}26` : "none",
+        }}
+        onMouseEnter={(e) => { if (!disabled && !open) e.currentTarget.style.borderColor = `${ORANGE}80`; }}
+        onMouseLeave={(e) => { if (!open) e.currentTarget.style.borderColor = colors.border; }}
+      >
+        <span className="flex items-center gap-2 min-w-0 truncate">
+          {selected?.icon}
+          <span className="truncate" style={{ color: selected ? colors.text : colors.sub, fontWeight: selected ? 600 : 400 }}>
+            {selected ? selected.label : (placeholder ?? "")}
+          </span>
+        </span>
+        <ChevronDown
+          className="w-4 h-4 flex-shrink-0 transition-transform duration-200"
+          style={{ color: open ? ORANGE : colors.sub, transform: open ? "rotate(180deg)" : "none" }}
+        />
+      </button>
+
+      {open &&
+        createPortal(
+          <AnimatePresence>
+            <motion.div
+              ref={panelRef}
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.14 }}
+              style={{
+                position: "fixed",
+                top: coords.top,
+                left: coords.left,
+                width: coords.width,
+                zIndex: 9999,
+                background: colors.card,
+                border: `1px solid ${colors.border}`,
+              }}
+              className="rounded-2xl shadow-2xl shadow-black/30 overflow-hidden flex flex-col"
+            >
+              {searchable && (
+                <div className="p-2 flex-shrink-0" style={{ borderBottom: `1px solid ${colors.border}` }}>
+                  <div className="relative">
+                    <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 left-3" style={{ color: colors.sub }} />
+                    <input
+                      ref={searchRef}
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder={searchPlaceholder ?? (isAr ? "بحث..." : "Search...")}
+                      className="w-full rounded-lg pl-9 pr-3 py-2 text-sm outline-none"
+                      style={{
+                        background: "var(--app-bg)",
+                        border: `1px solid ${colors.border}`,
+                        color: colors.text,
+                        textAlign: isAr ? "right" : "left",
+                        paddingRight: isAr ? "0.75rem" : undefined,
+                        paddingLeft: isAr ? "2.25rem" : undefined,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="overflow-y-auto py-1.5 px-1.5 max-h-[260px]">
+                {filtered.length === 0 ? (
+                  <div className="px-3 py-6 text-center text-xs" style={{ color: colors.sub }}>
+                    {emptyLabel ?? (isAr ? "لا توجد نتائج" : "No results found")}
+                  </div>
+                ) : (
+                  filtered.map((opt) => {
+                    const isSelected = opt.value === value;
+                    return (
+                      <button
+                        key={opt.value || "__none__"}
+                        type="button"
+                        disabled={opt.disabled}
+                        onClick={() => {
+                          if (opt.disabled) return;
+                          onChange(opt.value);
+                          setOpen(false);
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition-colors mb-0.5"
+                        style={{
+                          background: isSelected ? ORANGE : "transparent",
+                          color: isSelected ? "#fff" : colors.text,
+                          opacity: opt.disabled ? 0.4 : 1,
+                          cursor: opt.disabled ? "not-allowed" : "pointer",
+                          textAlign: isAr ? "right" : "left",
+                        }}
+                        onMouseEnter={(e) => { if (!isSelected && !opt.disabled) e.currentTarget.style.background = optionHoverBg; }}
+                        onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
+                      >
+                        <span className="flex items-center gap-2 min-w-0 flex-1 truncate">
+                          {opt.icon}
+                          <span className="truncate">{opt.label}</span>
+                        </span>
+                        {isSelected && <Check className="w-4 h-4 flex-shrink-0" />}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </motion.div>
+          </AnimatePresence>,
+          document.body
+        )}
+    </>
+  );
+}
+
+/* ─── Role Tag ─── */
+function RoleTag({ roleId, roleName, onRemove, color = "orange", readOnly }: {
+  roleId: string; roleName?: string; onRemove: () => void;
+  color?: "orange" | "green" | "red" | "zinc"; readOnly?: boolean;
+}) {
+  const colorMap: Record<string, string> = {
+    orange: "bg-orange-500/10 border-orange-500/25 text-orange-400",
+    green: "bg-emerald-500/10 border-emerald-500/25 text-emerald-400",
+    red: "bg-red-500/10 border-red-500/25 text-red-400",
+    zinc: "bg-white/5 border-white/10 text-white/70",
+  };
+  return (
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg border font-semibold ${colorMap[color]}`}>
+      @{roleName ?? roleId}
+      {!readOnly && (
+        <button type="button" onClick={onRemove} className="opacity-60 hover:opacity-100 transition-opacity leading-none ml-0.5">
+          <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M2 2l6 6M8 2l-6 6" />
+          </svg>
+        </button>
+      )}
+    </span>
+  );
+}
+
+/* ─── Section Card ─── */
+function SectionCard({ icon, title, color = "#E8380D", children }: {
+  icon: React.ReactNode; title: string; color?: string; children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)" }}>
+      <div className="flex items-center gap-3 px-5 py-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+          style={{ background: `${color}18`, border: `1px solid ${color}30` }}>
+          <span style={{ color }}>{icon}</span>
+        </div>
+        <h4 className="text-sm font-bold" style={{ color: "rgba(255,255,255,0.92)" }}>{title}</h4>
+      </div>
+      <div className="p-5">{children}</div>
+    </div>
+  );
+}
+
+/* ─── Roles Picker Sub-section ─── */
+function RolesPicker({ label, description, roles, selected, onChange, colors, isAr, color = "orange", readOnly }: {
+  label: string; description?: string; roles: { id: string; name: string }[];
+  selected: string[]; onChange: (ids: string[]) => void;
+  colors: any; isAr?: boolean; color?: "orange" | "green" | "red" | "zinc"; readOnly?: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      <div>
+        <Label className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.75)" }}>{label}</Label>
+        {description && <p className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.35)" }}>{description}</p>}
+      </div>
+      {!readOnly && (
+        <CustomSelect colors={colors} isAr={isAr} value=""
+          onChange={(val) => { if (val && !selected.includes(val)) onChange([...selected, val]); }}
+          placeholder={isAr ? "إضافة رتبة..." : "Add role..."}
+          triggerStyle={{ background: "rgba(0,0,0,0.2)" }}
+          options={roles.filter((r) => !selected.includes(r.id)).map((r) => ({ value: r.id, label: r.name }))} />
+      )}
+      {selected.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-0.5">
+          {selected.map((rId) => {
+            const r = roles.find((x) => x.id === rId);
+            return (
+              <RoleTag key={rId} roleId={rId} roleName={r?.name} color={color}
+                onRemove={() => onChange(selected.filter((id) => id !== rId))} readOnly={readOnly} />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ApplicationsPage() {
+  const { guildId } = useParams<{ guildId: string }>();
+  const { colors } = useAppTheme();
+  const { toast } = useToast();
+  const perms = usePermissions(guildId);
+  const readOnly = !perms.canManage("manage_applications");
+
+  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const isAr = lang === "ar";
+  const _ = (ar: string, en: string) => (isAr ? ar : en);
+
+  useEffect(() => {
+    const h = (e: any) => setLang(e.detail.lang);
+    window.addEventListener("lang-change", h as EventListener);
+    return () => window.removeEventListener("lang-change", h as EventListener);
+  }, []);
+
+  const [panels, setPanels] = useState<Panel[]>([]);
+  const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
+  const [roles, setRoles] = useState<{ id: string; name: string }[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSendingPanel, setIsSendingPanel] = useState<string | null>(null);
+
+  const [activePanelId, setActivePanelId] = useState<string | null>(null);
+
+  const activePanel = useMemo(() => {
+    return panels.find((p) => p.id === activePanelId) || null;
+  }, [panels, activePanelId]);
+
+  function authHeaders() {
+    const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
+    return { Authorization: `Bearer ${session.token}` };
+  }
+
+  // Load configuration
+  useEffect(() => {
+    if (!guildId) return;
+    let cancelled = false;
+
+    async function loadData() {
+      try {
+        setIsLoading(true);
+        const [configRes, channelsRes, rolesRes] = await Promise.all([
+          axios.get(`/api/applications/${guildId}`, { headers: authHeaders() }),
+          axios.get(`/api/guilds/${guildId}/channels`, { headers: authHeaders() }),
+          axios.get(`/api/guilds/${guildId}/roles`, { headers: authHeaders() }),
+        ]);
+
+        if (cancelled) return;
+
+        setPanels(configRes.data.panels || []);
+        if (configRes.data.panels?.length > 0) {
+          setActivePanelId(configRes.data.panels[0].id);
+        }
+
+        // Only keep text channels
+        const textChs = (channelsRes.data.channels || channelsRes.data || []).filter(
+          (c: any) => c.type === 0 || c.type === 4 || c.type === 5
+        );
+        setChannels(textChs);
+
+        setRoles(rolesRes.data.roles || rolesRes.data || []);
+      } catch (err: any) {
+        toast({
+          variant: "destructive",
+          title: _("خطأ في التحميل", "Failed to load data"),
+          description: err.message,
+        });
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+
+    loadData();
+    return () => {
+      cancelled = true;
+    };
+  }, [guildId]);
+
+  // Save Settings
+  const handleSave = async (updatedPanels: Panel[]) => {
+    if (readOnly) return;
+    try {
+      setIsSaving(true);
+      const res = await axios.post(
+        "/api/applications/update",
+        { guildId, settings: { panels: updatedPanels } },
+        { headers: authHeaders() }
+      );
+      setPanels(res.data.config.panels);
+      toast({
+        title: _("تم الحفظ بنجاح", "Settings saved successfully"),
+        description: _("تم تحديث إعدادات التقديمات تلقائياً.", "Application settings updated successfully."),
+      });
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: _("خطأ في الحفظ", "Save failed"),
+        description: err.message,
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSendPanel = async (panelId: string) => {
+    if (readOnly) return;
+    try {
+      setIsSendingPanel(panelId);
+      await axios.post(
+        "/api/applications/send-panel",
+        { guildId, panelId },
+        { headers: authHeaders() }
+      );
+      toast({
+        title: _("تم إرسال اللوحة", "Panel dispatched"),
+        description: _("تم إرسال رسالة التقديم إلى القناة المحددة.", "Apply message sent to the target channel."),
+      });
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: _("خطأ في الإرسال", "Dispatch failed"),
+        description: err.message,
+      });
+    } finally {
+      setIsSendingPanel(null);
+    }
+  };
+
+  const addPanel = () => {
+    if (readOnly) return;
+    const newPanel: Panel = {
+      id: "panel_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: _("تقديم جديد", "New Application Form"),
+      channelId: "",
+      reviewChannelId: "",
+      managerRoles: [],
+      requiredRoles: [],
+      ignoredRoles: [],
+      addRolesOnAccept: [],
+      removeRolesOnAccept: [],
+      addRolesOnReject: [],
+      dmMessageOnAccept: "",
+      dmMessageOnReject: "",
+      blockAfterReject: false,
+      blockAfterAccept: false,
+      buttonLabel: _("تقديم / Apply", "Apply / تقديم"),
+      buttonEmoji: "📝",
+      questions: [
+        { id: "q_1", text: _("الاسم الكامل", "Full Name"), type: "short", required: true },
+        { id: "q_2", text: _("العمر", "Age"), type: "short", required: true },
+        { id: "q_3", text: _("لماذا تريد الانضمام؟", "Why do you want to join?"), type: "long", required: true },
+      ],
+    };
+    const updated = [...panels, newPanel];
+    setPanels(updated);
+    setActivePanelId(newPanel.id);
+    handleSave(updated);
+  };
+
+  const deletePanel = (id: string) => {
+    if (readOnly) return;
+    const updated = panels.filter((p) => p.id !== id);
+    setPanels(updated);
+    if (activePanelId === id) {
+      setActivePanelId(updated[0]?.id || null);
+    }
+    handleSave(updated);
+  };
+
+  const updateActivePanel = (key: keyof Panel, value: any) => {
+    if (readOnly || !activePanel) return;
+    const updated = panels.map((p) =>
+      p.id === activePanel.id ? { ...p, [key]: value } : p
+    );
+    setPanels(updated);
+  };
+
+  const addQuestion = () => {
+    if (readOnly || !activePanel) return;
+    if (activePanel.questions.length >= 5) {
+      toast({
+        variant: "destructive",
+        title: _("الحد الأقصى للأسئلة", "Max questions reached"),
+        description: _("الحد الأقصى للأسئلة هو 5 أسئلة بسبب قيود ديسكورد.", "A maximum of 5 questions is allowed due to Discord limitations."),
+      });
+      return;
+    }
+    const newQ: Question = {
+      id: "q_" + Math.random().toString(36).slice(2, 6),
+      text: _("سؤال جديد", "New Question"),
+      type: "short",
+      required: true,
+    };
+    updateActivePanel("questions", [...activePanel.questions, newQ]);
+  };
+
+  const updateQuestion = (qId: string, key: keyof Question, value: any) => {
+    if (readOnly || !activePanel) return;
+    const updatedQs = activePanel.questions.map((q) =>
+      q.id === qId ? { ...q, [key]: value } : q
+    );
+    updateActivePanel("questions", updatedQs);
+  };
+
+  const deleteQuestion = (qId: string) => {
+    if (readOnly || !activePanel) return;
+    const filtered = activePanel.questions.filter((q) => q.id !== qId);
+    updateActivePanel("questions", filtered);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 pb-24">
+      {readOnly && <ReadOnlyBanner />}
+
+      {/* ── Page Header ── */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            style={{ background: `${ORANGE}15`, border: `1px solid ${ORANGE}30` }}>
+            <ClipboardList className="w-5 h-5" style={{ color: ORANGE }} />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold" style={{ color: "rgba(255,255,255,0.95)" }}>
+              {_("نظام التقديمات", "Applications System")}
+            </h2>
+            <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>
+              {_("أنشئ وأدر نماذج تقديمات متعددة لسيرفرك", "Create and manage multiple application forms")}
+            </p>
+          </div>
+        </div>
+        {!readOnly && (
+          <div className="flex gap-2 flex-shrink-0">
+            <Button onClick={addPanel}
+              className="h-9 text-sm font-semibold flex items-center gap-2 rounded-xl border"
+              style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.75)" }}>
+              <Plus className="w-4 h-4" />
+              {_("لوحة جديدة", "New Panel")}
+            </Button>
+            <Button onClick={() => handleSave(panels)} disabled={isSaving}
+              className="h-9 text-sm font-semibold flex items-center gap-2 rounded-xl text-white"
+              style={{ background: ORANGE }}>
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+              {_("حفظ", "Save Settings")}
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* ── Empty State ── */}
+      {panels.length === 0 ? (
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+          className="py-24 text-center rounded-3xl flex flex-col items-center gap-5"
+          style={{ background: "rgba(255,255,255,0.01)", border: "1px dashed rgba(255,255,255,0.08)" }}>
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
+            style={{ background: `${ORANGE}10`, border: `1px solid ${ORANGE}25` }}>
+            <ClipboardList className="w-8 h-8" style={{ color: ORANGE }} />
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-white mb-1">{_("لا توجد لوحات تقديم", "No Application Panels")}</h3>
+            <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+              {_("أنشئ أول لوحة تقديم لبدء استقبال الطلبات.", "Create your first panel to start receiving applications.")}
+            </p>
+          </div>
+          {!readOnly && (
+            <Button onClick={addPanel} className="h-9 text-sm font-semibold text-white rounded-xl px-6 flex items-center gap-2"
+              style={{ background: ORANGE }}>
+              <Plus className="w-4 h-4" />
+              {_("إنشاء لوحة تقديم", "Create Panel")}
+            </Button>
+          )}
+        </motion.div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          {/* ── Left: Panels Sidebar (3 cols) ── */}
+          <div className="lg:col-span-3 space-y-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-widest px-1 mb-3" style={{ color: "rgba(255,255,255,0.3)" }}>
+              {_("اللوحات المتاحة", "Available Panels")}
+            </p>
+            {panels.map((p) => {
+              const active = p.id === activePanelId;
+              return (
+                <motion.div key={p.id} layout
+                  onClick={() => setActivePanelId(p.id)}
+                  className="group relative w-full flex items-center gap-3 px-3.5 py-3 rounded-xl cursor-pointer transition-all duration-200"
+                  style={{
+                    background: active ? `${ORANGE}10` : "rgba(255,255,255,0.02)",
+                    border: active ? `1.5px solid ${ORANGE}45` : "1.5px solid rgba(255,255,255,0.05)",
+                  }}
+                  whileHover={{ scale: 1.01 }}>
+                  {active && (
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-r-full" style={{ background: ORANGE }} />
+                  )}
+                  <span className="text-xl flex-shrink-0">{p.buttonEmoji || "📝"}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold truncate" style={{ color: active ? "white" : "rgba(255,255,255,0.65)" }}>{p.name}</p>
+                    <p className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.28)" }}>
+                      {p.questions.length} {_("أسئلة", "questions")}
+                    </p>
+                  </div>
+                  {!readOnly && (
+                    <button type="button"
+                      onClick={(e) => { e.stopPropagation(); deletePanel(p.id); }}
+                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-red-400 hover:bg-red-500/10 transition-all flex-shrink-0">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </motion.div>
+              );
+            })}
+            {!readOnly && (
+              <button type="button" onClick={addPanel}
+                className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all mt-1"
+                style={{ border: "1.5px dashed rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.3)" }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = `${ORANGE}45`; e.currentTarget.style.color = ORANGE; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)"; e.currentTarget.style.color = "rgba(255,255,255,0.3)"; }}>
+                <Plus className="w-3.5 h-3.5" />
+                {_("إضافة لوحة", "Add Panel")}
+              </button>
+            )}
+          </div>
+
+          {/* ── Right: Panel Editor (9 cols) ── */}
+          {activePanel ? (
+            <div className="lg:col-span-9 space-y-4">
+
+              {/* Toolbar */}
+              <div className="flex items-center justify-between gap-3 px-1">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-2xl">{activePanel.buttonEmoji || "📝"}</span>
+                  <div>
+                    <h3 className="text-base font-bold text-white leading-tight">{activePanel.name}</h3>
+                    <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.35)" }}>
+                      {_("تعديل إعدادات هذه اللوحة", "Editing this panel's settings")}
+                    </p>
+                  </div>
+                </div>
+                {!readOnly && (
+                  <Button type="button" onClick={() => handleSendPanel(activePanel.id)} disabled={isSendingPanel !== null}
+                    className="h-8 px-3 text-xs font-semibold rounded-xl flex items-center gap-1.5 flex-shrink-0"
+                    style={{ background: `${ORANGE}12`, border: `1px solid ${ORANGE}28`, color: ORANGE }}>
+                    {isSendingPanel === activePanel.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
+                    {_("إرسال اللوحة", "Send Panel")}
+                  </Button>
+                )}
+              </div>
+
+              {/* ── Card 1: General Settings ── */}
+              <SectionCard icon={<Settings2 className="w-4 h-4" />} title={_("الإعدادات العامة", "General Settings")}>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.6)" }}>{_("اسم اللوحة", "Panel Name")}</Label>
+                      <Input value={activePanel.name} onChange={(e) => updateActivePanel("name", e.target.value)}
+                        className="bg-black/25 border-white/10 rounded-xl text-sm h-10" placeholder="e.g. Admin Application" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.6)" }}>{_("قناة نشر رسالة التقديم", "Apply Channel")}</Label>
+                      <CustomSelect colors={colors} isAr={isAr} value={activePanel.channelId || ""}
+                        onChange={(val) => updateActivePanel("channelId", val)}
+                        placeholder={_("اختر قناة...", "Select channel...")}
+                        triggerStyle={{ background: "rgba(0,0,0,0.25)" }}
+                        options={channels.map((c) => ({ value: c.id, label: `# ${c.name}`, icon: <Hash className="w-3.5 h-3.5 opacity-40" /> }))} />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.6)" }}>{_("قناة مراجعة التقديمات", "Review Channel")}</Label>
+                      <CustomSelect colors={colors} isAr={isAr} value={activePanel.reviewChannelId || ""}
+                        onChange={(val) => updateActivePanel("reviewChannelId", val)}
+                        placeholder={_("اختر قناة...", "Select channel...")}
+                        triggerStyle={{ background: "rgba(0,0,0,0.25)" }}
+                        options={channels.map((c) => ({ value: c.id, label: `# ${c.name}`, icon: <Hash className="w-3.5 h-3.5 opacity-40" /> }))} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.6)" }}>{_("زر التقديم (نص + إيموجي)", "Apply Button")}</Label>
+                      <div className="flex gap-2 items-center">
+                        <EmojiPicker guildId={guildId || ""} isAr={isAr}
+                          onSelect={(emoji) => updateActivePanel("buttonEmoji", emoji)}
+                          triggerClassName="h-10 w-10 flex-shrink-0 rounded-xl border border-white/10 bg-black/25 text-xl"
+                          placeholderText={activePanel.buttonEmoji || "📝"} />
+                        <Input value={activePanel.buttonLabel} onChange={(e) => updateActivePanel("buttonLabel", e.target.value)}
+                          className="bg-black/25 border-white/10 rounded-xl text-sm flex-1 h-10" placeholder="Apply / تقديم" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </SectionCard>
+
+              {/* ── Card 2: Roles & Permissions ── */}
+              <SectionCard icon={<Users className="w-4 h-4" />} title={_("الرتب والصلاحيات", "Roles & Permissions")} color="#818cf8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <RolesPicker label={_("مسؤولو المراجعة", "Reviewers")}
+                    description={_("يقبلون أو يرفضون الطلبات", "Can accept / reject")}
+                    roles={roles} selected={activePanel.managerRoles}
+                    onChange={(ids) => updateActivePanel("managerRoles", ids)}
+                    colors={colors} isAr={isAr} color="orange" readOnly={readOnly} />
+                  <RolesPicker label={_("مسموح لهم بالتقديم", "Allowed to Apply")}
+                    description={_("فارغ = الجميع مسموح", "Empty = everyone allowed")}
+                    roles={roles} selected={activePanel.requiredRoles}
+                    onChange={(ids) => updateActivePanel("requiredRoles", ids)}
+                    colors={colors} isAr={isAr} color="green" readOnly={readOnly} />
+                  <RolesPicker label={_("محظورون من التقديم", "Blocked from Applying")}
+                    description={_("لا يستطيعون فتح نموذج التقديم", "Cannot open the modal")}
+                    roles={roles} selected={activePanel.ignoredRoles}
+                    onChange={(ids) => updateActivePanel("ignoredRoles", ids)}
+                    colors={colors} isAr={isAr} color="red" readOnly={readOnly} />
+                </div>
+              </SectionCard>
+
+              {/* ── Card 3: Accept & Reject Actions ── */}
+              <SectionCard icon={<UserCheck className="w-4 h-4" />} title={_("إجراءات القبول والرفض", "Accept & Reject Actions")} color="#22c55e">
+                <div className="space-y-5">
+
+                  {/* Accept row */}
+                  <div>
+                    <p className="text-[11px] font-bold flex items-center gap-1.5 mb-3" style={{ color: "#4ade80" }}>
+                      <UserCheck className="w-3.5 h-3.5" />{_("عند القبول", "On Accept")}
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <RolesPicker label={_("رتب تُضاف للمقبول", "Add Roles on Accept")}
+                        roles={roles} selected={activePanel.addRolesOnAccept}
+                        onChange={(ids) => updateActivePanel("addRolesOnAccept", ids)}
+                        colors={colors} isAr={isAr} color="green" readOnly={readOnly} />
+                      <RolesPicker label={_("رتب تُزال من المقبول", "Remove Roles on Accept")}
+                        roles={roles} selected={activePanel.removeRolesOnAccept}
+                        onChange={(ids) => updateActivePanel("removeRolesOnAccept", ids)}
+                        colors={colors} isAr={isAr} color="zinc" readOnly={readOnly} />
+                    </div>
+                  </div>
+
+                  {/* Reject row */}
+                  <div className="pt-4" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+                    <p className="text-[11px] font-bold flex items-center gap-1.5 mb-3" style={{ color: "#f87171" }}>
+                      <UserX className="w-3.5 h-3.5" />{_("عند الرفض", "On Reject")}
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <RolesPicker label={_("رتب تُضاف للمرفوض", "Add Roles on Reject")}
+                        description={_("مثال: رتبة سبق التقديم", "e.g. Already Applied role")}
+                        roles={roles} selected={activePanel.addRolesOnReject}
+                        onChange={(ids) => updateActivePanel("addRolesOnReject", ids)}
+                        colors={colors} isAr={isAr} color="red" readOnly={readOnly} />
+                      <div className="space-y-2.5">
+                        <Label className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.75)" }}>
+                          {_("قيود إعادة التقديم", "Re-apply Restrictions")}
+                        </Label>
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between px-4 py-3 rounded-xl"
+                            style={{ background: "rgba(0,0,0,0.15)", border: "1px solid rgba(255,255,255,0.05)" }}>
+                            <div>
+                              <p className="text-xs font-semibold text-white">{_("منع بعد القبول", "Block After Accept")}</p>
+                              <p className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.35)" }}>{_("المقبولون لا يعيدون التقديم", "Accepted can't reapply")}</p>
+                            </div>
+                            <Switch checked={activePanel.blockAfterAccept} onCheckedChange={(val) => updateActivePanel("blockAfterAccept", val)} />
+                          </div>
+                          <div className="flex items-center justify-between px-4 py-3 rounded-xl"
+                            style={{ background: "rgba(0,0,0,0.15)", border: "1px solid rgba(255,255,255,0.05)" }}>
+                            <div>
+                              <p className="text-xs font-semibold text-white">{_("منع بعد الرفض", "Block After Reject")}</p>
+                              <p className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.35)" }}>{_("المرفوضون لا يعيدون التقديم", "Rejected can't reapply")}</p>
+                            </div>
+                            <Switch checked={activePanel.blockAfterReject} onCheckedChange={(val) => updateActivePanel("blockAfterReject", val)} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* DM Messages */}
+                  <div className="pt-4 space-y-3" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+                    <p className="text-[11px] font-bold flex items-center gap-1.5" style={{ color: "rgba(255,255,255,0.45)" }}>
+                      <MessageSquare className="w-3.5 h-3.5" />{_("رسائل الخاص للأعضاء", "DM Notifications")}
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.6)" }}>{_("رسالة القبول", "Acceptance DM")}</Label>
+                        <SmartTextarea value={activePanel.dmMessageOnAccept}
+                          onChange={(val) => updateActivePanel("dmMessageOnAccept", val)}
+                          placeholder={_("تهانينا! تم قبول طلبك في {panel}.", "Congrats! Your {panel} application was accepted.")}
+                          rows={3} placeholders={PLACEHOLDERS} isAr={isAr} />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.6)" }}>{_("رسالة الرفض", "Rejection DM")}</Label>
+                        <SmartTextarea value={activePanel.dmMessageOnReject}
+                          onChange={(val) => updateActivePanel("dmMessageOnReject", val)}
+                          placeholder={_("نأسف، تم رفض طلبك في {panel}. السبب: {reason}", "Sorry, your {panel} application was rejected. Reason: {reason}")}
+                          rows={3} placeholders={PLACEHOLDERS} isAr={isAr} />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap p-3 rounded-xl"
+                      style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
+                      <AlertCircle className="w-3 h-3 flex-shrink-0" style={{ color: "rgba(255,255,255,0.25)" }} />
+                      <span className="text-[10px]" style={{ color: "rgba(255,255,255,0.3)" }}>{_("المتغيرات المتاحة:", "Available placeholders:")}</span>
+                      {PLACEHOLDERS.map((ph) => (
+                        <code key={ph.value} className="text-[10px] px-1.5 py-0.5 rounded font-mono"
+                          style={{ background: `${ORANGE}12`, color: ORANGE, border: `1px solid ${ORANGE}22` }}>
+                          {ph.value}
+                        </code>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </SectionCard>
+
+              {/* ── Card 4: Questions Builder ── */}
+              <SectionCard
+                icon={<FileText className="w-4 h-4" />}
+                title={_(`أسئلة النموذج (${activePanel.questions.length}/5)`, `Form Questions (${activePanel.questions.length}/5)`)}
+                color="#a78bfa">
+                <div className="space-y-3">
+                  <AnimatePresence>
+                    {activePanel.questions.length === 0 ? (
+                      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                        className="py-10 text-center rounded-xl flex flex-col items-center gap-2"
+                        style={{ background: "rgba(0,0,0,0.08)", border: "1px dashed rgba(255,255,255,0.06)" }}>
+                        <Sparkles className="w-6 h-6" style={{ color: "rgba(255,255,255,0.18)" }} />
+                        <p className="text-xs" style={{ color: "rgba(255,255,255,0.28)" }}>
+                          {_("لا توجد أسئلة. أضف سؤالاً للبدء.", "No questions yet. Add one to get started.")}
+                        </p>
+                      </motion.div>
+                    ) : (
+                      activePanel.questions.map((q, idx) => (
+                        <motion.div key={q.id} layout
+                          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.18 }}
+                          className="p-4 rounded-xl" style={{ background: "rgba(0,0,0,0.1)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                          <div className="flex items-start gap-3">
+                            <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 mt-1 text-xs font-bold"
+                              style={{ background: "rgba(167,139,250,0.15)", color: "#a78bfa" }}>
+                              {idx + 1}
+                            </div>
+                            <div className="flex-1 space-y-2.5">
+                              <Input value={q.text}
+                                onChange={(e) => updateQuestion(q.id, "text", e.target.value)}
+                                className="bg-black/20 border-white/10 text-sm h-9"
+                                placeholder={_("اكتب السؤال هنا...", "Enter question text...")} />
+                              <div className="flex gap-2 flex-wrap">
+                                <CustomSelect colors={colors} isAr={isAr} value={q.type}
+                                  onChange={(val) => updateQuestion(q.id, "type", val)}
+                                  triggerStyle={{ background: "rgba(0,0,0,0.2)", height: "32px", padding: "0 10px", width: "145px", fontSize: "12px" }}
+                                  searchable={false}
+                                  options={[
+                                    { value: "short", label: _("إجابة قصيرة", "Short Answer") },
+                                    { value: "long", label: _("فقرة طويلة", "Long Paragraph") },
+                                  ]} />
+                                <CustomSelect colors={colors} isAr={isAr}
+                                  value={q.required ? "required" : "optional"}
+                                  onChange={(val) => updateQuestion(q.id, "required", val === "required")}
+                                  triggerStyle={{ background: "rgba(0,0,0,0.2)", height: "32px", padding: "0 10px", width: "120px", fontSize: "12px" }}
+                                  searchable={false}
+                                  options={[
+                                    { value: "required", label: _("إجباري", "Required"), icon: <Lock className="w-3 h-3" /> },
+                                    { value: "optional", label: _("اختياري", "Optional") },
+                                  ]} />
+                              </div>
+                            </div>
+                            {!readOnly && (
+                              <button type="button" onClick={() => deleteQuestion(q.id)}
+                                className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/10 transition-all flex-shrink-0 mt-0.5">
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </motion.div>
+                      ))
+                    )}
+                  </AnimatePresence>
+
+                  {!readOnly && activePanel.questions.length < 5 && (
+                    <button type="button" onClick={addQuestion}
+                      className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold transition-all"
+                      style={{ border: "1.5px dashed rgba(167,139,250,0.2)", color: "rgba(167,139,250,0.5)" }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.borderColor = "rgba(167,139,250,0.5)";
+                        e.currentTarget.style.color = "#a78bfa";
+                        e.currentTarget.style.background = "rgba(167,139,250,0.04)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.borderColor = "rgba(167,139,250,0.2)";
+                        e.currentTarget.style.color = "rgba(167,139,250,0.5)";
+                        e.currentTarget.style.background = "transparent";
+                      }}>
+                      <Plus className="w-3.5 h-3.5" />
+                      {_("إضافة سؤال", "Add Question")}
+                      <span className="opacity-40">({5 - activePanel.questions.length} {_("متبقية", "remaining")})</span>
+                    </button>
+                  )}
+                </div>
+              </SectionCard>
+
+            </div>
+          ) : (
+            <div className="lg:col-span-9 flex items-center justify-center py-24 rounded-2xl"
+              style={{ background: "rgba(255,255,255,0.01)", border: "1px dashed rgba(255,255,255,0.06)" }}>
+              <p className="text-sm" style={{ color: "rgba(255,255,255,0.25)" }}>
+                {_("اختر لوحة من القائمة للبدء في التعديل", "Select a panel from the list to start editing")}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+

@@ -1,6 +1,8 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
 import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
+import { requireBotOwner } from "../middleware/auth.js";
+import { requireGlobalAdmin } from "../middleware/require-admin.js";
 import { repos } from "../../shared/repos/registry.js";
 import { getDiscordToken } from "../lib/auth.js";
 import { storage } from "../lib/storage.js";
@@ -20,7 +22,7 @@ export function registerTicketRoutes(app: Express): void {
       const configs = Object.values(guildTickets).map((t: any) => ({ ...t }));
       res.json(configs);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
@@ -44,7 +46,7 @@ export function registerTicketRoutes(app: Express): void {
       res.json({ success: true, config });
     } catch (error: any) {
       console.error("[Tickets API Error]", error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
@@ -89,7 +91,7 @@ export function registerTicketRoutes(app: Express): void {
 
       res.json({ totalOpen, panelCount, topStaff: staffDetails, panelStats });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
@@ -100,7 +102,7 @@ export function registerTicketRoutes(app: Express): void {
       await auditGuildAction(req, guildId, "Deleted ticket settings", { id });
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 }
@@ -113,7 +115,7 @@ export function registerAutoroleRoutes(app: Express): void {
       const cfg = await repos.autoroleRepo.getByGuildId(guildId);
       res.json(cfg ?? { humanRoles: [], botRoles: [], inviteRoles: [] });
     } catch (err: any) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
@@ -130,14 +132,14 @@ export function registerAutoroleRoutes(app: Express): void {
       await auditGuildAction(req, guildId, "Updated autorole settings", settings);
       res.json({ success: true });
     } catch (err: any) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 }
 
 export function registerProjectRoutes(app: Express): void {
 
-  app.post("/api/projects", requireAuth, async (req, res) => {
+  app.post("/api/projects", requireAuth, requireBotOwner, async (req, res) => {
     try {
       const { description } = req.body;
       const user = (req as any).user;
@@ -161,38 +163,42 @@ export function registerProjectRoutes(app: Express): void {
 
       res.json(project);
     } catch (error: any) {
-      res.status(500).json({ error: error.message || "Failed to create project" });
+      res.status(500).json({ error: "Failed to create project" });
     }
   });
 
-  app.get("/api/projects", requireAuth, async (req, res) => {
+  app.get("/api/projects", requireAuth, requireBotOwner, async (req, res) => {
     try {
       const user = (req as any).user;
       res.json(await storage.getUserProjects(user.id));
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
   });
 
-  app.get("/api/projects/:id", requireAuth, async (req, res) => {
+  app.get("/api/projects/:id", requireAuth, requireBotOwner, async (req, res) => {
     try {
       const project = await storage.getProject(parseInt(req.params.id));
       if (!project) return res.status(404).send("Project not found");
       res.json(project);
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
   });
 
-  app.get("/api/projects/:id/messages", requireAuth, async (req, res) => {
+  app.get("/api/projects/:id/messages", requireAuth, requireBotOwner, async (req, res) => {
     try {
       res.json(await storage.getProjectMessages(parseInt(req.params.id)));
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
   });
 
-  app.get("/api/projects/:id/files/:filename", requireAuth, async (req, res) => {
+  app.get("/api/projects/:id/files/:filename", requireAuth, requireBotOwner, async (req, res) => {
     try {
       const { id, filename } = req.params;
-      const filePath = path.join(process.cwd(), "projects", id, filename);
+      const safeId = String(parseInt(id, 10));
+      if (isNaN(parseInt(id, 10))) return res.status(400).send("Invalid project ID");
+      // SECURITY: Sanitize the filename to prevent directory traversal
+      const safeFilename = path.basename(filename);
+      const filePath = path.join(process.cwd(), "projects", safeId, safeFilename);
       if (fs.existsSync(filePath)) res.send(fs.readFileSync(filePath, "utf8"));
       else res.status(404).send("File not found");
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
   });
 }
 
@@ -206,33 +212,39 @@ export function registerAdminRoutes(app: Express): void {
     } catch (error) { res.status(500).json({ message: "Failed to fetch settings" }); }
   });
 
-  app.post("/api/setup", async (req, res) => {
-    const { guildId, data } = req.body;
-    try {
-      if (guildId) await repos.guildSettingsRepo.save(guildId, data);
-      res.json({ success: true, settings: data });
-    } catch (error) { res.status(500).json({ message: "Failed to update settings" }); }
-  });
+  // SECURITY: Secure setup route with full dashboard authorization
+  app.post(
+    "/api/setup",
+    requireAuth,
+    requireGuildAccess,
+    requireDashboardPermission("manage_server_setup"),
+    async (req, res) => {
+      const { guildId, data } = req.body;
+      try {
+        if (guildId) await repos.guildSettingsRepo.save(guildId, data);
+        res.json({ success: true, settings: data });
+      } catch (error) { res.status(500).json({ message: "Failed to update settings" }); }
+    }
+  );
 
-  app.get("/api/admin/users", async (req, res) => {
+  // SECURITY: Restrict all mockup admin routes to requireGlobalAdmin
+  app.get("/api/admin/users", requireAuth, requireGlobalAdmin, async (req, res) => {
     res.json([
       { id: "1", username: "admin", email: "admin@flyt.ai", role: "admin", subscription: "enterprise", permissions: ["all"] },
     ]);
   });
 
-  app.post("/api/admin/users/:id/role", async (req, res) => {
+  app.post("/api/admin/users/:id/role", requireAuth, requireGlobalAdmin, async (req, res) => {
     const { id } = req.params;
     const { role, subscription } = req.body;
     res.json({ success: true, id, role, subscription });
   });
 
-  app.get("/api/admin/permissions", async (req, res) => {
+  app.get("/api/admin/permissions", requireAuth, requireGlobalAdmin, async (req, res) => {
     res.json({ allowNonAdminsRead: false, allowRemoteSaving: true, maintenanceMode: false, debugLogging: true, restrictEnv: true, readOnlyTeam: true });
   });
 
-  app.get("/api/auth/me", (req, res) => {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) return res.status(401).json({ message: "Unauthorized" });
+  app.get("/api/auth/me", requireAuth, (req, res) => {
     res.json({ authenticated: true });
   });
 }

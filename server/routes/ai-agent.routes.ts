@@ -1,13 +1,19 @@
 import type { Express, Request, Response } from "express";
 import crypto from "crypto";
 import { getEnv } from "../../shared/config/env.js";
-import { getDiscordToken, getSessionUser } from "../lib/auth.js";
+import { getDiscordToken, getSessionUser, fetchUserGuilds } from "../lib/auth.js";
 import { repos } from "../../shared/repos/registry.js";
+import { mergeTempVoiceConfig } from "../../shared/config/temp-voice-defaults.js";
+import { normalizeTask as normalizeSchedulerTask } from "../../shared/config/scheduler-defaults.js";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
+import { rateLimiter } from "../middleware/rate-limiter.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
 const BASE_PATH = process.cwd();
+
+// 20 agent requests per minute per IP — prevents AI API cost exhaustion and DoS
+const agentLimiter = rateLimiter({ windowMs: 60_000, maxRequests: 20, keyPrefix: "ai-agent" });
 
 interface ToolResponse {
   success: boolean;
@@ -116,14 +122,14 @@ function renderReply(reply: string): string {
 const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolResponse>> = {
   // ── Discord API ──
   get_guilds: async (discordToken: string) => {
-    const res = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {
-      headers: { Authorization: `Bearer ${discordToken}` },
-    });
-    if (!res.ok) return { success: false, error: "Failed to fetch guilds" };
-    const guilds = await res.json();
-    const ADMIN = BigInt(0x8);
-    const filtered = guilds.filter((g: any) => g.owner || (BigInt(g.permissions) & ADMIN) === ADMIN);
-    return { success: true, data: filtered.map((g: any) => ({ id: g.id, name: g.name, icon: g.icon, owner: g.owner })) };
+    try {
+      const guilds = await fetchUserGuilds(discordToken);
+      const ADMIN = BigInt(0x8);
+      const filtered = guilds.filter((g: any) => g.owner || (BigInt(g.permissions) & ADMIN) === ADMIN);
+      return { success: true, data: filtered.map((g: any) => ({ id: g.id, name: g.name, icon: g.icon, owner: g.owner })) };
+    } catch {
+      return { success: false, error: "Failed to fetch guilds" };
+    }
   },
 
   get_channels: async (_d: string, guildId: string) => {
@@ -197,11 +203,11 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   get_warns: async (_d: string, g: string) => ({ success: true, data: await repos.warnRepo.getByGuildId(g) }),
   get_invites: (_d: string, g: string) => jsonFile(g, "discord_bot/data/invites.json"),
   get_playlists: (_d: string, g: string) => jsonFile(g, "discord_bot/data/playlists.json"),
-  get_subs: async (_d: string, _g: string) => {
+  owner_get_subs: async (_d: string, _g: string) => {
     const all = await repos.subscriptionRepo.getAll();
     return { success: true, data: all };
   },
-  get_codes: async (_d: string, _g: string) => {
+  owner_get_codes: async (_d: string, _g: string) => {
     const all = await repos.redeemCodeRepo.getAll();
     return { success: true, data: { codes: all } };
   },
@@ -237,6 +243,14 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   },
   get_theme: (_d: string, g: string) => jsonFile(g, "discord_bot/data/theme.json"),
   save_theme: (_d: string, g: string, data: any) => jsonFile(g, "discord_bot/data/theme.json", data),
+  get_tempvoice: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.tempVoiceConfigRepo.getByGuildId(g);
+      return { success: true, data: mergeTempVoiceConfig(stored) };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
   get_usage: async (_d: string, g: string) => {
     try {
       const gs = await repos.guildSettingsRepo.getByGuildId(g) as Record<string, any> | null;
@@ -311,6 +325,145 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   save_protection: async (_d: string, g: string, data: any) => {
     await repos.protectionRepo.save(g, data);
     return { success: true, data };
+  },
+  save_tempvoice: async (_d: string, g: string, data: any) => {
+    try {
+      const config = mergeTempVoiceConfig({ ...data, updatedAt: new Date().toISOString() });
+      await repos.tempVoiceConfigRepo.save(g, config);
+      const botProcess = (global as any).botProcess;
+      if (botProcess) botProcess.send({ type: "TEMP_VOICE_UPDATE", guildId: g, config });
+      return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+
+  // ── Scheduled Tasks (Task Scheduler) ──
+  get_scheduled_tasks: async (_d: string, g: string) => {
+    try {
+      const raw = await repos.jsonDocumentRepo.getOrDefault<unknown[]>("scheduled_tasks", g, []);
+      const tasks = (Array.isArray(raw) ? raw : []).map((t: any) => normalizeSchedulerTask(t));
+      return { success: true, data: tasks };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_scheduled_task: async (_d: string, g: string, data: any) => {
+    try {
+      const task = normalizeSchedulerTask(data);
+      const raw = await repos.jsonDocumentRepo.getOrDefault<unknown[]>("scheduled_tasks", g, []);
+      const tasks = Array.isArray(raw) ? raw as any[] : [];
+      const idx = tasks.findIndex((t: any) => t.id === task.id);
+      if (idx >= 0) tasks[idx] = task; else tasks.push(task);
+      await repos.jsonDocumentRepo.save("scheduled_tasks", g, tasks);
+      return { success: true, data: task };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  delete_scheduled_task: async (_d: string, g: string, data: any) => {
+    try {
+      const id = (typeof data === "string") ? data : data?.id;
+      if (!id) return { success: false, error: "Missing task id" };
+      const raw = await repos.jsonDocumentRepo.getOrDefault<unknown[]>("scheduled_tasks", g, []);
+      const tasks = (Array.isArray(raw) ? raw : []).filter((t: any) => t.id !== id);
+      await repos.jsonDocumentRepo.save("scheduled_tasks", g, tasks);
+      return { success: true, data: { id } };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  get_logs_config: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.jsonDocumentRepo.getOrDefault("server_logs", g, {});
+      const { mergeLogsConfig } = await import("../../shared/config/logs-defaults.js");
+      return { success: true, data: mergeLogsConfig(stored) };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_logs_config: async (_d: string, g: string, data: any) => {
+    try {
+      const { mergeLogsConfig } = await import("../../shared/config/logs-defaults.js");
+      const config = mergeLogsConfig(data);
+      await repos.jsonDocumentRepo.save("server_logs", g, config);
+      const botProcess = (global as any).botProcess;
+      if (botProcess) {
+        botProcess.send({ type: "LOGS_UPDATE", guildId: g, config });
+      }
+      return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  get_auto_systems_config: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.jsonDocumentRepo.getOrDefault("auto_systems", g, {});
+      const { mergeAutoSystemsConfig } = await import("../../shared/config/auto-systems-defaults.js");
+      return { success: true, data: mergeAutoSystemsConfig(stored) };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_auto_systems_config: async (_d: string, g: string, data: any) => {
+    try {
+      const { mergeAutoSystemsConfig } = await import("../../shared/config/auto-systems-defaults.js");
+      const config = mergeAutoSystemsConfig(data);
+      await repos.jsonDocumentRepo.save("auto_systems", g, config);
+      const botProcess = (global as any).botProcess;
+      if (botProcess) {
+        botProcess.send({ type: "AUTO_SYSTEMS_UPDATE", guildId: g, config });
+      }
+      return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  get_custom_messages_config: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.jsonDocumentRepo.getOrDefault("custom_messages", g, {});
+      const { mergeCustomMessagesConfig } = await import("../../shared/config/custom-messages-defaults.js");
+      return { success: true, data: mergeCustomMessagesConfig(stored) };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_custom_messages_config: async (_d: string, g: string, data: any) => {
+    try {
+      const { mergeCustomMessagesConfig } = await import("../../shared/config/custom-messages-defaults.js");
+      const config = mergeCustomMessagesConfig(data);
+      await repos.jsonDocumentRepo.save("custom_messages", g, config);
+      const botProcess = (global as any).botProcess;
+      if (botProcess) {
+        botProcess.send({ type: "CUSTOM_MESSAGES_UPDATE", guildId: g, config });
+      }
+      return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  get_applications_config: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.jsonDocumentRepo.getOrDefault("applications", g, {});
+      const { mergeApplicationsConfig } = await import("../../shared/config/applications-defaults.js");
+      return { success: true, data: mergeApplicationsConfig(stored) };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_applications_config: async (_d: string, g: string, data: any) => {
+    try {
+      const { mergeApplicationsConfig } = await import("../../shared/config/applications-defaults.js");
+      const config = mergeApplicationsConfig(data);
+      await repos.jsonDocumentRepo.save("applications", g, config);
+      const botProcess = (global as any).botProcess;
+      if (botProcess) {
+        botProcess.send({ type: "APPLICATIONS_UPDATE", guildId: g, config });
+      }
+      return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
   },
   save_botprofile: async (_d: string, g: string, data: any) => {
     const res = jsonFile(g, "discord_bot/botprofile.json", data);
@@ -889,6 +1042,120 @@ save_custom_actions • save_role_backup
 }
 \`\`\`
 
+### 🎙️ الرومات الصوتية المؤقتة (save_tempvoice) — Temp Voice / Join-to-Create
+عند دخول العضو لروم "الإنشاء" (joinToCreateChannelId) يُنشئ البوت روم صوتي خاص له داخل الكاتيجوري (categoryId)، ويرسل لوحة تحكم بالأزرار في قناة (panelChannelId).
+\`\`\`json
+{
+  "enabled": true,
+  "joinToCreateChannelId": "voice_channel_id",
+  "categoryId": "category_id",
+  "panelChannelId": "text_channel_id",
+  "defaults": { "userLimit": 0, "locked": false, "bitrate": 64000, "nameTemplate": "روم {user}" },
+  "embed": { "title": "🎤 الرومات المؤقتة", "description": "...", "color": "#5865F2", "thumbnail": "", "banner": "", "footer": "" },
+  "buttons": {
+    "lock":   { "enabled": true, "label": "قفل", "emoji": "🔒" },
+    "unlock": { "enabled": true, "label": "فتح", "emoji": "🔓" },
+    "limit":  { "enabled": true, "label": "الحد الأقصى", "emoji": "👥" },
+    "rename": { "enabled": true, "label": "تغيير الاسم", "emoji": "✏️" },
+    "transfer": { "enabled": true, "label": "نقل الملكية", "emoji": "👑" },
+    "invite": { "enabled": true, "label": "دعوة", "emoji": "➕" },
+    "kick":   { "enabled": true, "label": "طرد", "emoji": "➖" },
+    "delete": { "enabled": true, "label": "حذف الروم", "emoji": "🗑️" },
+    "music_play": { "enabled": false, "label": "تشغيل", "emoji": "🎵" }
+  },
+  "messages": { "created": "✅ تم إنشاء رومك!", "deleted": "🗑️ تم الحذف.", "noPermission": "❌ لا تملك صلاحية.", "transferred": "👑 تم نقل الملكية.", "limitChanged": "👥 تم تحديث الحد." },
+  "permissions": { "mode": "everyone", "allowedRoleIds": [] }
+}
+\`\`\`
+- mode: "everyone" = الجميع، "roles" = رتب محددة (allowedRoleIds)، "owner" = المالك فقط.
+- emoji للأزرار: يونيكود أو كاستم بصيغة <:name:id>. userLimit=0 يعني بلا حد.
+
+### ⏰ جدولة المهام (save_scheduled_task) — Task Scheduler
+يُنشئ أو يُحدّث مهمة مجدولة تُنفّذ تلقائيًا في أوقات محددة. يمكنها تنفيذ إجراء جاهز (kind="action") أو أمر باللغة الطبيعية يُمرّر للوكيل (kind="agent").
+\`\`\`json
+{
+  "name": "تقرير يومي",
+  "enabled": true,
+  "schedule": { "preset": "daily", "time": "21:00", "cron": "0 21 * * *" },
+  "kind": "agent",
+  "prompt": "افحص آخر النشاط وأرسل تقريراً لصاحب السيرفر في الخاص"
+}
+\`\`\`
+أو:
+\`\`\`json
+{
+  "name": "فتح قناة الشوب",
+  "enabled": true,
+  "schedule": { "preset": "daily", "time": "10:00", "cron": "0 10 * * *" },
+  "kind": "action",
+  "action": "show_channel_to_user",
+  "params": { "channelId": "channel_id" }
+}
+\`\`\`
+- schedule: preset = "hourly" or "daily" or "weekly" or "custom". time = "HH:MM". weekday = 0-6 (Sunday=0). cron = five-field cron expression (example: 0 21 * * * means daily at 9pm).
+- kind: "action" = a bot action tool (say, lock_channel, send_embed, etc), "agent" = a natural-language command executed by the agent with full capabilities.
+- delete_scheduled_task: data = object with id, e.g. { id: "task_id" }.
+
+### 📜 سجلات السيرفر (save_logs_config) — Discord Server Logs
+تُستخدم لتسجيل أحداث السيرفر (أعضاء، رسائل، صوتيات، إلخ) في قنوات ديسكورد محددة.
+\`\`\`json
+{
+  "enabled": true,
+  "locale": "ar", // "ar" | "en" | "fr"
+  "timeFormat": "12h", // "12h" | "24h" | "relative"
+  "dateFormat": "local", // "iso" | "discord" | "local"
+  "ignoredChannels": [], // قائمة بـ IDs القنوات المتجاهلة
+  "ignoredRoles": [], // قائمة بـ IDs الرتب المتجاهلة
+  "ignoreBots": true,
+  "webhookMode": false,
+  "embedStyle": "modern", // "modern" | "compact" | "classic" | "minimal"
+  "verbosity": "standard", // "minimal" | "standard" | "verbose"
+  "colors": {
+    "join": "#2ECC71",
+    "leave": "#95A5A6",
+    "delete": "#E74C3C",
+    "update": "#E67E22",
+    "ban": "#9B59B6",
+    "automod": "#E74C3C"
+  },
+  "channels": {
+    "members": "channel_id_or_null",
+    "messages": "channel_id_or_null",
+    "voice": "channel_id_or_null",
+    "server": "channel_id_or_null",
+    "automod": "channel_id_or_null"
+  },
+  "events": {
+    "memberJoin": true,
+    "memberLeave": true,
+    "memberUpdate": true,
+    "memberBan": true,
+    "memberUnban": true,
+    "memberTimeout": true,
+    "avatarChange": true,
+    "messageDelete": true,
+    "messageEdit": true,
+    "messageDeleteBulk": true,
+    "attachmentLog": true,
+    "voiceJoin": true,
+    "voiceLeave": true,
+    "voiceMove": true,
+    "voiceMuteDeafen": true,
+    "voiceStreaming": true,
+    "channelCreate": true,
+    "channelDelete": true,
+    "channelUpdate": true,
+    "roleCreate": true,
+    "roleDelete": true,
+    "roleUpdate": true,
+    "emojiUpdate": true,
+    "inviteLog": true,
+    "webhookLog": true,
+    "automodLog": true
+  }
+}
+\`\`\`
+
 ### 5️⃣ 📊 المستويات (save_levels)
 \`\`\`json
 {
@@ -987,6 +1254,38 @@ save_custom_actions • save_role_backup
 ### 1️⃣7️⃣ 💾 النسخ الاحتياطي للرتب
 \`\`\`json
 { "user_id": { "roles": ["role_id"], "timestamp": 1234567890 } }
+\`\`\`
+
+### 1️⃣8️⃣ 📝 نظام التقديمات (Applications System) (get_applications_config / save_applications_config)
+يحتوي على قائمة بلوحات التقديم (panels)، وكل لوحة تحدد الأسئلة، وقناة المراسلة والمراجعة، والرتب المعطاة والمزالة عند القبول والرفض، ورسائل الـ DMs.
+\`\`\`json
+{
+  "panels": [
+    {
+      "id": "panel_id",
+      "name": "تقديم للإدارة",
+      "channelId": "channel_id",
+      "reviewChannelId": "channel_id",
+      "managerRoles": ["role_id"],
+      "requiredRoles": ["role_id"],
+      "ignoredRoles": ["role_id"],
+      "addRolesOnAccept": ["role_id"],
+      "removeRolesOnAccept": ["role_id"],
+      "addRolesOnReject": ["role_id"],
+      "dmMessageOnAccept": "تهانينا! تم قبولك في {server}...",
+      "dmMessageOnReject": "نأسف لرفض طلبك...",
+      "blockAfterReject": true,
+      "blockAfterAccept": true,
+      "buttonLabel": "تقديم / Apply",
+      "buttonEmoji": "📝",
+      "questions": [
+        { "id": "q_1", "text": "الاسم", "type": "short", "required": true },
+        { "id": "q_2", "text": "العمر", "type": "short", "required": true },
+        { "id": "q_3", "text": "الخبرات", "type": "long", "required": true }
+      ]
+    }
+  ]
+}
 \`\`\`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1126,6 +1425,9 @@ const TOOL_NAMES: [string, string][] = [
   ["get_levels", "قراءة إعدادات المستويات"],
   ["get_autorole", "قراءة الرولات التلقائية"],
   ["get_protection", "قراءة إعدادات الحماية"],
+  ["get_tempvoice", "قراءة إعدادات الرومات الصوتية المؤقتة"],
+  ["get_scheduled_tasks", "قراءة المهام المجدولة"],
+  ["get_logs_config", "قراءة إعدادات سجلات ديسكورد (Server Logs)"],
   ["get_botprofile", "قراءة ملف البوت"],
   ["get_characterai", "قراءة إعدادات الذكاء الاصطناعي"],
   ["get_notifications", "قراءة كل الإشعارات (يوتيوب, تويتش, تيك توك, كيك)"],
@@ -1133,8 +1435,6 @@ const TOOL_NAMES: [string, string][] = [
   ["get_warns", "قراءة الإنذارات"],
   ["get_invites", "قراءة الدعوات"],
   ["get_playlists", "قراءة البلاي لست"],
-  ["get_subs", "قراءة الاشتراكات (عام)"],
-  ["get_codes", "قراءة أكواد الاشتراك (عام)"],
   ["get_custom_actions", "قراءة الأكشنات المخصصة"],
   ["get_role_backup", "قراءة النسخ الاحتياطي للرتب"],
   ["get_usage", "قراءة إحصائيات الاستخدام"],
@@ -1147,6 +1447,16 @@ const TOOL_NAMES: [string, string][] = [
   ["save_levels", "حفظ المستويات"],
   ["save_autorole", "حفظ الرولات التلقائية"],
   ["save_protection", "حفظ الحماية"],
+  ["save_tempvoice", "حفظ إعدادات الرومات الصوتية المؤقتة (Temp Voice / Join-to-Create)"],
+  ["save_scheduled_task", "حفظ مهمة مجدولة (Task Scheduler)"],
+  ["save_logs_config", "حفظ إعدادات سجلات ديسكورد (Server Logs)"],
+  ["get_auto_systems_config", "قراءة إعدادات الأنظمة التلقائية (Auto Line & Auto Reaction)"],
+  ["save_auto_systems_config", "حفظ إعدادات الأنظمة التلقائية (Auto Line & Auto Reaction)"],
+  ["get_custom_messages_config", "قراءة إعدادات تخصيص رسائل وإيمبد البوت (Customize Messages)"],
+  ["save_custom_messages_config", "حفظ إعدادات تخصيص رسائل وإيمبد البوت (Customize Messages)"],
+  ["get_applications_config", "قراءة إعدادات نظام التقديمات (Applications System)"],
+  ["save_applications_config", "حفظ إعدادات نظام التقديمات (Applications System)"],
+  ["delete_scheduled_task", "حذف مهمة مجدولة — data = { id } أو مجرد الـ id"],
   ["save_botprofile", "حفظ ملف البوت"],
   ["save_characterai", "حفظ الذكاء الاصطناعي"],
   ["save_notifications_youtube", "حفظ إشعارات يوتيوب"],
@@ -1163,11 +1473,13 @@ const TOOL_NAMES: [string, string][] = [
 
 function makeToolsDef(isUserOwner: boolean = false) {
   const needsData = (s: string) => s.startsWith("save_") || s.startsWith("owner_");
-  const noGuild = (s: string) => s === "get_guilds" || s === "get_subs" || s === "get_codes" || s === "get_me" || s === "owner_create_code" || s === "owner_get_balance" || s === "owner_add_balance" || s === "owner_remove_balance" || s === "owner_set_balance";
+  const noGuild = (s: string) => s === "get_guilds" || s === "owner_get_subs" || s === "owner_get_codes" || s === "get_me" || s === "owner_create_code" || s === "owner_get_balance" || s === "owner_add_balance" || s === "owner_remove_balance" || s === "owner_set_balance";
 
   const tools = [...TOOL_NAMES];
   if (isUserOwner) {
     tools.push(
+      ["owner_get_subs", "قراءة جميع الاشتراكات في النظام (خاص بمالك البوت) — لا يحتاج guildId"],
+      ["owner_get_codes", "قراءة جميع أكواد الاشتراك في النظام (خاص بمالك البوت) — لا يحتاج guildId"],
       ["owner_change_plan", "تغيير خطة اشتراك سيرفر (max/pro)"],
       ["owner_add_sub", "إضافة اشتراك سيرفر جديد (pro/max) بالمدة والأيام"],
       ["owner_delete_sub", "حذف اشتراك سيرفر"],
@@ -1353,7 +1665,7 @@ export function registerAiAgentRoutes(app: Express) {
   });
 
   // ─── Agent Generation Endpoint ────────────────────────────────
-  app.post("/api/ai/agent", async (req: Request, res: Response) => {
+  app.post("/api/ai/agent", agentLimiter, async (req: Request, res: Response) => {
     const auth = req.headers.authorization;
     if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "Unauthorized" });
     const token = auth.split(" ")[1];
@@ -1364,6 +1676,27 @@ export function registerAiAgentRoutes(app: Express) {
 
     const { message, guildId, guildName, conversationId, history = [], stream } = req.body;
     if (!message?.trim()) return res.status(400).json({ error: "Message is required" });
+
+    // ── SECURITY: Verify the caller has ADMINISTRATOR access to guildId ──────
+    const ownerIds = (process.env.BOT_OWNER_ID || "1046437379935834152")
+      .split(",")
+      .map((id) => id.trim());
+    const isUserOwner = user.discordId ? ownerIds.includes(user.discordId) : false;
+
+    if (guildId && !isUserOwner) {
+      try {
+        const rawGuilds = await fetchUserGuilds(discordToken);
+        const matchedGuild = rawGuilds.find((g: any) => g.id === guildId);
+        const hasAdminAccess = matchedGuild &&
+          (BigInt(matchedGuild.permissions) & BigInt(0x8)) === BigInt(0x8);
+        if (!hasAdminAccess) {
+          return res.status(403).json({ error: "Forbidden - You do not have admin access to this server" });
+        }
+      } catch {
+        return res.status(403).json({ error: "Forbidden - Could not verify server access" });
+      }
+    }
+    // ────────────────────────────────────────────────────────────────────────
 
     const env = getEnv();
     const apiKey = env.AI_API_KEY || env.KTAI_API_KEY || process.env.OPENROUTER_API_KEY;
@@ -1403,11 +1736,7 @@ export function registerAiAgentRoutes(app: Express) {
       await repos.aiConversationRepo.addMessage(conversationId, userMsg);
     }
 
-    const ownerIds = (process.env.BOT_OWNER_ID || "1046437379935834152")
-      .split(",")
-      .map((id) => id.trim());
-    const isUserOwner = user.discordId ? ownerIds.includes(user.discordId) : false;
-
+    // isUserOwner is computed above before the guild access check
     const systemPrompt = buildSystemPrompt(guildId, guildName, isUserOwner);
     const toolsDef = makeToolsDef(isUserOwner);
 
@@ -1575,13 +1904,16 @@ export function registerAiAgentRoutes(app: Express) {
             continue;
           }
 
-           let result: ToolResponse;
+          let result: ToolResponse;
           try {
             const isOwnerTool = fnName.startsWith("owner_");
             if (isOwnerTool && !isUserOwner) {
               result = { success: false, error: "Forbidden: Bot owner only" };
             } else {
-              result = await fn(discordToken, args.guildId || guildId, args.data !== undefined ? args.data : args);
+              // SECURITY: Always use the request-level guildId — never allow tool args
+              // to override it, preventing guild-switching attacks.
+              const lockedGuildId = guildId;
+              result = await fn(discordToken, lockedGuildId, args.data !== undefined ? args.data : args);
             }
           } catch (e: any) {
             result = { success: false, error: e.message };

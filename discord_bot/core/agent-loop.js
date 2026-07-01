@@ -114,6 +114,7 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
   const loopHistory = [...history];   // working copy — we'll push to this
   let iteration = 0;
   let lastReport = null;
+  const executed = [];                // accumulated tool outcomes across ALL iterations
   let pendingContent = firstAIContent; // Iteration 1 uses this if provided
 
   // ─── Loop ─────────────────────────────────────────────────────────────────
@@ -137,6 +138,7 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
           finalContent: `⚠️ حدث خطأ في الاتصال بالنموذج: ${err.message}`,
           history: loopHistory,
           report: lastReport,
+          executed,
         };
       }
     }
@@ -151,7 +153,7 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
     if (toolCalls.length === 0) {
       loopHistory.push({ role: 'assistant', content: aiContent });
       console.log(`[AgentLoop] Final response at iteration ${iteration}`);
-      return { finalContent: aiContent, history: loopHistory, report: lastReport };
+      return { finalContent: aiContent, history: loopHistory, report: lastReport, executed };
     }
 
     // ── Step 4: Handle search_tools ─────────────────────────────────────────
@@ -189,7 +191,7 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
     if (regularCalls.length === 0) {
       // Edge case: no regular tools left
       loopHistory.push({ role: 'assistant', content: aiContent });
-      return { finalContent: aiContent, history: loopHistory, report: lastReport };
+      return { finalContent: aiContent, history: loopHistory, report: lastReport, executed };
     }
 
     // Update progress indicator
@@ -218,12 +220,18 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
       const successCount = report.steps.filter(s => s.status === 'success').length;
       const allOk = successCount === report.steps.length;
 
-      // Build result text for AI
+      // Build result text for AI + accumulate structured outcomes
       const resultLines = report.steps.map((step, i) => {
         const call = regularCalls[i];
         const ok = step.status === 'success';
         const ps = buildParamStr(call?.params);
         const outcome = step.result || step.error || (ok ? 'done' : 'unknown error');
+        executed.push({
+          action: call?.action || step.id,
+          params: call?.params || {},
+          status: ok ? 'success' : 'failed',
+          detail: typeof outcome === 'string' ? outcome.slice(0, 300) : String(outcome).slice(0, 300),
+        });
         return `${ok ? '✅' : '❌'} ${call?.action}(${ps}) → ${outcome}`;
       });
 
@@ -240,6 +248,9 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
 
     } catch (err) {
       console.error(`[AgentLoop] Executor error at iteration ${iteration}:`, err.message);
+      for (const c of regularCalls) {
+        executed.push({ action: c.action, params: c.params || {}, status: 'failed', detail: err.message?.slice(0, 300) || 'error' });
+      }
       resultText = [
         `[TOOL_RESULTS] 0/${regularCalls.length} succeeded`,
         `❌ ${regularCalls.map(c => c.action).join('+')} → Error: ${err.message}`,
@@ -260,6 +271,7 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
     finalContent: '✅ تم تنفيذ المهام!',
     history: loopHistory,
     report: lastReport,
+    executed,
   };
 }
 

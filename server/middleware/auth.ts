@@ -1,11 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
-import { getSessionUser, sanitizeUser } from "../lib/auth.js";
+import { getSessionUser, sanitizeUser, getDiscordToken, fetchUserGuilds } from "../lib/auth.js";
 import { AuthError, PermissionError } from "./error-handler.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
-
-const guildsCache = new Map<string, { data: any[]; expiresAt: number }>();
-const GUILDS_CACHE_TTL = 60_000;
 
 export interface AuthRequest extends Request {
   user?: any;
@@ -81,7 +78,6 @@ export async function requireGuildAccess(
     return;
   }
 
-  const { getDiscordToken } = await import("../lib/auth.js");
   const discordToken = await getDiscordToken(token);
 
   if (!discordToken) {
@@ -90,28 +86,7 @@ export async function requireGuildAccess(
   }
 
   try {
-    const cached = guildsCache.get(discordToken);
-    if (cached && cached.expiresAt > Date.now()) {
-      const hasAccess = cached.data.some((g: any) => g.id === guildId);
-      if (!hasAccess) {
-        res
-          .status(403)
-          .json({ message: "Forbidden - You do not have admin access to this server" });
-        return;
-      }
-      return next();
-    }
-
-    const guildsRes = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {
-      headers: { Authorization: `Bearer ${discordToken}` },
-    });
-
-    if (!guildsRes.ok) {
-      res.status(403).json({ message: "Forbidden - Could not verify guild access" });
-      return;
-    }
-
-    const rawGuilds: any[] = await guildsRes.json();
+    const rawGuilds = await fetchUserGuilds(discordToken);
     const hasAccess = rawGuilds.some(
       (g: any) =>
         g.id === guildId && (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8)
@@ -123,13 +98,6 @@ export async function requireGuildAccess(
         .json({ message: "Forbidden - You do not have admin access to this server" });
       return;
     }
-
-    guildsCache.set(discordToken, {
-      data: rawGuilds.filter(
-        (g: any) => (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8)
-      ),
-      expiresAt: Date.now() + GUILDS_CACHE_TTL,
-    });
 
     next();
   } catch (err) {

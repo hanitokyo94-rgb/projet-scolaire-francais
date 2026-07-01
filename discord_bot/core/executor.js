@@ -1,4 +1,4 @@
-const { PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
+const { PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, TextDisplayBuilder, MessageFlags } = require('discord.js');
 
 const STEP_EMOJIS = {
   role: '🎭', channel: '📡', member: '👤', server: '⚙️',
@@ -298,16 +298,17 @@ class InfrastructureExecutor {
     async _requestConfirmation(steps) {
         try {
             const stepList = steps.map(s => `• \`${s.action}\``).join('\n');
-            const embed = new EmbedBuilder()
-                .setColor(0xff4400)
-                .setTitle('⚠️ تأكيد الإجراءات')
-                .setDescription(`${stepList}\n\nهل تريد تنفيذ هذه الإجراءات؟`)
-                .setFooter({ text: 'لديك 30 ثانية للتأكيد' });
+            const container = new ContainerBuilder()
+                .setAccentColor(0xff4400)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`## ⚠️ تأكيد الإجراءات\n${stepList}\n\nهل تريد تنفيذ هذه الإجراءات؟\n-# لديك 30 ثانية للتأكيد`)
+                );
             const row = new ActionRowBuilder().addComponents(
                 new ButtonBuilder().setCustomId('exec_confirm_yes').setLabel('تأكيد').setStyle(ButtonStyle.Danger),
                 new ButtonBuilder().setCustomId('exec_confirm_no').setLabel('إلغاء').setStyle(ButtonStyle.Secondary),
             );
-            const msg = await this.message.reply({ embeds: [embed], components: [row] });
+            container.addActionRowComponents(row);
+            const msg = await this.message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
             const filter = i => i.user.id === this.message.author.id;
             const interaction = await msg.awaitMessageComponent({ filter, time: 30000 });
             await msg.delete().catch(() => {});
@@ -368,6 +369,56 @@ class InfrastructureExecutor {
         if (!tool) {
             console.error(`[Executor] Tool not found: ${action}. Available:`, Object.keys(ActionTools).length);
             throw new Error(`Unknown action tool: ${action}`);
+        }
+
+        const actionName = (ACTION_ALIASES[action] || action).toLowerCase();
+
+        // 1. Bot Owner action check (RCE Prevention)
+        const OWNER_ONLY_ACTIONS = new Set([
+            'eval', 'exec', 'reload_command', 'update_bot', 'restart_bot',
+            'deploy', 'deploy_commands', 'deploy_slash', 'sync_commands',
+            'update_server', 'backup', 'owner_change_plan', 'owner_add_sub',
+            'owner_delete_sub', 'owner_renew_sub', 'owner_transfer_sub',
+            'owner_create_code', 'owner_get_balance', 'owner_add_balance',
+            'owner_remove_balance', 'owner_set_balance', 'create_code',
+            'create_free_trial', 'droxy_generate'
+        ]);
+
+        const isOwnerAction = OWNER_ONLY_ACTIONS.has(actionName) || actionName.startsWith('owner_');
+        if (isOwnerAction) {
+            const { isOwner } = require('../owner/utils');
+            const isUserOwner = isOwner(this.message.author?.id);
+            if (!isUserOwner) {
+                console.warn(`[Security Alert] Unauthorized non-owner execution attempt of action ${action} by user ${this.message.author?.id}`);
+                throw new Error(`Unauthorized: Only the bot owner is allowed to execute the action: ${action}`);
+            }
+        }
+
+        // 2. User Permission check in Guild (LPE Prevention)
+        if (this.guild) {
+            const isAdmin = this.message.member?.permissions?.has(PermissionFlagsBits.Administrator);
+            const isGuildOwner = this.message.author?.id === this.guild?.ownerId;
+            const isSystem = this.message.author?.bot && this.message.author?.username === 'Scheduler';
+
+            if (!isAdmin && !isGuildOwner && !isSystem) {
+                const isRoleAction = actionName.includes('role') || actionName.startsWith('assign') || actionName.startsWith('remove_role');
+                const isChannelAction = actionName.includes('channel') || actionName.includes('category') || actionName.includes('nuke') || actionName.includes('slowmode');
+                const isModerationAction = actionName.includes('ban') || actionName.includes('kick') || actionName.includes('mute') || actionName.includes('warn') || actionName.includes('timeout') || actionName.includes('purge') || actionName.includes('lockdown');
+                const isConfigAction = actionName.startsWith('set_welcome') || actionName.startsWith('disable_welcome') || actionName.startsWith('set_leave') || actionName.startsWith('disable_leave') || actionName.startsWith('set_auto_role') || actionName.startsWith('disable_auto_role');
+
+                if (isRoleAction && !this.message.member?.permissions?.has(PermissionFlagsBits.ManageRoles)) {
+                    throw new Error(`Permission Denied: You need the "Manage Roles" permission to run the action: ${action}`);
+                }
+                if (isChannelAction && !this.message.member?.permissions?.has(PermissionFlagsBits.ManageChannels)) {
+                    throw new Error(`Permission Denied: You need the "Manage Channels" permission to run the action: ${action}`);
+                }
+                if (isModerationAction && !this.message.member?.permissions?.has(PermissionFlagsBits.ModerateMembers) && !this.message.member?.permissions?.has(PermissionFlagsBits.BanMembers) && !this.message.member?.permissions?.has(PermissionFlagsBits.KickMembers)) {
+                    throw new Error(`Permission Denied: You need moderation permissions to run the action: ${action}`);
+                }
+                if (isConfigAction && !this.message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)) {
+                    throw new Error(`Permission Denied: You need the "Manage Server" permission to run the action: ${action}`);
+                }
+            }
         }
 
         this.checkPermissions(action);

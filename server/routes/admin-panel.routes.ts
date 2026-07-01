@@ -215,6 +215,11 @@ export function registerAdminPanelRoutes(app: Express): void {
         const days = typeof durationDays === "number" && durationDays > 0 ? durationDays : 30;
         const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 
+        // Update guildSettings.plan via the repo (safe merge)
+        const existing = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, any> | null;
+        const updated = { ...(existing ?? {}), plan: normalized };
+        await repos.guildSettingsRepo.save(guildId, updated);
+
         // Use the unified subscription repo (respects CLOUD_ONLY migration)
         const sub = {
           guildId,
@@ -224,12 +229,7 @@ export function registerAdminPanelRoutes(app: Express): void {
           activatedAt: new Date().toISOString(),
           source: "admin_grant",
         };
-        await repos.subscriptionRepo.save(guildId, sub);
-
-        // Update guildSettings.plan via the repo (safe merge)
-        const existing = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, any> | null;
-        const updated = { ...(existing ?? {}), plan: normalized };
-        await repos.guildSettingsRepo.save(guildId, updated);
+        await repos.subscriptionRepo.save(sub);
 
         await audit(req, "update_guild_plan", "guild", guildId, { plan: normalized, durationDays: days });
 

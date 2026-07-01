@@ -74,7 +74,7 @@ function buildTicketContainer(config, selectedOption, userMention, answers, clai
     let color = 0x5865F2;
     const rawColor = we.color || config.embeds?.[0]?.color;
     if (rawColor) {
-        const parsed = parseInt(rawColor.replace('#', ''), 16);
+        const parsed = typeof rawColor === 'number' ? rawColor : parseInt(String(rawColor).replace('#', ''), 16);
         if (!isNaN(parsed)) color = parsed;
     }
 
@@ -132,7 +132,7 @@ async function generateMessageOptions(guild, config) {
         const embedConfigs = config.embeds || [];
         const containers = embedConfigs.map(emb => {
             const rawColor = emb.color;
-            const accentColor = rawColor ? parseInt(rawColor.replace('#', ''), 16) : 0x5865F2;
+            const accentColor = typeof rawColor === 'number' ? rawColor : (rawColor ? parseInt(String(rawColor).replace('#', ''), 16) : 0x5865F2);
             const container = new ContainerBuilder().setAccentColor(isNaN(accentColor) ? 0x5865F2 : accentColor);
 
             const titleText = emb.title || '';

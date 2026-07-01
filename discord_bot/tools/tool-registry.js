@@ -276,6 +276,30 @@ const REGISTRY = {
       backup:            { params: '',                                          desc: 'Performs a system backup' },
     }
   },
+
+  configuration: {
+    keywords: ['setup', 'config', 'إعداد', 'ضبط', 'تعديل', 'تذاكر', 'ترحيب', 'مستويات', 'حماية', 'رتب تلقائية', 'أزرار مخصصة'],
+    tools: {
+      get_guilds:                   { params: '', desc: 'Gets the current guild information' },
+      get_channels:                 { params: '', desc: 'Lists all server channels with IDs and types' },
+      get_roles:                    { params: '', desc: 'Lists all server roles with IDs, colors, and hierarchy' },
+      get_emojis:                   { params: '', desc: 'Lists all custom server emojis with IDs' },
+      get_members:                  { params: '', desc: 'Lists server members' },
+      get_me:                       { params: '', desc: 'Gets the current user discord information' },
+      get_tickets:                  { params: '', desc: 'Gets the current ticket configurations' },
+      save_tickets:                 { params: 'panelId=ID, panelName=TEXT, channelId=ID, supportRoleId=ID, categoryId=ID, buttonLabel=TEXT, buttonStyle=Success|Primary|Danger|Secondary, embedTitle=TEXT, embedDescription=TEXT, logChannelId=ID', desc: 'Sets up or updates a ticket panel and posts it to the channel' },
+      get_protection:               { params: '', desc: 'Gets the current smart protection settings' },
+      save_protection:              { params: 'enabled=true|false, antiSpamEnabled=true|false, antiSpamAction=delete|timeout|kick|ban, antiSpamLimit=NUMBER, antiSpamInterval=NUMBER, antiSpamDuration=NUMBER, antiLinkEnabled=true|false, antiLinkAction=delete|timeout|kick|ban, antiLinkLimit=NUMBER, antiLinkInterval=NUMBER, antiNSFWEnabled=true|false, antiNSFWAction=delete|timeout, antiBotEnabled=true|false, antiBotAction=kick|ban, antiMassMentionEnabled=true|false, antiMassMentionAction=delete|timeout|kick|ban, antiMassMentionLimit=NUMBER, antiMassMentionInterval=NUMBER, antiMassMentionDuration=NUMBER, logChannelId=ID', desc: 'Sets up or updates smart protection configurations' },
+      get_levels:                   { params: '', desc: 'Gets the current levels configurations' },
+      save_levels:                  { params: 'enabled=true|false, xpTextMin=NUMBER, xpTextMax=NUMBER, xpTextCooldown=NUMBER, xpVoiceMin=NUMBER, xpVoiceMax=NUMBER, xpVoiceCooldown=NUMBER, textChannel=ID, textType=embed|text, textMessage=TEXT, dmEnabled=true|false', desc: 'Sets up advanced leveling configurations' },
+      get_autorole:                 { params: '', desc: 'Gets current auto-role configurations' },
+      save_autorole:                { params: 'humanRoleId=ID, botRoleId=ID, inviteCode=TEXT, inviteRoleId=ID', desc: 'Sets up auto-role configurations for users, bots, or invites' },
+      get_welcome:                  { params: '', desc: 'Gets the current welcome/goodbye settings' },
+      save_welcome:                 { params: 'welcomeEnabled=true|false, welcomeChannelId=ID, welcomeTitle=TEXT, welcomeDescription=TEXT, welcomeType=embed|text, leaveEnabled=true|false, leaveChannelId=ID, leaveTitle=TEXT, leaveDescription=TEXT, leaveType=embed|text', desc: 'Sets up welcome and goodbye messages/channels' },
+      get_custom_actions:           { params: '', desc: 'Gets current custom actions button panels' },
+      save_custom_actions:          { params: 'panelId=ID, panelName=TEXT, channelId=ID, content=TEXT, buttonId=ID, buttonLabel=TEXT, buttonStyle=Primary|Success|Danger|Secondary, actionType=give_role|remove_role|toggle_role, roleId=ID', desc: 'Sets up interactive button panels for custom actions (role assignment etc)' },
+    }
+  },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -1,12 +1,9 @@
 import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
-import { getDiscordToken } from "../lib/auth.js";
+import { getDiscordToken, fetchUserGuilds, fetchBotGuildIds } from "../lib/auth.js";
 import { rateLimiter } from "../middleware/rate-limiter.js";
 
 const guildDetailLimiter = rateLimiter({ windowMs: 60_000, maxRequests: 60, keyPrefix: "guild-detail" });
-
-const guildsCache = new Map<string, { data: any[]; expiresAt: number }>();
-const GUILDS_CACHE_TTL = 15_000;
 
 interface GuildData {
   id: string; name: string; icon?: string; owner: boolean;
@@ -46,31 +43,16 @@ export function registerGuildRoutes(app: Express): void {
       if (token) {
         const discordToken = await getDiscordToken(token);
         if (discordToken) {
-          const cached = guildsCache.get(discordToken);
-          if (cached && cached.expiresAt > Date.now()) return res.json(cached.data);
           try {
-            const [guildsRes, botGuildsRes] = await Promise.all([
-              fetch(`${DISCORD_API_URL}/users/@me/guilds`, { headers: { Authorization: `Bearer ${discordToken}` } }),
-              fetch(`${DISCORD_API_URL}/users/@me/guilds`, { headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` } })
+            const [userGuilds, botGuildIds] = await Promise.all([
+              fetchUserGuilds(discordToken),
+              fetchBotGuildIds()
             ]);
-            if (guildsRes.ok) {
-              const userGuilds = await guildsRes.json() as DiscordGuild[];
-              let botGuildIds: string[] = [];
-              if (botGuildsRes.ok) {
-                const botGuilds = await botGuildsRes.json();
-                botGuildIds = botGuilds.map((g: any) => g.id);
-              }
-              guilds = userGuilds
-                .filter((g) => (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8))
-                .map((g) => ({ id: g.id, name: g.name, icon: g.icon, owner: g.owner, hasBot: botGuildIds.includes(g.id) }));
-              guildsCache.set(discordToken, { data: guilds, expiresAt: Date.now() + GUILDS_CACHE_TTL });
-            }
+            guilds = userGuilds
+              .filter((g: any) => (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8))
+              .map((g: any) => ({ id: g.id, name: g.name, icon: g.icon, owner: g.owner, hasBot: botGuildIds.includes(g.id) }));
           } catch (err) {
             console.error("Error fetching Discord guilds:", err);
-            // On network error: serve stale cache if available
-            const stale = guildsCache.get(discordToken);
-            if (stale) return res.json(stale.data);
-            // No cache to fall back to — tell client to retry later
             return res.status(503).json({ error: "Failed to fetch guilds", retryAfter: 30 });
           }
         }
@@ -122,7 +104,10 @@ export function registerGuildRoutes(app: Express): void {
           avatar: m.user.avatar ? `https://cdn.discordapp.com/avatars/${m.user.id}/${m.user.avatar}.png` : null
         })) : []
       });
-    } catch (error: any) { res.status(500).json({ error: error.message }); }
+    } catch (error: any) {
+      console.error(`[GuildDetail] Error fetching guild ${req.params?.guildId}:`, error);
+      res.status(500).json({ error: "Internal server error" });
+    }
   });
 
   app.get("/api/guilds/:guildId/roles", requireAuth, requireGuildAccess, async (req, res) => {
@@ -146,11 +131,11 @@ export function registerGuildRoutes(app: Express): void {
       else {
         const text = await response.text();
         console.error(`[GuildRoles] Failed to fetch roles for guild ${guildId}: Status ${response.status}, Body: ${text}`);
-        res.status(response.status).json({ error: "Failed to fetch roles", details: text });
+        res.status(response.status).json({ error: "Failed to fetch roles" });
       }
     } catch (error: any) {
       console.error(`[GuildRoles] Error fetching roles for guild ${req.params?.guildId}:`, error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
@@ -182,11 +167,11 @@ export function registerGuildRoutes(app: Express): void {
       else {
         const text = await response.text();
         console.error(`[GuildChannels] Failed to fetch channels for guild ${guildId}: Status ${response.status}, Body: ${text}`);
-        res.status(response.status).json({ error: "Failed to fetch channels", details: text });
+        res.status(response.status).json({ error: "Failed to fetch channels" });
       }
     } catch (error: any) {
       console.error(`[GuildChannels] Error fetching channels for guild ${req.params?.guildId}:`, error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
@@ -205,11 +190,11 @@ export function registerGuildRoutes(app: Express): void {
       else {
         const text = await response.text();
         console.error(`[GuildEmojis] Failed to fetch emojis for guild ${guildId}: Status ${response.status}, Body: ${text}`);
-        res.status(response.status).json({ error: "Failed to fetch emojis", details: text });
+        res.status(response.status).json({ error: "Failed to fetch emojis" });
       }
     } catch (error: any) {
       console.error(`[GuildEmojis] Error fetching emojis for guild ${req.params?.guildId}:`, error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 }

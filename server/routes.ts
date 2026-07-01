@@ -60,6 +60,18 @@ export async function registerRoutes(
     if (code !== 0) console.log("\x1b[33m%s\x1b[0m", `│  Discord Bot: Exited with code ${code}`);
   });
 
+  // Receive execution results the bot pushes back (e.g. scheduled task runs).
+  botProcess.on("message", async (m: any) => {
+    try {
+      if (m?.type === "SCHEDULED_TASK_RESULT") {
+        const { recordScheduledTaskResult } = await import("./routes/scheduler.routes.js");
+        await recordScheduledTaskResult(m.guildId, m.taskId, m.result);
+      }
+    } catch (err) {
+      console.error("Failed to handle bot IPC message:", err);
+    }
+  });
+
   // Auth routes delegated to routes/auth.routes.ts
   try {
     const { registerAuthRoutes } = await import("./routes/auth.routes.js");
@@ -147,6 +159,42 @@ export async function registerRoutes(
     registerProjectRoutes(app);
     registerAdminRoutes(app);
   } catch (err) { console.error("Failed to load ticket routes:", err); }
+
+  // Temp Voice (Join-to-Create) routes
+  try {
+    const { registerTempVoiceRoutes } = await import("./routes/temp-voice.routes.js");
+    registerTempVoiceRoutes(app);
+  } catch (err) { console.error("Failed to load temp voice routes:", err); }
+
+  // Server Logs routes
+  try {
+    const { registerLogsRoutes } = await import("./routes/logs.routes.js");
+    registerLogsRoutes(app);
+  } catch (err) { console.error("Failed to load server logs routes:", err); }
+
+  // Auto Systems routes
+  try {
+    const { registerAutoSystemsRoutes } = await import("./routes/auto-systems.routes.js");
+    registerAutoSystemsRoutes(app);
+  } catch (err) { console.error("Failed to load auto systems routes:", err); }
+
+  // Custom Messages routes
+  try {
+    const { registerCustomMessagesRoutes } = await import("./routes/custom-messages.routes.js");
+    registerCustomMessagesRoutes(app);
+  } catch (err) { console.error("Failed to load custom messages routes:", err); }
+
+  // Applications routes
+  try {
+    const { registerApplicationsRoutes } = await import("./routes/applications.routes.js");
+    registerApplicationsRoutes(app);
+  } catch (err) { console.error("Failed to load applications routes:", err); }
+
+  // Task Scheduler routes
+  try {
+    const { registerSchedulerRoutes } = await import("./routes/scheduler.routes.js");
+    registerSchedulerRoutes(app);
+  } catch (err) { console.error("Failed to load scheduler routes:", err); }
 
   // Notification routes
   try {
