@@ -2,7 +2,7 @@ import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, R
 import { useState, useEffect, useMemo } from "react";
 import { getSession } from "@/lib/auth";
 import { motion } from "framer-motion";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { SkeletonStats } from "@/components/ui/skeleton";
@@ -37,8 +37,7 @@ export default function UsagePage() {
       if (!guildId) return;
       setIsLoading(true);
       try {
-        const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-        const response = await axios.get(`/api/usage/${guildId}`, { headers: { Authorization: `Bearer ${session.token}` } });
+        const response = await api.get(`/usage/${guildId}`);
         setUsageData(response.data);
       } catch (err) { console.error("Failed to fetch usage:", err); } finally { setTimeout(() => setIsLoading(false), 3000); }
     };

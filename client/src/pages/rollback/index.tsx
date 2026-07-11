@@ -15,7 +15,7 @@ import {
 import {
   History, RotateCcw, Plus, Trash2, ShieldCheck, FileJson, Layout, UserCheck, Smile
 } from "lucide-react";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { SkeletonListPage, doneLoading } from "@/components/ui/skeleton";
 import { getT, type RestoreOptions } from "./constants";
 import { RestoreDialog } from "./components/RestoreDialog";
@@ -65,10 +65,7 @@ export default function RollbackServer() {
         const bytes = Uint8Array.from(binString, (char) => char.charCodeAt(0));
         data = JSON.parse(new TextDecoder().decode(bytes));
       }
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      await axios.post(`/api/rollback/import`, { guildId, data }, {
-        headers: { Authorization: `Bearer ${session.token}` }
-      });
+      await api.post(`/rollback/import`, { guildId, data });
       toast({ title: t.importSuccess });
       setImportCode("");
       setShowImportDialog(false);
@@ -82,10 +79,7 @@ export default function RollbackServer() {
     if (!guildId) return;
     const loadStart = initial ? Date.now() : 0;
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      const res = await axios.get(`/api/rollback/${guildId}`, {
-        headers: { Authorization: `Bearer ${session.token}` }
-      });
+      const res = await api.get(`/rollback/${guildId}`);
       setBackups(res.data || []);
     } catch (err) { console.error("Failed to fetch backups", err); } finally {
       if (initial) doneLoading(setInitialLoading, loadStart);
@@ -106,10 +100,7 @@ export default function RollbackServer() {
     }
     setIsLoading(true);
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      await axios.post(`/api/rollback/backup`, { guildId }, {
-        headers: { Authorization: `Bearer ${session.token}` }
-      });
+      await api.post(`/rollback/backup`, { guildId });
       toast({ title: t.backupSuccess });
       fetchBackups();
     } catch {
@@ -119,10 +110,7 @@ export default function RollbackServer() {
 
   const handleDeleteBackup = async (timestamp: string) => {
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      await axios.delete(`/api/rollback/${guildId}/${timestamp}`, {
-        headers: { Authorization: `Bearer ${session.token}` }
-      });
+      await api.delete(`/rollback/${guildId}/${timestamp}`);
       toast({ title: t.deleteSuccess });
       fetchBackups();
     } catch {
@@ -134,10 +122,9 @@ export default function RollbackServer() {
     if (!selectedBackup) return;
     setIsLoading(true);
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      await axios.post(`/api/rollback/restore`, {
+      await api.post(`/rollback/restore`, {
         guildId, timestamp: selectedBackup.timestamp, options: restoreOptions,
-      }, { headers: { Authorization: `Bearer ${session.token}` } });
+      });
       toast({ title: t.restoreSuccess });
     } catch {
       toast({ variant: "destructive", title: "Error", description: "Failed to restore server" });

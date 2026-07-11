@@ -87,6 +87,37 @@ function buildTicketContainer(config, selectedOption, userMention, answers, clai
             .replace(/\{label\}/g, selectedOption?.label || 'تذكرة')
         : defaultDesc;
 
+    const isV2 = we.isComponentsV2 !== false;
+    const rows = buildTicketRows(claimed, null, config);
+
+    if (!isV2) {
+        const embed = {
+            title: title,
+            description: description,
+            color: color
+        };
+
+        if (we.thumbnail) {
+            embed.thumbnail = { url: we.thumbnail };
+        }
+
+        if (answers && answers.length > 0) {
+            const answersText = answers
+                .filter(a => a.answer?.trim())
+                .map(a => `**${a.question}**\n${a.answer.slice(0, 512)}`)
+                .join('\n\n');
+            if (answersText) {
+                embed.description += `\n\n${answersText}`;
+            }
+        }
+
+        if (we.footer) {
+            embed.footer = { text: we.footer };
+        }
+
+        return { isComponentsV2: false, embeds: [embed], components: rows, color };
+    }
+
     const container = new ContainerBuilder().setAccentColor(color);
 
     if (we.thumbnail) {
@@ -119,10 +150,9 @@ function buildTicketContainer(config, selectedOption, userMention, answers, clai
     }
 
     container.addSeparatorComponents(s => s.setSpacing(2));
-    const rows = buildTicketRows(claimed, null, config);
     for (const row of rows) container.addActionRowComponents(row);
 
-    return { container, color };
+    return { isComponentsV2: true, container, color };
 }
 
 async function generateMessageOptions(guild, config) {
@@ -130,52 +160,92 @@ async function generateMessageOptions(guild, config) {
 
     if (config.type === 'embed' || !config.type) {
         const embedConfigs = config.embeds || [];
-        const containers = embedConfigs.map(emb => {
-            const rawColor = emb.color;
-            const accentColor = typeof rawColor === 'number' ? rawColor : (rawColor ? parseInt(String(rawColor).replace('#', ''), 16) : 0x5865F2);
-            const container = new ContainerBuilder().setAccentColor(isNaN(accentColor) ? 0x5865F2 : accentColor);
+        const isV2 = embedConfigs.length === 0 || embedConfigs[0].isComponentsV2 !== false;
 
-            const titleText = emb.title || '';
-            const descText  = emb.description || '';
-            const authorText = emb.author?.name ? `*${emb.author.name}*\n` : '';
-            const footerText = emb.footer?.text ? `\n-# ${emb.footer.text}` : '';
-            const thumbUrl = emb.thumbnail
-                ? (emb.thumbnail.startsWith('http') ? emb.thumbnail : `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co/${emb.thumbnail}`)
-                : null;
-            const bodyContent = `${authorText}${titleText ? `## ${titleText}\n` : ''}${descText}${footerText}`;
+        if (!isV2) {
+            messageOptions.embeds = embedConfigs.map(emb => {
+                const rawColor = emb.color;
+                const accentColor = typeof rawColor === 'number' ? rawColor : (rawColor ? parseInt(String(rawColor).replace('#', ''), 16) : 0x5865F2);
+                const embed = {
+                    title: emb.title || '',
+                    description: emb.description || '',
+                    color: isNaN(accentColor) ? 0x5865F2 : accentColor
+                };
 
-            if (thumbUrl) {
-                container.addSectionComponents(
-                    new SectionBuilder()
-                        .addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyContent))
-                        .setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbUrl))
-                );
-            } else {
-                container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyContent));
+                if (emb.author?.name) {
+                    embed.author = { name: emb.author.name, icon_url: emb.author.icon_url };
+                }
+
+                if (emb.footer?.text) {
+                    embed.footer = { text: emb.footer.text, icon_url: emb.footer.icon_url };
+                }
+
+                if (emb.thumbnail) {
+                    embed.thumbnail = { url: emb.thumbnail };
+                }
+
+                if (emb.image) {
+                    embed.image = { url: emb.image };
+                }
+
+                return embed;
+            });
+
+            if (messageOptions.embeds.length === 0) {
+                messageOptions.embeds.push({
+                    title: '🎫 نظام التذاكر',
+                    description: 'اضغط الزر لفتح تذكرة',
+                    color: 0x5865F2
+                });
+            }
+        } else {
+            const containers = embedConfigs.map(emb => {
+                const rawColor = emb.color;
+                const accentColor = typeof rawColor === 'number' ? rawColor : (rawColor ? parseInt(String(rawColor).replace('#', ''), 16) : 0x5865F2);
+                const container = new ContainerBuilder().setAccentColor(isNaN(accentColor) ? 0x5865F2 : accentColor);
+
+                const titleText = emb.title || '';
+                const descText  = emb.description || '';
+                const authorText = emb.author?.name ? `*${emb.author.name}*\n` : '';
+                const footerText = emb.footer?.text ? `\n-# ${emb.footer.text}` : '';
+                const thumbUrl = emb.thumbnail
+                    ? (emb.thumbnail.startsWith('http') ? emb.thumbnail : `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co/${emb.thumbnail}`)
+                    : null;
+                const bodyContent = `${authorText}${titleText ? `## ${titleText}\n` : ''}${descText}${footerText}`;
+
+                if (thumbUrl) {
+                    container.addSectionComponents(
+                        new SectionBuilder()
+                            .addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyContent))
+                            .setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbUrl))
+                    );
+                } else {
+                    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyContent));
+                }
+
+                const imageUrl = emb.image
+                    ? (emb.image.startsWith('http') ? emb.image : `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co/${emb.image}`)
+                    : null;
+                if (imageUrl) {
+                    container.addMediaGalleryComponents(mg => mg.addItems({ media: { url: imageUrl } }));
+                }
+
+                return container;
+            });
+
+            if (containers.length === 0) {
+                const defaultContainer = new ContainerBuilder()
+                    .setAccentColor(0x5865F2)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent('## 🎫 نظام التذاكر\nاضغط الزر لفتح تذكرة')
+                    );
+                containers.push(defaultContainer);
             }
 
-            const imageUrl = emb.image
-                ? (emb.image.startsWith('http') ? emb.image : `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co/${emb.image}`)
-                : null;
-            if (imageUrl) {
-                container.addMediaGalleryComponents(mg => mg.addItems({ media: { url: imageUrl } }));
-            }
-
-            return container;
-        });
-
-        if (containers.length === 0) {
-            const defaultContainer = new ContainerBuilder()
-                .setAccentColor(0x5865F2)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent('## 🎫 نظام التذاكر\nاضغط الزر لفتح تذكرة')
-                );
-            containers.push(defaultContainer);
+            messageOptions.components = [...containers];
+            messageOptions.flags = MessageFlags.IsComponentsV2;
+            messageOptions.embeds = [];
         }
-
-        messageOptions.components = [...containers];
-        messageOptions.flags = MessageFlags.IsComponentsV2;
-        messageOptions.embeds = [];
 
     } else if (config.type === 'image') {
         const imageUrl = config.imageUrl || config.embeds?.[0]?.image;

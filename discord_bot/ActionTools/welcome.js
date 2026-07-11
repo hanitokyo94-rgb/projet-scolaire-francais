@@ -240,20 +240,29 @@ async function handleMemberAdd(member) {
                     const welcomeTitle = sub(cfg.welcomeMsg.embedTitle, member);
                     const welcomeDesc  = sub(cfg.welcomeMsg.embedDescription, member);
 
-                    const welcomeSection = new SectionBuilder()
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(
-                                `## ${welcomeTitle}\n${welcomeDesc}`
+                    if (cfg.welcomeMsg.isComponentsV2 === false) {
+                        payload.embeds = [{
+                            title: welcomeTitle,
+                            description: welcomeDesc,
+                            color: accentColor,
+                            thumbnail: { url: avatarUrl }
+                        }];
+                    } else {
+                        const welcomeSection = new SectionBuilder()
+                            .addTextDisplayComponents(
+                                new TextDisplayBuilder().setContent(
+                                    `## ${welcomeTitle}\n${welcomeDesc}`
+                                )
                             )
-                        )
-                        .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl));
+                            .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl));
 
-                    const welcomeContainer = new ContainerBuilder()
-                        .setAccentColor(accentColor)
-                        .addSectionComponents(welcomeSection);
+                        const welcomeContainer = new ContainerBuilder()
+                            .setAccentColor(accentColor)
+                            .addSectionComponents(welcomeSection);
 
-                    payload.components = [welcomeContainer];
-                    payload.flags = MessageFlags.IsComponentsV2;
+                        payload.components = [welcomeContainer];
+                        payload.flags = MessageFlags.IsComponentsV2;
+                    }
                 } else {
                     payload.content = sub(cfg.welcomeMsg.content, member);
                 }
@@ -292,14 +301,22 @@ async function handleMemberRemove(member) {
             const goodbyeTitle = sub(cfg.goodbyeMsg.embedTitle, member);
             const goodbyeDesc  = sub(cfg.goodbyeMsg.embedDescription, member);
 
-            const goodbyeContainer = new ContainerBuilder()
-                .setAccentColor(accentColor)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`## ${goodbyeTitle}\n${goodbyeDesc}`)
-                );
+            if (cfg.goodbyeMsg.isComponentsV2 === false) {
+                payload.embeds = [{
+                    title: goodbyeTitle,
+                    description: goodbyeDesc,
+                    color: accentColor
+                }];
+            } else {
+                const goodbyeContainer = new ContainerBuilder()
+                    .setAccentColor(accentColor)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`## ${goodbyeTitle}\n${goodbyeDesc}`)
+                    );
 
-            payload.components = [goodbyeContainer];
-            payload.flags = MessageFlags.IsComponentsV2;
+                payload.components = [goodbyeContainer];
+                payload.flags = MessageFlags.IsComponentsV2;
+            }
         } else {
             payload.content = sub(cfg.goodbyeMsg.content, member);
         }
@@ -331,26 +348,38 @@ async function handleBoost(oldMember, newMember) {
             const boostDesc   = subBoost(bm.embedDescription, newMember);
             const thumbUrl    = bm.embedThumbnail || newMember.user.displayAvatarURL({ size: 128 });
 
-            const boostSection = new SectionBuilder()
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`## ${boostTitle}\n${boostDesc}`)
-                )
-                .setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbUrl));
-
-            const boostContainer = new ContainerBuilder()
-                .setAccentColor(accentColor)
-                .addSectionComponents(boostSection);
-
-            if (bm.embedFooter) {
-                boostContainer
-                    .addSeparatorComponents(s => s.setSpacing(1))
+            if (bm.isComponentsV2 === false) {
+                payload.embeds = [{
+                    title: boostTitle,
+                    description: boostDesc,
+                    color: accentColor,
+                    thumbnail: { url: thumbUrl }
+                }];
+                if (bm.embedFooter) {
+                    payload.embeds[0].footer = { text: subBoost(bm.embedFooter, newMember) };
+                }
+            } else {
+                const boostSection = new SectionBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`-# ${subBoost(bm.embedFooter, newMember)}`)
-                    );
-            }
+                        new TextDisplayBuilder().setContent(`## ${boostTitle}\n${boostDesc}`)
+                    )
+                    .setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbUrl));
 
-            payload.components = [boostContainer];
-            payload.flags = MessageFlags.IsComponentsV2;
+                const boostContainer = new ContainerBuilder()
+                    .setAccentColor(accentColor)
+                    .addSectionComponents(boostSection);
+
+                if (bm.embedFooter) {
+                    boostContainer
+                        .addSeparatorComponents(s => s.setSpacing(1))
+                        .addTextDisplayComponents(
+                            new TextDisplayBuilder().setContent(`-# ${subBoost(bm.embedFooter, newMember)}`)
+                        );
+                }
+
+                payload.components = [boostContainer];
+                payload.flags = MessageFlags.IsComponentsV2;
+            }
         } else {
             payload.content = subBoost(bm.content, newMember);
         }

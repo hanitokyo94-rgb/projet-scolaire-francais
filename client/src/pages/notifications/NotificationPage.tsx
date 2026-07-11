@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Plus } from "lucide-react";
 import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
-import axios from "axios";
+import { api } from "@/lib/api";
 import StreamerSearch from "./components/StreamerSearch";
 import TrackedStreamerCard, { type StreamerEntry } from "./components/TrackedStreamerCard";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -89,11 +89,9 @@ export default function NotificationPage({ platform }: { platform: string }) {
     if (!guildId) { doneLoading(setIsLoading, Date.now()); return; }
     const s = Date.now();
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      const h = { Authorization: `Bearer ${session.token}` };
       const [entriesRes, chRes] = await Promise.all([
-        axios.get(`/api/notifications/${guildId}/${platform}`, { headers: h }).catch(() => ({ data: [] })),
-        axios.get(`/api/guilds/${guildId}/channels`, { headers: h }).catch(() => ({ data: [] })),
+        api.get(`/notifications/${guildId}/${platform}`).catch(() => ({ data: [] })),
+        api.get(`/guilds/${guildId}/channels`).catch(() => ({ data: [] })),
       ]);
       const loaded = entriesRes.data || [];
       setEntries(loaded);
@@ -140,23 +138,21 @@ export default function NotificationPage({ platform }: { platform: string }) {
     if (!guildId) return;
     setIsSaving(true);
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      const h = { Authorization: `Bearer ${session.token}`, "Content-Type": "application/json" };
       const currentIds = new Set(entries.map((e) => e.id).filter(Boolean));
 
       // Delete removed entries
       const toDelete = [...originalIds.current].filter((id) => !currentIds.has(id));
       await Promise.all(toDelete.map((id) =>
-        axios.delete(`/api/notifications/${guildId}/${platform}/${id}`, { headers: h })
+        api.delete(`/notifications/${guildId}/${platform}/${id}`)
       ));
 
       // Create/update entries
       await Promise.all(entries.map((entry) => {
         if (entry.id && !entry.id.startsWith("new_") && originalIds.current.has(entry.id)) {
-          return axios.put(`/api/notifications/${guildId}/${platform}/${entry.id}`, entry, { headers: h });
+          return api.put(`/notifications/${guildId}/${platform}/${entry.id}`, entry);
         }
         const { id: _tmp, ...body } = entry;
-        return axios.post(`/api/notifications/${guildId}/${platform}`, body, { headers: h });
+        return api.post(`/notifications/${guildId}/${platform}`, body);
       }));
 
       toast({ title: isAr ? "تم الحفظ" : "Saved", description: isAr ? "تم حفظ جميع الإعدادات" : "All notification settings saved" });
@@ -182,7 +178,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
   return (
     <div className="p-6 max-w-2xl mx-auto" dir={isAr ? "rtl" : "ltr"}>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-        {readOnly && <ReadOnlyBanner lang={lang} />}
+        {readOnly && <ReadOnlyBanner />}
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${info.color}18` }}>

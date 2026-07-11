@@ -337,22 +337,35 @@ async function buildActiveGiveawayContainer(g, guildIconUrl) {
         .replace(/\{host\}/gi, `<@${g.hostedBy}>`);
 
     const colorInt = giveawayCfg.embedColor ? parseInt(giveawayCfg.embedColor.replace('#', ''), 16) : 0xFF6600;
-    const container = new ContainerBuilder().setAccentColor(isNaN(colorInt) ? 0xFF6600 : colorInt);
 
-    const embedTitle = giveawayCfg.embedTitle || '## 🎉  G I V E A W A Y  🎉';
-
-    if (guildIconUrl) {
-        container.addSectionComponents(
-            new SectionBuilder()
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent(embedTitle))
-                .setThumbnailAccessory(new ThumbnailBuilder().setURL(guildIconUrl))
-        );
+    if (giveawayCfg.isComponentsV2 === false) {
+        const embed = {
+            title: giveawayCfg.embedTitle || '🎉  G I V E A W A Y  🎉',
+            description: desc,
+            color: isNaN(colorInt) ? 0xFF6600 : colorInt
+        };
+        if (guildIconUrl) {
+            embed.thumbnail = { url: guildIconUrl };
+        }
+        return { isComponentsV2: false, embed };
     } else {
-        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(embedTitle));
+        const container = new ContainerBuilder().setAccentColor(isNaN(colorInt) ? 0xFF6600 : colorInt);
+
+        const embedTitle = giveawayCfg.embedTitle || '## 🎉  G I V E A W A Y  🎉';
+
+        if (guildIconUrl) {
+            container.addSectionComponents(
+                new SectionBuilder()
+                    .addTextDisplayComponents(new TextDisplayBuilder().setContent(embedTitle))
+                    .setThumbnailAccessory(new ThumbnailBuilder().setURL(guildIconUrl))
+            );
+        } else {
+            container.addTextDisplayComponents(new TextDisplayBuilder().setContent(embedTitle));
+        }
+        container.addSeparatorComponents(s => s.setSpacing(1))
+            .addTextDisplayComponents(new TextDisplayBuilder().setContent(desc));
+        return { isComponentsV2: true, container };
     }
-    container.addSeparatorComponents(s => s.setSpacing(1))
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(desc));
-    return container;
 }
 
 async function endGiveaway(client, key) {
@@ -377,18 +390,36 @@ async function endGiveaway(client, key) {
     const embedColor = giveawayCfg.embedColor ? parseInt(giveawayCfg.embedColor.replace('#', ''), 16) : 0xFF6600;
 
     if (!participants.length) {
-        const noWinContainer = new ContainerBuilder()
-            .setAccentColor(isNaN(embedColor) ? 0xFF4444 : embedColor)
-            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🎉 انتهت الهدية!\n> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يشارك أحد!**`));
-        await gMsg.edit({ components: [noWinContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+        if (giveawayCfg.isComponentsV2 === false) {
+            const embed = {
+                title: '🎉 انتهت الهدية!',
+                description: `> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يشارك أحد!**`,
+                color: isNaN(embedColor) ? 0xFF4444 : embedColor
+            };
+            await gMsg.edit({ embeds: [embed], components: [] }).catch(() => {});
+        } else {
+            const noWinContainer = new ContainerBuilder()
+                .setAccentColor(isNaN(embedColor) ? 0xFF4444 : embedColor)
+                .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🎉 انتهت الهدية!\n> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يشارك أحد!**`));
+            await gMsg.edit({ components: [noWinContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+        }
         delete data[key]; await saveGiveaways(data);
         return;
     }
     if (participants.length < g.winnersCount) {
-        const notEnoughContainer = new ContainerBuilder()
-            .setAccentColor(isNaN(embedColor) ? 0xFF4444 : embedColor)
-            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🎉 انتهت الهدية!\n> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يكن هناك فائز!**\n> 👥 **المشاركون:** ${participants.length} شخص\n> 🎊 **الفائزين المطلوبين:** ${g.winnersCount}\n\nعدد المشاركين أقل من عدد الفائزين المطلوب.`));
-        await gMsg.edit({ components: [notEnoughContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+        if (giveawayCfg.isComponentsV2 === false) {
+            const embed = {
+                title: '🎉 انتهت الهدية!',
+                description: `> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يكن هناك فائز!**\n> 👥 **المشاركون:** ${participants.length} شخص\n> 🎊 **الفائزين المطلوبين:** ${g.winnersCount}\n\nعدد المشاركين أقل من عدد الفائزين المطلوب.`,
+                color: isNaN(embedColor) ? 0xFF4444 : embedColor
+            };
+            await gMsg.edit({ embeds: [embed], components: [] }).catch(() => {});
+        } else {
+            const notEnoughContainer = new ContainerBuilder()
+                .setAccentColor(isNaN(embedColor) ? 0xFF4444 : embedColor)
+                .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🎉 انتهت الهدية!\n> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يكن هناك فائز!**\n> 👥 **المشاركون:** ${participants.length} شخص\n> 🎊 **الفائزين المطلوبين:** ${g.winnersCount}\n\nعدد المشاركين أقل من عدد الفائزين المطلوب.`));
+            await gMsg.edit({ components: [notEnoughContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+        }
         await channel.send(`❌ **انتهت الهدية بدون فائز!** عدد المشاركين (${participants.length}) أقل من عدد الفائزين المطلوب (${g.winnersCount}).`).catch(() => {});
         delete data[key]; await saveGiveaways(data);
         return;
@@ -405,14 +436,23 @@ async function endGiveaway(client, key) {
         .replace(/\{participants_count\}/gi, String(participants.length))
         .replace(/\{host\}/gi, `<@${g.hostedBy}>`);
 
-    const endedContainer = new ContainerBuilder()
-        .setAccentColor(isNaN(embedColor) ? 0xFF6600 : embedColor)
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(endedTitle))
-        .addSeparatorComponents(s => s.setSpacing(1))
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(endedDesc))
-        .addSeparatorComponents(s => s.setSpacing(1))
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent('-# 🎉 انتهت الهدية!'));
-    await gMsg.edit({ components: [endedContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+    if (giveawayCfg.isComponentsV2 === false) {
+        const embed = {
+            title: endedTitle.replace('## ', ''),
+            description: `${endedDesc}\n\n🎉 انتهت الهدية!`,
+            color: isNaN(embedColor) ? 0xFF6600 : embedColor
+        };
+        await gMsg.edit({ embeds: [embed], components: [] }).catch(() => {});
+    } else {
+        const endedContainer = new ContainerBuilder()
+            .setAccentColor(isNaN(embedColor) ? 0xFF6600 : embedColor)
+            .addTextDisplayComponents(new TextDisplayBuilder().setContent(endedTitle))
+            .addSeparatorComponents(s => s.setSpacing(1))
+            .addTextDisplayComponents(new TextDisplayBuilder().setContent(endedDesc))
+            .addSeparatorComponents(s => s.setSpacing(1))
+            .addTextDisplayComponents(new TextDisplayBuilder().setContent('-# 🎉 انتهت الهدية!'));
+        await gMsg.edit({ components: [endedContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+    }
     await channel.send(`🎉 مبروك ${winMention}! فزتم بـ **${g.prize}**! 🎊`).catch(() => {});
     delete data[key]; await saveGiveaways(data);
 }
@@ -444,9 +484,9 @@ async function handleGiveawayReaction(reaction, user, added) {
     const gMsg = await channel.messages.fetch(messageId).catch(() => null);
     if (!gMsg) return;
     const iconUrl = guild.iconURL({ dynamic: true, size: 128 }) || undefined;
-    const updatedContainer = await buildActiveGiveawayContainer(g, iconUrl);
+    const result = await buildActiveGiveawayContainer(g, iconUrl);
 
-    const components = [updatedContainer];
+    const components = [];
     if (giveawayCfg.entryMode === 'button' || giveawayCfg.entryMode === 'both') {
         const { ActionRowBuilder, ButtonBuilder } = require('discord.js');
         const button = new ButtonBuilder()
@@ -468,7 +508,11 @@ async function handleGiveawayReaction(reaction, user, added) {
         components.push(new ActionRowBuilder().addComponents(button));
     }
 
-    await gMsg.edit({ components, flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+    if (result.isComponentsV2 === false) {
+        await gMsg.edit({ embeds: [result.embed], components }).catch(() => {});
+    } else {
+        await gMsg.edit({ components: [result.container, ...components], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+    }
 }
 
 async function initGiveaways(client) {
@@ -1579,10 +1623,10 @@ function buildActions() {
             };
 
             const iconUrl = msg.guild.iconURL({ dynamic: true, size: 128 }) || undefined;
-            const container = await buildActiveGiveawayContainer(g, iconUrl);
+            const result = await buildActiveGiveawayContainer(g, iconUrl);
             const { getCustomMessagesConfig: getGiveawayCfg } = require('../ActionTools/custom-messages-cache');
             const gvCfg = (await getGiveawayCfg(msg.guildId)).giveaway;
-            const gvComponents = [container];
+            const gvComponents = [];
             if (gvCfg.entryMode === 'button' || gvCfg.entryMode === 'both') {
                 const btnStyle = { Primary: 1, Secondary: 2, Success: 3, Danger: 4 }[gvCfg.buttonColor] || 1;
                 const gvButton = new ButtonBuilder()
@@ -1592,7 +1636,12 @@ function buildActions() {
                 if (gvCfg.buttonEmoji) gvButton.setEmoji(gvCfg.buttonEmoji);
                 gvComponents.push(new ActionRowBuilder().addComponents(gvButton));
             }
-            const gMsg = await target.send({ components: gvComponents, flags: MessageFlags.IsComponentsV2 });
+            let gMsg;
+            if (result.isComponentsV2 === false) {
+                gMsg = await target.send({ embeds: [result.embed], components: gvComponents });
+            } else {
+                gMsg = await target.send({ components: [result.container, ...gvComponents], flags: MessageFlags.IsComponentsV2 });
+            }
             g.messageId = gMsg.id;
             if (gvCfg.entryMode === 'reaction' || gvCfg.entryMode === 'both') {
                 const emoji = gvCfg.buttonEmoji || '🎉';

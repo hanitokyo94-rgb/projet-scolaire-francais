@@ -474,11 +474,23 @@ async function handleInteraction(interaction) {
 
         try {
             const selectedOption = config?.options?.[ticketData.optionIndex] || { label: ticketData.optionLabel };
-            const { container } = buildTicketContainer(config, selectedOption, `<@${ticketData.userId}>`, ticketData.answers || [], true);
+            const result = buildTicketContainer(config, selectedOption, `<@${ticketData.userId}>`, ticketData.answers || [], true);
             const editTarget = ticketData.ticketMessageId
                 ? await interaction.channel.messages.fetch(ticketData.ticketMessageId).catch(() => interaction.message)
                 : interaction.message;
-            await editTarget.edit({ components: [new TextDisplayBuilder().setContent(`<@${ticketData.userId}>`), container], flags: MessageFlags.IsComponentsV2 });
+
+            if (result.isComponentsV2 === false) {
+                await editTarget.edit({
+                    content: `<@${ticketData.userId}>`,
+                    embeds: result.embeds,
+                    components: result.components
+                });
+            } else {
+                await editTarget.edit({
+                    components: [new TextDisplayBuilder().setContent(`<@${ticketData.userId}>`), result.container],
+                    flags: MessageFlags.IsComponentsV2
+                });
+            }
             await interaction.reply({ content: `🙋‍♂️ تم استلام التذكرة بواسطة ${interaction.user}${pointsMsg}` });
         } catch (e) {
             await interaction.reply({ content: `🙋‍♂️ تم استلام التذكرة بواسطة ${interaction.user}${pointsMsg}`, flags: MessageFlags.Ephemeral });
@@ -508,11 +520,23 @@ async function handleInteraction(interaction) {
 
         try {
             const selectedOption = config?.options?.[ticketData.optionIndex] || { label: ticketData.optionLabel };
-            const { container } = buildTicketContainer(config, selectedOption, `<@${ticketData.userId}>`, ticketData.answers || [], stillClaimed);
+            const result = buildTicketContainer(config, selectedOption, `<@${ticketData.userId}>`, ticketData.answers || [], stillClaimed);
             const editTarget = ticketData.ticketMessageId
                 ? await interaction.channel.messages.fetch(ticketData.ticketMessageId).catch(() => interaction.message)
                 : interaction.message;
-            await editTarget.edit({ components: [new TextDisplayBuilder().setContent(`<@${ticketData.userId}>`), container], flags: MessageFlags.IsComponentsV2 });
+
+            if (result.isComponentsV2 === false) {
+                await editTarget.edit({
+                    content: `<@${ticketData.userId}>`,
+                    embeds: result.embeds,
+                    components: result.components
+                });
+            } else {
+                await editTarget.edit({
+                    components: [new TextDisplayBuilder().setContent(`<@${ticketData.userId}>`), result.container],
+                    flags: MessageFlags.IsComponentsV2
+                });
+            }
             await interaction.reply({ content: `↩️ تم إلغاء الاستلام بواسطة ${interaction.user}${pointsMsg}` });
         } catch (e) {
             await interaction.reply({ content: `↩️ تم إلغاء الاستلام بواسطة ${interaction.user}${pointsMsg}`, flags: MessageFlags.Ephemeral });

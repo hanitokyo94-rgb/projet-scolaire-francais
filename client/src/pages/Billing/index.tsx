@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Loader2, CreditCard, Zap, Calendar, RefreshCw, X, AlertTriangle,
@@ -11,13 +11,9 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { getSession } from "@/lib/auth";
 import { PLANS, formatDate, daysLeft } from "../subscriptions/constants";
 import { PayPalCheckout } from "../subscriptions/components/PayPalCheckout";
+import { useTranslation } from "@/hooks/use-translation";
 
 const ORANGE = "#E8380D";
-
-function authHeaders() {
-  const session = getSession();
-  return { Authorization: `Bearer ${session?.token}` };
-}
 
 function resolveGuildName(guildId?: string): string {
   const session = getSession();
@@ -56,14 +52,7 @@ export default function BillingPage() {
   const [, setLocation] = useLocation();
   const { isDark, colors } = useAppTheme();
   const { toast } = useToast();
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
-  const isAr = lang === "ar";
-
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h as EventListener);
-    return () => window.removeEventListener("lang-change", h as EventListener);
-  }, []);
+  const { lang, isAr, _ } = useTranslation();
 
   const [sub, setSub] = useState<Subscription | null>(null);
   const [usage, setUsage] = useState<any>(null);
@@ -80,9 +69,9 @@ export default function BillingPage() {
     if (!guildId) return;
     try {
       const [subRes, usageRes, detailsRes] = await Promise.all([
-        axios.get(`/api/subscriptions/${guildId}`, { headers: authHeaders() }).catch(() => ({ data: { subscription: null } })),
-        axios.get(`/api/usage/${guildId}`, { headers: authHeaders() }).catch(() => ({ data: null })),
-        axios.get(`/api/paypal/subscriptions/${guildId}/details`, { headers: authHeaders() }).catch(() => ({ data: null })),
+        api.get(`/subscriptions/${guildId}`).catch(() => ({ data: { subscription: null } })),
+        api.get(`/usage/${guildId}`).catch(() => ({ data: null })),
+        api.get(`/paypal/subscriptions/${guildId}/details`).catch(() => ({ data: null })),
       ]);
       setSub(subRes.data.subscription || null);
       setUsage(usageRes.data);
@@ -115,7 +104,7 @@ export default function BillingPage() {
     setCancelling(true);
     try {
       if (isPaypal) {
-        await axios.post(`/api/paypal/subscriptions/${guildId}/cancel`, {}, { headers: authHeaders() });
+        await api.post(`/paypal/subscriptions/${guildId}/cancel`, {});
         toast({
           title: isAr ? "تم إيقاف التجديد" : "Auto-renew turned off",
           description: sub?.expiresAt
@@ -123,7 +112,7 @@ export default function BillingPage() {
             : undefined,
         });
       } else {
-        await axios.delete(`/api/subscriptions/${guildId}`, { headers: authHeaders() });
+        await api.delete(`/subscriptions/${guildId}`);
         toast({ title: isAr ? "تم إلغاء الاشتراك" : "Subscription cancelled" });
       }
       setConfirmCancel(false);

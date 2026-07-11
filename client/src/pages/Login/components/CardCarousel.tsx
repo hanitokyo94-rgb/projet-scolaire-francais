@@ -4,11 +4,11 @@ import { ORANGE, DARK_CARD, PEACH, DARK, GRAY_CARD } from "../constants";
 import { AgentChatSVG, DiscordBotSVG, ProtectionSVG, TicketsSVG, LevelsSVG } from "./svgs";
 
 const cards = [
-  { tag: "وكيل الذكاء الاصطناعي", title: "كلّمه. ينفّذ فوراً.", desc: "وكيل ذكاء اصطناعي يعيش داخل سيرفرك — يضيف رول، يحجب عضو، يرسل رسالة. كل شيء بكلمة واحدة.", bg: DARK_CARD, textColor: "white", svg: <AgentChatSVG /> },
+  { tag: "وكيل الذكاء الاصطناعي", title: "كلّمه. ينفّذ فوراً.", desc: "وكيل ذكاء اصطناعي يعيش داخل سيرفرك — يضيف رول، يحجب عضو، يرسل رسالة. كل شيء بكلمة واحدة.", bg: "#161618", textColor: "white", svg: <AgentChatSVG /> },
   { tag: "الأوامر والإدارة", title: "سيرفرك يدار بالكلام", desc: "اكتب طلبك بالعربي أو الإنجليزي — البوت يفهم، ينفّذ، ويبلّغك بالنتيجة في ثوانٍ. بدون لمس أي إعداد.", bg: "#5865F2", textColor: "white", svg: <DiscordBotSVG /> },
-  { tag: "نظام الحماية", title: "حماية تعمل وحدها", desc: "حجب السبام، الروابط المشبوهة، ورفع الرتب المفاجئ — حماية ذكية تحرس سيرفرك على مدار الساعة.", bg: PEACH, textColor: DARK, svg: <ProtectionSVG /> },
-  { tag: "نظام التذاكر", title: "دعم منظّم لأعضائك", desc: "تذاكر بضغطة زر، استلام وإغلاق وأرشفة، وحفظ تلقائي لنسخة كل محادثة. دعم احترافي بلا فوضى.", bg: ORANGE, textColor: "white", svg: <TicketsSVG /> },
-  { tag: "نظام المستويات", title: "تفاعل يكافئ أعضاءك", desc: "نقاط خبرة، مستويات، ولوحة متصدرين تشجّع النشاط — مع أدوار تلقائية لكل مستوى يصله العضو.", bg: GRAY_CARD, textColor: DARK, svg: <LevelsSVG /> },
+  { tag: "نظام الحماية", title: "حماية تعمل وحدها", desc: "حجب السبام، الروابط المشبوهة، ورفع الرواتب المفاجئ — حماية ذكية تحرس سيرفرك على مدار الساعة.", bg: "rgba(232,56,13,0.15)", textColor: "white", svg: <ProtectionSVG /> },
+  { tag: "نظام التذاكر", title: "دعم منظّم لأعضائك", desc: "تذاكر بضغطة زر، استلام وإغلاق وأرشفة، وحفظ تلقائي لنسخة كل محادثة. دعم احترافي بلا فوضى.", bg: "#1F1F23", textColor: "white", svg: <TicketsSVG /> },
+  { tag: "نظام المستويات", title: "تفاعل يكافئ أعضاءك", desc: "نقاط خبرة، مستويات، ولوحة متصدرين تشجّع النشاط — مع أدوار تلقائية لكل مستوى يصله العضو.", bg: "#1E1E22", textColor: "white", svg: <LevelsSVG /> },
 ];
 
 export default function CardCarousel() {
@@ -55,7 +55,7 @@ export default function CardCarousel() {
       <div className="flex justify-center gap-2 mt-5">
         {cards.map((_, i) => (
           <button key={i} onClick={() => scrollTo(i)} className="transition-all duration-300 rounded-full"
-            style={{ width: active === i ? 24 : 8, height: 8, background: active === i ? ORANGE : "#C8BFB5" }} />
+            style={{ width: active === i ? 24 : 8, height: 8, background: active === i ? "#FFFFFF" : "rgba(255,255,255,0.2)" }} />
         ))}
       </div>
     </div>

@@ -13,7 +13,7 @@ import {
   MousePointer2, List, Smile, Zap, PlusCircle,
   ToggleLeft, UserPlus, UserMinus, AtSign, Eye, EyeOff
 } from "lucide-react";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -23,18 +23,19 @@ import {
   STEPS, ACTION_TYPES, ROLE_ACTION_TYPES, BUTTON_STYLES,
   mkButton, mkOption, mkSelect, mkReaction, defaultConfig,
 } from "./constants";
-import { SkeletonSettings, doneLoading } from "@/components/ui/skeleton";
 import ActionList from "./ActionList";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { ImageUploader } from "@/components/ui/image-uploader";
+import { PageShell, PageHeader } from "@/components/dashboard";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function CustomActions() {
   const { isDark, colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_custom_actions");
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const { lang, isAr, _ } = useTranslation();
   const { toast } = useToast();
 
   const [view, setView]       = useState<"list" | "edit">("list");
@@ -56,7 +57,6 @@ export default function CustomActions() {
   const [autoSaveLabel, setAutoSaveLabel] = useState<string | null>(null);
   const [draftRestored,  setDraftRestored]  = useState(false);
 
-  const isAr      = lang === "ar";
   const DRAFT_KEY = `custom_actions_draft_${guildId}`;
 
   const cardStyle = { background: colors.card, border: `1px solid ${colors.border}` };
@@ -64,23 +64,14 @@ export default function CustomActions() {
   const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
 
   useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h as EventListener);
-    return () => window.removeEventListener("lang-change", h as EventListener);
-  }, []);
-
-  useEffect(() => {
-    if (!guildId) { doneLoading(setIsLoading, Date.now()); return; }
-    const loadStart = Date.now();
+    if (!guildId) { setIsLoading(false); return; }
     const fetch = async () => {
       try {
-        const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-        const h = { Authorization: `Bearer ${session.token}` };
         const [rolesRes, channelsRes, panelsRes, emojisRes] = await Promise.all([
-          axios.get(`/api/guilds/${guildId}/roles`,   { headers: h }),
-          axios.get(`/api/guilds/${guildId}/channels`, { headers: h }),
-          axios.get(`/api/custom-actions/${guildId}`,  { headers: h }).catch(() => ({ data: [] })),
-          axios.get(`/api/guilds/${guildId}/emojis`,   { headers: h }).catch(() => ({ data: [] })),
+          api.get(`/guilds/${guildId}/roles`),
+          api.get(`/guilds/${guildId}/channels`),
+          api.get(`/custom-actions/${guildId}`).catch(() => ({ data: [] })),
+          api.get(`/guilds/${guildId}/emojis`).catch(() => ({ data: [] })),
         ]);
         setRoles(rolesRes.data || []);
         const all = channelsRes.data || [];
@@ -97,7 +88,7 @@ export default function CustomActions() {
             }
           } catch {}
         }
-      } catch (e) { console.error(e); } finally { doneLoading(setIsLoading, loadStart); }
+      } catch (e) { console.error(e); } finally { setIsLoading(false); }
     };
     fetch();
   }, [guildId]);
@@ -121,7 +112,7 @@ export default function CustomActions() {
   const uploadFile = async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append("file", file);
-    const res = await axios.post("/api/upload", formData);
+    const res = await api.post("/upload", formData);
     const url = res.data.url;
     return url.startsWith("http") ? url : window.location.origin + url;
   };
@@ -130,13 +121,8 @@ export default function CustomActions() {
     if (!guildId || readOnly || !config.targetChannel) return;
     setIsSaving(true);
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      await axios.post(`/api/custom-actions/${guildId}`, { config }, {
-        headers: { Authorization: `Bearer ${session.token}` },
-      });
-      const res = await axios.get(`/api/custom-actions/${guildId}`, {
-        headers: { Authorization: `Bearer ${session.token}` },
-      });
+      await api.post(`/custom-actions/${guildId}`, { config });
+      const res = await api.get(`/custom-actions/${guildId}`);
       setPanels(res.data || []);
       localStorage.removeItem(DRAFT_KEY);
       toast({ title: isAr ? "تم الحفظ!" : "Saved!" });
@@ -150,10 +136,7 @@ export default function CustomActions() {
   const deletePanel = async (id: string) => {
     if (readOnly) return;
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      await axios.delete(`/api/custom-actions/${guildId}/${id}`, {
-        headers: { Authorization: `Bearer ${session.token}` },
-      });
+      await api.delete(`/custom-actions/${guildId}/${id}`);
       setPanels(panels.filter(p => p.id !== id));
       toast({ title: isAr ? "تم الحذف" : "Deleted" });
     } catch { toast({ variant: "destructive", title: "Error" }); }
@@ -215,31 +198,43 @@ export default function CustomActions() {
     return <span className="text-lg">{e}</span>;
   };
 
+  if (isLoading) return <PageShell maxWidth="xl" loading />;
+
   if (view === "list") {
     return (
-      <ActionList
-        panels={panels} channels={channels} lang={lang} colors={colors}
-        cardStyle={cardStyle} subColor={subColor}
-        setConfig={setConfig} setView={setView} setStep={setStep}
-        deletePanel={deletePanel} defaultConfig={defaultConfig}
-        readOnly={readOnly}
-      />
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen font-sans" style={{ background: colors.bg }}>
-        <div className="p-4 md:p-8 max-w-xl mx-auto"><SkeletonSettings /></div>
-      </div>
+      <PageShell maxWidth="xl">
+        <PageHeader
+          title={_("الإجراءات المخصصة", "Custom Actions", "Actions Personnalisées")}
+          description={`${panels.length}/20 ${_("لوحة · أزرار وقوائم ورياكشن", "panels · buttons, selects & reactions", "panels · boutons, sélections & réactions")}`}
+          icon={<Zap className="w-5 h-5" />}
+          actions={!readOnly ? (
+            <Button
+              onClick={() => { setConfig(defaultConfig(panels.length)); setView("edit"); setStep(1); }}
+              disabled={panels.length >= 20}
+              className="rounded-full px-6 h-11 gap-2"
+              style={{ background: panels.length >= 20 ? (isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)") : colors.text, color: panels.length >= 20 ? colors.sub : colors.bg }}
+            >
+              <PlusCircle className="w-4 h-4" />
+              {_("إنشاء Action", "New Action", "Nouvelle Action")}
+            </Button>
+          ) : undefined}
+        />
+        {readOnly && <ReadOnlyBanner />}
+        <ActionList
+          panels={panels}
+          channels={channels}
+          onEdit={(panel) => { setConfig({ ...defaultConfig(panels.length), ...panel }); setView("edit"); setStep(1); }}
+          onDelete={deletePanel}
+          readOnly={readOnly}
+        />
+      </PageShell>
     );
   }
 
   /* ─── EDIT VIEW ─── */
   return (
-    <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }} dir={lang === "ar" ? "rtl" : "ltr"}>
-      <div className="p-4 md:p-8 pb-32">
-        <div className="max-w-xl mx-auto flex items-center gap-2 mb-4">
+    <PageShell maxWidth="xl">
+        <div className={`flex items-center gap-2 mb-4 ${isAr ? "flex-row-reverse" : ""}`}>
           <Button variant="ghost" size="icon" onClick={() => { localStorage.removeItem(DRAFT_KEY); setView("list"); }} className="rounded-full shrink-0" style={{ color: colors.text }}>
             <ChevronLeft className={lang === "ar" ? "rotate-180" : ""} />
           </Button>
@@ -253,7 +248,7 @@ export default function CustomActions() {
           )}
         </div>
 
-        <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto space-y-6">
+        <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
 
           {/* Step Tabs */}
           <div className="flex gap-1 p-1 rounded-2xl" style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.04)", border: `1px solid ${colors.border}` }}>
@@ -899,8 +894,6 @@ export default function CustomActions() {
             )}
           </div>
         </motion.div>
-      </div>
-      {/* Emoji Picker Overlay removed */}
-    </div>
+    </PageShell>
   );
 }

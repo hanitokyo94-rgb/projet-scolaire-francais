@@ -7,6 +7,8 @@ export const TABS = [
   { id: "multipliers",label: "المضاعفات",          labelEn: "Multipliers" },
 ];
 
+export type ServerLevelConfig = typeof DEFAULT_SETTINGS;
+
 export const DEFAULT_SETTINGS = {
   enabled: false,
   xpText:     { min: 5,  max: 45, cooldown: 240 },
@@ -30,3 +32,16 @@ export const DEFAULT_SETTINGS = {
 };
 
 export function uid() { return Math.random().toString(36).slice(2, 9); }
+
+export function normalizeServerLevel(raw: Partial<ServerLevelConfig> | null | undefined): ServerLevelConfig {
+  const r = raw ?? {};
+  return {
+    ...DEFAULT_SETTINGS,
+    ...r,
+    notifications: { ...DEFAULT_SETTINGS.notifications, ...(r.notifications ?? {}) },
+    exclusions: { ...DEFAULT_SETTINGS.exclusions, ...(r.exclusions ?? {}) },
+    rewardRoles: r.rewardRoles ?? [],
+    roleMultipliers: r.roleMultipliers ?? [],
+    channelMultipliers: r.channelMultipliers ?? [],
+  };
+}

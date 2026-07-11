@@ -1,14 +1,48 @@
-import { useLocation, Link } from "wouter";
+import { useLocation, useSearch, Link } from "wouter";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getSession, clearSession } from "@/lib/auth";
-import { ChevronDown, Check } from "lucide-react";
+import {
+  ChevronDown, Check,
+  UserPlus, Image as ImageIcon, LogOut, Bell, Zap,
+  SlidersHorizontal, Hash, ListChecks, Filter, LayoutGrid, HeartPulse,
+} from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import SettingsPage from "@/pages/Settings";
 import { usePermissions } from "@/hooks/use-permissions";
+
+// A single sidebar entry. A leaf is a plain link; an entry with `children`
+// renders as a nested collapsible group (each child is itself a NavEntry).
+type NavIcon = (p: { active?: boolean }) => React.ReactNode;
+interface NavEntry {
+  title: string;
+  url: string;
+  icon: NavIcon;
+  disabled?: boolean;
+  requiredPerm?: string;
+  children?: NavEntry[];
+}
 const ORANGE = "#E8380D";
 const YOUTUBE = "#FF0000";
+
+// wouter's `location` is the pathname only; nested section links carry a
+// `?tab=` query. This resolves active state against both.
+function tabOf(qs: string): string | null {
+  return qs ? new URLSearchParams(qs.replace(/^\?/, "")).get("tab") : null;
+}
+function isLeafActive(url: string, location: string): boolean {
+  return location === url || (url !== "/" && location.startsWith(url));
+}
+// Section children of a nested group all share one pathname and differ only by
+// `?tab=`. The default section (url without a tab) is active when no tab is set.
+function isSectionActive(url: string, location: string, search: string): boolean {
+  const [path, urlQs] = url.split("?");
+  if (location !== path) return false;
+  const urlTab = urlQs ? new URLSearchParams(urlQs).get("tab") : null;
+  return tabOf(search) === urlTab;
+}
 const TIKTOK = "#FE2C55";
 const TWITCH = "#9146FF";
 const KICK = "#53FC18";
@@ -319,19 +353,76 @@ function NavItem({
   );
 }
 
+/* ── Nested collapsible group (a NavEntry that has children) ───── */
+function NavGroup({
+  entry,
+  location,
+  search,
+  theme,
+}: {
+  entry: NavEntry;
+  location: string;
+  search: string;
+  theme: ReturnType<typeof useSidebarTheme>;
+}) {
+  const children = entry.children ?? [];
+  const anyChildActive = children.some((c) => isSectionActive(c.url, location, search));
+  const [open, setOpen] = useState(anyChildActive);
+
+  // Keep the group open whenever navigation lands on one of its sections.
+  useEffect(() => { if (anyChildActive) setOpen(true); }, [anyChildActive]);
+
+  const Icon = entry.icon;
+  return (
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <CollapsibleTrigger asChild>
+        <button
+          className="w-full flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200 relative group"
+          style={{ background: "transparent", color: anyChildActive ? ORANGE : theme.text }}
+          onMouseEnter={(e) => { if (!anyChildActive) (e.currentTarget as HTMLElement).style.background = theme.hoverBg; }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
+        >
+          <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg" style={{ color: anyChildActive ? ORANGE : theme.muted }}>
+            {Icon({ active: anyChildActive })}
+          </span>
+          <span className="text-[13px] font-semibold tracking-[-0.01em] truncate flex-1 text-left" style={{ color: anyChildActive ? ORANGE : theme.text }}>
+            {entry.title}
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 flex-shrink-0 transition-transform duration-300" style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)", color: theme.muted }} />
+        </button>
+      </CollapsibleTrigger>
+      <CollapsibleContent className="overflow-hidden">
+        <div className="ps-4 pt-0.5 space-y-0.5">
+          {children.map((child) => (
+            <NavItem
+              key={child.title}
+              icon={child.icon}
+              label={child.title}
+              href={child.url}
+              active={isSectionActive(child.url, location, search)}
+              disabled={child.disabled}
+              theme={theme}
+            />
+          ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
 /* ── Accordion Category ────────────────────────── */
 function AccordionCategory({
   category,
   items,
   location,
-  guildId,
+  search,
   theme,
   defaultOpen = true,
 }: {
   category: string;
-  items: { title: string; url: string; icon: ((p: { active?: boolean }) => React.ReactNode); disabled?: boolean; requiredPerm?: string }[];
+  items: NavEntry[];
   location: string;
-  guildId?: string;
+  search: string;
   theme: ReturnType<typeof useSidebarTheme>;
   defaultOpen?: boolean;
 }) {
@@ -380,17 +471,21 @@ function AccordionCategory({
         style={{ maxHeight: height === undefined ? "none" : `${height}px`, opacity: height === 0 ? 0 : 1 }}
       >
         <div className="space-y-0.5 pt-0.5">
-          {items.map(item => (
-            <NavItem
-              key={item.title}
-              icon={item.icon}
-              label={item.title}
-              href={item.url}
-              active={location === item.url || (item.url !== "/" && location.startsWith(item.url))}
-              disabled={item.disabled}
-              theme={theme}
-            />
-          ))}
+          {items.map(item =>
+            item.children && item.children.length > 0 ? (
+              <NavGroup key={item.title} entry={item} location={location} search={search} theme={theme} />
+            ) : (
+              <NavItem
+                key={item.title}
+                icon={item.icon}
+                label={item.title}
+                href={item.url}
+                active={isLeafActive(item.url, location)}
+                disabled={item.disabled}
+                theme={theme}
+              />
+            )
+          )}
         </div>
       </div>
     </div>
@@ -558,6 +653,7 @@ export function AppSidebar() {
   const theme = useSidebarTheme();
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
   const [location, setLocation] = useLocation();
+  const search = useSearch();
   const [renderTick, setRenderTick] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
 
@@ -737,7 +833,20 @@ export function AppSidebar() {
       category: lang === "ar" ? "الأمن والحماية" : "SECURITY",
       items: [
         { title: lang === "ar" ? "سجل لوحة التحكم" : "Dashboard Logs", url: `/dashboard/${guildId}/logs`, icon: IconLogs, requiredPerm: "view_logs" },
-        { title: lang === "ar" ? "سجلات السيرفر" : "Server Logs", url: `/dashboard/${guildId}/server-logs`, icon: IconServerLogs, requiredPerm: "manage_logs" },
+        {
+          title: lang === "ar" ? "سجلات السيرفر" : "Server Logs",
+          url: `/dashboard/${guildId}/server-logs`,
+          icon: IconServerLogs,
+          requiredPerm: "manage_logs",
+          children: [
+            { title: lang === "ar" ? "الإعدادات العامة" : "General",  url: `/dashboard/${guildId}/server-logs`,                 icon: ({ active }: { active?: boolean }) => <SlidersHorizontal className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />, requiredPerm: "manage_logs" },
+            { title: lang === "ar" ? "تحديد القنوات" : "Channels",     url: `/dashboard/${guildId}/server-logs?tab=channels`,    icon: ({ active }: { active?: boolean }) => <Hash className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />,              requiredPerm: "manage_logs" },
+            { title: lang === "ar" ? "الأحداث" : "Events",             url: `/dashboard/${guildId}/server-logs?tab=events`,      icon: ({ active }: { active?: boolean }) => <ListChecks className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />,        requiredPerm: "manage_logs" },
+            { title: lang === "ar" ? "الاستثناءات" : "Ignore Lists",   url: `/dashboard/${guildId}/server-logs?tab=ignores`,     icon: ({ active }: { active?: boolean }) => <Filter className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />,            requiredPerm: "manage_logs" },
+            { title: lang === "ar" ? "القوالب الجاهزة" : "Presets",    url: `/dashboard/${guildId}/server-logs?tab=presets`,     icon: ({ active }: { active?: boolean }) => <LayoutGrid className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />,        requiredPerm: "manage_logs" },
+            { title: lang === "ar" ? "حالة النظام" : "Diagnostics",    url: `/dashboard/${guildId}/server-logs?tab=health`,      icon: ({ active }: { active?: boolean }) => <HeartPulse className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />,        requiredPerm: "manage_logs" },
+          ],
+        },
         { title: lang === "ar" ? "الحماية" : "Protection",                  url: `/dashboard/${guildId}/protection`,      icon: IconProtection, requiredPerm: "manage_protection" },
         { title: lang === "ar" ? "نسخ احتياطي" : "Rollback",               url: `/dashboard/${guildId}/rollback`,         icon: IconRollback, requiredPerm: "manage_rollback" },
         { title: lang === "ar" ? "إدارة الصلاحيات" : "Permissions",       url: `/dashboard/${guildId}/permissions`,      icon: IconPermissions, requiredPerm: "manage_permissions" },
@@ -747,7 +856,19 @@ export function AppSidebar() {
       category: lang === "ar" ? "التفاعل والأنظمة" : "ENGAGEMENT",
       items: [
         { title: lang === "ar" ? "نظام المستويات" : "Leveling",             url: `/dashboard/${guildId}/levels`,           icon: IconLevels, requiredPerm: "manage_levels" },
-        { title: lang === "ar" ? "إعدادات الترحيب" : "Welcome Settings",   url: `/dashboard/${guildId}/welcome-settings`, icon: IconWelcome, requiredPerm: "manage_welcome" },
+        {
+          title: lang === "ar" ? "إعدادات الترحيب" : "Welcome Settings",
+          url: `/dashboard/${guildId}/welcome`,
+          icon: IconWelcome,
+          requiredPerm: "manage_welcome",
+          children: [
+            { title: lang === "ar" ? "الترحيب" : "Welcome",   url: `/dashboard/${guildId}/welcome`,               icon: ({ active }: { active?: boolean }) => <UserPlus className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />,  requiredPerm: "manage_welcome" },
+            { title: lang === "ar" ? "الصورة" : "Image",       url: `/dashboard/${guildId}/welcome?tab=image`,    icon: ({ active }: { active?: boolean }) => <ImageIcon className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />, requiredPerm: "manage_welcome" },
+            { title: lang === "ar" ? "المغادرة" : "Goodbye",   url: `/dashboard/${guildId}/welcome?tab=goodbye`,  icon: ({ active }: { active?: boolean }) => <LogOut className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />,    requiredPerm: "manage_welcome" },
+            { title: "Greet",                                   url: `/dashboard/${guildId}/welcome?tab=greet`,    icon: ({ active }: { active?: boolean }) => <Bell className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />,      requiredPerm: "manage_welcome" },
+            { title: "Boost",                                   url: `/dashboard/${guildId}/welcome?tab=boost`,    icon: ({ active }: { active?: boolean }) => <Zap className="w-4 h-4" style={{ color: active ? ORANGE : undefined }} />,       requiredPerm: "manage_welcome" },
+          ],
+        },
         { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole, requiredPerm: "manage_autorole" },
         { title: lang === "ar" ? "الأنظمة التلقائية" : "Auto Systems",    url: `/dashboard/${guildId}/auto-systems`,     icon: IconAutoSystems,   requiredPerm: "manage_auto_systems" },
         { title: lang === "ar" ? "تخصيص الرسائل" : "Customize Messages", url: `/dashboard/${guildId}/customize-msg`,    icon: IconCustomizeMsg,  requiredPerm: "manage_custom_messages" },
@@ -777,13 +898,22 @@ export function AppSidebar() {
   // Filter each category's items by the user's permissions. Full-access users
   // (owner / Discord admin) see everything. While permissions are still loading
   // we optimistically show all items to avoid a flash of an empty sidebar.
+  // Groups (items with children) filter their children too and drop out when
+  // every child is hidden.
+  const canSee = (perm?: string) => isFullAccess || permsLoading || canView(perm);
+  const filterEntries = (entries: NavEntry[]): NavEntry[] =>
+    entries.reduce<NavEntry[]>((acc, item) => {
+      if (item.children && item.children.length > 0) {
+        const kids = filterEntries(item.children);
+        if (kids.length > 0) acc.push({ ...item, children: kids });
+      } else if (canSee(item.requiredPerm)) {
+        acc.push(item);
+      }
+      return acc;
+    }, []);
+
   const discordCategories = rawDiscordCategories
-    .map((cat) => ({
-      ...cat,
-      items: cat.items.filter((item) =>
-        isFullAccess || permsLoading || canView(item.requiredPerm)
-      ),
-    }))
+    .map((cat) => ({ ...cat, items: filterEntries(cat.items as NavEntry[]) }))
     .filter((cat) => cat.items.length > 0);
 
   const personalCategories = [
@@ -934,7 +1064,7 @@ export function AppSidebar() {
               category={cat.category}
               items={cat.items}
               location={location}
-              guildId={guildId}
+              search={search}
               theme={theme}
               defaultOpen={true}
             />

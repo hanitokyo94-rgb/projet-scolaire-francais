@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "wouter";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { motion } from "framer-motion";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { getSession } from "@/lib/auth";
@@ -95,10 +95,8 @@ export default function LogsPage() {
       try {
         const session = getSession();
         if (!session?.token) throw new Error("No token");
-        
-        const response = await axios.get(`/api/guilds/${guildId}/logs`, {
-          headers: { Authorization: `Bearer ${session.token}` }
-        });
+
+        const response = await api.get(`/guilds/${guildId}/logs`);
         setLogs(response.data || []);
       } catch (err) {
         console.error("Error fetching guild logs:", err);

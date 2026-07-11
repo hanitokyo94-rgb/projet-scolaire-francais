@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getSession } from "@/lib/auth";
-import axios from "axios";
+import { api } from "@/lib/api";
 
 interface PricingProps {
   lang?: string;
@@ -65,9 +65,7 @@ export function PricingPlans({ lang = "en", guildId, guildName }: PricingProps) 
     const fetchSub = async () => {
       if (!guildId || !session?.token) { setSubLoading(false); return; }
       try {
-        const res = await axios.get(`/api/subscriptions/${guildId}`, {
-          headers: { Authorization: `Bearer ${session.token}` }
-        });
+        const res = await api.get(`/subscriptions/${guildId}`);
         setSubscription(res.data.subscription);
       } catch {
         setSubscription(null);
@@ -90,12 +88,10 @@ export function PricingPlans({ lang = "en", guildId, guildName }: PricingProps) 
     setLoading(true);
     setError("");
     try {
-      await axios.post("/api/subscriptions/redeem", {
+      await api.post("/subscriptions/redeem", {
         code: code.trim(),
         guildId,
         guildName: guildName || guildId,
-      }, {
-        headers: { Authorization: `Bearer ${session?.token}` }
       });
       setSuccess(true);
       setCode("");
@@ -116,9 +112,7 @@ export function PricingPlans({ lang = "en", guildId, guildName }: PricingProps) 
     if (!guildId || !session?.token) return;
     setCancelLoading(true);
     try {
-      await axios.delete(`/api/subscriptions/${guildId}`, {
-        headers: { Authorization: `Bearer ${session.token}` }
-      });
+      await api.delete(`/subscriptions/${guildId}`);
       setSubscription(null);
       setSuccess(false);
     } catch {

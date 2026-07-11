@@ -1,3 +1,58 @@
+export type ResponseMethod = "mention" | "channel" | "nickname";
+
+export interface ServerSetupConfig {
+  responseMethod: ResponseMethod;
+  responseChannel: string;
+  responseNickname: string;
+  language: string;
+  enabled: boolean;
+  plan: string;
+  allowedChannels: string[];
+  blockedChannels: string[];
+}
+
+export const defaultServerSetup: ServerSetupConfig = {
+  responseMethod: "mention",
+  responseChannel: "",
+  responseNickname: "",
+  language: "ar",
+  enabled: true,
+  plan: "free",
+  allowedChannels: [],
+  blockedChannels: [],
+};
+
+// The `/settings/get` endpoint returns a map keyed by guildId; `slice` is that
+// guild's entry (or undefined when the guild has no saved settings yet).
+export function normalizeServerSetup(slice: Record<string, unknown> | undefined): ServerSetupConfig {
+  const g = slice ?? {};
+  return {
+    responseMethod: (g.Response as ResponseMethod) || "mention",
+    responseChannel: (g.responseChannel as string) || "",
+    responseNickname: (g.responseNickname as string) || "",
+    language: (g.language as string) || "ar",
+    enabled: g.enabled !== undefined ? Boolean(g.enabled) : true,
+    plan: (g.plan as string) || "free",
+    allowedChannels: (g.allowedChannels as string[]) || [],
+    blockedChannels: (g.blockedChannels as string[]) || [],
+  };
+}
+
+// Maps the typed config back to the wire payload the backend expects.
+export function serverSetupPayload(guildId: string, c: ServerSetupConfig) {
+  return {
+    guildId,
+    Response: c.responseMethod,
+    responseChannel: c.responseChannel,
+    responseNickname: c.responseNickname,
+    enabled: c.enabled,
+    language: c.language,
+    plan: c.plan,
+    allowedChannels: c.allowedChannels || [],
+    blockedChannels: c.blockedChannels || [],
+  };
+}
+
 export function getServerSetupT(lang: string) {
   const t: Record<string, { title: string; desc: string; save: string; saving: string; saved: string; error: string; lang: string; langDesc: string; response: string; responseDesc: string; plan: string; planDesc: string; free: string; pro: string; freeDesc: string; proDesc: string; maxDesc: string; noSub: string; upgrade: string; activeSub: string; allowedChannels: string; blockedChannels: string; allowedDesc: string; blockedDesc: string; channel: string; nickname: string; mention: string }> = {
     en: {

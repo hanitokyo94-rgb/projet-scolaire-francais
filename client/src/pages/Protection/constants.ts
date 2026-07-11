@@ -19,7 +19,34 @@ export const ACTION_LABELS: Record<string, string> = {
   ban: "باند",
 };
 
-export const DEFAULT_SETTINGS = {
+export interface ProtectionConfig {
+  activated: boolean;
+  enabled: boolean;
+  antiSpam: { enabled: boolean; limit: number; action: string };
+  antiLink: { enabled: boolean; action: string };
+  antiWords: { enabled: boolean; words: string[]; action: string };
+  antiSwear: { enabled: boolean; words: string[]; action: string };
+  antiRaid: { enabled: boolean; minAccountAgeDays: number; action: string };
+  antiBot: { enabled: boolean; action: string };
+  antiMassMention: { enabled: boolean; limit: number; action: string };
+  antiChannelCreate: { enabled: boolean; limit: number; action: string };
+  antiChannelDelete: { enabled: boolean; limit: number; action: string };
+  antiRoleCreate: { enabled: boolean; limit: number; action: string };
+  antiRoleDelete: { enabled: boolean; limit: number; action: string };
+  antiNSFW: { enabled: boolean; action: string };
+  whitelistedRoles: string[];
+  whitelistedUsers: string[];
+  autoRestore: {
+    enabled: boolean;
+    backupTimestamp: string | null;
+    restoreChannels: boolean;
+    restoreRoles: boolean;
+  };
+  logChannelId: string | null;
+}
+
+export const DEFAULT_SETTINGS: ProtectionConfig = {
+  activated: false,
   enabled: false,
   antiSpam: { enabled: true, limit: 5, action: "timeout" },
   antiLink: { enabled: true, action: "delete" },
@@ -33,13 +60,36 @@ export const DEFAULT_SETTINGS = {
   antiRoleCreate: { enabled: true, limit: 3, action: "kick" },
   antiRoleDelete: { enabled: true, limit: 2, action: "ban" },
   antiNSFW: { enabled: false, action: "delete" },
-  whitelistedRoles: [] as string[],
-  whitelistedUsers: [] as string[],
+  whitelistedRoles: [],
+  whitelistedUsers: [],
   autoRestore: {
     enabled: false,
-    backupTimestamp: null as string | null,
+    backupTimestamp: null,
     restoreChannels: true,
     restoreRoles: true,
   },
-  logChannelId: null as string | null,
+  logChannelId: null,
 };
+
+export function normalizeProtection(raw: Partial<ProtectionConfig> | null | undefined): ProtectionConfig {
+  const r = raw ?? {};
+  return {
+    ...DEFAULT_SETTINGS,
+    ...r,
+    antiSpam: { ...DEFAULT_SETTINGS.antiSpam, ...(r.antiSpam ?? {}) },
+    antiLink: { ...DEFAULT_SETTINGS.antiLink, ...(r.antiLink ?? {}) },
+    antiWords: { ...DEFAULT_SETTINGS.antiWords, ...(r.antiWords ?? {}) },
+    antiSwear: { ...DEFAULT_SETTINGS.antiSwear, ...(r.antiSwear ?? {}) },
+    antiRaid: { ...DEFAULT_SETTINGS.antiRaid, ...(r.antiRaid ?? {}) },
+    antiBot: { ...DEFAULT_SETTINGS.antiBot, ...(r.antiBot ?? {}) },
+    antiMassMention: { ...DEFAULT_SETTINGS.antiMassMention, ...(r.antiMassMention ?? {}) },
+    antiChannelCreate: { ...DEFAULT_SETTINGS.antiChannelCreate, ...(r.antiChannelCreate ?? {}) },
+    antiChannelDelete: { ...DEFAULT_SETTINGS.antiChannelDelete, ...(r.antiChannelDelete ?? {}) },
+    antiRoleCreate: { ...DEFAULT_SETTINGS.antiRoleCreate, ...(r.antiRoleCreate ?? {}) },
+    antiRoleDelete: { ...DEFAULT_SETTINGS.antiRoleDelete, ...(r.antiRoleDelete ?? {}) },
+    antiNSFW: { ...DEFAULT_SETTINGS.antiNSFW, ...(r.antiNSFW ?? {}) },
+    whitelistedRoles: r.whitelistedRoles ?? [],
+    whitelistedUsers: r.whitelistedUsers ?? [],
+    autoRestore: { ...DEFAULT_SETTINGS.autoRestore, ...(r.autoRestore ?? {}) },
+  };
+}

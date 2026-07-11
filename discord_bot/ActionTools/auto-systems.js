@@ -45,27 +45,41 @@ async function sendAutoLine(channel, rule) {
     if (rule.type === 'embed') {
       if (rule.embedTitle || rule.embedDescription || rule.imageUrl) {
         const colorInt = rule.embedColor ? parseInt(rule.embedColor.replace('#', ''), 16) : 0x5865F2;
-        const container = new ContainerBuilder()
-          .setAccentColor(isNaN(colorInt) ? 0x5865F2 : colorInt);
+        const isV2 = rule.isComponentsV2 !== false;
 
-        let bodyText = "";
-        if (rule.embedTitle) {
-          bodyText += `## ${rule.embedTitle}\n`;
-        }
-        if (rule.embedDescription) {
-          bodyText += rule.embedDescription;
-        }
+        if (!isV2) {
+          const embed = {
+            title: rule.embedTitle || '',
+            description: rule.embedDescription || '',
+            color: isNaN(colorInt) ? 0x5865F2 : colorInt
+          };
+          if (rule.imageUrl) {
+            embed.image = { url: rule.imageUrl };
+          }
+          payload.embeds = [embed];
+        } else {
+          const container = new ContainerBuilder()
+            .setAccentColor(isNaN(colorInt) ? 0x5865F2 : colorInt);
 
-        if (bodyText) {
-          container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText.substring(0, 4000)));
-        }
+          let bodyText = "";
+          if (rule.embedTitle) {
+            bodyText += `## ${rule.embedTitle}\n`;
+          }
+          if (rule.embedDescription) {
+            bodyText += rule.embedDescription;
+          }
 
-        if (rule.imageUrl) {
-          container.addMediaGalleryComponents(mg => mg.addItems({ media: { url: rule.imageUrl } }));
-        }
+          if (bodyText) {
+            container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText.substring(0, 4000)));
+          }
 
-        payload.components = [container];
-        payload.flags = MessageFlags.IsComponentsV2;
+          if (rule.imageUrl) {
+            container.addMediaGalleryComponents(mg => mg.addItems({ media: { url: rule.imageUrl } }));
+          }
+
+          payload.components = [container];
+          payload.flags = MessageFlags.IsComponentsV2;
+        }
       }
     } else {
       // Text mode
@@ -111,27 +125,41 @@ async function sendAutoReply(message, rule) {
 
       if (title || desc || rule.imageUrl) {
         const colorInt = rule.embedColor ? parseInt(rule.embedColor.replace('#', ''), 16) : 0x5865F2;
-        const container = new ContainerBuilder()
-          .setAccentColor(isNaN(colorInt) ? 0x5865F2 : colorInt);
+        const isV2 = rule.isComponentsV2 !== false;
 
-        let bodyText = "";
-        if (title) {
-          bodyText += `## ${title}\n`;
-        }
-        if (desc) {
-          bodyText += desc;
-        }
+        if (!isV2) {
+          const embed = {
+            title: title || '',
+            description: desc || '',
+            color: isNaN(colorInt) ? 0x5865F2 : colorInt
+          };
+          if (rule.imageUrl) {
+            embed.image = { url: rule.imageUrl };
+          }
+          payload.embeds = [embed];
+        } else {
+          const container = new ContainerBuilder()
+            .setAccentColor(isNaN(colorInt) ? 0x5865F2 : colorInt);
 
-        if (bodyText) {
-          container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText.substring(0, 4000)));
-        }
+          let bodyText = "";
+          if (title) {
+            bodyText += `## ${title}\n`;
+          }
+          if (desc) {
+            bodyText += desc;
+          }
 
-        if (rule.imageUrl) {
-          container.addMediaGalleryComponents(mg => mg.addItems({ media: { url: rule.imageUrl } }));
-        }
+          if (bodyText) {
+            container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyText.substring(0, 4000)));
+          }
 
-        payload.components = [container];
-        payload.flags = MessageFlags.IsComponentsV2;
+          if (rule.imageUrl) {
+            container.addMediaGalleryComponents(mg => mg.addItems({ media: { url: rule.imageUrl } }));
+          }
+
+          payload.components = [container];
+          payload.flags = MessageFlags.IsComponentsV2;
+        }
       }
     } else {
       // Text mode

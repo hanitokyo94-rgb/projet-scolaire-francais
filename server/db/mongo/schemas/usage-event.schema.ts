@@ -8,6 +8,8 @@ export const UsageEventSchema = new Schema({
   inputTokens: Number,
   outputTokens: Number,
   costMicroCredits: Number,
+  balanceBefore: Number,
+  balanceAfter: Number,
   durationMs: Number,
   success: Boolean,
   errorCode: String,

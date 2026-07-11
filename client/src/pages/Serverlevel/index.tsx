@@ -1,18 +1,23 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Trophy, Star, Mic, MessageSquare, Heart, Plus, Trash2, Bell, Users, Hash, Volume2 } from "lucide-react";
-import axios from "axios";
-import { TABS, DEFAULT_SETTINGS, uid } from "./constants";
+import { Trophy, Star, Mic, MessageSquare, Heart, Plus, Trash2, Bell, Users, Hash, Volume2 } from "lucide-react";
+import { api } from "@/lib/api";
+import { TABS, DEFAULT_SETTINGS, uid, normalizeServerLevel, type ServerLevelConfig } from "./constants";
 import { XpSlider } from "./components/XpSlider";
 import { NotifBlock } from "./components/NotifBlock";
-import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useTranslation } from "@/hooks/use-translation";
+import { useGuildConfig } from "@/hooks/useGuildConfig";
+import { useGuildData } from "@/hooks/useGuildData";
+import { useDirtyState } from "@/hooks/useDirtyState";
+import { PageShell, PageHeader, SaveBar } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
+import { BRAND_ORANGE } from "@/lib/brand";
 
 export default function Serverlevel() {
   const { isDark, colors } = useAppTheme();
@@ -20,72 +25,33 @@ export default function Serverlevel() {
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_levels");
   const { toast } = useToast();
+  const { lang, _ } = useTranslation();
 
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
-  const isAr = lang === "ar";
-  const _ = (ar: string, en: string, fr: string) => {
-    if (lang === "ar") return ar;
-    if (lang === "fr") return fr;
-    return en;
-  };
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h);
-    return () => window.removeEventListener("lang-change", h);
-  }, []);
   const [tab, setTab] = useState("main");
-  const [settings, setSettings] = useState<typeof DEFAULT_SETTINGS>({ ...DEFAULT_SETTINGS });
-  const [initial, setInitial] = useState<typeof DEFAULT_SETTINGS | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [channels, setChannels] = useState<any[]>([]);
-  const [roles, setRoles] = useState<any[]>([]);
+
+  const {
+    data: settings, setData: setSettings, initial, loading: configLoading, commit: commitConfig,
+  } = useGuildConfig<ServerLevelConfig>({
+    endpoint: `/levels/${guildId}`,
+    defaultData: DEFAULT_SETTINGS,
+    enabled: Boolean(guildId),
+    normalize: normalizeServerLevel,
+  });
+  const { dirty: hasChanges, commit: commitDirty } = useDirtyState(settings, initial);
+  const { roles, channels, loading: guildDataLoading } = useGuildData(guildId);
 
   const cardStyle = { background: colors.card, border: `1px solid ${colors.border}` };
   const inputStyle = { background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0", border: `1px solid ${colors.border}`, color: colors.text };
   const selectStyle = { background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0", borderColor: colors.border, color: colors.text };
 
-  const hasChanges = initial ? JSON.stringify(settings) !== JSON.stringify(initial) : false;
-
-  useEffect(() => {
-    if (!guildId) return;
-    const load = async () => {
-      setIsLoading(true);
-      const loadStart = Date.now();
-      try {
-        const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-        const headers = { Authorization: `Bearer ${session.token}` };
-
-        const [lvlRes, chRes, roRes] = await Promise.all([
-          axios.get(`/api/levels/${guildId}`, { headers }).catch(() => ({ data: null })),
-          axios.get(`/api/guilds/${guildId}/channels`, { headers }).catch(() => ({ data: [] })),
-          axios.get(`/api/guilds/${guildId}/roles`, { headers }).catch(() => ({ data: [] })),
-        ]);
-
-        setChannels(Array.isArray(chRes.data) ? chRes.data : []);
-        setRoles(Array.isArray(roRes.data) ? roRes.data : []);
-
-        const merged = { ...DEFAULT_SETTINGS, ...(lvlRes.data || {}) };
-        merged.notifications = { ...DEFAULT_SETTINGS.notifications, ...(merged.notifications || {}) };
-        merged.exclusions = { roles: [], channels: [], voiceChannels: [], ...(merged.exclusions || {}) };
-        setSettings(merged);
-        setInitial(JSON.parse(JSON.stringify(merged)));
-      } catch (e) {
-        console.error(e);
-      } finally {
-        doneLoading(setIsLoading, loadStart);
-      }
-    };
-    load();
-  }, [guildId]);
-
   const handleSave = async () => {
-    if (!guildId) return;
+    if (!guildId || readOnly) return;
     setIsSaving(true);
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      await axios.post(`/api/levels/${guildId}`, settings, { headers: { Authorization: `Bearer ${session.token}` } });
-      setInitial(JSON.parse(JSON.stringify(settings)));
+      await api.post(`/levels/${guildId}`, settings);
+      commitConfig(settings);
+      commitDirty(settings);
       toast({ title: _("✅ تم الحفظ", "✅ Saved", "✅ Enregistré") });
     } catch {
       toast({ variant: "destructive", title: _("خطأ في الحفظ", "Save Error", "Erreur d'enregistrement") });
@@ -93,6 +59,7 @@ export default function Serverlevel() {
       setIsSaving(false);
     }
   };
+  const reset = () => { if (initial) setSettings(() => initial); };
 
   const setNotif = (key: string, value: any) =>
     setSettings(s => ({ ...s, notifications: { ...s.notifications, [key]: value } }));
@@ -130,23 +97,23 @@ export default function Serverlevel() {
       return { ...s, exclusions: { ...s.exclusions, [type]: arr.includes(id) ? arr.filter(x => x !== id) : [...arr, id] } };
     });
 
-  if (isLoading) {
-    return (
-      <div className="p-6 max-w-4xl mx-auto" style={{ background: colors.bg }}>
-        <SkeletonConfig />
-      </div>
-    );
-  }
+  if (configLoading || guildDataLoading) return <PageShell maxWidth="2xl" loading />;
 
-  const textChannels = channels.filter(c => c.type === 0 || c.type === 5);
-  const voiceChannels = channels.filter(c => c.type === 2);
+  const textChannels = channels.filter(c => Number(c.type) === 0 || Number(c.type) === 5);
+  const voiceChannels = channels.filter(c => Number(c.type) === 2);
   const filteredRoles = roles.filter(r => r.name !== "@everyone");
 
   return (
-    <div dir={lang === "ar" ? "rtl" : "ltr"} className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }}>
-      <div className="p-4 md:p-6 pb-32 max-w-2xl mx-auto space-y-4">
+    <PageShell maxWidth="2xl">
+      <PageHeader
+        icon={<Trophy className="w-5 h-5" />}
+        title={_("نظام المستويات", "Level System", "Système de niveau")}
+        description={_("XP، أدوار المكافأة، الرسائل والمضاعفات لسيرفرك.", "XP, reward roles, messages and multipliers for your server.", "XP, rôles de récompense, messages et multiplicateurs.")}
+      />
 
-        {readOnly && <ReadOnlyBanner lang={lang} />}
+      <div dir={lang === "ar" ? "rtl" : "ltr"} className="space-y-4">
+
+        {readOnly && <ReadOnlyBanner />}
 
         {/* Enable Toggle */}
         <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
@@ -535,20 +502,7 @@ export default function Serverlevel() {
         </AnimatePresence>
       </div>
 
-      {/* Save Button */}
-      <AnimatePresence>
-        {hasChanges && !readOnly && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
-            className="fixed bottom-8 left-0 right-0 flex justify-center z-50 px-4">
-            <button onClick={handleSave} disabled={isSaving}
-              className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 rounded-full px-8 py-3 flex items-center gap-3 shadow-2xl transition-all active:scale-95"
-              data-testid="button-save-level">
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <div className="w-2 h-2 rounded-full bg-white animate-pulse" />}
-              <span className="text-sm font-semibold text-white">{isSaving ? _("جاري الحفظ...", "Saving...", "Enregistrement...") : _("حفظ التغييرات", "Save Changes", "Enregistrer les modifications")}</span>
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+      {!readOnly && <SaveBar dirty={hasChanges} saving={isSaving} onSave={handleSave} onReset={reset} />}
+    </PageShell>
   );
 }

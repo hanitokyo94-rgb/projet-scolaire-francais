@@ -1,13 +1,16 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "wouter";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, Plus, Trash2, Shield, X, Search, Users, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { BRAND_ORANGE } from "@/lib/brand";
 import { usePermissions } from "@/hooks/use-permissions";
-
-const ORANGE = "#E8380D";
+import MaskedAvatars from "@/components/ui/masked-avatars";
+import { useTranslation } from "@/hooks/use-translation";
+import { PageShell, PageHeader } from "@/components/dashboard";
+import { ReadOnlyBanner } from "@/components/permission-gate";
 
 const SCOPE_LABELS: Record<string, { ar: string; en: string }> = {
   manage_permissions: { ar: "إدارة الصلاحيات", en: "Manage Permissions" },
@@ -56,24 +59,13 @@ interface Assignment {
   assignedBy: string;
 }
 
-function authHeaders() {
-  const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-  return { Authorization: `Bearer ${session.token}` };
-}
-
 export default function PermissionsPage() {
   const { guildId } = useParams<{ guildId: string }>();
-  const { isDark, colors } = useAppTheme();
+  const { colors } = useAppTheme();
   const { toast } = useToast();
   const perms = usePermissions(guildId);
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
-  const isAr = lang === "ar";
-
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h as EventListener);
-    return () => window.removeEventListener("lang-change", h as EventListener);
-  }, []);
+  const readOnly = !perms.canManage("manage_permissions");
+  const { isAr } = useTranslation();
 
   const [roles, setRoles] = useState<Role[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -86,13 +78,42 @@ export default function PermissionsPage() {
 
   const [roleModal, setRoleModal] = useState<Role | "new" | null>(null);
   const [assignModal, setAssignModal] = useState(false);
+  const [manageRoleAssignments, setManageRoleAssignments] = useState<string | null>(null);
+
+  // Group assignments by dashboard role
+  const groupedAssignments = useMemo(() => {
+    const groups: Record<string, Assignment[]> = {};
+    assignments.forEach((a) => {
+      if (!groups[a.dashboardRoleId]) {
+        groups[a.dashboardRoleId] = [];
+      }
+      groups[a.dashboardRoleId].push(a);
+    });
+    return groups;
+  }, [assignments]);
+
+  const getAvatarData = (a: Assignment) => {
+    if (a.discordUserId) {
+      const m = members.find((x) => x.id === a.discordUserId);
+      return {
+        avatar: m?.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(memberName(a.discordUserId))}`,
+        name: memberName(a.discordUserId),
+      };
+    } else {
+      const roleNameStr = discordRoleName(a.discordRoleId!);
+      return {
+        avatar: `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(roleNameStr)}`,
+        name: `@${roleNameStr}`,
+      };
+    }
+  };
 
   const loadData = async () => {
     if (!guildId) return;
     try {
       const [permsRes, guildRes] = await Promise.all([
-        axios.get(`/api/guilds/${guildId}/permissions`, { headers: authHeaders() }),
-        axios.get(`/api/guilds/${guildId}`, { headers: authHeaders() }).catch(() => ({ data: { roles: [], members: [] } })),
+        api.get(`/guilds/${guildId}/permissions`),
+        api.get(`/guilds/${guildId}`).catch(() => ({ data: { roles: [], members: [] } })),
       ]);
       setRoles(permsRes.data.roles || []);
       setAssignments(permsRes.data.assignments || []);
@@ -115,7 +136,7 @@ export default function PermissionsPage() {
 
   const deleteRole = async (id: string) => {
     try {
-      await axios.delete(`/api/guilds/${guildId}/permissions/roles/${id}`, { headers: authHeaders() });
+      await api.delete(`/guilds/${guildId}/permissions/roles/${id}`);
       toast({ title: isAr ? "تم الحذف" : "Deleted" });
       loadData();
     } catch (err: any) {
@@ -125,7 +146,7 @@ export default function PermissionsPage() {
 
   const removeAssignment = async (id: string) => {
     try {
-      await axios.delete(`/api/guilds/${guildId}/permissions/assign/${id}`, { headers: authHeaders() });
+      await api.delete(`/guilds/${guildId}/permissions/assign/${id}`);
       loadData();
     } catch (err: any) {
       toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: err?.response?.data?.error });
@@ -136,36 +157,24 @@ export default function PermissionsPage() {
   const memberName = (id: string) => members.find((m) => m.id === id)?.username || id;
   const discordRoleName = (id: string) => discordRoles.find((r) => r.id === id)?.name || id;
 
-  if (isLoading || perms.isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: colors.bg }}>
-        <Loader2 className="w-6 h-6 animate-spin" style={{ color: ORANGE }} />
-      </div>
-    );
-  }
+  if (isLoading || perms.isLoading) return <PageShell maxWidth="3xl" loading />;
 
   return (
-    <div className="min-h-screen overflow-y-auto font-sans transition-colors duration-300" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
-      {/* Sticky top header with backdrop blur */}
-      <div className="sticky top-0 z-10 px-4 md:px-8 py-4 backdrop-blur-xl" style={{ background: isDark ? "rgba(17,17,17,0.75)" : "rgba(255,255,255,0.75)", borderBottom: `1px solid ${colors.border}` }}>
-        <div className={`max-w-3xl mx-auto flex flex-col gap-1.5 ${isAr ? "text-right" : "text-left"}`}>
-          <div className={`flex items-center gap-2.5 ${isAr ? "flex-row-reverse" : "flex-row"}`}>
-            <Shield className="w-6 h-6" style={{ color: ORANGE }} />
-            <h1 className="text-2xl font-bold tracking-tight">{isAr ? "إدارة الصلاحيات" : "Permissions"}</h1>
-          </div>
-          <p className="text-sm" style={{ color: colors.sub }}>
-            {isAr
-              ? "تحكّم في وصول الأعضاء لأقسام لوحة التحكم عبر أدوار مخصصة."
-              : "Control member access to dashboard sections via custom roles."}
-          </p>
-        </div>
-      </div>
+    <PageShell maxWidth="3xl">
+      <PageHeader
+        icon={<Shield className="w-5 h-5" />}
+        title={isAr ? "إدارة الصلاحيات" : "Permissions"}
+        description={isAr
+          ? "تحكّم في وصول الأعضاء لأقسام لوحة التحكم عبر أدوار مخصصة."
+          : "Control member access to dashboard sections via custom roles."}
+      />
 
-      <div className="p-4 md:p-8 pb-32">
-        <div className="max-w-3xl mx-auto space-y-8">
+      {readOnly && <ReadOnlyBanner />}
+
+      <div className="space-y-8">
           {/* Info card */}
           <div className="flex items-start gap-3.5 p-5 rounded-2xl transition-all duration-300 hover:shadow-lg" style={{ background: "rgba(232,56,13,0.06)", border: `1px solid rgba(232,56,13,0.18)` }}>
-            <Crown className="w-5 h-5 mt-0.5 shrink-0" style={{ color: ORANGE }} />
+            <Crown className="w-5 h-5 mt-0.5 shrink-0" style={{ color: BRAND_ORANGE }} />
             <p className="text-[13px] leading-relaxed" style={{ color: colors.text }}>
               {isAr
                 ? "أونر السيرفر ومن لديه صلاحية Administrator في Discord لديهم كل الصلاحيات تلقائياً. الأدوار أدناه تمنح وصولاً إضافياً للأعضاء العاديين."
@@ -180,7 +189,7 @@ export default function PermissionsPage() {
               <button
                 onClick={() => setRoleModal("new")}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-bold text-white transition-all hover:bg-orange-600 active:scale-95 shadow-md shadow-orange-500/10"
-                style={{ background: ORANGE }}
+                style={{ background: BRAND_ORANGE }}
               >
                 <Plus className="w-3.5 h-3.5" /> {isAr ? "دور جديد" : "New Role"}
               </button>
@@ -199,7 +208,7 @@ export default function PermissionsPage() {
                 >
                   <div className="flex items-center justify-between mb-3.5">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-3.5 h-3.5 rounded-full shadow-inner animate-pulse" style={{ background: role.color || ORANGE }} />
+                      <span className="w-3.5 h-3.5 rounded-full shadow-inner animate-pulse" style={{ background: role.color || BRAND_ORANGE }} />
                       <span className="font-bold text-[15px]">{role.name}</span>
                       <span className="text-[11px] px-2.5 py-0.5 rounded-full font-medium" style={{ background: colors.bg, color: colors.sub, border: `1px solid ${colors.border}` }}>
                         {LEVELS.find((l) => l.value === role.level)?.[isAr ? "ar" : "en"] || role.level}
@@ -209,7 +218,7 @@ export default function PermissionsPage() {
                       <button
                         onClick={() => setRoleModal(role)}
                         className="text-[12px] font-semibold px-3 py-1.5 rounded-xl hover:bg-orange-500/10 transition-colors"
-                        style={{ color: ORANGE }}
+                        style={{ color: BRAND_ORANGE }}
                       >
                         {isAr ? "تعديل" : "Edit"}
                       </button>
@@ -247,66 +256,62 @@ export default function PermissionsPage() {
           </section>
 
           {/* Assignments */}
-          <section className="space-y-3">
+          <section className="space-y-4">
             <div className="flex items-center justify-between" dir={isAr ? "rtl" : "ltr"}>
               <h2 className="text-[11px] font-bold uppercase tracking-widest" style={{ color: colors.sub }}>{isAr ? "التعيينات" : "Assignments"}</h2>
               <button
                 onClick={() => setAssignModal(true)}
                 disabled={roles.length === 0}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-bold text-white transition-all hover:bg-orange-600 active:scale-95 disabled:opacity-40 shadow-md shadow-orange-500/10"
-                style={{ background: ORANGE }}
+                style={{ background: BRAND_ORANGE }}
               >
                 <Plus className="w-3.5 h-3.5" /> {isAr ? "تعيين جديد" : "Assign"}
               </button>
             </div>
 
-            {assignments.length === 0 && (
+            {assignments.length === 0 ? (
               <p className="text-[13px] py-6 text-center" style={{ color: colors.sub }}>{isAr ? "لا توجد تعيينات بعد." : "No assignments yet."}</p>
-            )}
-
-            <div className="rounded-2xl overflow-hidden shadow-inner transition-all duration-300" style={{ border: assignments.length ? `1px solid ${colors.border}` : "none" }}>
-              {assignments.map((a, i) => (
-                <div
-                  key={a.id}
-                  className="flex items-center justify-between px-5 py-4 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
-                  style={{ background: colors.card, borderTop: i > 0 ? `1px solid ${colors.border}` : "none" }}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    {a.discordUserId ? (
-                      <>
-                        {(() => {
-                          const m = members.find((x) => x.id === a.discordUserId);
-                          return m?.avatar ? (
-                            <img src={m.avatar} className="w-8 h-8 rounded-full border shadow-sm" style={{ borderColor: colors.border }} alt="" />
-                          ) : (
-                            <div className="w-8 h-8 rounded-full flex items-center justify-center shadow-sm" style={{ background: "#5865F2" }}>
-                              <Users className="w-4 h-4 text-white" />
-                            </div>
-                          );
-                        })()}
-                        <span className="text-[13px] font-bold truncate" style={{ color: colors.text }}>{memberName(a.discordUserId)}</span>
-                      </>
-                    ) : (
-                      <>
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center shadow-sm" style={{ background: colors.bg, border: `1px solid ${colors.border}` }}>
-                          <span className="text-[12px] font-bold text-orange-500">@</span>
+            ) : (
+              <div className="space-y-3">
+                {roles
+                  .filter((role) => (groupedAssignments[role.id] || []).length > 0)
+                  .map((role) => {
+                    const roleAssigns = groupedAssignments[role.id] || [];
+                    const avatarsData = roleAssigns.map(getAvatarData);
+                    return (
+                      <div
+                        key={role.id}
+                        className="p-4 rounded-2xl transition-all duration-300 hover:shadow-md flex items-center justify-between gap-4"
+                        style={{ background: colors.card, border: `1px solid ${colors.border}` }}
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <span className="w-3.5 h-3.5 rounded-full shadow-inner animate-pulse shrink-0" style={{ background: role.color || BRAND_ORANGE }} />
+                          <div className="min-w-0">
+                            <h3 className="font-bold text-[14px] leading-tight mb-1" style={{ color: colors.text }}>{role.name}</h3>
+                            <p className="text-[11px] font-medium" style={{ color: colors.sub }}>
+                              {roleAssigns.length} {isAr ? "تعيينات" : "assignments"}
+                            </p>
+                          </div>
                         </div>
-                        <span className="text-[13px] font-bold truncate" style={{ color: colors.text }}>{discordRoleName(a.discordRoleId!)}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ background: colors.bg, color: colors.sub, border: `1px solid ${colors.border}` }}>{isAr ? "رول" : "Role"}</span>
-                      </>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-[12px] px-3 py-1.5 rounded-xl font-medium border" style={{ background: colors.bg, color: colors.text, borderColor: colors.border }}>{roleName(a.dashboardRoleId)}</span>
-                    <button onClick={() => removeAssignment(a.id)} className="p-2 rounded-xl hover:bg-red-500/10 transition-colors" style={{ color: "#D0524A" }}>
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+
+                        <div className="flex items-center gap-4 sm:gap-6 overflow-visible relative shrink-0">
+                          <div className="overflow-visible relative flex items-center min-h-[48px] py-1">
+                            <MaskedAvatars avatars={avatarsData} size={36} border={3} column={22} ringed={true} max={5} />
+                          </div>
+                          <button
+                            onClick={() => setManageRoleAssignments(role.id)}
+                            className="text-[12px] font-semibold px-4 py-2 rounded-xl hover:bg-orange-500/10 transition-colors shrink-0 border"
+                            style={{ color: BRAND_ORANGE, borderColor: `rgba(232, 56, 13, 0.15)` }}
+                          >
+                            {isAr ? "إدارة" : "Manage"}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
           </section>
-        </div>
       </div>
 
       <AnimatePresence>
@@ -334,8 +339,89 @@ export default function PermissionsPage() {
             onSaved={() => { setAssignModal(false); loadData(); }}
           />
         )}
+        {manageRoleAssignments && (() => {
+          const role = roles.find((r) => r.id === manageRoleAssignments);
+          const roleAssigns = assignments.filter((a) => a.dashboardRoleId === manageRoleAssignments);
+          if (!role) return null;
+          return (
+            <ModalShell onClose={() => setManageRoleAssignments(null)} colors={colors}>
+              <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: `1px solid ${colors.border}` }}>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full" style={{ background: role.color || BRAND_ORANGE }} />
+                  <h3 className="font-semibold">{isAr ? `تعيينات ${role.name}` : `Assignments for ${role.name}`}</h3>
+                </div>
+                <button onClick={() => setManageRoleAssignments(null)}><X className="w-5 h-5" style={{ color: colors.sub }} /></button>
+              </div>
+              <div className="px-5 py-4 space-y-3 overflow-y-auto max-h-[50vh]" dir={isAr ? "rtl" : "ltr"}>
+                {roleAssigns.length === 0 ? (
+                  <p className="text-[13px] py-6 text-center" style={{ color: colors.sub }}>
+                    {isAr ? "لا توجد تعيينات لهذا الدور." : "No assignments for this role."}
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {roleAssigns.map((a) => (
+                      <div
+                        key={a.id}
+                        className="flex items-center justify-between p-3 rounded-xl border transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                        style={{ background: colors.bg, borderColor: colors.border }}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          {a.discordUserId ? (
+                            <>
+                              {(() => {
+                                const m = members.find((x) => x.id === a.discordUserId);
+                                return m?.avatar ? (
+                                  <img src={m.avatar} className="w-8 h-8 rounded-full border shadow-sm" style={{ borderColor: colors.border }} alt="" />
+                                ) : (
+                                  <div className="w-8 h-8 rounded-full flex items-center justify-center shadow-sm" style={{ background: "#5865F2" }}>
+                                    <Users className="w-4 h-4 text-white" />
+                                  </div>
+                                );
+                              })()}
+                              <span className="text-[13px] font-bold truncate" style={{ color: colors.text }}>{memberName(a.discordUserId)}</span>
+                            </>
+                          ) : (
+                            <>
+                              <div className="w-8 h-8 rounded-full flex items-center justify-center shadow-sm" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
+                                <span className="text-[12px] font-bold text-orange-500">@</span>
+                              </div>
+                              <span className="text-[13px] font-bold truncate" style={{ color: colors.text }}>{discordRoleName(a.discordRoleId!)}</span>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ background: colors.card, color: colors.sub, border: `1px solid ${colors.border}` }}>{isAr ? "رول" : "Role"}</span>
+                            </>
+                          )}
+                        </div>
+                        <button
+                          onClick={async () => {
+                            await removeAssignment(a.id);
+                            const updatedAssigns = assignments.filter((x) => x.dashboardRoleId === manageRoleAssignments && x.id !== a.id);
+                            if (updatedAssigns.length === 0) {
+                              setManageRoleAssignments(null);
+                            }
+                          }}
+                          className="p-2 rounded-xl hover:bg-red-500/10 transition-colors shrink-0"
+                          style={{ color: "#D0524A" }}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="px-5 py-4 flex" style={{ borderTop: `1px solid ${colors.border}` }}>
+                <button
+                  onClick={() => setManageRoleAssignments(null)}
+                  className="flex-1 py-2.5 rounded-xl text-[14px] font-medium"
+                  style={{ background: colors.bg, color: colors.text }}
+                >
+                  {isAr ? "إغلاق" : "Close"}
+                </button>
+              </div>
+            </ModalShell>
+          );
+        })()}
       </AnimatePresence>
-    </div>
+    </PageShell>
   );
 }
 
@@ -372,7 +458,7 @@ function RoleModal({
   const { toast } = useToast();
   const [name, setName] = useState(role?.name || "");
   const [level, setLevel] = useState(role?.level || "custom");
-  const [color, setColor] = useState(role?.color || ORANGE);
+  const [color, setColor] = useState(role?.color || BRAND_ORANGE);
   const [selected, setSelected] = useState<Set<string>>(new Set(role?.permissions || []));
   const [saving, setSaving] = useState(false);
 
@@ -395,9 +481,9 @@ function RoleModal({
     try {
       const body = { name: name.trim(), level, color, permissions: Array.from(selected) };
       if (role) {
-        await axios.put(`/api/guilds/${guildId}/permissions/roles/${role.id}`, body, { headers: authHeaders() });
+        await api.put(`/guilds/${guildId}/permissions/roles/${role.id}`, body);
       } else {
-        await axios.post(`/api/guilds/${guildId}/permissions/roles`, body, { headers: authHeaders() });
+        await api.post(`/guilds/${guildId}/permissions/roles`, body);
       }
       toast({ title: isAr ? "تم الحفظ" : "Saved" });
       onSaved();
@@ -454,10 +540,10 @@ function RoleModal({
                   onClick={() => toggle(scope)}
                   disabled={locked}
                   className="flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-colors disabled:opacity-60"
-                  style={{ background: checked ? "rgba(232,56,13,0.10)" : colors.bg, border: `1px solid ${checked ? ORANGE : colors.border}` }}
+                  style={{ background: checked ? "rgba(232,56,13,0.10)" : colors.bg, border: `1px solid ${checked ? BRAND_ORANGE : colors.border}` }}
                 >
                   <span style={{ color: colors.text }}>{SCOPE_LABELS[scope]?.[isAr ? "ar" : "en"] || scope}</span>
-                  <span className="w-4 h-4 rounded-md flex items-center justify-center" style={{ background: checked ? ORANGE : "transparent", border: checked ? "none" : `1.5px solid ${colors.border}` }}>
+                  <span className="w-4 h-4 rounded-md flex items-center justify-center" style={{ background: checked ? BRAND_ORANGE : "transparent", border: checked ? "none" : `1.5px solid ${colors.border}` }}>
                     {checked && <span className="text-white text-[10px]">✓</span>}
                   </span>
                 </button>
@@ -468,7 +554,7 @@ function RoleModal({
       </div>
       <div className="px-5 py-4 flex gap-2" style={{ borderTop: `1px solid ${colors.border}` }}>
         <button onClick={onClose} className="flex-1 py-2.5 rounded-xl text-[14px] font-medium" style={{ background: colors.bg, color: colors.text }}>{isAr ? "إلغاء" : "Cancel"}</button>
-        <button onClick={save} disabled={saving} className="flex-1 py-2.5 rounded-xl text-[14px] font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50" style={{ background: ORANGE }}>
+        <button onClick={save} disabled={saving} className="flex-1 py-2.5 rounded-xl text-[14px] font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50" style={{ background: BRAND_ORANGE }}>
           {saving && <Loader2 className="w-4 h-4 animate-spin" />} {isAr ? "حفظ" : "Save"}
         </button>
       </div>
@@ -507,11 +593,11 @@ function AssignModal({
     if (!targetId || !dashboardRoleId) { toast({ variant: "destructive", title: isAr ? "اختر عضواً ودوراً" : "Pick a target and role" }); return; }
     setSaving(true);
     try {
-      await axios.post(`/api/guilds/${guildId}/permissions/assign`, {
+      await api.post(`/guilds/${guildId}/permissions/assign`, {
         discordUserId: tab === "user" ? targetId : null,
         discordRoleId: tab === "role" ? targetId : null,
         dashboardRoleId,
-      }, { headers: authHeaders() });
+      });
       toast({ title: isAr ? "تم التعيين" : "Assigned" });
       onSaved();
     } catch (err: any) {
@@ -535,7 +621,7 @@ function AssignModal({
               key={tb}
               onClick={() => { setTab(tb); setTargetId(""); setSearch(""); }}
               className="flex-1 py-2 rounded-lg text-[13px] font-medium transition-colors"
-              style={{ background: tab === tb ? colors.card : "transparent", color: tab === tb ? ORANGE : colors.sub }}
+              style={{ background: tab === tb ? colors.card : "transparent", color: tab === tb ? BRAND_ORANGE : colors.sub }}
             >
               {tb === "user" ? (isAr ? "مستخدم" : "User") : (isAr ? "رول Discord" : "Discord Role")}
             </button>
@@ -558,7 +644,7 @@ function AssignModal({
               key={item.id}
               onClick={() => setTargetId(item.id)}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors"
-              style={{ background: targetId === item.id ? "rgba(232,56,13,0.10)" : "transparent", border: `1px solid ${targetId === item.id ? ORANGE : "transparent"}` }}
+              style={{ background: targetId === item.id ? "rgba(232,56,13,0.10)" : "transparent", border: `1px solid ${targetId === item.id ? BRAND_ORANGE : "transparent"}` }}
             >
               {tab === "user" && (
                 item.avatar
@@ -585,7 +671,7 @@ function AssignModal({
       </div>
       <div className="px-5 py-4 flex gap-2" style={{ borderTop: `1px solid ${colors.border}` }}>
         <button onClick={onClose} className="flex-1 py-2.5 rounded-xl text-[14px] font-medium" style={{ background: colors.bg, color: colors.text }}>{isAr ? "إلغاء" : "Cancel"}</button>
-        <button onClick={save} disabled={saving} className="flex-1 py-2.5 rounded-xl text-[14px] font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50" style={{ background: ORANGE }}>
+        <button onClick={save} disabled={saving} className="flex-1 py-2.5 rounded-xl text-[14px] font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50" style={{ background: BRAND_ORANGE }}>
           {saving && <Loader2 className="w-4 h-4 animate-spin" />} {isAr ? "تعيين" : "Assign"}
         </button>
       </div>

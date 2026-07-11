@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { getSession } from "@/lib/auth";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { PLANS, ERROR_MSGS, formatDate, daysLeft, type Step, type CreditsProps } from "./constants";
 import { ServerSelect } from "./components/ServerSelect";
@@ -35,7 +35,7 @@ export default function Credits({ agentData, lang }: CreditsProps) {
       : [];
     setGuilds(stored);
     if (!stored.length && session?.token) {
-      axios.get("/api/guilds", { headers: { Authorization: `Bearer ${session.token}` } })
+      api.get("/guilds")
         .then(r => {
           const list = Array.isArray(r.data) ? r.data : [];
           setGuilds(list);
@@ -63,10 +63,9 @@ export default function Credits({ agentData, lang }: CreditsProps) {
     setExistingSub(null);
     setFreeTrial(null);
     try {
-      const headers = { Authorization: `Bearer ${session?.token}` };
       const [subRes, freeRes] = await Promise.allSettled([
-        axios.get(`/api/subscriptions/${selectedGuildId}`, { headers }),
-        axios.get(`/api/free-trial/${selectedGuildId}`, { headers }),
+        api.get(`/subscriptions/${selectedGuildId}`),
+        api.get(`/free-trial/${selectedGuildId}`),
       ]);
       const sub = subRes.status === "fulfilled" ? subRes.value.data?.subscription : null;
       const trial = freeRes.status === "fulfilled" ? freeRes.value.data?.trial : null;
@@ -97,9 +96,7 @@ export default function Credits({ agentData, lang }: CreditsProps) {
       const isTrlCode = trimmedCode.startsWith("TRL-");
       if (isTrlCode) {
         try {
-          const freeCheck = await axios.get(`/api/free-trial/code/${trimmedCode}`, {
-            headers: { Authorization: `Bearer ${session?.token}` }
-          });
+          const freeCheck = await api.get(`/free-trial/code/${trimmedCode}`);
           const trialEntry = freeCheck.data?.trial;
           if (trialEntry && trialEntry.activated) {
             setCodeError(isAr ? "أخذت رمز هذه الفترة التجريبية سابقاً وتم تفعيله مسبقاً" : "This trial code has already been redeemed previously");
@@ -113,11 +110,11 @@ export default function Credits({ agentData, lang }: CreditsProps) {
           }
         } catch {}
       }
-      const res = await axios.post("/api/subscriptions/redeem", {
+      const res = await api.post("/subscriptions/redeem", {
         code: trimmedCode,
         guildId: selectedGuildId,
         guildName: guild?.name || selectedGuildId,
-      }, { headers: { Authorization: `Bearer ${session?.token}` } });
+      });
       setActivatedSub(res.data.subscription);
       setStep("success");
     } catch (err: any) {
@@ -138,10 +135,9 @@ export default function Credits({ agentData, lang }: CreditsProps) {
     setTrialError("");
     const guild = guilds.find(g => g.id === selectedGuildId);
     try {
-      const res = await axios.post(
-        `/api/free-trial/${selectedGuildId}/activate`,
-        { guildName: guild?.name || selectedGuildId },
-        { headers: { Authorization: `Bearer ${session?.token}` } }
+      const res = await api.post(
+        `/free-trial/${selectedGuildId}/activate`,
+        { guildName: guild?.name || selectedGuildId }
       );
       setActivatedSub(res.data.subscription);
       setStep("success");

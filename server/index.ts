@@ -451,8 +451,9 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
 
   // Ensure the subscription plans referenced by subscriptions.plan_code (FK) exist.
   try {
-    const { seedPlans } = await import("./db/postgres/schema/seed.js");
+    const { seedPlans, seedBilling } = await import("./db/postgres/schema/seed.js");
     await seedPlans();
+    await seedBilling();
   } catch (err) {
     getLogger().error({ err }, "seed_plans_error");
   }

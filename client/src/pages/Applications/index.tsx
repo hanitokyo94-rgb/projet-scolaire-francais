@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams } from "wouter";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -8,15 +8,18 @@ import { ReadOnlyBanner } from "@/components/permission-gate";
 import { Switch } from "@/components/ui/switch";
 import { SmartTextarea } from "@/components/ui/smart-textarea";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
-import { createPortal } from "react-dom";
 import {
-  ClipboardList, Plus, Trash2, ShieldCheck, Users, Settings2,
-  Send, ChevronDown, Check, Loader2, Search, Hash,
+  ClipboardList, Plus, Trash2, Users, Settings2,
+  Send, Loader2, Hash,
   Lock, UserCheck, UserX, MessageSquare, AlertCircle,
   FileText, Sparkles, Save,
 } from "lucide-react";
+import { PageShell, PageHeader, SectionCard } from "@/components/dashboard";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { useTranslation } from "@/hooks/use-translation";
+import { BRAND_ORANGE } from "@/lib/brand";
 
-const O = "#E8380D";
+const O = BRAND_ORANGE;
 
 interface Question {
   id: string;
@@ -52,136 +55,6 @@ const PLACEHOLDERS = [
   { value: "{manager}", descAr: "منشن المسؤول", descEn: "Manager mention" },
   { value: "{reason}", descAr: "سبب الرفض", descEn: "Rejection reason" },
 ];
-
-// ─── CustomSelect — identical pattern to ServerLogs ────────────────────────
-interface SelectOption {
-  value: string;
-  label: string;
-  icon?: React.ReactNode;
-  disabled?: boolean;
-}
-
-function CustomSelect({
-  value, onChange, options, disabled, placeholder,
-  searchable = true, searchPlaceholder, emptyLabel, isAr,
-}: {
-  value: string; onChange: (val: string) => void; options: SelectOption[];
-  disabled?: boolean; placeholder?: string; searchable?: boolean;
-  searchPlaceholder?: string; emptyLabel?: string; isAr?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-  const selected = options.find((o) => o.value === value);
-  const filtered = useMemo(() => {
-    if (!query.trim()) return options;
-    return options.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase()));
-  }, [options, query]);
-
-  const updatePosition = () => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const openUpward = spaceBelow < 320 && rect.top > 320;
-    setCoords({ top: openUpward ? rect.top - 328 : rect.bottom + 8, left: rect.left, width: rect.width });
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    updatePosition();
-    const h = () => updatePosition();
-    window.addEventListener("scroll", h, true);
-    window.addEventListener("resize", h);
-    return () => { window.removeEventListener("scroll", h, true); window.removeEventListener("resize", h); };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleClick = (e: MouseEvent) => {
-      if (triggerRef.current?.contains(e.target as Node) || panelRef.current?.contains(e.target as Node)) return;
-      setOpen(false);
-    };
-    const handleKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", handleClick);
-    document.addEventListener("keydown", handleKey);
-    return () => { document.removeEventListener("mousedown", handleClick); document.removeEventListener("keydown", handleKey); };
-  }, [open]);
-
-  useEffect(() => {
-    if (open && searchable) requestAnimationFrame(() => searchRef.current?.focus());
-    if (!open) setQuery("");
-  }, [open, searchable]);
-
-  return (
-    <>
-      <button ref={triggerRef} type="button" disabled={disabled}
-        onClick={() => setOpen((o) => !o)}
-        className={[
-          "group w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold outline-none transition-all",
-          "bg-[var(--app-surface-hover)] text-[var(--app-text)]",
-          disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-[#E8380D]/50",
-          open ? "border-[#E8380D] ring-2 ring-[#E8380D]/15" : "border-[var(--app-border)]",
-        ].join(" ")}>
-        <span className="flex items-center gap-2 min-w-0 truncate">
-          {selected?.icon}
-          <span className={`truncate ${!selected ? "text-[var(--app-muted)] font-normal" : ""}`}>
-            {selected ? selected.label : (placeholder ?? "")}
-          </span>
-        </span>
-        <ChevronDown className={`w-4 h-4 flex-shrink-0 text-[var(--app-muted)] transition-transform duration-200 ${open ? "rotate-180 text-[#E8380D]" : ""}`} />
-      </button>
-
-      {open && createPortal(
-        <AnimatePresence>
-          <motion.div ref={panelRef}
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.14 }}
-            style={{ position: "fixed", top: coords.top, left: coords.left, width: coords.width, zIndex: 9999 }}
-            className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] shadow-2xl shadow-black/30 overflow-hidden flex flex-col">
-            {searchable && (
-              <div className="p-2 border-b border-[var(--app-border)] flex-shrink-0">
-                <div className="relative">
-                  <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 left-3 text-[var(--app-muted)]" />
-                  <input ref={searchRef} value={query} onChange={(e) => setQuery(e.target.value)}
-                    placeholder={searchPlaceholder ?? (isAr ? "بحث..." : "Search...")}
-                    className="w-full bg-[var(--app-surface-hover)] border border-[var(--app-border)] rounded-lg pl-9 pr-3 py-2 text-sm text-[var(--app-text)] outline-none focus:border-[#E8380D]/50" />
-                </div>
-              </div>
-            )}
-            <div className="overflow-y-auto py-1.5 px-1.5 max-h-[260px]">
-              {filtered.length === 0 ? (
-                <div className="px-3 py-6 text-center text-xs text-[var(--app-muted)]">
-                  {emptyLabel ?? (isAr ? "لا توجد نتائج" : "No results found")}
-                </div>
-              ) : (
-                filtered.map((opt) => {
-                  const isSel = opt.value === value;
-                  return (
-                    <button key={opt.value || "__none__"} type="button" disabled={opt.disabled}
-                      onClick={() => { if (opt.disabled) return; onChange(opt.value); setOpen(false); }}
-                      className={[
-                        "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition-colors mb-0.5",
-                        isSel ? "bg-[#E8380D] text-white" : opt.disabled ? "opacity-40 cursor-not-allowed text-[var(--app-text)]" : "text-[var(--app-text)] hover:bg-[var(--app-surface-hover)]",
-                      ].join(" ")}>
-                      <span className="flex items-center gap-2 min-w-0 flex-1 truncate">{opt.icon}<span className="truncate">{opt.label}</span></span>
-                      {isSel && <Check className="w-4 h-4 flex-shrink-0" />}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </motion.div>
-        </AnimatePresence>,
-        document.body
-      )}
-    </>
-  );
-}
 
 // ─── RolePill ──────────────────────────────────────────────────────────────
 function RolePill({ id, name, onRemove, variant = "default", readOnly }: {
@@ -222,7 +95,7 @@ function MultiRolePicker({ label, desc, roles, selected, onChange, variant = "de
         {desc && <p className="text-[10px] text-[var(--app-muted)] mt-0.5">{desc}</p>}
       </div>
       {!readOnly && (
-        <CustomSelect value="" isAr={isAr}
+        <CustomSelect value=""
           onChange={(val) => { if (val && !selected.includes(val)) onChange([...selected, val]); }}
           placeholder={isAr ? "إضافة رتبة..." : "Add role..."}
           options={roles.filter((r) => !selected.includes(r.id)).map((r) => ({ value: r.id, label: r.name }))} />
@@ -241,25 +114,6 @@ function MultiRolePicker({ label, desc, roles, selected, onChange, variant = "de
     </div>
   );
 }
-
-// ─── SectionCard — same as ServerLogs card pattern ─────────────────────────
-function SectionCard({ icon: Icon, title, children, accent }: {
-  icon: React.ElementType; title: string; children: React.ReactNode; accent?: boolean;
-}) {
-  return (
-    <div className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] overflow-hidden"
-      style={{ boxShadow: accent ? `inset 0 2px 0 0 ${O}` : undefined }}>
-      <div className="flex items-center gap-2.5 px-5 py-3.5 border-b border-[var(--app-border)]">
-        <div className="p-1.5 rounded-lg shrink-0" style={{ background: `${O}12` }}>
-          <Icon className="w-3.5 h-3.5" style={{ color: O }} />
-        </div>
-        <h3 className="text-sm font-semibold text-[var(--app-text)]">{title}</h3>
-      </div>
-      <div className="p-5">{children}</div>
-    </div>
-  );
-}
-
 // ─── Main Export ───────────────────────────────────────────────────────────
 export default function ApplicationsPage() {
   const { guildId } = useParams<{ guildId: string }>();
@@ -267,14 +121,7 @@ export default function ApplicationsPage() {
   const perms = usePermissions(guildId);
   const readOnly = !perms.canManage("manage_applications");
 
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
-  const isAr = lang === "ar";
-  const _ = (ar: string, en: string) => (isAr ? ar : en);
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h as EventListener);
-    return () => window.removeEventListener("lang-change", h as EventListener);
-  }, []);
+  const { isAr, _ } = useTranslation();
 
   const [panels, setPanels] = useState<Panel[]>([]);
   const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
@@ -289,11 +136,6 @@ export default function ApplicationsPage() {
     [panels, activePanelId]
   );
 
-  function authHeaders() {
-    const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-    return { Authorization: `Bearer ${session.token}` };
-  }
-
   useEffect(() => {
     if (!guildId) return;
     let cancelled = false;
@@ -301,9 +143,9 @@ export default function ApplicationsPage() {
       setIsLoading(true);
       try {
         const [configRes, channelsRes, rolesRes] = await Promise.all([
-          axios.get(`/api/applications/${guildId}`, { headers: authHeaders() }),
-          axios.get(`/api/guilds/${guildId}/channels`, { headers: authHeaders() }),
-          axios.get(`/api/guilds/${guildId}/roles`, { headers: authHeaders() }),
+          api.get(`/applications/${guildId}`),
+          api.get(`/guilds/${guildId}/channels`),
+          api.get(`/guilds/${guildId}/roles`),
         ]);
         if (cancelled) return;
         const ps = configRes.data.panels || [];
@@ -325,10 +167,9 @@ export default function ApplicationsPage() {
     if (readOnly) return;
     try {
       setIsSaving(true);
-      const res = await axios.post(
-        "/api/applications/update",
-        { guildId, settings: { panels: updatedPanels } },
-        { headers: authHeaders() }
+      const res = await api.post(
+        "/applications/update",
+        { guildId, settings: { panels: updatedPanels } }
       );
       setPanels(res.data.config.panels);
       toast({ title: _("تم الحفظ بنجاح", "Settings saved successfully") });
@@ -343,7 +184,7 @@ export default function ApplicationsPage() {
     if (readOnly) return;
     try {
       setIsSendingPanel(panelId);
-      await axios.post("/api/applications/send-panel", { guildId, panelId }, { headers: authHeaders() });
+      await api.post("/applications/send-panel", { guildId, panelId });
       toast({ title: _("تم إرسال اللوحة", "Panel sent successfully") });
     } catch (err: any) {
       toast({ variant: "destructive", title: _("خطأ في الإرسال", "Send failed"), description: err.message });
@@ -417,43 +258,18 @@ export default function ApplicationsPage() {
     "focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500/40 " +
     "border border-[var(--app-border)] bg-[var(--app-surface-hover)] text-[var(--app-text)]";
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#E8380D]" />
-      </div>
-    );
-  }
+  if (isLoading) return <PageShell maxWidth="5xl" loading />;
 
   return (
-    <div
-      className={`p-6 max-w-6xl mx-auto space-y-6 ${isAr ? "rtl" : "ltr"}`}
-      style={{ textAlign: isAr ? "right" : "left" }}
-    >
-      {readOnly && <ReadOnlyBanner />}
-
-      {/* ── Header (matches ServerLogs header style) ── */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-6">
-        <div className="flex items-start gap-4">
-          <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
-            style={{ background: `${O}12` }}
-          >
-            <ClipboardList className="w-6 h-6" style={{ color: O }} />
-          </div>
-          <div>
-            <h1 className="text-xl font-extrabold text-[var(--app-text)] tracking-tight">
-              {_("نظام التقديمات", "Applications System")}
-            </h1>
-            <p className="text-[var(--app-muted)] text-sm mt-1 max-w-xl leading-relaxed">
-              {_(
-                "أنشئ وأدر نماذج تقديمات متعددة مع أسئلة مخصصة وقنوات مراجعة وإجراءات قبول/رفض آلية.",
-                "Create and manage multiple application forms with custom questions, review channels, and automated accept/reject actions."
-              )}
-            </p>
-          </div>
-        </div>
-        {!readOnly && (
+    <PageShell maxWidth="5xl">
+      <PageHeader
+        title={_("نظام التقديمات", "Applications System")}
+        description={_(
+          "أنشئ وأدر نماذج تقديمات متعددة مع أسئلة مخصصة وقنوات مراجعة وإجراءات قبول/رفض آلية.",
+          "Create and manage multiple application forms with custom questions, review channels, and automated accept/reject actions."
+        )}
+        icon={<ClipboardList className="w-5 h-5" />}
+        actions={!readOnly ? (
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               type="button"
@@ -474,8 +290,10 @@ export default function ApplicationsPage() {
               {_("حفظ", "Save")}
             </button>
           </div>
-        )}
-      </div>
+        ) : undefined}
+      />
+
+      {readOnly && <ReadOnlyBanner />}
 
       {/* ── Empty State ── */}
       {panels.length === 0 ? (
@@ -601,7 +419,7 @@ export default function ApplicationsPage() {
               </div>
 
               {/* ── Card 1: General Settings ── */}
-              <SectionCard icon={Settings2} title={_("الإعدادات العامة", "General Settings")} accent>
+              <SectionCard icon={<Settings2 className="w-3.5 h-3.5" />} iconColor={O} title={_("الإعدادات العامة", "General Settings")} accent>
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -619,7 +437,6 @@ export default function ApplicationsPage() {
                         {_("قناة نشر رسالة التقديم", "Apply Channel")}
                       </label>
                       <CustomSelect
-                        isAr={isAr}
                         value={activePanel.channelId || ""}
                         onChange={(val) => updateActivePanel("channelId", val)}
                         placeholder={_("اختر قناة...", "Select channel...")}
@@ -638,7 +455,6 @@ export default function ApplicationsPage() {
                         {_("قناة مراجعة التقديمات", "Review Channel")}
                       </label>
                       <CustomSelect
-                        isAr={isAr}
                         value={activePanel.reviewChannelId || ""}
                         onChange={(val) => updateActivePanel("reviewChannelId", val)}
                         placeholder={_("اختر قناة...", "Select channel...")}
@@ -672,7 +488,7 @@ export default function ApplicationsPage() {
               </SectionCard>
 
               {/* ── Card 2: Roles & Permissions ── */}
-              <SectionCard icon={Users} title={_("الرتب والصلاحيات", "Roles & Permissions")}>
+              <SectionCard icon={<Users className="w-3.5 h-3.5" />} iconColor={O} title={_("الرتب والصلاحيات", "Roles & Permissions")}>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                   <MultiRolePicker
                     label={_("مسؤولو المراجعة", "Reviewers")}
@@ -699,7 +515,7 @@ export default function ApplicationsPage() {
               </SectionCard>
 
               {/* ── Card 3: Accept & Reject Actions ── */}
-              <SectionCard icon={UserCheck} title={_("إجراءات القبول والرفض", "Accept & Reject Actions")}>
+              <SectionCard icon={<UserCheck className="w-3.5 h-3.5" />} iconColor={O} title={_("إجراءات القبول والرفض", "Accept & Reject Actions")}>
                 <div className="space-y-5">
 
                   {/* On Accept */}
@@ -839,7 +655,8 @@ export default function ApplicationsPage() {
 
               {/* ── Card 4: Questions Builder ── */}
               <SectionCard
-                icon={FileText}
+                icon={<FileText className="w-3.5 h-3.5" />}
+                iconColor={O}
                 title={_(
                   `أسئلة النموذج (${activePanel.questions.length}/5)`,
                   `Form Questions (${activePanel.questions.length}/5)`
@@ -881,7 +698,6 @@ export default function ApplicationsPage() {
                             <div className="flex gap-2 flex-wrap">
                               <div style={{ width: 155 }}>
                                 <CustomSelect
-                                  isAr={isAr}
                                   value={q.type}
                                   onChange={(val) => updateQuestion(q.id, "type", val)}
                                   searchable={false}
@@ -893,7 +709,6 @@ export default function ApplicationsPage() {
                               </div>
                               <div style={{ width: 130 }}>
                                 <CustomSelect
-                                  isAr={isAr}
                                   value={q.required ? "required" : "optional"}
                                   onChange={(val) => updateQuestion(q.id, "required", val === "required")}
                                   searchable={false}
@@ -945,6 +760,6 @@ export default function ApplicationsPage() {
           )}
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

@@ -1,4 +1,4 @@
-export const ORANGE = "#E8380D";
+export { BRAND_ORANGE as ORANGE } from "@/lib/brand";
 
 export const PERSONALITIES = [
   { id: "friendly",      label: "Friendly",       labelAr: "ودود",           labelFr: "Amical",           desc: "Warm, helpful, and encouraging",              descAr: "دافئ ومفيد ومشجع",              descFr: "Chaleureux, serviable et encourageant" },

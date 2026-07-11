@@ -375,9 +375,10 @@ const themeMap: Record<string, "light" | "dark"> = { light: "light", dark: "dark
 export default function SettingsPage({ onClose }: { onClose?: () => void }) {
   const [activeTab, setActiveTab] = useState("Appearance");
   const [selectedColor, setSelectedColor] = useState("orange");
-  const [interfaceTheme, setInterfaceTheme] = useState(
-    () => localStorage.getItem("app-theme") === "dark" || document.documentElement.getAttribute("data-app-theme") === "dark" ? "dark" : "light"
-  );
+  const [interfaceTheme, setInterfaceTheme] = useState(() => {
+    const saved = localStorage.getItem("app-theme");
+    return saved === null ? "dark" : saved;
+  });
   const [transparentSidebar, setTransparentSidebar] = useState(false);
   const [sidebarFeature, setSidebarFeature] = useState("recent");
   const [fontStyle, setFontStyle] = useState("default");
@@ -387,9 +388,10 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
   const [contentWidth, setContentWidth] = useState(
     () => localStorage.getItem("content-width") || "960px"
   );
-  const [isDark, setIsDark] = useState(
-    () => localStorage.getItem("app-theme") === "dark" || document.documentElement.getAttribute("data-app-theme") === "dark"
-  );
+  const [isDark, setIsDark] = useState(() => {
+    const saved = localStorage.getItem("app-theme");
+    return saved === null ? true : saved === "dark";
+  });
 
   const session = getSession();
   const user = session?.user;

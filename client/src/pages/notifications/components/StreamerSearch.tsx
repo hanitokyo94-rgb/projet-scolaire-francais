@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Loader2, Users, AtSign } from "lucide-react";
+import { api } from "@/lib/api";
 
 interface StreamerResult {
   id: string;
@@ -43,11 +44,8 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
     setError(null);
     setManualMode(false);
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      const r = await fetch(`/api/notifications/${platform}/search?q=${encodeURIComponent(q)}`, {
-        headers: { Authorization: `Bearer ${session.token}` },
-      });
-      const data = await r.json();
+      const r = await api.get(`/notifications/${platform}/search?q=${encodeURIComponent(q)}`);
+      const data = r.data;
       if (Array.isArray(data)) {
         setResults(data);
       } else {

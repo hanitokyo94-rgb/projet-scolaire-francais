@@ -1,6 +1,7 @@
 export { AIConversationSchema } from "./ai-conversation.schema.js";
 export { AIMessageBucketSchema } from "./ai-message.schema.js";
 export { UsageEventSchema } from "./usage-event.schema.js";
+export { BillingNotificationSchema } from "./billing-notification.schema.js";
 export { AuditLogSchema } from "./audit-log.schema.js";
 export { NotificationHistorySchema } from "./notification-history.schema.js";
 export { TicketTranscriptSchema } from "./ticket-transcript.schema.js";

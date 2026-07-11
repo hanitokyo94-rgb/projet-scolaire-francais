@@ -1,14 +1,13 @@
 import { useState, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { getSession } from "@/lib/auth";
-import axios from "axios";
+import { api } from "@/lib/api";
 import UserOverview from "../UserOverview";
 import ServerWelcome from "../../ServerWelcome";
 import Overview from "../overview";
 import Credits from "../subscriptions";
 import Settings from "../Settings";
-import RollbackServer from "../RollbackServer";
-import ProModal, { isProModalSkipped } from "../pro";
+import ProModal, { isProModalSkipped } from "../pro-page";
 
 const ORANGE = "#E8380D";
 const BG = "#FFFFFF";
@@ -23,12 +22,14 @@ export default function DashboardPage() {
   const [agentData, setAgentData] = useState<any>(null);
   const [serverData, setServerData] = useState<any>(null);
   const [showProModal, setShowProModal] = useState(false);
-  const [pageBg, setPageBg] = useState(() =>
-    localStorage.getItem("app-theme") === "dark" ? "#111111" : LIGHT
-  );
-  const [pageText, setPageText] = useState(() =>
-    localStorage.getItem("app-theme") === "dark" ? "#F5F5F5" : DARK
-  );
+  const [pageBg, setPageBg] = useState(() => {
+    const saved = localStorage.getItem("app-theme");
+    return saved === null || saved === "dark" ? "#111111" : LIGHT;
+  });
+  const [pageText, setPageText] = useState(() => {
+    const saved = localStorage.getItem("app-theme");
+    return saved === null || saved === "dark" ? "#F5F5F5" : DARK;
+  });
 
   useEffect(() => {
     const handler = (e: any) => {
@@ -62,12 +63,11 @@ export default function DashboardPage() {
         const session = getSession();
         if (!session?.token) return;
 
-        const headers = { Authorization: `Bearer ${session.token}` };
-        const agentRes = await axios.get('/api/agent-overview', { headers });
+        const agentRes = await api.get('/agent-overview');
         setAgentData(agentRes.data);
-        
+
         if (guildId) {
-          const serverRes = await axios.get(`/api/server-overview/${guildId}`, { headers });
+          const serverRes = await api.get(`/server-overview/${guildId}`);
           setServerData(serverRes.data);
         }
       } catch (err) {
@@ -77,10 +77,10 @@ export default function DashboardPage() {
     fetchData();
   }, [guildId]);
 
-  const isSettingsPage = location.includes("/settings") || location.includes("/notifications");
-  const isCreditsPage = location.includes("/membership");
-  const isRollbackPage = location.includes("/rollbackserver");
-  const isServerOverviewPage = location.includes("/overview");
+  const normalizedPath = location.replace(/\/+$/, "") || "/";
+  const isSettingsPage = normalizedPath === "/dashboard/settings" || normalizedPath === "/settings" || normalizedPath === "/notifications";
+  const isCreditsPage = normalizedPath === "/dashboard/membership";
+  const isServerOverviewPage = guildId ? normalizedPath === `/dashboard/${guildId}/overview` : false;
 
   return (
     <>
@@ -97,8 +97,6 @@ export default function DashboardPage() {
             <Settings lang={lang} />
           ) : isCreditsPage ? (
             <Credits agentData={agentData} lang={lang} />
-          ) : isRollbackPage ? (
-            <RollbackServer />
           ) : guildId && isServerOverviewPage ? (
             <ServerWelcome serverData={serverData} lang={lang} />
           ) : guildId ? (

@@ -13,7 +13,7 @@ import {
   SlidersHorizontal, List, Clock, PowerOff, ChevronDown,
   FileText
 } from "lucide-react";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { SmartTextarea } from "@/components/ui/smart-textarea";
 import {
@@ -155,12 +155,10 @@ export default function TicketPanel({
     if (!guildId) return;
     const fetchData = async () => {
       try {
-        const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-        const h = { Authorization: `Bearer ${session.token}` };
         const [rolesRes, channelsRes, emojisRes] = await Promise.all([
-          axios.get(`/api/guilds/${guildId}/roles`, { headers: h }),
-          axios.get(`/api/guilds/${guildId}/channels`, { headers: h }),
-          axios.get(`/api/guilds/${guildId}/emojis`, { headers: h }).catch(() => ({ data: [] })),
+          api.get(`/guilds/${guildId}/roles`),
+          api.get(`/guilds/${guildId}/channels`),
+          api.get(`/guilds/${guildId}/emojis`).catch(() => ({ data: [] })),
         ]);
         setRoles(rolesRes.data || []);
         const allCh = channelsRes.data || [];
@@ -196,10 +194,7 @@ export default function TicketPanel({
     if (!guildId) return;
     setIsSaving(true);
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      await axios.post(`/api/tickets/${guildId}`, { config }, {
-        headers: { Authorization: `Bearer ${session.token}` }
-      });
+      await api.post(`/tickets/${guildId}`, { config });
       localStorage.removeItem(DRAFT_KEY);
       toast({ title: isAr ? "تم الحفظ بنجاح!" : "Saved successfully!" });
       onSaved();
@@ -225,7 +220,7 @@ export default function TicketPanel({
   const uploadFile = async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append("file", file);
-    const res = await axios.post("/api/upload", formData);
+    const res = await api.post("/upload", formData);
     const url = res.data.url;
     return url.startsWith('http') ? url : window.location.origin + url;
   };

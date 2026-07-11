@@ -7,7 +7,9 @@ export const plans = pgTable("plans", {
   name: text("name").notNull(),
   monthlyPrice: numeric("monthly_price", { precision: 10, scale: 2 }),
   yearlyPrice: numeric("yearly_price", { precision: 10, scale: 2 }),
-  features: text("features").notNull().$type<Record<string, unknown>>(),
+  creditGrant: numeric("credit_grant", { precision: 12, scale: 2 }).default("0"), // AI credit granted per billing period
+  features: text("features").notNull().$type<Record<string, unknown>>(),          // { creditRenewal, limits, features, allowedModelTiers }
+  sortOrder: integer("sort_order").default(0),
   active: boolean("active").default(true),
 });
 

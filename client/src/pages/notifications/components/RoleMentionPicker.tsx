@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Hash, X } from "lucide-react";
+import { api } from "@/lib/api";
 
 interface Role {
   id: string;
@@ -23,12 +24,8 @@ export default function RoleMentionPicker({ guildId, selectedIds, onChange, isDa
     if (!guildId) return;
     const load = async () => {
       try {
-        const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-        const r = await fetch(`/api/guilds/${guildId}/roles`, {
-          headers: { Authorization: `Bearer ${session.token}` },
-        });
-        const data = await r.json();
-        setRoles(data || []);
+        const r = await api.get(`/guilds/${guildId}/roles`);
+        setRoles(r.data || []);
       } catch {}
     };
     load();

@@ -5,8 +5,8 @@ import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
-import ProModal from "@/pages/pro";
-import axios from "axios";
+import ProModal from "@/pages/pro-page";
+import { api } from "@/lib/api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { ImageUploader } from "@/components/ui/image-uploader";
@@ -45,8 +45,7 @@ export default function BotProfile() {
       if (!guildId) return;
       setLoadingSub(true);
       try {
-        const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-        const res = await axios.get(`/api/subscriptions/${guildId}`, { headers: { Authorization: `Bearer ${session.token}` } });
+        const res = await api.get(`/subscriptions/${guildId}`);
         setSubscription(res.data.subscription);
       } catch { setSubscription(null); } finally {
         setLoadingSub(false);
@@ -67,8 +66,7 @@ export default function BotProfile() {
       if (!guildId || !isMaxSub) { doneLoading(setIsLoading, Date.now()); return; }
       const loadStart = Date.now();
       try {
-        const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-        const res = await axios.get(`/api/botprofile/${guildId}`, { headers: { Authorization: `Bearer ${session.token}` } });
+        const res = await api.get(`/botprofile/${guildId}`);
         const p = res.data.profile;
         if (p) {
           setBotName(p.name || "Drox");
@@ -85,11 +83,10 @@ export default function BotProfile() {
     if (!guildId || !isMaxSub) return;
     setIsSaving(true);
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      const res = await axios.post(`/api/botprofile/${guildId}`, {
+      const res = await api.post(`/botprofile/${guildId}`, {
         name: botName,
         avatar: avatarBase64 || null,
-      }, { headers: { Authorization: `Bearer ${session.token}` } });
+      });
       const errs: string[] = res.data?.errors || [];
       if (errs.length > 0) {
         toast({
@@ -122,7 +119,7 @@ export default function BotProfile() {
       <div className="p-4 md:p-8 pb-32">
         <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto space-y-4">
 
-          {readOnly && <ReadOnlyBanner lang={lang} />}
+          {readOnly && <ReadOnlyBanner />}
 
           {/* Access gate */}
           {accessChecked && !isMaxSub && (

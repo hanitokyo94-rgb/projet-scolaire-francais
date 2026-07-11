@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
-import axios from "axios";
-import { getSession } from "@/lib/auth";
+import { api } from "@/lib/api";
 
 interface PayPalConfig { clientId: string; planId: string; }
 
@@ -20,7 +19,6 @@ export function PayPalCheckout({
   isAr: boolean;
   onSuccess: (sub: any) => void;
 }) {
-  const session = getSession();
   const [config, setConfig] = useState<PayPalConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,10 +28,9 @@ export function PayPalCheckout({
     setLoading(true);
     setError("");
     setConfig(null);
-    axios
-      .get(`/api/paypal/config`, {
+    api
+      .get(`/paypal/config`, {
         params: { plan, yearly: String(yearly) },
-        headers: { Authorization: `Bearer ${session?.token}` },
       })
       .then((r) => { if (!cancelled) setConfig(r.data); })
       .catch((err) => {
@@ -82,10 +79,9 @@ export function PayPalCheckout({
         }
         onApprove={async (data) => {
           try {
-            const res = await axios.post(
-              `/api/paypal/subscriptions/${guildId}/activate`,
-              { subscriptionID: data.subscriptionID, plan, yearly, guildName },
-              { headers: { Authorization: `Bearer ${session?.token}` } }
+            const res = await api.post(
+              `/paypal/subscriptions/${guildId}/activate`,
+              { subscriptionID: data.subscriptionID, plan, yearly, guildName }
             );
             onSuccess(res.data.subscription);
           } catch (err: any) {

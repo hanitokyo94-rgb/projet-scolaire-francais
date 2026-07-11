@@ -91,6 +91,8 @@ export const aiModels = pgTable("ai_models", {
   priority: integer("priority").default(99),          // priority order for fallback
   accessLevel: text("access_level").default("public"), // "public" | "vip"
   capabilities: text("capabilities").array().default([]), // ["vision", "streaming", etc.]
+  costTier: text("cost_tier").default("lite"),         // FK-ish → model_tiers.tier (cost multiplier)
+  allowedPlans: text("allowed_plans").array().default([]), // plan codes allowed to use this model (empty = derive from tier)
   isEnabled: boolean("is_enabled").default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });

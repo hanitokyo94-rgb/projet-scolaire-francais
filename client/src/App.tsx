@@ -1,45 +1,47 @@
 import { Switch, Route, useLocation, useParams } from "wouter";
-import { useEffect, useState, createContext, useContext, Component } from "react";
+import React, { useEffect, useState, createContext, useContext, Component, useMemo, lazy, Suspense } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppSidebar } from "@/components/app-sidebar";
 import { useAppTheme } from "@/lib/use-app-theme";
-import DashboardPage from "@/pages/Dashboard";
-import UsagePage from "@/pages/Usage";
-import SettingsPage from "@/pages/Settings";
-import ServerSetupPage from "@/pages/ServerSetup";
-import ProtectionPage from "@/pages/Protection";
-import WelcomePage from "@/pages/Welcomesettings";
-import LogsPage from "@/pages/Logs";
-import ServerLogsPage from "@/pages/ServerLogs";
-import RollbackServerPage from "@/pages/RollbackServer";
-import TicketSettingsPage from "@/pages/TicketSettings";
-import TempVoicePage from "@/pages/tempvoice";
-import SchedulerPage from "@/pages/scheduler";
-import ServerlevelPage from "@/pages/Serverlevel";
-import AutoRolePage from "@/pages/autorole";
-import BotProfilePage from "@/pages/botprofile";
-import CharacterAIPage from "@/pages/charctareai";
-import CustomActionsPage from "@/pages/custom-actions";
-import AutoSystemsPage from "@/pages/AutoSystems";
-import CustomizeMsgPage from "@/pages/CustomizeMsg";
-import ApplicationsPage from "@/pages/Applications";
-import YouTubeNotification from "@/pages/notifications/youtube";
-import TikTokNotification from "@/pages/notifications/tiktok";
-import TwitchNotification from "@/pages/notifications/twitch";
-import KickNotification from "@/pages/notifications/kick";
-import LoginPage from "@/pages/Login";
-import DocsPage from "@/pages/Docs";
-import AuthCallback from "@/pages/AuthCallback";
-import NotFound from "@/pages/not-found";
-import AdminPanelPage from "@/pages/AdminPanel";
-import PermissionsPage from "@/pages/Permissions";
-import BillingPage from "@/pages/Billing";
 import { setSession, getSession, isAuthenticated } from "@/lib/auth";
-import React from "react";
-import { AnimatePresence } from "framer-motion";
+import MaskedAvatars from "@/components/ui/masked-avatars";
+
+const DashboardPage = lazy(() => import("@/pages/Dashboard"));
+const UsagePage = lazy(() => import("@/pages/Usage"));
+const ServerSetupPage = lazy(() => import("@/pages/server-setup"));
+const ProtectionPage = lazy(() => import("@/pages/Protection"));
+const WelcomePage = lazy(() => import("@/pages/Welcome"));
+const LogsPage = lazy(() => import("@/pages/Logs"));
+const ServerLogsPage = lazy(() => import("@/pages/ServerLogs"));
+const RollbackServerPage = lazy(() => import("@/pages/rollback"));
+const TicketSettingsPage = lazy(() => import("@/pages/tickets"));
+const TempVoicePage = lazy(() => import("@/pages/tempvoice"));
+const SchedulerPage = lazy(() => import("@/pages/scheduler"));
+const ServerlevelPage = lazy(() => import("@/pages/Serverlevel"));
+const AutoRolePage = lazy(() => import("@/pages/autorole"));
+const BotProfilePage = lazy(() => import("@/pages/botprofile"));
+const CharacterAIPage = lazy(() => import("@/pages/character-ai"));
+const CustomActionsPage = lazy(() => import("@/pages/custom-actions"));
+const AutoSystemsPage = lazy(() => import("@/pages/AutoSystems"));
+const CustomizeMsgPage = lazy(() => import("@/pages/CustomizeMsg"));
+const ApplicationsPage = lazy(() => import("@/pages/Applications"));
+const YouTubeNotification = lazy(() => import("@/pages/notifications/youtube"));
+const TikTokNotification = lazy(() => import("@/pages/notifications/tiktok"));
+const TwitchNotification = lazy(() => import("@/pages/notifications/twitch"));
+const KickNotification = lazy(() => import("@/pages/notifications/kick"));
+const LoginPage = lazy(() => import("@/pages/Login"));
+const DocsPage = lazy(() => import("@/pages/Docs"));
+const AuthCallback = lazy(() => import("@/pages/AuthCallback"));
+const NotFound = lazy(() => import("@/pages/not-found"));
+const AdminPanelPage = lazy(() => import("@/pages/AdminPanel"));
+const PermissionsPage = lazy(() => import("@/pages/Permissions"));
+const BillingPage = lazy(() => import("@/pages/Billing"));
+const SandboxPage = lazy(() => import("@/pages/_sandbox"));
+
+type RouteComponent = React.ElementType;
 
 // ── Page-level Error Boundary ─────────────────────────────────────────────────
 // Catches any runtime error thrown during rendering and shows a helpful UI
@@ -103,14 +105,10 @@ export const useNavigation = () => {
   return context;
 };
 
-// Mock missing components if they are imported elsewhere
-const WebsiteAgentPage = () => <NotFound />;
-const ProjectDashboardPage = () => <NotFound />;
-
 function ProtectedRoute({
   component: Component,
 }: {
-  component: React.ComponentType;
+  component: RouteComponent;
 }) {
   const [, navigate] = useLocation();
   const authenticated = isAuthenticated();
@@ -129,7 +127,7 @@ function ProtectedRoute({
 function GuildProtectedRoute({
   component: Component,
 }: {
-  component: React.ComponentType;
+  component: RouteComponent;
 }) {
   const [location, navigate] = useLocation();
   const authenticated = isAuthenticated();
@@ -171,7 +169,7 @@ function GuildAccessGuard({
   component: Component,
 }: {
   guildId: string | undefined;
-  component: React.ComponentType;
+  component: RouteComponent;
 }) {
   const [, navigate] = useLocation();
   const session = getSession();
@@ -255,141 +253,142 @@ function GuildAccessGuard({
   );
 }
 
-function HomeRedirect() {
+function PageLoadingFallback() {
+  return (
+    <div className="flex items-center justify-center h-full w-full" style={{ minHeight: "60vh" }}>
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500" />
+    </div>
+  );
+}
+
+function WelcomeSettingsRedirect() {
+  const { guildId } = useParams<{ guildId: string }>();
   const [, navigate] = useLocation();
-  const authenticated = isAuthenticated();
+
   useEffect(() => {
-    if (authenticated) navigate("/dashboard");
-  }, [navigate, authenticated]);
-  // Show a spinner instead of a blank screen while the navigation fires
-  if (authenticated) {
-    return (
-      <div className="flex items-center justify-center h-screen w-full">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500" />
-      </div>
-    );
-  }
-  return <LoginPage />;
+    navigate(guildId ? `/dashboard/${guildId}/welcome` : "/dashboard");
+  }, [guildId, navigate]);
+
+  return <PageLoadingFallback />;
 }
 
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={HomeRedirect} />
-      <Route path="/home" component={LoginPage} />
-      <Route path="/docs" component={DocsPage} />
-      <Route path="/docs/:docId" component={DocsPage} />
-      <Route path="/api/auth/discord/callback" component={AuthCallback} />
-      
-      <Route path="/dashboard">
-        <ProtectedRoute component={DashboardPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/overview">
-        <GuildProtectedRoute component={DashboardPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/logs">
-        <GuildProtectedRoute component={LogsPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/usage">
-        <GuildProtectedRoute component={UsagePage} />
-      </Route>
-      <Route path="/dashboard/:guildId/serversetup">
-        <GuildProtectedRoute component={ServerSetupPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/protection">
-        <GuildProtectedRoute component={ProtectionPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/server-logs">
-        <GuildProtectedRoute component={ServerLogsPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/welcome">
-        <GuildProtectedRoute component={WelcomePage} />
-      </Route>
-      <Route path="/dashboard/:guildId/welcome-settings">
-        <GuildProtectedRoute component={WelcomePage} />
-      </Route>
-      <Route path="/dashboard/:guildId/rollback">
-        <GuildProtectedRoute component={RollbackServerPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/tickets">
-        <GuildProtectedRoute component={TicketSettingsPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/tempvoice">
-        <GuildProtectedRoute component={TempVoicePage} />
-      </Route>
-      <Route path="/dashboard/:guildId/scheduler">
-        <GuildProtectedRoute component={SchedulerPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/levels">
-        <GuildProtectedRoute component={ServerlevelPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/autorole">
-        <GuildProtectedRoute component={AutoRolePage} />
-      </Route>
-      <Route path="/dashboard/:guildId/custom-actions">
-        <GuildProtectedRoute component={CustomActionsPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/auto-systems">
-        <GuildProtectedRoute component={AutoSystemsPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/customize-msg">
-        <GuildProtectedRoute component={CustomizeMsgPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/botprofile">
-        <GuildProtectedRoute component={BotProfilePage} />
-      </Route>
-      <Route path="/dashboard/:guildId/characterai">
-        <GuildProtectedRoute component={CharacterAIPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/youtube">
-        <GuildProtectedRoute component={YouTubeNotification} />
-      </Route>
-      <Route path="/dashboard/:guildId/tiktok">
-        <GuildProtectedRoute component={TikTokNotification} />
-      </Route>
-      <Route path="/dashboard/:guildId/twitch">
-        <GuildProtectedRoute component={TwitchNotification} />
-      </Route>
-      <Route path="/dashboard/:guildId/kick">
-        <GuildProtectedRoute component={KickNotification} />
-      </Route>
-      <Route path="/dashboard/:guildId/permissions">
-        <GuildProtectedRoute component={PermissionsPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/billing">
-        <GuildProtectedRoute component={BillingPage} />
-      </Route>
-      <Route path="/dashboard/:guildId/applications">
-        <GuildProtectedRoute component={ApplicationsPage} />
-      </Route>
-      
-      <Route path="/usage">
-        <ProtectedRoute component={UsagePage} />
-      </Route>
-      <Route path="/dashboard/membership">
-        <ProtectedRoute component={DashboardPage} />
-      </Route>
-      <Route path="/dashboard/settings">
-        <ProtectedRoute component={DashboardPage} />
-      </Route>
-      <Route path="/notifications">
-        <ProtectedRoute component={DashboardPage} />
-      </Route>
-      <Route path="/settings">
-        <ProtectedRoute component={DashboardPage} />
-      </Route>
-      <Route path="/server-setup">
-        <ProtectedRoute component={ServerSetupPage} />
-      </Route>
-      <Route path="/analytics" component={NotFound} />
-      <Route path="/documents" component={NotFound} />
-      <Route path="/team" component={NotFound} />
-      <Route path="/notifications" component={NotFound} />
-      <Route path="/admin">
-        <ProtectedRoute component={AdminPanelPage} />
-      </Route>
-      <Route component={NotFound} />
-    </Switch>
+    <Suspense fallback={<PageLoadingFallback />}>
+      <Switch>
+        <Route path="/" component={LoginPage} />
+        <Route path="/home" component={LoginPage} />
+        <Route path="/docs" component={DocsPage} />
+        <Route path="/docs/:docId" component={DocsPage} />
+        <Route path="/api/auth/discord/callback" component={AuthCallback} />
+
+        <Route path="/dashboard">
+          <ProtectedRoute component={DashboardPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/overview">
+          <GuildProtectedRoute component={DashboardPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/logs">
+          <GuildProtectedRoute component={LogsPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/usage">
+          <GuildProtectedRoute component={UsagePage} />
+        </Route>
+        <Route path="/dashboard/:guildId/serversetup">
+          <GuildProtectedRoute component={ServerSetupPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/protection">
+          <GuildProtectedRoute component={ProtectionPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/server-logs">
+          <GuildProtectedRoute component={ServerLogsPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/welcome">
+          <GuildProtectedRoute component={WelcomePage} />
+        </Route>
+        <Route path="/dashboard/:guildId/welcome-settings">
+          <WelcomeSettingsRedirect />
+        </Route>
+        <Route path="/dashboard/:guildId/rollback">
+          <GuildProtectedRoute component={RollbackServerPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/tickets">
+          <GuildProtectedRoute component={TicketSettingsPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/tempvoice">
+          <GuildProtectedRoute component={TempVoicePage} />
+        </Route>
+        <Route path="/dashboard/:guildId/scheduler">
+          <GuildProtectedRoute component={SchedulerPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/levels">
+          <GuildProtectedRoute component={ServerlevelPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/autorole">
+          <GuildProtectedRoute component={AutoRolePage} />
+        </Route>
+        <Route path="/dashboard/:guildId/custom-actions">
+          <GuildProtectedRoute component={CustomActionsPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/auto-systems">
+          <GuildProtectedRoute component={AutoSystemsPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/customize-msg">
+          <GuildProtectedRoute component={CustomizeMsgPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/botprofile">
+          <GuildProtectedRoute component={BotProfilePage} />
+        </Route>
+        <Route path="/dashboard/:guildId/characterai">
+          <GuildProtectedRoute component={CharacterAIPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/youtube">
+          <GuildProtectedRoute component={YouTubeNotification} />
+        </Route>
+        <Route path="/dashboard/:guildId/tiktok">
+          <GuildProtectedRoute component={TikTokNotification} />
+        </Route>
+        <Route path="/dashboard/:guildId/twitch">
+          <GuildProtectedRoute component={TwitchNotification} />
+        </Route>
+        <Route path="/dashboard/:guildId/kick">
+          <GuildProtectedRoute component={KickNotification} />
+        </Route>
+        <Route path="/dashboard/:guildId/permissions">
+          <GuildProtectedRoute component={PermissionsPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/billing">
+          <GuildProtectedRoute component={BillingPage} />
+        </Route>
+        <Route path="/dashboard/:guildId/applications">
+          <GuildProtectedRoute component={ApplicationsPage} />
+        </Route>
+
+        <Route path="/usage">
+          <ProtectedRoute component={UsagePage} />
+        </Route>
+        <Route path="/dashboard/membership">
+          <ProtectedRoute component={DashboardPage} />
+        </Route>
+        <Route path="/dashboard/settings">
+          <ProtectedRoute component={DashboardPage} />
+        </Route>
+        <Route path="/notifications">
+          <ProtectedRoute component={DashboardPage} />
+        </Route>
+        <Route path="/settings">
+          <ProtectedRoute component={DashboardPage} />
+        </Route>
+        <Route path="/server-setup">
+          <ProtectedRoute component={ServerSetupPage} />
+        </Route>
+        <Route path="/admin">
+          <ProtectedRoute component={AdminPanelPage} />
+        </Route>
+        <Route path="/_sandbox" component={SandboxPage} />
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
   );
 }
 
@@ -399,13 +398,29 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const session = getSession();
   const user = session?.user;
 
+  const rawGuildId = location.match(/\/dashboard\/([^/]+)/)?.[1];
+  const guildId = rawGuildId && !["membership", "settings"].includes(rawGuildId) ? rawGuildId : undefined;
+
+  const { data: admins } = useQuery<Array<{ id: string; username: string; avatar: string | null }>>({
+    queryKey: [`/api/guilds/${guildId}/admins`],
+    enabled: !!guildId,
+    staleTime: 5 * 60_000,
+  });
+
+  const adminsAvatars = useMemo(() => {
+    return (admins || []).map((admin) => ({
+      avatar: admin.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(admin.username)}`,
+      name: admin.username,
+    }));
+  }, [admins]);
+
+  const isAr = localStorage.getItem("ui-lang") === "ar";
+
   const userAvatar = user?.avatar && user?.discordId
     ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
     : undefined;
   const userInitials = user?.username?.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2) || "?";
 
-  const rawGuildId = location.match(/\/dashboard\/([^/]+)/)?.[1];
-  const guildId = rawGuildId && !["membership", "settings"].includes(rawGuildId) ? rawGuildId : undefined;
   const token = session?.token;
   let guildIcon: string | undefined;
   let guildName: string | undefined;
@@ -472,6 +487,17 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
         )}
       </div>
       <div className="flex-1" />
+
+      {adminsAvatars.length > 0 && (
+        <div className="flex items-center gap-2 mr-4 overflow-visible relative">
+          <span className="text-[11px] font-semibold opacity-70 hidden sm:inline" style={{ color: "#8E8E93" }}>
+            {isAr ? "الإدارة" : "Admins"}
+          </span>
+          <div className="overflow-visible relative flex items-center min-h-[40px]">
+            <MaskedAvatars avatars={adminsAvatars} size={32} border={3} column={20} ringed={true} />
+          </div>
+        </div>
+      )}
     </header>
   );
 }
@@ -537,7 +563,7 @@ function AppContent() {
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("app-theme");
-    if (savedTheme === "dark") {
+    if (savedTheme === null || savedTheme === "dark") {
       document.documentElement.setAttribute("data-app-theme", "dark");
     }
     const handler = (e: any) => {
@@ -576,39 +602,42 @@ function AppContent() {
     return () => window.removeEventListener("tour-sidebar", handler as EventListener);
   }, []);
 
-  const isLoginPage = (location === "/" || location === "/home") && !isAuthenticated();
-  const isDocsPage = location.startsWith("/docs");
+  const isLoginPage = location === "/" || location === "/home";
+  const isDocsPage = location.startsWith("/docs") || location.startsWith("/api/auth");
   if (isLoginPage || isDocsPage) {
     return <Router />;
   }
 
   return (
     <div className="relative flex h-screen w-full overflow-hidden bg-[var(--app-bg)]">
-      {/* Backdrop — closes sidebar when clicked */}
+      {/* Backdrop — closes sidebar when clicked (mobile only) */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40"
+          className="fixed inset-0 z-40 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar — fixed overlay, slides in from left */}
+      {/* Sidebar — inline on desktop, overlay on mobile */}
       <div
-        className="fixed top-0 left-0 h-full z-50 transition-transform duration-300 ease-in-out"
+        className={`fixed md:relative top-0 left-0 h-full z-50 md:z-20 shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        }`}
         style={{
-          width: "16rem",
-          transform: sidebarOpen ? "translateX(0)" : "translateX(-100%)",
+          width: sidebarOpen ? "16rem" : "0",
           boxShadow: sidebarOpen ? "4px 0 32px rgba(0,0,0,0.12)" : "none",
         }}
       >
-        <AppSidebar />
+        <div className="w-64 h-full shrink-0" style={{ width: "16rem" }}>
+          <AppSidebar />
+        </div>
       </div>
 
-      {/* Main content — always full width unless AI chat is open */}
+      {/* Main content — adapts to sidebar and AI chat */}
       <div 
-        className={`flex flex-col overflow-hidden ${isAiChatDragging ? "" : "transition-all duration-300 ease-in-out"}`}
+        className={`flex-1 min-w-0 flex flex-col overflow-hidden ${isAiChatDragging ? "" : "transition-all duration-300 ease-in-out"}`}
         style={{
-          width: aiChatOpen ? `calc(100% - ${aiChatWidth}px)` : "100%",
+          marginRight: aiChatOpen ? `${aiChatWidth}px` : "0px",
         }}
       >
         <Header onToggleSidebar={() => setSidebarOpen(o => !o)} />
@@ -660,7 +689,7 @@ function AppContent() {
   try {
     if (typeof window !== "undefined") {
       const savedTheme = localStorage.getItem("app-theme");
-      if (savedTheme === "dark") {
+      if (savedTheme === null || savedTheme === "dark") {
         document.documentElement.setAttribute("data-app-theme", "dark");
       } else {
         document.documentElement.removeAttribute("data-app-theme");

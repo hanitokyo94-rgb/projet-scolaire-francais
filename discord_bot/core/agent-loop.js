@@ -28,7 +28,7 @@ const SEARCH_ACTION = 'search_tools';
 function stripToolSyntax(content) {
   if (!content) return '';
   return content
-    .replace(/\[\w+:\s*[^\]]*\]/g, '')
+    .replace(/\[\w+(?::\s*[^\]]*)?\]/g, '')
     .replace(/(?:```json\s*)?\{[\s\S]*?"action"\s*:\s*"\w+"[\s\S]*?\}(?:\s*```)?/g, '')
     .trim();
 }
@@ -44,17 +44,19 @@ function parseToolCalls(aiContent) {
   const calls = [];
 
   // ── Bracket syntax ───────────────────────────────────────────────────────
-  const bracketRegex = /\[(\w+):\s*([^\]]*)\]/g;
+  const bracketRegex = /\[(\w+)(?::\s*([^\]]*))?\]/g;
   let m;
   while ((m = bracketRegex.exec(aiContent)) !== null) {
     const params = {};
     // Match both quoted values param="value with spaces" and unquoted param=value
     const paramRegex = /(\w+)\s*=\s*(?:"([^"]*)"|((?:[^,\]"\\]|\\.)*))/g;
     let pm;
-    while ((pm = paramRegex.exec(m[2])) !== null) {
-      const key = pm[1].trim();
-      const val = (pm[2] !== undefined ? pm[2] : pm[3]).trim();
-      if (key) params[key] = val;
+    if (m[2]) {
+      while ((pm = paramRegex.exec(m[2])) !== null) {
+        const key = pm[1].trim();
+        const val = (pm[2] !== undefined ? pm[2] : pm[3]).trim();
+        if (key) params[key] = val;
+      }
     }
     calls.push({ action: m[1], params, raw: m[0] });
   }

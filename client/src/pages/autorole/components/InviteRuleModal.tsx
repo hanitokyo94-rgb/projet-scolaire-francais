@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { useTranslation } from "@/hooks/use-translation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Link2 } from "lucide-react";
@@ -24,23 +25,11 @@ export function InviteRuleModal({
   open: boolean; onClose: () => void; onSave: (rule: InviteRule) => void; initial: InviteRule | null; allRoles: Role[];
 }) {
   const { isDark, colors } = useAppTheme();
+  const { lang, _ } = useTranslation();
   const isEditing = !!initial;
   const [code, setCode] = useState("");
   const [label, setLabel] = useState("");
   const [roles, setRoles] = useState<string[]>([]);
-
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "ar");
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h);
-    return () => window.removeEventListener("lang-change", h);
-  }, []);
-
-  const _ = (ar: string, en: string, fr: string) => {
-    if (lang === "ar") return ar;
-    if (lang === "fr") return fr;
-    return en;
-  };
 
   useEffect(() => {
     if (open) { setCode(initial?.code || ""); setLabel(initial?.label || ""); setRoles(initial?.roles || []); }

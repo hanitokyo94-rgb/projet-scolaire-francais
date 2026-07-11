@@ -50,3 +50,8 @@ export function updateSelectedGuild(guildId: string) {
     setSession(session);
   }
 }
+
+export function authHeaders() {
+  const session = getSession();
+  return { Authorization: `Bearer ${session?.token || ""}` };
+}

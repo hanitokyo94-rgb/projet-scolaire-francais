@@ -20,6 +20,12 @@
   --primary-foreground: 0 0% 100%;
   --primary-border: 18 88% 47%;
 
+  /* Brand orange (#E8380D) — single source for the brand accent.
+     Kept identical to --primary; use the `brand` Tailwind color or
+     the BRAND_ORANGE constant instead of hardcoding the hex. */
+  --brand: 18 88% 47%;
+  --brand-foreground: 0 0% 100%;
+
   --secondary: 0 0% 94%;
   --secondary-foreground: 0 0% 10%;
   --secondary-border: 0 0% 88%;
@@ -64,7 +70,7 @@
   --app-border: #D1D1D1;
   --app-text: #1A1A1A;
   --app-muted: #888888;
-  --app-overlay: rgba(0,0,0,0.4);
+  --app-overlay: rgba(0, 0, 0, 0.4);
   --app-grabber: #D1D1D6;
 
   /* Max content width for config pages on large screens.
@@ -87,6 +93,9 @@
   --primary: 18 88% 47%;
   --primary-foreground: 0 0% 100%;
   --primary-border: 18 88% 47%;
+
+  --brand: 18 88% 47%;
+  --brand-foreground: 0 0% 100%;
 
   --secondary: 0 0% 15%;
   --secondary-foreground: 0 0% 93%;
@@ -128,7 +137,7 @@
   --app-border: #2A2A2A;
   --app-text: #F5F5F5;
   --app-muted: #888888;
-  --app-overlay: rgba(0,0,0,0.7);
+  --app-overlay: rgba(0, 0, 0, 0.7);
   --app-grabber: #3A3A3C;
 }
 
@@ -147,13 +156,26 @@
     letter-spacing: -0.01em;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-semibold tracking-tight;
   }
 
-  h1 { @apply text-3xl; }
-  h2 { @apply text-2xl; }
-  h3 { @apply text-lg; }
+  h1 {
+    @apply text-3xl;
+  }
+
+  h2 {
+    @apply text-2xl;
+  }
+
+  h3 {
+    @apply text-lg;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -178,6 +200,7 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -197,6 +220,7 @@
    Tailwind caps (xl/2xl/3xl) are widened up to --page-max-width but never
    forced beyond it, so forms keep readable line lengths on wide monitors. */
 @media (min-width: 1024px) {
+
   main .max-w-xl,
   main .max-w-2xl,
   main .max-w-3xl,

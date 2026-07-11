@@ -1,16 +1,22 @@
-import { Loader2, Zap, Shield } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import { Zap, Shield } from "lucide-react";
+import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useParams } from "wouter";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
+import { useTranslation } from "@/hooks/use-translation";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useGuildConfig } from "@/hooks/useGuildConfig";
+import { useGuildData } from "@/hooks/useGuildData";
+import { useDirtyState } from "@/hooks/useDirtyState";
+import { PageShell, PageHeader, SaveBar } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
-import { RULES, DEFAULT_SETTINGS } from "./constants";
+import { BRAND_ORANGE } from "@/lib/brand";
+import { RULES, DEFAULT_SETTINGS, normalizeProtection, type ProtectionConfig } from "./constants";
 import { ProtectionRule } from "./components/ProtectionRule";
 import { WhitelistSection } from "./components/WhitelistSection";
 import { AutoRestoreSection } from "./components/AutoRestoreSection";
@@ -18,117 +24,80 @@ import { LogChannelSection } from "./components/LogChannelSection";
 
 export default function Protection() {
   const { isDark, colors } = useAppTheme();
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
-  const isAr = lang === "ar";
-
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h as EventListener);
-    return () => window.removeEventListener("lang-change", h as EventListener);
-  }, []);
-
-  const t = {
-    en: {
-      title: "Server Protection",
-      desc: "Full customization for your server's security and management.",
-      rules: "Protection Rules",
-      mainToggle: "Enable Protection System",
-      mainToggleDesc: "Turn all protection features on or off.",
-      whitelist: "Exceptions (Whitelist)",
-      whitelistDesc: "Roles and users ignored by the protection system."
-    },
-    ar: {
-      title: "حماية السيرفر",
-      desc: "تخصيص كامل لأمن وإدارة سيرفرك.",
-      rules: "قواعد الحماية",
-      mainToggle: "تفعيل نظام الحماية",
-      mainToggleDesc: "تشغيل أو إيقاف كافة ميزات الحماية.",
-      whitelist: "الاستثناءات (Whitelist)",
-      whitelistDesc: "الرتب والمستخدمين الذين يتجاهلهم نظام الحماية."
-    },
-    fr: {
-      title: "Protection du Serveur",
-      desc: "Personnalisation complète de la sécurité et de la gestion de votre serveur.",
-      rules: "Règles de Protection",
-      mainToggle: "Activer le Système de Protection",
-      mainToggleDesc: "Activer ou désactiver toutes les fonctionnalités de protection.",
-      whitelist: "Exceptions (Liste Blanche)",
-      whitelistDesc: "Rôles et utilisateurs ignorés par le système de protection."
-    }
-  }[(lang as 'en' | 'ar' | 'fr') || 'en'] || {
-    title: "Server Protection",
-    desc: "Full customization for your server's security and management.",
-    rules: "Protection Rules",
-    mainToggle: "Enable Protection System",
-    mainToggleDesc: "Turn all protection features on or off.",
-    whitelist: "Exceptions (Whitelist)",
-    whitelistDesc: "Roles and users ignored by the protection system."
-  };
-
+  const { _ } = useTranslation();
   const { guildId } = useParams<{ guildId: string }>();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_protection");
   const { toast } = useToast();
-  const [showIntro, setShowIntro] = useState(false);
-  const [isActivated, setIsActivated] = useState(false);
-  const [initialSettings, setInitialSettings] = useState<any>(null);
-  const [settings, setSettings] = useState({ ...DEFAULT_SETTINGS });
+
   const [isSaving, setIsSaving] = useState(false);
-  const [hasChanges, setHasChanges] = useState(false);
-  const [guildData, setGuildData] = useState<any>(null);
-  const [backups, setBackups] = useState<any[]>([]);
-  const [channels, setChannels] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
+
+  const {
+    data: settings, setData: setSettings, initial, loading: configLoading,
+    commit: commitConfig, error: configError,
+  } = useGuildConfig<ProtectionConfig>({
+    endpoint: `/protection/${guildId}`,
+    defaultData: DEFAULT_SETTINGS,
+    enabled: Boolean(guildId),
+    normalize: normalizeProtection,
+  });
+  const { dirty: hasChanges, commit: commitDirty } = useDirtyState(settings, initial);
+
+  const { roles, channels, loading: guildDataLoading } = useGuildData(guildId);
+  const { data: guildInfo } = useQuery<any>({
+    queryKey: ["guild-info", guildId],
+    enabled: Boolean(guildId),
+    queryFn: async () => (await api.get(`/guilds/${guildId}`)).data,
+  });
+  const { data: backups = [] } = useQuery<any[]>({
+    queryKey: ["protection-backups", guildId],
+    enabled: Boolean(guildId),
+    queryFn: async () => (await api.get(`/rollback/${guildId}`)).data ?? [],
+  });
 
   useEffect(() => {
-    const fetchProtection = async () => {
-      if (!guildId) { doneLoading(setIsLoading, Date.now()); return; }
-      const loadStart = Date.now();
-      try {
-        const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-        const token = session.token;
-        if (!token) { doneLoading(setIsLoading, loadStart); return; }
-        const [guildResponse, protectionResponse, backupsResponse, channelsResponse] = await Promise.all([
-          axios.get(`/api/guilds/${guildId}`, { headers: { Authorization: `Bearer ${token}` } }),
-          axios.get(`/api/protection/${guildId}`, { headers: { Authorization: `Bearer ${token}` } }),
-          axios.get(`/api/rollback/${guildId}`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: [] })),
-          axios.get(`/api/guilds/${guildId}/channels`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: [] })),
-        ]);
-        setGuildData(guildResponse.data);
-        setBackups(backupsResponse.data || []);
-        setChannels(channelsResponse.data || []);
-        if (protectionResponse.data) {
-          setSettings(protectionResponse.data);
-          setInitialSettings(protectionResponse.data);
-          setIsActivated(protectionResponse.data.activated || false);
-        } else setShowIntro(true);
-      } catch { setShowIntro(true); } finally { doneLoading(setIsLoading, loadStart); }
-    };
-    fetchProtection();
-  }, [guildId]);
+    if (initial) setShowIntro(!initial.activated);
+    else if (configError) setShowIntro(true);
+  }, [initial, configError]);
 
-  useEffect(() => {
-    if (initialSettings) setHasChanges(JSON.stringify(settings) !== JSON.stringify(initialSettings));
-  }, [settings, initialSettings]);
+  const guildData = { roles, members: guildInfo?.members ?? [] };
 
-  const handleSave = async () => {
-    if (!guildId) return;
-    setIsSaving(true);
-    try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      const token = session.token;
-      await axios.post(`/api/protection/update`, { guildId, settings: { ...settings, activated: true } }, { headers: { Authorization: `Bearer ${token}` } });
-      setInitialSettings({...settings});
-      setHasChanges(false);
-      setIsActivated(true);
-      toast({ title: "تم الحفظ", description: "تم حفظ إعدادات الحماية بنجاح" });
-    } catch { toast({ variant: "destructive", title: "خطأ", description: "فشل حفظ الإعدادات" }); }
-    finally { setIsSaving(false); }
+  const t = {
+    title: _("حماية السيرفر", "Server Protection"),
+    desc: _("تخصيص كامل لأمن وإدارة سيرفرك.", "Full customization for your server's security and management."),
+    rules: _("قواعد الحماية", "Protection Rules"),
+    mainToggle: _("تفعيل نظام الحماية", "Enable Protection System"),
+    mainToggleDesc: _("تشغيل أو إيقاف كافة ميزات الحماية.", "Turn all protection features on or off."),
+    whitelist: _("الاستثناءات (Whitelist)", "Exceptions (Whitelist)"),
+    whitelistDesc: _("الرتب والمستخدمين الذين يتجاهلهم نظام الحماية.", "Roles and users ignored by the protection system."),
   };
 
+  const persist = async () => {
+    await api.post(`/protection/update`, { guildId, settings: { ...settings, activated: true } });
+  };
+
+  const handleSave = async () => {
+    if (!guildId || readOnly) return;
+    setIsSaving(true);
+    try {
+      await persist();
+      const next = { ...settings, activated: true };
+      setSettings(next);
+      commitConfig(next);
+      commitDirty(next);
+      toast({ title: _("تم الحفظ", "Saved"), description: _("تم حفظ إعدادات الحماية بنجاح", "Protection settings saved successfully") });
+    } catch {
+      toast({ variant: "destructive", title: _("خطأ", "Error"), description: _("فشل حفظ الإعدادات", "Failed to save settings") });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+  const reset = () => { if (initial) setSettings(() => initial); };
+
   const updateSetting = (path: string, value: any) => {
-    const keys = path.split('.');
-    setSettings(prev => {
+    const keys = path.split(".");
+    setSettings((prev) => {
       const next = JSON.parse(JSON.stringify(prev));
       let current = next;
       for (let i = 0; i < keys.length - 1; i++) current = current[keys[i]];
@@ -137,18 +106,12 @@ export default function Protection() {
     });
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen p-6" style={{ background: colors.bg }}>
-        <div className="max-w-xl mx-auto"><SkeletonConfig /></div>
-      </div>
-    );
-  }
+  if (configLoading || guildDataLoading) return <PageShell maxWidth="xl" loading />;
 
-  if (showIntro && !isActivated) {
+  if (showIntro) {
     const IntroIcon = ({ Icon, title, desc }: { Icon: any; title: string; desc: string }) => (
       <div className="flex items-start gap-4 p-4 rounded-2xl transition-colors" style={{ border: `1px solid ${colors.border}`, background: colors.card }}>
-        <div className="mt-1"><Icon className="w-5 h-5" style={{ color: "#E8380D" }} /></div>
+        <div className="mt-1"><Icon className="w-5 h-5" style={{ color: BRAND_ORANGE }} /></div>
         <div className="space-y-1 text-right"><h4 className="font-medium" style={{ color: colors.text }}>{title}</h4><p className="text-sm leading-relaxed" style={{ color: colors.sub }}>{desc}</p></div>
       </div>
     );
@@ -157,17 +120,17 @@ export default function Protection() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-[440px]">
           <div className="space-y-8">
             <div className="space-y-2 text-center">
-              <h1 className="text-4xl font-semibold tracking-tight" style={{ color: colors.text }}>حماية السيرفر</h1>
-              <p className="text-lg leading-relaxed" style={{ color: colors.sub }}>نظام ذكاء اصطناعي متطور لمراقبة سيرفرك ومنع التخريب تلقائياً وبدقة عالية.</p>
+              <h1 className="text-4xl font-semibold tracking-tight" style={{ color: colors.text }}>{t.title}</h1>
+              <p className="text-lg leading-relaxed" style={{ color: colors.sub }}>{_("نظام ذكاء اصطناعي متطور لمراقبة سيرفرك ومنع التخريب تلقائياً وبدقة عالية.", "Advanced AI system to monitor your server and automatically prevent sabotage with high precision.")}</p>
             </div>
             <div className="space-y-4">
-              <IntroIcon Icon={Zap} title="التعرف الذكي على السبام" desc="تحليل أنماط الرسائل ومنع الإزعاج والروابط الضارة فوراً." />
-              <IntroIcon Icon={Shield} title="حماية الهيكل الأساسي" desc="مراقبة التغييرات في القنوات والرتب ومنع العمليات التخريبية الجماعية." />
+              <IntroIcon Icon={Zap} title={_("التعرف الذكي على السبام", "Smart spam detection")} desc={_("تحليل أنماط الرسائل ومنع الإزعاج والروابط الضارة فوراً.", "Analyze message patterns and block spam and malicious links instantly.")} />
+              <IntroIcon Icon={Shield} title={_("حماية الهيكل الأساسي", "Core structure protection")} desc={_("مراقبة التغييرات في القنوات والرتب ومنع العمليات التخريبية الجماعية.", "Monitor channel and role changes and prevent mass destructive actions.")} />
             </div>
             <div className="pt-4">
-              <Button onClick={() => { setIsActivated(true); setShowIntro(false); handleSave(); }}
-                className="w-full h-14 rounded-full text-lg font-medium transition-all active:scale-[0.98]" style={{ background: "#E8380D", color: "#fff" }}>
-                تفعيل الحماية الآن
+              <Button onClick={() => { setShowIntro(false); handleSave(); }} disabled={readOnly}
+                className="w-full h-14 rounded-full text-lg font-medium transition-all active:scale-[0.98]" style={{ background: BRAND_ORANGE, color: "#fff" }}>
+                {_("تفعيل الحماية الآن", "Activate Protection Now")}
               </Button>
             </div>
           </div>
@@ -177,52 +140,39 @@ export default function Protection() {
   }
 
   return (
-    <div className="relative min-h-screen font-sans selection:bg-white/10 overflow-y-auto overflow-x-hidden" style={{ background: colors.bg, color: colors.text }} dir="rtl">
-      <div className="p-4 md:p-8 pb-32">
-        <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto space-y-10">
-          {readOnly && <ReadOnlyBanner lang={lang} />}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-5 rounded-2xl transition-all" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
-              <div className="text-right">
-                <h3 className="font-medium text-sm">{t.mainToggle}</h3>
-                <p className="text-xs" style={{ color: colors.sub }}>{t.mainToggleDesc}</p>
-              </div>
-              <Switch checked={settings.enabled} onCheckedChange={(v) => updateSetting('enabled', v)}
-                data-testid="switch-main-protection" className="data-[state=checked]:bg-orange-500" />
-            </div>
+    <PageShell maxWidth="xl">
+      <PageHeader icon={<Shield className="w-5 h-5" />} title={t.title} description={t.desc} />
 
-            <p className="text-[10px] font-bold uppercase tracking-widest px-1 pt-4 text-right" style={{ color: colors.sub }}>{t.rules}</p>
+      {readOnly && <ReadOnlyBanner />}
 
-            {RULES.map(rule => (
-              <ProtectionRule key={rule.id} ruleId={rule.id}
-                ruleSettings={(settings as any)[rule.id]} onUpdate={updateSetting} colors={colors} isDark={isDark} />
-            ))}
-
-            <p className="text-[10px] font-bold uppercase tracking-widest px-1 pt-4 text-right" style={{ color: colors.sub }}>{t.whitelist}</p>
-            <WhitelistSection settings={settings} guildData={guildData} onUpdate={updateSetting} colors={colors} isDark={isDark} t={t} />
-
-            <div className="pt-4" />
-            <AutoRestoreSection settings={settings} backups={backups} onUpdate={updateSetting} colors={colors} isDark={isDark} />
-
-            <div className="pt-4" />
-            <LogChannelSection settings={settings} channels={channels} onUpdate={updateSetting} colors={colors} isDark={isDark} />
+      <div className="space-y-3" dir="rtl">
+        <div className="flex items-center justify-between p-5 rounded-2xl transition-all" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
+          <div className="text-right">
+            <h3 className="font-medium text-sm" style={{ color: colors.text }}>{t.mainToggle}</h3>
+            <p className="text-xs" style={{ color: colors.sub }}>{t.mainToggleDesc}</p>
           </div>
-        </motion.div>
+          <Switch checked={settings.enabled} disabled={readOnly} onCheckedChange={(v) => updateSetting("enabled", v)}
+            data-testid="switch-main-protection" className="data-[state=checked]:bg-orange-500" />
+        </div>
 
-        <AnimatePresence>
-          {hasChanges && !readOnly && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
-              className="fixed bottom-8 left-0 right-0 flex justify-center z-50 pointer-events-auto px-4">
-              <button onClick={handleSave} disabled={isSaving}
-                className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 rounded-full px-8 py-3 flex items-center gap-3 shadow-2xl transition-all active:scale-95"
-                data-testid="button-save-changes">
-                {isSaving ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <div className="w-2 h-2 rounded-full bg-white animate-pulse" />}
-                <span className="text-sm font-semibold text-white">حفظ التغييرات</span>
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <p className="text-[10px] font-bold uppercase tracking-widest px-1 pt-4 text-right" style={{ color: colors.sub }}>{t.rules}</p>
+
+        {RULES.map((rule) => (
+          <ProtectionRule key={rule.id} ruleId={rule.id}
+            ruleSettings={(settings as any)[rule.id]} onUpdate={updateSetting} colors={colors} isDark={isDark} />
+        ))}
+
+        <p className="text-[10px] font-bold uppercase tracking-widest px-1 pt-4 text-right" style={{ color: colors.sub }}>{t.whitelist}</p>
+        <WhitelistSection settings={settings} guildData={guildData} onUpdate={updateSetting} colors={colors} isDark={isDark} t={t} />
+
+        <div className="pt-4" />
+        <AutoRestoreSection settings={settings} backups={backups} onUpdate={updateSetting} colors={colors} isDark={isDark} />
+
+        <div className="pt-4" />
+        <LogChannelSection settings={settings} channels={channels} onUpdate={updateSetting} colors={colors} isDark={isDark} />
       </div>
-    </div>
+
+      {!readOnly && <SaveBar dirty={hasChanges} saving={isSaving} onSave={handleSave} onReset={reset} />}
+    </PageShell>
   );
 }

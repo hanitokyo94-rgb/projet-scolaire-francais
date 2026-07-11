@@ -1,22 +1,25 @@
-import { useState, useEffect, useRef, useMemo } from "react";
-import { createPortal } from "react-dom";
+import { useState, useEffect } from "react";
 import { useParams } from "wouter";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Loader2, Clock, Plus, Trash2, Pencil, Save, X, Calendar,
   Bot, Zap, MessageSquare, Hash, Play, CheckCircle2, XCircle,
-  AlertTriangle, MinusCircle, ChevronDown, History, Search, Check,
+  AlertTriangle, MinusCircle, ChevronDown, History,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { Switch } from "@/components/ui/switch";
-import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useTranslation } from "@/hooks/use-translation";
+import { useGuildData } from "@/hooks/useGuildData";
+import { PageShell, PageHeader } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { BRAND_ORANGE } from "@/lib/brand";
 import { Card, Hdr, Inp, TA } from "../Welcome/components/UI";
 
-const O = "#E8380D";
+const O = BRAND_ORANGE;
 
 type Kind = "action" | "agent";
 type Preset = "hourly" | "daily" | "weekly" | "custom";
@@ -63,45 +66,27 @@ export default function SchedulerPage() {
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_scheduler");
   const { toast } = useToast();
-
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "ar");
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h);
-    return () => window.removeEventListener("lang-change", h);
-  }, []);
-  const isAr = lang === "ar";
-  const _ = (ar: string, en: string) => (isAr ? ar : en);
+  const { isAr, _ } = useTranslation();
 
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [channels, setChannels] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
-  const textChannels = channels.filter((c) => c.type === 0 || c.type === 5);
-
-  const headers = () => {
-    const ses = JSON.parse(localStorage.getItem("auth_session") || "{}");
-    return { Authorization: `Bearer ${ses.token}` };
-  };
+  const { channels } = useGuildData(guildId);
+  const textChannels = channels.filter((c) => Number(c.type) === 0 || Number(c.type) === 5);
 
   const load = async () => {
     if (!guildId) return;
-    const loadStart = Date.now();
     setLoading(true);
     try {
-      const [tRes, chRes] = await Promise.all([
-        axios.get(`/api/scheduler/${guildId}`, { headers: headers() }).catch(() => ({ data: [] })),
-        axios.get(`/api/guilds/${guildId}/channels`, { headers: headers() }).catch(() => ({ data: [] })),
-      ]);
+      const tRes = await api.get(`/scheduler/${guildId}`).catch(() => ({ data: [] }));
       setTasks(Array.isArray(tRes.data) ? tRes.data : []);
-      setChannels(Array.isArray(chRes.data) ? chRes.data : []);
     } catch (e) {
       console.error(e);
     } finally {
-      doneLoading(setLoading, loadStart);
+      setLoading(false);
     }
   };
 
@@ -114,7 +99,7 @@ export default function SchedulerPage() {
     if (!guildId) return;
     const iv = setInterval(async () => {
       try {
-        const tRes = await axios.get(`/api/scheduler/${guildId}`, { headers: headers() });
+        const tRes = await api.get(`/scheduler/${guildId}`);
         if (Array.isArray(tRes.data)) setTasks(tRes.data);
       } catch { /* ignore transient errors */ }
     }, 20000);
@@ -138,7 +123,7 @@ export default function SchedulerPage() {
     if (!guildId) return;
     setSaving(true);
     try {
-      await axios.post(`/api/scheduler/${guildId}`, { task }, { headers: headers() });
+      await api.post(`/scheduler/${guildId}`, { task });
       toast({ title: "✅ " + _("تم حفظ المهمة", "Task saved") });
       setEditing(null);
       await load();
@@ -153,7 +138,7 @@ export default function SchedulerPage() {
     if (!guildId) return;
     setTasks((p) => p.map((t) => (t.id === task.id ? { ...t, enabled } : t)));
     try {
-      await axios.patch(`/api/scheduler/${guildId}/${task.id}`, { enabled }, { headers: headers() });
+      await api.patch(`/scheduler/${guildId}/${task.id}`, { enabled });
     } catch {
       setTasks((p) => p.map((t) => (t.id === task.id ? { ...t, enabled: !enabled } : t)));
       toast({ variant: "destructive", title: _("فشل التحديث", "Update failed") });
@@ -163,7 +148,7 @@ export default function SchedulerPage() {
   const deleteTask = async (task: Task) => {
     if (!guildId) return;
     try {
-      await axios.delete(`/api/scheduler/${guildId}/${task.id}`, { headers: headers() });
+      await api.delete(`/scheduler/${guildId}/${task.id}`);
       setTasks((p) => p.filter((t) => t.id !== task.id));
       toast({ title: _("تم حذف المهمة", "Task deleted") });
     } catch {
@@ -196,34 +181,31 @@ export default function SchedulerPage() {
     return `${_("يومياً", "Daily")} ${s.time || ""}`;
   };
 
-  if (loading) return <SkeletonConfig />;
-  if (readOnly) return <ReadOnlyBanner lang={lang} />;
+  if (loading) return <PageShell maxWidth="4xl" loading />;
 
   return (
-    <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-4" dir={isAr ? "rtl" : "ltr"}>
-      {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl" style={{ background: `${O}15` }}>
-            <Clock className="w-5 h-5" style={{ color: O }} />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold">{_("جدولة المهام", "Task Scheduler")}</h1>
-            <p className="text-xs" style={{ color: colors.sub }}>
-              {_("مهام تعمل تلقائياً في أوقات محددة — إجراءات أو أوامر للوكيل", "Tasks that run automatically — actions or agent commands")}
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={() => setEditing(newTask())}
-          className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold text-white transition-all"
-          style={{ background: O }}
-        >
-          <Plus className="w-4 h-4" />
-          {_("مهمة جديدة", "New task")}
-        </button>
-      </div>
+    <PageShell maxWidth="4xl">
+      <PageHeader
+        icon={<Clock className="w-5 h-5" />}
+        title={_("جدولة المهام", "Task Scheduler")}
+        description={_("مهام تعمل تلقائياً في أوقات محددة — إجراءات أو أوامر للوكيل", "Tasks that run automatically — actions or agent commands")}
+        actions={
+          !readOnly ? (
+            <button
+              onClick={() => setEditing(newTask())}
+              className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold text-white transition-all"
+              style={{ background: O }}
+            >
+              <Plus className="w-4 h-4" />
+              {_("مهمة جديدة", "New task")}
+            </button>
+          ) : undefined
+        }
+      />
 
+      {readOnly && <ReadOnlyBanner />}
+
+      <div dir={isAr ? "rtl" : "ltr"} className="space-y-4">
       {/* Task list */}
       {tasks.length === 0 ? (
         <Card>
@@ -364,243 +346,11 @@ export default function SchedulerPage() {
           />
         )}
       </AnimatePresence>
-    </div>
+      </div>
+    </PageShell>
   );
 }
 
-interface SelectOption {
-  value: string;
-  label: string;
-  icon?: React.ReactNode;
-  disabled?: boolean;
-}
-
-/* ---------------------------------------------------------------------- */
-/*  CustomSelect — branded combobox replacing native <select> elements.   */
-/*  Unified 1:1 with the Server Logs page version: same sizing, spacing,  */
-/*  motion and interaction. Only the theming plumbing differs here        */
-/*  (colors/isDark props instead of --app-* CSS vars), since this page    */
-/*  doesn't use that variable system.                                     */
-/* ---------------------------------------------------------------------- */
-function CustomSelect({
-  value,
-  onChange,
-  options,
-  isDark,
-  colors,
-  disabled,
-  placeholder,
-  searchable = true,
-  searchPlaceholder,
-  emptyLabel,
-  isAr,
-}: {
-  value: string;
-  onChange: (val: string) => void;
-  options: SelectOption[];
-  isDark: boolean;
-  colors: any;
-  disabled?: boolean;
-  placeholder?: string;
-  searchable?: boolean;
-  searchPlaceholder?: string;
-  emptyLabel?: string;
-  isAr?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-
-  const selected = options.find((o) => o.value === value);
-
-  const filtered = useMemo(() => {
-    if (!query.trim()) return options;
-    const q = query.trim().toLowerCase();
-    return options.filter((o) => o.label.toLowerCase().includes(q));
-  }, [options, query]);
-
-  const updatePosition = () => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const panelHeight = 320;
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const openUpward = spaceBelow < panelHeight && rect.top > panelHeight;
-    setCoords({
-      top: openUpward ? rect.top - panelHeight - 8 : rect.bottom + 8,
-      left: rect.left,
-      width: rect.width,
-    });
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    updatePosition();
-    const handle = () => updatePosition();
-    window.addEventListener("scroll", handle, true);
-    window.addEventListener("resize", handle);
-    return () => {
-      window.removeEventListener("scroll", handle, true);
-      window.removeEventListener("resize", handle);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleClick = (e: MouseEvent) => {
-      if (
-        triggerRef.current?.contains(e.target as Node) ||
-        panelRef.current?.contains(e.target as Node)
-      ) {
-        return;
-      }
-      setOpen(false);
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", handleClick);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleClick);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (open && searchable) {
-      requestAnimationFrame(() => searchRef.current?.focus());
-    }
-    if (!open) setQuery("");
-  }, [open, searchable]);
-
-  // Theming bridge: this page passes colors/isDark instead of using
-  // --app-* CSS vars, but the resulting visual values match 1:1.
-  const surfaceHoverBg = isDark ? "rgba(0,0,0,0.2)" : "#f5f5f5";
-  const surfaceBg = isDark ? "#1c1c1c" : "#ffffff";
-  const optionHoverBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        disabled={disabled}
-        onClick={() => setOpen((o) => !o)}
-        className={`group w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold outline-none transition-all
-          ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-        style={{
-          background: surfaceHoverBg,
-          color: colors.text,
-          borderColor: open ? O : colors.border,
-          boxShadow: open ? `0 0 0 2px ${O}26` : "none",
-        }}
-        onMouseEnter={(e) => { if (!disabled && !open) e.currentTarget.style.borderColor = `${O}80`; }}
-        onMouseLeave={(e) => { if (!open) e.currentTarget.style.borderColor = colors.border; }}
-      >
-        <span className="flex items-center gap-2 min-w-0 truncate">
-          {selected?.icon}
-          <span className="truncate" style={{ color: selected ? colors.text : colors.sub, fontWeight: selected ? 600 : 400 }}>
-            {selected ? selected.label : (placeholder ?? "")}
-          </span>
-        </span>
-        <ChevronDown
-          className="w-4 h-4 flex-shrink-0 transition-transform duration-200"
-          style={{ color: open ? O : colors.sub, transform: open ? "rotate(180deg)" : "none" }}
-        />
-      </button>
-
-      {open &&
-        createPortal(
-          <AnimatePresence>
-            <motion.div
-              ref={panelRef}
-              initial={{ opacity: 0, y: -6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.98 }}
-              transition={{ duration: 0.14 }}
-              style={{
-                position: "fixed",
-                top: coords.top,
-                left: coords.left,
-                width: coords.width,
-                zIndex: 9999,
-                background: surfaceBg,
-                border: `1px solid ${colors.border}`,
-              }}
-              className="rounded-2xl shadow-2xl shadow-black/30 overflow-hidden flex flex-col"
-            >
-              {searchable && (
-                <div className="p-2 flex-shrink-0" style={{ borderBottom: `1px solid ${colors.border}` }}>
-                  <div className="relative">
-                    <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 left-3" style={{ color: colors.sub }} />
-                    <input
-                      ref={searchRef}
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder={searchPlaceholder ?? (isAr ? "بحث..." : "Search...")}
-                      className="w-full rounded-lg pl-9 pr-3 py-2 text-sm outline-none"
-                      style={{
-                        background: surfaceHoverBg,
-                        border: `1px solid ${colors.border}`,
-                        color: colors.text,
-                        textAlign: isAr ? "right" : "left",
-                        paddingRight: isAr ? "0.75rem" : undefined,
-                        paddingLeft: isAr ? "2.25rem" : undefined,
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="overflow-y-auto py-1.5 px-1.5 max-h-[260px]">
-                {filtered.length === 0 ? (
-                  <div className="px-3 py-6 text-center text-xs" style={{ color: colors.sub }}>
-                    {emptyLabel ?? (isAr ? "لا توجد نتائج" : "No results found")}
-                  </div>
-                ) : (
-                  filtered.map((opt) => {
-                    const isSelected = opt.value === value;
-                    return (
-                      <button
-                        key={opt.value || "__none__"}
-                        type="button"
-                        disabled={opt.disabled}
-                        onClick={() => {
-                          if (opt.disabled) return;
-                          onChange(opt.value);
-                          setOpen(false);
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition-colors mb-0.5"
-                        style={{
-                          background: isSelected ? O : "transparent",
-                          color: isSelected ? "#fff" : colors.text,
-                          opacity: opt.disabled ? 0.4 : 1,
-                          cursor: opt.disabled ? "not-allowed" : "pointer",
-                          textAlign: isAr ? "right" : "left",
-                        }}
-                        onMouseEnter={(e) => { if (!isSelected && !opt.disabled) e.currentTarget.style.background = optionHoverBg; }}
-                        onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
-                      >
-                        <span className="flex items-center gap-2 min-w-0 flex-1 truncate">
-                          {opt.icon}
-                          <span className="truncate">{opt.label}</span>
-                        </span>
-                        {isSelected && <Check className="w-4 h-4 flex-shrink-0" />}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            </motion.div>
-          </AnimatePresence>,
-          document.body
-        )}
-    </>
-  );
-}
 
 function TaskEditor({ task, channels, isAr, isDark, colors, saving, weekdays, onClose, onSave, _ }: {
   task: Task; channels: any[]; isAr: boolean; isDark: boolean; colors: any; saving: boolean;
@@ -651,9 +401,6 @@ function TaskEditor({ task, channels, isAr, isDark, colors, saving, weekdays, on
             <div>
               <label className={labelCls}>{_("التكرار", "Recurrence")}</label>
               <CustomSelect
-                isDark={isDark}
-                colors={colors}
-                isAr={isAr}
                 searchable={false}
                 value={preset}
                 onChange={(val) => updSched({ preset: val as Preset })}
@@ -691,9 +438,6 @@ function TaskEditor({ task, channels, isAr, isDark, colors, saving, weekdays, on
                   <div>
                     <label className={labelCls}>{_("اليوم", "Weekday")}</label>
                     <CustomSelect
-                      isDark={isDark}
-                      colors={colors}
-                      isAr={isAr}
                       searchable={false}
                       value={String(t.schedule.weekday ?? 0)}
                       onChange={(val) => updSched({ weekday: +val })}
@@ -712,9 +456,6 @@ function TaskEditor({ task, channels, isAr, isDark, colors, saving, weekdays, on
                 <div>
                   <label className={labelCls}><Play className="w-3 h-3 inline" /> {_("الإجراء", "Action")}</label>
                   <CustomSelect
-                    isDark={isDark}
-                    colors={colors}
-                    isAr={isAr}
                     searchable={false}
                     value={t.action || "say"}
                     onChange={(val) => upd({ action: val })}
@@ -724,9 +465,6 @@ function TaskEditor({ task, channels, isAr, isDark, colors, saving, weekdays, on
                 <div>
                   <label className={labelCls}><Hash className="w-3 h-3 inline" /> {_("القناة", "Channel")}</label>
                   <CustomSelect
-                    isDark={isDark}
-                    colors={colors}
-                    isAr={isAr}
                     placeholder={_("— اختر قناة —", "— select channel —")}
                     searchPlaceholder={_("بحث عن قناة...", "Search channels...")}
                     value={t.params?.channelId || ""}

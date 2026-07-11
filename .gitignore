@@ -14,3 +14,9 @@ archive/
 backups/
 *.dump
 *.bak.json
+
+# Local debug/scratch scripts (never commit — may contain live tokens)
+scratch/
+dist_check/
+client/dist_check/
+*.bak

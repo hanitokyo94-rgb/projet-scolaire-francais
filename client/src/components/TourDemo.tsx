@@ -157,7 +157,8 @@ export function TourDemo({ onClose, lang = "ar" }: { onClose: () => void; lang?:
   const [isClicking, setIsClicking] = useState(false);
   const [clickKey, setClickKey] = useState(0);
   const [showCard, setShowCard] = useState(false);
-  const isDark = localStorage.getItem("app-theme") === "dark";
+  const savedTheme = localStorage.getItem("app-theme");
+  const isDark = savedTheme === null ? true : savedTheme === "dark";
 
   const session = getSession();
   const userId = session?.user?.id || "guest";
@@ -475,7 +476,8 @@ export function TourManager() {
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "ar");
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasShownIdleRef = useRef(false);
-  const isDark = localStorage.getItem("app-theme") === "dark";
+  const savedTheme = localStorage.getItem("app-theme");
+  const isDark = savedTheme === null ? true : savedTheme === "dark";
 
   const session = getSession();
   const userId = session?.user?.id || "guest";

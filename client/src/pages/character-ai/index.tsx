@@ -1,16 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Lock, Hash, Check, ChevronDown, Image, FileText, Mic, X, BarChart2, MessageSquare, Zap, Camera } from "lucide-react";
+import { Lock, Image, FileText, Mic, BarChart2, MessageSquare, Zap, Camera, Bot } from "lucide-react";
 import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
-import ProModal from "@/pages/pro";
-import axios from "axios";
+import ProModal from "@/pages/pro-page";
+import { api } from "@/lib/api";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { ORANGE, PERSONALITIES, PERSONALITY_PROMPTS } from "./constants";
-import ProviderIcon from "./components/ProviderIcon";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useTranslation } from "@/hooks/use-translation";
+import { useDirtyState } from "@/hooks/useDirtyState";
+import { PageShell, PageHeader, SaveBar } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import ModelSelect from "./components/ModelSelect";
 import ChannelPicker from "./components/ChannelPicker";
@@ -19,14 +20,7 @@ import FeatureToggle from "./components/FeatureToggle";
 /* ── Main Page ──────────────────────────────────────────────────────────── */
 export default function CharacterAI() {
   const { isDark, colors } = useAppTheme();
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
-  const isAr = lang === "ar";
-
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h);
-    return () => window.removeEventListener("lang-change", h);
-  }, []);
+  const { lang, isAr } = useTranslation();
 
   const { guildId } = useParams<{ guildId: string }>();
   const { canManage } = usePermissions(guildId);
@@ -54,7 +48,14 @@ export default function CharacterAI() {
 
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [initial, setInitial] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<"overview" | "personality" | "model" | "features" | "channels">("overview");
+
+  const current = useMemo(
+    () => ({ name, personality, customPrompt, chatModel, imageModel, features, channels: selectedChannels }),
+    [name, personality, customPrompt, chatModel, imageModel, features, selectedChannels],
+  );
+  const { dirty, commit: commitDirty } = useDirtyState(current, initial);
 
   const isMaxSub = !!subscription && subscription.status === "active" && subscription.plan === "max_monthly";
 
@@ -62,8 +63,7 @@ export default function CharacterAI() {
     const fetchSub = async () => {
       if (!guildId) return;
       try {
-        const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-        const res = await axios.get(`/api/subscriptions/${guildId}`, { headers: { Authorization: `Bearer ${session.token}` } });
+        const res = await api.get(`/subscriptions/${guildId}`);
         setSubscription(res.data.subscription);
       } catch { setSubscription(null); } finally { setLoadingSub(false); setAccessChecked(true); }
     };
@@ -74,46 +74,61 @@ export default function CharacterAI() {
 
   useEffect(() => {
     if (!isMaxSub || !guildId) return;
-    const loadStart = Date.now();
-    const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-    const h = { Authorization: `Bearer ${session.token}` };
+    setIsLoading(true);
 
     Promise.all([
-      axios.get("/api/modalai", { headers: h }),
-      axios.get(`/api/character/${guildId}`, { headers: h }),
-      axios.get(`/api/character/${guildId}/stats`, { headers: h }),
-      axios.get(`/api/guilds/${guildId}/channels`, { headers: h }),
+      api.get("/modalai"),
+      api.get(`/character/${guildId}`),
+      api.get(`/character/${guildId}/stats`),
+      api.get(`/guilds/${guildId}/channels`),
     ]).then(([mRes, cRes, sRes, chRes]) => {
       setModels(mRes.data);
       const c = cRes.data.character;
-      if (c) {
-        setName(c.name || "Assistant");
-        setPersonality(c.personality || "friendly");
-        setCustomPrompt(c.customPrompt || "");
-        setChatModel(c.chatModel || "ktai-inc-provider1/gpt-5.3-codex");
-        setImageModel(c.imageModel || "ktai-inc-provider1/Flux-2-pro");
-        setFeatures(c.features || { generateImages: false, createFiles: false, voiceMessages: false });
-        setSelectedChannels(c.channels || []);
-      }
+      const loaded = {
+        name: c?.name || "Assistant",
+        personality: c?.personality || "friendly",
+        customPrompt: c?.customPrompt || "",
+        chatModel: c?.chatModel || "ktai-inc-provider1/gpt-5.3-codex",
+        imageModel: c?.imageModel || "ktai-inc-provider1/Flux-2-pro",
+        features: c?.features || { generateImages: false, createFiles: false, voiceMessages: false },
+        channels: c?.channels || [],
+      };
+      setName(loaded.name);
+      setPersonality(loaded.personality);
+      setCustomPrompt(loaded.customPrompt);
+      setChatModel(loaded.chatModel);
+      setImageModel(loaded.imageModel);
+      setFeatures(loaded.features);
+      setSelectedChannels(loaded.channels);
+      setInitial(loaded);
       const s = sRes.data;
       setUsage(s.usage || { tokens: 0, requests: 0, imageRequests: 0 });
       setStats(s);
-      setChannels((chRes.data || []).filter((ch: any) => ch.type === 0 || ch.type === 5 || ch.type === "text"));
-    }).catch(() => {}).finally(() => doneLoading(setIsLoading, loadStart));
+      setChannels((chRes.data || []).filter((ch: any) => Number(ch.type) === 0 || Number(ch.type) === 5 || ch.type === "text"));
+    }).catch(() => {}).finally(() => setIsLoading(false));
   }, [guildId, isMaxSub]);
 
   const handleSave = async () => {
-    if (!guildId || !isMaxSub) return;
+    if (!guildId || !isMaxSub || readOnly) return;
     setIsSaving(true);
     try {
-      const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-      await axios.post(`/api/character/${guildId}`, {
-        name, personality, customPrompt, chatModel, imageModel, features, channels: selectedChannels,
-      }, { headers: { Authorization: `Bearer ${session.token}` } });
+      await api.post(`/character/${guildId}`, current);
+      commitDirty(current);
+      setInitial(current);
       toast({ title: isAr ? "تم الحفظ" : "Saved successfully" });
     } catch {
       toast({ variant: "destructive", title: isAr ? "خطأ في الحفظ" : "Save failed" });
     } finally { setIsSaving(false); }
+  };
+  const reset = () => {
+    if (!initial) return;
+    setName(initial.name);
+    setPersonality(initial.personality);
+    setCustomPrompt(initial.customPrompt);
+    setChatModel(initial.chatModel);
+    setImageModel(initial.imageModel);
+    setFeatures(initial.features);
+    setSelectedChannels(initial.channels);
   };
 
   const cardStyle = { background: colors.card, border: `1px solid ${colors.border}` };
@@ -136,10 +151,14 @@ export default function CharacterAI() {
   };
 
   return (
-    <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }}>
-      <div className="p-4 md:p-8 pb-32">
-        <div className="max-w-2xl mx-auto space-y-4">
-          {readOnly && <ReadOnlyBanner lang={lang} />}
+    <PageShell maxWidth="2xl">
+      <PageHeader
+        icon={<Bot className="w-5 h-5" />}
+        title={isAr ? "شخصية الذكاء الاصطناعي" : "AI Character"}
+        description={isAr ? "خصّص شخصية البوت وموديلاته وقنوات ردّه." : "Customize the bot's personality, models and response channels."}
+      />
+        <div className="space-y-4">
+          {readOnly && <ReadOnlyBanner />}
 
           {/* Access Gate */}
           {accessChecked && !isMaxSub && (
@@ -162,8 +181,8 @@ export default function CharacterAI() {
           )}
 
           {isMaxSub && isLoading && (
-            <div className="p-6 max-w-4xl mx-auto">
-              <SkeletonConfig />
+            <div className="py-20 flex justify-center">
+              <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: `${ORANGE} transparent ${ORANGE} ${ORANGE}` }} />
             </div>
           )}
 
@@ -521,29 +540,14 @@ export default function CharacterAI() {
             </motion.div>
           )}
         </div>
-      </div>
 
-      {/* Save Button */}
-      <AnimatePresence>
-        {isMaxSub && !isLoading && !readOnly && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="fixed bottom-8 left-0 right-0 flex justify-center z-50 px-4">
-            <button
-              onClick={handleSave}
-              disabled={isSaving}
-              className="rounded-full px-8 py-3 flex items-center gap-3 shadow-2xl transition-all active:scale-95 disabled:opacity-50"
-              style={{ background: ORANGE }}
-              data-testid="button-save-character"
-            >
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <div className="w-2 h-2 rounded-full bg-white animate-pulse" />}
-              <span className="text-sm font-semibold text-white">{isSaving ? (isAr ? "جاري الحفظ..." : "Saving...") : (isAr ? "حفظ الشخصية" : "Save Character")}</span>
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isMaxSub && !isLoading && !readOnly && (
+        <SaveBar dirty={dirty} saving={isSaving} onSave={handleSave} onReset={reset} />
+      )}
 
       {showProModal && (
         <ProModal lang={lang} onClose={() => setShowProModal(false)} planType="MAX" accessDeniedPage={isAr ? "شخصية الذكاء الاصطناعي" : "AI Character"} />
       )}
-    </div>
+    </PageShell>
   );
 }

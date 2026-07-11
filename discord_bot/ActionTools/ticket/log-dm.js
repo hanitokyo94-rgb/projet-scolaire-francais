@@ -102,6 +102,7 @@ async function sendCloseDM(client, ticketData, channelName, guildName) {
         let closeAccentColor = 0x5865F2;
         let descTemplate = `📋 **اسم التذكرة:** {ticket}\n🏷️ **نوع التذكرة:** {category}\n🏠 **السيرفر:** {server}\n\n🕐 **وقت الفتح:** {opened_at}\n🕒 **وقت الإغلاق:** {closed_at}\n⏱️ **المدة:** {duration}\n🙋‍♂️ **الدعم الفني:** {claimers}`;
         let ratingPromptText = '-# ⭐ قيّم تجربتك بالضغط على النجوم أدناه';
+        let isComponentsV2 = true;
         try {
             const { getCustomMessagesConfig } = require('../custom-messages-cache');
             const guildId = ticketData.guildId;
@@ -113,6 +114,7 @@ async function sendCloseDM(client, ticketData, channelName, guildName) {
                 closeAccentColor = parseInt(colorStr, 16) || 0x5865F2;
                 descTemplate = tc.embedDescription || descTemplate;
                 ratingPromptText = tc.ratingPrompt || ratingPromptText;
+                isComponentsV2 = tc.isComponentsV2 !== false;
             }
         } catch {}
 
@@ -128,20 +130,6 @@ async function sendCloseDM(client, ticketData, channelName, guildName) {
             .replace(/\{duration\}/gi, duration)
             .replace(/\{claimers\}/gi, claimersText);
 
-        const closeContainer = new ContainerBuilder()
-            .setAccentColor(isNaN(closeAccentColor) ? 0x5865F2 : closeAccentColor)
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(closeTitleText)
-            )
-            .addSeparatorComponents(s => s.setSpacing(1))
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(descResolved)
-            )
-            .addSeparatorComponents(s => s.setSpacing(1))
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(ratingPromptText)
-            );
-
         const rateRow = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId('ticket_rate_1').setLabel('⭐').setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId('ticket_rate_2').setLabel('⭐⭐').setStyle(ButtonStyle.Secondary),
@@ -149,9 +137,32 @@ async function sendCloseDM(client, ticketData, channelName, guildName) {
             new ButtonBuilder().setCustomId('ticket_rate_4').setLabel('⭐⭐⭐⭐').setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId('ticket_rate_5').setLabel('⭐⭐⭐⭐⭐').setStyle(ButtonStyle.Success)
         );
-        closeContainer.addActionRowComponents(rateRow);
 
-        await owner.send({ components: [closeContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+        if (!isComponentsV2) {
+            const embed = {
+                title: closeTitleText.replace('## ', ''),
+                description: `${descResolved}\n\n${ratingPromptText}`,
+                color: isNaN(closeAccentColor) ? 0x5865F2 : closeAccentColor
+            };
+            await owner.send({ embeds: [embed], components: [rateRow] }).catch(() => {});
+        } else {
+            const closeContainer = new ContainerBuilder()
+                .setAccentColor(isNaN(closeAccentColor) ? 0x5865F2 : closeAccentColor)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(closeTitleText)
+                )
+                .addSeparatorComponents(s => s.setSpacing(1))
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(descResolved)
+                )
+                .addSeparatorComponents(s => s.setSpacing(1))
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(ratingPromptText)
+                );
+
+            closeContainer.addActionRowComponents(rateRow);
+            await owner.send({ components: [closeContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+        }
     } catch (e) {
         console.error('[CloseDM Error]', e);
     }

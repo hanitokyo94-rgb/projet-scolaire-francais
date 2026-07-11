@@ -40,4 +40,28 @@ export const DEF: WS = {
   image: { enabled: false, useDefault: true, backgroundPath: "", avatarPos: { x: 50, y: 32 }, namePos: { x: 50, y: 60 }, textPos: { x: 50, y: 76 }, avatarSize: 80, nameFontSize: 22, textFontSize: 15, welcomeText: "Welcome to the server!", avatarShape: "circle" },
 };
 
+// Merge a server payload onto DEF so every nested subsection is always present.
+// The legacy top-level `channelId` seeds welcome/goodbye channels when those
+// subsections don't carry their own — preserving the old load behavior.
+export function normalizeWS(raw: Partial<WS> | null | undefined): WS {
+  if (!raw) return JSON.parse(JSON.stringify(DEF));
+  const legacyChannel = raw.channelId || "";
+  return {
+    ...DEF,
+    ...raw,
+    welcomeMsg: { ...DEF.welcomeMsg, channelId: raw.welcomeMsg?.channelId || legacyChannel, ...(raw.welcomeMsg || {}) },
+    goodbyeMsg: { ...DEF.goodbyeMsg, channelId: raw.goodbyeMsg?.channelId || legacyChannel, ...(raw.goodbyeMsg || {}) },
+    boostMsg: { ...DEF.boostMsg, ...(raw.boostMsg || {}) },
+    greet: { ...DEF.greet, ...(raw.greet || {}) },
+    image: { ...DEF.image, ...(raw.image || {}) },
+  };
+}
+
 export type DK = "avatar" | "name" | "text";
+
+export const WELCOME_PLACEHOLDERS = [
+  { value: "{user}", descAr: "منشن العضو الجديد", descEn: "Mentions the new member" },
+  { value: "{server}", descAr: "اسم السيرفر", descEn: "Server name" },
+  { value: "{tag}", descAr: "اسم العضو بالكامل", descEn: "User full tag/name" },
+  { value: "{count}", descAr: "عدد أعضاء السيرفر", descEn: "Server member count" },
+];

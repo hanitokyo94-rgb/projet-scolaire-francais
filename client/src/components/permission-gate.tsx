@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useTranslation } from "@/hooks/use-translation";
 
 // Banner shown atop a page when the user can view but not edit it.
-export function ReadOnlyBanner({ lang = "ar" }: { lang?: string }) {
+export function ReadOnlyBanner() {
+  const { lang } = useTranslation();
   return (
     <div
       className="flex items-center gap-2 px-4 py-3 mb-4 rounded-xl text-[13px] font-medium"

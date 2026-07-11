@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Upload, Trash2, Loader2, ImagePlus } from "lucide-react";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { Button } from "./button";
@@ -90,7 +90,7 @@ export function ImageUploader({
       formData.append("file", file);
       formData.append("category", category);
 
-      const res = await axios.post("/api/upload", formData);
+      const res = await api.post("/upload", formData);
       const url = res.data.url;
       const finalUrl = url.startsWith("http") ? url : window.location.origin + url;
 

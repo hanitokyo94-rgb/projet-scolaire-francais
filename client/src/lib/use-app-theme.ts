@@ -19,9 +19,10 @@ function resolveAppVars() {
 }
 
 export function useAppTheme() {
-  const [isDark, setIsDark] = useState(
-    () => localStorage.getItem("app-theme") === "dark"
-  );
+  const [isDark, setIsDark] = useState(() => {
+    const saved = localStorage.getItem("app-theme");
+    return saved === null ? true : saved === "dark";
+  });
   const [colors, setColors] = useState(resolveAppVars);
 
   useEffect(() => {

@@ -315,16 +315,16 @@ async function handleImageGeneration(message, aiPrompt, size = '1024x1024', chat
 async function executeDeployment(message, aiResponse, sentMessage = null) {
   try {
     const actions = [];
-    const regex = /\[(\w+):\s*([^\]]+)\]/g;
+    const regex = /\[(\w+)(?::\s*([^\]]*))?\]/g;
     let match;
     while ((match = regex.exec(aiResponse)) !== null) {
       const actionName = match[1];
-      const paramsString = match[2];
+      const paramsString = match[2] || '';
       const params = {};
-      const paramRegex = /(\w+)\s*=\s*([^,\]]+)/g;
+      const paramRegex = /(\w+)\s*=\s*(?:"([^"]*)"|((?:[^,\]"\\]|\\.)*))/g;
       let paramMatch;
       while ((paramMatch = paramRegex.exec(paramsString)) !== null) {
-        params[paramMatch[1].trim()] = paramMatch[2].trim().replace(/^["']|["']$/g, '');
+        params[paramMatch[1].trim()] = (paramMatch[2] !== undefined ? paramMatch[2] : paramMatch[3]).trim();
       }
       actions.push({ id: `step_${actions.length + 1}`, action: actionName, params });
     }
@@ -344,7 +344,7 @@ async function executeDeployment(message, aiResponse, sentMessage = null) {
           console.log(`[PendingAction] Action ${actionId} expired.`);
         }
       }, 120 * 60 * 1000);
-      const cleanContent = aiResponse.replace(/\[\w+:\s*[^\]]+\]/g, '').trim();
+      const cleanContent = aiResponse.replace(/\[\w+(?::\s*[^\]]*)?\]/g, '').trim();
       const responseContent = `${cleanContent}\n\n⚠️ **تأكيد الإجراء:** أجب بـ "موافق" للتنفيذ أو "إلغاء" للتراجع.`;
       if (sentMessage) await sentMessage.edit({ content: responseContent, components: [] });
       else await message.reply({ content: responseContent, components: [] });
@@ -460,9 +460,9 @@ module.exports = function (client, state) {
         const imgMatch = aiContent.match(/\[generate_image:\s*([^\]]+)\]/);
         if (imgMatch) {
           const imgParams = {};
-          const imgParamRegex = /(\w+)\s*=\s*([^,\]]+)/g;
+          const imgParamRegex = /(\w+)\s*=\s*(?:"([^"]*)"|((?:[^,\]"\\]|\\.)*))/g;
           let ip;
-          while ((ip = imgParamRegex.exec(imgMatch[1])) !== null) imgParams[ip[1].trim()] = ip[2].trim();
+          while ((ip = imgParamRegex.exec(imgMatch[1])) !== null) imgParams[ip[1].trim()] = (ip[2] || ip[3]).trim();
           const chatText = aiContent.replace(/\[generate_image:\s*[^\]]+\]/g, '').trim();
           await handleImageGeneration(message, imgParams.prompt || '', imgParams.size || '1024x1024', chatText);
           ownerHistory.push({ role: 'assistant', content: aiContent });
@@ -470,12 +470,12 @@ module.exports = function (client, state) {
           return;
         }
 
-        const actionMatches = [...aiContent.matchAll(/\[(\w+):\s*([^\]]*)\]/g)];
+        const actionMatches = [...aiContent.matchAll(/\[(\w+)(?::\s*([^\]]*))?\]/g)];
         const ownerActions = actionMatches.filter(m => m[1].startsWith('owner_'));
         const serverActions = actionMatches.filter(m => !m[1].startsWith('owner_'));
         const hasOwner = ownerActions.length > 0;
         const hasServer = serverActions.length > 0;
-        const cleanText = aiContent.replace(/\[\w+:\s*[^\]]*\]/g, '').trim();
+        const cleanText = aiContent.replace(/\[\w+(?::\s*[^\]]*)?\]/g, '').trim();
         if (cleanText) await message.reply(cleanText);
         else if (hasOwner || hasServer) await message.channel.send('<a:loading_tik:1519369614067499160> جاري التنفيذ...');
 
@@ -485,9 +485,9 @@ module.exports = function (client, state) {
             const actionName = m[1];
             const paramsStr = m[2] || '';
             const params = {};
-            const pRx = /(\w+)\s*=\s*([^,\]]+)/g;
+            const pRx = /(\w+)\s*=\s*(?:"([^"]*)"|((?:[^,\]"\\]|\\.)*))/g;
             let pm;
-            while ((pm = pRx.exec(paramsStr)) !== null) params[pm[1].trim()] = pm[2].trim();
+            while ((pm = pRx.exec(paramsStr)) !== null) params[pm[1].trim()] = (pm[2] !== undefined ? pm[2] : pm[3]).trim();
             let result = null;
             try {
               switch (actionName) {
@@ -545,9 +545,9 @@ module.exports = function (client, state) {
               const actions = [];
               for (const m of serverActions) {
                 const params = {};
-                const pRx = /(\w+)\s*=\s*([^,\]]+)/g;
+                const pRx = /(\w+)\s*=\s*(?:"([^"]*)"|((?:[^,\]"\\]|\\.)*))/g;
                 let pm;
-                while ((pm = pRx.exec(m[2] || '')) !== null) params[pm[1].trim()] = pm[2].trim();
+                while ((pm = pRx.exec(m[2] || '')) !== null) params[pm[1].trim()] = (pm[2] !== undefined ? pm[2] : pm[3]).trim();
                 actions.push({ id: `step_${actions.length + 1}`, action: m[1], params });
               }
               const Executor = require('../core/executor');
@@ -907,9 +907,9 @@ module.exports = function (client, state) {
 
       // Free plan: allow non-admin (user) actions, restrict admin actions
       if (!isPro) {
-        const actionsInMsg = aiContent.match(/\[(\w+):\s*([^\]]+)\]/g);
+        const actionsInMsg = aiContent.match(/\[(\w+)(?::\s*([^\]]*))?\]/g);
         if (actionsInMsg) {
-          const actionNames = actionsInMsg.map(a => { const m = a.match(/\[(\w+):/); return m ? m[1] : ''; });
+          const actionNames = actionsInMsg.map(a => { const m = a.match(/\[(\w+)/); return m ? m[1] : ''; });
           const hasAdminAction = actionNames.some(name => !USER_ACTIONS.has(name) && name !== 'create_free_trial');
           if (hasAdminAction) {
             const chatReply = "عذراً يا صديقي، طلبك يحتوي على إجراءات إدارية وصلاحياتك الحالية لا تسمح لي بتنفيذها على الباقة المجانية. يرجى الترقية إلى باقة PRO لتفعيل هذه المزايا! 🔒🚀";
@@ -940,7 +940,7 @@ module.exports = function (client, state) {
               }
             } catch (e) { console.error('[FreeTrial Error]', e.message); }
           }
-          const chatReply = aiContent.replace(/\[\w+:\s*[^\]]+\]/g, '').trim() || "مرحباً! أنا هنا للدردشة والمساعدة 😊";
+          const chatReply = aiContent.replace(/\[\w+(?::\s*[^\]]*)?\]/g, '').trim() || "مرحباً! أنا هنا للدردشة والمساعدة 😊";
           await message.reply(chatReply);
           await logActivity(message.guild.id, 'AI_CHAT', null, message.author.username);
           history.push({ role: 'assistant', content: aiContent });
@@ -954,7 +954,7 @@ module.exports = function (client, state) {
       // ═══════════════════════════════════════════════════════════════════════
       const { runAgentLoop, stripToolSyntax } = require('../core/agent-loop');
 
-      const firstActionsInMsg = aiContent.match(/\[(\w+):\s*([^\]]+)\]/g);
+      const firstActionsInMsg = aiContent.match(/\[(\w+)(?::\s*([^\]]*))?\]/g);
 
       // Logging
       if (firstActionsInMsg) {
@@ -968,7 +968,7 @@ module.exports = function (client, state) {
 
       // Permission check on first AI response
       if (firstActionsInMsg) {
-        const firstActionNames = firstActionsInMsg.map(a => { const m = a.match(/\[(\w+):/); return m ? m[1] : ''; });
+        const firstActionNames = firstActionsInMsg.map(a => { const m = a.match(/\[(\w+)/); return m ? m[1] : ''; });
         // Allow search_tools for everyone
         const nonSearchActions = firstActionNames.filter(n => n !== 'search_tools');
         if (nonSearchActions.length > 0 && !isUserAllowed(nonSearchActions.map(name => ({ action: name })), message.member)) {
@@ -1023,7 +1023,7 @@ module.exports = function (client, state) {
 
       // ── Build final display text ─────────────────────────────────────────────
       const extractedActionNames = firstActionsInMsg
-        ? firstActionsInMsg.map(m => { const match = m.match(/\[(\w+):/); return match ? match[1] : 'action'; })
+        ? firstActionsInMsg.map(m => { const match = m.match(/\[(\w+)/); return match ? match[1] : 'action'; })
         : [];
       const summary      = report ? buildExecutionSummary(report, extractedActionNames, firstActionsInMsg || []) : '';
       const cleanFinal   = stripToolSyntax(finalContent);

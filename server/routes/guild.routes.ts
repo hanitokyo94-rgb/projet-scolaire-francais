@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
 import { getDiscordToken, fetchUserGuilds, fetchBotGuildIds } from "../lib/auth.js";
 import { rateLimiter } from "../middleware/rate-limiter.js";
+import { fetchGuildOwnerId } from "../lib/dashboard-permissions.js";
 
 const guildDetailLimiter = rateLimiter({ windowMs: 60_000, maxRequests: 60, keyPrefix: "guild-detail" });
 
@@ -106,6 +107,54 @@ export function registerGuildRoutes(app: Express): void {
       });
     } catch (error: any) {
       console.error(`[GuildDetail] Error fetching guild ${req.params?.guildId}:`, error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/guilds/:guildId/admins", requireAuth, requireGuildAccess, async (req: any, res: Response) => {
+    try {
+      const { guildId } = req.params;
+      if (guildId === "default_server") {
+        return res.json([
+          { id: "1", username: "AdminUser1", avatar: null },
+          { id: "2", username: "AdminUser2", avatar: null }
+        ]);
+      }
+
+      // Fetch roles
+      const rolesRes = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/roles`, {
+        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
+      });
+      const roles = rolesRes.ok ? await rolesRes.json() : [];
+
+      // Fetch members (limit 1000)
+      const membersRes = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/members?limit=1000`, {
+        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
+      });
+      const members = membersRes.ok ? await membersRes.json() : [];
+
+      // Fetch owner ID
+      const ownerId = await fetchGuildOwnerId(guildId);
+
+      const adminRoleIds = new Set(
+        roles
+          .filter((r: any) => (BigInt(r.permissions) & BigInt(0x8)) === BigInt(0x8))
+          .map((r: any) => r.id)
+      );
+
+      const adminsList = Array.isArray(members) ? members.filter((m: any) => {
+        const isOwner = ownerId && m.user.id === ownerId;
+        const hasAdminRole = Array.isArray(m.roles) && m.roles.some((roleId: string) => adminRoleIds.has(roleId));
+        return isOwner || hasAdminRole;
+      }).map((m: any) => ({
+        id: m.user.id,
+        username: m.user.username,
+        avatar: m.user.avatar ? `https://cdn.discordapp.com/avatars/${m.user.id}/${m.user.avatar}.png` : null
+      })) : [];
+
+      res.json(adminsList);
+    } catch (error: any) {
+      console.error(`[GuildAdmins] Error fetching admins for guild ${req.params?.guildId}:`, error);
       res.status(500).json({ error: "Internal server error" });
     }
   });

@@ -1,0 +1,90 @@
+import type { ReactNode } from "react";
+import { Plus, Trash2, Layout } from "lucide-react";
+import { useTranslation } from "@/hooks/use-translation";
+import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { SectionCard, SettingRow } from "@/components/dashboard";
+
+interface RuleBase { id: string; enabled: boolean; channels: string[] }
+
+interface RuleListProps<T extends RuleBase> {
+  systemTitle: string;
+  systemDescription: string;
+  enabled: boolean;
+  onToggleSystem: (v: boolean) => void;
+  rulesTitle: string;
+  rules: T[];
+  channelName: (id: string) => string;
+  renderBadge: (rule: T) => ReactNode;
+  renderTitle: (rule: T) => ReactNode;
+  onToggleRule: (id: string, v: boolean) => void;
+  onEdit: (rule: T) => void;
+  onDelete: (id: string) => void;
+  onNew: () => void;
+  readOnly: boolean;
+}
+
+export function RuleList<T extends RuleBase>({
+  systemTitle, systemDescription, enabled, onToggleSystem,
+  rulesTitle, rules, channelName, renderBadge, renderTitle,
+  onToggleRule, onEdit, onDelete, onNew, readOnly,
+}: RuleListProps<T>) {
+  const { _ } = useTranslation();
+
+  return (
+    <div className="space-y-6">
+      <SectionCard>
+        <SettingRow label={systemTitle} hint={systemDescription}>
+          <Switch checked={enabled} onCheckedChange={onToggleSystem} disabled={readOnly} />
+        </SettingRow>
+      </SectionCard>
+
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-bold text-sm text-[var(--app-text)]">{rulesTitle}</h3>
+          {!readOnly && (
+            <Button onClick={onNew} className="h-9 gap-1.5 rounded-lg px-4 bg-orange-600 text-white hover:bg-orange-700 font-semibold cursor-pointer active:scale-95">
+              <Plus className="w-4 h-4" />
+              {_("إضافة قاعدة جديدة", "New Rule")}
+            </Button>
+          )}
+        </div>
+
+        {rules.length === 0 ? (
+          <div className="p-10 rounded-2xl border border-dashed border-white/10 text-center" style={{ background: "var(--app-surface)" }}>
+            <Layout className="w-10 h-10 mx-auto text-[var(--app-muted)] opacity-50" />
+            <p className="text-xs text-[var(--app-muted)] mt-3">{_("لا توجد أي قواعد مضافة حالياً.", "No rules configured yet.")}</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {rules.map((rule) => (
+              <div key={rule.id} className="p-5 rounded-2xl flex flex-col justify-between space-y-4 relative border border-white/5" style={{ background: "var(--app-surface)" }}>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    {renderBadge(rule)}
+                    <Switch checked={rule.enabled} onCheckedChange={(v) => onToggleRule(rule.id, v)} disabled={readOnly} />
+                  </div>
+                  <h4 className="font-bold text-xs truncate text-[var(--app-text)]">{renderTitle(rule)}</h4>
+                  <div className="text-[11px] text-[var(--app-muted)]">
+                    {_("القنوات المستهدفة:", "Target Channels:")}{" "}
+                    <span className="font-semibold text-[var(--app-text)]/80">
+                      {rule.channels.length === 0 ? _("جميع القنوات", "All channels") : rule.channels.map(channelName).join(", ")}
+                    </span>
+                  </div>
+                </div>
+                {!readOnly && (
+                  <div className="flex justify-end gap-2 pt-2 border-t border-white/5">
+                    <Button onClick={() => onEdit(rule)} className="h-8 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-[var(--app-text)] text-xs font-semibold cursor-pointer">{_("تعديل", "Edit")}</Button>
+                    <Button onClick={() => onDelete(rule.id)} className="h-8 px-3 rounded-lg bg-red-600/15 hover:bg-red-600/30 text-red-400 text-xs font-semibold cursor-pointer">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

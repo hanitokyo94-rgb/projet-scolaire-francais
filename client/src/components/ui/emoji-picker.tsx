@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { Smile, Search, Loader2 } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 
@@ -56,9 +56,7 @@ export function EmojiPicker({
     const fetchServerEmojis = async () => {
       setIsLoadingServer(true);
       try {
-        const session = JSON.parse(localStorage.getItem("auth_session") || "{}");
-        const headers = session.token ? { Authorization: `Bearer ${session.token}` } : {};
-        const res = await axios.get(`/api/guilds/${guildId}/emojis`, { headers });
+        const res = await api.get(`/guilds/${guildId}/emojis`);
         if (Array.isArray(res.data)) {
           setServerEmojis(res.data);
           if (res.data.length > 0) {

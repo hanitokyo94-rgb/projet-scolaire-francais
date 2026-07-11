@@ -29,28 +29,7 @@ async function sendVerificationPanel(client, guildId, config) {
     }
 
     const colorInt = config.verify.embedColor ? parseInt(config.verify.embedColor.replace('#', ''), 16) : 0x5865F2;
-    const container = new ContainerBuilder()
-      .setAccentColor(isNaN(colorInt) ? 0x5865F2 : colorInt);
-
-    if (config.verify.embedTitle) {
-      container.addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(config.verify.embedTitle)
-      );
-      container.addSeparatorComponents(s => s.setSpacing(1));
-    }
-
-    if (config.verify.embedDescription) {
-      container.addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(config.verify.embedDescription)
-      );
-    }
-
-    if (config.verify.imageUrl) {
-      // In discord.js V2 components, setThumbnail/setImage can be attached via sections or custom structures
-      // Let's attach thumbnail if we have thumbnail/image
-      const { ThumbnailBuilder } = require('discord.js');
-      container.setThumbnailAccessory(new ThumbnailBuilder().setURL(config.verify.imageUrl));
-    }
+    const isV2 = config.verify.isComponentsV2 !== false;
 
     const button = new ButtonBuilder()
       .setCustomId('verify_me')
@@ -63,11 +42,47 @@ async function sendVerificationPanel(client, guildId, config) {
 
     const row = new ActionRowBuilder().addComponents(button);
 
-    // Send the verification message
-    await channel.send({
-      components: [container, row],
-      flags: MessageFlags.IsComponentsV2
-    });
+    if (!isV2) {
+      const embed = {
+        title: config.verify.embedTitle || '',
+        description: config.verify.embedDescription || '',
+        color: isNaN(colorInt) ? 0x5865F2 : colorInt
+      };
+      if (config.verify.imageUrl) {
+        embed.thumbnail = { url: config.verify.imageUrl };
+      }
+      await channel.send({
+        embeds: [embed],
+        components: [row]
+      });
+    } else {
+      const container = new ContainerBuilder()
+        .setAccentColor(isNaN(colorInt) ? 0x5865F2 : colorInt);
+
+      if (config.verify.embedTitle) {
+        container.addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(config.verify.embedTitle)
+        );
+        container.addSeparatorComponents(s => s.setSpacing(1));
+      }
+
+      if (config.verify.embedDescription) {
+        container.addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(config.verify.embedDescription)
+        );
+      }
+
+      if (config.verify.imageUrl) {
+        const { ThumbnailBuilder } = require('discord.js');
+        container.setThumbnailAccessory(new ThumbnailBuilder().setURL(config.verify.imageUrl));
+      }
+
+      // Send the verification message
+      await channel.send({
+        components: [container, row],
+        flags: MessageFlags.IsComponentsV2
+      });
+    }
 
     console.log(`[VerificationDispatcher] Successfully dispatched verify panel to guild ${guildId} channel ${channelId}`);
   } catch (e) {

@@ -141,7 +141,7 @@ async function logActivity(guildId, type, rawDetail, username = '') {
   let actionLabel = '';
   let detail = '';
   if (type === 'ACTION_EXECUTION') {
-    const actionMatch = (rawDetail || '').match(/\[(\w+):/);
+    const actionMatch = (rawDetail || '').match(/\[(\w+)/);
     const actionName = actionMatch ? actionMatch[1] : 'unknown';
     const labelAr = ACTION_LABELS_AR[actionName] || actionName;
     actionLabel = `اجراء ${labelAr}`;

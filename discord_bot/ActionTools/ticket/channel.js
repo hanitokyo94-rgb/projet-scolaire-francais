@@ -48,7 +48,7 @@ async function createTicketChannel(interaction, guildData, config, selectedOptio
 }
 
 async function sendWelcomeMessage(interaction, channel, config, selectedOption, answers) {
-    const { container } = buildTicketContainer(config, selectedOption, `${interaction.user}`, answers, false);
+    const result = buildTicketContainer(config, selectedOption, `${interaction.user}`, answers, false);
 
     const mentionParts = [`${interaction.user}`];
     if (selectedOption.role) mentionParts.push(`<@&${selectedOption.role}>`);
@@ -57,13 +57,21 @@ async function sendWelcomeMessage(interaction, channel, config, selectedOption, 
         if (roleId !== selectedOption.role) mentionParts.push(`<@&${roleId}>`);
     }
 
-    const mentionDisplay = new TextDisplayBuilder().setContent(mentionParts.join(' | '));
-
-    const msg = await channel.send({
-        components: [mentionDisplay, container],
-        flags: MessageFlags.IsComponentsV2
-    });
-    return msg;
+    if (result.isComponentsV2 === false) {
+        const msg = await channel.send({
+            content: mentionParts.join(' | '),
+            embeds: result.embeds,
+            components: result.components
+        });
+        return msg;
+    } else {
+        const mentionDisplay = new TextDisplayBuilder().setContent(mentionParts.join(' | '));
+        const msg = await channel.send({
+            components: [mentionDisplay, result.container],
+            flags: MessageFlags.IsComponentsV2
+        });
+        return msg;
+    }
 }
 
 module.exports = {

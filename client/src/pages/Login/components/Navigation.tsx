@@ -47,26 +47,28 @@ function SimpleLink({ label, onClick, isAr = false }: { label: string; onClick?:
 
 export default function FullScreenMenu({
   onLogin, loading, onClose, onDocsPage, onDocsAgent, onDocsPro, isAr = false,
+  authenticated = false, onDashboard,
 }: {
   onLogin: () => void; loading: boolean; onClose: () => void; onDocsPage: () => void;
   onDocsAgent: () => void; onDocsPro: () => void; isAr?: boolean;
+  authenticated?: boolean; onDashboard?: () => void;
 }) {
   return (
     <div className="flex flex-col flex-1">
       <div className="flex-1">
         <MenuSection title="الوكيل الذكي" defaultOpen>
-          <MenuItem icon={<UserPlus className="w-5 h-5" style={{ color: ORANGE }} />} title="أضف البوت لسيرفرك" desc="أضف Drox مباشرةً إلى Discord"
+          <MenuItem icon={<UserPlus className="w-5 h-5" style={{ color: "rgba(255,255,255,0.7)" }} />} title="أضف البوت لسيرفرك" desc="أضف Drox مباشرةً إلى Discord"
             onClick={() => window.open("https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot", "_blank")} isAr={isAr} />
-          <MenuItem icon={<MessageSquare className="w-5 h-5 opacity-60" />} title="وكيل السيرفر" desc="أوامر تتحوّل إلى إجراءات فعلية" onClick={onLogin} isAr={isAr} />
-          <MenuItem icon={<Bot className="w-5 h-5 opacity-60" />} title="إدارة بالكلام" desc="أدوار، أعضاء، قنوات — كل شيء بالكلام" onClick={onLogin} isAr={isAr} />
+          <MenuItem icon={<MessageSquare className="w-5 h-5 opacity-60" />} title="وكيل السيرفر" desc="أوامر تتحوّل إلى إجراءات فعلية" onClick={authenticated ? onDashboard : onLogin} isAr={isAr} />
+          <MenuItem icon={<Bot className="w-5 h-5 opacity-60" />} title="إدارة بالكلام" desc="أدوار، أعضاء، قنوات — كل شيء بالكلام" onClick={authenticated ? onDashboard : onLogin} isAr={isAr} />
         </MenuSection>
         <MenuSection title="الأنظمة">
-          <MenuItem icon={<Shield className="w-5 h-5" style={{ color: ORANGE }} />} title="نظام الحماية" desc="حماية ذكية من السبام والروابط المشبوهة" onClick={onLogin} isAr={isAr} />
-          <MenuItem icon={<Ticket className="w-5 h-5" style={{ color: "#5865F2" }} />} title="نظام التذاكر" desc="دعم منظّم بأزرار وحفظ المحادثات" onClick={onLogin} isAr={isAr} />
-          <MenuItem icon={<BarChart2 className="w-5 h-5 opacity-60" />} title="المستويات والترحيب" desc="نقاط خبرة، متصدرون، وأدوار تلقائية" onClick={onLogin} isAr={isAr} />
+          <MenuItem icon={<Shield className="w-5 h-5" style={{ color: "rgba(255,255,255,0.7)" }} />} title="نظام الحماية" desc="حماية ذكية من السبام والروابط المشبوهة" onClick={authenticated ? onDashboard : onLogin} isAr={isAr} />
+          <MenuItem icon={<Ticket className="w-5 h-5" style={{ color: "#5865F2" }} />} title="نظام التذاكر" desc="دعم منظّم بأزرار وحفظ المحادثات" onClick={authenticated ? onDashboard : onLogin} isAr={isAr} />
+          <MenuItem icon={<BarChart2 className="w-5 h-5 opacity-60" />} title="المستويات والترحيب" desc="نقاط خبرة، متصدرون، وأدوار تلقائية" onClick={authenticated ? onDashboard : onLogin} isAr={isAr} />
         </MenuSection>
         <MenuSection title="Drox Docs">
-          <MenuItem icon={<BookOpen className="w-5 h-5" style={{ color: ORANGE }} />} title="Docs page" desc="صفحة المستندات الكاملة" onClick={onDocsPage} isAr={isAr} />
+          <MenuItem icon={<BookOpen className="w-5 h-5" style={{ color: "rgba(255,255,255,0.7)" }} />} title="Docs page" desc="صفحة المستندات الكاملة" onClick={onDocsPage} isAr={isAr} />
           <MenuItem icon={<Bot className="w-5 h-5 opacity-60" />} title="دليل الوكيل الذكي" desc="شرح كامل لأوامر وكيل السيرفر" onClick={onDocsAgent} isAr={isAr} />
           <MenuItem icon={<Star className="w-5 h-5 opacity-60" />} title="نظام الاشتراكات" desc="الفرق بين المجاني وPRO وكيف تفعّل" onClick={onDocsPro} isAr={isAr} />
           <MenuItem icon={<FileCode className="w-5 h-5 opacity-60" />} title="جميع المميزات" desc="دليل أنظمة البوت الكاملة" onClick={onDocsPage} isAr={isAr} />
@@ -78,15 +80,25 @@ export default function FullScreenMenu({
           <SimpleLink label="الدعم" onClick={onClose} isAr={isAr} />
         </div>
       </div>
-      <div className="sticky bottom-0 px-5 py-4 flex gap-3" style={{ background: "#F0EBE3", borderTop: "1px solid rgba(0,0,0,0.08)" }}>
-        <button onClick={onLogin} disabled={loading}
-          className="flex-1 py-3 rounded-full font-semibold text-sm transition-all active:scale-95 disabled:opacity-60"
-          style={{ background: ORANGE, color: "white" }}>
-          {loading ? "جارٍ التحميل..." : "تسجيل الدخول بـ Discord"}
-        </button>
-        <button onClick={onLogin} className="px-5 py-3 rounded-full font-semibold text-sm" style={{ background: "rgba(0,0,0,0.07)", color: DARK }}>
-          ابدأ مجاناً
-        </button>
+      <div className="sticky bottom-0 px-5 py-4 flex gap-3" style={{ background: "#0F0F11", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+        {authenticated ? (
+          <button onClick={onDashboard}
+            className="flex-1 py-3 rounded-full font-semibold text-sm transition-all active:scale-95"
+            style={{ background: "#FFFFFF", color: "#000000" }}>
+            لوحة التحكم
+          </button>
+        ) : (
+          <>
+            <button onClick={onLogin} disabled={loading}
+              className="flex-1 py-3 rounded-full font-semibold text-sm transition-all active:scale-95 disabled:opacity-60"
+              style={{ background: "#FFFFFF", color: "#000000" }}>
+              {loading ? "جارٍ التحميل..." : "تسجيل الدخول بـ Discord"}
+            </button>
+            <button onClick={onLogin} className="px-5 py-3 rounded-full font-semibold text-sm" style={{ background: "rgba(255,255,255,0.08)", color: "white" }}>
+              ابدأ مجاناً
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

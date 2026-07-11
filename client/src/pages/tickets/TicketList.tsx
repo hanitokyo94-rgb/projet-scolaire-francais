@@ -31,7 +31,7 @@ export default function TicketList({
   return (
     <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }} dir={lang === "ar" ? "rtl" : "ltr"}>
       <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto p-4 md:p-8 pb-32">
-        {readOnly && <ReadOnlyBanner lang={lang} />}
+        {readOnly && <ReadOnlyBanner />}
         <div className={`flex justify-between items-center mb-4 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
           <Button variant="outline" onClick={onViewOverview}
             className="rounded-full px-4 h-9 gap-2 text-xs" style={{ borderColor: colors.border, color: colors.sub }}>
