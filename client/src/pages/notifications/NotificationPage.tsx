@@ -2,15 +2,17 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/hooks/use-translation";
 import { Button } from "@/components/ui/button";
 import { Loader2, Plus } from "lucide-react";
-import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
+import { doneLoading } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 import StreamerSearch from "./components/StreamerSearch";
 import TrackedStreamerCard, { type StreamerEntry } from "./components/TrackedStreamerCard";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
+import { PageShell } from "@/components/dashboard";
 
 interface PlatformInfo {
   name: string;
@@ -68,14 +70,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_notifications");
   const { toast } = useToast();
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
-  const isAr = lang === "ar";
-
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h as EventListener);
-    return () => window.removeEventListener("lang-change", h as EventListener);
-  }, []);
+  const { lang, _ } = useTranslation();
 
   const info = platforms[platform] || platforms.youtube;
   const [entries, setEntries] = useState<StreamerEntry[]>([]);
@@ -105,7 +100,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
   const handleSelect = (streamer: any) => {
     const exists = entries.find((e) => e.streamerId === streamer.id);
     if (exists) {
-      toast({ title: isAr ? "موجود" : "Already added", description: isAr ? "هذه القناة مضافة مسبقاً" : "This channel is already tracked" });
+      toast({ title: _("موجود", "Already added"), description: _("هذه القناة مضافة مسبقاً", "This channel is already tracked") });
       return;
     }
     const newEntry: StreamerEntry = {
@@ -155,28 +150,20 @@ export default function NotificationPage({ platform }: { platform: string }) {
         return api.post(`/notifications/${guildId}/${platform}`, body);
       }));
 
-      toast({ title: isAr ? "تم الحفظ" : "Saved", description: isAr ? "تم حفظ جميع الإعدادات" : "All notification settings saved" });
+      toast({ title: _("تم الحفظ", "Saved"), description: _("تم حفظ جميع الإعدادات", "All notification settings saved") });
       await loadData();
     } catch {
-      toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: isAr ? "فشل الحفظ" : "Failed to save" });
+      toast({ variant: "destructive", title: _("خطأ", "Error"), description: _("فشل الحفظ", "Failed to save") });
     } finally { setIsSaving(false); }
   };
 
-  if (isLoading) {
-    return (
-      <div className="p-6 space-y-6">
-        <SkeletonConfig width="200" height="32" />
-        <SkeletonConfig width="100%" height="120" />
-        <SkeletonConfig width="100%" height="120" />
-      </div>
-    );
-  }
+  if (isLoading) return <PageShell maxWidth="2xl" loading />;
 
   const textColor = isDark ? "#EBEBF0" : "#3A3A3C";
   const mutedColor = isDark ? "#8E8E93" : "#8E8E93";
 
   return (
-    <div className="p-6 max-w-2xl mx-auto" dir={isAr ? "rtl" : "ltr"}>
+    <PageShell maxWidth="2xl">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
         {readOnly && <ReadOnlyBanner />}
         {/* Header */}
@@ -186,16 +173,16 @@ export default function NotificationPage({ platform }: { platform: string }) {
           </div>
           <div className="flex-1">
             <h1 className="text-xl font-bold" style={{ color: textColor }}>
-              {isAr ? `إشعارات ${info.arName}` : `${info.name} Notifications`}
+              {_(`إشعارات ${info.arName}`, `${info.name} Notifications`)}
             </h1>
             <p className="text-sm" style={{ color: mutedColor }}>
-              {isAr ? `تتبع قنوات ${info.arName} واستقبل الإشعارات` : `Track ${info.name} channels and receive notifications`}
+              {_(`تتبع قنوات ${info.arName} واستقبل الإشعارات`, `Track ${info.name} channels and receive notifications`)}
             </p>
           </div>
           {!readOnly && (
             <Button onClick={() => setShowAdd((o) => !o)} className="h-9 px-4 rounded-xl text-white text-sm font-semibold" style={{ background: info.color }}>
               <Plus className="w-4 h-4 mr-1.5" />
-              {isAr ? "إضافة" : "Add"}
+              {_("إضافة", "Add")}
             </Button>
           )}
         </div>
@@ -212,7 +199,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
           {entries.length === 0 && (
             <div className="rounded-2xl p-8 text-center" style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)" }}>
               <p className="text-sm font-medium" style={{ color: mutedColor }}>
-                {isAr ? "لا توجد قنوات مضافة. اضف قناة للبدء" : "No channels added yet. Add a channel to get started."}
+                {_("لا توجد قنوات مضافة. اضف قناة للبدء", "No channels added yet. Add a channel to get started.")}
               </p>
             </div>
           )}
@@ -242,11 +229,11 @@ export default function NotificationPage({ platform }: { platform: string }) {
               style={{ background: info.color }}
             >
               {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              {isAr ? "حفظ الكل" : "Save All"}
+              {_("حفظ الكل", "Save All")}
             </Button>
           </div>
         )}
       </motion.div>
-    </div>
+    </PageShell>
   );
 }

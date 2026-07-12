@@ -58,18 +58,18 @@ function cssVar(name: string, fallback: string): string {
 
 function useSidebarTheme() {
   return {
-    bg: "var(--app-bg)",
+    bg: "hsl(var(--background))",
     surface: "hsl(var(--sidebar-accent))",
     surfaceHover: "hsl(var(--sidebar-accent))",
-    card: "var(--app-surface)",
-    text: "var(--app-text)",
-    muted: "var(--app-muted)",
-    border: "var(--app-border)",
+    card: "hsl(var(--card))",
+    text: "hsl(var(--foreground))",
+    muted: "hsl(var(--muted-foreground))",
+    border: "hsl(var(--card-border))",
     divider: "hsl(var(--sidebar-border))",
     activeText: "#FFFFFF",
     activeBg: ORANGE,
     hoverBg: "rgba(232,56,13,0.10)",
-    disabledText: "var(--app-muted)",
+    disabledText: "hsl(var(--muted-foreground))",
     logoutText: "#D0524A",
     logoutHover: "rgba(208,82,74,0.12)",
   };
@@ -1106,7 +1106,7 @@ export function AppSidebar() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             className="fixed inset-0 z-[70] flex items-end justify-center"
-            style={{ background: "var(--app-overlay)" }}
+            style={{ background: "rgba(0,0,0,0.5)" }}
             onClick={(e) => { if (e.target === e.currentTarget) setShowSettings(false); }}
           >
             <motion.div
@@ -1116,7 +1116,7 @@ export function AppSidebar() {
               transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
               className="w-full sm:max-w-[420px] h-[70vh] shadow-2xl flex flex-col"
               style={{
-                background: "var(--app-surface)",
+                background: "hsl(var(--card))",
                 borderTopLeftRadius: 20,
                 borderTopRightRadius: 20,
                 boxShadow: "0 -8px 40px rgba(0,0,0,0.1)",
@@ -1124,7 +1124,7 @@ export function AppSidebar() {
               onClick={e => e.stopPropagation()}
             >
               <div className="flex justify-center pt-3 pb-1 shrink-0">
-                <div className="w-9 h-1 rounded-full" style={{ background: "var(--app-grabber)" }} />
+                <div className="w-9 h-1 rounded-full" style={{ background: "hsl(var(--card-border))" }} />
               </div>
               <div className="flex-1 min-h-0">
                 <SettingsPage onClose={() => setShowSettings(false)} />

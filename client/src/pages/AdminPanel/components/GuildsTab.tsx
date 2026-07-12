@@ -84,7 +84,7 @@ export function GuildsTab() {
       try {
         const data = await apiFetch(`/api/usage/${guildId}`);
         setUsageStats((prev) => ({ ...prev, [guildId]: data }));
-      } catch (err: any) {
+      } catch (err) {
         console.error("Failed to fetch usage statistics:", err);
       } finally {
         setLoadingUsageId(null);

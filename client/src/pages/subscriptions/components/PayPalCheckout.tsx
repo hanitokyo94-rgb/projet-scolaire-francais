@@ -84,7 +84,7 @@ export function PayPalCheckout({
               { subscriptionID: data.subscriptionID, plan, yearly, guildName }
             );
             onSuccess(res.data.subscription);
-          } catch (err: any) {
+          } catch (err) {
             setError(isAr ? "تعذّر تأكيد الاشتراك" : "Could not confirm the subscription");
           }
         }}

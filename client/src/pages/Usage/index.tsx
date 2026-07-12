@@ -1,12 +1,12 @@
-import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useState, useEffect, useMemo } from "react";
-import { getSession } from "@/lib/auth";
-import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { SkeletonStats } from "@/components/ui/skeleton";
-import { Calendar, Download, ChevronDown, ChevronRight, ArrowLeft } from "lucide-react";
+import { useTranslation } from "@/hooks/use-translation";
+import { PageShell, PageHeader } from "@/components/dashboard";
+import { BRAND_ORANGE } from "@/lib/brand";
+import { BarChart3, Calendar, Download, ChevronDown } from "lucide-react";
 import { PERIOD_OPTS, GROUP_OPTS, classifyActivity } from "./constants";
 import { CapabilitiesTab } from "./components/CapabilitiesTab";
 import { LogsTab } from "./components/LogsTab";
@@ -21,9 +21,7 @@ export default function UsagePage() {
   const [showGroupMenu, setShowGroupMenu] = useState(false);
   const [activeTab, setActiveTab] = useState<"capabilities" | "categories">("capabilities");
   const [activityFilter, setActivityFilter] = useState("all");
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
-  const isAr = lang === "ar";
-  useEffect(() => { const h = (e: any) => setLang(e.detail.lang); window.addEventListener("lang-change", h); return () => window.removeEventListener("lang-change", h); }, []);
+  const { isAr, _ } = useTranslation();
 
   const [dateRange, setDateRange] = useState(() => {
     const to = new Date();
@@ -70,55 +68,44 @@ export default function UsagePage() {
     return allActivity.filter((item: any) => classifyActivity(item) === activityFilter);
   }, [allActivity, activityFilter]);
 
-  const bg = colors.bg;
   const panelBg = colors.card;
   const border = colors.border;
   const subText = colors.sub;
   const textPrimary = colors.text;
-  const chartFill = "#E8380D";
+  const chartFill = BRAND_ORANGE;
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col min-h-screen" style={{ background: bg }}>
-        <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: border }}>
-          <span className="text-lg font-semibold" style={{ color: textPrimary }}>Usage</span>
-        </div>
-        <div className="flex-1 px-6 py-6 max-w-4xl mx-auto w-full">
-          <SkeletonStats />
-        </div>
-      </div>
-    );
-  }
+  if (isLoading) return <PageShell maxWidth="4xl" loading />;
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
-      className="flex flex-col min-h-screen" style={{ background: bg, color: textPrimary }}
-      dir={isAr ? "rtl" : "ltr"}>
-      <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-3 border-b backdrop-blur-xl"
-        style={{ background: bg + "ee", borderColor: border }}>
-        <div className="flex items-center gap-3">
-          <span className="text-lg font-semibold">Usage</span>
-          {isMax && <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-white"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }} data-testid="badge-max-plan">∞ MAX</span>}
-          {isPro && !isMax && <span className="px-2 py-0.5 rounded-full text-xs font-bold text-white bg-orange-500"
-            data-testid="badge-pro-plan">PRO</span>}
-          <button className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-opacity hover:opacity-70"
-            style={{ borderColor: border, color: subText }} data-testid="button-export">
-            <Download className="w-3 h-3" /> Export
-          </button>
-        </div>
-        <div className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg border"
-          style={{ borderColor: border, color: subText }}>
-          <Calendar className="w-3 h-3" />
-          <span>{dateRange.from.slice(5).replace("-", "/")} – {dateRange.to.slice(5).replace("-", "/")}</span>
-          <ChevronDown className="w-3 h-3" />
-        </div>
-      </div>
+    <PageShell maxWidth="4xl">
+      <PageHeader
+        icon={<BarChart3 className="w-5 h-5" />}
+        title={_("الاستهلاك", "Usage")}
+        description={_("نظرة على نشاط البوت والإجراءات عبر الوقت.", "An overview of bot activity and actions over time.")}
+        actions={
+          <div className={`flex items-center gap-2 ${isAr ? "flex-row-reverse" : ""}`}>
+            {isMax && <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-white"
+              style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }} data-testid="badge-max-plan">∞ MAX</span>}
+            {isPro && !isMax && <span className="px-2 py-0.5 rounded-full text-xs font-bold text-white bg-orange-500"
+              data-testid="badge-pro-plan">PRO</span>}
+            <button className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-opacity hover:opacity-70"
+              style={{ borderColor: border, color: subText }} data-testid="button-export">
+              <Download className="w-3 h-3" /> {_("تصدير", "Export")}
+            </button>
+            <div className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg border"
+              style={{ borderColor: border, color: subText }}>
+              <Calendar className="w-3 h-3" />
+              <span>{dateRange.from.slice(5).replace("-", "/")} – {dateRange.to.slice(5).replace("-", "/")}</span>
+              <ChevronDown className="w-3 h-3" />
+            </div>
+          </div>
+        }
+      />
 
-      <div className="flex-1 px-6 py-5 max-w-4xl mx-auto w-full space-y-5">
+      <div className="space-y-5">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs mb-1" style={{ color: subText }}>إجمالي الإجراءات</p>
+            <p className="text-xs mb-1" style={{ color: subText }}>{_("إجمالي الإجراءات", "Total actions")}</p>
             <p className="text-4xl font-bold tracking-tight">{currentTotal.toLocaleString()}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -126,7 +113,7 @@ export default function UsagePage() {
               <button className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border"
                 style={{ borderColor: border, color: subText }} onClick={() => setShowGroupMenu(!showGroupMenu)}
                 data-testid="button-group-by">
-                Group by <ChevronDown className="w-3 h-3" />
+                {_("تجميع حسب", "Group by")} <ChevronDown className="w-3 h-3" />
               </button>
               {showGroupMenu && (
                 <div className="absolute top-full right-0 mt-1 rounded-xl border shadow-xl z-30 overflow-hidden min-w-[90px]"
@@ -166,10 +153,10 @@ export default function UsagePage() {
 
         <div className="grid grid-cols-4 gap-0 border-y" style={{ borderColor: border }}>
           {[
-            { label: "إجمالي الإجراءات", value: totalActions, sub: "منذ البداية" },
-            { label: "الحد اليومي", value: isMax ? "∞" : isPro ? "100" : "—", sub: isMax ? "لا نهائي" : isPro ? "إجراء/يوم" : "غير مفعّل", isMax },
-            { label: "دخول الأعضاء", value: serverStats.joins, sub: "عضو جديد" },
-            { label: "مغادرة الأعضاء", value: serverStats.leaves, sub: "عضو غادر" },
+            { label: _("إجمالي الإجراءات", "Total actions"), value: totalActions, sub: _("منذ البداية", "All time") },
+            { label: _("الحد اليومي", "Daily limit"), value: isMax ? "∞" : isPro ? "100" : "—", sub: isMax ? _("لا نهائي", "Unlimited") : isPro ? _("إجراء/يوم", "actions/day") : _("غير مفعّل", "Not active"), isMax },
+            { label: _("دخول الأعضاء", "Member joins"), value: serverStats.joins, sub: _("عضو جديد", "new members") },
+            { label: _("مغادرة الأعضاء", "Member leaves"), value: serverStats.leaves, sub: _("عضو غادر", "members left") },
           ].map((s: any, i) => (
             <div key={i} className="py-4 px-4" style={{ borderRight: i < 3 ? `1px solid ${border}` : "none" }}
               data-testid={`stat-row-${i}`}>
@@ -185,7 +172,7 @@ export default function UsagePage() {
 
         <div className="border-b" style={{ borderColor: border }}>
           <div className="flex gap-0">
-            {[{ key: "capabilities", label: "Bot Capabilities" }, { key: "categories", label: "Spend categories" }].map((tab) => (
+            {[{ key: "capabilities", label: _("قدرات البوت", "Bot Capabilities") }, { key: "categories", label: _("فئات النشاط", "Spend categories") }].map((tab) => (
               <button key={tab.key} className="px-4 py-2.5 text-sm font-medium transition-colors relative"
                 style={{ color: activeTab === tab.key ? textPrimary : subText }}
                 onClick={() => setActiveTab(tab.key as any)} data-testid={`tab-${tab.key}`}>
@@ -206,9 +193,8 @@ export default function UsagePage() {
             allActivity={allActivity} filteredActivity={filteredActivity} colors={colors} />
         )}
 
-        <div className="h-6" />
       </div>
-    </motion.div>
+    </PageShell>
   );
 }
 

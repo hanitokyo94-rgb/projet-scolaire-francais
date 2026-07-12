@@ -9,7 +9,7 @@ interface Entity { id: string; name: string }
 
 function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <span className="flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 text-xs text-[var(--app-text)]">
+    <span className="flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 text-xs text-foreground">
       {label}
       <button type="button" onClick={onRemove} className="text-red-400 font-bold ml-1 hover:text-red-500 cursor-pointer">
         <X className="w-3 h-3" />
@@ -25,7 +25,7 @@ export function ChannelMultiSelect({ channels, value, onChange, allChannelsHint 
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2 min-h-[40px] p-3 rounded-xl bg-black/25 border border-white/5">
         {value.length === 0 ? (
-          <span className="text-[11px] text-[var(--app-muted)]">{allChannelsHint ? _("جميع القنوات (لا يوجد تحديد)", "All channels (no filter)") : _("اختر القنوات من القائمة...", "Select channels from list...")}</span>
+          <span className="text-[11px] text-muted-foreground">{allChannelsHint ? _("جميع القنوات (لا يوجد تحديد)", "All channels (no filter)") : _("اختر القنوات من القائمة...", "Select channels from list...")}</span>
         ) : (
           value.map((cId) => {
             const ch = channels.find((c) => c.id === cId);
@@ -37,7 +37,7 @@ export function ChannelMultiSelect({ channels, value, onChange, allChannelsHint 
         value=""
         placeholder={_("إضافة قناة...", "Add channel...")}
         onChange={(v) => { if (v && !value.includes(v)) onChange([...value, v]); }}
-        options={channels.filter((c) => !value.includes(c.id)).map((c) => ({ value: c.id, label: `# ${c.name}`, icon: <Hash className="w-4 h-4 text-[var(--app-muted)]" /> }))}
+        options={channels.filter((c) => !value.includes(c.id)).map((c) => ({ value: c.id, label: `# ${c.name}`, icon: <Hash className="w-4 h-4 text-muted-foreground" /> }))}
         emptyLabel={_("كل القنوات مضافة", "All channels added")}
       />
     </div>
@@ -85,13 +85,13 @@ export function ExceptionsBlock({ roles, ignoredRoles, ignoredMembers, onRolesCh
   const { _ } = useTranslation();
   return (
     <div className="space-y-3 p-4 rounded-2xl bg-black/10 border border-white/5">
-      <h4 className="text-xs font-bold text-[var(--app-text)] flex items-center gap-1.5">
+      <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
         <Users className="w-4 h-4 text-orange-500" />
         {_("الاستثناءات (الأدوار والأعضاء المستبعدين)", "Exceptions (Ignored Roles & Members)")}
       </h4>
 
       <div className="space-y-1.5">
-        <label className="text-[11px] text-[var(--app-muted)]">{_("الأدوار المستثناة", "Ignored Roles")}</label>
+        <label className="text-[11px] text-muted-foreground">{_("الأدوار المستثناة", "Ignored Roles")}</label>
         <div className="flex flex-wrap gap-1.5">
           {ignoredRoles.map((rId) => {
             const role = roles.find((r) => r.id === rId);
@@ -108,7 +108,7 @@ export function ExceptionsBlock({ roles, ignoredRoles, ignoredMembers, onRolesCh
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-[11px] text-[var(--app-muted)]">{_("الأعضاء المستثنون (عبر ID)", "Ignored Members (by ID)")}</label>
+        <label className="text-[11px] text-muted-foreground">{_("الأعضاء المستثنون (عبر ID)", "Ignored Members (by ID)")}</label>
         <ChipInput value={ignoredMembers} onChange={onMembersChange} placeholder="123456789012345678" addLabel={_("استثناء", "Ignore")} mono />
       </div>
     </div>

@@ -71,7 +71,7 @@ export function ImageUploader({
         toast({
           title: "Image processed successfully",
         });
-      } catch (err: any) {
+      } catch (err) {
         console.error("Base64 processing error:", err);
         toast({
           variant: "destructive",
@@ -98,7 +98,7 @@ export function ImageUploader({
       toast({
         title: "Uploaded successfully",
       });
-    } catch (err: any) {
+    } catch (err) {
       console.error("Upload error:", err);
       toast({
         variant: "destructive",

@@ -6,7 +6,7 @@ import {
   MousePointerClick, MessageCircle, Sliders, Shield, Eye,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useAppTheme } from "@/lib/use-app-theme";
+import { useAppTheme, type AppColors } from "@/lib/use-app-theme";
 import { BRAND_ORANGE } from "@/lib/brand";
 import { Switch } from "@/components/ui/switch";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -285,7 +285,7 @@ export default function TempVoicePage() {
 
 function BtnRow({ k, btn, updBtn, colors, inpStyle, soon }: {
   k: string; btn: TVButton; updBtn: (k: string, p: Partial<TVButton>) => void;
-  colors: any; inpStyle: any; soon?: boolean;
+  colors: AppColors; inpStyle: any; soon?: boolean;
 }) {
   if (!btn) return null;
   return (

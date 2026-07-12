@@ -1,27 +1,21 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Lock } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { Lock, Bot } from "lucide-react";
 import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { SkeletonConfig, doneLoading } from "@/components/ui/skeleton";
+import { useTranslation } from "@/hooks/use-translation";
+import { doneLoading } from "@/components/ui/skeleton";
 import ProModal from "@/pages/pro-page";
 import { api } from "@/lib/api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { ImageUploader } from "@/components/ui/image-uploader";
+import { PageShell, PageHeader, SectionCard, SaveBar } from "@/components/dashboard";
+import { useDirtyState } from "@/hooks/useDirtyState";
 
 export default function BotProfile() {
   const { isDark, colors } = useAppTheme();
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
-
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h as EventListener);
-    return () => window.removeEventListener("lang-change", h as EventListener);
-  }, []);
-
-  const isAr = lang === "ar";
+  const { isAr, _, lang } = useTranslation();
   const { guildId } = useParams<{ guildId: string }>();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_botprofile");
@@ -37,6 +31,14 @@ export default function BotProfile() {
   const [avatarBase64, setAvatarBase64] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [initialName, setInitialName] = useState<string | null>(null);
+
+  const form = useMemo(() => ({ name: botName, avatar: avatarBase64 }), [botName, avatarBase64]);
+  const initialForm = useMemo(
+    () => (initialName === null ? null : { name: initialName, avatar: null }),
+    [initialName],
+  );
+  const { dirty, commit } = useDirtyState(form, initialForm);
 
   const isMaxSub = !!subscription && subscription.status === "active" && subscription.plan === "max_monthly";
 
@@ -68,16 +70,14 @@ export default function BotProfile() {
       try {
         const res = await api.get(`/botprofile/${guildId}`);
         const p = res.data.profile;
-        if (p) {
-          setBotName(p.name || "Drox");
-          setAvatarPreview(p.avatar || null);
-        }
+        const name = p?.name || "Drox";
+        setBotName(name);
+        setAvatarPreview(p?.avatar || null);
+        setInitialName(name);
       } catch {} finally { doneLoading(setIsLoading, loadStart); }
     };
     if (!loadingSub) fetchProfile();
   }, [guildId, isMaxSub, loadingSub]);
-
-
 
   const handleSave = async () => {
     if (!guildId || !isMaxSub) return;
@@ -91,139 +91,116 @@ export default function BotProfile() {
       if (errs.length > 0) {
         toast({
           variant: "destructive",
-          title: isAr ? "تم الحفظ جزئياً" : "Partially Saved",
-          description: isAr ? `فشل تطبيق: ${errs.join(", ")} على Discord. Discord قد يحد من تغيير الصورة كل 10 دقائق.` : `Failed to apply: ${errs.join(", ")} on Discord. Discord may rate-limit avatar changes every 10 minutes.`,
+          title: _("تم الحفظ جزئياً", "Partially Saved"),
+          description: _(`فشل تطبيق: ${errs.join(", ")} على Discord. Discord قد يحد من تغيير الصورة كل 10 دقائق.`, `Failed to apply: ${errs.join(", ")} on Discord. Discord may rate-limit avatar changes every 10 minutes.`),
         });
       } else {
-        toast({ title: isAr ? "تم الحفظ وتطبيق التغييرات" : "Saved & Applied" });
+        toast({ title: _("تم الحفظ وتطبيق التغييرات", "Saved & Applied") });
       }
       setAvatarBase64(null);
+      setInitialName(botName);
+      commit({ name: botName, avatar: null });
     } catch {
-      toast({ variant: "destructive", title: isAr ? "خطأ في الحفظ" : "Save Error" });
+      toast({ variant: "destructive", title: _("خطأ في الحفظ", "Save Error") });
     } finally { setIsSaving(false); }
   };
 
-  const cardStyle = { background: colors.card, border: `1px solid ${colors.border}` };
+  if (isMaxSub && isLoading) return <PageShell maxWidth="xl" loading />;
 
   return (
-    <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }}>
-      <div className="sticky top-0 z-10 px-4 md:px-8 py-4 backdrop-blur-xl" style={{ background: colors.headerBg, borderBottom: `1px solid ${colors.border}` }}>
-        <div className={`max-w-xl mx-auto ${isAr ? "text-right" : "text-left"}`}>
-          <h1 className="text-2xl font-semibold tracking-tight">{isAr ? "ملف البوت" : "Bot Profile"}</h1>
-          <p className="text-sm" style={{ color: colors.sub }}>
-            {isAr ? "خصّص شكل البوت داخل هذا السيرفر." : "Customize how the bot appears inside this server."}
-          </p>
-        </div>
-      </div>
+    <PageShell maxWidth="xl">
+      <PageHeader
+        icon={<Bot className="w-5 h-5" />}
+        title={_("ملف البوت", "Bot Profile")}
+        description={_("خصّص شكل البوت داخل هذا السيرفر.", "Customize how the bot appears inside this server.")}
+      />
 
-      <div className="p-4 md:p-8 pb-32">
-        <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto space-y-4">
+      {readOnly && <ReadOnlyBanner />}
 
-          {readOnly && <ReadOnlyBanner />}
-
-          {/* Access gate */}
-          {accessChecked && !isMaxSub && (
-            <div className="p-6 rounded-2xl space-y-4 text-center" style={cardStyle}>
-              <div className="flex justify-center">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: "rgba(124,58,237,0.1)", border: "1px solid rgba(124,58,237,0.2)" }}>
-                  <Lock className="w-7 h-7" style={{ color: "#7c3aed" }} />
-                </div>
+      {/* Access gate */}
+      {accessChecked && !isMaxSub && (
+        <SectionCard>
+          <div className="space-y-4 text-center">
+            <div className="flex justify-center">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: "rgba(124,58,237,0.1)", border: "1px solid rgba(124,58,237,0.2)" }}>
+                <Lock className="w-7 h-7" style={{ color: "#7c3aed" }} />
               </div>
-              <div>
-                <h3 className="font-semibold text-base">{isAr ? "هذه الصفحة محمية" : "This Page is Locked"}</h3>
-                <p className="text-sm mt-1" style={{ color: colors.sub }}>
-                  {isAr ? "تحتاج اشتراك MAX للوصول إلى هذه الميزة." : "You need a MAX subscription to access this feature."}
-                </p>
-              </div>
-              <button
-                onClick={() => setShowProModal(true)}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white"
-                style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}
-              >
-                {isAr ? "الترقية إلى MAX" : "Upgrade to MAX"}
-              </button>
             </div>
-          )}
+            <div>
+              <h3 className="font-semibold text-base">{_("هذه الصفحة محمية", "This Page is Locked")}</h3>
+              <p className="text-sm mt-1" style={{ color: colors.sub }}>
+                {_("تحتاج اشتراك MAX للوصول إلى هذه الميزة.", "You need a MAX subscription to access this feature.")}
+              </p>
+            </div>
+            <button
+              onClick={() => setShowProModal(true)}
+              className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white"
+              style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}
+            >
+              {_("الترقية إلى MAX", "Upgrade to MAX")}
+            </button>
+          </div>
+        </SectionCard>
+      )}
 
-          {/* Content (shown only for MAX) */}
-          {isMaxSub && isLoading && (
-            <div className="py-6"><SkeletonConfig /></div>
-          )}
-          {isMaxSub && !isLoading && (
-            <>
-              {/* Avatar Upload Card */}
-              <div className="p-6 rounded-2xl space-y-5" style={cardStyle} dir={isAr ? "rtl" : "ltr"}>
-                <div className={`space-y-0.5 ${isAr ? "text-right" : "text-left"}`}>
-                  <h3 className="font-medium text-sm">{isAr ? "صورة البوت" : "Bot Avatar"}</h3>
-                  <p className="text-xs" style={{ color: colors.sub }}>
-                    {isAr ? "رفع صورة بروفايل مخصصة للسيرفر." : "Upload a custom profile picture for this server."}
-                  </p>
-                </div>
+      {/* Content (shown only for MAX) */}
+      {isMaxSub && (
+        <>
+          <SectionCard
+            title={_("صورة البوت", "Bot Avatar")}
+            description={_("رفع صورة بروفايل مخصصة للسيرفر.", "Upload a custom profile picture for this server.")}
+          >
+            <ImageUploader
+              asBase64
+              value={avatarPreview || ""}
+              onChange={(val) => {
+                setAvatarPreview(val);
+                setAvatarBase64(val);
+              }}
+              placeholder={_("رفع صورة البوت", "Upload Bot Avatar")}
+            />
+          </SectionCard>
 
-                <ImageUploader
-                  asBase64
-                  value={avatarPreview || ""}
-                  onChange={(val) => {
-                    setAvatarPreview(val);
-                    setAvatarBase64(val);
-                  }}
-                  placeholder={isAr ? "رفع صورة البوت" : "Upload Bot Avatar"}
-                />
-              </div>
+          <SectionCard
+            title={_("اسم البوت", "Bot Name")}
+            description={_("الاسم الذي يظهر به البوت في هذا السيرفر.", "The name the bot displays in this server.")}
+          >
+            <input
+              type="text"
+              value={botName}
+              onChange={(e) => setBotName(e.target.value)}
+              placeholder="Drox"
+              maxLength={32}
+              className={`w-full h-12 rounded-xl px-4 text-sm outline-none transition-all ${isAr ? "text-right" : "text-left"}`}
+              style={{ background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0", border: `1px solid ${colors.border}`, color: colors.text }}
+            />
+            <p className="text-xs mt-2" style={{ color: colors.sub }}>{botName.length}/32</p>
+          </SectionCard>
 
-              {/* Bot Name Card */}
-              <div className="p-6 rounded-2xl space-y-4" style={cardStyle} dir={isAr ? "rtl" : "ltr"}>
-                <div className={`space-y-0.5 ${isAr ? "text-right" : "text-left"}`}>
-                  <h3 className="font-medium text-sm">{isAr ? "اسم البوت" : "Bot Name"}</h3>
-                  <p className="text-xs" style={{ color: colors.sub }}>
-                    {isAr ? "الاسم الذي يظهر به البوت في هذا السيرفر." : "The name the bot displays in this server."}
-                  </p>
-                </div>
-                <input
-                  type="text"
-                  value={botName}
-                  onChange={(e) => setBotName(e.target.value)}
-                  placeholder="Drox"
-                  maxLength={32}
-                  className={`w-full h-12 rounded-xl px-4 text-sm outline-none transition-all ${isAr ? "text-right" : "text-left"}`}
-                  style={{ background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0", border: `1px solid ${colors.border}`, color: colors.text }}
-                />
-                <p className="text-xs" style={{ color: colors.sub }}>{botName.length}/32</p>
-              </div>
+          {/* Info Card */}
+          <div className="p-4 rounded-2xl" style={{ background: "rgba(124,58,237,0.06)", border: "1px solid rgba(124,58,237,0.15)" }} dir={isAr ? "rtl" : "ltr"}>
+            <p className="text-xs" style={{ color: "#a78bfa" }}>
+              {_(
+                "الاسم والصورة يُطبّقان داخل هذا السيرفر فقط ولا يؤثران على الملف الشخصي العالمي للبوت.",
+                "Name and avatar are applied inside this server only and do not affect the bot's global profile.",
+              )}
+            </p>
+          </div>
+        </>
+      )}
 
-              {/* Info Card */}
-              <div className="p-4 rounded-2xl" style={{ background: "rgba(124,58,237,0.06)", border: "1px solid rgba(124,58,237,0.15)" }} dir={isAr ? "rtl" : "ltr"}>
-                <p className="text-xs" style={{ color: "#a78bfa" }}>
-                  {isAr
-                    ? "الاسم والصورة يُطبّقان داخل هذا السيرفر فقط ولا يؤثران على الملف الشخصي العالمي للبوت."
-                    : "Name and avatar are applied inside this server only and do not affect the bot's global profile."}
-                </p>
-              </div>
-            </>
-          )}
-        </motion.div>
-
-        {/* Save button */}
-        <AnimatePresence>
-          {isMaxSub && !readOnly && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="fixed bottom-8 left-0 right-0 flex justify-center z-50 px-4">
-              <button onClick={handleSave} disabled={isSaving} className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 rounded-full px-8 py-3 flex items-center gap-3 shadow-2xl transition-all active:scale-95">
-                {isSaving ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <div className="w-2 h-2 rounded-full bg-white animate-pulse" />}
-                <span className="text-sm font-semibold text-white">{isSaving ? (isAr ? "جاري الحفظ..." : "Saving...") : (isAr ? "حفظ التغييرات" : "Save Changes")}</span>
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      {isMaxSub && !readOnly && (
+        <SaveBar dirty={dirty} onSave={handleSave} saving={isSaving} />
+      )}
 
       {showProModal && (
         <ProModal
           lang={lang}
           onClose={() => setShowProModal(false)}
           planType="MAX"
-          accessDeniedPage={isAr ? "ملف البوت" : "Bot Profile"}
+          accessDeniedPage={_("ملف البوت", "Bot Profile")}
         />
       )}
-    </div>
+    </PageShell>
   );
 }

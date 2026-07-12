@@ -29,7 +29,7 @@ export function ReplyRuleModal({ initial, channels, roles, onSave, onCancel }: {
       </FieldGroup>
 
       <div className="space-y-2 p-4 rounded-2xl bg-black/10 border border-white/5">
-        <label className="text-xs font-bold text-[var(--app-text)]">{_("الكلمات المفتاحية المشغّلة", "Trigger Keywords")}</label>
+        <label className="text-xs font-bold text-foreground">{_("الكلمات المفتاحية المشغّلة", "Trigger Keywords")}</label>
         <ChipInput value={rule.keywords} onChange={(v) => patch({ keywords: v })} placeholder={_("اكتب الكلمة واضغط إضافة...", "Type and add...")} addLabel={_("إضافة", "Add")} />
       </div>
 
@@ -83,7 +83,7 @@ export function ReplyRuleModal({ initial, channels, roles, onSave, onCancel }: {
         <div className="space-y-3 p-4 rounded-2xl bg-black/10 border border-white/5">
           <SmartTextarea label={_("محتوى الرد", "Reply Text")} value={rule.content} onChange={(val) => patch({ content: val })} placeholder={_("أدخل نص الرد هنا...", "Reply text...")} isAr={isAr} rows={2} />
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-[var(--app-text)]">{_("رفع صورة أو GIF مرفقة", "Upload Image or GIF")}</label>
+            <label className="text-[11px] font-bold text-foreground">{_("رفع صورة أو GIF مرفقة", "Upload Image or GIF")}</label>
             <ImageUploader value={rule.imageUrl || ""} onChange={(val) => patch({ imageUrl: val })} isAr={isAr} />
           </div>
         </div>
@@ -91,8 +91,8 @@ export function ReplyRuleModal({ initial, channels, roles, onSave, onCancel }: {
 
       <div className="flex items-center justify-between p-3 rounded-xl bg-black/10 border border-white/5">
         <div>
-          <p className="text-xs font-bold text-[var(--app-text)]">{_("حذف رسالة المشغّل", "Delete Trigger Message")}</p>
-          <p className="text-[10px] text-[var(--app-muted)]">{_("سيتم حذف رسالة العضو بعد الرد عليها.", "The member's message will be deleted after replying.")}</p>
+          <p className="text-xs font-bold text-foreground">{_("حذف رسالة المشغّل", "Delete Trigger Message")}</p>
+          <p className="text-[10px] text-muted-foreground">{_("سيتم حذف رسالة العضو بعد الرد عليها.", "The member's message will be deleted after replying.")}</p>
         </div>
         <Switch checked={rule.deleteTrigger} onCheckedChange={(v) => patch({ deleteTrigger: v })} />
       </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { getSession } from "@/lib/auth";
-import { api } from "@/lib/api";
+import { api, getApiErrorCode } from "@/lib/api";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { PLANS, ERROR_MSGS, formatDate, daysLeft, type Step, type CreditsProps } from "./constants";
 import { ServerSelect } from "./components/ServerSelect";
@@ -117,8 +117,8 @@ export default function Credits({ agentData, lang }: CreditsProps) {
       });
       setActivatedSub(res.data.subscription);
       setStep("success");
-    } catch (err: any) {
-      const e = err?.response?.data?.error;
+    } catch (err) {
+      const e = getApiErrorCode(err);
       const msgs = ERROR_MSGS[e];
       setCodeError(msgs?.[isAr ? "ar" : "en"] || (isAr ? "حدث خطأ" : "Something went wrong"));
     } finally {
@@ -141,8 +141,8 @@ export default function Credits({ agentData, lang }: CreditsProps) {
       );
       setActivatedSub(res.data.subscription);
       setStep("success");
-    } catch (err: any) {
-      const e = err?.response?.data?.error;
+    } catch (err) {
+      const e = getApiErrorCode(err);
       const map: Record<string, { ar: string; en: string }> = {
         trial_used: { ar: "هذا السيرفر استخدم الفترة التجريبية المجانية سابقاً", en: "This server already used its free trial" },
         already_subscribed: { ar: "هذا السيرفر لديه اشتراك فعال مسبقاً", en: "This server already has an active subscription" },

@@ -157,11 +157,11 @@ export function SmartTextarea({
 
   return (
     <div className="space-y-2 relative w-full text-left" dir={isAr ? "rtl" : "ltr"}>
-      {label && <label className="text-[11px] font-bold text-[var(--app-text)]">{label}</label>}
+      {label && <label className="text-[11px] font-bold text-foreground">{label}</label>}
 
       {/* Draggable placeholders badges container */}
-      <div className="flex flex-wrap gap-1.5 p-2 rounded-xl bg-[var(--app-bg)] border border-[var(--app-border)] items-center">
-        <span className="text-[10px] text-[var(--app-muted)] mr-1 flex items-center gap-1">
+      <div className="flex flex-wrap gap-1.5 p-2 rounded-xl bg-background border border-card-border items-center">
+        <span className="text-[10px] text-muted-foreground mr-1 flex items-center gap-1">
           <AlignLeft className="w-3.5 h-3.5" />
           {isAr ? "اسحب وأفلت أو انقر للإدراج:" : "Drag & Drop or click to insert:"}
         </span>
@@ -190,7 +190,7 @@ export function SmartTextarea({
           onKeyDown={handleKeyDown}
           rows={rows}
           placeholder={placeholder}
-          className={`w-full bg-[var(--app-bg)] border border-[var(--app-border)] rounded-xl px-3 py-2 text-[var(--app-text)] text-xs outline-none focus:border-orange-500/50 transition-all resize-none ${className}`}
+          className={`w-full bg-background border border-card-border rounded-xl px-3 py-2 text-foreground text-xs outline-none focus:border-orange-500/50 transition-all resize-none ${className}`}
           {...props}
         />
 

@@ -136,7 +136,7 @@ export function MessageSection<T extends Msg>({
 function TypeToggle({ value, onChange, color, disabled }: { value: "text" | "embed"; onChange: (v: "text" | "embed") => void; color: string; disabled?: boolean }) {
   const { _ } = useTranslation();
   return (
-    <div className="flex rounded-xl overflow-hidden p-0.5" style={{ background: "var(--app-bg)", border: "1px solid var(--app-border)", opacity: disabled ? 0.6 : 1 }}>
+    <div className="flex rounded-xl overflow-hidden p-0.5" style={{ background: "hsl(var(--background))", border: "1px solid hsl(var(--card-border))", opacity: disabled ? 0.6 : 1 }}>
       {(["text", "embed"] as const).map((t) => (
         <button
           key={t}
@@ -144,7 +144,7 @@ function TypeToggle({ value, onChange, color, disabled }: { value: "text" | "emb
           disabled={disabled}
           onClick={() => onChange(t)}
           className="flex-1 py-2 text-xs font-semibold transition-all rounded-[10px]"
-          style={{ background: value === t ? color : "transparent", color: value === t ? "white" : "var(--app-muted)", cursor: disabled ? "default" : "pointer" }}
+          style={{ background: value === t ? color : "transparent", color: value === t ? "white" : "hsl(var(--muted-foreground))", cursor: disabled ? "default" : "pointer" }}
         >
           {t === "text" ? _("نصي", "Text", "Texte") : _("مضمّن", "Embed", "Embed")}
         </button>

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { getSession } from "@/lib/auth";
 import { api } from "@/lib/api";
+import { useTranslation } from "@/hooks/use-translation";
 import UserOverview from "../UserOverview";
 import ServerWelcome from "../../ServerWelcome";
 import Overview from "../overview";
@@ -9,16 +10,13 @@ import Credits from "../subscriptions";
 import Settings from "../Settings";
 import ProModal, { isProModalSkipped } from "../pro-page";
 
-const ORANGE = "#E8380D";
-const BG = "#FFFFFF";
 const LIGHT = "#F5F5F5";
 const DARK = "#1A1A1A";
-const MUTED = "#888888";
 
 export default function DashboardPage() {
   const { guildId } = useParams<{ guildId?: string }>();
   const [location] = useLocation();
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const { lang } = useTranslation();
   const [agentData, setAgentData] = useState<any>(null);
   const [serverData, setServerData] = useState<any>(null);
   const [showProModal, setShowProModal] = useState(false);
@@ -38,12 +36,6 @@ export default function DashboardPage() {
     };
     window.addEventListener("app-theme-change", handler as EventListener);
     return () => window.removeEventListener("app-theme-change", handler as EventListener);
-  }, []);
-
-  useEffect(() => {
-    const handleLangChange = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", handleLangChange as EventListener);
-    return () => window.removeEventListener("lang-change", handleLangChange as EventListener);
   }, []);
 
   useEffect(() => {

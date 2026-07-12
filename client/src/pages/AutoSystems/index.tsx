@@ -7,7 +7,7 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { useToast } from "@/hooks/use-toast";
-import { api } from "@/lib/api";
+import { api, getApiErrorMessage } from "@/lib/api";
 import { PageShell, PageHeader, SubTabs, SaveBar } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import {
@@ -70,8 +70,8 @@ export default function AutoSystems() {
       commit(saved);
       commitDirty(saved);
       toast({ title: _("تم الحفظ بنجاح", "Saved successfully"), description: _("تم تحديث إعدادات الأنظمة التلقائية.", "Auto systems config has been updated.") });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: _("فشل الحفظ", "Save Failed"), description: err?.message });
+    } catch (err) {
+      toast({ variant: "destructive", title: _("فشل الحفظ", "Save Failed"), description: getApiErrorMessage(err) });
     } finally {
       setIsSaving(false);
     }

@@ -123,9 +123,9 @@ export default function ServerLogs() {
         title={t.title}
         description={t.desc}
         actions={
-          <div className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border ${config.enabled ? "border-[#2ECC71]/30 bg-[#2ECC71]/5" : "border-[var(--app-border)]"}`}>
-            <span className={`w-2 h-2 rounded-full ${config.enabled ? "bg-[#2ECC71]" : "bg-[var(--app-muted)]"}`} />
-            <span className="font-bold text-sm text-[var(--app-text)]">{config.enabled ? (isAr ? "نشط" : "Active") : (isAr ? "معطل" : "Disabled")}</span>
+          <div className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border ${config.enabled ? "border-[#2ECC71]/30 bg-[#2ECC71]/5" : "border-card-border"}`}>
+            <span className={`w-2 h-2 rounded-full ${config.enabled ? "bg-[#2ECC71]" : "bg-muted-foreground"}`} />
+            <span className="font-bold text-sm text-foreground">{config.enabled ? (isAr ? "نشط" : "Active") : (isAr ? "معطل" : "Disabled")}</span>
             <Switch checked={config.enabled} disabled={readOnly} onCheckedChange={(v) => update((c) => ({ ...c, enabled: v }))} />
           </div>
         }

@@ -8,8 +8,8 @@ export function Card({ children, accent, ...etc }: { children: React.ReactNode; 
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
       className="relative rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md"
       style={{
-        background: "var(--app-surface)",
-        border: "1px solid var(--app-border)",
+        background: "hsl(var(--card))",
+        border: "1px solid hsl(var(--card-border))",
         boxShadow: accent
           ? `0 1px 3px rgba(0,0,0,0.04), inset 0 2px 0 0 ${O}`
           : "0 1px 3px rgba(0,0,0,0.04)",
@@ -20,7 +20,7 @@ export function Card({ children, accent, ...etc }: { children: React.ReactNode; 
 
 export function Hdr({ icon: Icon, title, right }: { icon: any; title: string; right?: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between px-5 py-3.5 border-b" style={{ borderColor: "var(--app-border)" }}>
+    <div className="flex items-center justify-between px-5 py-3.5 border-b" style={{ borderColor: "hsl(var(--card-border))" }}>
       <div className="flex items-center gap-2.5">
         <div className="p-1.5 rounded-lg shrink-0" style={{ background: `${O}12` }}>
           <Icon className="w-3.5 h-3.5" style={{ color: O }} />
@@ -44,7 +44,7 @@ export function TRow({ icon: Icon, label, desc, checked, onChange, isAr: isArPro
         </div>
         <div className="min-w-0">
           <div className="text-sm font-medium truncate">{label}</div>
-          {desc && <div className="text-[11px] leading-tight mt-0.5" style={{ color: "var(--app-muted)" }}>{desc}</div>}
+          {desc && <div className="text-[11px] leading-tight mt-0.5" style={{ color: "hsl(var(--muted-foreground))" }}>{desc}</div>}
         </div>
       </div>
       <Switch checked={checked} onCheckedChange={onChange}
@@ -64,13 +64,13 @@ export function TA({ ...props }: any) {
 
 export function TT({ value, onChange, color }: { value: "text" | "embed"; onChange: (v: "text" | "embed") => void; color: string }) {
   return (
-    <div className="flex rounded-xl overflow-hidden p-0.5" style={{ background: "var(--app-bg)", border: "1px solid var(--app-border)" }}>
+    <div className="flex rounded-xl overflow-hidden p-0.5" style={{ background: "hsl(var(--background))", border: "1px solid hsl(var(--card-border))" }}>
       {(["text", "embed"] as const).map(t => (
         <button key={t} onClick={() => onChange(t)}
           className="flex-1 py-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 rounded-[10px]"
           style={{
             background: value === t ? color : "transparent",
-            color: value === t ? "white" : "var(--app-muted)",
+            color: value === t ? "white" : "hsl(var(--muted-foreground))",
             boxShadow: value === t ? `0 1px 4px ${color}40` : "none",
           }}>
           {t === "text" ? <MessageSquare className="w-3 h-3" /> : <Palette className="w-3 h-3" />}
@@ -83,7 +83,7 @@ export function TT({ value, onChange, color }: { value: "text" | "embed"; onChan
 
 export function Vars({ isAr: isArProp, onSelect }: { isAr?: boolean; onSelect?: (v: string) => void }) {
   return (
-    <div className={`flex flex-wrap items-center gap-1.5 text-[10px] ${isArProp ? "flex-row-reverse" : ""}`} style={{ color: "var(--app-muted)" }}>
+    <div className={`flex flex-wrap items-center gap-1.5 text-[10px] ${isArProp ? "flex-row-reverse" : ""}`} style={{ color: "hsl(var(--muted-foreground))" }}>
       <span className="opacity-50">{isArProp ? "المتغيرات (اضغط للنسخ):" : "Variables (click to copy):"}</span>
       {["{user}", "{server}", "{tag}", "{count}"].map(v => (
         <code key={v} onClick={() => onSelect?.(v)} className="px-1.5 py-0.5 rounded-md font-mono text-[9px] cursor-pointer hover:bg-orange-500/20 active:scale-95 transition-all select-none" style={{ background: `${O}10`, color: O }}>{v}</code>
@@ -135,10 +135,10 @@ export function EP({ color, title, description, thumbnail, footer, isDark, isAr:
 export function CP({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div className="flex items-center gap-2 h-10 px-3 rounded-xl transition-all focus-within:ring-2 focus-within:ring-orange-500/20"
-      style={{ background: "var(--app-bg)", border: "1px solid var(--app-border)" }}>
+      style={{ background: "hsl(var(--background))", border: "1px solid hsl(var(--card-border))" }}>
       <input type="color" value={value} onChange={e => onChange(e.target.value)}
         className="w-7 h-7 rounded-lg cursor-pointer border-0 bg-transparent shrink-0 p-0" />
-      <span className="text-[11px] font-mono" style={{ color: "var(--app-muted)" }}>{value}</span>
+      <span className="text-[11px] font-mono" style={{ color: "hsl(var(--muted-foreground))" }}>{value}</span>
     </div>
   );
 }

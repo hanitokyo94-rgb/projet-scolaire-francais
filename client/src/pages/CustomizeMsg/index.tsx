@@ -3,7 +3,7 @@ import {
   Send, Loader2, Sparkles, Trophy, ShieldCheck, ListOrdered, BellRing, Ticket,
 } from "lucide-react";
 import { useParams } from "wouter";
-import { api } from "@/lib/api";
+import { api, getApiErrorMessage } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -103,8 +103,8 @@ export default function CustomizeMsgPage() {
         title: _("✔️ تم الحفظ بنجاح", "✔️ Saved successfully"),
         description: _("تم تحديث إعدادات الرسائل وإرسالها للبوت تلقائياً.", "Message settings updated and broadcasted to the bot."),
       });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: _("❌ فشل الحفظ", "❌ Save failed"), description: e.response?.data?.error || e.message });
+    } catch (e) {
+      toast({ variant: "destructive", title: _("❌ فشل الحفظ", "❌ Save failed"), description: getApiErrorMessage(e) });
     } finally {
       setIsSaving(false);
     }
@@ -129,8 +129,8 @@ export default function CustomizeMsgPage() {
         title: _("🚀 تم إرسال لوحة التفعيل", "🚀 Verification Panel Dispatched"),
         description: _("تم إرسال لوحة التحقق والتفعيل إلى القناة المحددة بنجاح.", "The verification embed panel was sent successfully."),
       });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: _("❌ فشل الإرسال", "❌ Dispatch failed"), description: e.response?.data?.error || e.message });
+    } catch (e) {
+      toast({ variant: "destructive", title: _("❌ فشل الإرسال", "❌ Dispatch failed"), description: getApiErrorMessage(e) });
     } finally {
       setIsSendingVerify(false);
     }

@@ -1,11 +1,13 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { AppColors } from "@/lib/use-app-theme";
 import { FileText, X } from "lucide-react";
+import { BRAND_ORANGE } from "@/lib/brand";
 
 export function LogChannelSection({ settings, channels, onUpdate, colors, isDark }: {
   settings: any;
   channels: any[];
   onUpdate: (path: string, value: any) => void;
-  colors: any;
+  colors: AppColors;
   isDark: boolean;
 }) {
   const textChannels = channels.filter((c: any) => c.type === 0 || c.type === 5 || c.type === "text");
@@ -15,7 +17,7 @@ export function LogChannelSection({ settings, channels, onUpdate, colors, isDark
   return (
     <div className="p-5 rounded-2xl space-y-4 transition-all" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
       <div className="flex items-center gap-3">
-        <FileText className="w-5 h-5 shrink-0" style={{ color: "#E8380D" }} />
+        <FileText className="w-5 h-5 shrink-0" style={{ color: BRAND_ORANGE }} />
         <div className="text-right flex-1">
           <h4 className="font-medium text-sm">سجلات الحماية</h4>
           <p className="text-xs mt-0.5" style={{ color: colors.sub }}>إرسال سجلات أحداث الحماية إلى قناة محددة</p>

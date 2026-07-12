@@ -132,7 +132,7 @@ export default function Serverlevel() {
             <button key={t.id} onClick={() => setTab(t.id)}
               className="flex-shrink-0 px-4 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap"
               style={{
-                background: tab === t.id ? "#E8380D" : (isDark ? "rgba(255,255,255,0.05)" : "#EBEBEB"),
+                background: tab === t.id ? BRAND_ORANGE : (isDark ? "rgba(255,255,255,0.05)" : "#EBEBEB"),
                 color: tab === t.id ? "white" : colors.sub,
               }}>
               {lang === "ar" ? t.label : (lang === "fr" && t.id === "main" ? "Principal" : lang === "fr" && t.id === "xp" ? "Configuration XP" : lang === "fr" && t.id === "rewards" ? "Rôles" : lang === "fr" && t.id === "messages" ? "Messages" : lang === "fr" && t.id === "exclusions" ? "Exclusions" : lang === "fr" && t.id === "multipliers" ? "Multiplicateurs" : t.labelEn)}
@@ -148,7 +148,7 @@ export default function Serverlevel() {
               <>
                 <div className="p-5 rounded-2xl space-y-3" style={cardStyle}>
                   <div className={`flex items-center gap-2 mb-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
-                    <Star className="w-4 h-4" style={{ color: "#E8380D" }} />
+                    <Star className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
                     <span className="font-medium text-sm">{_("إحصائيات سريعة", "Quick Stats", "Statistiques rapides")}</span>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
@@ -158,7 +158,7 @@ export default function Serverlevel() {
                       { label: _("مضاعفات", "Multipliers", "Multiplicateurs"), value: settings.roleMultipliers.length + settings.channelMultipliers.length },
                     ].map(stat => (
                       <div key={stat.label} className="p-3 rounded-xl text-center" style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#F5F5F5" }}>
-                        <div className="text-xl font-bold" style={{ color: "#E8380D" }}>{stat.value}</div>
+                        <div className="text-xl font-bold" style={{ color: BRAND_ORANGE }}>{stat.value}</div>
                         <div className="text-[10px]" style={{ color: colors.sub }}>{stat.label}</div>
                       </div>
                     ))}
@@ -187,7 +187,7 @@ export default function Serverlevel() {
                   onChange={v => setSettings(s => ({ ...s, xpReaction: v }))} colors={colors} isDark={isDark} />
                 <div className="p-4 rounded-xl" style={{ background: isDark ? "rgba(232,56,13,0.06)" : "rgba(232,56,13,0.04)", border: "1px solid rgba(232,56,13,0.15)" }}>
                   <p className="text-xs" style={{ color: colors.sub }}>
-                    <span style={{ color: "#E8380D", fontWeight: 600 }}>Cooldown</span> — {_("الوقت بالثواني بين كل منح XP. يمنع الغش والرسائل المتكررة.", "The time in seconds between each XP award. Prevents abuse and spamming.", "Le temps en secondes entre chaque attribution d'XP. Évite les abus et le spam.")}
+                    <span style={{ color: BRAND_ORANGE, fontWeight: 600 }}>Cooldown</span> — {_("الوقت بالثواني بين كل منح XP. يمنع الغش والرسائل المتكررة.", "The time in seconds between each XP award. Prevents abuse and spamming.", "Le temps en secondes entre chaque attribution d'XP. Évite les abus et le spam.")}
                   </p>
                 </div>
               </>
@@ -200,7 +200,7 @@ export default function Serverlevel() {
                   <p className="text-sm font-medium">{settings.rewardRoles.length} {_("رتبة مكافأة مضافة", "reward roles added", "rôles de récompense ajoutés")}</p>
                   <button onClick={addRewardRole}
                     className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-white transition-all hover:opacity-90"
-                    style={{ background: "#E8380D" }}>
+                    style={{ background: BRAND_ORANGE }}>
                     <Plus className="w-3.5 h-3.5" /> {_("إضافة رتبة", "Add Role", "Ajouter un rôle")}
                   </button>
                 </div>
@@ -285,7 +285,7 @@ export default function Serverlevel() {
                   <div className={`flex items-center justify-between ${lang === "ar" ? "flex-row-reverse" : ""}`}>
                     <div className={`flex items-center gap-3 ${lang === "ar" ? "flex-row-reverse text-right" : ""}`}>
                       <div className="p-2 rounded-xl" style={{ background: isDark ? "rgba(232,56,13,0.1)" : "rgba(232,56,13,0.08)" }}>
-                        <Bell className="w-4 h-4" style={{ color: "#E8380D" }} />
+                        <Bell className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
                       </div>
                       <div>
                         <p className="text-sm font-medium">{_("رسالة DM مباشرة", "Direct DM Message", "Message privé direct")}</p>
@@ -312,7 +312,7 @@ export default function Serverlevel() {
                         {["text", "embed"].map(t => (
                           <button key={t} onClick={() => setNotif("dmType", t)}
                             className="flex-1 py-2 text-xs font-medium transition-all"
-                            style={{ background: settings.notifications.dmType === t ? "#E8380D" : "transparent", color: settings.notifications.dmType === t ? "white" : colors.sub }}>
+                            style={{ background: settings.notifications.dmType === t ? BRAND_ORANGE : "transparent", color: settings.notifications.dmType === t ? "white" : colors.sub }}>
                             {t === "text" ? _("نص", "Text", "Texte") : "Container V2"}
                           </button>
                         ))}
@@ -340,7 +340,7 @@ export default function Serverlevel() {
               <>
                 <div className="p-5 rounded-2xl space-y-3" style={cardStyle}>
                   <div className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
-                    <Users className="w-4 h-4" style={{ color: "#E8380D" }} />
+                    <Users className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
                     <span className="font-medium text-sm">{_("الرتب المستثناة", "Excluded Roles", "Rôles exclus")}</span>
                     <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB", color: colors.sub }}>
                       {settings.exclusions.roles.length} {_("محدد", "selected", "sélectionné")}
@@ -352,7 +352,7 @@ export default function Serverlevel() {
                       return (
                         <button key={r.id} onClick={() => toggleExclusion("roles", r.id)}
                           className="px-3 py-1.5 rounded-xl text-xs font-medium transition-all"
-                          style={{ background: selected ? "#E8380D" : (isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB"), color: selected ? "white" : colors.sub }}>
+                          style={{ background: selected ? BRAND_ORANGE : (isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB"), color: selected ? "white" : colors.sub }}>
                           {r.name}
                         </button>
                       );
@@ -363,7 +363,7 @@ export default function Serverlevel() {
 
                 <div className="p-5 rounded-2xl space-y-3" style={cardStyle}>
                   <div className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
-                    <Hash className="w-4 h-4" style={{ color: "#E8380D" }} />
+                    <Hash className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
                     <span className="font-medium text-sm">{_("القنوات النصية المستثناة", "Excluded Text Channels", "Salons textuels exclus")}</span>
                     <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB", color: colors.sub }}>
                       {settings.exclusions.channels.length} {_("محدد", "selected", "sélectionné")}
@@ -375,7 +375,7 @@ export default function Serverlevel() {
                       return (
                         <button key={c.id} onClick={() => toggleExclusion("channels", c.id)}
                           className="px-3 py-1.5 rounded-xl text-xs font-medium transition-all"
-                          style={{ background: selected ? "#E8380D" : (isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB"), color: selected ? "white" : colors.sub }}>
+                          style={{ background: selected ? BRAND_ORANGE : (isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB"), color: selected ? "white" : colors.sub }}>
                           #{c.name}
                         </button>
                       );
@@ -385,7 +385,7 @@ export default function Serverlevel() {
 
                 <div className="p-5 rounded-2xl space-y-3" style={cardStyle}>
                   <div className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
-                    <Volume2 className="w-4 h-4" style={{ color: "#E8380D" }} />
+                    <Volume2 className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
                     <span className="font-medium text-sm">{_("القنوات الصوتية المستثناة", "Excluded Voice Channels", "Salons vocaux exclus")}</span>
                     <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB", color: colors.sub }}>
                       {settings.exclusions.voiceChannels.length} {_("محدد", "selected", "sélectionné")}
@@ -397,7 +397,7 @@ export default function Serverlevel() {
                       return (
                         <button key={c.id} onClick={() => toggleExclusion("voiceChannels", c.id)}
                           className="px-3 py-1.5 rounded-xl text-xs font-medium transition-all"
-                          style={{ background: selected ? "#E8380D" : (isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB"), color: selected ? "white" : colors.sub }}>
+                          style={{ background: selected ? BRAND_ORANGE : (isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB"), color: selected ? "white" : colors.sub }}>
                           🔊 {c.name}
                         </button>
                       );
@@ -413,12 +413,12 @@ export default function Serverlevel() {
                 {/* Role Multipliers */}
                 <div className={`flex items-center justify-between ${lang === "ar" ? "flex-row-reverse" : ""}`}>
                   <div className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
-                    <Users className="w-4 h-4" style={{ color: "#E8380D" }} />
+                    <Users className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
                     <span className="font-medium text-sm">{_("مضاعفات الرتب", "Role Multipliers", "Multiplicateurs de rôle")}</span>
                   </div>
                   <button onClick={addRoleMultiplier}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-white"
-                    style={{ background: "#E8380D" }}>
+                    style={{ background: BRAND_ORANGE }}>
                     <Plus className="w-3 h-3" /> {_("إضافة", "Add", "Ajouter")}
                   </button>
                 </div>
@@ -456,12 +456,12 @@ export default function Serverlevel() {
                 {/* Channel Multipliers */}
                 <div className={`flex items-center justify-between mt-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
                   <div className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
-                    <Hash className="w-4 h-4" style={{ color: "#E8380D" }} />
+                    <Hash className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
                     <span className="font-medium text-sm">{_("مضاعفات القنوات", "Channel Multipliers", "Multiplicateurs de salon")}</span>
                   </div>
                   <button onClick={addChannelMultiplier}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-white"
-                    style={{ background: "#E8380D" }}>
+                    style={{ background: BRAND_ORANGE }}>
                     <Plus className="w-3 h-3" /> {_("إضافة", "Add", "Ajouter")}
                   </button>
                 </div>

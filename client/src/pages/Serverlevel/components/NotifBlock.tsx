@@ -1,30 +1,21 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState, useEffect } from "react";
+import type { AppColors } from "@/lib/use-app-theme";
+import { useTranslation } from "@/hooks/use-translation";
+import { BRAND_ORANGE } from "@/lib/brand";
 
 export function NotifBlock({ title, icon: Icon, channelKey, typeKey, msgKey, settings, onChange, channels, colors, isDark, noChannel }:
-  { title: string; icon: any; channelKey?: string; typeKey: string; msgKey: string; settings: any; onChange: (k: string, v: any) => void; channels: any[]; colors: any; isDark: boolean; noChannel?: boolean }) {
+  { title: string; icon: any; channelKey?: string; typeKey: string; msgKey: string; settings: any; onChange: (k: string, v: any) => void; channels: any[]; colors: AppColors; isDark: boolean; noChannel?: boolean }) {
   const cardStyle = { background: colors.card, border: `1px solid ${colors.border}` };
   const inputStyle = { background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0", border: `1px solid ${colors.border}`, color: colors.text };
   const selectStyle = { background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0", borderColor: colors.border, color: colors.text };
 
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
-  useEffect(() => {
-    const h = (e: any) => setLang(e.detail.lang);
-    window.addEventListener("lang-change", h);
-    return () => window.removeEventListener("lang-change", h);
-  }, []);
-
-  const _ = (ar: string, en: string, fr: string) => {
-    if (lang === "ar") return ar;
-    if (lang === "fr") return fr;
-    return en;
-  };
+  const { lang, _ } = useTranslation();
 
   return (
     <div className="p-5 rounded-2xl space-y-4" style={cardStyle} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className={`flex items-center gap-3 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
         <div className="p-2 rounded-xl" style={{ background: isDark ? "rgba(232,56,13,0.1)" : "rgba(232,56,13,0.08)" }}>
-          <Icon className="w-4 h-4" style={{ color: "#E8380D" }} />
+          <Icon className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
         </div>
         <span className="font-medium text-sm">{title}</span>
       </div>
@@ -50,7 +41,7 @@ export function NotifBlock({ title, icon: Icon, channelKey, typeKey, msgKey, set
         {["text", "embed"].map(t => (
           <button key={t} onClick={() => onChange(typeKey, t)}
             className={`flex-1 py-2 text-xs font-medium transition-all`}
-            style={{ background: settings[typeKey] === t ? "#E8380D" : "transparent", color: settings[typeKey] === t ? "white" : colors.sub }}>
+            style={{ background: settings[typeKey] === t ? BRAND_ORANGE : "transparent", color: settings[typeKey] === t ? "white" : colors.sub }}>
             {t === "text" ? _("نص", "Text", "Texte") : "Container V2"}
           </button>
         ))}

@@ -81,11 +81,11 @@ function renderMarkdown(text: string): string {
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
-    const blockHtml = `<div class="my-3 rounded-xl overflow-hidden border border-[var(--app-border)]/30 bg-[#0e1117] font-mono text-xs shadow-md">
-  <div class="flex items-center justify-between px-4 py-2 bg-[#161b22] border-b border-[var(--app-border)]/20 text-[var(--app-muted)] text-[11px] font-sans">
+    const blockHtml = `<div class="my-3 rounded-xl overflow-hidden border border-card-border/30 bg-[#0e1117] font-mono text-xs shadow-md">
+  <div class="flex items-center justify-between px-4 py-2 bg-[#161b22] border-b border-card-border/20 text-muted-foreground text-[11px] font-sans">
     <span class="uppercase font-semibold tracking-wider text-orange-500/90">${displayLang}</span>
     <button 
-      class="copy-code-btn flex items-center gap-1 hover:text-[var(--app-text)] transition-colors active:scale-95 cursor-pointer text-[11px] text-[var(--app-muted)]"
+      class="copy-code-btn flex items-center gap-1 hover:text-foreground transition-colors active:scale-95 cursor-pointer text-[11px] text-muted-foreground"
       data-code="${encodeURIComponent(code.trim())}"
       onclick="
         navigator.clipboard.writeText(decodeURIComponent(this.getAttribute('data-code')));
@@ -115,29 +115,29 @@ function renderMarkdown(text: string): string {
   placeholderText = placeholderText.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:hsl(24, 96%, 54%)" class="font-semibold">$1</strong>');
 
   // Italic text: *text*
-  placeholderText = placeholderText.replace(/\*([^*]+)\*/g, '<em class="italic text-[var(--app-text)]/85">$1</em>');
+  placeholderText = placeholderText.replace(/\*([^*]+)\*/g, '<em class="italic text-foreground/85">$1</em>');
 
   // Inline backticks: `code`
   placeholderText = placeholderText.replace(/`([^`\n]+)`/g, '<code class="px-1.5 py-0.5 mx-0.5 rounded font-mono text-xs bg-orange-500/10 text-orange-400 border border-orange-500/15">$1</code>');
 
   // Headers: ###, ##, #
   placeholderText = placeholderText
-    .replace(/^### (.*$)/gim, '<h4 class="text-xs font-bold text-[var(--app-text)] mt-3 mb-1 flex items-center gap-1.5">$1</h4>')
-    .replace(/^## (.*$)/gim, '<h3 class="text-sm font-bold text-[var(--app-text)] mt-4 mb-1.5 flex items-center gap-2">$1</h3>')
-    .replace(/^# (.*$)/gim, '<h2 class="text-base font-extrabold text-[var(--app-text)] mt-5 mb-2 flex items-center gap-2">$1</h2>');
+    .replace(/^### (.*$)/gim, '<h4 class="text-xs font-bold text-foreground mt-3 mb-1 flex items-center gap-1.5">$1</h4>')
+    .replace(/^## (.*$)/gim, '<h3 class="text-sm font-bold text-foreground mt-4 mb-1.5 flex items-center gap-2">$1</h3>')
+    .replace(/^# (.*$)/gim, '<h2 class="text-base font-extrabold text-foreground mt-5 mb-2 flex items-center gap-2">$1</h2>');
 
   // Horizontal rules: --- or ───
-  placeholderText = placeholderText.replace(/^(?:---|───)\s*$/gim, '<hr class="my-3 border-t border-[var(--app-border)]/20" />');
+  placeholderText = placeholderText.replace(/^(?:---|───)\s*$/gim, '<hr class="my-3 border-t border-card-border/20" />');
 
   // Lists: - item
-  placeholderText = placeholderText.replace(/^\s*-\s+(.*$)/gim, '<li class="list-inside list-disc ps-2 text-xs text-[var(--app-text)]/90 leading-relaxed mb-1">$1</li>');
+  placeholderText = placeholderText.replace(/^\s*-\s+(.*$)/gim, '<li class="list-inside list-disc ps-2 text-xs text-foreground/90 leading-relaxed mb-1">$1</li>');
 
   // Discord entities and highlights
   placeholderText = placeholderText
     .replace(/#([\w\u0600-\u06FF-]+)/g, '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-orange-500/12 text-orange-500 border border-orange-500/20">#$1</span>')
     .replace(/@([\w\u0600-\u06FF-]+)/g, '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-blue-500/12 text-blue-400 border border-blue-500/20">@$1</span>')
     .replace(/:([\w-]+):/g, '<code class="text-[11px] px-1 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">:$1:</code>')
-    .replace(/#([0-9A-Fa-f]{6})\b/g, (_, hex) => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-[var(--app-bg)] border" style="border-color:#${hex}44"><span class="w-2 h-2 rounded-full" style="background:#${hex}"></span>#${hex}</span>`);
+    .replace(/#([0-9A-Fa-f]{6})\b/g, (_, hex) => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-background border" style="border-color:#${hex}44"><span class="w-2 h-2 rounded-full" style="background:#${hex}"></span>#${hex}</span>`);
 
   // 3. Restore code blocks and convert newlines to <br> only outside code blocks
   const finalParts = placeholderText.split(/(__CODE_BLOCK_PLACEHOLDER_\d+__)/g);
@@ -183,13 +183,13 @@ function userAvatarUrl(): string | null {
 function GuildCard({ guild, onSelect }: { guild: any; onSelect: () => void }) {
   const icon = guildIconUrl(guild);
   return (
-    <button onClick={onSelect} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[var(--app-bg)]/50 border border-[var(--app-border)]/20 hover:border-orange-500/30 hover:bg-[var(--app-bg)]/80 transition-all text-left group">
+    <button onClick={onSelect} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-background/50 border border-card-border/20 hover:border-orange-500/30 hover:bg-background/80 transition-all text-left group">
       {icon ? <img src={icon} alt="" className="w-8 h-8 rounded-full shrink-0" /> : <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500/20 to-purple-500/20 flex items-center justify-center shrink-0"><Server className="w-4 h-4 text-orange-500" /></div>}
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-[var(--app-text)] truncate">{guild.name}</div>
-        <div className="text-[11px] text-[var(--app-muted)]">ID: {guild.id}</div>
+        <div className="text-sm font-medium text-foreground truncate">{guild.name}</div>
+        <div className="text-[11px] text-muted-foreground">ID: {guild.id}</div>
       </div>
-      <ArrowUpRight className="w-4 h-4 text-[var(--app-muted)] shrink-0" />
+      <ArrowUpRight className="w-4 h-4 text-muted-foreground shrink-0" />
     </button>
   );
 }
@@ -198,7 +198,7 @@ function ThinkingDots() {
   return (
     <span className="inline-flex items-center gap-[3px]">
       {[0, 1, 2].map((i) => (
-        <motion.span key={i} className="w-[5px] h-[5px] rounded-full bg-[var(--app-muted)]"
+        <motion.span key={i} className="w-[5px] h-[5px] rounded-full bg-muted-foreground"
           animate={{ opacity: [0.2, 0.8, 0.2] }}
           transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2, ease: "easeInOut" }}
         />
@@ -305,23 +305,23 @@ function MentionAutocomplete({ guildId, inputRef: _ir, onInputChange }: {
   if (!open || items.length === 0) return null;
 
   return (
-    <div className="absolute bottom-full left-0 right-0 mb-1 z-[400] bg-[var(--app-surface)] border border-[var(--app-border)]/30 rounded-xl shadow-xl overflow-hidden max-h-56 overflow-y-auto">
-      <div className="px-3 py-1.5 border-b border-[var(--app-border)]/20 text-[10px] font-semibold text-[var(--app-muted)] uppercase tracking-wider flex items-center gap-1.5 sticky top-0 bg-[var(--app-surface)]">
+    <div className="absolute bottom-full left-0 right-0 mb-1 z-[400] bg-card border border-card-border/30 rounded-xl shadow-xl overflow-hidden max-h-56 overflow-y-auto">
+      <div className="px-3 py-1.5 border-b border-card-border/20 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 sticky top-0 bg-card">
         {type === "channel" ? <Hash className="w-3 h-3" /> : type === "role" ? <AtSign className="w-3 h-3" /> : <Smile className="w-3 h-3" />}
         {type === "channel" ? "Channels" : type === "role" ? "Roles" : "Emojis"}
-        <span className="text-[var(--app-muted)]/50 font-normal normal-case ms-auto text-[10px]">↑↓ navigate ↵ select</span>
+        <span className="text-muted-foreground/50 font-normal normal-case ms-auto text-[10px]">↑↓ navigate ↵ select</span>
       </div>
       {items.map((item, i) => (
         <button key={item.id || item.name} onClick={() => select(item)}
           className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left transition-colors ${
-            i === idx ? "bg-orange-500/10 text-orange-500" : "text-[var(--app-text)] hover:bg-[var(--app-border)]/10"
+            i === idx ? "bg-orange-500/10 text-orange-500" : "text-foreground hover:bg-card-border/10"
           }`}
           onMouseEnter={() => setIdx(i)}
         >
           {type === "emoji" ? (
             item.id ? <img src={`https://cdn.discordapp.com/emojis/${item.id}.${item.animated ? "gif" : "png"}`} className="w-4 h-4" alt="" /> : <span>{item.name.slice(0, 2)}</span>
           ) : type === "channel" ? (
-            <Hash className="w-3 h-3 text-[var(--app-muted)] shrink-0" />
+            <Hash className="w-3 h-3 text-muted-foreground shrink-0" />
           ) : (
             <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: item.color ? `#${item.color.toString(16).padStart(6, "0")}` : "#888" }} />
           )}
@@ -651,12 +651,12 @@ export default function AiChatAssistant({
           return { ...s, messages: msgs, updatedAt: Date.now() };
         })
       );
-    } catch (err: any) {
+    } catch (err) {
       setSessions((prev) =>
         prev.map((s) => {
           if (s.id !== activeId) return s;
           const msgs = s.messages.filter((m) => m.id !== tempMsg.id);
-          msgs.push({ id: newMsgId("error"), role: "assistant", content: "", steps: [], error: err.message });
+          msgs.push({ id: newMsgId("error"), role: "assistant", content: "", steps: [], error: err instanceof Error ? err.message : String(err) });
           return { ...s, messages: msgs, updatedAt: Date.now() };
         })
       );
@@ -743,7 +743,7 @@ export default function AiChatAssistant({
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={isDragging ? { duration: 0 } : { type: "spring", damping: 28, stiffness: 260 }}
-              className="fixed top-0 right-0 h-full max-w-full bg-[var(--app-surface)] border-l border-[var(--app-border)]/40 shadow-[-8px_0_32px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden z-[250] pointer-events-auto"
+              className="fixed top-0 right-0 h-full max-w-full bg-card border-l border-card-border/40 shadow-[-8px_0_32px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden z-[250] pointer-events-auto"
             >
               {/* Resizing Handle on the left border */}
               <div
@@ -755,24 +755,24 @@ export default function AiChatAssistant({
               {/* Main */}
               <div className="flex-1 flex flex-col min-w-0 min-h-0">
                 {/* Header */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--app-border)]/30 shrink-0">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-card-border/30 shrink-0">
                   <div className="flex items-center gap-3 min-w-0">
-                    <button onClick={() => setSessionsOpen(true)} className="p-1 rounded-md hover:bg-[var(--app-border)]/15 transition-colors shrink-0 relative">
-                      <PanelLeft className="w-4 h-4 text-[var(--app-muted)]" />
+                    <button onClick={() => setSessionsOpen(true)} className="p-1 rounded-md hover:bg-card-border/15 transition-colors shrink-0 relative">
+                      <PanelLeft className="w-4 h-4 text-muted-foreground" />
                       {sessions.length > 0 && (
                         <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-orange-500" />
                       )}
                     </button>
                     <img src={droxLogo} alt="" className="w-7 h-7 rounded-xl shrink-0" />
                     <div className="min-w-0">
-                      <h2 className="text-sm font-semibold text-[var(--app-text)] truncate">Dashboard Agent</h2>
+                      <h2 className="text-sm font-semibold text-foreground truncate">Dashboard Agent</h2>
                       <button onClick={() => setSessionsOpen(true)} className="text-[10px] text-orange-500/70 hover:text-orange-500 transition-colors text-left">
                         {sessions.length} session{sessions.length !== 1 ? "s" : ""}
                       </button>
                     </div>
                   </div>
-                  <button onClick={toggleOpen} className="w-8 h-8 rounded-lg hover:bg-[var(--app-border)]/15 flex items-center justify-center transition-colors shrink-0">
-                    <X className="w-4 h-4 text-[var(--app-muted)]" />
+                  <button onClick={toggleOpen} className="w-8 h-8 rounded-lg hover:bg-card-border/15 flex items-center justify-center transition-colors shrink-0">
+                    <X className="w-4 h-4 text-muted-foreground" />
                   </button>
                 </div>
 
@@ -791,7 +791,7 @@ export default function AiChatAssistant({
                       navigator.clipboard.writeText(text);
                     }
                   }}
-                  className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scroll-smooth [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[var(--app-border)]/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50"
+                  className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scroll-smooth [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-card-border/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50"
                 >
                   {messages.map((msg) => (
                     <div key={msg.id}>
@@ -800,15 +800,15 @@ export default function AiChatAssistant({
                         <div className={`w-7 h-7 rounded-xl shrink-0 flex items-center justify-center mt-0.5 overflow-hidden ${
                           msg.role === "assistant"
                             ? "bg-gradient-to-br from-orange-500/15 to-purple-500/15"
-                            : "bg-[var(--app-border)]/10"
+                            : "bg-card-border/10"
                         }`}>
                           {msg.role === "assistant" ? (
                             <img src={droxLogo} alt="" className="w-5 h-5" />
                           ) : userAvatar ? (
                             <img src={userAvatar} alt="" className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-full h-full bg-[var(--app-border)]/30 flex items-center justify-center">
-                              <User className="w-3.5 h-3.5 text-[var(--app-muted)]" />
+                            <div className="w-full h-full bg-card-border/30 flex items-center justify-center">
+                              <User className="w-3.5 h-3.5 text-muted-foreground" />
                             </div>
                           )}
                         </div>
@@ -816,7 +816,7 @@ export default function AiChatAssistant({
                         {/* Bubble */}
                         <div className={`flex-1 min-w-0 ${msg.role === "user" ? "text-right" : ""}`}>
                           {msg.role === "user" ? (
-                            <div className="inline-block text-sm leading-relaxed text-[var(--app-text)] bg-orange-500/8 dark:bg-orange-500/12 border border-orange-500/15 rounded-2xl rounded-tr-md px-4 py-2.5 max-w-full sm:max-w-md text-left">
+                            <div className="inline-block text-sm leading-relaxed text-foreground bg-orange-500/8 dark:bg-orange-500/12 border border-orange-500/15 rounded-2xl rounded-tr-md px-4 py-2.5 max-w-full sm:max-w-md text-left">
                               {msg.content}
                             </div>
                           ) : (
@@ -824,7 +824,7 @@ export default function AiChatAssistant({
                               {/* Collapsible steps */}
                               {msg.steps.length > 0 && (
                                 <details className="mb-3 group" open={msg.steps.some((s) => s.status === "running")}>
-                                  <summary className="text-[11px] text-[var(--app-muted)] cursor-pointer select-none hover:text-[var(--app-text)] transition-colors list-none flex items-center gap-1.5 mb-1.5">
+                                  <summary className="text-[11px] text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors list-none flex items-center gap-1.5 mb-1.5">
                                     <motion.span
                                       animate={{ rotate: 180 }}
                                       className="inline-block text-[10px] group-open:rotate-0 group-open:duration-200"
@@ -854,17 +854,17 @@ export default function AiChatAssistant({
                                             <X className="w-2.5 h-2.5 text-red-400" />
                                           </div>
                                         ) : (
-                                          <div className="w-4 h-4 rounded-full border border-[var(--app-border)]/30 shrink-0" />
+                                          <div className="w-4 h-4 rounded-full border border-card-border/30 shrink-0" />
                                         )}
                                         <StepIcon fn={step.fn} className={`shrink-0 ${
                                           step.status === "error" ? "text-red-400" :
                                           step.status === "done" ? "text-emerald-400" :
-                                          "text-[var(--app-muted)]"
+                                          "text-muted-foreground"
                                         }`} />
                                         <span className={`truncate ${
                                           step.status === "error" ? "text-red-400" :
                                           step.status === "done" ? "text-emerald-400" :
-                                          "text-[var(--app-muted)]"
+                                          "text-muted-foreground"
                                         }`}>{step.label}</span>
                                       </motion.div>
                                     ))}
@@ -874,7 +874,7 @@ export default function AiChatAssistant({
 
                               {/* Thinking */}
                               {isGenerating && thinkingRound !== null && msg === current?.messages[current.messages.length - 1] && (
-                                <div className="flex items-center gap-2 text-xs text-[var(--app-muted)] mb-3">
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
                                   <ThinkingDots />
                                   <span>Thinking</span>
                                 </div>
@@ -902,10 +902,10 @@ export default function AiChatAssistant({
                 {/* Guild picker - shown when no guild selected and no messages */}
                 {showGuildPicker && guildPickerGuilds.length > 0 && messages.length === 0 && (
                   <div className="px-4 pb-3">
-                    <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[var(--app-bg)]/50 border border-[var(--app-border)]/20 text-sm text-[var(--app-text)] cursor-pointer"
+                    <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-background/50 border border-card-border/20 text-sm text-foreground cursor-pointer"
                       onClick={() => setShowGuildPicker(false)}
                     >
-                      <Server className="w-4 h-4 text-[var(--app-muted)]" />
+                      <Server className="w-4 h-4 text-muted-foreground" />
                       <span className="flex-1">Select a server to manage:</span>
                       <span className="text-[11px] text-orange-500 font-medium">Choose</span>
                     </div>
@@ -913,12 +913,12 @@ export default function AiChatAssistant({
                 )}
 
                 {/* Input */}
-                <div className="px-4 py-3 border-t border-[var(--app-border)]/20 shrink-0">
+                <div className="px-4 py-3 border-t border-card-border/20 shrink-0">
                   <div className="relative">
-                    <div className="flex items-center gap-2.5 bg-[var(--app-bg)]/50 border border-[var(--app-border)]/30 rounded-2xl px-3.5 py-2.5 transition-all duration-200 focus-within:border-orange-500/30">
+                    <div className="flex items-center gap-2.5 bg-background/50 border border-card-border/30 rounded-2xl px-3.5 py-2.5 transition-all duration-200 focus-within:border-orange-500/30">
                       <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={handleKeyDown}
                         placeholder={guildId ? "Ask AI to manage your server..." : "Select a server first..."}
-                        className="flex-1 bg-transparent border-none outline-none text-sm text-[var(--app-text)] placeholder-[var(--app-muted)]"
+                        className="flex-1 bg-transparent border-none outline-none text-sm text-foreground placeholder-muted-foreground"
                         disabled={!guildId}
                       />
                       <button onClick={handleSend} disabled={!input.trim() || isGenerating || !guildId}
@@ -930,7 +930,7 @@ export default function AiChatAssistant({
                     <MentionAutocomplete guildId={guildId} inputRef={inputRef} onInputChange={setInput} />
                   </div>
                   <div className="flex items-center justify-between mt-2 px-1">
-                    <div className="flex items-center gap-1.5 text-[11px] text-[var(--app-muted)]">
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                       {userAvatar ? (
                         <img src={userAvatar} alt="" className="w-4 h-4 rounded-full" />
                       ) : (
@@ -939,7 +939,7 @@ export default function AiChatAssistant({
                       {sessionUser?.username || "GPT-5.4 Nano"}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] text-[var(--app-muted)]/50">Type # @ : for mentions</span>
+                      <span className="text-[11px] text-muted-foreground/50">Type # @ : for mentions</span>
                       <button onClick={() => { setShowGuildPicker(true); const token = getToken(); if (token) {
                         const cached = JSON.parse(localStorage.getItem(`guilds_cache_${token}`) || "[]");
                         setGuildPickerGuilds(cached);
@@ -970,34 +970,34 @@ export default function AiChatAssistant({
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.92, opacity: 0, y: 16 }}
               transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="relative w-full max-w-sm bg-[var(--app-surface)] border border-[var(--app-border)]/50 rounded-2xl shadow-2xl overflow-hidden"
+              className="relative w-full max-w-sm bg-card border border-card-border/50 rounded-2xl shadow-2xl overflow-hidden"
             >
-              <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--app-border)]/20">
-                <h3 className="text-sm font-semibold text-[var(--app-text)]">Chat Sessions</h3>
-                <button onClick={() => setSessionsOpen(false)} className="w-7 h-7 rounded-lg hover:bg-[var(--app-border)]/15 flex items-center justify-center transition-colors">
-                  <X className="w-4 h-4 text-[var(--app-muted)]" />
+              <div className="flex items-center justify-between px-5 py-4 border-b border-card-border/20">
+                <h3 className="text-sm font-semibold text-foreground">Chat Sessions</h3>
+                <button onClick={() => setSessionsOpen(false)} className="w-7 h-7 rounded-lg hover:bg-card-border/15 flex items-center justify-center transition-colors">
+                  <X className="w-4 h-4 text-muted-foreground" />
                 </button>
               </div>
               <button onClick={() => { newSession(); setSessionsOpen(false); }} className="flex items-center gap-2 mx-3 mt-3 px-3 py-2 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-500 text-sm hover:bg-orange-500/20 transition-all w-[calc(100%-1.5rem)]">
                 <Plus className="w-3.5 h-3.5" />
                 New Chat
               </button>
-              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[var(--app-border)]/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50">
+              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-card-border/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50">
                 {sessions.length === 0 ? (
-                  <p className="text-xs text-[var(--app-muted)] text-center py-6">No sessions yet</p>
+                  <p className="text-xs text-muted-foreground text-center py-6">No sessions yet</p>
                 ) : sessions.map((s) => (
                   <div key={s.id} className={`group flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-all text-sm ${
                     s.id === currentId
                       ? "bg-orange-500/10 text-orange-500 border border-orange-500/20"
-                      : "text-[var(--app-text)] hover:bg-[var(--app-border)]/10 border border-transparent"
+                      : "text-foreground hover:bg-card-border/10 border border-transparent"
                   }`} onClick={() => { setCurrentId(s.id); setSessionsOpen(false); }}>
                     <div className="flex-1 min-w-0">
                       <div className="truncate text-sm font-medium">{s.title}</div>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[10px] text-[var(--app-muted)] opacity-60">
+                        <span className="text-[10px] text-muted-foreground opacity-60">
                           {new Date(s.updatedAt).toLocaleDateString("ar-SA", { month: "short", day: "numeric" })}
                         </span>
-                        <span className="text-[10px] text-[var(--app-muted)] opacity-40">{s.totalMessages !== undefined ? s.totalMessages : s.messages.length} msg</span>
+                        <span className="text-[10px] text-muted-foreground opacity-40">{s.totalMessages !== undefined ? s.totalMessages : s.messages.length} msg</span>
                       </div>
                     </div>
                     <button onClick={async (e) => {
@@ -1046,15 +1046,15 @@ export default function AiChatAssistant({
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.92, opacity: 0, y: 16 }}
               transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="relative w-full max-w-md bg-[var(--app-surface)] border border-[var(--app-border)]/50 rounded-2xl shadow-2xl overflow-hidden"
+              className="relative w-full max-w-md bg-card border border-card-border/50 rounded-2xl shadow-2xl overflow-hidden"
             >
-              <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--app-border)]/20">
-                <h3 className="text-sm font-semibold text-[var(--app-text)]">Select a Server</h3>
-                <button onClick={() => setShowGuildPicker(false)} className="w-7 h-7 rounded-lg hover:bg-[var(--app-border)]/15 flex items-center justify-center transition-colors">
-                  <X className="w-4 h-4 text-[var(--app-muted)]" />
+              <div className="flex items-center justify-between px-5 py-4 border-b border-card-border/20">
+                <h3 className="text-sm font-semibold text-foreground">Select a Server</h3>
+                <button onClick={() => setShowGuildPicker(false)} className="w-7 h-7 rounded-lg hover:bg-card-border/15 flex items-center justify-center transition-colors">
+                  <X className="w-4 h-4 text-muted-foreground" />
                 </button>
               </div>
-              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[var(--app-border)]/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50">
+              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-card-border/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50">
                 {guildPickerGuilds.map((g: any) => (
                   <GuildCard key={g.id} guild={g} onSelect={() => { setLocation(`/dashboard/${g.id}`); setShowGuildPicker(false); }} />
                 ))}

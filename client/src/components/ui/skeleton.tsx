@@ -99,7 +99,7 @@ function SkeletonCard({ lines = 4, avatar = false, actions = false, className }:
   className?: string
 }) {
   return (
-    <div className={cn("rounded-xl border p-4 space-y-3", className)} style={{ borderColor: "var(--app-border)" }}>
+    <div className={cn("rounded-xl border border-card-border p-4 space-y-3", className)}>
       {avatar && <SkeletonAvatar size="md" lines={1} />}
       <SkeletonText lines={lines} lastLineWidth={30} />
       {actions && (

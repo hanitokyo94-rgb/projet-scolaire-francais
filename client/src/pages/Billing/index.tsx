@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
-import { api } from "@/lib/api";
+import { api, getApiErrorCode } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Loader2, CreditCard, Zap, Calendar, RefreshCw, X, AlertTriangle,
@@ -12,8 +12,10 @@ import { getSession } from "@/lib/auth";
 import { PLANS, formatDate, daysLeft } from "../subscriptions/constants";
 import { PayPalCheckout } from "../subscriptions/components/PayPalCheckout";
 import { useTranslation } from "@/hooks/use-translation";
+import { PageShell, PageHeader } from "@/components/dashboard";
+import { BRAND_ORANGE } from "@/lib/brand";
 
-const ORANGE = "#E8380D";
+const ORANGE = BRAND_ORANGE;
 
 function resolveGuildName(guildId?: string): string {
   const session = getSession();
@@ -50,9 +52,9 @@ interface PaypalDetails {
 export default function BillingPage() {
   const { guildId } = useParams<{ guildId: string }>();
   const [, setLocation] = useLocation();
-  const { isDark, colors } = useAppTheme();
+  const { colors } = useAppTheme();
   const { toast } = useToast();
-  const { lang, isAr, _ } = useTranslation();
+  const { isAr, _ } = useTranslation();
 
   const [sub, setSub] = useState<Subscription | null>(null);
   const [usage, setUsage] = useState<any>(null);
@@ -117,20 +119,14 @@ export default function BillingPage() {
       }
       setConfirmCancel(false);
       await loadData();
-    } catch (err: any) {
-      toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: err?.response?.data?.error || (isAr ? "تعذّر الإلغاء" : "Cancel failed") });
+    } catch (err) {
+      toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: getApiErrorCode(err) || (isAr ? "تعذّر الإلغاء" : "Cancel failed") });
     } finally {
       setCancelling(false);
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: colors.bg }}>
-        <Loader2 className="w-6 h-6 animate-spin" style={{ color: ORANGE }} />
-      </div>
-    );
-  }
+  if (isLoading) return <PageShell maxWidth="3xl" loading />;
 
   const dailyLimit = usage?.dailyLimit;
   const paymentLabel = isPaypal
@@ -151,22 +147,13 @@ export default function BillingPage() {
   const selYearlySave = selMeta.monthlyPrice * 12 - selMeta.yearlyPrice;
 
   return (
-    <div className="min-h-screen overflow-y-auto font-sans transition-colors duration-300" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
-      {/* Header */}
-      <div className="sticky top-0 z-10 px-4 md:px-8 py-4 backdrop-blur-xl" style={{ background: isDark ? "rgba(17,17,17,0.75)" : "rgba(255,255,255,0.75)", borderBottom: `1px solid ${colors.border}` }}>
-        <div className={`max-w-3xl mx-auto flex flex-col gap-1.5 ${isAr ? "text-right" : "text-left"}`}>
-          <div className={`flex items-center gap-2.5 ${isAr ? "flex-row-reverse" : "flex-row"}`}>
-            <CreditCard className="w-6 h-6" style={{ color: ORANGE }} />
-            <h1 className="text-2xl font-bold tracking-tight">{isAr ? "الفواتير والاشتراك" : "Billing"}</h1>
-          </div>
-          <p className="text-sm" style={{ color: colors.sub }}>
-            {isAr ? "خطتك الحالية، طريقة الدفع، التجديد التلقائي، والاستهلاك." : "Your plan, payment method, auto-renewal, and usage."}
-          </p>
-        </div>
-      </div>
-
-      <div className="p-4 md:p-8 pb-32">
-        <div className="max-w-3xl mx-auto space-y-6">
+    <PageShell maxWidth="3xl">
+      <PageHeader
+        icon={<CreditCard className="w-5 h-5" />}
+        title={_("الفواتير والاشتراك", "Billing")}
+        description={_("خطتك الحالية، طريقة الدفع، التجديد التلقائي، والاستهلاك.", "Your plan, payment method, auto-renewal, and usage.")}
+      />
+      <div className="space-y-6">
           {/* Current plan — hero card */}
           <section
             className="relative p-6 rounded-2xl overflow-hidden"
@@ -475,7 +462,6 @@ export default function BillingPage() {
             </button>
           )}
         </div>
-      </div>
 
       <AnimatePresence>
         {confirmCancel && (
@@ -522,6 +508,6 @@ export default function BillingPage() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </PageShell>
   );
 }

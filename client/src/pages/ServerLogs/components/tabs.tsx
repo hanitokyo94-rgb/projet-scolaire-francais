@@ -61,7 +61,7 @@ export function ChannelsTab({ config, setConfig, channels, readOnly, t, isAr }: 
   const setTarget = (key: string, val: string) => setConfig((c) => ({ ...c, channels: { ...c.channels, [key]: val || null } }));
   const options = (noneLabel: string, danger: boolean): SelectOption[] => [
     { value: "", label: noneLabel, icon: danger ? <Ban className="w-4 h-4 text-red-400" /> : undefined, isDanger: danger },
-    ...channels.map((c) => ({ value: c.id, label: channelLabel(c, isAr), icon: <Hash className="w-4 h-4 text-[var(--app-muted)]" /> })),
+    ...channels.map((c) => ({ value: c.id, label: channelLabel(c, isAr), icon: <Hash className="w-4 h-4 text-muted-foreground" /> })),
   ];
   const advanced = config.showAdvancedChannels;
   const keys = advanced ? EVENT_KEYS : CHANNEL_CATEGORY_KEYS;
@@ -73,7 +73,7 @@ export function ChannelsTab({ config, setConfig, channels, readOnly, t, isAr }: 
           <Switch checked={advanced} disabled={readOnly} onCheckedChange={(v) => setConfig((c) => ({ ...c, showAdvancedChannels: v }))} />
         </SettingRow>
       </SectionCard>
-      <p className="text-sm text-[var(--app-muted)]">{t.channels.desc}</p>
+      <p className="text-sm text-muted-foreground">{t.channels.desc}</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {keys.map((key) => {
           const configured = !!config.channels[key];
@@ -82,13 +82,13 @@ export function ChannelsTab({ config, setConfig, channels, readOnly, t, isAr }: 
             ? (isAr ? `تحديد قناة خاصة بحدث ${label}` : `Channel override for ${label}`)
             : t.channels[`${key}Desc` as keyof typeof t.channels];
           return (
-            <div key={key} className={`p-5 rounded-2xl border bg-[var(--app-surface)] space-y-4 ${configured ? "border-[#E8380D]/30" : "border-[var(--app-border)]"}`}>
+            <div key={key} className={`p-5 rounded-2xl border bg-card space-y-4 ${configured ? "border-[#E8380D]/30" : "border-card-border"}`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-bold text-[var(--app-text)] text-sm">{label}</h3>
-                  <p className="text-xs text-[var(--app-muted)] mt-1 leading-relaxed">{hint}</p>
+                  <h3 className="font-bold text-foreground text-sm">{label}</h3>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{hint}</p>
                 </div>
-                <span className={`flex-shrink-0 mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${configured ? "bg-[#2ECC71]/10 text-[#2ECC71]" : "bg-[var(--app-border)] text-[var(--app-muted)]"}`}>
+                <span className={`flex-shrink-0 mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${configured ? "bg-[#2ECC71]/10 text-[#2ECC71]" : "bg-card-border text-muted-foreground"}`}>
                   {configured ? (isAr ? "نشط" : "Active") : (isAr ? "معطل" : "Off")}
                 </span>
               </div>
@@ -109,12 +109,12 @@ export function EventsTab({ config, setConfig, readOnly, t }: TabProps) {
   const toggle = (key: string) => { if (!readOnly) setConfig((c) => ({ ...c, events: { ...c.events, [key]: !c.events[key] } })); };
   return (
     <div className="space-y-6">
-      <p className="text-sm text-[var(--app-muted)]">{t.events.desc}</p>
+      <p className="text-sm text-muted-foreground">{t.events.desc}</p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {EVENT_KEYS.map((key) => (
           <div key={key} onClick={() => toggle(key)}
-            className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between select-none ${config.events[key] ? "border-[#E8380D] bg-[rgba(232,56,13,0.06)]" : "border-[var(--app-border)] bg-[var(--app-surface)] opacity-70"}`}>
-            <span className="font-bold text-sm text-[var(--app-text)]">{t.events[key as keyof typeof t.events]}</span>
+            className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between select-none ${config.events[key] ? "border-[#E8380D] bg-[rgba(232,56,13,0.06)]" : "border-card-border bg-card opacity-70"}`}>
+            <span className="font-bold text-sm text-foreground">{t.events[key as keyof typeof t.events]}</span>
             <Switch checked={config.events[key]} onCheckedChange={() => {}} disabled={readOnly} />
           </div>
         ))}
@@ -129,14 +129,14 @@ function IgnoreCard({ title, hint, icon, chips, options, addLabel, emptyLabel, s
   addLabel: string; emptyLabel: string; searchPlaceholder: string; onAdd: (id: string) => void; onRemove: (id: string) => void; readOnly: boolean; isAr: boolean;
 }) {
   return (
-    <div className="p-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] space-y-4">
+    <div className="p-5 rounded-2xl border border-card-border bg-card space-y-4">
       <div>
-        <h3 className="font-bold text-[var(--app-text)] flex items-center gap-2">{icon}{title}</h3>
-        <p className="text-xs text-[var(--app-muted)] mt-1">{hint}</p>
+        <h3 className="font-bold text-foreground flex items-center gap-2">{icon}{title}</h3>
+        <p className="text-xs text-muted-foreground mt-1">{hint}</p>
       </div>
-      <div className="flex flex-wrap gap-2 min-h-[40px] p-3 rounded-xl bg-[var(--app-surface-hover)] border border-[var(--app-border)]">
+      <div className="flex flex-wrap gap-2 min-h-[40px] p-3 rounded-xl bg-secondary border border-card-border">
         {chips.map((chip) => (
-          <span key={chip.id} className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg bg-[var(--app-border)] text-[var(--app-text)]">
+          <span key={chip.id} className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg bg-card-border text-foreground">
             {chip.label}
             {!readOnly && <button onClick={() => onRemove(chip.id)} className="text-[#E8380D] hover:text-red-500 font-extrabold ml-1.5">×</button>}
           </span>
@@ -156,7 +156,7 @@ export function IgnoresTab({ config, setConfig, channels, roles, readOnly, t, is
       <IgnoreCard
         title={t.ignores.channels} hint={t.ignores.channelsDesc} icon={<ListFilter className="w-5 h-5 text-[#E8380D]" />}
         chips={config.ignoredChannels.map((id) => { const c = channels.find((ch) => ch.id === id); return { id, label: `# ${c ? c.name : id}` }; })}
-        options={channels.filter((c) => !config.ignoredChannels.includes(c.id)).map((c) => ({ value: c.id, label: `# ${c.name}`, icon: <Hash className="w-4 h-4 text-[var(--app-muted)]" /> }))}
+        options={channels.filter((c) => !config.ignoredChannels.includes(c.id)).map((c) => ({ value: c.id, label: `# ${c.name}`, icon: <Hash className="w-4 h-4 text-muted-foreground" /> }))}
         addLabel={t.ignores.addChannel} emptyLabel={isAr ? "كل القنوات مضافة بالفعل" : "All channels already added"} searchPlaceholder={isAr ? "بحث عن قناة..." : "Search channels..."}
         onAdd={(id) => setConfig((c) => c.ignoredChannels.includes(id) ? c : { ...c, ignoredChannels: [...c.ignoredChannels, id] })}
         onRemove={(id) => setConfig((c) => ({ ...c, ignoredChannels: c.ignoredChannels.filter((x) => x !== id) }))}
@@ -165,7 +165,7 @@ export function IgnoresTab({ config, setConfig, channels, roles, readOnly, t, is
       <IgnoreCard
         title={t.ignores.roles} hint={t.ignores.rolesDesc} icon={<Users className="w-5 h-5 text-[#E8380D]" />}
         chips={config.ignoredRoles.map((id) => { const r = roles.find((ro) => ro.id === id); return { id, label: `@${r ? r.name : id}` }; })}
-        options={roles.filter((r) => !config.ignoredRoles.includes(r.id) && r.name !== "@everyone").map((r) => ({ value: r.id, label: `@${r.name}`, icon: <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: r.color ? `#${r.color.toString(16).padStart(6, "0")}` : "var(--app-muted)" }} /> }))}
+        options={roles.filter((r) => !config.ignoredRoles.includes(r.id) && r.name !== "@everyone").map((r) => ({ value: r.id, label: `@${r.name}`, icon: <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: r.color ? `#${r.color.toString(16).padStart(6, "0")}` : "hsl(var(--muted-foreground))" }} /> }))}
         addLabel={t.ignores.addRole} emptyLabel={isAr ? "كل الرتب مضافة بالفعل" : "All roles already added"} searchPlaceholder={isAr ? "بحث عن رتبة..." : "Search roles..."}
         onAdd={(id) => setConfig((c) => c.ignoredRoles.includes(id) ? c : { ...c, ignoredRoles: [...c.ignoredRoles, id] })}
         onRemove={(id) => setConfig((c) => ({ ...c, ignoredRoles: c.ignoredRoles.filter((x) => x !== id) }))}
@@ -179,13 +179,13 @@ export function IgnoresTab({ config, setConfig, channels, roles, readOnly, t, is
 export function PresetsTab({ setConfig, readOnly, t, onApplied }: TabProps & { onApplied: (key: string) => void }) {
   return (
     <div className="space-y-6">
-      <p className="text-sm text-[var(--app-muted)]">{t.presets.desc}</p>
+      <p className="text-sm text-muted-foreground">{t.presets.desc}</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {LOG_PRESETS.map((preset) => (
-          <div key={preset.key} className="p-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] flex flex-col justify-between min-h-[180px]">
+          <div key={preset.key} className="p-5 rounded-2xl border border-card-border bg-card flex flex-col justify-between min-h-[180px]">
             <div>
-              <h3 className="font-bold text-[var(--app-text)]">{t.presets[preset.key as keyof typeof t.presets]}</h3>
-              <p className="text-xs text-[var(--app-muted)] mt-2">{t.presets[`${preset.key}Desc` as keyof typeof t.presets]}</p>
+              <h3 className="font-bold text-foreground">{t.presets[preset.key as keyof typeof t.presets]}</h3>
+              <p className="text-xs text-muted-foreground mt-2">{t.presets[`${preset.key}Desc` as keyof typeof t.presets]}</p>
             </div>
             <Button disabled={readOnly} onClick={() => { setConfig((c) => preset.apply(c)); onApplied(preset.key); }}
               className="bg-[#E8380D] text-white hover:bg-[#c62f0a] rounded-xl font-bold w-full mt-4">
@@ -205,26 +205,26 @@ export function HealthTab({ readOnly, t, healthStatus, isTesting, onTest, onExpo
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] flex flex-col justify-between min-h-[160px]">
+        <div className="p-5 rounded-2xl border border-card-border bg-card flex flex-col justify-between min-h-[160px]">
           <div>
-            <h3 className="font-bold text-[var(--app-text)] flex items-center gap-2"><HeartPulse className="w-5 h-5 text-[#2ECC71]" />{t.health.statusOk}</h3>
-            <p className="text-xs text-[var(--app-muted)] mt-2">{t.health.sendTestDesc}</p>
+            <h3 className="font-bold text-foreground flex items-center gap-2"><HeartPulse className="w-5 h-5 text-[#2ECC71]" />{t.health.statusOk}</h3>
+            <p className="text-xs text-muted-foreground mt-2">{t.health.sendTestDesc}</p>
           </div>
           <Button onClick={onTest} disabled={isTesting || readOnly} className="bg-[#E8380D] text-white hover:bg-[#c62f0a] rounded-xl font-bold w-full flex items-center justify-center gap-2 mt-4">
             {isTesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}{t.health.sendTest}
           </Button>
         </div>
-        <div className="p-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] flex flex-col justify-between min-h-[160px]">
+        <div className="p-5 rounded-2xl border border-card-border bg-card flex flex-col justify-between min-h-[160px]">
           <div>
-            <h3 className="font-bold text-[var(--app-text)] flex items-center gap-2"><FileDown className="w-5 h-5 text-blue-500" />{t.health.export}</h3>
-            <p className="text-xs text-[var(--app-muted)] mt-2">{t.health.exportDesc}</p>
+            <h3 className="font-bold text-foreground flex items-center gap-2"><FileDown className="w-5 h-5 text-blue-500" />{t.health.export}</h3>
+            <p className="text-xs text-muted-foreground mt-2">{t.health.exportDesc}</p>
           </div>
           <Button onClick={onExport} className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold w-full mt-4">{t.health.export}</Button>
         </div>
-        <div className="p-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] flex flex-col justify-between min-h-[160px]">
+        <div className="p-5 rounded-2xl border border-card-border bg-card flex flex-col justify-between min-h-[160px]">
           <div>
-            <h3 className="font-bold text-[var(--app-text)] flex items-center gap-2"><FileUp className="w-5 h-5 text-purple-500" />{t.health.import}</h3>
-            <p className="text-xs text-[var(--app-muted)] mt-2">{t.health.importDesc}</p>
+            <h3 className="font-bold text-foreground flex items-center gap-2"><FileUp className="w-5 h-5 text-purple-500" />{t.health.import}</h3>
+            <p className="text-xs text-muted-foreground mt-2">{t.health.importDesc}</p>
           </div>
           <div className="relative mt-4">
             <input type="file" accept=".json" onChange={onImport} disabled={readOnly} className="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
@@ -235,7 +235,7 @@ export function HealthTab({ readOnly, t, healthStatus, isTesting, onTest, onExpo
       {healthStatus?.warnings && healthStatus.warnings.length > 0 && (
         <div className="p-5 rounded-2xl border border-yellow-500/20 bg-yellow-500/5 space-y-3">
           <h4 className="font-bold text-yellow-500 flex items-center gap-2 text-sm"><AlertTriangle className="w-5 h-5" />{t.health.warnings}</h4>
-          <ul className="list-disc list-inside text-xs text-[var(--app-text)] space-y-1.5">
+          <ul className="list-disc list-inside text-xs text-foreground space-y-1.5">
             {healthStatus.warnings.map((w, i) => <li key={i}>{w}</li>)}
           </ul>
         </div>

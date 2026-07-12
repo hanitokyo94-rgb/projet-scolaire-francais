@@ -116,7 +116,7 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
                 <Sparkles className="w-5 h-5 text-orange-500" />
                 {lang === "ar" ? "🚀 مرشد الإعداد السريع لسيرفرك" : "🚀 Quick Server Onboarding Wizard"}
               </h3>
-              <p className="text-xs text-[var(--app-muted)] mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {lang === "ar"
                   ? "أهلاً بك! دعنا نساعدك في تهيئة البوت وتشغيله في سيرفرك بخطوات بسيطة."
                   : "Welcome! Let's get the bot fully configured and running in your server."}
@@ -209,7 +209,7 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
                       <span>{lang === "ar" ? step.titleAr : step.titleEn}</span>
                       {lang === "ar" ? <ArrowLeft className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1" /> : <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1" />}
                     </button>
-                    <p className="text-[11px] text-[var(--app-muted)] leading-relaxed">
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
                       {lang === "ar" ? step.descAr : step.descEn}
                     </p>
                   </div>

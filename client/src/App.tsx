@@ -609,7 +609,7 @@ function AppContent() {
   }
 
   return (
-    <div className="relative flex h-screen w-full overflow-hidden bg-[var(--app-bg)]">
+    <div className="relative flex h-screen w-full overflow-hidden bg-background">
       {/* Backdrop — closes sidebar when clicked (mobile only) */}
       {sidebarOpen && (
         <div

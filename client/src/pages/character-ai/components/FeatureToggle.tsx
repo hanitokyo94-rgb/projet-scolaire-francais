@@ -1,7 +1,8 @@
 import { ORANGE } from "../constants";
+import type { AppColors } from "@/lib/use-app-theme";
 
 export default function FeatureToggle({ icon: Icon, label, desc, enabled, onChange, colors }: {
-  icon: any; label: string; desc: string; enabled: boolean; onChange: (v: boolean) => void; colors: any;
+  icon: any; label: string; desc: string; enabled: boolean; onChange: (v: boolean) => void; colors: AppColors;
 }) {
   return (
     <div className="flex items-center gap-3 py-1">

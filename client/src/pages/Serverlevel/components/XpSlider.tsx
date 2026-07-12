@@ -1,5 +1,8 @@
+import { BRAND_ORANGE } from "@/lib/brand";
+import type { AppColors } from "@/lib/use-app-theme";
+
 export function XpSlider({ label, icon: Icon, value, min: minVal, max: maxVal, onChange, colors, isDark }:
-  { label: string; icon: any; value: { min: number; max: number; cooldown: number }; min: number; max: number; onChange: (v: any) => void; colors: any; isDark: boolean }) {
+  { label: string; icon: any; value: { min: number; max: number; cooldown: number }; min: number; max: number; onChange: (v: any) => void; colors: AppColors; isDark: boolean }) {
   const cardStyle = { background: colors.card, border: `1px solid ${colors.border}` };
   const inputStyle = { background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0", border: `1px solid ${colors.border}`, color: colors.text };
 
@@ -7,7 +10,7 @@ export function XpSlider({ label, icon: Icon, value, min: minVal, max: maxVal, o
     <div className="p-5 rounded-2xl space-y-4" style={cardStyle}>
       <div className="flex items-center gap-3">
         <div className="p-2 rounded-xl" style={{ background: isDark ? "rgba(232,56,13,0.1)" : "rgba(232,56,13,0.08)" }}>
-          <Icon className="w-4 h-4" style={{ color: "#E8380D" }} />
+          <Icon className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
         </div>
         <span className="font-medium text-sm">{label}</span>
       </div>

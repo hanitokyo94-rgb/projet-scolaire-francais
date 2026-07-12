@@ -63,7 +63,7 @@ export function ReactionRuleModal({ initial, channels, roles, guildId, onSave, o
 
       {rule.triggerType === "keyword" && (
         <div className="space-y-2 p-4 rounded-2xl bg-black/10 border border-white/5">
-          <label className="text-xs font-bold text-[var(--app-text)]">{_("الكلمات المفتاحية", "Keywords")}</label>
+          <label className="text-xs font-bold text-foreground">{_("الكلمات المفتاحية", "Keywords")}</label>
           <ChipInput value={rule.keywords} onChange={(v) => patch({ keywords: v })} placeholder={_("اكتب الكلمة واضغط إضافة...", "Type and add...")} addLabel={_("إضافة", "Add")} />
         </div>
       )}

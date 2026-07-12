@@ -13,7 +13,7 @@ import {
   MousePointer2, List, Smile, Zap, PlusCircle,
   ToggleLeft, UserPlus, UserMinus, AtSign, Eye, EyeOff
 } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, getApiErrorCode } from "@/lib/api";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -127,8 +127,8 @@ export default function CustomActions() {
       localStorage.removeItem(DRAFT_KEY);
       toast({ title: isAr ? "تم الحفظ!" : "Saved!" });
       setView("list"); setStep(1);
-    } catch (err: any) {
-      const msg = err?.response?.data?.error || (isAr ? "حدث خطأ" : "Something went wrong");
+    } catch (err) {
+      const msg = getApiErrorCode(err) || (isAr ? "حدث خطأ" : "Something went wrong");
       toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: msg });
     } finally { setIsSaving(false); }
   };

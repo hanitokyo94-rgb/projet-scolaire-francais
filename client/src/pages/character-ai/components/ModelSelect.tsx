@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { AppColors } from "@/lib/use-app-theme";
 import { ChevronDown, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ORANGE } from "../constants";
@@ -15,7 +16,7 @@ export default function ModelSelect({
   models, selected, onChange, isDark, colors, placeholder, isAr,
 }: {
   models: any[]; selected: string; onChange: (id: string) => void;
-  isDark: boolean; colors: any; placeholder?: string; isAr?: boolean;
+  isDark: boolean; colors: AppColors; placeholder?: string; isAr?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");

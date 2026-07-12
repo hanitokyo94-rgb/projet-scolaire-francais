@@ -1,7 +1,7 @@
 import fetch from "node-fetch";
 
-const token = "MTMxNzM1ODU2MDY2OTIwODYwNw.GKJShD.isK91FNZwLJCj7bv6KFxrGpu8-IJt4FUp0TbQ8";
-const guildId = "1478551599830794353";
+const token = process.env.DISCORD_BOT_TOKEN;
+const guildId = process.env.TEST_GUILD_ID;
 
 async function test() {
   try {

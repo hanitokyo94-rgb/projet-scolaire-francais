@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import type { AppColors } from "@/lib/use-app-theme";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -9,7 +10,7 @@ export function ProtectionRule({ ruleId, ruleSettings, onUpdate, colors, isDark 
   ruleId: string;
   ruleSettings: any;
   onUpdate: (path: string, value: any) => void;
-  colors: any;
+  colors: AppColors;
   isDark: boolean;
 }) {
   const ruleMeta = RULES.find(r => r.id === ruleId);

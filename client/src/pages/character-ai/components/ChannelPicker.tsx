@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { AppColors } from "@/lib/use-app-theme";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Hash, Check, X } from "lucide-react";
 import { ORANGE } from "../constants";
@@ -9,7 +10,7 @@ export default function ChannelPicker({
   channels: { id: string; name: string }[];
   selected: string[];
   onChange: (ids: string[]) => void;
-  isDark: boolean; colors: any; isAr: boolean;
+  isDark: boolean; colors: AppColors; isAr: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const toggle = (id: string) =>

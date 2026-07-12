@@ -64,7 +64,7 @@ export default function AdminPanelPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-[var(--app-bg)]">
+      <div className="flex items-center justify-center h-screen bg-background">
         <div className="ap-spinner" />
       </div>
     );
@@ -76,11 +76,11 @@ export default function AdminPanelPage() {
     <div className="ap-root pb-12" dir="ltr">
       <style>{`
         :root {
-          --ap-bg: var(--app-bg);
-          --ap-surface: var(--app-surface);
-          --ap-border: var(--app-border);
-          --ap-text: var(--app-text);
-          --ap-muted: var(--app-muted);
+          --ap-bg: hsl(var(--background));
+          --ap-surface: hsl(var(--card));
+          --ap-border: hsl(var(--card-border));
+          --ap-text: hsl(var(--foreground));
+          --ap-muted: hsl(var(--muted-foreground));
           --ap-accent: #E8380D;
           --ap-accent-hover: #c62f0a;
         }

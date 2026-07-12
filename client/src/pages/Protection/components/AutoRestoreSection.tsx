@@ -1,12 +1,14 @@
 import { Switch } from "@/components/ui/switch";
+import type { AppColors } from "@/lib/use-app-theme";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RotateCcw, Check } from "lucide-react";
+import { BRAND_ORANGE } from "@/lib/brand";
 
 export function AutoRestoreSection({ settings, backups, onUpdate, colors, isDark }: {
   settings: any;
   backups: any[];
   onUpdate: (path: string, value: any) => void;
-  colors: any;
+  colors: AppColors;
   isDark: boolean;
 }) {
   const selBg = isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0";
@@ -18,7 +20,7 @@ export function AutoRestoreSection({ settings, backups, onUpdate, colors, isDark
       <div className="flex items-center justify-between">
         <div className="text-right">
           <div className="flex items-center gap-2 justify-end">
-            <RotateCcw className="w-4 h-4" style={{ color: "#E8380D" }} />
+            <RotateCcw className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
             <h4 className="font-medium text-sm">Auto Restore (AI)</h4>
           </div>
           <p className="text-xs mt-0.5 leading-relaxed" style={{ color: colors.sub }}>عند حذف قناة أو رتبة، يسترجعها تلقائياً من النسخة الاحتياطية ويرسل سجل للقناة المحددة. المستخدمين والرتب المضافة في قائمة الاستثناءات لا يتم معاقبتهم ولا استرجاع ما حذفوه</p>
@@ -67,7 +69,7 @@ export function AutoRestoreSection({ settings, backups, onUpdate, colors, isDark
               <span>القنوات</span>
               <div
                 className="w-5 h-5 rounded-md flex items-center justify-center transition-colors"
-                style={{ background: settings.autoRestore?.restoreChannels ? "#E8380D" : selBg, border: `1px solid ${colors.border}` }}
+                style={{ background: settings.autoRestore?.restoreChannels ? BRAND_ORANGE : selBg, border: `1px solid ${colors.border}` }}
                 onClick={() => onUpdate("autoRestore.restoreChannels", !settings.autoRestore?.restoreChannels)}
               >
                 {settings.autoRestore?.restoreChannels && <Check className="w-3 h-3 text-white" />}
@@ -77,7 +79,7 @@ export function AutoRestoreSection({ settings, backups, onUpdate, colors, isDark
               <span>الرتب</span>
               <div
                 className="w-5 h-5 rounded-md flex items-center justify-center transition-colors"
-                style={{ background: settings.autoRestore?.restoreRoles ? "#E8380D" : selBg, border: `1px solid ${colors.border}` }}
+                style={{ background: settings.autoRestore?.restoreRoles ? BRAND_ORANGE : selBg, border: `1px solid ${colors.border}` }}
                 onClick={() => onUpdate("autoRestore.restoreRoles", !settings.autoRestore?.restoreRoles)}
               >
                 {settings.autoRestore?.restoreRoles && <Check className="w-3 h-3 text-white" />}

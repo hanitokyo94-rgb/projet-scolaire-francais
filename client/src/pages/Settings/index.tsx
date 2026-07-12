@@ -441,8 +441,8 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
   ];
 
   return (
-    <div className="flex flex-col h-full w-full" style={{ background: "var(--app-surface)", ...contentStyle }}>
-      <div className="sticky top-0 z-10 pt-4 pb-1 px-5" style={{ background: "var(--app-surface)" }}>
+    <div className="flex flex-col h-full w-full" style={{ background: "hsl(var(--card))", ...contentStyle }}>
+      <div className="sticky top-0 z-10 pt-4 pb-1 px-5" style={{ background: "hsl(var(--card))" }}>
         <div className="flex items-center justify-between">
           <h1 className="text-[22px] font-bold" style={{ color: cl(isDark, "#1C1C1E", "#FFFFFF") }}>Settings</h1>
           {onClose && (

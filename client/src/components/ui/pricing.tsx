@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getSession } from "@/lib/auth";
-import { api } from "@/lib/api";
+import { api, getApiErrorCode } from "@/lib/api";
 
 interface PricingProps {
   lang?: string;
@@ -95,8 +95,8 @@ export function PricingPlans({ lang = "en", guildId, guildName }: PricingProps) 
       });
       setSuccess(true);
       setCode("");
-    } catch (err: any) {
-      const errCode = err?.response?.data?.error;
+    } catch (err) {
+      const errCode = getApiErrorCode(err);
       const msgs: Record<string, { en: string; ar: string }> = {
         invalid_code:     { en: "Invalid code",              ar: "الكود غير صحيح" },
         code_used:        { en: "Code already used",         ar: "الكود مستخدم مسبقاً" },

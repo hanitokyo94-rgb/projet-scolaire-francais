@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from "react";
+import type { AppColors } from "@/lib/use-app-theme";
 import { motion } from "framer-motion";
 import { Smile, Type, Image as ImageIcon } from "lucide-react";
 import { O, type WS, type DK } from "../constants";
@@ -16,7 +17,7 @@ export default function ImagePreview({
   onChange: (v: WS["image"]) => void;
   bgPreviewUrl: string;
   isDark: boolean;
-  colors: any;
+  colors: AppColors;
   lang?: string;
 }) {
   const isCircle = img.avatarShape !== "square";
@@ -217,7 +218,7 @@ export default function ImagePreview({
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all relative whitespace-nowrap active:scale-95"
               style={{
                 background: active ? `${O}12` : "transparent",
-                color: active ? O : "var(--app-muted)",
+                color: active ? O : "hsl(var(--muted-foreground))",
               }}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -235,7 +236,7 @@ export default function ImagePreview({
       </div>
 
       {/* Tab Panels */}
-      <div className="p-4 rounded-2xl space-y-4 border" style={{ background: "var(--app-surface)", borderColor: "var(--app-border)" }}>
+      <div className="p-4 rounded-2xl space-y-4 border" style={{ background: "hsl(var(--card))", borderColor: "hsl(var(--card-border))" }}>
         {/* Background Tab */}
         {subTab === "background" && (
           <div className="space-y-4">
@@ -246,8 +247,8 @@ export default function ImagePreview({
                 className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] border"
                 style={{
                   background: img.useDefault ? O : "transparent",
-                  color: img.useDefault ? "white" : "var(--app-muted)",
-                  borderColor: "var(--app-border)",
+                  color: img.useDefault ? "white" : "hsl(var(--muted-foreground))",
+                  borderColor: "hsl(var(--card-border))",
                 }}
               >
                 {_("قالب افتراضي", "Default Template")}
@@ -258,8 +259,8 @@ export default function ImagePreview({
                 className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] border"
                 style={{
                   background: !img.useDefault ? O : "transparent",
-                  color: !img.useDefault ? "white" : "var(--app-muted)",
-                  borderColor: "var(--app-border)",
+                  color: !img.useDefault ? "white" : "hsl(var(--muted-foreground))",
+                  borderColor: "hsl(var(--card-border))",
                 }}
               >
                 {_("صورة مخصصة", "Custom Background")}
@@ -267,14 +268,14 @@ export default function ImagePreview({
             </div>
             {!img.useDefault && (
               <div className="space-y-3">
-                <div className="flex rounded-xl overflow-hidden p-0.5 border" style={{ background: "var(--app-bg)", borderColor: "var(--app-border)" }}>
+                <div className="flex rounded-xl overflow-hidden p-0.5 border" style={{ background: "hsl(var(--background))", borderColor: "hsl(var(--card-border))" }}>
                   <button
                     type="button"
                     onClick={() => setBgMode("upload")}
                     className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-lg"
                     style={{
                       background: bgMode === "upload" ? O : "transparent",
-                      color: bgMode === "upload" ? "white" : "var(--app-muted)",
+                      color: bgMode === "upload" ? "white" : "hsl(var(--muted-foreground))",
                     }}
                   >
                     {_("رفع صورة", "Upload Image")}
@@ -285,7 +286,7 @@ export default function ImagePreview({
                     className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-lg"
                     style={{
                       background: bgMode === "url" ? O : "transparent",
-                      color: bgMode === "url" ? "white" : "var(--app-muted)",
+                      color: bgMode === "url" ? "white" : "hsl(var(--muted-foreground))",
                     }}
                   >
                     {_("رابط الصورة", "Image URL")}
@@ -323,14 +324,14 @@ export default function ImagePreview({
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-medium text-muted-foreground">{_("شكل الصورة", "Avatar Shape")}</label>
-                <div className="flex rounded-xl overflow-hidden p-0.5 border" style={{ background: "var(--app-bg)", borderColor: "var(--app-border)" }}>
+                <div className="flex rounded-xl overflow-hidden p-0.5 border" style={{ background: "hsl(var(--background))", borderColor: "hsl(var(--card-border))" }}>
                   <button
                     type="button"
                     onClick={() => setS("avatarShape", "circle")}
                     className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-lg"
                     style={{
                       background: isCircle ? O : "transparent",
-                      color: isCircle ? "white" : "var(--app-muted)",
+                      color: isCircle ? "white" : "hsl(var(--muted-foreground))",
                     }}
                   >
                     {_("دائري", "Circle")}
@@ -341,7 +342,7 @@ export default function ImagePreview({
                     className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-lg"
                     style={{
                       background: !isCircle ? O : "transparent",
-                      color: !isCircle ? "white" : "var(--app-muted)",
+                      color: !isCircle ? "white" : "hsl(var(--muted-foreground))",
                     }}
                   >
                     {_("مربع", "Square")}
@@ -528,7 +529,7 @@ function Adjuster({
         <label className="text-[11px] font-semibold text-muted-foreground select-none">{label}</label>
         <div
           className="flex items-center rounded-lg p-0.5 border shrink-0"
-          style={{ background: "var(--app-bg)", borderColor: "var(--app-border)" }}
+          style={{ background: "hsl(var(--background))", borderColor: "hsl(var(--card-border))" }}
         >
           <button
             type="button"
@@ -571,7 +572,7 @@ function Inp({ ...props }: any) {
   return (
     <input
       className="w-full h-10 rounded-xl px-3.5 text-sm outline-none transition-all focus:ring-2 focus:ring-orange-500/20 border"
-      style={{ background: "var(--app-bg)", borderColor: "var(--app-border)" }}
+      style={{ background: "hsl(var(--background))", borderColor: "hsl(var(--card-border))" }}
       {...props}
     />
   );

@@ -8,7 +8,7 @@ import {
   AlertTriangle, MinusCircle, ChevronDown, History,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useAppTheme } from "@/lib/use-app-theme";
+import { useAppTheme, type AppColors } from "@/lib/use-app-theme";
 import { Switch } from "@/components/ui/switch";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useTranslation } from "@/hooks/use-translation";
@@ -353,7 +353,7 @@ export default function SchedulerPage() {
 
 
 function TaskEditor({ task, channels, isAr, isDark, colors, saving, weekdays, onClose, onSave, _ }: {
-  task: Task; channels: any[]; isAr: boolean; isDark: boolean; colors: any; saving: boolean;
+  task: Task; channels: any[]; isAr: boolean; isDark: boolean; colors: AppColors; saving: boolean;
   weekdays: string[]; onClose: () => void; onSave: (t: Task) => void; _: (a: string, e: string) => string;
 }) {
   const [t, setT] = useState<Task>(task);

@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "wouter";
-import { api } from "@/lib/api";
+import { api, getApiErrorCode } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, Plus, Trash2, Shield, X, Search, Users, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useAppTheme } from "@/lib/use-app-theme";
+import { useAppTheme, type AppColors } from "@/lib/use-app-theme";
 import { BRAND_ORANGE } from "@/lib/brand";
 import { usePermissions } from "@/hooks/use-permissions";
 import MaskedAvatars from "@/components/ui/masked-avatars";
@@ -120,8 +120,8 @@ export default function PermissionsPage() {
       setGrantable(permsRes.data.grantable ?? null);
       setDiscordRoles(guildRes.data.roles || []);
       setMembers(guildRes.data.members || []);
-    } catch (err: any) {
-      toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: err?.response?.data?.error || "Failed to load" });
+    } catch (err) {
+      toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: getApiErrorCode(err) || "Failed to load" });
     } finally {
       setIsLoading(false);
     }
@@ -139,8 +139,8 @@ export default function PermissionsPage() {
       await api.delete(`/guilds/${guildId}/permissions/roles/${id}`);
       toast({ title: isAr ? "تم الحذف" : "Deleted" });
       loadData();
-    } catch (err: any) {
-      toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: err?.response?.data?.error });
+    } catch (err) {
+      toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: getApiErrorCode(err) });
     }
   };
 
@@ -148,8 +148,8 @@ export default function PermissionsPage() {
     try {
       await api.delete(`/guilds/${guildId}/permissions/assign/${id}`);
       loadData();
-    } catch (err: any) {
-      toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: err?.response?.data?.error });
+    } catch (err) {
+      toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: getApiErrorCode(err) });
     }
   };
 
@@ -425,7 +425,7 @@ export default function PermissionsPage() {
   );
 }
 
-function ModalShell({ children, onClose, colors }: { children: React.ReactNode; onClose: () => void; colors: any }) {
+function ModalShell({ children, onClose, colors }: { children: React.ReactNode; onClose: () => void; colors: AppColors }) {
   return (
     <motion.div
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -451,7 +451,7 @@ function RoleModal({
   role: Role | null;
   allowedScopes: Set<string> | null;
   isAr: boolean;
-  colors: any;
+  colors: AppColors;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -487,8 +487,8 @@ function RoleModal({
       }
       toast({ title: isAr ? "تم الحفظ" : "Saved" });
       onSaved();
-    } catch (err: any) {
-      const code = err?.response?.data?.error;
+    } catch (err) {
+      const code = getApiErrorCode(err);
       toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: code === "ESCALATION_BLOCKED" ? (isAr ? "لا يمكنك منح صلاحيات أعلى من صلاحياتك" : "You can't grant permissions above your own") : code });
     } finally {
       setSaving(false);
@@ -571,7 +571,7 @@ function AssignModal({
   members: { id: string; username: string; avatar: string | null }[];
   discordRoles: { id: string; name: string }[];
   isAr: boolean;
-  colors: any;
+  colors: AppColors;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -600,8 +600,8 @@ function AssignModal({
       });
       toast({ title: isAr ? "تم التعيين" : "Assigned" });
       onSaved();
-    } catch (err: any) {
-      const code = err?.response?.data?.error;
+    } catch (err) {
+      const code = getApiErrorCode(err);
       toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: code === "ESCALATION_BLOCKED" ? (isAr ? "لا يمكنك تعيين دور بصلاحيات أعلى من صلاحياتك" : "You can't assign a role above your own permissions") : code });
     } finally {
       setSaving(false);

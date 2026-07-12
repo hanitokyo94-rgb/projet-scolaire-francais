@@ -281,11 +281,11 @@ return (
 
 **تحقق:** مرور على كل صفحة — الشكل موحّد، لا جلتشات، الحفظ يعمل.
 
-## Phase 8 — تلميع نهائي
-- إزالة `--app-*` نهائيًا.
-- إزالة آخر استخدامات axios الخام (توحيد كامل على `lib/api.ts`).
-- تقليص `any` المتبقي في الصفحات الكبيرة.
-- تدقيق أداء أخير (bundle بعد lazy، memoization ناقص، virtualization لـ ServerLogs).
+## Phase 8 — تلميع نهائي ✅ (منجَز)
+- ✅ إزالة `--app-*` نهائيًا: أُعيد توصيل `useAppTheme` لتوكنات shadcn، فُرِّغت كل الاستخدامات (235 عبر 24 ملفًا)، وحُذفت التعريفات السبعة من `index.css`. صفر `--app-` في `client/src`.
+- ✅ توحيد axios: كان منجَزًا فعلًا — `lib/api.ts` هو المستورد الوحيد. أُضيف `getApiErrorMessage`/`getApiErrorCode` كمساعدَين مشتركَين.
+- ✅ تقليص `any`: صفر `catch (…: any)` وصفر `colors: any` (نوع `AppColors` مشترك مُصدَّر من `use-app-theme`).
+- ✅ أداء: virtualization لقائمة سج��ّات `Logs` عبر `@tanstack/react-virtual` (كانت الجدول غير المحدود الوحيد؛ ServerLogs صفحة تبويبات لا قائمة طويلة)، وحُذفت أنيميشن الدخول لكل صف (`delay: idx*0.02`) غير المناسبة تحت الـ virtualization. الـ routes مُقسَّمة بـ lazy مسبقًا؛ تحذير حجم الـ chunk المتبقّي استشاري.
 
 ---
 

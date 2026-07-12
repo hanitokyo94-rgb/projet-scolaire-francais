@@ -1,4 +1,5 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { AppColors } from "@/lib/use-app-theme";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { X } from "lucide-react";
 
@@ -6,7 +7,7 @@ export function WhitelistSection({ settings, guildData, onUpdate, colors, isDark
   settings: any;
   guildData: any;
   onUpdate: (path: string, value: any) => void;
-  colors: any;
+  colors: AppColors;
   isDark: boolean;
   t: any;
 }) {

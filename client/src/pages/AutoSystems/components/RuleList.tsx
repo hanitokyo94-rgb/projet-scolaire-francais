@@ -41,7 +41,7 @@ export function RuleList<T extends RuleBase>({
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-sm text-[var(--app-text)]">{rulesTitle}</h3>
+          <h3 className="font-bold text-sm text-foreground">{rulesTitle}</h3>
           {!readOnly && (
             <Button onClick={onNew} className="h-9 gap-1.5 rounded-lg px-4 bg-orange-600 text-white hover:bg-orange-700 font-semibold cursor-pointer active:scale-95">
               <Plus className="w-4 h-4" />
@@ -51,30 +51,30 @@ export function RuleList<T extends RuleBase>({
         </div>
 
         {rules.length === 0 ? (
-          <div className="p-10 rounded-2xl border border-dashed border-white/10 text-center" style={{ background: "var(--app-surface)" }}>
-            <Layout className="w-10 h-10 mx-auto text-[var(--app-muted)] opacity-50" />
-            <p className="text-xs text-[var(--app-muted)] mt-3">{_("لا توجد أي قواعد مضافة حالياً.", "No rules configured yet.")}</p>
+          <div className="p-10 rounded-2xl border border-dashed border-white/10 text-center" style={{ background: "hsl(var(--card))" }}>
+            <Layout className="w-10 h-10 mx-auto text-muted-foreground opacity-50" />
+            <p className="text-xs text-muted-foreground mt-3">{_("لا توجد أي قواعد مضافة حالياً.", "No rules configured yet.")}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {rules.map((rule) => (
-              <div key={rule.id} className="p-5 rounded-2xl flex flex-col justify-between space-y-4 relative border border-white/5" style={{ background: "var(--app-surface)" }}>
+              <div key={rule.id} className="p-5 rounded-2xl flex flex-col justify-between space-y-4 relative border border-white/5" style={{ background: "hsl(var(--card))" }}>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     {renderBadge(rule)}
                     <Switch checked={rule.enabled} onCheckedChange={(v) => onToggleRule(rule.id, v)} disabled={readOnly} />
                   </div>
-                  <h4 className="font-bold text-xs truncate text-[var(--app-text)]">{renderTitle(rule)}</h4>
-                  <div className="text-[11px] text-[var(--app-muted)]">
+                  <h4 className="font-bold text-xs truncate text-foreground">{renderTitle(rule)}</h4>
+                  <div className="text-[11px] text-muted-foreground">
                     {_("القنوات المستهدفة:", "Target Channels:")}{" "}
-                    <span className="font-semibold text-[var(--app-text)]/80">
+                    <span className="font-semibold text-foreground/80">
                       {rule.channels.length === 0 ? _("جميع القنوات", "All channels") : rule.channels.map(channelName).join(", ")}
                     </span>
                   </div>
                 </div>
                 {!readOnly && (
                   <div className="flex justify-end gap-2 pt-2 border-t border-white/5">
-                    <Button onClick={() => onEdit(rule)} className="h-8 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-[var(--app-text)] text-xs font-semibold cursor-pointer">{_("تعديل", "Edit")}</Button>
+                    <Button onClick={() => onEdit(rule)} className="h-8 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-foreground text-xs font-semibold cursor-pointer">{_("تعديل", "Edit")}</Button>
                     <Button onClick={() => onDelete(rule.id)} className="h-8 px-3 rounded-lg bg-red-600/15 hover:bg-red-600/30 text-red-400 text-xs font-semibold cursor-pointer">
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>

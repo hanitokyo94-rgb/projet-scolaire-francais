@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "wouter";
-import { api } from "@/lib/api";
+import { api, getApiErrorMessage } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -65,7 +65,7 @@ function RolePill({ id, name, onRemove, variant = "default", readOnly }: {
     default: "bg-[#E8380D]/10 border-[#E8380D]/25 text-[#E8380D]",
     green: "bg-emerald-500/10 border-emerald-500/25 text-emerald-400",
     red: "bg-red-500/10 border-red-500/25 text-red-400",
-    muted: "bg-[var(--app-surface-hover)] border-[var(--app-border)] text-[var(--app-muted)]",
+    muted: "bg-secondary border-card-border text-muted-foreground",
   }[variant];
   return (
     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-xs font-semibold ${cls}`}>
@@ -91,8 +91,8 @@ function MultiRolePicker({ label, desc, roles, selected, onChange, variant = "de
   return (
     <div className="space-y-2">
       <div>
-        <label className="text-[11px] font-semibold text-[var(--app-text)] block">{label}</label>
-        {desc && <p className="text-[10px] text-[var(--app-muted)] mt-0.5">{desc}</p>}
+        <label className="text-[11px] font-semibold text-foreground block">{label}</label>
+        {desc && <p className="text-[10px] text-muted-foreground mt-0.5">{desc}</p>}
       </div>
       {!readOnly && (
         <CustomSelect value=""
@@ -154,8 +154,8 @@ export default function ApplicationsPage() {
         const chs = channelsRes.data.channels || channelsRes.data || [];
         setChannels(chs.filter((c: any) => c.type === 0 || c.type === 5));
         setRoles(rolesRes.data.roles || rolesRes.data || []);
-      } catch (err: any) {
-        toast({ variant: "destructive", title: _("خطأ في التحميل", "Failed to load"), description: err.message });
+      } catch (err) {
+        toast({ variant: "destructive", title: _("خطأ في التحميل", "Failed to load"), description: getApiErrorMessage(err) });
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -173,8 +173,8 @@ export default function ApplicationsPage() {
       );
       setPanels(res.data.config.panels);
       toast({ title: _("تم الحفظ بنجاح", "Settings saved successfully") });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: _("خطأ في الحفظ", "Save failed"), description: err.message });
+    } catch (err) {
+      toast({ variant: "destructive", title: _("خطأ في الحفظ", "Save failed"), description: getApiErrorMessage(err) });
     } finally {
       setIsSaving(false);
     }
@@ -186,8 +186,8 @@ export default function ApplicationsPage() {
       setIsSendingPanel(panelId);
       await api.post("/applications/send-panel", { guildId, panelId });
       toast({ title: _("تم إرسال اللوحة", "Panel sent successfully") });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: _("خطأ في الإرسال", "Send failed"), description: err.message });
+    } catch (err) {
+      toast({ variant: "destructive", title: _("خطأ في الإرسال", "Send failed"), description: getApiErrorMessage(err) });
     } finally {
       setIsSendingPanel(null);
     }
@@ -252,11 +252,11 @@ export default function ApplicationsPage() {
     updateActivePanel("questions", activePanel.questions.filter((q) => q.id !== qId));
   };
 
-  const labelCls = "text-[11px] font-medium text-[var(--app-muted)] block mb-1.5";
+  const labelCls = "text-[11px] font-medium text-muted-foreground block mb-1.5";
   const inputCls =
     "w-full h-10 rounded-xl px-3.5 text-sm outline-none transition-all " +
     "focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500/40 " +
-    "border border-[var(--app-border)] bg-[var(--app-surface-hover)] text-[var(--app-text)]";
+    "border border-card-border bg-secondary text-foreground";
 
   if (isLoading) return <PageShell maxWidth="5xl" loading />;
 
@@ -274,7 +274,7 @@ export default function ApplicationsPage() {
             <button
               type="button"
               onClick={addPanel}
-              className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold border border-[var(--app-border)] bg-[var(--app-surface-hover)] text-[var(--app-text)] hover:border-[#E8380D]/40 transition-all"
+              className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold border border-card-border bg-secondary text-foreground hover:border-[#E8380D]/40 transition-all"
             >
               <Plus className="w-4 h-4" />
               {_("لوحة جديدة", "New Panel")}
@@ -300,16 +300,16 @@ export default function ApplicationsPage() {
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="py-20 text-center rounded-2xl border border-dashed border-[var(--app-border)] bg-[var(--app-surface)] flex flex-col items-center gap-4"
+          className="py-20 text-center rounded-2xl border border-dashed border-card-border bg-card flex flex-col items-center gap-4"
         >
           <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: `${O}10` }}>
             <ClipboardList className="w-7 h-7" style={{ color: O }} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[var(--app-text)]">
+            <h2 className="text-base font-bold text-foreground">
               {_("لا توجد لوحات تقديم", "No Application Panels")}
             </h2>
-            <p className="text-sm text-[var(--app-muted)] mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               {_("أنشئ لوحتك الأولى للبدء في استقبال الطلبات.", "Create your first panel to start receiving applications.")}
             </p>
           </div>
@@ -330,9 +330,9 @@ export default function ApplicationsPage() {
 
           {/* ── Panels Sidebar (3 cols) ── */}
           <div className="lg:col-span-3">
-            <div className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] overflow-hidden">
-              <div className="px-4 py-3 border-b border-[var(--app-border)]">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--app-muted)]">
+            <div className="rounded-2xl border border-card-border bg-card overflow-hidden">
+              <div className="px-4 py-3 border-b border-card-border">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                   {_("اللوحات المتاحة", "Available Panels")}
                 </p>
               </div>
@@ -347,8 +347,8 @@ export default function ApplicationsPage() {
                       className={[
                         "group w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-150",
                         active
-                          ? "bg-[#E8380D]/10 text-[var(--app-text)]"
-                          : "hover:bg-[var(--app-surface-hover)] text-[var(--app-muted)]",
+                          ? "bg-[#E8380D]/10 text-foreground"
+                          : "hover:bg-secondary text-muted-foreground",
                       ].join(" ")}
                       style={{ borderLeft: active ? `2px solid ${O}` : "2px solid transparent" }}
                     >
@@ -356,10 +356,10 @@ export default function ApplicationsPage() {
                         className={`w-4 h-4 flex-shrink-0 ${active ? "text-[#E8380D]" : ""}`}
                       />
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-semibold truncate ${active ? "text-[var(--app-text)]" : ""}`}>
+                        <p className={`text-sm font-semibold truncate ${active ? "text-foreground" : ""}`}>
                           {p.name}
                         </p>
-                        <p className="text-[10px] text-[var(--app-muted)] truncate">
+                        <p className="text-[10px] text-muted-foreground truncate">
                           {p.questions.length} {_("أسئلة", "questions")}
                         </p>
                       </div>
@@ -377,11 +377,11 @@ export default function ApplicationsPage() {
                 })}
               </div>
               {!readOnly && (
-                <div className="p-2 border-t border-[var(--app-border)]">
+                <div className="p-2 border-t border-card-border">
                   <button
                     type="button"
                     onClick={addPanel}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[var(--app-muted)] hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-text)] transition-all"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     {_("إضافة لوحة", "Add Panel")}
@@ -398,8 +398,8 @@ export default function ApplicationsPage() {
               {/* Toolbar */}
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-bold text-[var(--app-text)]">{activePanel.name}</h2>
-                  <p className="text-xs text-[var(--app-muted)]">
+                  <h2 className="text-base font-bold text-foreground">{activePanel.name}</h2>
+                  <p className="text-xs text-muted-foreground">
                     {_("تعديل إعدادات هذه اللوحة", "Edit this panel's settings")}
                   </p>
                 </div>
@@ -443,7 +443,7 @@ export default function ApplicationsPage() {
                         options={channels.map((c) => ({
                           value: c.id,
                           label: `# ${c.name}`,
-                          icon: <Hash className="w-4 h-4 text-[var(--app-muted)]" />,
+                          icon: <Hash className="w-4 h-4 text-muted-foreground" />,
                         }))}
                       />
                     </div>
@@ -461,7 +461,7 @@ export default function ApplicationsPage() {
                         options={channels.map((c) => ({
                           value: c.id,
                           label: `# ${c.name}`,
-                          icon: <Hash className="w-4 h-4 text-[var(--app-muted)]" />,
+                          icon: <Hash className="w-4 h-4 text-muted-foreground" />,
                         }))}
                       />
                     </div>
@@ -472,7 +472,7 @@ export default function ApplicationsPage() {
                           guildId={guildId || ""}
                           isAr={isAr}
                           onSelect={(emoji) => updateActivePanel("buttonEmoji", emoji)}
-                          triggerClassName="h-10 w-10 flex-shrink-0 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-hover)] text-base"
+                          triggerClassName="h-10 w-10 flex-shrink-0 rounded-xl border border-card-border bg-secondary text-base"
                           placeholderText={activePanel.buttonEmoji || "🎯"}
                         />
                         <input
@@ -540,7 +540,7 @@ export default function ApplicationsPage() {
                     </div>
                   </div>
 
-                  <div className="border-t border-[var(--app-border)]" />
+                  <div className="border-t border-card-border" />
 
                   {/* On Reject */}
                   <div>
@@ -557,18 +557,18 @@ export default function ApplicationsPage() {
                         variant="red" isAr={isAr} readOnly={readOnly}
                       />
                       <div className="space-y-2">
-                        <label className="text-[11px] font-semibold text-[var(--app-text)] block">
+                        <label className="text-[11px] font-semibold text-foreground block">
                           {_("قيود إعادة التقديم", "Re-apply Restrictions")}
                         </label>
                         <div
-                          className="flex items-center justify-between px-4 py-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-hover)] cursor-pointer hover:bg-[var(--app-surface-hover)]/80 transition-colors"
+                          className="flex items-center justify-between px-4 py-3 rounded-xl border border-card-border bg-secondary cursor-pointer hover:bg-secondary/80 transition-colors"
                           onClick={() => updateActivePanel("blockAfterAccept", !activePanel.blockAfterAccept)}
                         >
                           <div>
-                            <p className="text-sm font-medium text-[var(--app-text)]">
+                            <p className="text-sm font-medium text-foreground">
                               {_("منع بعد القبول", "Block After Accept")}
                             </p>
-                            <p className="text-[10px] text-[var(--app-muted)]">
+                            <p className="text-[10px] text-muted-foreground">
                               {_("المقبولون لا يعيدون التقديم", "Accepted can't reapply")}
                             </p>
                           </div>
@@ -580,14 +580,14 @@ export default function ApplicationsPage() {
                           />
                         </div>
                         <div
-                          className="flex items-center justify-between px-4 py-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-hover)] cursor-pointer hover:bg-[var(--app-surface-hover)]/80 transition-colors"
+                          className="flex items-center justify-between px-4 py-3 rounded-xl border border-card-border bg-secondary cursor-pointer hover:bg-secondary/80 transition-colors"
                           onClick={() => updateActivePanel("blockAfterReject", !activePanel.blockAfterReject)}
                         >
                           <div>
-                            <p className="text-sm font-medium text-[var(--app-text)]">
+                            <p className="text-sm font-medium text-foreground">
                               {_("منع بعد الرفض", "Block After Reject")}
                             </p>
-                            <p className="text-[10px] text-[var(--app-muted)]">
+                            <p className="text-[10px] text-muted-foreground">
                               {_("المرفوضون لا يعيدون التقديم", "Rejected can't reapply")}
                             </p>
                           </div>
@@ -602,11 +602,11 @@ export default function ApplicationsPage() {
                     </div>
                   </div>
 
-                  <div className="border-t border-[var(--app-border)]" />
+                  <div className="border-t border-card-border" />
 
                   {/* DM Messages */}
                   <div>
-                    <p className="text-[11px] font-bold text-[var(--app-muted)] flex items-center gap-1.5 mb-3">
+                    <p className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5 mb-3">
                       <MessageSquare className="w-3.5 h-3.5" />
                       {_("رسائل DM للأعضاء", "Member DM Notifications")}
                     </p>
@@ -634,9 +634,9 @@ export default function ApplicationsPage() {
                         />
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 flex-wrap mt-3 p-3 rounded-xl bg-[var(--app-surface-hover)] border border-[var(--app-border)]">
-                      <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 text-[var(--app-muted)]" />
-                      <span className="text-[10px] text-[var(--app-muted)]">
+                    <div className="flex items-center gap-2 flex-wrap mt-3 p-3 rounded-xl bg-secondary border border-card-border">
+                      <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 text-muted-foreground" />
+                      <span className="text-[10px] text-muted-foreground">
                         {_("المتغيرات المتاحة:", "Available placeholders:")}
                       </span>
                       {PLACEHOLDERS.map((ph) => (
@@ -664,9 +664,9 @@ export default function ApplicationsPage() {
               >
                 <div className="space-y-3">
                   {activePanel.questions.length === 0 ? (
-                    <div className="py-10 text-center rounded-xl bg-[var(--app-surface-hover)] border border-dashed border-[var(--app-border)]">
-                      <Sparkles className="w-5 h-5 mx-auto mb-2 text-[var(--app-muted)]" />
-                      <p className="text-sm text-[var(--app-muted)]">
+                    <div className="py-10 text-center rounded-xl bg-secondary border border-dashed border-card-border">
+                      <Sparkles className="w-5 h-5 mx-auto mb-2 text-muted-foreground" />
+                      <p className="text-sm text-muted-foreground">
                         {_("لا توجد أسئلة. أضف سؤالاً للبدء.", "No questions yet. Add one to get started.")}
                       </p>
                     </div>
@@ -680,7 +680,7 @@ export default function ApplicationsPage() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, scale: 0.97 }}
                           transition={{ duration: 0.15 }}
-                          className="flex items-start gap-3 p-4 rounded-xl bg-[var(--app-surface-hover)] border border-[var(--app-border)]"
+                          className="flex items-start gap-3 p-4 rounded-xl bg-secondary border border-card-border"
                         >
                           <div
                             className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold"
@@ -738,7 +738,7 @@ export default function ApplicationsPage() {
                     <button
                       type="button"
                       onClick={addQuestion}
-                      className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold text-[var(--app-muted)] border border-dashed border-[var(--app-border)] hover:border-[#E8380D]/40 hover:text-[var(--app-text)] transition-all"
+                      className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold text-muted-foreground border border-dashed border-card-border hover:border-[#E8380D]/40 hover:text-foreground transition-all"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       {_("إضافة سؤال", "Add Question")}
@@ -752,8 +752,8 @@ export default function ApplicationsPage() {
 
             </div>
           ) : (
-            <div className="lg:col-span-9 flex items-center justify-center py-20 rounded-2xl border border-dashed border-[var(--app-border)] bg-[var(--app-surface)]">
-              <p className="text-sm text-[var(--app-muted)]">
+            <div className="lg:col-span-9 flex items-center justify-center py-20 rounded-2xl border border-dashed border-card-border bg-card">
+              <p className="text-sm text-muted-foreground">
                 {_("اختر لوحة من القائمة للبدء.", "Select a panel from the list to start editing.")}
               </p>
             </div>

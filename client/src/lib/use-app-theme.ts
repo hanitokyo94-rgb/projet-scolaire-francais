@@ -8,13 +8,21 @@ function getCSSCustomProp(prop: string, fallback: string): string {
   return val;
 }
 
-function resolveAppVars() {
+export interface AppColors {
+  bg: string;
+  card: string;
+  border: string;
+  text: string;
+  sub: string;
+}
+
+function resolveAppVars(): AppColors {
   return {
-    bg: getCSSCustomProp("--app-bg", "#111111"),
-    card: getCSSCustomProp("--app-surface", "#1A1A1A"),
-    border: getCSSCustomProp("--app-border", "#2A2A2A"),
-    text: getCSSCustomProp("--app-text", "#F5F5F5"),
-    sub: getCSSCustomProp("--app-muted", "#888888"),
+    bg: getCSSCustomProp("--background", "#111111"),
+    card: getCSSCustomProp("--card", "#1A1A1A"),
+    border: getCSSCustomProp("--card-border", "#2A2A2A"),
+    text: getCSSCustomProp("--foreground", "#F5F5F5"),
+    sub: getCSSCustomProp("--muted-foreground", "#888888"),
   };
 }
 
