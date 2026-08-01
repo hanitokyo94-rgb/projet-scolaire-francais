@@ -20,3 +20,6 @@ scratch/
 dist_check/
 client/dist_check/
 *.bak
+
+.agents
+.VSCodeCounter
