@@ -24,6 +24,9 @@ export class PgUserRepo implements IUserRepo {
       updatedAt: u.updatedAt,
       lastSeenAt: u.lastSeenAt,
       deletedAt: u.deletedAt,
+      tourFinished: u.tourFinished,
+      theme: u.theme,
+      language: u.language,
       balance: b ? (b.balance === "&%" || Number(b.balance) < 0 ? "&%" : Number(b.balance)) : 0,
       currency: b ? b.currency : "USD",
     };
@@ -79,6 +82,9 @@ export class PgUserRepo implements IUserRepo {
         avatarHash: (u.avatar ?? u.avatarHash) as string | undefined,
         emailEnc: (u.email ?? u.emailEnc) as string | undefined,
         lastSeenAt: u.lastSeenAt ? new Date(u.lastSeenAt as string) : new Date(),
+        tourFinished: u.tourFinished as boolean | undefined,
+        theme: u.theme as string | undefined,
+        language: u.language as string | undefined,
       } as any)
       .onConflictDoUpdate({
         target: users.discordId,
@@ -89,6 +95,9 @@ export class PgUserRepo implements IUserRepo {
           emailEnc: (u.email ?? u.emailEnc) as string | undefined,
           lastSeenAt: new Date(),
           updatedAt: new Date(),
+          tourFinished: u.tourFinished as boolean | undefined,
+          theme: u.theme as string | undefined,
+          language: u.language as string | undefined,
         } as any,
       });
 

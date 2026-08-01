@@ -1,9 +1,62 @@
 import type { Express, Request, Response } from "express";
+import crypto from "crypto";
 import { requireAuth, sanitizeUser, getDiscordToken, DISCORD_API_URL } from "./helpers.js";
 import { getSessionUser, generateSessionToken, storeSession, createUser } from "../lib/auth.js";
 import { repos } from "../../shared/repos/registry.js";
 
 export function registerAuthRoutes(app: Express): void {
+  /**
+   * Internal, server-to-server bridge for the Next dashboard. Auth.js holds
+   * Discord OAuth tokens in an encrypted HTTP-only cookie; it exchanges one
+   * here for the existing Redis-backed Core session without exposing either
+   * credential to the browser URL or local storage.
+   */
+  app.post("/api/internal/auth/exchange", async (req: Request, res: Response) => {
+    const configuredSecret = process.env.DROX_DASHBOARD_BFF_SECRET;
+    const receivedSecret = req.header("x-drox-dashboard-secret");
+
+    if (!configuredSecret || !receivedSecret) {
+      return res.status(503).json({ message: "Dashboard BFF exchange is not configured" });
+    }
+
+    const expected = Buffer.from(configuredSecret);
+    const received = Buffer.from(receivedSecret);
+    if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) {
+      return res.status(401).json({ message: "Invalid dashboard BFF credential" });
+    }
+
+    const discordAccessToken = req.body?.discordAccessToken;
+    if (typeof discordAccessToken !== "string" || discordAccessToken.length < 20) {
+      return res.status(400).json({ message: "Missing Discord access token" });
+    }
+
+    try {
+      const userResponse = await fetch(`${DISCORD_API_URL}/users/@me`, {
+        headers: { Authorization: `Bearer ${discordAccessToken}` },
+      });
+      if (!userResponse.ok) return res.status(401).json({ message: "Discord token is invalid" });
+
+      const discordUser: any = await userResponse.json();
+      const user = await createUser(
+        discordUser.id,
+        discordUser.username,
+        discordUser.email ?? "",
+        discordUser.avatar,
+        discordUser.banner,
+        discordAccessToken,
+        undefined,
+        discordUser.global_name ?? discordUser.display_name,
+      );
+      const sessionToken = generateSessionToken();
+      await storeSession(sessionToken, user.discordId, discordAccessToken);
+
+      return res.status(201).json({ sessionToken });
+    } catch (error) {
+      console.error("Dashboard BFF exchange failed:", error);
+      return res.status(502).json({ message: "Unable to exchange dashboard session" });
+    }
+  });
+
   app.get("/api/user", requireAuth, (req, res) => {
     res.json(sanitizeUser((req as any).user));
   });

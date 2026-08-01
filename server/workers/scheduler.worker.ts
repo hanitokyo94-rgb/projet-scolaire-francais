@@ -54,7 +54,7 @@ export const schedulerWorker = new Worker(
 
       if (mutated) {
         try {
-          await repos.jsonDocumentRepo.save(NAMESPACE, guildId, tasks.map((t) => normalizeTask(t, now)));
+          await repos.jsonDocumentRepo.save(NAMESPACE, guildId, tasks.map((item) => normalizeTask(item, now)));
         } catch (e: any) {
           log.error({ err: e.message, guildId }, "scheduler_save_failed");
         }

@@ -1,6 +1,6 @@
 import path from "path";
 import { JsonStore } from "./json-store.js";
-import type { IRedeemCodeRepo } from "../interfaces.js";
+import type { IRedeemCodeRepo, CreditCodeValidationContext, CreditCodeValidationResult, GuildId } from "../interfaces.js";
 
 const FILE_PATH = path.join(process.cwd(), "discord_bot", "data", "codes.json");
 
@@ -22,4 +22,29 @@ export class JsonRedeemCodeRepo implements IRedeemCodeRepo {
       return all;
     });
   }
+
+  // Phase 6: Credit code methods (JSON fallback — basic validation only)
+  async validateCreditCode(code: string, ctx: CreditCodeValidationContext): Promise<CreditCodeValidationResult> {
+    const data = await this.getByCode(code);
+    if (!data) return { valid: false, reason: "not_found" };
+
+    const codeData = data as any;
+    if (codeData.type !== "credit") return { valid: false, reason: "not_credit_type" };
+
+    const creditAmount = Number(codeData.value?.creditAmount ?? 0);
+    if (creditAmount <= 0) return { valid: false, reason: "invalid_amount" };
+
+    return { valid: true, creditAmount, code };
+  }
+
+  async recordCreditRedemption(code: string, ctx: { userId?: string; guildId?: GuildId }): Promise<void> {
+    // JSON fallback: no-op (Pg handles actual redemption tracking)
+    return;
+  }
+
+  async listCreditRedemptions(code: string): Promise<unknown[]> {
+    // JSON fallback: return empty (Pg has the redemptions table)
+    return [];
+  }
 }
+

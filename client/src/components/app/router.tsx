@@ -1,0 +1,198 @@
+import React, { Suspense } from "react";
+import { Switch, Route } from "wouter";
+import {
+  ProtectedRoute,
+  GuildProtectedRoute,
+  WelcomeSettingsRedirect,
+} from "../app/guild-access-guard"; // Need to adjust imports
+import PageLoadingFallback from "./page-loading-fallback"; // Need to create
+import { lazy } from "react";
+const DashboardPage = lazy(() => import("@/pages/Dashboard"));
+const UsagePage = lazy(() => import("@/pages/Usage"));
+const ServerSetupPage = lazy(() => import("@/pages/server-setup"));
+const ProtectionPage = lazy(() => import("@/pages/Protection"));
+const WelcomePage = lazy(() => import("@/pages/Welcome"));
+const LogsPage = lazy(() => import("@/pages/Logs"));
+const ServerLogsPage = lazy(() => import("@/pages/ServerLogs"));
+const RollbackServerPage = lazy(() => import("@/pages/rollback"));
+const TicketSettingsPage = lazy(() => import("@/pages/tickets"));
+const TempVoicePage = lazy(() => import("@/pages/tempvoice"));
+const SchedulerPage = lazy(() => import("@/pages/scheduler"));
+const ServerlevelPage = lazy(() => import("@/pages/Serverlevel"));
+const AutoRolePage = lazy(() => import("@/pages/autorole"));
+const BotProfilePage = lazy(() => import("@/pages/botprofile"));
+const CharacterAIPage = lazy(() => import("@/pages/character-ai"));
+const CustomActionsPage = lazy(() => import("@/pages/custom-actions"));
+const AutoSystemsPage = lazy(() => import("@/pages/AutoSystems"));
+const CustomizeMsgPage = lazy(() => import("@/pages/CustomizeMsg"));
+const ApplicationsPage = lazy(() => import("@/pages/Applications"));
+const ImageLibraryPage = lazy(() => import("@/pages/ImageLibrary"));
+const YouTubeNotification = lazy(() => import("@/pages/notifications/youtube"));
+const TikTokNotification = lazy(() => import("@/pages/notifications/tiktok"));
+const TwitchNotification = lazy(() => import("@/pages/notifications/twitch"));
+const KickNotification = lazy(() => import("@/pages/notifications/kick"));
+const LoginPage = lazy(() => import("@/pages/Login"));
+const DocsPage = lazy(() => import("@/pages/Docs"));
+const AuthCallback = lazy(() => import("@/pages/AuthCallback"));
+const NotFound = lazy(() => import("@/pages/not-found"));
+const AdminPanelPage = lazy(() => import("@/pages/AdminPanel"));
+const PermissionsPage = lazy(() => import("@/pages/Permissions"));
+const BillingPage = lazy(() => import("@/pages/Billing"));
+const SandboxPage = lazy(() => import("@/pages/_sandbox"));
+export function AppRouter() {
+  return (
+    <Suspense fallback={<PageLoadingFallback />}>
+      {" "}
+      <Switch>
+        {" "}
+        <Route path="/" component={LoginPage} />{" "}
+        <Route path="/home" component={LoginPage} />{" "}
+        <Route path="/docs" component={DocsPage} />{" "}
+        <Route path="/docs/:docId" component={DocsPage} />{" "}
+        <Route path="/api/auth/discord/callback" component={AuthCallback} />{" "}
+        <Route path="/dashboard">
+          {" "}
+          <ProtectedRoute component={DashboardPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/overview">
+          {" "}
+          <GuildProtectedRoute component={DashboardPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/logs">
+          {" "}
+          <GuildProtectedRoute component={LogsPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/usage">
+          {" "}
+          <GuildProtectedRoute component={UsagePage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/serversetup">
+          {" "}
+          <GuildProtectedRoute component={ServerSetupPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/protection">
+          {" "}
+          <GuildProtectedRoute component={ProtectionPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/server-logs">
+          {" "}
+          <GuildProtectedRoute component={ServerLogsPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/welcome">
+          {" "}
+          <GuildProtectedRoute component={WelcomePage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/welcome-settings">
+          {" "}
+          <WelcomeSettingsRedirect />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/rollback">
+          {" "}
+          <GuildProtectedRoute component={RollbackServerPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/tickets">
+          {" "}
+          <GuildProtectedRoute component={TicketSettingsPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/tempvoice">
+          {" "}
+          <GuildProtectedRoute component={TempVoicePage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/scheduler">
+          {" "}
+          <GuildProtectedRoute component={SchedulerPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/levels">
+          {" "}
+          <GuildProtectedRoute component={ServerlevelPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/autorole">
+          {" "}
+          <GuildProtectedRoute component={AutoRolePage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/custom-actions">
+          {" "}
+          <GuildProtectedRoute component={CustomActionsPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/auto-systems">
+          {" "}
+          <GuildProtectedRoute component={AutoSystemsPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/customize-msg">
+          {" "}
+          <GuildProtectedRoute component={CustomizeMsgPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/botprofile">
+          {" "}
+          <GuildProtectedRoute component={BotProfilePage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/characterai">
+          {" "}
+          <GuildProtectedRoute component={CharacterAIPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/youtube">
+          {" "}
+          <GuildProtectedRoute component={YouTubeNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/tiktok">
+          {" "}
+          <GuildProtectedRoute component={TikTokNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/twitch">
+          {" "}
+          <GuildProtectedRoute component={TwitchNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/kick">
+          {" "}
+          <GuildProtectedRoute component={KickNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/permissions">
+          {" "}
+          <GuildProtectedRoute component={PermissionsPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/billing">
+          {" "}
+          <GuildProtectedRoute component={BillingPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/applications">
+          {" "}
+          <GuildProtectedRoute component={ApplicationsPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/image-library">
+          {" "}
+          <GuildProtectedRoute component={ImageLibraryPage} />{" "}
+        </Route>{" "}
+        <Route path="/usage">
+          {" "}
+          <ProtectedRoute component={UsagePage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/membership">
+          {" "}
+          <ProtectedRoute component={DashboardPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/settings">
+          {" "}
+          <ProtectedRoute component={DashboardPage} />{" "}
+        </Route>{" "}
+        <Route path="/notifications">
+          {" "}
+          <ProtectedRoute component={DashboardPage} />{" "}
+        </Route>{" "}
+        <Route path="/settings">
+          {" "}
+          <ProtectedRoute component={DashboardPage} />{" "}
+        </Route>{" "}
+        <Route path="/server-setup">
+          {" "}
+          <ProtectedRoute component={ServerSetupPage} />{" "}
+        </Route>{" "}
+        <Route path="/admin">
+          {" "}
+          <ProtectedRoute component={AdminPanelPage} />{" "}
+        </Route>{" "}
+        <Route path="/_sandbox" component={SandboxPage} />{" "}
+        <Route component={NotFound} />{" "}
+      </Switch>{" "}
+    </Suspense>
+  );
+}

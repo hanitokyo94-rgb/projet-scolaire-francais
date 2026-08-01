@@ -291,6 +291,7 @@ function buildExecutionSummary(report, actionNames, rawActions = []) {
 async function handleImageGeneration(message, aiPrompt, size = '1024x1024', chatText = '') {
   const initialContent = chatText ? `${chatText}\n-# 🖼️ Generating...` : '🖼️ **Generating...**';
   const statusMsg = await message.reply(initialContent);
+  const imgStartedAt = Date.now();
   try {
     const animationPrompt = "Create a dynamic animation of glowing, colorful particles appearing and fading over time. The particles should float and move randomly over a semi-transparent layer above a background image or design. Each particle should gradually grow in size, change color slightly, and fade out naturally. The animation should have a lively, energetic feel, with smooth motion and visible layering so the background remains visible beneath the particles. Include transparency and subtle blending so particles integrate with the background. Output format: SVG with animation or Canvas-ready code.";
     const genRes = await axios.post(config.imageGenApi, {
@@ -306,6 +307,15 @@ async function handleImageGeneration(message, aiPrompt, size = '1024x1024', chat
     const imgRes = await axios.get(imageUrl, { responseType: 'arraybuffer', timeout: 60000 });
     const attachment = new AttachmentBuilder(Buffer.from(imgRes.data), { name: 'generated.png' });
     await statusMsg.edit({ content: chatText || '✅ **Generated!**', files: [attachment] });
+    // Meter + charge the image op separately (distinct op cost from ai_message).
+    try {
+      const pricing = require('../services/pricing.service');
+      await pricing.chargeGuild(message.guild?.id, {
+        userId: message.author?.id, opType: 'image', costTier: 'lite',
+        model: config.imageModel, durationMs: Date.now() - imgStartedAt,
+        success: true, reference: message.id,
+      });
+    } catch (chargeErr) { console.error('[ImageGen] charge failed:', chargeErr.message); }
   } catch (err) {
     const errText = err.response?.data?.error?.message || err.message;
     await statusMsg.edit(`${chatText ? chatText + '\n\n' : ''}❌ فشل توليد الصورة: ${errText}`);
@@ -715,7 +725,18 @@ module.exports = function (client, state) {
           const sub = await repos.subscriptionRepo.getByGuildId(message.guild.id);
           isMaxActive = sub && sub.status === 'active' && sub.plan === 'max_monthly' && new Date(sub.expiresAt) > new Date();
         } catch {}
-        if (isMaxActive) { await handleCharacterAI(message, guildChar); return; }
+        // Phase 4: when enforcement is ON, gate AI Characters on the plan's
+        // `aiCharacters` entitlement (admin-editable) instead of hardcoding MAX.
+        // When OFF (default), keep the legacy MAX-only behavior unchanged.
+        let charAllowed = isMaxActive;
+        try {
+          const pricing = require('../services/pricing.service');
+          if (await pricing.isEnforced()) {
+            const { canUseFeature } = require('../../shared/entitlements.js');
+            charAllowed = await canUseFeature(serverSettings.plan, 'aiCharacters');
+          }
+        } catch {}
+        if (charAllowed) { await handleCharacterAI(message, guildChar); return; }
       }
     }
 
@@ -727,13 +748,26 @@ module.exports = function (client, state) {
       await repos.serverMemoryRepo.save(message.guild.id, 'flyt', flytData);
     }
 
-    if (serverSettings.plan !== 'MAX') {
-      const limitStatus = await getDailyLimitStatus(message.guild.id, serverSettings.plan);
-      if (limitStatus.isReached) {
-        const timeLeft = formatTimeRemaining(limitStatus.msUntilReset);
-        const limitLabel = serverSettings.plan === 'free' ? 'المجانية' : 'PRO';
-        const limitCount = serverSettings.plan === 'free' ? FREE_DAILY_LIMIT : PRO_DAILY_LIMIT;
-        return await message.reply(`⚠️ **وصلت للحد اليومي للباقة ${limitLabel} (${limitCount} إجراء/يوم)**\nسيتجدد الليمت غداً — الوقت المتبقي: **${timeLeft}** ⏳\n${serverSettings.plan === 'free' ? `يمكنك الترقية إلى باقة PRO للحصول على ${PRO_DAILY_LIMIT} إجراء/يوم أو MAX لا نهائي! 🚀` : `يمكنك الترقية إلى باقة MAX للحصول على استخدام لا نهائي! 🚀`}`);
+    // Gate (Phase 4): when billing enforcement is ON, gate on the server's AI
+    // credit balance instead of the legacy daily action count. When OFF (default
+    // until credit grants exist), fall back to the existing daily-limit gate so
+    // behavior is unchanged. Daily counting stays on for analytics regardless.
+    {
+      const pricing = require('../services/pricing.service');
+      const enforced = await pricing.isEnforced();
+      if (enforced) {
+        const ok = await pricing.hasCredit(message.guild.id, 'ai_message');
+        if (!ok) {
+          return await message.reply('⚠️ **انتهى رصيد الذكاء الاصطناعي لهذا السيرفر** 🔋\nيرجى شحن الرصيد (Top-Up) أو ترقية الاشتراك للمتابعة في استخدام الذكاء الاصطناعي. 🚀');
+        }
+      } else if (serverSettings.plan !== 'MAX') {
+        const limitStatus = await getDailyLimitStatus(message.guild.id, serverSettings.plan);
+        if (limitStatus.isReached) {
+          const timeLeft = formatTimeRemaining(limitStatus.msUntilReset);
+          const limitLabel = serverSettings.plan === 'free' ? 'المجانية' : 'PRO';
+          const limitCount = serverSettings.plan === 'free' ? FREE_DAILY_LIMIT : PRO_DAILY_LIMIT;
+          return await message.reply(`⚠️ **وصلت للحد اليومي للباقة ${limitLabel} (${limitCount} إجراء/يوم)**\nسيتجدد الليمت غداً — الوقت المتبقي: **${timeLeft}** ⏳\n${serverSettings.plan === 'free' ? `يمكنك الترقية إلى باقة PRO للحصول على ${PRO_DAILY_LIMIT} إجراء/يوم أو MAX لا نهائي! 🚀` : `يمكنك الترقية إلى باقة MAX للحصول على استخدام لا نهائي! 🚀`}`);
+        }
       }
     }
 
@@ -846,19 +880,31 @@ module.exports = function (client, state) {
       const serverLang = serverSettings.language || 'ar';
       // Cloud DB: try queue dispatch first; fallback to direct call
       let aiMsg;
-      if (aiGenerationQueue) {
-        try {
-          const job = await aiGenerationQueue.add('chat', {
-            guildId: message.guild.id, userId: message.author.id,
-            history, plan: currentPlan, lang: serverLang,
-          }, { attempts: 1, removeOnComplete: { age: 300 } });
-          aiMsg = await askAI(history, message, currentPlan, serverLang);
-          void job; // job enqueued for analytics; reply from direct call
-        } catch {
+      try {
+        if (aiGenerationQueue) {
+          try {
+            const job = await aiGenerationQueue.add('chat', {
+              guildId: message.guild.id, userId: message.author.id,
+              history, plan: currentPlan, lang: serverLang,
+            }, { attempts: 1, removeOnComplete: { age: 300 } });
+            aiMsg = await askAI(history, message, currentPlan, serverLang);
+            void job; // job enqueued for analytics; reply from direct call
+          } catch (inner) {
+            // Credit exhaustion must not be masked by the analytics-queue retry.
+            const { isInsufficientCreditsError } = require('../services/pricing.service');
+            if (isInsufficientCreditsError(inner)) throw inner;
+            aiMsg = await askAI(history, message, currentPlan, serverLang);
+          }
+        } else {
           aiMsg = await askAI(history, message, currentPlan, serverLang);
         }
-      } else {
-        aiMsg = await askAI(history, message, currentPlan, serverLang);
+      } catch (err) {
+        const { isInsufficientCreditsError } = require('../services/pricing.service');
+        if (isInsufficientCreditsError(err)) {
+          await message.reply('⚠️ انتهى رصيد الذكاء الاصطناعي لهذا السيرفر. يرجى شحن الرصيد أو ترقية الاشتراك للمتابعة. 🔋');
+          return;
+        }
+        throw err;
       }
       await trackUsage(message.guild.id, message.author.id, 'agent_use');
 

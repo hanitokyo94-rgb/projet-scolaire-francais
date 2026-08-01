@@ -135,6 +135,18 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
         const aiMsg = await askAI(loopHistory, message, plan, language);
         aiContent = aiMsg?.content || '';
       } catch (err) {
+        const { isInsufficientCreditsError } = require('../services/pricing.service');
+        if (isInsufficientCreditsError(err)) {
+          // Credit drained mid-task (e.g. iteration 4/8). Stop gracefully with a
+          // recharge message instead of the generic connection-error text.
+          console.warn(`[AgentLoop] Out of credits at iteration ${iteration}; stopping.`);
+          return {
+            finalContent: '⚠️ انتهى رصيد الذكاء الاصطناعي لهذا السيرفر أثناء تنفيذ المهمة. يرجى شحن الرصيد أو ترقية الاشتراك للمتابعة. 🔋',
+            history: loopHistory,
+            report: lastReport,
+            executed,
+          };
+        }
         console.error(`[AgentLoop] askAI error at iteration ${iteration}:`, err.message);
         return {
           finalContent: `⚠️ حدث خطأ في الاتصال بالنموذج: ${err.message}`,

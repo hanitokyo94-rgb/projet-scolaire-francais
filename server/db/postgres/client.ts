@@ -13,7 +13,7 @@ export function getPgPool(): Pool {
     connectionString: env.DATABASE_URL,
     max: parseInt(env.PG_POOL_SIZE, 10),
     idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 5000,
+    connectionTimeoutMillis: 30000,
   });
   pool.on("error", (err) => {
     getLogger().error({ err }, "pg_pool_error");

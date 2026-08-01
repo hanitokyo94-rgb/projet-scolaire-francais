@@ -50,17 +50,23 @@ export function errorHandler(
 ): void {
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
-      error: err.code,
-      message: err.message,
-      ...(err.details ? { details: err.details } : {}),
+      success: false,
+      error: {
+        code: err.code,
+        message: err.message,
+        ...(err.details ? { details: err.details } : {}),
+      }
     });
     return;
   }
 
   console.error("[Unhandled Error]", err);
   res.status(500).json({
-    error: "INTERNAL_ERROR",
-    message: "Internal server error",
+    success: false,
+    error: {
+      code: "INTERNAL_ERROR",
+      message: "Internal server error",
+    }
   });
 }
 

@@ -1,7 +1,13 @@
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "../client.js";
 import { redeemCodes } from "../schema/domain.js";
-import type { IRedeemCodeRepo } from "../../../../shared/repos/interfaces.js";
+import { creditCodeRedemptions } from "../schema/billing.js";
+import type {
+  IRedeemCodeRepo,
+  CreditCodeValidationContext,
+  CreditCodeValidationResult,
+  GuildId,
+} from "../../../../shared/repos/interfaces.js";
 
 export class PgRedeemCodeRepo implements IRedeemCodeRepo {
   private get db() {
@@ -65,5 +71,86 @@ export class PgRedeemCodeRepo implements IRedeemCodeRepo {
           expiresAt: d.expiresAt ? new Date(d.expiresAt as string) : undefined,
         } as any,
       });
+  }
+
+  async validateCreditCode(
+    code: string,
+    ctx: CreditCodeValidationContext,
+  ): Promise<CreditCodeValidationResult> {
+    const fail = (reason: string): CreditCodeValidationResult => ({
+      valid: false,
+      reason,
+    });
+
+    const rc = await this.getByCode(code);
+    if (!rc) return fail("not_found");
+
+    const row = rc as Record<string, any>;
+    if (row.type !== "credit") return fail("invalid_type");
+
+    const now = Date.now();
+    if (row.expiresAt && new Date(row.expiresAt).getTime() < now) return fail("expired");
+    if (row.startsAt && new Date(row.startsAt).getTime() > now) return fail("not_started");
+
+    if (row.maxRedemptions != null && (row.redeemedCount ?? 0) >= row.maxRedemptions) {
+      return fail("max_uses_reached");
+    }
+
+    const creditAmount = Number(row.creditAmount ?? 0);
+    if (creditAmount <= 0) return fail("invalid_amount");
+
+    if (row.allowedPlans && Array.isArray(row.allowedPlans)) {
+      if (ctx.currentPlan && !row.allowedPlans.includes(ctx.currentPlan)) {
+        return fail("plan_not_allowed");
+      }
+    }
+
+    if (row.oncePerUser && ctx.userId) {
+      const used = await this.db
+        .select({ id: creditCodeRedemptions.id })
+        .from(creditCodeRedemptions)
+        .where(and(eq(creditCodeRedemptions.code, code), eq(creditCodeRedemptions.userId, ctx.userId)))
+        .limit(1);
+      if (used.length) return fail("already_used_by_user");
+    }
+
+    if (row.oncePerGuild && ctx.guildId) {
+      const used = await this.db
+        .select({ id: creditCodeRedemptions.id })
+        .from(creditCodeRedemptions)
+        .where(and(eq(creditCodeRedemptions.code, code), eq(creditCodeRedemptions.guildId, ctx.guildId)))
+        .limit(1);
+      if (used.length) return fail("already_used_by_guild");
+    }
+
+    return {
+      valid: true,
+      code,
+      creditAmount,
+    };
+  }
+
+  async recordCreditRedemption(
+    code: string,
+    ctx: { userId?: string; guildId?: GuildId },
+  ): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.insert(creditCodeRedemptions).values({
+        code,
+        userId: ctx.userId ?? null,
+        guildId: ctx.guildId ?? null,
+      } as any);
+      await tx
+        .update(redeemCodes)
+        .set({ redeemedCount: sql`${redeemCodes.redeemedCount} + 1` } as any)
+        .where(eq(redeemCodes.code, code));
+    });
+  }
+
+  async listCreditRedemptions(code: string): Promise<unknown[]> {
+    return this.db
+      .select()
+      .from(creditCodeRedemptions)
+      .where(eq(creditCodeRedemptions.code, code));
   }
 }

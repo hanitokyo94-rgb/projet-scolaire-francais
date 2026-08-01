@@ -24,6 +24,7 @@ import { metricsHandler, metricsMiddleware } from "../shared/observability/metri
 import { getLogger } from "../shared/log/index.js";
 import { maintenanceMiddleware } from "./middleware/maintenance.js";
 import { correlationMiddleware } from "./middleware/correlation.js";
+import { errorHandler } from "./middleware/error-handler.js";
 
 // ── Auto-setup Nginx for *.droxbot.online ─────────────────────────────────────
 function setupNginx() {
@@ -177,10 +178,11 @@ const httpServer = createServer(app);
         contentSecurityPolicy: {
           directives: {
             defaultSrc: ["'self'"],
-            scriptSrc: ["'self'", "https://www.paypal.com", "https://www.paypalobjects.com"],
-            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-            fontSrc: ["'self'", "https://fonts.gstatic.com"],
+            scriptSrc: ["'self'", "https://cdn.jsdelivr.net", "https://cdn.discordapp.com", "https://www.paypal.com", "https://www.paypalobjects.com"],
+            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net"],
+            fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdn.jsdelivr.net"],
             imgSrc: ["'self'", "data:", "https://cdn.discordapp.com", "https://www.paypalobjects.com", cdnBase].filter(Boolean),
+            mediaSrc: ["'self'", "https://cdn.jiro.build", cdnBase].filter(Boolean),
             connectSrc: ["'self'", "https://www.paypal.com", "https://www.sandbox.paypal.com"],
             frameSrc: ["https://www.paypal.com", "https://www.sandbox.paypal.com"],
             frameAncestors: ["'none'"],
@@ -250,9 +252,9 @@ app.use((_req, res, next) => {
     [
       "default-src 'self'",
       "script-src 'self' https://cdn.jsdelivr.net https://cdn.discordapp.com",
-      "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
       "img-src 'self' data: https: blob:",
-      "font-src 'self' https://cdn.jsdelivr.net",
+      "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
       "connect-src 'self' https://discord.com wss://gateway.discord.gg",
       "frame-src 'none'",
       "object-src 'none'",
@@ -447,6 +449,8 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
     await connectMongo();
   } catch (err) {
     getLogger().error({ err }, "mongo_connect_error");
+    console.error("FATAL: Failed to connect to MongoDB on startup. Exiting process.");
+    process.exit(1);
   }
 
   // Ensure the subscription plans referenced by subscriptions.plan_code (FK) exist.
@@ -520,12 +524,7 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
   } catch { /* Sentry not installed */ }
 
   // Generic error handler
-  app.use((err: Error & { status?: number; statusCode?: number }, _req: Request, res: Response, _next: NextFunction) => {
-    const status = (err as { status?: number }).status ?? (err as { statusCode?: number }).statusCode ?? 500;
-    const message = err.message ?? "Internal Server Error";
-    res.status(status).json({ message });
-    getLogger().error({ err, status }, "express_error");
-  });
+  app.use(errorHandler);
 
   const distPublicPath = path.join(process.cwd(), "dist", "public");
   const hasBuild = fs.existsSync(distPublicPath);
@@ -539,7 +538,7 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
   const port = parseInt(process.env.PORT || "1096", 10);
   const host = process.env.HOST || "0.0.0.0";
   httpServer.listen(
-    { port, host, reusePort: true },
+    { port, host, reusePort: process.platform !== "win32" },
     () => {
       log(`serving on port ${port}`);
       startupComplete = true;

@@ -24,8 +24,15 @@ interface NavEntry {
   requiredPerm?: string;
   children?: NavEntry[];
 }
-const ORANGE = "#E8380D";
+// Brand color as CSS variable — use in inline styles (div backgrounds, borders, text)
+const BRAND = "hsl(var(--brand))";
+// Keep ORANGE pointing to BRAND for all non-SVG inline style uses
+const ORANGE = BRAND;
+// Hex equivalent of --brand (215 100% 50%) for SVG fill/stroke with alpha suffixes
+// e.g. `${ORANGE_HEX}40`. Keep in sync with index.css --brand.
+const ORANGE_HEX = "#006BFF";
 const YOUTUBE = "#FF0000";
+
 
 // wouter's `location` is the pathname only; nested section links carry a
 // `?tab=` query. This resolves active state against both.
@@ -58,105 +65,105 @@ function cssVar(name: string, fallback: string): string {
 
 function useSidebarTheme() {
   return {
-    bg: "hsl(var(--background))",
-    surface: "hsl(var(--sidebar-accent))",
-    surfaceHover: "hsl(var(--sidebar-accent))",
-    card: "hsl(var(--card))",
+    bg: "#0A0A0A",
+    surface: "rgba(255, 255, 255, 0.08)",
+    surfaceHover: "rgba(255, 255, 255, 0.04)",
+    card: "#141417",
     text: "hsl(var(--foreground))",
     muted: "hsl(var(--muted-foreground))",
     border: "hsl(var(--card-border))",
     divider: "hsl(var(--sidebar-border))",
-    activeText: "#FFFFFF",
-    activeBg: ORANGE,
-    hoverBg: "rgba(232,56,13,0.10)",
+    activeText: "#ffffff",
+    activeBg: "rgba(255, 255, 255, 0.08)",
+    hoverBg: "rgba(255, 255, 255, 0.04)",
     disabledText: "hsl(var(--muted-foreground))",
-    logoutText: "#D0524A",
-    logoutHover: "rgba(208,82,74,0.12)",
+    logoutText: "hsl(var(--destructive))",
+    logoutHover: "hsl(var(--destructive) / 0.12)",
   };
 }
 
 /* ── Custom SVG Icons ──────────────────────────── */
 const IconDashboard = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="3" width="8" height="8" rx="2" fill={active ? ORANGE : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <rect x="13" y="3" width="8" height="5" rx="2" fill={active ? `${ORANGE}40` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <rect x="3" y="13" width="5" height="8" rx="2" fill={active ? `${ORANGE}40` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <rect x="10" y="10" width="11" height="11" rx="2" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="3" y="3" width="8" height="8" rx="2" fill={active ? "#ffffff" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <rect x="13" y="3" width="8" height="5" rx="2" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <rect x="3" y="13" width="5" height="8" rx="2" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <rect x="10" y="10" width="11" height="11" rx="2" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
   </svg>
 );
 const IconSetup = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill={active ? `${ORANGE}30` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 const IconUsage = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="12" width="4" height="9" rx="1.5" fill={active ? `${ORANGE}40` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <rect x="10" y="7" width="4" height="14" rx="1.5" fill={active ? ORANGE : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <rect x="17" y="3" width="4" height="18" rx="1.5" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
+    <rect x="3" y="12" width="4" height="9" rx="1.5" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <rect x="10" y="7" width="4" height="14" rx="1.5" fill={active ? "#ffffff" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <rect x="17" y="3" width="4" height="18" rx="1.5" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
   </svg>
 );
 const IconBilling = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="2" y="5" width="20" height="14" rx="2.5" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M2 10h20" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M6 15h4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.8} strokeLinecap="round"/>
+    <rect x="2" y="5" width="20" height="14" rx="2.5" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M2 10h20" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M6 15h4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.8} strokeLinecap="round"/>
   </svg>
 );
 const IconProtection = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M9 12l2 2 4-4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M9 12l2 2 4-4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 const IconRollback = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <circle cx="12" cy="13" r="7" fill={active ? `${ORANGE}15` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M12 10v3.5l2.5 1.5" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M7.5 4.5C8.9 3.6 10.4 3 12 3" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M5.5 6l2-1.5-1.5-2" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="12" cy="13" r="7" fill={active ? "rgba(255,255,255,0.12)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M12 10v3.5l2.5 1.5" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M7.5 4.5C8.9 3.6 10.4 3 12 3" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M5.5 6l2-1.5-1.5-2" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 const IconTickets = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <circle cx="8.5" cy="10" r="1" fill={active ? ORANGE : "currentColor"}/>
-    <circle cx="12" cy="10" r="1" fill={active ? ORANGE : "currentColor"}/>
-    <circle cx="15.5" cy="10" r="1" fill={active ? ORANGE : "currentColor"}/>
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="8.5" cy="10" r="1" fill={active ? "#ffffff" : "currentColor"}/>
+    <circle cx="12" cy="10" r="1" fill={active ? "#ffffff" : "currentColor"}/>
+    <circle cx="15.5" cy="10" r="1" fill={active ? "#ffffff" : "currentColor"}/>
   </svg>
 );
 const IconTempVoice = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="9" y="2" width="6" height="11" rx="3" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M5 10a7 7 0 0 0 14 0M12 17v4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <rect x="9" y="2" width="6" height="11" rx="3" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M5 10a7 7 0 0 0 14 0M12 17v4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
   </svg>
 );
 const IconScheduler = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <circle cx="12" cy="13" r="8" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M12 9v4l2.5 2M9 2h6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <circle cx="12" cy="13" r="8" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M12 9v4l2.5 2M9 2h6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
   </svg>
 );
 const IconLevels = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M9 14l1.5 1.5L15 10" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M9 14l1.5 1.5L15 10" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 const IconMembership = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="2" y="5" width="20" height="14" rx="3" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M2 10h20" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <circle cx="7" cy="15.5" r="1.5" fill={active ? ORANGE : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4}/>
-    <path d="M11 15h6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M11 17.5h4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.5"/>
+    <rect x="2" y="5" width="20" height="14" rx="3" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M2 10h20" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <circle cx="7" cy="15.5" r="1.5" fill={active ? "#ffffff" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4}/>
+    <path d="M11 15h6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M11 17.5h4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.5"/>
   </svg>
 );
 const IconHome = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M9 21V13h6v8" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M9 21V13h6v8" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 const IconLogout = () => (
@@ -168,44 +175,44 @@ const IconLogout = () => (
 );
 const IconAutoRole = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <circle cx="9" cy="7" r="3" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M3 20c0-3.3 2.7-6 6-6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M16 11l1.5 1.5L21 9" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
-    <circle cx="18" cy="13" r="4" fill={active ? `${ORANGE}15` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.5}/>
+    <circle cx="9" cy="7" r="3" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M3 20c0-3.3 2.7-6 6-6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M16 11l1.5 1.5L21 9" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="18" cy="13" r="4" fill={active ? "rgba(255,255,255,0.12)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.5}/>
   </svg>
 );
 const IconBotProfile = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <circle cx="12" cy="8" r="4" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <rect x="3" y="18" width="18" height="4" rx="2" fill={active ? `${ORANGE}15` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M6 18c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M14 5.5c.5.5 1 1.5 1 2.5" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.6"/>
-    <path d="M17 4c1 1 1.5 2.5 1.5 4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.35"/>
+    <circle cx="12" cy="8" r="4" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <rect x="3" y="18" width="18" height="4" rx="2" fill={active ? "rgba(255,255,255,0.12)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M6 18c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M14 5.5c.5.5 1 1.5 1 2.5" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.6"/>
+    <path d="M17 4c1 1 1.5 2.5 1.5 4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.35"/>
   </svg>
 );
 const IconCharacterAI = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <circle cx="12" cy="9" r="4" fill={active ? `${ORANGE}25` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M9 9h6M10 7.5h4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.3} strokeLinecap="round" opacity="0.6"/>
-    <path d="M5 19c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M17 3l1 2M19 2l-1.5 2.5" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.5"/>
-    <circle cx="19.5" cy="5.5" r="1" fill={active ? ORANGE : "currentColor"} opacity="0.5"/>
+    <circle cx="12" cy="9" r="4" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M9 9h6M10 7.5h4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.3} strokeLinecap="round" opacity="0.6"/>
+    <path d="M5 19c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M17 3l1 2M19 2l-1.5 2.5" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.5"/>
+    <circle cx="19.5" cy="5.5" r="1" fill={active ? "#ffffff" : "currentColor"} opacity="0.5"/>
   </svg>
 );
 const IconCustomActions = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="5" width="18" height="14" rx="3" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <rect x="6" y="9" width="4" height="3" rx="1" fill={active ? `${ORANGE}40` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4}/>
-    <rect x="11" y="9" width="4" height="3" rx="1" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4}/>
-    <path d="M9 15h6" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.6"/>
+    <rect x="3" y="5" width="18" height="14" rx="3" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <rect x="6" y="9" width="4" height="3" rx="1" fill={active ? "rgba(255,255,255,0.3)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4}/>
+    <rect x="11" y="9" width="4" height="3" rx="1" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4}/>
+    <path d="M9 15h6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.6"/>
   </svg>
 );
 const IconWelcome = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill={active ? `${ORANGE}18` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <circle cx="9" cy="7" r="4" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M20 8l1.5 1.5L23 8" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="9" cy="7" r="4" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M20 8l1.5 1.5L23 8" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 const IconYouTube = ({ active }: { active?: boolean }) => (
@@ -230,47 +237,47 @@ const IconKick = ({ active }: { active?: boolean }) => (
 );
 const IconPermissions = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <circle cx="9" cy="8" r="3.5" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M3 19c0-3.3 2.7-6 6-6 1.2 0 2.3.35 3.2.95" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M14 14l4 4 4-5" fill="none" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="9" cy="8" r="3.5" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M3 19c0-3.3 2.7-6 6-6 1.2 0 2.3.35 3.2.95" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M14 14l4 4 4-5" fill="none" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 const IconLogs = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="4" width="18" height="16" rx="2" fill={active ? `${ORANGE}20` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <line x1="7" y1="9" x2="17" y2="9" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <line x1="7" y1="13" x2="17" y2="13" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <line x1="7" y1="17" x2="13" y2="17" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <rect x="3" y="4" width="18" height="16" rx="2" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <line x1="7" y1="9" x2="17" y2="9" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <line x1="7" y1="13" x2="17" y2="13" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <line x1="7" y1="17" x2="13" y2="17" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
   </svg>
 );
 const IconServerLogs = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="3" width="18" height="18" rx="2" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <circle cx="8" cy="8" r="1.5" fill={active ? ORANGE : "currentColor"}/>
-    <circle cx="8" cy="12" r="1.5" fill={active ? ORANGE : "currentColor"}/>
-    <circle cx="8" cy="16" r="1.5" fill={active ? ORANGE : "currentColor"}/>
-    <line x1="12" y1="8" x2="17" y2="8" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <line x1="12" y1="12" x2="17" y2="12" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <line x1="12" y1="16" x2="17" y2="16" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <rect x="3" y="3" width="18" height="18" rx="2" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <circle cx="8" cy="8" r="1.5" fill={active ? "#ffffff" : "currentColor"}/>
+    <circle cx="8" cy="12" r="1.5" fill={active ? "#ffffff" : "currentColor"}/>
+    <circle cx="8" cy="16" r="1.5" fill={active ? "#ffffff" : "currentColor"}/>
+    <line x1="12" y1="8" x2="17" y2="8" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <line x1="12" y1="12" x2="17" y2="12" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <line x1="12" y1="16" x2="17" y2="16" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
   </svg>
 );
 const IconAutoSystems = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="3" width="7" height="7" rx="2" fill={active ? ORANGE : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <rect x="14" y="3" width="7" height="7" rx="2" fill={active ? `${ORANGE}30` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <rect x="3" y="14" width="7" height="7" rx="2" fill={active ? `${ORANGE}30` : "none"} stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6}/>
-    <path d="M14 17.5h7M17.5 14v7" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <rect x="3" y="3" width="7" height="7" rx="2" fill={active ? "#ffffff" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <rect x="14" y="3" width="7" height="7" rx="2" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <rect x="3" y="14" width="7" height="7" rx="2" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
+    <path d="M14 17.5h7M17.5 14v7" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
   </svg>
 );
 const IconCustomizeMsg = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 const IconApplications = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="4" y="4" width="16" height="16" rx="2" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} />
-    <path d="M9 9h6M9 13h6M9 17h4" stroke={active ? ORANGE : "currentColor"} strokeWidth={1.6} strokeLinecap="round" />
+    <rect x="4" y="4" width="16" height="16" rx="2" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} />
+    <path d="M9 9h6M9 13h6M9 17h4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" />
   </svg>
 );
 
@@ -293,21 +300,20 @@ function NavItem({
     <>
       {active && (
         <span
-          className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[22px] rounded-r-full"
-          style={{ background: ORANGE }}
+          className="absolute left-0 top-1/2 -translate-y-1/2 w-[3.5px] h-[20px] rounded-r-full bg-white"
         />
       )}
       <span
         className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200"
         style={{
-          color: active ? ORANGE : disabled ? theme.disabledText : theme.muted,
+          color: active ? "#ffffff" : disabled ? theme.disabledText : theme.muted,
         }}
       >
         {renderedIcon}
       </span>
       <span
         className="text-[13px] font-semibold tracking-[-0.01em] truncate flex-1"
-        style={{ color: active ? ORANGE : disabled ? theme.disabledText : theme.text }}
+        style={{ color: active ? "#ffffff" : disabled ? theme.disabledText : theme.text }}
       >
         {label}
       </span>
@@ -315,15 +321,15 @@ function NavItem({
   );
 
   const sharedStyle = {
-    background: "transparent",
-    color: active ? ORANGE : disabled ? theme.disabledText : theme.text,
+    background: active ? "rgba(255, 255, 255, 0.08)" : "transparent",
+    color: active ? "#ffffff" : disabled ? theme.disabledText : theme.text,
     pointerEvents: (disabled ? "none" : "auto") as React.CSSProperties["pointerEvents"],
     opacity: disabled ? 0.4 : 1,
   };
 
   const sharedEvents = {
     onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
-      if (!active && !disabled) (e.currentTarget as HTMLElement).style.background = theme.hoverBg;
+      if (!active && !disabled) (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.04)";
     },
     onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
       if (!active) (e.currentTarget as HTMLElement).style.background = "transparent";
@@ -378,14 +384,17 @@ function NavGroup({
       <CollapsibleTrigger asChild>
         <button
           className="w-full flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200 relative group"
-          style={{ background: "transparent", color: anyChildActive ? ORANGE : theme.text }}
-          onMouseEnter={(e) => { if (!anyChildActive) (e.currentTarget as HTMLElement).style.background = theme.hoverBg; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
+          style={{
+            background: anyChildActive ? "rgba(255, 255, 255, 0.06)" : "transparent",
+            color: anyChildActive ? "#ffffff" : theme.text,
+          }}
+          onMouseEnter={(e) => { if (!anyChildActive) (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.04)"; }}
+          onMouseLeave={(e) => { if (!anyChildActive) (e.currentTarget as HTMLElement).style.background = "transparent"; }}
         >
-          <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg" style={{ color: anyChildActive ? ORANGE : theme.muted }}>
+          <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg" style={{ color: anyChildActive ? "#ffffff" : theme.muted }}>
             {Icon({ active: anyChildActive })}
           </span>
-          <span className="text-[13px] font-semibold tracking-[-0.01em] truncate flex-1 text-left" style={{ color: anyChildActive ? ORANGE : theme.text }}>
+          <span className="text-[13px] font-semibold tracking-[-0.01em] truncate flex-1 text-left" style={{ color: anyChildActive ? "#ffffff" : theme.text }}>
             {entry.title}
           </span>
           <ChevronDown className="w-3.5 h-3.5 flex-shrink-0 transition-transform duration-300" style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)", color: theme.muted }} />
@@ -475,7 +484,7 @@ function AccordionCategory({
             item.children && item.children.length > 0 ? (
               <NavGroup key={item.title} entry={item} location={location} search={search} theme={theme} />
             ) : (
-              <NavItem
+          <NavItem
                 key={item.title}
                 icon={item.icon}
                 label={item.title}
@@ -493,6 +502,9 @@ function AccordionCategory({
 }
 
 /* ── Server Selector ───────────────────────────── */
+const BOT_INVITE_URL = (guildId: string) =>
+  `https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot&guild_id=${guildId}`;
+
 function ServerSelector({
   guilds, selectedGuildId, user, lang, onSelect, theme,
 }: {
@@ -507,6 +519,17 @@ function ServerSelector({
   const ref = useRef<HTMLDivElement>(null);
 
   const selected = guilds.find(g => g.id === selectedGuildId);
+
+  // Sort: guilds with bot on top, guilds without bot at bottom
+  const sortedGuilds = [...guilds].sort((a, b) => {
+    const aHas = a.hasBot !== false;
+    const bHas = b.hasBot !== false;
+    if (aHas === bHas) return 0;
+    return aHas ? -1 : 1;
+  });
+
+  const withBot    = sortedGuilds.filter(g => g.hasBot !== false);
+  const withoutBot = sortedGuilds.filter(g => g.hasBot === false);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -531,6 +554,69 @@ function ServerSelector({
   const currentIcon = selected ? guildIcon(selected) : userAvatar;
   const currentInitials = selected ? getInitials(selected.name) : user ? getInitials(user.username) : "?";
 
+  const renderGuildRow = (guild: any, hasBot: boolean) => {
+    if (hasBot) {
+      return (
+        <button
+          key={guild.id}
+          onClick={() => { onSelect(guild.id); setOpen(false); }}
+          className="w-full flex items-center gap-2.5 px-3 py-2 transition-all duration-150"
+          onMouseEnter={e => (e.currentTarget.style.background = theme.hoverBg)}
+          onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+        >
+          <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
+            {guildIcon(guild) ? <AvatarImage src={guildIcon(guild)!} className="rounded-xl" /> : null}
+            <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: "#5865F2" }}>
+              {getInitials(guild.name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 text-left min-w-0">
+            <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>{guild.name}</p>
+          </div>
+          {selectedGuildId === guild.id && (
+            <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
+              <Check className="w-3 h-3 text-white" />
+            </span>
+          )}
+        </button>
+      );
+    }
+
+    // Guild without bot — grayed out row + invite button
+    return (
+      <div
+        key={guild.id}
+        className="w-full flex items-center gap-2.5 px-3 py-2"
+        style={{ opacity: 0.55 }}
+      >
+        <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
+          {guildIcon(guild) ? <AvatarImage src={guildIcon(guild)!} className="rounded-xl" /> : null}
+          <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: "#4e5058" }}>
+            {getInitials(guild.name)}
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex-1 text-left min-w-0">
+          <p className="text-[13px] font-semibold truncate" style={{ color: theme.muted }}>{guild.name}</p>
+        </div>
+        <a
+          href={BOT_INVITE_URL(guild.id)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={e => e.stopPropagation()}
+          className="flex-shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all duration-150 hover:opacity-80"
+          style={{
+            background: "hsl(var(--brand) / 0.12)",
+            color: "hsl(var(--brand))",
+            border: "1px solid hsl(var(--brand) / 0.35)",
+            opacity: 1,
+          }}
+        >
+          {lang === "ar" ? "+ دعوة" : "+ Invite"}
+        </a>
+      </div>
+    );
+  };
+
   return (
     <div ref={ref} className="relative">
       <button
@@ -540,14 +626,13 @@ function ServerSelector({
           background: open ? theme.surfaceHover : theme.surface,
           border: `1px solid ${theme.border}`,
         }}
-        onMouseEnter={e => {
-          if (!open) (e.currentTarget as HTMLElement).style.background = theme.surfaceHover;
-        }}
-        onMouseLeave={e => {
-          if (!open) (e.currentTarget as HTMLElement).style.background = theme.surface;
-        }}
+        onMouseEnter={e => { if (!open) (e.currentTarget as HTMLElement).style.background = theme.surfaceHover; }}
+        onMouseLeave={e => { if (!open) (e.currentTarget as HTMLElement).style.background = theme.surface; }}
       >
-        <Avatar className="w-7 h-7 rounded-lg flex-shrink-0" style={{ border: `1.5px solid ${ORANGE}40` }}>
+        <Avatar
+          className="w-7 h-7 rounded-lg flex-shrink-0"
+          style={{ border: "1.5px solid hsl(var(--brand) / 0.35)" }}
+        >
           {currentIcon ? <AvatarImage src={currentIcon} className="rounded-lg object-cover" /> : null}
           <AvatarFallback className="rounded-lg text-[10px] font-bold text-white" style={{ background: ORANGE }}>
             {currentInitials}
@@ -607,40 +692,35 @@ function ServerSelector({
         {guilds.length > 0 && (
           <>
             <div className="mx-3 my-1" style={{ borderTop: `1px solid ${theme.divider}` }} />
-            <div className="px-3 pb-1">
-              <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: theme.muted }}>
-                {lang === "ar" ? "السيرفرات" : "Servers"}
-              </p>
-            </div>
-            <div className="max-h-44 overflow-y-auto pb-2">
-              {guilds.map(guild => (
-                <button
-                  key={guild.id}
-                  onClick={() => { onSelect(guild.id); setOpen(false); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 transition-all duration-150"
-                  onMouseEnter={e => (e.currentTarget.style.background = theme.hoverBg)}
-                  onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
-                >
-                  <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
-                    {guildIcon(guild) ? <AvatarImage src={guildIcon(guild)!} className="rounded-xl" /> : null}
-                    <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: "#5865F2" }}>
-                      {getInitials(guild.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 text-left min-w-0">
-                    <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>{guild.name}</p>
-                    {!guild.hasBot && (
-                      <p className="text-[10px]" style={{ color: ORANGE }}>{lang === "ar" ? "أضف البوت" : "Add Bot"}</p>
-                    )}
-                  </div>
-                  {selectedGuildId === guild.id && (
-                    <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
-                      <Check className="w-3 h-3 text-white" />
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
+
+            {/* Bot-present guilds */}
+            {withBot.length > 0 && (
+              <>
+                <div className="px-3 pb-1">
+                  <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: theme.muted }}>
+                    {lang === "ar" ? "السيرفرات" : "Servers"}
+                  </p>
+                </div>
+                <div className="max-h-44 overflow-y-auto pb-1">
+                  {withBot.map(guild => renderGuildRow(guild, true))}
+                </div>
+              </>
+            )}
+
+            {/* Guilds without bot */}
+            {withoutBot.length > 0 && (
+              <>
+                <div className="mx-3 my-1" style={{ borderTop: `1px solid ${theme.divider}` }} />
+                <div className="px-3 pb-1">
+                  <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: theme.muted }}>
+                    {lang === "ar" ? "سيرفرات بدون البوت" : "Add Bot to Server"}
+                  </p>
+                </div>
+                <div className="max-h-36 overflow-y-auto pb-2">
+                  {withoutBot.map(guild => renderGuildRow(guild, false))}
+                </div>
+              </>
+            )}
           </>
         )}
       </div>
@@ -986,7 +1066,7 @@ export function AppSidebar() {
             </>
           ) : (
             <div className="h-full w-full" style={{
-              background: `linear-gradient(135deg, ${ORANGE}22 0%, transparent 100%)`,
+              background: `linear-gradient(135deg, hsl(var(--brand) / 0.13) 0%, transparent 100%)`,
             }} />
           )}
           {displayBanner && <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%)' }} />}
@@ -1021,7 +1101,7 @@ export function AppSidebar() {
               ) : null}
               <AvatarFallback
                 className="rounded-xl text-base font-bold text-white"
-                style={{ background: isDiscordMode ? "#5865F2" : ORANGE }}
+                style={{ background: isDiscordMode ? "#5865F2" : "hsl(var(--brand))" }}
               >
                 {isDiscordMode && selectedGuild ? getInitials(selectedGuild.name) : user ? getInitials(user.username) : "?"}
               </AvatarFallback>
@@ -1086,7 +1166,7 @@ export function AppSidebar() {
         >
           <span
             className="w-8 h-8 flex items-center justify-center rounded-lg flex-shrink-0"
-            style={{ background: "rgba(208,82,74,0.12)" }}
+            style={{ background: theme.logoutHover }}
           >
             <IconLogout />
           </span>

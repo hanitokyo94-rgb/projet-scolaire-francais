@@ -4,31 +4,49 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";
 import { usePermissions } from "@/hooks/use-permissions";
-import { Users, Bot, Link2, RotateCcw, Plus, Trash2, Pencil, Shield } from "lucide-react";
+import {
+  Users,
+  Bot,
+  Link2,
+  RotateCcw,
+  Plus,
+  Trash2,
+  Pencil,
+  Shield,
+} from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { PageShell, PageHeader, SectionCard, SettingRow, SaveBar } from "@/components/dashboard";
+import { SectionCard } from "@/components/ui/section-card";
+import {
+  PageShell,
+  PageHeader,
+  SettingRow,
+  SaveBar,
+} from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { api } from "@/lib/api";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useGuildData } from "@/hooks/useGuildData";
 import { defaultAutoRoleConfig, normalizeAutoRoleConfig } from "@/types/config";
-import { O, roleColor, type Role, type InviteRule, type AutoRoleConfig } from "./constants";
+import {
+  O,
+  roleColor,
+  type Role,
+  type InviteRule,
+  type AutoRoleConfig,
+} from "./constants";
 import { RolePicker } from "./components/RolePicker";
 import { InviteRuleModal } from "./components/InviteRuleModal";
-
 export default function AutoRolePage() {
   const { isDark, colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
   const { toast } = useToast();
-  const { lang, _ } = useTranslation();
+  const { lang, t } = useTranslation();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_autorole");
-
   const [isSaving, setIsSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<InviteRule | null>(null);
-
   const { roles, loading: guildDataLoading } = useGuildData(guildId);
   const {
     data: cfg,
@@ -42,12 +60,15 @@ export default function AutoRolePage() {
     enabled: Boolean(guildId),
     normalize: normalizeAutoRoleConfig,
   });
-  const { dirty: hasChanges, commit: commitDirtyState } = useDirtyState(cfg, initialCfg);
-
-  const allRoles = useMemo<Role[]>(() => [...roles].sort((a, b) => b.color - a.color), [roles]);
-
+  const { dirty: hasChanges, commit: commitDirtyState } = useDirtyState(
+    cfg,
+    initialCfg,
+  );
+  const allRoles = useMemo<Role[]>(
+    () => [...roles].sort((a, b) => b.color - a.color),
+    [roles],
+  );
   const isLoading = configLoading || guildDataLoading;
-
   const handleSave = async () => {
     if (!guildId) return;
     setIsSaving(true);
@@ -55,89 +76,108 @@ export default function AutoRolePage() {
       await api.post(`/autorole/${guildId}`, cfg);
       commitConfig(cfg);
       commitDirtyState(cfg);
-      toast({ title: _("تم الحفظ", "Saved", "Enregistré") });
+      toast({ title: t("saved") });
     } catch {
-      toast({ variant: "destructive", title: _("خطأ في الحفظ", "Save Error", "Erreur d'enregistrement") });
+      toast({ variant: "destructive", title: t("save_error") });
     } finally {
       setIsSaving(false);
     }
   };
-
-  const openAddModal = () => { setEditingRule(null); setModalOpen(true); };
-  const openEditModal = (rule: InviteRule) => { setEditingRule(rule); setModalOpen(true); };
+  const openAddModal = () => {
+    setEditingRule(null);
+    setModalOpen(true);
+  };
+  const openEditModal = (rule: InviteRule) => {
+    setEditingRule(rule);
+    setModalOpen(true);
+  };
   const handleModalSave = (rule: InviteRule) => {
-    setCfg(c => {
-      const exists = c.inviteRoles.find(r => r.id === rule.id);
+    setCfg((c) => {
+      const exists = c.inviteRoles.find((r) => r.id === rule.id);
       return exists
-        ? { ...c, inviteRoles: c.inviteRoles.map(r => (r.id === rule.id ? rule : r)) }
+        ? {
+            ...c,
+            inviteRoles: c.inviteRoles.map((r) =>
+              r.id === rule.id ? rule : r,
+            ),
+          }
         : { ...c, inviteRoles: [...c.inviteRoles, rule] };
     });
   };
-  const removeInviteRule = (id: string) => setCfg(c => ({ ...c, inviteRoles: c.inviteRoles.filter(r => r.id !== id) }));
-
-  if (isLoading) return <PageShell maxWidth="xl" loading />;
-
+  const removeInviteRule = (id: string) =>
+    setCfg((c) => ({
+      ...c,
+      inviteRoles: c.inviteRoles.filter((r) => r.id !== id),
+    }));
+  if (isLoading) return <PageShell loading />;
   const rtl = lang === "ar";
-
   return (
-    <PageShell maxWidth="xl">
+    <PageShell>
+      {" "}
       <PageHeader
-        title={_("الرتب التلقائية", "Auto Role", "Rôles Automatiques")}
-        description={_("رتب تُمنح تلقائياً عند الانضمام", "Roles granted automatically on join", "Rôles attribués automatiquement")}
+        title={t("auto_role")}
+        description={t("roles_granted_automatically_on")}
         icon={<Shield className="w-5 h-5" />}
-      />
-
-      {readOnly && <ReadOnlyBanner />}
-
-      <SectionCard
-        title={_("رتب البشر", "Human Roles", "Rôles des Utilisateurs")}
-        description={_("تُضاف تلقائياً لكل عضو بشري جديد", "Added automatically to every new human member", "Ajouté automatiquement à chaque nouvel utilisateur")}
-        icon={<Users className="w-[18px] h-[18px]" />}
-        iconColor="#4ade80"
-        accent={cfg.humanRoles.length > 0}
-      >
-        <RolePicker
-          allRoles={allRoles}
-          selectedIds={cfg.humanRoles}
-          onChange={ids => setCfg(c => ({ ...c, humanRoles: ids }))}
-          placeholder={_("اختر رتبة أو أكثر...", "Select one or more roles...", "Sélectionnez un ou plusieurs rôles...")}
-          disabled={readOnly}
-        />
-      </SectionCard>
-
-      <SectionCard
-        title={_("رتب البوتات", "Bot Roles", "Rôles des Bots")}
-        description={_("تُضاف تلقائياً لكل بوت جديد", "Added automatically to every new bot", "Ajouté automatiquement à chaque nouveau bot")}
-        icon={<Bot className="w-[18px] h-[18px]" />}
-        iconColor="#5865f2"
-      >
-        <RolePicker
-          allRoles={allRoles}
-          selectedIds={cfg.botRoles}
-          onChange={ids => setCfg(c => ({ ...c, botRoles: ids }))}
-          placeholder={_("اختر رتبة أو أكثر...", "Select one or more roles...", "Sélectionnez un ou plusieurs rôles...")}
-          disabled={readOnly}
-        />
-      </SectionCard>
-
+      />{" "}
+      {readOnly && <ReadOnlyBanner />}{" "}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {" "}
+        <SectionCard
+          title={t("human_roles")}
+          description={t("added_automatically_to_every")}
+          icon={<Users className="w-[18px] h-[18px]" />}
+          iconColor="#4ade80"
+          accent={cfg.humanRoles.length > 0}
+        >
+          {" "}
+          <RolePicker
+            allRoles={allRoles}
+            selectedIds={cfg.humanRoles}
+            onChange={(ids) => setCfg((c) => ({ ...c, humanRoles: ids }))}
+            placeholder={t("select_one_or_more")}
+            disabled={readOnly}
+          />{" "}
+        </SectionCard>{" "}
+        <SectionCard
+          title={t("bot_roles")}
+          description={t("added_automatically_to_every_1")}
+          icon={<Bot className="w-[18px] h-[18px]" />}
+          iconColor="#5865f2"
+        >
+          {" "}
+          <RolePicker
+            allRoles={allRoles}
+            selectedIds={cfg.botRoles}
+            onChange={(ids) => setCfg((c) => ({ ...c, botRoles: ids }))}
+            placeholder={t("select_one_or_more")}
+            disabled={readOnly}
+          />{" "}
+        </SectionCard>{" "}
+      </div>{" "}
       <SectionCard accent={cfg.restoreRoles}>
+        {" "}
         <SettingRow
-          label={_("استرجاع الرتب", "Restore Roles", "Restaurer les Rôles")}
-          hint={_("إذا رجع عضو يُعاد له رتبه تلقائياً", "Members rejoining get their roles back", "Les membres qui reviennent récupèrent leurs rôles")}
-          icon={<RotateCcw className="w-[18px] h-[18px]" style={{ color: cfg.restoreRoles ? "#22c55e" : colors.sub }} />}
+          label={t("restore_roles")}
+          hint={t("members_rejoining_get_their")}
+          icon={
+            <RotateCcw
+              className="w-[18px] h-[18px]"
+              style={{ color: cfg.restoreRoles ? "#22c55e" : colors.sub }}
+            />
+          }
           iconColor={cfg.restoreRoles ? "#22c55e" : colors.sub}
         >
+          {" "}
           <Switch
             checked={cfg.restoreRoles}
-            onCheckedChange={v => setCfg(c => ({ ...c, restoreRoles: v }))}
+            onCheckedChange={(v) => setCfg((c) => ({ ...c, restoreRoles: v }))}
             disabled={readOnly}
-          />
-        </SettingRow>
-      </SectionCard>
-
+          />{" "}
+        </SettingRow>{" "}
+      </SectionCard>{" "}
       <SectionCard
-        title={_("رتبة حسب رابط الدعوة", "Invite-Based Roles", "Rôles par Invitation")}
-        description={_("رتب حسب رابط الدعوة المستخدم", "Assign roles based on invite link", "Attribuer des rôles en fonction du lien d'invitation")}
+        title={t("invitebased_roles")}
+        description={t("assign_roles_based_on")}
         icon={<Link2 className="w-[18px] h-[18px]" />}
         iconColor="#f59e0b"
         accent={cfg.inviteRoles.length > 0}
@@ -149,69 +189,144 @@ export default function AutoRolePage() {
               className="flex items-center gap-1.5 h-8 rounded-xl px-3 text-xs font-semibold transition-all active:scale-95"
               style={{ background: `${O}12`, color: O }}
             >
-              <Plus className="w-3.5 h-3.5" />
-              {_("إضافة", "Add", "Ajouter")}
+              {" "}
+              <Plus className="w-3.5 h-3.5" /> {t("add_1")}{" "}
             </button>
           )
         }
       >
+        {" "}
         {cfg.inviteRoles.length === 0 ? (
-          <div className="text-center py-8 rounded-2xl" style={{ border: `1px dashed ${colors.border}` }}>
-            <Link2 className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: colors.sub }} />
+          <div
+            className="text-center py-8 rounded-2xl"
+            style={{ border: `1px dashed ${colors.border}` }}
+          >
+            {" "}
+            <Link2
+              className="w-8 h-8 mx-auto mb-2 opacity-30"
+              style={{ color: colors.sub }}
+            />{" "}
             <p className="text-xs" style={{ color: colors.sub }}>
-              {_("اضغط إضافة لإنشاء قاعدة", "Click Add to create a rule", "Cliquez sur Ajouter pour créer une règle")}
-            </p>
+              {" "}
+              {t("click_add_to_create_1")}{" "}
+            </p>{" "}
           </div>
         ) : (
           <div className="space-y-2">
-            {cfg.inviteRoles.map(rule => {
-              const assignedRoles = allRoles.filter(r => rule.roles.includes(r.id));
+            {" "}
+            {cfg.inviteRoles.map((rule) => {
+              const assignedRoles = allRoles.filter((r) =>
+                rule.roles.includes(r.id),
+              );
               return (
                 <div
                   key={rule.id}
                   className={`p-4 rounded-2xl transition-all ${readOnly ? "" : "cursor-pointer hover:shadow-md active:scale-[0.99]"}`}
-                  style={{ background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)", border: `1px solid ${colors.border}` }}
+                  style={{
+                    background: isDark
+                      ? "rgba(255,255,255,0.04)"
+                      : "rgba(0,0,0,0.03)",
+                    border: `1px solid ${colors.border}`,
+                  }}
                   onClick={() => !readOnly && openEditModal(rule)}
                 >
-                  <div className={`flex items-center justify-between mb-2 ${rtl ? "flex-row-reverse" : ""}`}>
+                  {" "}
+                  <div
+                    className={`flex items-center justify-between mb-2 ${rtl ? "flex-row-reverse" : ""}`}
+                  >
+                    {" "}
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: `${O}12`, color: O }}>#{rule.code || "—"}</span>
-                      {rule.label && <span className="text-xs font-medium" style={{ color: colors.sub }}>{rule.label}</span>}
-                    </div>
+                      {" "}
+                      <span
+                        className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                        style={{ background: `${O}12`, color: O }}
+                      >
+                        #{rule.code || "—"}
+                      </span>{" "}
+                      {rule.label && (
+                        <span
+                          className="text-xs font-medium"
+                          style={{ color: colors.sub }}
+                        >
+                          {rule.label}
+                        </span>
+                      )}{" "}
+                    </div>{" "}
                     {!readOnly && (
                       <div className="flex items-center gap-1">
-                        <button type="button" onClick={e => { e.stopPropagation(); openEditModal(rule); }} className="p-1.5 rounded-lg opacity-50 hover:opacity-100 transition-all hover:bg-white/10">
-                          <Pencil className="w-3 h-3" style={{ color: colors.sub }} />
-                        </button>
-                        <button type="button" onClick={e => { e.stopPropagation(); removeInviteRule(rule.id); }} className="p-1.5 rounded-lg opacity-50 hover:opacity-100 transition-all hover:bg-red-500/10">
-                          <Trash2 className="w-3 h-3" style={{ color: "#ef4444" }} />
-                        </button>
+                        {" "}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditModal(rule);
+                          }}
+                          className="p-1.5 rounded-lg opacity-50 hover:opacity-100 transition-all hover:bg-white/10"
+                        >
+                          {" "}
+                          <Pencil
+                            className="w-3 h-3"
+                            style={{ color: colors.sub }}
+                          />{" "}
+                        </button>{" "}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeInviteRule(rule.id);
+                          }}
+                          className="p-1.5 rounded-lg opacity-50 hover:opacity-100 transition-all hover:bg-red-500/10"
+                        >
+                          {" "}
+                          <Trash2
+                            className="w-3 h-3"
+                            style={{ color: "#ef4444" }}
+                          />{" "}
+                        </button>{" "}
                       </div>
-                    )}
-                  </div>
+                    )}{" "}
+                  </div>{" "}
                   {assignedRoles.length > 0 ? (
-                    <div className={`flex flex-wrap gap-1.5 ${rtl ? "justify-start flex-row-reverse" : ""}`}>
-                      {assignedRoles.map(r => (
-                        <span key={r.id} className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold" style={{ background: `${roleColor(r.color)}18`, color: roleColor(r.color), border: `1px solid ${roleColor(r.color)}30` }}>
-                          {r.name}
+                    <div
+                      className={`flex flex-wrap gap-1.5 ${rtl ? "justify-start flex-row-reverse" : ""}`}
+                    >
+                      {" "}
+                      {assignedRoles.map((r) => (
+                        <span
+                          key={r.id}
+                          className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold"
+                          style={{
+                            background: `${roleColor(r.color)}18`,
+                            color: roleColor(r.color),
+                            border: `1px solid ${roleColor(r.color)}30`,
+                          }}
+                        >
+                          {" "}
+                          {r.name}{" "}
                         </span>
-                      ))}
+                      ))}{" "}
                     </div>
                   ) : (
-                    <p className="text-[10px]" style={{ color: colors.sub }}>{_("لم تختر رتباً بعد", "No roles selected", "Aucun rôle sélectionné")}</p>
-                  )}
+                    <p className="text-[10px]" style={{ color: colors.sub }}>
+                      {t("no_roles_selected")}
+                    </p>
+                  )}{" "}
                 </div>
               );
-            })}
+            })}{" "}
           </div>
-        )}
-      </SectionCard>
-
+        )}{" "}
+      </SectionCard>{" "}
       {!readOnly && (
         <SaveBar dirty={hasChanges} saving={isSaving} onSave={handleSave} />
-      )}
-
-      <InviteRuleModal open={modalOpen} onClose={() => setModalOpen(false)} onSave={handleModalSave} initial={editingRule} allRoles={allRoles} />
+      )}{" "}
+      <InviteRuleModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSave={handleModalSave}
+        initial={editingRule}
+        allRoles={allRoles}
+      />{" "}
     </PageShell>
   );
 }

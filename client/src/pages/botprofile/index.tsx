@@ -10,38 +10,39 @@ import { api } from "@/lib/api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { ImageUploader } from "@/components/ui/image-uploader";
-import { PageShell, PageHeader, SectionCard, SaveBar } from "@/components/dashboard";
+import { SectionCard } from "@/components/ui/section-card";
+import { PageShell, PageHeader, SaveBar } from "@/components/dashboard";
 import { useDirtyState } from "@/hooks/useDirtyState";
-
 export default function BotProfile() {
   const { isDark, colors } = useAppTheme();
-  const { isAr, _, lang } = useTranslation();
+  const { isAr, t, lang } = useTranslation();
   const { guildId } = useParams<{ guildId: string }>();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_botprofile");
   const { toast } = useToast();
-
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(true);
   const [showProModal, setShowProModal] = useState(false);
   const [accessChecked, setAccessChecked] = useState(false);
-
   const [botName, setBotName] = useState("Drox");
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarBase64, setAvatarBase64] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [initialName, setInitialName] = useState<string | null>(null);
-
-  const form = useMemo(() => ({ name: botName, avatar: avatarBase64 }), [botName, avatarBase64]);
+  const form = useMemo(
+    () => ({ name: botName, avatar: avatarBase64 }),
+    [botName, avatarBase64],
+  );
   const initialForm = useMemo(
     () => (initialName === null ? null : { name: initialName, avatar: null }),
     [initialName],
   );
   const { dirty, commit } = useDirtyState(form, initialForm);
-
-  const isMaxSub = !!subscription && subscription.status === "active" && subscription.plan === "max_monthly";
-
+  const isMaxSub =
+    !!subscription &&
+    subscription.status === "active" &&
+    subscription.plan === "max_monthly";
   useEffect(() => {
     const fetchSubscription = async () => {
       if (!guildId) return;
@@ -49,23 +50,26 @@ export default function BotProfile() {
       try {
         const res = await api.get(`/subscriptions/${guildId}`);
         setSubscription(res.data.subscription);
-      } catch { setSubscription(null); } finally {
+      } catch {
+        setSubscription(null);
+      } finally {
         setLoadingSub(false);
         setAccessChecked(true);
       }
     };
     fetchSubscription();
   }, [guildId]);
-
   useEffect(() => {
     if (accessChecked && !isMaxSub) {
       setShowProModal(true);
     }
   }, [accessChecked, isMaxSub]);
-
   useEffect(() => {
     const fetchProfile = async () => {
-      if (!guildId || !isMaxSub) { doneLoading(setIsLoading, Date.now()); return; }
+      if (!guildId || !isMaxSub) {
+        doneLoading(setIsLoading, Date.now());
+        return;
+      }
       const loadStart = Date.now();
       try {
         const res = await api.get(`/botprofile/${guildId}`);
@@ -74,11 +78,13 @@ export default function BotProfile() {
         setBotName(name);
         setAvatarPreview(p?.avatar || null);
         setInitialName(name);
-      } catch {} finally { doneLoading(setIsLoading, loadStart); }
+      } catch {
+      } finally {
+        doneLoading(setIsLoading, loadStart);
+      }
     };
     if (!loadingSub) fetchProfile();
   }, [guildId, isMaxSub, loadingSub]);
-
   const handleSave = async () => {
     if (!guildId || !isMaxSub) return;
     setIsSaving(true);
@@ -91,116 +97,144 @@ export default function BotProfile() {
       if (errs.length > 0) {
         toast({
           variant: "destructive",
-          title: _("تم الحفظ جزئياً", "Partially Saved"),
-          description: _(`فشل تطبيق: ${errs.join(", ")} على Discord. Discord قد يحد من تغيير الصورة كل 10 دقائق.`, `Failed to apply: ${errs.join(", ")} on Discord. Discord may rate-limit avatar changes every 10 minutes.`),
+          title: t("partially_saved"),
+          description: t("failed_to_apply", { errs: errs.join(", ") }),
         });
       } else {
-        toast({ title: _("تم الحفظ وتطبيق التغييرات", "Saved & Applied") });
+        toast({ title: t("saved_applied") });
       }
       setAvatarBase64(null);
       setInitialName(botName);
       commit({ name: botName, avatar: null });
     } catch {
-      toast({ variant: "destructive", title: _("خطأ في الحفظ", "Save Error") });
-    } finally { setIsSaving(false); }
+      toast({ variant: "destructive", title: t("save_error") });
+    } finally {
+      setIsSaving(false);
+    }
   };
-
-  if (isMaxSub && isLoading) return <PageShell maxWidth="xl" loading />;
-
+  if (isMaxSub && isLoading) return <PageShell loading />;
   return (
-    <PageShell maxWidth="xl">
+    <PageShell>
+      {" "}
       <PageHeader
         icon={<Bot className="w-5 h-5" />}
-        title={_("ملف البوت", "Bot Profile")}
-        description={_("خصّص شكل البوت داخل هذا السيرفر.", "Customize how the bot appears inside this server.")}
-      />
-
-      {readOnly && <ReadOnlyBanner />}
-
-      {/* Access gate */}
+        title={t("bot_profile")}
+        description={t("customize_how_the_bot")}
+      />{" "}
+      {readOnly && <ReadOnlyBanner />} {/* Access gate */}{" "}
       {accessChecked && !isMaxSub && (
         <SectionCard>
+          {" "}
           <div className="space-y-4 text-center">
+            {" "}
             <div className="flex justify-center">
-              <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: "rgba(124,58,237,0.1)", border: "1px solid rgba(124,58,237,0.2)" }}>
-                <Lock className="w-7 h-7" style={{ color: "#7c3aed" }} />
-              </div>
-            </div>
+              {" "}
+              <div
+                className="w-14 h-14 rounded-2xl flex items-center justify-center"
+                style={{
+                  background: "rgba(124,58,237,0.1)",
+                  border: "1px solid rgba(124,58,237,0.2)",
+                }}
+              >
+                {" "}
+                <Lock className="w-7 h-7" style={{ color: "#7c3aed" }} />{" "}
+              </div>{" "}
+            </div>{" "}
             <div>
-              <h3 className="font-semibold text-base">{_("هذه الصفحة محمية", "This Page is Locked")}</h3>
+              {" "}
+              <h3 className="font-semibold text-base">
+                {t("this_page_is_locked")}
+              </h3>{" "}
               <p className="text-sm mt-1" style={{ color: colors.sub }}>
-                {_("تحتاج اشتراك MAX للوصول إلى هذه الميزة.", "You need a MAX subscription to access this feature.")}
-              </p>
-            </div>
+                {" "}
+                {t("you_need_a_max")}{" "}
+              </p>{" "}
+            </div>{" "}
             <button
               onClick={() => setShowProModal(true)}
               className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white"
-              style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}
+              style={{
+                background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
+              }}
             >
-              {_("الترقية إلى MAX", "Upgrade to MAX")}
-            </button>
-          </div>
+              {" "}
+              {t("upgrade_to_max")}{" "}
+            </button>{" "}
+          </div>{" "}
         </SectionCard>
-      )}
-
-      {/* Content (shown only for MAX) */}
+      )}{" "}
+      {/* Content (shown only for MAX) - P4: Settings in 2-col grid */}{" "}
       {isMaxSub && (
         <>
-          <SectionCard
-            title={_("صورة البوت", "Bot Avatar")}
-            description={_("رفع صورة بروفايل مخصصة للسيرفر.", "Upload a custom profile picture for this server.")}
+          {" "}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {" "}
+            <SectionCard
+              title={t("bot_avatar")}
+              description={t("upload_a_custom_profile")}
+            >
+              {" "}
+              <ImageUploader
+                asBase64
+                value={avatarPreview || ""}
+                onChange={(val) => {
+                  setAvatarPreview(val);
+                  setAvatarBase64(val);
+                }}
+                placeholder={t("upload_bot_avatar")}
+              />{" "}
+            </SectionCard>{" "}
+            <SectionCard
+              title={t("bot_name")}
+              description={t("the_name_the_bot")}
+            >
+              {" "}
+              <input
+                type="text"
+                value={botName}
+                onChange={(e) => setBotName(e.target.value)}
+                placeholder="Drox"
+                maxLength={32}
+                className={`w-full h-12 rounded-xl px-4 text-sm outline-none transition-all ${isAr ? "text-right" : "text-left"}`}
+                style={{
+                  background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0",
+                  border: `1px solid ${colors.border}`,
+                  color: colors.text,
+                }}
+              />{" "}
+              <p className="text-xs mt-2" style={{ color: colors.sub }}>
+                {botName.length}/32
+              </p>{" "}
+            </SectionCard>{" "}
+          </div>{" "}
+          {/* Info Card */}{" "}
+          <div
+            className="p-4 rounded-2xl"
+            style={{
+              background: "rgba(124,58,237,0.06)",
+              border: "1px solid rgba(124,58,237,0.15)",
+            }}
+            dir={isAr ? "rtl" : "ltr"}
           >
-            <ImageUploader
-              asBase64
-              value={avatarPreview || ""}
-              onChange={(val) => {
-                setAvatarPreview(val);
-                setAvatarBase64(val);
-              }}
-              placeholder={_("رفع صورة البوت", "Upload Bot Avatar")}
-            />
-          </SectionCard>
-
-          <SectionCard
-            title={_("اسم البوت", "Bot Name")}
-            description={_("الاسم الذي يظهر به البوت في هذا السيرفر.", "The name the bot displays in this server.")}
-          >
-            <input
-              type="text"
-              value={botName}
-              onChange={(e) => setBotName(e.target.value)}
-              placeholder="Drox"
-              maxLength={32}
-              className={`w-full h-12 rounded-xl px-4 text-sm outline-none transition-all ${isAr ? "text-right" : "text-left"}`}
-              style={{ background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0", border: `1px solid ${colors.border}`, color: colors.text }}
-            />
-            <p className="text-xs mt-2" style={{ color: colors.sub }}>{botName.length}/32</p>
-          </SectionCard>
-
-          {/* Info Card */}
-          <div className="p-4 rounded-2xl" style={{ background: "rgba(124,58,237,0.06)", border: "1px solid rgba(124,58,237,0.15)" }} dir={isAr ? "rtl" : "ltr"}>
+            {" "}
             <p className="text-xs" style={{ color: "#a78bfa" }}>
-              {_(
-                "الاسم والصورة يُطبّقان داخل هذا السيرفر فقط ولا يؤثران على الملف الشخصي العالمي للبوت.",
-                "Name and avatar are applied inside this server only and do not affect the bot's global profile.",
-              )}
-            </p>
-          </div>
+              {" "}
+              {t("name_and_avatar_are")}{" "}
+            </p>{" "}
+          </div>{" "}
         </>
-      )}
-
+      )}{" "}
       {isMaxSub && !readOnly && (
         <SaveBar dirty={dirty} onSave={handleSave} saving={isSaving} />
-      )}
-
+      )}{" "}
       {showProModal && (
         <ProModal
           lang={lang}
           onClose={() => setShowProModal(false)}
           planType="MAX"
-          accessDeniedPage={_("ملف البوت", "Bot Profile")}
+          accessDeniedPage={t("bot_profile")}
         />
-      )}
+      )}{" "}
     </PageShell>
   );
 }

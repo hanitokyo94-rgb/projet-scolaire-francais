@@ -27,11 +27,14 @@ export const opCosts = pgTable("op_costs", {
 // ─────────────────────────────────────────
 // Model Cost Tiers (multipliers, admin-editable)
 // tiers: lite ×1 | standard ×1.5 | pro ×2 | ultra ×3
+// Each tier can be mapped to specific models from Model Registry
 // ─────────────────────────────────────────
 export const modelTiers = pgTable("model_tiers", {
   tier: text("tier").primaryKey(),
   multiplier: numeric("multiplier", { precision: 6, scale: 3 }).notNull().default("1"),
   label: text("label"),
+  primaryModelId: text("primary_model_id"),      // maps to aiModels.id
+  fallbackModelId: text("fallback_model_id"),    // maps to aiModels.id
   sortOrder: integer("sort_order").default(0),
 });
 
@@ -76,9 +79,9 @@ export const discountRedemptions = pgTable("discount_redemptions", {
   userId: text("user_id"),
   guildId: text("guild_id"),
   usedAt: timestamp("used_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  codeIdx: index().on(t.code),
-  guildIdx: index().on(t.guildId),
+}, (item) => ({
+  codeIdx: index().on(item.code),
+  guildIdx: index().on(item.guildId),
 }));
 
 // ─────────────────────────────────────────
@@ -91,9 +94,9 @@ export const creditCodeRedemptions = pgTable("credit_code_redemptions", {
   userId: text("user_id"),
   guildId: text("guild_id"),
   redeemedAt: timestamp("redeemed_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  codeIdx: index().on(t.code),
-  guildIdx: index().on(t.guildId),
+}, (item) => ({
+  codeIdx: index().on(item.code),
+  guildIdx: index().on(item.guildId),
 }));
 
 // ─────────────────────────────────────────
@@ -105,6 +108,6 @@ export const dataTransfers = pgTable("data_transfers", {
   toGuildId: text("to_guild_id").notNull(),
   userId: text("user_id"),
   transferredAt: timestamp("transferred_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  fromIdx: index().on(t.fromGuildId, t.transferredAt),
+}, (item) => ({
+  fromIdx: index().on(item.fromGuildId, item.transferredAt),
 }));

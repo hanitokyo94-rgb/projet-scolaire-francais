@@ -16,9 +16,9 @@ export const levels = pgTable("levels", {
   lastTextMsg: bigint("last_text_msg", { mode: "number" }).default(0),
   lastReaction: bigint("last_reaction", { mode: "number" }).default(0),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  pk: primaryKey({ columns: [t.guildId, t.userId] }),
-  leaderboardIdx: index().on(t.guildId, t.xp),
+}, (item) => ({
+  pk: primaryKey({ columns: [item.guildId, item.userId] }),
+  leaderboardIdx: index().on(item.guildId, item.xp),
 }));
 
 export const setupLevels = pgTable("setup_levels", {
@@ -42,8 +42,8 @@ export const tickets = pgTable("tickets", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   closedAt: timestamp("closed_at", { withTimezone: true }),
   transcriptKey: text("transcript_key"),
-}, (t) => ({
-  guildStatusIdx: index().on(t.guildId, t.status),
+}, (item) => ({
+  guildStatusIdx: index().on(item.guildId, item.status),
 }));
 
 export const ticketSettings = pgTable("ticket_settings", {
@@ -78,8 +78,8 @@ export const customActions = pgTable("custom_actions", {
   config: jsonb("config").notNull(),
   enabled: boolean("enabled").default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  guildIdx: index().on(t.guildId),
+}, (item) => ({
+  guildIdx: index().on(item.guildId),
 }));
 
 export const autoroles = pgTable("autoroles", {
@@ -94,8 +94,8 @@ export const warns = pgTable("warns", {
   moderatorId: text("moderator_id").notNull(),
   reason: text("reason"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  userIdx: index().on(t.guildId, t.userId, t.createdAt),
+}, (item) => ({
+  userIdx: index().on(item.guildId, item.userId, item.createdAt),
 }));
 
 export const redeemCodes = pgTable("redeem_codes", {
@@ -115,8 +115,8 @@ export const characterPersonas = pgTable("character_personas", {
   config: jsonb("config").notNull(),
   createdBy: text("created_by"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  guildIdx: index().on(t.guildId),
+}, (item) => ({
+  guildIdx: index().on(item.guildId),
 }));
 
 export const cloudJsonDocuments = pgTable("cloud_json_documents", {
@@ -124,9 +124,9 @@ export const cloudJsonDocuments = pgTable("cloud_json_documents", {
   key: text("key").notNull(),
   data: jsonb("data").notNull().default(sql`'{}'::jsonb`),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  pk: primaryKey({ columns: [t.namespace, t.key] }),
-  namespaceIdx: index().on(t.namespace),
+}, (item) => ({
+  pk: primaryKey({ columns: [item.namespace, item.key] }),
+  namespaceIdx: index().on(item.namespace),
 }));
 
 export const streamingSubscriptions = pgTable("streaming_subscriptions", {
@@ -140,6 +140,6 @@ export const streamingSubscriptions = pgTable("streaming_subscriptions", {
   customEmbed: jsonb("custom_embed"),
   active: boolean("active").default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  uniq: uniqueIndex().on(t.guildId, t.platform, t.channelExternalId),
+}, (item) => ({
+  uniq: uniqueIndex().on(item.guildId, item.platform, item.channelExternalId),
 }));

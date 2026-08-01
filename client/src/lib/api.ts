@@ -7,7 +7,7 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  config.headers = config.headers ?? {};
+  config.headers = config.headers || ({} as any);
   Object.assign(config.headers, authHeaders());
   return config;
 });

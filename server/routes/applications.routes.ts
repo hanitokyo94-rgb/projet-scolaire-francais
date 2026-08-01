@@ -4,6 +4,7 @@ import { requireDashboardPermission } from "../middleware/require-dashboard-perm
 import { repos } from "../../shared/repos/registry.js";
 import { auditGuildAction } from "../lib/audit.js";
 import { mergeApplicationsConfig } from "../../shared/config/applications-defaults.js";
+import { resolveGuildPlan, isWithinPanelLimit } from "../../shared/entitlements.js";
 
 export function registerApplicationsRoutes(app: Express): void {
   // Read per-guild applications config
@@ -32,6 +33,22 @@ export function registerApplicationsRoutes(app: Express): void {
       try {
         const { guildId, settings } = req.body;
         if (!guildId) return res.status(400).json({ error: "Missing guildId" });
+
+        // Phase 4: gate on application panel limit when adding new panels (dark-launched)
+        const stored = (await repos.jsonDocumentRepo.getOrDefault("applications", guildId, {})) as Record<string, any>;
+        const oldPanels = Array.isArray(stored.panels) ? stored.panels : [];
+        const newPanels = Array.isArray(settings.panels) ? settings.panels : [];
+        if (newPanels.length > oldPanels.length) {
+          const plan = await resolveGuildPlan(guildId);
+          const { allowed, limit } = await isWithinPanelLimit(plan, "applicationPanel", newPanels.length - 1);
+          if (!allowed) {
+            return res.status(403).json({
+              error: "PLAN_LIMIT_REACHED",
+              message: `Your plan allows up to ${limit} application panel(s). Upgrade to add more.`,
+              limit,
+            });
+          }
+        }
 
         const config = mergeApplicationsConfig({ ...settings, updatedAt: new Date().toISOString() });
         await repos.jsonDocumentRepo.save("applications", guildId, config);

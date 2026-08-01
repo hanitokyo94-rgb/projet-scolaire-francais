@@ -87,8 +87,8 @@ export async function seedBilling(): Promise<void> {
     { tier: "pro",      multiplier: "2",   label: "Pro",      sortOrder: 2 },
     { tier: "ultra",    multiplier: "3",   label: "Ultra",    sortOrder: 3 },
   ];
-  const existingTiers = new Set((await db.select().from(modelTiers)).map((t: any) => t.tier));
-  const missingTiers = desiredTiers.filter((t) => !existingTiers.has(t.tier));
+  const existingTiers = new Set((await db.select().from(modelTiers)).map((item: any) => item.tier));
+  const missingTiers = desiredTiers.filter((item) => !existingTiers.has(item.tier));
   if (missingTiers.length) await db.insert(modelTiers).values(missingTiers as any).onConflictDoNothing();
 
   // Top-up packages
@@ -112,6 +112,7 @@ export async function seedBilling(): Promise<void> {
     { key: "trial.allowReactivation", value: "false" },
     { key: "transfer.cooldownDays",  value: "14" },
     { key: "balance.lowThreshold",   value: "1" },
+    { key: "billing.enforce",        value: "false" },
   ];
   const existingCfg = new Set((await db.select().from(botGlobalConfig)).map((c: any) => c.key));
   const missingCfg = desiredConfig.filter((c) => !existingCfg.has(c.key));

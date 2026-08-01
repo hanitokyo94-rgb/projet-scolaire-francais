@@ -10,11 +10,10 @@ function getUsageEventModel(): any {
 
 export class MongoUsageRepo implements IUsageRepo {
   async get(guildId: GuildId): Promise<unknown | null> {
-    // Return a summary object of recent usage for the guild
+    // Return all usage events for the guild (no limit for analytics accuracy)
     const docs = await getUsageEventModel()
       .find({ guildId })
       .sort({ timestamp: -1 })
-      .limit(100)
       .lean();
     return docs.length ? { guildId, events: docs } : null;
   }
@@ -29,11 +28,21 @@ export class MongoUsageRepo implements IUsageRepo {
       inputTokens: d.inputTokens,
       outputTokens: d.outputTokens,
       costMicroCredits: d.costMicroCredits,
+      balanceBefore: d.balanceBefore,
+      balanceAfter: d.balanceAfter,
       durationMs: d.durationMs,
       success: d.success !== false,
       errorCode: d.errorCode,
       metadata: d.metadata,
       timestamp: d.timestamp ? new Date(d.timestamp as string) : new Date(),
     });
+  }
+
+  async getByGuild(guildId: GuildId, limit?: number): Promise<unknown[]> {
+    const q = getUsageEventModel().find({ guildId }).sort({ timestamp: -1 });
+    if (limit) {
+      q.limit(limit);
+    }
+    return q.lean();
   }
 }

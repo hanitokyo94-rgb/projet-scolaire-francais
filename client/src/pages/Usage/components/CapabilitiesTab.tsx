@@ -1,25 +1,42 @@
 import { MiniSparkline } from "../constants";
-import { ChevronRight, ArrowLeft, MessageSquare, Image, Zap, Users, UserMinus } from "lucide-react";
-
+import {
+  ChevronRight,
+  ArrowLeft,
+  MessageSquare,
+  Image,
+  Zap,
+  Users,
+  UserMinus,
+} from "lucide-react";
 interface Props {
   isAr: boolean;
-  categoryCounts: { aiChat: number; imageGen: number; actions: number; joins: number; leaves: number };
+  categoryCounts: {
+    aiChat: number;
+    imageGen: number;
+    actions: number;
+    joins: number;
+    leaves: number;
+  };
   totalActions: number;
   serverStats: { joins: number; leaves: number; agent_uses: number };
   rawChart: any[];
   colors: { sub: string; text: string; border: string };
   border: string;
 }
-
 const ForwardArrow = ({ isAr }: { isAr: boolean }) => {
   const Icon = isAr ? ArrowLeft : ChevronRight;
   return <Icon className="w-4 h-4" />;
 };
-
-export function CapabilitiesTab({ isAr, categoryCounts, totalActions, serverStats, rawChart, colors }: Props) {
+export function CapabilitiesTab({
+  isAr,
+  categoryCounts,
+  totalActions,
+  serverStats,
+  rawChart,
+  colors,
+}: Props) {
   const ForwardIcon = isAr ? ArrowLeft : ChevronRight;
   const subText = colors.sub;
-
   const capabilities = [
     {
       icon: <MessageSquare className="w-4 h-4" />,
@@ -27,7 +44,7 @@ export function CapabilitiesTab({ isAr, categoryCounts, totalActions, serverStat
       sublabel: "AI Chat",
       count: categoryCounts.aiChat,
       total: totalActions,
-      color: "#E8380D",
+      color: "#006bff",
       spark: rawChart.slice(-8).map((x: any) => x.agent_uses || 0),
       detail: `${categoryCounts.aiChat} محادثة`,
     },
@@ -72,32 +89,53 @@ export function CapabilitiesTab({ isAr, categoryCounts, totalActions, serverStat
       detail: `${serverStats.leaves} عضو`,
     },
   ];
-
   return (
-    <div className="space-y-0 border rounded-xl overflow-hidden" style={{ borderColor: colors.border }}>
+    <div
+      className="space-y-0 border rounded-xl overflow-hidden"
+      style={{ borderColor: colors.border }}
+    >
+      {" "}
       {capabilities.map((cap, i, arr) => (
-        <div key={i} className="flex items-center justify-between px-5 py-4 cursor-pointer transition-colors"
-          style={{ borderBottom: i < arr.length - 1 ? `1px solid ${colors.border}` : "none" }}
-          data-testid={`capability-row-${i}`}>
+        <div
+          key={i}
+          className="flex items-center justify-between px-5 py-4 cursor-pointer transition-colors"
+          style={{
+            borderBottom:
+              i < arr.length - 1 ? `1px solid ${colors.border}` : "none",
+          }}
+          data-testid={`capability-row-${i}`}
+        >
+          {" "}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-              style={{ background: cap.color + "20", color: cap.color }}>
-              {cap.icon}
-            </div>
+            {" "}
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+              style={{ background: cap.color + "20", color: cap.color }}
+            >
+              {" "}
+              {cap.icon}{" "}
+            </div>{" "}
             <div>
-              <p className="text-sm font-medium">{cap.label}</p>
+              {" "}
+              <p className="text-sm font-medium">{cap.label}</p>{" "}
               <div className="flex items-center gap-3 mt-0.5">
-                <span className="text-xs" style={{ color: cap.color }}>■</span>
-                <span className="text-xs" style={{ color: subText }}>{cap.detail}</span>
-              </div>
-            </div>
-          </div>
+                {" "}
+                <span className="text-xs" style={{ color: cap.color }}>
+                  ■
+                </span>{" "}
+                <span className="text-xs" style={{ color: subText }}>
+                  {cap.detail}
+                </span>{" "}
+              </div>{" "}
+            </div>{" "}
+          </div>{" "}
           <div className="flex items-center gap-6">
-            <MiniSparkline data={cap.spark} color={cap.color} />
-            <ForwardIcon className="w-4 h-4" style={{ color: subText }} />
-          </div>
+            {" "}
+            <MiniSparkline data={cap.spark} color={cap.color} />{" "}
+            <ForwardIcon className="w-4 h-4" style={{ color: subText }} />{" "}
+          </div>{" "}
         </div>
-      ))}
+      ))}{" "}
     </div>
   );
 }

@@ -28,7 +28,7 @@ export async function recordScheduledTaskResult(
 ): Promise<void> {
   if (!guildId || !taskId || !result) return;
   const tasks = await loadTasks(guildId);
-  const idx = tasks.findIndex((t) => t.id === taskId);
+  const idx = tasks.findIndex((item) => item.id === taskId);
   if (idx < 0) return;
   tasks[idx] = {
     ...tasks[idx],
@@ -43,7 +43,7 @@ export function registerSchedulerRoutes(app: Express): void {
   app.get("/api/scheduler/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
-      const tasks = (await loadTasks(guildId)).map((t) => normalizeTask(t));
+      const tasks = (await loadTasks(guildId)).map((item) => normalizeTask(item));
       res.json(tasks);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -66,7 +66,7 @@ export function registerSchedulerRoutes(app: Express): void {
         const task = normalizeTask(incoming);
 
         const tasks = await loadTasks(guildId);
-        const idx = tasks.findIndex((t) => t.id === task.id);
+        const idx = tasks.findIndex((item) => item.id === task.id);
         if (idx >= 0) tasks[idx] = task;
         else tasks.push(task);
 
@@ -89,7 +89,7 @@ export function registerSchedulerRoutes(app: Express): void {
       try {
         const { guildId, id } = req.params;
         const tasks = await loadTasks(guildId);
-        const idx = tasks.findIndex((t) => t.id === id);
+        const idx = tasks.findIndex((item) => item.id === id);
         if (idx < 0) return res.status(404).json({ error: "Task not found" });
 
         tasks[idx] = normalizeTask({ ...tasks[idx], ...req.body });
@@ -112,7 +112,7 @@ export function registerSchedulerRoutes(app: Express): void {
       try {
         const { guildId, id } = req.params;
         const tasks = await loadTasks(guildId);
-        const next = tasks.filter((t) => t.id !== id);
+        const next = tasks.filter((item) => item.id !== id);
         await saveTasks(guildId, next);
         await auditGuildAction(req, guildId, "Deleted scheduled task", { id });
         res.json({ success: true });

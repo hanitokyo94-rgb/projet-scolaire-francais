@@ -1,0 +1,322 @@
+import React, { useState, useEffect, useMemo } from "react";
+import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { AppSidebar } from "@/components/app-sidebar";
+import { useAppTheme } from "@/lib/use-app-theme";
+import { getSession } from "@/lib/auth";
+import MaskedAvatars from "@/components/ui/masked-avatars";
+import { PageErrorBoundary } from "./page-error-boundary";
+import { AppRouter } from "./router";
+import { TourManager } from "@/components/TourDemo";
+import AiChatAssistant from "@/components/ai-chat-assistant";
+export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
+  const [location] = useLocation();
+  const { isDark } = useAppTheme();
+  const session = getSession();
+  const user = session?.user;
+  const rawGuildId = location.match(/\/dashboard\/([^/]+)/)?.[1];
+  const guildId =
+    rawGuildId && !["membership", "settings"].includes(rawGuildId)
+      ? rawGuildId
+      : undefined;
+  const { data: admins } = useQuery<
+    Array<{ id: string; username: string; avatar: string | null }>
+  >({
+    queryKey: [`/api/guilds/${guildId}/admins`],
+    enabled: !!guildId,
+    staleTime: 5 * 60_000,
+  });
+  const adminsAvatars = useMemo(() => {
+    return (admins || []).map((admin) => ({
+      avatar:
+        admin.avatar ||
+        `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(admin.username)}`,
+      name: admin.username,
+    }));
+  }, [admins]);
+  const isAr = localStorage.getItem("ui-lang") === "ar";
+  const userAvatar =
+    user?.avatar && user?.discordId
+      ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
+      : undefined;
+  const userInitials =
+    user?.username
+      ?.split(" ")
+      .map((n: string) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2) || "?";
+  const token = session?.token;
+  let guildIcon: string | undefined;
+  let guildName: string | undefined;
+  if (guildId && token) {
+    try {
+      const raw = localStorage.getItem(`guilds_cache_${token}`);
+      const cached = raw ? JSON.parse(raw) : [];
+      const g = cached.find((x: any) => x.id === guildId);
+      if (g) {
+        guildIcon = g.icon
+          ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png`
+          : undefined;
+        guildName = g.name;
+      }
+    } catch {}
+  }
+  const guildInitials = guildName
+    ?.split(" ")
+    .map((n: string) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+  const sectionName = guildId
+    ? (
+        location.replace(/\/dashboard\/[^/]+/, "").replace(/^\//, "") ||
+        "Overview"
+      )
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (l) => l.toUpperCase())
+    : location === "/" || location === "/dashboard"
+      ? "Overview"
+      : location
+          .split("/")
+          .pop()
+          ?.replace(/-/g, " ")
+          .replace(/\b\w/g, (l) => l.toUpperCase()) || "Overview";
+  return (
+    <header
+      className="flex items-center gap-3 px-5 h-14 sticky top-0 z-30"
+      style={{ background: "transparent" }}
+    >
+      {" "}
+      <button
+        data-testid="button-sidebar-toggle"
+        onClick={onToggleSidebar}
+        className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors hover:bg-black/5"
+        style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
+      >
+        {" "}
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          className="w-4 h-4"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {" "}
+          <rect x="3" y="3" width="18" height="18" rx="2" />{" "}
+          <path d="M9 3v18" />{" "}
+        </svg>{" "}
+      </button>{" "}
+      <div className="flex items-center gap-1.5 min-w-0">
+        {" "}
+        {guildId ? (
+          <>
+            {" "}
+            <div
+              className="w-6 h-6 rounded-full overflow-hidden shrink-0"
+              style={{ background: isDark ? "#3A3A3C" : "#E5E5EA" }}
+            >
+              {" "}
+              {guildIcon ? (
+                <img
+                  src={guildIcon}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div
+                  className="w-full h-full flex items-center justify-center text-[9px] font-semibold"
+                  style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}
+                >
+                  {guildInitials}
+                </div>
+              )}{" "}
+            </div>{" "}
+            <span
+              className="text-[13px] font-semibold truncate"
+              style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}
+            >
+              {guildName || guildId}
+            </span>{" "}
+            <span
+              className="text-[13px] font-medium shrink-0"
+              style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
+            >
+              /
+            </span>{" "}
+            <span
+              className="text-[13px] truncate"
+              style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
+            >
+              {sectionName}
+            </span>{" "}
+          </>
+        ) : (
+          <>
+            {" "}
+            <div
+              className="w-6 h-6 rounded-full overflow-hidden shrink-0"
+              style={{ background: isDark ? "#3A3A3C" : "#E5E5EA" }}
+            >
+              {" "}
+              {userAvatar ? (
+                <img
+                  src={userAvatar}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div
+                  className="w-full h-full flex items-center justify-center text-[9px] font-semibold"
+                  style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}
+                >
+                  {userInitials}
+                </div>
+              )}{" "}
+            </div>{" "}
+            <span
+              className="text-[13px] font-semibold"
+              style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}
+            >
+              {sectionName}
+            </span>{" "}
+          </>
+        )}{" "}
+      </div>{" "}
+      <div className="flex-1" />{" "}
+      {adminsAvatars.length > 0 && (
+        <div className="flex items-center gap-2 mr-4 overflow-visible relative">
+          {" "}
+          <span
+            className="text-[11px] font-semibold opacity-70 hidden sm:inline"
+            style={{ color: "#8E8E93" }}
+          >
+            {" "}
+            {isAr ? "الإدارة" : "Admins"}{" "}
+          </span>{" "}
+          <div className="overflow-visible relative flex items-center min-h-[40px]">
+            {" "}
+            <MaskedAvatars
+              avatars={adminsAvatars}
+              size={32}
+              border={3}
+              column={20}
+              ringed={true}
+            />{" "}
+          </div>{" "}
+        </div>
+      )}{" "}
+    </header>
+  );
+}
+export function AppContent() {
+  const [location] = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [aiChatOpen, setAiChatOpen] = useState(false);
+  const [aiChatWidth, setAiChatWidth] = useState(() => {
+    const saved = localStorage.getItem("ai_chat_width");
+    return saved ? parseInt(saved, 10) : 420;
+  });
+  const [isAiChatDragging, setIsAiChatDragging] = useState(false);
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("app-theme");
+    if (savedTheme === null || savedTheme === "dark") {
+      document.documentElement.setAttribute("data-app-theme", "dark");
+    }
+    const handler = (e: any) => {
+      const t = e.detail?.theme;
+      if (t === "dark") {
+        document.documentElement.setAttribute("data-app-theme", "dark");
+      } else {
+        document.documentElement.removeAttribute("data-app-theme");
+      }
+    };
+    window.addEventListener("app-theme-change", handler as EventListener);
+    return () =>
+      window.removeEventListener("app-theme-change", handler as EventListener);
+  }, []);
+  useEffect(() => {
+    const savedLang = localStorage.getItem("ui-lang") || "en";
+    document.documentElement.setAttribute(
+      "dir",
+      savedLang === "ar" ? "rtl" : "ltr",
+    );
+    if (savedLang === "ar") {
+      document.body.classList.add("rtl-mode");
+    } else {
+      document.body.classList.remove("rtl-mode");
+    }
+    const handler = (e: any) => {
+      const l = e.detail?.lang || "en";
+      document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+      if (l === "ar") {
+        document.body.classList.add("rtl-mode");
+      } else {
+        document.body.classList.remove("rtl-mode");
+      }
+    };
+    window.addEventListener("lang-change", handler as EventListener);
+    return () =>
+      window.removeEventListener("lang-change", handler as EventListener);
+  }, []);
+  useEffect(() => {
+    const handler = (e: any) => setSidebarOpen(e.detail?.open ?? false);
+    window.addEventListener("tour-sidebar", handler as EventListener);
+    return () =>
+      window.removeEventListener("tour-sidebar", handler as EventListener);
+  }, []);
+  const isLoginPage = location === "/" || location === "/home";
+  const isDocsPage =
+    location.startsWith("/docs") || location.startsWith("/api/auth");
+  if (isLoginPage || isDocsPage) {
+    return <AppRouter />;
+  }
+  return (
+    <div className="relative flex h-screen w-full overflow-hidden bg-background">
+      {" "}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}{" "}
+      <div
+        className={`fixed md:relative top-0 left-0 h-full z-50 md:z-20 shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${sidebarOpen ? "translate-x-0 w-64 shadow-[4px_0_32px_rgba(0,0,0,0.12)]" : "-translate-x-full md:translate-x-0 w-0 md:w-64 shadow-none md:shadow-[4px_0_32px_rgba(0,0,0,0.12)]"}`}
+      >
+        {" "}
+        <div className="w-64 h-full shrink-0" style={{ width: "16rem" }}>
+          {" "}
+          <AppSidebar />{" "}
+        </div>{" "}
+      </div>{" "}
+      <div
+        className={`flex-1 min-w-0 flex flex-col overflow-hidden ${isAiChatDragging ? "" : "transition-all duration-300 ease-in-out"}`}
+        style={{ marginRight: aiChatOpen ? `${aiChatWidth}px` : "0px" }}
+      >
+        {" "}
+        <Header onToggleSidebar={() => setSidebarOpen((o) => !o)} />{" "}
+        <main className="flex-1 overflow-auto">
+          {" "}
+          <PageErrorBoundary location={location}>
+            {" "}
+            <AppRouter />{" "}
+          </PageErrorBoundary>{" "}
+        </main>{" "}
+      </div>{" "}
+      <TourManager />{" "}
+      <AiChatAssistant
+        isOpen={aiChatOpen}
+        onOpenChange={setAiChatOpen}
+        width={aiChatWidth}
+        onWidthChange={(w) => {
+          setAiChatWidth(w);
+          localStorage.setItem("ai_chat_width", w.toString());
+        }}
+        isDragging={isAiChatDragging}
+        onDraggingChange={setIsAiChatDragging}
+      />{" "}
+    </div>
+  );
+}

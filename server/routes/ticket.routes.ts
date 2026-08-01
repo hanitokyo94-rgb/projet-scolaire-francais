@@ -9,6 +9,7 @@ import { storage } from "../lib/storage.js";
 import fs from "fs";
 import path from "path";
 import { auditGuildAction } from "../lib/audit.js";
+import { resolveGuildPlan, isWithinPanelLimit } from "../../shared/entitlements.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
 
@@ -19,7 +20,7 @@ export function registerTicketRoutes(app: Express): void {
       const { guildId } = req.params;
       const guildTickets = await repos.ticketRepo.getByGuildId(guildId) as Record<string, unknown>;
       if (!guildTickets || Object.keys(guildTickets).length === 0) return res.json([]);
-      const configs = Object.values(guildTickets).map((t: any) => ({ ...t }));
+      const configs = Object.values(guildTickets).map((item: any) => ({ ...item }));
       res.json(configs);
     } catch (error: any) {
       res.status(500).json({ error: "Internal server error" });
@@ -32,6 +33,25 @@ export function registerTicketRoutes(app: Express): void {
       const { config } = req.body;
 
       const newId = config.id || Date.now().toString();
+
+      // Phase 4: enforce the plan's ticket-panel limit on NEW panels only
+      // (updates to an existing panel are always allowed). Dark-launched behind
+      // `billing.enforce`; fail-open on any read error.
+      const existingPanels = (await repos.ticketRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      const isNewPanel = !existingPanels || !(newId in existingPanels);
+      if (isNewPanel) {
+        const currentCount = existingPanels ? Object.keys(existingPanels).length : 0;
+        const plan = await resolveGuildPlan(guildId);
+        const { allowed, limit } = await isWithinPanelLimit(plan, "ticketPanel", currentCount);
+        if (!allowed) {
+          return res.status(403).json({
+            error: "PLAN_LIMIT_REACHED",
+            message: `Your plan allows up to ${limit} ticket panel(s). Upgrade to add more.`,
+            limit,
+          });
+        }
+      }
+
       config.id = newId;
       config.guildId = guildId;
 
@@ -55,7 +75,7 @@ export function registerTicketRoutes(app: Express): void {
       const { guildId } = req.params;
       const guildTickets = (await repos.ticketRepo.getByGuildId(guildId)) as Record<string, unknown>;
       const ticketsList = Object.values(guildTickets || {}) as Array<Record<string, unknown>>;
-      const totalOpen = ticketsList.filter((t) => t.status === "open" || t.status === "claimed").length;
+      const totalOpen = ticketsList.filter((item) => item.status === "open" || item.status === "claimed").length;
       const panelCount = ticketsList.length;
 
       const authHeader = req.headers.authorization;
@@ -83,10 +103,10 @@ export function registerTicketRoutes(app: Express): void {
         } catch (e) { console.error("[TicketStats] Failed to fetch members:", e); }
       }
 
-      const panelStats = ticketsList.map((t: any) => ({
-        id: t.id || t.channelId,
-        name: t.category || t.name || "Ticket",
-        openTickets: t.status === "open" || t.status === "claimed" ? 1 : 0,
+      const panelStats = ticketsList.map((item: any) => ({
+        id: item.id || item.channelId,
+        name: item.category || item.name || "Ticket",
+        openTickets: item.status === "open" || item.status === "claimed" ? 1 : 0,
       }));
 
       res.json({ totalOpen, panelCount, topStaff: staffDetails, panelStats });

@@ -1,0 +1,198 @@
+import { Request, Response } from "express";
+import crypto from "crypto";
+import { repos } from "../../shared/repos/registry.js";
+import { SubscriptionService } from "../services/subscription.service.js";
+import { fetchGuildOwnerId } from "../lib/dashboard-permissions.js";
+import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
+
+export class SubscriptionController {
+  static async getFreeTrialByCode(req: Request, res: Response) {
+    try {
+      const code = req.params.code.trim().toUpperCase();
+      const freeData = await SubscriptionService.loadFreeTrials();
+      const trial = Object.values(freeData.trials || {}).find((item: any) => item.code === code) || null;
+      res.json({ trial });
+    } catch (error: any) { res.status(500).json({ error: error.message }); }
+  }
+
+  static async getFreeTrialByGuild(req: Request, res: Response) {
+    try {
+      const { guildId } = req.params;
+      const freeData = await SubscriptionService.loadFreeTrials();
+      res.json({ trial: freeData.trials?.[guildId] || null });
+    } catch (error: any) { res.status(500).json({ error: error.message }); }
+  }
+
+  static async activateFreeTrial(req: Request, res: Response) {
+    try {
+      const { guildId } = req.params;
+      const { guildName } = req.body || {};
+      const user = (req as any).user;
+      const userId = user?.discordId || user?.id;
+
+      const settings = ((await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, any> | null) ?? {};
+      if (settings.usedFreeTrial) return res.status(400).json({ error: "trial_used" });
+
+      const existing = (await repos.subscriptionRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      if (existing && existing.status === "active") return res.status(400).json({ error: "already_subscribed" });
+
+      const now = new Date();
+      const expiresAt = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+      const subscription = {
+        id: crypto.randomUUID(), code: "FREE-TRIAL", plan: "monthly", durationDays: 3,
+        price: "Free", guildId, guildName: guildName || guildId,
+        userId, userName: user?.username || userId,
+        activatedAt: now.toISOString(), expiresAt: expiresAt.toISOString(), status: "active",
+        currentPeriodStart: now.toISOString(), currentPeriodEnd: expiresAt.toISOString(),
+        planCode: "monthly", isTrial: true,
+      };
+      settings.plan = "PRO";
+      settings.usedFreeTrial = true;
+      if (guildName) settings.name = guildName;
+      await repos.guildSettingsRepo.save(guildId, settings);
+
+      await repos.subscriptionRepo.save(subscription);
+
+      await SubscriptionService.grantSubscriptionCredit(guildId, subscription.planCode as string, subscription.id, subscription.id);
+
+      try {
+        const freeData = await SubscriptionService.loadFreeTrials();
+        freeData.trials = freeData.trials || {};
+        freeData.trials[guildId] = {
+          code: "FREE-TRIAL", guildId, userId, activated: true,
+          activatedAt: now.toISOString(), expiresAt: expiresAt.toISOString(),
+        };
+        await pgJsonDocuments.save("free_trials", "trials", freeData);
+      } catch (e) { console.error("[FreeTrial] failed to record trial doc:", e); }
+
+      res.json({ success: true, subscription });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  static async redeemCode(req: Request, res: Response) {
+    try {
+      const { code, guildId, guildName } = req.body;
+      const user = (req as any).user;
+      if (!code || !guildId) return res.status(400).json({ error: "Missing code or guildId" });
+
+      const codeKey = code.trim().toUpperCase();
+      const codeEntry = (await repos.redeemCodeRepo.getByCode(codeKey)) as Record<string, unknown> | null;
+      if (!codeEntry) return res.status(404).json({ error: "invalid_code" });
+      if (codeEntry.used) return res.status(400).json({ error: "code_used" });
+
+      const existing = await repos.subscriptionRepo.getByGuildId(guildId) as Record<string, unknown> | null;
+      if (existing && existing.status === "active") {
+        return res.status(400).json({ error: "already_subscribed" });
+      }
+
+      const now = new Date();
+      const durationDays = (codeEntry.durationDays as number) ?? 30;
+      const expiresAt = new Date(now.getTime() + durationDays * 24 * 60 * 60 * 1000);
+      const subscription = {
+        id: crypto.randomUUID(), code: codeKey, plan: codeEntry.plan,
+        durationDays, price: codeEntry.price, guildId, guildName: guildName || guildId,
+        userId: user.discordId || user.id, userName: user.username,
+        activatedAt: now.toISOString(), expiresAt: expiresAt.toISOString(), status: "active",
+        currentPeriodStart: now.toISOString(), currentPeriodEnd: expiresAt.toISOString(),
+        planCode: codeEntry.plan,
+      };
+      
+      const isMaxPlan = (codeEntry.plan as string)?.includes("max");
+      const guildSettings = ((await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null) ?? {};
+      guildSettings.plan = isMaxPlan ? "MAX" : "PRO";
+      if (guildName) guildSettings.name = guildName;
+      await repos.guildSettingsRepo.save(guildId, guildSettings);
+
+      await repos.subscriptionRepo.save(subscription);
+
+      await SubscriptionService.grantSubscriptionCredit(guildId, subscription.planCode as string, subscription.id, codeKey);
+
+      await repos.redeemCodeRepo.save(codeKey, {
+        ...codeEntry,
+        used: true,
+        usedBy: user.discordId || user.id,
+        usedAt: now.toISOString(),
+        redeemedCount: ((codeEntry.redeemedCount as number) ?? 0) + 1,
+      });
+
+      try {
+        const ownerId = (await fetchGuildOwnerId(guildId)) || user.discordId || user.id;
+        SubscriptionService.syncDiscordRoles(ownerId, Boolean(isMaxPlan));
+      } catch (err) {
+        console.error("[Redeem] Failed to sync roles for guild owner:", err);
+      }
+
+      res.json({ success: true, subscription });
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
+  }
+
+  static async getSubscription(req: Request, res: Response) {
+    try {
+      const { guildId } = req.params;
+      await SubscriptionService.checkExpiredSubs();
+      const sub = await repos.subscriptionRepo.getByGuildId(guildId);
+      const active = sub && (sub as Record<string, unknown>).status === "active" ? sub : null;
+      res.json({ subscription: active });
+    } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
+  }
+
+  static async listSubscriptions(req: Request, res: Response) {
+    try {
+      await SubscriptionService.checkExpiredSubs();
+      const userId = (req as any).user?.discordId || (req as any).user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
+      const all = await repos.subscriptionRepo.getAll();
+      const userSubs = ((all.subscriptions || []) as Array<Record<string, unknown>>)
+        .filter((s) => s.userId === userId);
+      res.json({ subscriptions: userSubs });
+    } catch (error: any) { res.status(500).json({ error: "Failed to retrieve subscriptions" }); }
+  }
+
+  static async getMyBilling(req: Request, res: Response) {
+    try {
+      await SubscriptionService.checkExpiredSubs();
+      const all = await repos.subscriptionRepo.getAll();
+      const userId = (req as any).user?.discordId || (req as any).user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      const userSubs = (all.subscriptions as Array<Record<string, unknown>>).filter((s) => s.userId === userId);
+      const botToken = process.env.DISCORD_BOT_TOKEN;
+      const enriched = await Promise.all(userSubs.map(async (sub: any) => {
+        let guildIcon: string | null = null;
+        let guildName: string = sub.guildName || sub.guildId;
+        try {
+          if (botToken) {
+            const gRes = await fetch(`https://discord.com/api/v10/guilds/${sub.guildId}`, {
+              headers: { Authorization: `Bot ${botToken}` },
+            });
+            if (gRes.ok) {
+              const g: any = await gRes.json();
+              guildName = g.name || guildName;
+              if (g.icon) guildIcon = `https://cdn.discordapp.com/icons/${sub.guildId}/${g.icon}.png?size=64`;
+            }
+          }
+        } catch {}
+        return { ...sub, guildName, guildIcon };
+      }));
+      res.json({ subscriptions: enriched });
+    } catch (error: any) { res.status(500).json({ error: error.message }); }
+  }
+
+  static async deleteSubscription(req: Request, res: Response) {
+    try {
+      const { guildId } = req.params;
+      const sub = (await repos.subscriptionRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      if (!sub || sub.status !== "active") return res.status(404).json({ error: "No active subscription" });
+      await repos.subscriptionRepo.remove(guildId);
+      
+      const guildSettings = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      if (guildSettings) {
+        guildSettings.plan = "free";
+        await repos.guildSettingsRepo.save(guildId, guildSettings);
+      }
+      res.json({ success: true });
+    } catch (error: any) { res.status(500).json({ error: error.message }); }
+  }
+}

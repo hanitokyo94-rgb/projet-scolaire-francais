@@ -1,6 +1,11 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAppTheme } from "@/lib/use-app-theme";
-
 const ARABIC_LOCALES = [
   { value: "ar", label: "العربية (فصحى)", flag: "🌍" },
   { value: "ar-SA", label: "العربية (السعودية)", flag: "🇸🇦" },
@@ -21,7 +26,6 @@ const ARABIC_LOCALES = [
   { value: "ar-MA", label: "العربية (المغرب)", flag: "🇲🇦" },
   { value: "ar-SD", label: "العربية (السودان)", flag: "🇸🇩" },
 ];
-
 const WORLD_LOCALES = [
   { value: "en", label: "English", flag: "🇺🇸" },
   { value: "fr", label: "Français", flag: "🇫🇷" },
@@ -60,31 +64,58 @@ const WORLD_LOCALES = [
   { value: "ku", label: "Kurdî (Kurmancî)", flag: "🏔️" },
   { value: "ku-CKB", label: "کوردی (سۆرانی)", flag: "🏔️" },
 ];
-
 export function LanguageSelect({
-  value, onChange, isAr,
+  value,
+  onChange,
+  isAr,
 }: {
-  value: string; onChange: (v: string) => void; isAr: boolean;
+  value: string;
+  onChange: (v: string) => void;
+  isAr: boolean;
 }) {
   const { isDark, colors } = useAppTheme();
   const triggerCls = `w-full h-12 rounded-xl px-4 text-sm ${isAr ? "text-right" : "text-left"}`;
-  const triggerStyle = { background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0", borderColor: colors.border, color: colors.text };
-
+  const triggerStyle = {
+    background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0",
+    borderColor: colors.border,
+    color: colors.text,
+  };
   return (
     <Select value={value} onValueChange={onChange}>
+      {" "}
       <SelectTrigger className={triggerCls} style={triggerStyle}>
-        <SelectValue placeholder={isAr ? "اختر اللغة" : "Select language"} />
-      </SelectTrigger>
-      <SelectContent style={{ background: colors.card, borderColor: colors.border, color: colors.text, maxHeight: "320px", overflowY: "auto" }}>
-        <div className="px-2 py-1 text-[10px] uppercase tracking-widest opacity-50 select-none">{isAr ? "الدول العربية" : "Arabic Countries"}</div>
-        {ARABIC_LOCALES.map(l => (
-          <SelectItem key={l.value} value={l.value} className="py-2">{l.flag} {l.label}</SelectItem>
-        ))}
-        <div className="px-2 py-1 text-[10px] uppercase tracking-widest opacity-50 select-none mt-1">{isAr ? "لغات العالم" : "World Languages"}</div>
-        {WORLD_LOCALES.map(l => (
-          <SelectItem key={l.value} value={l.value} className="py-2">{l.flag} {l.label}</SelectItem>
-        ))}
-      </SelectContent>
+        {" "}
+        <SelectValue
+          placeholder={isAr ? "اختر اللغة" : "Select language"}
+        />{" "}
+      </SelectTrigger>{" "}
+      <SelectContent
+        style={{
+          background: colors.card,
+          borderColor: colors.border,
+          color: colors.text,
+          maxHeight: "320px",
+          overflowY: "auto",
+        }}
+      >
+        {" "}
+        <div className="px-2 py-1 text-[10px] uppercase tracking-widest opacity-50 select-none">
+          {isAr ? "الدول العربية" : "Arabic Countries"}
+        </div>{" "}
+        {ARABIC_LOCALES.map((l) => (
+          <SelectItem key={l.value} value={l.value} className="py-2">
+            {l.flag} {l.label}
+          </SelectItem>
+        ))}{" "}
+        <div className="px-2 py-1 text-[10px] uppercase tracking-widest opacity-50 select-none mt-1">
+          {isAr ? "لغات العالم" : "World Languages"}
+        </div>{" "}
+        {WORLD_LOCALES.map((l) => (
+          <SelectItem key={l.value} value={l.value} className="py-2">
+            {l.flag} {l.label}
+          </SelectItem>
+        ))}{" "}
+      </SelectContent>{" "}
     </Select>
   );
 }

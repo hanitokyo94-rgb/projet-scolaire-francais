@@ -14,7 +14,7 @@ export const AuditLogSchema = new Schema({
   ip: String,
   userAgent: String,
   success: Boolean,
-  timestamp: { type: Date, default: Date.now, index: true },
+  timestamp: { type: Date, default: Date.now },
 }, { collection: "audit_logs" });
 
 AuditLogSchema.index({ timestamp: 1 }, { expireAfterSeconds: 90 * 24 * 3600 });

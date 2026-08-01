@@ -128,7 +128,17 @@ async function executeWithFallback({
   temperature = 0.2,
   maxTokens = 4096,
   topP = 0.9,
+  guildId = null,
+  userId = null,
+  opType = 'ai_message',
+  planCode = null,
+  reference = null,
 }) {
+  const pricing = require('./pricing.service');
+
+  // ── Credit pre-check (throws only when enforcement is on) ────────────────
+  if (guildId) await pricing.assertCredit(guildId, opType);
+
   const models = await getActiveModelsList();
   const needsVision = requiresVision(messages);
 
@@ -138,19 +148,73 @@ async function executeWithFallback({
     return true;
   });
 
-  let targetModels = allowedModels;
-  if (preferredModelId) {
-    const idx = allowedModels.findIndex(m => m.modelId === preferredModelId);
-    if (idx > -1) {
-      targetModels = [
-        allowedModels[idx],
-        ...allowedModels.slice(0, idx),
-        ...allowedModels.slice(idx + 1)
-      ];
+  // ── Restrict to the plan's allowed model cost tiers (above vip filter) ────
+  const allowedTiers = await pricing.getAllowedTiers(planCode);
+  let useCostTier = null; // Track which tier we're using for tier-specific models
+
+  if (allowedTiers) {
+    const tierFiltered = allowedModels.filter(m => allowedTiers.includes(m.costTier || 'lite'));
+    if (tierFiltered.length > 0) {
+      allowedModels = tierFiltered;
+      // Use the best (last) tier available for tier model lookup
+      useCostTier = allowedTiers[allowedTiers.length - 1];
+    }
+  }
+
+  // ── Try tier-specific models first (primary + fallback) ──────────────────
+  // If the plan has a specific tier and that tier has configured models,
+  // prioritize those models before falling back to the general model list.
+  let targetModels = [];
+
+  if (useCostTier && !preferredModelId) {
+    try {
+      const tierModels = await pricing.getTierModels(useCostTier);
+      if (tierModels && (tierModels.primary || tierModels.fallback)) {
+        // Build tier-specific model list from configured IDs
+        const tierModelIds = [tierModels.primary, tierModels.fallback].filter(Boolean);
+        const tierSpecificModels = tierModelIds
+          .map(id => allowedModels.find(m => m.id === id))
+          .filter(Boolean);
+
+        if (tierSpecificModels.length > 0) {
+          console.log(`[AI] Using tier-specific models for ${useCostTier}: ${tierSpecificModels.map(m => m.modelId).join(' → ')}`);
+          targetModels = [...tierSpecificModels, ...allowedModels.filter(m => !tierModelIds.includes(m.id))];
+        }
+      }
+    } catch (err) {
+      console.warn(`[AI] Failed to load tier models for ${useCostTier}, using default fallback:`, err.message);
+    }
+  }
+
+  // If no tier models or preferredModelId was given, use standard priority
+  if (targetModels.length === 0) {
+    targetModels = allowedModels;
+    if (preferredModelId) {
+      const idx = allowedModels.findIndex(m => m.modelId === preferredModelId);
+      if (idx > -1) {
+        targetModels = [
+          allowedModels[idx],
+          ...allowedModels.slice(0, idx),
+          ...allowedModels.slice(idx + 1)
+        ];
+      }
     }
   }
 
   let lastError = null;
+  const startedAt = Date.now();
+
+  // Charge after a successful completion. Non-fatal unless enforcement rejects
+  // (chargeGuild re-throws InsufficientCreditsError only when enforcement is on).
+  const chargeOnSuccess = async (usedModelId, usage) => {
+    if (!guildId) return;
+    const usedTier = (targetModels.find(m => m.modelId === usedModelId)?.costTier) || 'lite';
+    await pricing.chargeGuild(guildId, {
+      userId, opType, costTier: usedTier, model: usedModelId, usage,
+      durationMs: Date.now() - startedAt, success: true, reference,
+      client: global.discordClient,
+    });
+  };
 
   for (const model of targetModels) {
     if (model.status === 'Offline') {
@@ -183,6 +247,7 @@ async function executeWithFallback({
       const msg = response.data.choices?.[0]?.message;
       if (msg && msg.content) {
         msg.content = cleanAIResponse(msg.content);
+        await chargeOnSuccess(model.modelId, response.data.usage);
         return {
           msg,
           usedModel: model.modelId,
@@ -190,6 +255,7 @@ async function executeWithFallback({
         };
       }
     } catch (err) {
+      if (pricing.isInsufficientCreditsError(err)) throw err;
       console.error(`[AI Fallback] Failed model ${model.modelId}:`, err.response?.data || err.message);
       lastError = err;
     }
@@ -215,6 +281,7 @@ async function executeWithFallback({
     const msg = response.data.choices?.[0]?.message;
     if (msg && msg.content) {
       msg.content = cleanAIResponse(msg.content);
+      await chargeOnSuccess(MODEL, response.data.usage);
       return {
         msg,
         usedModel: MODEL,
@@ -222,6 +289,7 @@ async function executeWithFallback({
       };
     }
   } catch (err) {
+    if (pricing.isInsufficientCreditsError(err)) throw err;
     console.error(`[AI Fallback] Absolute fallback failed:`, err.response?.data || err.message);
     lastError = err;
   }
@@ -306,9 +374,18 @@ async function askAI(messages, context, plan = 'free', language = 'ar') {
       temperature: 0.15,
       maxTokens,
       topP: 0.85,
+      guildId,
+      userId,
+      opType: 'ai_message',
+      planCode: plan,
+      reference: context?.id || null,
     });
     return result.msg;
   } catch (e) {
+    // Out-of-credits must surface to the caller (agent loop / handler) so the
+    // user sees a recharge message — NOT the generic "technical issue" fallback.
+    const { isInsufficientCreditsError } = require('./pricing.service');
+    if (isInsufficientCreditsError(e)) throw e;
     console.error(`[AI] askAI completely failed:`, e.message);
   }
   return { content: "يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي الآن. جرب مرة أخرى بعد قليل." };
@@ -382,12 +459,22 @@ async function handleCharacterAI(message, charConfig) {
         preferredModelId: modelToUse,
         temperature: 0.7,
         maxTokens: 1024,
+        guildId,
+        userId,
+        opType: 'ai_message',
+        planCode: 'max',
+        reference: message.id,
       });
       const msg = result.msg;
       aiContent = msg?.content || '';
       actualModelUsed = result.usedModel;
       tokensUsed = result.usage?.total_tokens || Math.ceil(aiContent.length / 4);
     } catch (e) {
+      const { isInsufficientCreditsError } = require('./pricing.service');
+      if (isInsufficientCreditsError(e)) {
+        await message.reply('⚠️ انتهى رصيد الذكاء الاصطناعي لهذا السيرفر. يرجى شحن الرصيد أو ترقية الاشتراك للمتابعة. 🔋');
+        return;
+      }
       console.error('[CharAI] AI request failed:', e.message);
       await message.reply('حدث خطأ في الذكاء الاصطناعي، حاول مرة أخرى.');
       return;
@@ -427,6 +514,12 @@ async function handleCharacterAI(message, charConfig) {
           const attachment = new AttachmentBuilder(Buffer.from(imgRes.data), { name: 'generated.png' });
           await statusMsg.edit({ content: chatPart || '✅', files: [attachment] });
           await _updateCharUsage(guildId, 0, 0, imgModel, true);
+          try {
+            await require('./pricing.service').chargeGuild(guildId, {
+              userId, opType: 'image', costTier: 'lite', model: imgModel,
+              success: true, reference: message.id,
+            });
+          } catch (ce) { console.error('[CharAI] image charge failed:', ce.message); }
         } catch (imgErr) {
           await statusMsg.edit(`${chatPart || ''}\n❌ فشل توليد الصورة: ${imgErr.message}`.trim());
         }

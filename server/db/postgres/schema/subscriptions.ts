@@ -23,14 +23,16 @@ export const subscriptions = pgTable("subscriptions", {
   cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  guildIdx: index().on(t.guildId),
-  statusIdx: index().on(t.status, t.currentPeriodEnd),
+}, (item) => ({
+  guildIdx: index().on(item.guildId),
+  statusIdx: index().on(item.status, item.currentPeriodEnd),
 }));
 
 export const transactions = pgTable("transactions", {
   id: uuid("id").primaryKey().defaultRandom(),
-  userId: uuid("user_id").notNull().references(() => users.id),
+  // Nullable: bot-initiated guild credit debits are server-scoped and have no
+  // dashboard user. Dashboard-initiated txns (purchase/topup/redeem) still set it.
+  userId: uuid("user_id").references(() => users.id),
   guildId: text("guild_id").references(() => guilds.id),
   type: text("type", { enum: ["credit", "debit", "refund", "gift", "redeem", "subscription"] }).notNull(),
   amount: numeric("amount", { precision: 18, scale: 6 }).notNull(),
@@ -39,8 +41,8 @@ export const transactions = pgTable("transactions", {
   reference: text("reference"),
   idempotencyKey: text("idempotency_key").unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-}, (t) => ({
-  userIdx: index().on(t.userId, t.createdAt),
+}, (item) => ({
+  userIdx: index().on(item.userId, item.createdAt),
 }));
 
 export const userBalances = pgTable("user_balances", {

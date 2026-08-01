@@ -114,6 +114,8 @@ export class ModelMonitor {
           priority: m.priority || 99,
           accessLevel: m.accessLevel || "public",
           capabilities,
+          costTier: m.costTier || "lite",
+          allowedPlans: Array.isArray(m.allowedPlans) ? m.allowedPlans : [],
           isEnabled: m.isEnabled,
         };
       });

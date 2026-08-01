@@ -1,4 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import en from "../locales/en.json";
+import ar from "../locales/ar.json";
+import fr from "../locales/fr.json";
+
+const dicts: Record<string, Record<string, string>> = { en, ar, fr };
 
 export function useTranslation() {
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
@@ -13,11 +18,23 @@ export function useTranslation() {
 
   const isAr = lang === "ar";
   
-  const _ = (ar: string, en: string, fr?: string) => {
-    if (lang === "ar") return ar;
-    if (lang === "fr") return fr || en;
-    return en;
-  };
+  const t = useCallback((key: string, vars?: Record<string, any>) => {
+    let text = dicts[lang]?.[key] || dicts["en"]?.[key] || key;
+    
+    if (vars) {
+      Object.keys(vars).forEach(v => {
+        // Replace {var} with the corresponding value
+        text = text.replace(new RegExp(`\\{${v}\\}`, 'g'), String(vars[v]));
+      });
+    }
+    return text;
+  }, [lang]);
 
-  return { lang, isAr, _, setLang };
+  const _ = useCallback((arStr: string, enStr?: string, frStr?: string) => {
+    if (lang === "ar") return arStr;
+    if (lang === "fr") return frStr || enStr || arStr;
+    return enStr || arStr;
+  }, [lang]);
+
+  return { lang, isAr, t, _, setLang };
 }

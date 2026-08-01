@@ -22,10 +22,29 @@ export function serveStatic(app: Express) {
   }
 
   app.use(express.static(distPath, {
-    setHeaders: (res, path) => {
-      const fileName = path.toLowerCase();
+    setHeaders: (res, filePath) => {
+      const fileName = filePath.toLowerCase();
       if (fileName.endsWith(".map") || fileName.includes("users.json") || fileName.includes(".env")) {
         res.status(403).end("Security Restriction: File Access Blocked");
+        return;
+      }
+
+      // Aggressive caching for video files, audio, fonts, and hashed production assets
+      if (
+        fileName.endsWith(".mp4") ||
+        fileName.endsWith(".webm") ||
+        fileName.endsWith(".ogg") ||
+        fileName.endsWith(".mp3") ||
+        fileName.endsWith(".wav") ||
+        fileName.endsWith(".woff") ||
+        fileName.endsWith(".woff2") ||
+        fileName.endsWith(".ttf") ||
+        filePath.includes(path.sep + "assets" + path.sep)
+      ) {
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      } else {
+        // Shorter caching for other standard resources
+        res.setHeader("Cache-Control", "public, max-age=86400");
       }
     }
   }));

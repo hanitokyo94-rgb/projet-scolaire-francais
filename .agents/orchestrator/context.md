@@ -1,0 +1,3 @@
+# Context
+
+- Starting exploration phase.

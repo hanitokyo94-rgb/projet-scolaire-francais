@@ -12,8 +12,9 @@ export function registerUserRoutes(app: Express): void {
       if (!dbUser) return res.status(404).json({ error: "User not found" });
       if (theme !== undefined) dbUser.theme = theme;
       if (language !== undefined) dbUser.language = language;
+      if (req.body.tourFinished !== undefined) dbUser.tourFinished = req.body.tourFinished;
       await repos.userRepo.save(dbUser);
-      res.json({ message: "Preferences saved", theme: dbUser.theme, language: dbUser.language });
+      res.json({ message: "Preferences saved", theme: dbUser.theme, language: dbUser.language, tourFinished: dbUser.tourFinished });
     } catch {
       res.status(500).json({ error: "Failed to save preferences" });
     }
@@ -23,7 +24,7 @@ export function registerUserRoutes(app: Express): void {
     const user = (req as any).user;
     try {
       const dbUser = (await repos.userRepo.getByDiscordId(user.discordId)) as Record<string, unknown> | null;
-      res.json({ theme: dbUser?.theme || "light", language: dbUser?.language || "en" });
+      res.json({ theme: dbUser?.theme || "light", language: dbUser?.language || "en", tourFinished: dbUser?.tourFinished || false });
     } catch {
       res.status(500).json({ error: "Failed to load preferences" });
     }

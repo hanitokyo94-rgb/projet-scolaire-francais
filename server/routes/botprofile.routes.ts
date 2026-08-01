@@ -3,6 +3,7 @@ import { requireAuth, requireGuildAccess } from "./helpers.js";
 import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
 import { auditGuildAction } from "../lib/audit.js";
+import { resolveGuildPlan, isFeatureAllowed } from "../../shared/entitlements.js";
 
 export function registerBotProfileRoutes(app: Express): void {
   const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN || "";
@@ -34,6 +35,17 @@ export function registerBotProfileRoutes(app: Express): void {
     try {
       const { guildId } = req.params;
       const { name, avatar, banner } = req.body;
+
+      // Phase 4: gate bot customization on the plan's botCustomization entitlement (dark-launched)
+      const plan = await resolveGuildPlan(guildId);
+      const allowed = await isFeatureAllowed(plan, "botCustomization");
+      if (!allowed) {
+        return res.status(403).json({
+          error: "FEATURE_NOT_AVAILABLE",
+          message: "Bot customization is not available on your plan. Upgrade to unlock this feature.",
+        });
+      }
+
       const profiles = await loadBotProfiles();
       const existing = profiles[guildId] || {};
       profiles[guildId] = {
@@ -61,5 +73,64 @@ export function registerBotProfileRoutes(app: Express): void {
       }
       res.json({ success: true, errors });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
+  });
+
+  const activeProfileCache: Record<string, { name: string; avatarUrl: string; timestamp: number }> = {};
+
+  app.get("/api/botprofile/:guildId/active", requireAuth, requireGuildAccess, async (req, res) => {
+    const { guildId } = req.params;
+    const cache = activeProfileCache[guildId];
+    const now = Date.now();
+
+    if (cache && now - cache.timestamp < 20 * 60 * 1000) {
+      return res.json(cache);
+    }
+
+    try {
+      const r = await fetch(`https://discord.com/api/v10/guilds/${guildId}/members/@me`, {
+        headers: { Authorization: `Bot ${BOT_TOKEN}` },
+      });
+
+      if (!r.ok) {
+        const r2 = await fetch(`https://discord.com/api/v10/users/@me`, {
+          headers: { Authorization: `Bot ${BOT_TOKEN}` },
+        });
+        if (!r2.ok) {
+          throw new Error("Failed to fetch bot profile from Discord");
+        }
+        const user = await r2.json() as any;
+        const displayName = user.global_name || user.username;
+        const avatarUrl = user.avatar
+          ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
+          : `https://cdn.discordapp.com/embed/avatars/0.png`;
+
+        const result = { name: displayName, avatarUrl, timestamp: now };
+        activeProfileCache[guildId] = result;
+        return res.json(result);
+      }
+
+      const member = await r.json() as any;
+      const userId = member.user.id;
+      const globalUser = member.user;
+      const displayName = member.nick || globalUser.global_name || globalUser.username;
+      
+      let avatarUrl = "";
+      if (member.avatar) {
+        avatarUrl = `https://cdn.discordapp.com/guilds/${guildId}/users/${userId}/avatars/${member.avatar}.png`;
+      } else if (globalUser.avatar) {
+        avatarUrl = `https://cdn.discordapp.com/avatars/${userId}/${globalUser.avatar}.png`;
+      } else {
+        avatarUrl = `https://cdn.discordapp.com/embed/avatars/0.png`;
+      }
+
+      const result = { name: displayName, avatarUrl, timestamp: now };
+      activeProfileCache[guildId] = result;
+      res.json(result);
+    } catch (err: any) {
+      if (cache) {
+        return res.json(cache);
+      }
+      res.json({ name: "Vetox", avatarUrl: "https://cdn.discordapp.com/embed/avatars/0.png", timestamp: now });
+    }
   });
 }

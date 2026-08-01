@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Loader2, Users, AtSign } from "lucide-react";
 import { api } from "@/lib/api";
-
 interface StreamerResult {
   id: string;
   name: string;
@@ -11,15 +10,18 @@ interface StreamerResult {
   followerCount: number;
   platform: string;
 }
-
 interface Props {
   platform: string;
   onSelect: (streamer: StreamerResult) => void;
   isDark: boolean;
   lang?: string;
 }
-
-export default function StreamerSearch({ platform, onSelect, isDark, lang = "en" }: Props) {
+export default function StreamerSearch({
+  platform,
+  onSelect,
+  isDark,
+  lang = "en",
+}: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<StreamerResult[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -29,22 +31,27 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
   const [showResults, setShowResults] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
-
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setShowResults(false);
+      if (ref.current && !ref.current.contains(e.target as Node))
+        setShowResults(false);
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
-
   const doSearch = async (q: string) => {
-    if (q.length < 2) { setResults([]); setError(null); return; }
+    if (q.length < 2) {
+      setResults([]);
+      setError(null);
+      return;
+    }
     setIsSearching(true);
     setError(null);
     setManualMode(false);
     try {
-      const r = await api.get(`/notifications/${platform}/search?q=${encodeURIComponent(q)}`);
+      const r = await api.get(
+        `/notifications/${platform}/search?q=${encodeURIComponent(q)}`,
+      );
       const data = r.data;
       if (Array.isArray(data)) {
         setResults(data);
@@ -58,10 +65,12 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
         }
       }
       setShowResults(true);
-    } catch { setResults([]); }
-    finally { setIsSearching(false); }
+    } catch {
+      setResults([]);
+    } finally {
+      setIsSearching(false);
+    }
   };
-
   const handleChange = (val: string) => {
     setQuery(val);
     setError(null);
@@ -69,7 +78,6 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
     clearTimeout(timer.current);
     timer.current = setTimeout(() => doSearch(val), 400);
   };
-
   const submitManual = () => {
     const slug = manualHandle.trim().replace(/^@/, "");
     if (!slug) return;
@@ -85,70 +93,108 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
     setQuery("");
     setManualMode(false);
   };
-
   const formatCount = (n: number) => {
     if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + "M";
     if (n >= 1_000) return (n / 1_000).toFixed(1) + "K";
     return String(n);
   };
-
   const textColor = isDark ? "#EBEBF0" : "#3A3A3C";
   const mutedColor = isDark ? "#8E8E93" : "#8E8E93";
   const inputBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
   const borderColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
-
   return (
     <div ref={ref} className="relative">
+      {" "}
       {!manualMode ? (
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: mutedColor }} />
+          {" "}
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
+            style={{ color: mutedColor }}
+          />{" "}
           <input
             value={query}
             onChange={(e) => handleChange(e.target.value)}
             onFocus={() => results.length > 0 && setShowResults(true)}
-            placeholder={lang === "ar" ? "ابحث بقناة أو الصق رابط..." : "Search channel or paste link..."}
+            placeholder={
+              lang === "ar"
+                ? "ابحث بقناة أو الصق رابط..."
+                : "Search channel or paste link..."
+            }
             className="w-full h-10 rounded-xl pl-10 pr-4 text-sm outline-none"
-            style={{ background: inputBg, border: `1px solid ${borderColor}`, color: textColor }}
-          />
+            style={{
+              background: inputBg,
+              border: `1px solid ${borderColor}`,
+              color: textColor,
+            }}
+          />{" "}
           {isSearching && (
-            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin" style={{ color: mutedColor }} />
-          )}
+            <Loader2
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin"
+              style={{ color: mutedColor }}
+            />
+          )}{" "}
         </div>
       ) : (
         <div className="space-y-2">
+          {" "}
           <p className="text-xs font-medium" style={{ color: mutedColor }}>
-            {lang === "ar" ? "Kick يمنع البحث عبر API. أدخل اسم القناة يدوياً:" : "Kick blocks API search. Enter channel name manually:"}
-          </p>
+            {" "}
+            {lang === "ar"
+              ? "Kick يمنع البحث عبر API. أدخل اسم القناة يدوياً:"
+              : "Kick blocks API search. Enter channel name manually:"}{" "}
+          </p>{" "}
           <div className="flex gap-2">
+            {" "}
             <div className="relative flex-1">
-              <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: mutedColor }} />
+              {" "}
+              <AtSign
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
+                style={{ color: mutedColor }}
+              />{" "}
               <input
                 value={manualHandle}
                 onChange={(e) => setManualHandle(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && submitManual()}
-                placeholder={lang === "ar" ? "اسم القناة (بدون @)" : "Channel name (without @)"}
+                placeholder={
+                  lang === "ar"
+                    ? "اسم القناة (بدون @)"
+                    : "Channel name (without @)"
+                }
                 className="w-full h-10 rounded-xl pl-10 pr-4 text-sm outline-none"
-                style={{ background: inputBg, border: `1px solid ${borderColor}`, color: textColor }}
-              />
-            </div>
+                style={{
+                  background: inputBg,
+                  border: `1px solid ${borderColor}`,
+                  color: textColor,
+                }}
+              />{" "}
+            </div>{" "}
             <button
               onClick={submitManual}
               className="h-10 px-4 rounded-xl text-white text-sm font-semibold"
               style={{ background: "#53FC18" }}
             >
-              {lang === "ar" ? "إضافة" : "Add"}
-            </button>
-          </div>
+              {" "}
+              {lang === "ar" ? "إضافة" : "Add"}{" "}
+            </button>{" "}
+          </div>{" "}
         </div>
-      )}
-
+      )}{" "}
       {error && (
-        <div className="mt-2 px-4 py-2.5 rounded-xl text-sm" style={{ background: "rgba(255,59,48,0.1)", color: "#FF3B30", border: "1px solid rgba(255,59,48,0.2)" }}>
-          {error}
+        <div
+          className="mt-2 px-4 py-2.5 rounded-xl text-sm"
+          style={{
+            background: "rgba(255,59,48,0.1)",
+            color: "#FF3B30",
+            border: "1px solid rgba(255,59,48,0.2)",
+          }}
+        >
+          {" "}
+          {error}{" "}
         </div>
-      )}
-
+      )}{" "}
       <AnimatePresence>
+        {" "}
         {showResults && results.length > 0 && !manualMode && (
           <motion.div
             initial={{ opacity: 0, y: -8 }}
@@ -156,38 +202,59 @@ export default function StreamerSearch({ platform, onSelect, isDark, lang = "en"
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.15 }}
             className="absolute left-0 right-0 mt-1.5 rounded-2xl overflow-hidden z-50 shadow-xl"
-            style={{ background: isDark ? "#1C1C1C" : "#FFFFFF", border: `1px solid ${borderColor}` }}
+            style={{
+              background: isDark ? "#1C1C1C" : "#FFFFFF",
+              border: `1px solid ${borderColor}`,
+            }}
           >
+            {" "}
             {results.map((item) => (
               <button
                 key={item.id}
-                onClick={() => { onSelect(item); setShowResults(false); setQuery(""); setResults([]); setError(null); }}
+                onClick={() => {
+                  onSelect(item);
+                  setShowResults(false);
+                  setQuery("");
+                  setResults([]);
+                  setError(null);
+                }}
                 className="w-full flex items-center gap-3 px-4 py-3 transition-all duration-150 hover:bg-black/5"
                 style={{ color: textColor }}
               >
+                {" "}
                 <img
                   src={item.avatar}
                   alt=""
                   className="w-10 h-10 rounded-xl object-cover"
-                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                />
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = "none";
+                  }}
+                />{" "}
                 <div className="flex-1 text-left min-w-0">
-                  <p className="text-sm font-semibold truncate">{item.name}</p>
+                  {" "}
+                  <p className="text-sm font-semibold truncate">
+                    {item.name}
+                  </p>{" "}
                   <p className="text-xs truncate" style={{ color: mutedColor }}>
-                    @{item.handle}
-                  </p>
-                </div>
+                    {" "}
+                    @{item.handle}{" "}
+                  </p>{" "}
+                </div>{" "}
                 {item.followerCount > 0 && (
-                  <div className="flex items-center gap-1 text-xs" style={{ color: mutedColor }}>
-                    <Users className="w-3 h-3" />
-                    {formatCount(item.followerCount)}
+                  <div
+                    className="flex items-center gap-1 text-xs"
+                    style={{ color: mutedColor }}
+                  >
+                    {" "}
+                    <Users className="w-3 h-3" />{" "}
+                    {formatCount(item.followerCount)}{" "}
                   </div>
-                )}
+                )}{" "}
               </button>
-            ))}
+            ))}{" "}
           </motion.div>
-        )}
-      </AnimatePresence>
+        )}{" "}
+      </AnimatePresence>{" "}
     </div>
   );
 }

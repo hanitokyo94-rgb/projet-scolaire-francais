@@ -3,6 +3,7 @@ import { requireAuth, requireGuildAccess } from "./helpers.js";
 import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { repos } from "../../shared/repos/registry.js";
 import { auditGuildAction } from "../lib/audit.js";
+import { resolveGuildPlan, isFeatureAllowed } from "../../shared/entitlements.js";
 
 export function registerProtectionRoutes(app: Express): void {
   app.get("/api/protection/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
@@ -17,6 +18,17 @@ export function registerProtectionRoutes(app: Express): void {
     try {
       const { guildId, settings } = req.body;
       if (!guildId) return res.status(400).json({ error: "Missing guildId" });
+
+      // Phase 4: gate advanced protection on the plan's advancedProtection entitlement (dark-launched)
+      const plan = await resolveGuildPlan(guildId);
+      const allowed = await isFeatureAllowed(plan, "advancedProtection");
+      if (!allowed) {
+        return res.status(403).json({
+          error: "FEATURE_NOT_AVAILABLE",
+          message: "Advanced protection is not available on your plan. Upgrade to unlock this feature.",
+        });
+      }
+
       await repos.protectionRepo.save(guildId, settings);
       await auditGuildAction(req, guildId, "Updated protection module", settings);
       res.json({ success: true });

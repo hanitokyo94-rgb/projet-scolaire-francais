@@ -18,11 +18,11 @@ export interface AppColors {
 
 function resolveAppVars(): AppColors {
   return {
-    bg: getCSSCustomProp("--background", "#111111"),
-    card: getCSSCustomProp("--card", "#1A1A1A"),
-    border: getCSSCustomProp("--card-border", "#2A2A2A"),
-    text: getCSSCustomProp("--foreground", "#F5F5F5"),
-    sub: getCSSCustomProp("--muted-foreground", "#888888"),
+    bg: getCSSCustomProp("--background", "#111113"),
+    card: getCSSCustomProp("--card", "#141417"),
+    border: getCSSCustomProp("--card-border", "#222226"),
+    text: getCSSCustomProp("--foreground", "#f0f2f8"),
+    sub: getCSSCustomProp("--muted-foreground", "#93939a"),
   };
 }
 

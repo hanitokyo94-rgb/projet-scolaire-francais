@@ -13,51 +13,78 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  History, RotateCcw, Plus, Trash2, ShieldCheck, FileJson, Layout, UserCheck, Smile
+  History,
+  RotateCcw,
+  Plus,
+  Trash2,
+  ShieldCheck,
+  FileJson,
+  Layout,
+  UserCheck,
+  Smile,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { SkeletonListPage, doneLoading } from "@/components/ui/skeleton";
 import { getT, type RestoreOptions } from "./constants";
 import { RestoreDialog } from "./components/RestoreDialog";
-
 export default function RollbackServer() {
   const { isDark, colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
-  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
+  const [lang, setLang] = useState(
+    () => localStorage.getItem("ui-lang") || "en",
+  );
   const { toast } = useToast();
   const t = getT(lang);
   const isAr = lang === "ar";
-
   const [backups, setBackups] = useState<any[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedBackup, setSelectedBackup] = useState<any | null>(null);
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreOptions, setRestoreOptions] = useState<RestoreOptions>({
-    channels: true, roles: true, categories: true, permissions: true, emojis: true, deleteAll: false,
+    channels: true,
+    roles: true,
+    categories: true,
+    permissions: true,
+    emojis: true,
+    deleteAll: false,
   });
-
   const [importCode, setImportCode] = useState("");
   const [showImportDialog, setShowImportDialog] = useState(false);
-
   const handleCopyCode = (backup: any) => {
     try {
-      const shortCode = Math.random().toString(36).substring(2, 14).toUpperCase();
-      const sharedBackups = JSON.parse(localStorage.getItem("shared_backups") || "{}");
+      const shortCode = Math.random()
+        .toString(36)
+        .substring(2, 14)
+        .toUpperCase();
+      const sharedBackups = JSON.parse(
+        localStorage.getItem("shared_backups") || "{}",
+      );
       sharedBackups[shortCode] = backup.data;
       localStorage.setItem("shared_backups", JSON.stringify(sharedBackups));
       navigator.clipboard.writeText(shortCode);
-      toast({ title: lang === "ar" ? "تم النسخ" : "Copied", description: lang === "ar" ? `تم نسخ الرمز: ${shortCode}` : `Code copied: ${shortCode}` });
+      toast({
+        title: lang === "ar" ? "تم النسخ" : "Copied",
+        description:
+          lang === "ar"
+            ? `تم نسخ الرمز: ${shortCode}`
+            : `Code copied: ${shortCode}`,
+      });
     } catch {
-      toast({ variant: "destructive", title: "Error", description: "Failed to copy code" });
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to copy code",
+      });
     }
   };
-
   const handleImportBackup = async () => {
     if (!importCode) return;
     try {
       let data;
-      const sharedBackups = JSON.parse(localStorage.getItem("shared_backups") || "{}");
+      const sharedBackups = JSON.parse(
+        localStorage.getItem("shared_backups") || "{}",
+      );
       if (sharedBackups[importCode]) {
         data = sharedBackups[importCode];
       } else {
@@ -71,31 +98,42 @@ export default function RollbackServer() {
       setShowImportDialog(false);
       fetchBackups();
     } catch {
-      toast({ variant: "destructive", title: "Error", description: t.invalidCode });
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: t.invalidCode,
+      });
     }
   };
-
   const fetchBackups = async (initial = false) => {
     if (!guildId) return;
     const loadStart = initial ? Date.now() : 0;
     try {
       const res = await api.get(`/rollback/${guildId}`);
       setBackups(res.data || []);
-    } catch (err) { console.error("Failed to fetch backups", err); } finally {
+    } catch (err) {
+      console.error("Failed to fetch backups", err);
+    } finally {
       if (initial) doneLoading(setInitialLoading, loadStart);
     }
   };
-
   useEffect(() => {
     fetchBackups(true);
     const handleLangChange = (e: any) => setLang(e.detail.lang);
     window.addEventListener("lang-change", handleLangChange as EventListener);
-    return () => window.removeEventListener("lang-change", handleLangChange as EventListener);
+    return () =>
+      window.removeEventListener(
+        "lang-change",
+        handleLangChange as EventListener,
+      );
   }, [guildId]);
-
   const handleCreateBackup = async () => {
     if (backups.length >= 3) {
-      toast({ variant: "destructive", title: lang === "ar" ? "تنبيه" : "Warning", description: t.backupsLimit });
+      toast({
+        variant: "destructive",
+        title: lang === "ar" ? "تنبيه" : "Warning",
+        description: t.backupsLimit,
+      });
       return;
     }
     setIsLoading(true);
@@ -104,142 +142,288 @@ export default function RollbackServer() {
       toast({ title: t.backupSuccess });
       fetchBackups();
     } catch {
-      toast({ variant: "destructive", title: "Error", description: "Failed to create backup" });
-    } finally { setIsLoading(false); }
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to create backup",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
-
   const handleDeleteBackup = async (timestamp: string) => {
     try {
       await api.delete(`/rollback/${guildId}/${timestamp}`);
       toast({ title: t.deleteSuccess });
       fetchBackups();
     } catch {
-      toast({ variant: "destructive", title: "Error", description: "Failed to delete backup" });
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to delete backup",
+      });
     }
   };
-
   const handleRestore = async () => {
     if (!selectedBackup) return;
     setIsLoading(true);
     try {
       await api.post(`/rollback/restore`, {
-        guildId, timestamp: selectedBackup.timestamp, options: restoreOptions,
+        guildId,
+        timestamp: selectedBackup.timestamp,
+        options: restoreOptions,
       });
       toast({ title: t.restoreSuccess });
     } catch {
-      toast({ variant: "destructive", title: "Error", description: "Failed to restore server" });
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to restore server",
+      });
     } finally {
       setIsLoading(false);
       setSelectedBackup(null);
       setRestoreOpen(false);
     }
   };
-
   if (initialLoading) {
     return (
       <div className="min-h-screen" style={{ background: colors.bg }}>
-        <div className="p-4 md:p-8 max-w-xl mx-auto"><SkeletonListPage /></div>
+        {" "}
+        <div className="px-4 md:px-6 lg:px-8 py-6">
+          <SkeletonListPage />
+        </div>{" "}
       </div>
     );
   }
-
   return (
-    <div className="min-h-screen font-sans selection:bg-white/10" style={{ background: colors.bg, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
-      <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto p-4 md:p-8 pb-32 space-y-10">
-
+    <div
+      className="min-h-screen font-sans selection:bg-white/10"
+      style={{ background: colors.bg, color: colors.text }}
+      dir={isAr ? "rtl" : "ltr"}
+    >
+      {" "}
+      <motion.div
+        initial={{ opacity: 0, y: 5 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full px-4 md:px-6 lg:px-8 py-6 pb-32 space-y-10"
+      >
+        {" "}
         <div className="flex gap-2">
-          <Button onClick={handleCreateBackup} disabled={isLoading || backups.length >= 3}
-            className="rounded-full bg-white text-black hover:bg-white/90 h-10 px-5 gap-2 text-sm font-semibold">
-            {isLoading ? <RotateCcw className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-            {isAr ? "نسخة جديدة" : "New Backup"}
-          </Button>
-
+          {" "}
+          <Button
+            onClick={handleCreateBackup}
+            disabled={isLoading || backups.length >= 3}
+            className="rounded-full bg-white text-black hover:bg-white/90 h-10 px-5 gap-2 text-sm font-semibold"
+          >
+            {" "}
+            {isLoading ? (
+              <RotateCcw className="w-4 h-4 animate-spin" />
+            ) : (
+              <Plus className="w-4 h-4" />
+            )}{" "}
+            {isAr ? "نسخة جديدة" : "New Backup"}{" "}
+          </Button>{" "}
           <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
-            <Button variant="outline" onClick={() => setShowImportDialog(true)}
-              className="rounded-full h-10 px-4 gap-2 text-sm" style={{ borderColor: colors.border, color: colors.text }}>
-              <FileJson className="w-4 h-4" />
-              {isAr ? "استيراد" : "Import"}
-            </Button>
-            <DialogContent className="rounded-3xl" style={{ background: colors.card, borderColor: colors.border, color: colors.text }} dir={isAr ? "rtl" : "ltr"}>
+            {" "}
+            <Button
+              variant="outline"
+              onClick={() => setShowImportDialog(true)}
+              className="rounded-full h-10 px-4 gap-2 text-sm"
+              style={{ borderColor: colors.border, color: colors.text }}
+            >
+              {" "}
+              <FileJson className="w-4 h-4" />{" "}
+              {isAr ? "استيراد" : "Import"}{" "}
+            </Button>{" "}
+            <DialogContent
+              className="rounded-3xl"
+              style={{
+                background: colors.card,
+                borderColor: colors.border,
+                color: colors.text,
+              }}
+              dir={isAr ? "rtl" : "ltr"}
+            >
+              {" "}
               <DialogHeader>
-                <DialogTitle className="text-lg font-semibold">{t.importCode}</DialogTitle>
-                <DialogDescription className="text-sm" style={{ color: colors.sub }}>{t.step4}</DialogDescription>
-              </DialogHeader>
+                {" "}
+                <DialogTitle className="text-lg font-semibold">
+                  {t.importCode}
+                </DialogTitle>{" "}
+                <DialogDescription
+                  className="text-sm"
+                  style={{ color: colors.sub }}
+                >
+                  {t.step4}
+                </DialogDescription>{" "}
+              </DialogHeader>{" "}
               <div className="py-3">
+                {" "}
                 <textarea
                   className="w-full h-28 rounded-2xl p-4 text-xs font-mono focus:outline-none resize-none"
-                  style={{ background: isDark ? "rgba(0,0,0,0.4)" : "#F0F0F0", border: `1px solid ${colors.border}`, color: colors.text }}
-                  placeholder={t.codePlaceholder} value={importCode}
+                  style={{
+                    background: isDark ? "rgba(0,0,0,0.4)" : "#F0F0F0",
+                    border: `1px solid ${colors.border}`,
+                    color: colors.text,
+                  }}
+                  placeholder={t.codePlaceholder}
+                  value={importCode}
                   onChange={(e) => setImportCode(e.target.value)}
-                />
-              </div>
+                />{" "}
+              </div>{" "}
               <DialogFooter>
-                <Button onClick={handleImportBackup} className="w-full rounded-xl h-11 font-semibold text-white" style={{ background: "#E8380D" }}>
-                  {t.importCode}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-        <div className="p-5 rounded-2xl space-y-3" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
+                {" "}
+                <Button
+                  onClick={handleImportBackup}
+                  className="w-full rounded-xl h-11 font-semibold text-white"
+                  style={{ background: "#006bff" }}
+                >
+                  {" "}
+                  {t.importCode}{" "}
+                </Button>{" "}
+              </DialogFooter>{" "}
+            </DialogContent>{" "}
+          </Dialog>{" "}
+        </div>{" "}
+        <div
+          className="p-5 rounded-2xl space-y-3"
+          style={{
+            background: colors.card,
+            border: `1px solid ${colors.border}`,
+          }}
+        >
+          {" "}
           <div className="flex items-center gap-2 justify-end">
-            <span className="text-sm font-medium">{t.howToUse}</span>
-            <ShieldCheck className="w-4 h-4" style={{ color: colors.sub }} />
-          </div>
+            {" "}
+            <span className="text-sm font-medium">{t.howToUse}</span>{" "}
+            <ShieldCheck
+              className="w-4 h-4"
+              style={{ color: colors.sub }}
+            />{" "}
+          </div>{" "}
           <div className="grid grid-cols-1 gap-1.5 text-right">
+            {" "}
             {[t.step1, t.step2, t.step3, t.step4].map((step, i) => (
-              <p key={i} className="text-xs leading-relaxed" style={{ color: colors.sub }}>{step}</p>
-            ))}
-          </div>
-        </div>
-
+              <p
+                key={i}
+                className="text-xs leading-relaxed"
+                style={{ color: colors.sub }}
+              >
+                {step}
+              </p>
+            ))}{" "}
+          </div>{" "}
+        </div>{" "}
         <div className="space-y-3">
+          {" "}
           {backups.length === 0 ? (
-            <div className="text-center py-24 rounded-3xl" style={{ border: `1px solid ${colors.border}` }}>
-              <History className="w-10 h-10 mx-auto mb-3" style={{ color: colors.border }} />
-              <p className="text-sm" style={{ color: colors.sub }}>{t.noBackups}</p>
+            <div
+              className="text-center py-24 rounded-3xl"
+              style={{ border: `1px solid ${colors.border}` }}
+            >
+              {" "}
+              <History
+                className="w-10 h-10 mx-auto mb-3"
+                style={{ color: colors.border }}
+              />{" "}
+              <p className="text-sm" style={{ color: colors.sub }}>
+                {t.noBackups}
+              </p>{" "}
             </div>
-          ) : backups.map((backup) => (
-            <div key={backup.timestamp} className="p-5 rounded-2xl transition-all" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500/50 hover:text-red-500 hover:bg-red-500/10 rounded-xl"
-                    onClick={() => handleDeleteBackup(backup.timestamp)}>
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl" style={{ color: colors.sub }}
-                    onClick={() => handleCopyCode(backup)} title={t.copyCode}>
-                    <FileJson className="w-3.5 h-3.5" />
-                  </Button>
-
-                  <Button onClick={() => { setSelectedBackup(backup); setRestoreOpen(true); }}
-                    className="rounded-xl h-8 px-4 text-xs font-semibold gap-1.5"
-                    style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB", border: `1px solid ${colors.border}`, color: colors.text }}>
-                    <RotateCcw className="w-3 h-3" />
-                    {t.restore}
-                  </Button>
-                </div>
-
-                <div className="text-right">
-                  <div className="flex items-center justify-end gap-1.5 mb-1">
-                    <History className="w-3.5 h-3.5" style={{ color: colors.sub }} />
-                    <span className="text-xs" style={{ color: colors.sub }}>
-                      {new Date(backup.timestamp).toLocaleString(isAr ? "ar-EG" : "en-US")}
-                    </span>
-                  </div>
-                  <div className="flex gap-3 justify-end text-[10px]" style={{ color: colors.sub }}>
-                    <span className="flex items-center gap-1"><Layout className="w-3 h-3" />{backup.data?.channels?.length || 0}</span>
-                    <span className="flex items-center gap-1"><UserCheck className="w-3 h-3" />{backup.data?.roles?.length || 0}</span>
-                    <span className="flex items-center gap-1"><Smile className="w-3 h-3" />{backup.data?.emojis?.length || 0}</span>
-                  </div>
-                </div>
+          ) : (
+            backups.map((backup) => (
+              <div
+                key={backup.timestamp}
+                className="p-5 rounded-2xl transition-all"
+                style={{
+                  background: colors.card,
+                  border: `1px solid ${colors.border}`,
+                }}
+              >
+                {" "}
+                <div className="flex items-center justify-between">
+                  {" "}
+                  <div className="flex items-center gap-2">
+                    {" "}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-red-500/50 hover:text-red-500 hover:bg-red-500/10 rounded-xl"
+                      onClick={() => handleDeleteBackup(backup.timestamp)}
+                    >
+                      {" "}
+                      <Trash2 className="w-3.5 h-3.5" />{" "}
+                    </Button>{" "}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 rounded-xl"
+                      style={{ color: colors.sub }}
+                      onClick={() => handleCopyCode(backup)}
+                      title={t.copyCode}
+                    >
+                      {" "}
+                      <FileJson className="w-3.5 h-3.5" />{" "}
+                    </Button>{" "}
+                    <Button
+                      onClick={() => {
+                        setSelectedBackup(backup);
+                        setRestoreOpen(true);
+                      }}
+                      className="rounded-xl h-8 px-4 text-xs font-semibold gap-1.5"
+                      style={{
+                        background: isDark
+                          ? "rgba(255,255,255,0.06)"
+                          : "#EBEBEB",
+                        border: `1px solid ${colors.border}`,
+                        color: colors.text,
+                      }}
+                    >
+                      {" "}
+                      <RotateCcw className="w-3 h-3" /> {t.restore}{" "}
+                    </Button>{" "}
+                  </div>{" "}
+                  <div className="text-right">
+                    {" "}
+                    <div className="flex items-center justify-end gap-1.5 mb-1">
+                      {" "}
+                      <History
+                        className="w-3.5 h-3.5"
+                        style={{ color: colors.sub }}
+                      />{" "}
+                      <span className="text-xs" style={{ color: colors.sub }}>
+                        {" "}
+                        {new Date(backup.timestamp).toLocaleString(
+                          isAr ? "ar-EG" : "en-US",
+                        )}{" "}
+                      </span>{" "}
+                    </div>{" "}
+                    <div
+                      className="flex gap-3 justify-end text-[10px]"
+                      style={{ color: colors.sub }}
+                    >
+                      {" "}
+                      <span className="flex items-center gap-1">
+                        <Layout className="w-3 h-3" />
+                        {backup.data?.channels?.length || 0}
+                      </span>{" "}
+                      <span className="flex items-center gap-1">
+                        <UserCheck className="w-3 h-3" />
+                        {backup.data?.roles?.length || 0}
+                      </span>{" "}
+                      <span className="flex items-center gap-1">
+                        <Smile className="w-3 h-3" />
+                        {backup.data?.emojis?.length || 0}
+                      </span>{" "}
+                    </div>{" "}
+                  </div>{" "}
+                </div>{" "}
               </div>
-            </div>
-          ))}
-        </div>
-      </motion.div>
-
+            ))
+          )}{" "}
+        </div>{" "}
+      </motion.div>{" "}
       <RestoreDialog
         backup={selectedBackup}
         open={restoreOpen}
@@ -250,7 +434,7 @@ export default function RollbackServer() {
         onRestore={handleRestore}
         restoreOptions={restoreOptions}
         setRestoreOptions={setRestoreOptions}
-      />
+      />{" "}
     </div>
   );
 }

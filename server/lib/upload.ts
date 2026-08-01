@@ -3,7 +3,8 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { getObjectStorage } from "./object-storage.js";
-import { requireAuth } from "../routes/helpers.js";
+import { requireAuth, requireGuildAccess } from "../routes/helpers.js";
+import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
 
 const router = Router();
 
@@ -26,6 +27,7 @@ router.post("/api/upload", requireAuth, upload.single("file"), async (req, res) 
     }
 
     const category = (req.body.category as string) || "";
+    const guildId = (req.body.guildId as string) || "";
     const subDir = CATEGORY_MAP[category] || "uploads";
     
     // Generate unique filename
@@ -34,24 +36,20 @@ router.post("/api/upload", requireAuth, upload.single("file"), async (req, res) 
     const key = `${subDir}/${filename}`;
 
     const isS3Configured = !!(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY && process.env.S3_SECRET_KEY);
+    let url = "";
+    let finalPath = "";
 
     if (isS3Configured) {
       const storage = getObjectStorage();
       await storage.put(key, r.file.buffer, r.file.mimetype);
 
       // Construct S3 public URL
-      let url = "";
       if (process.env.S3_PUBLIC_URL) {
         url = `${process.env.S3_PUBLIC_URL}/${key}`;
       } else {
         url = `/${key}`;
       }
-
-      return res.json({
-        url,
-        path: key,
-        success: true
-      });
+      finalPath = key;
     } else {
       // Local fallback
       const fullPath = path.join(process.cwd(), subDir);
@@ -62,16 +60,61 @@ router.post("/api/upload", requireAuth, upload.single("file"), async (req, res) 
       fs.writeFileSync(filePath, r.file.buffer);
 
       const relativePath = path.relative(process.cwd(), filePath);
-      const url = "/" + relativePath.replace(/\\/g, "/");
-
-      return res.json({
-        url,
-        path: filePath,
-        success: true
-      });
+      url = "/" + relativePath.replace(/\\/g, "/");
+      finalPath = filePath;
     }
+
+    // Save image metadata if guildId is provided
+    if (guildId) {
+      try {
+        const doc = await pgJsonDocuments.getOrDefault("guild_images", guildId, { images: [] }) as { images: any[] };
+        doc.images.push({
+          url,
+          name: r.file.originalname || filename,
+          category: category || "general",
+          uploadedAt: new Date().toISOString(),
+        });
+        await pgJsonDocuments.save("guild_images", guildId, doc);
+      } catch (err) {
+        console.error("Failed to save image metadata:", err);
+      }
+    }
+
+    return res.json({
+      url,
+      path: finalPath,
+      success: true
+    });
   } catch (error: any) {
     console.error("Upload error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/api/upload/guild/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
+  try {
+    const { guildId } = req.params;
+    const doc = await pgJsonDocuments.getOrDefault("guild_images", guildId, { images: [] }) as { images: any[] };
+    res.json(doc);
+  } catch (error) {
+    console.error("Failed to fetch guild images:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.delete("/api/upload/guild/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
+  try {
+    const { guildId } = req.params;
+    const { url } = req.body;
+    if (!url) {
+      return res.status(400).json({ error: "url is required" });
+    }
+    const doc = await pgJsonDocuments.getOrDefault("guild_images", guildId, { images: [] }) as { images: any[] };
+    doc.images = doc.images.filter((img: any) => img.url !== url);
+    await pgJsonDocuments.save("guild_images", guildId, doc);
+    res.json({ success: true });
+  } catch (error) {
+    console.error("Failed to delete guild image:", error);
     res.status(500).json({ error: "Internal server error" });
   }
 });

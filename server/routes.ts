@@ -127,6 +127,30 @@ export async function registerRoutes(
     registerSubscriptionRoutes(app);
   } catch (err) { console.error("Failed to load subscription routes:", err); }
 
+  // Top-Up routes (Phase 5) delegated to routes/topup.routes.ts
+  try {
+    const { registerTopupRoutes } = await import("./routes/topup.routes.js");
+    registerTopupRoutes(app);
+  } catch (err) { console.error("Failed to load topup routes:", err); }
+
+  // Admin billing routes (Phase 5) delegated to routes/admin-billing.routes.ts
+  try {
+    const { registerAdminBillingRoutes } = await import("./routes/admin-billing.routes.js");
+    registerAdminBillingRoutes(app);
+  } catch (err) { console.error("Failed to load admin billing routes:", err); }
+
+  // Billing routes (Phase 6) delegated to routes/billing.routes.ts
+  try {
+    const { registerBillingRoutes } = await import("./routes/billing.routes.js");
+    registerBillingRoutes(app);
+  } catch (err) { console.error("Failed to load billing routes:", err); }
+
+  // Usage routes (Phase 7) delegated to routes/usage.routes.ts
+  try {
+    const { registerUsageRoutes } = await import("./routes/usage.routes.js");
+    registerUsageRoutes(app);
+  } catch (err) { console.error("Failed to load usage routes:", err); }
+
   // Bot profile routes delegated to routes/botprofile.routes.ts
   try {
     const { registerBotProfileRoutes } = await import("./routes/botprofile.routes.js");

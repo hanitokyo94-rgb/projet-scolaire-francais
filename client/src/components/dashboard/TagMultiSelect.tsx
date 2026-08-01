@@ -2,12 +2,10 @@ import { useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
-import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
-
-// "chip list + adder" repeated ~9× in AutoSystems (channels, roles, keywords…).
+import { CustomSelect, type SelectOption } from "@/components/ui/custom-select"; // "chip list + adder" repeated ~9× in AutoSystems (channels, roles, keywords…).
 // Two adder modes:
-//   - options given  → pick from a CustomSelect dropdown (already-added filtered out)
-//   - options absent → free-text input, Enter to add
+// - options given → pick from a CustomSelect dropdown (already-added filtered out)
+// - options absent → free-text input, Enter to add
 interface TagMultiSelectProps {
   value: string[];
   onChange: (next: string[]) => void;
@@ -17,7 +15,6 @@ interface TagMultiSelectProps {
   emptyLabel?: string;
   disabled?: boolean;
 }
-
 export function TagMultiSelect({
   value,
   onChange,
@@ -28,55 +25,64 @@ export function TagMultiSelect({
   disabled,
 }: TagMultiSelectProps) {
   const { colors } = useAppTheme();
-  const { _ } = useTranslation();
+  const { t } = useTranslation();
   const [draft, setDraft] = useState("");
-
   const add = (val: string) => {
     const v = val.trim();
     if (v && !value.includes(v)) onChange([...value, v]);
   };
   const remove = (val: string) => onChange(value.filter((v) => v !== val));
-
   const optionLabel = (val: string) =>
     labelFor?.(val) ?? options?.find((o) => o.value === val)?.label ?? val;
-
   const freeText = !options;
-
   return (
     <div className="space-y-2">
+      {" "}
       <div
         className="flex flex-wrap gap-1.5 min-h-[40px] p-2.5 rounded-xl"
-        style={{ background: "hsl(var(--brand) / 0.03)", border: `1px solid ${colors.border}` }}
+        style={{
+          background: "hsl(var(--brand) / 0.03)",
+          border: `1px solid ${colors.border}`,
+        }}
       >
+        {" "}
         {value.length === 0 ? (
-          <span className="text-[11px] self-center px-1" style={{ color: colors.sub }}>
-            {emptyLabel ?? _("لا يوجد شيء بعد", "Nothing added yet", "Rien ajouté")}
+          <span
+            className="text-[11px] self-center px-1"
+            style={{ color: colors.sub }}
+          >
+            {" "}
+            {emptyLabel ?? t("nothing_added_yet")}{" "}
           </span>
         ) : (
           value.map((val) => (
             <span
               key={val}
               className="flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium"
-              style={{ background: "hsl(var(--brand) / 0.12)", color: "hsl(var(--brand))" }}
+              style={{
+                background: "hsl(var(--brand) / 0.12)",
+                color: "hsl(var(--brand))",
+              }}
             >
-              {optionLabel(val)}
+              {" "}
+              {optionLabel(val)}{" "}
               {!disabled && (
                 <button
                   type="button"
                   onClick={() => remove(val)}
                   className="hover:opacity-70 transition-opacity"
-                  aria-label={_("إزالة", "Remove", "Retirer")}
+                  aria-label={t("remove")}
                 >
-                  <X className="w-3 h-3" />
+                  {" "}
+                  <X className="w-3 h-3" />{" "}
                 </button>
-              )}
+              )}{" "}
             </span>
           ))
-        )}
-      </div>
-
-      {!disabled && (
-        freeText ? (
+        )}{" "}
+      </div>{" "}
+      {!disabled &&
+        (freeText ? (
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -87,20 +93,23 @@ export function TagMultiSelect({
                 setDraft("");
               }
             }}
-            placeholder={placeholder ?? _("اكتب واضغط Enter…", "Type and press Enter…", "Tapez puis Entrée…")}
+            placeholder={placeholder ?? t("type_and_press_enter")}
             className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none"
-            style={{ background: "hsl(var(--brand) / 0.03)", border: `1px solid ${colors.border}`, color: colors.text }}
+            style={{
+              background: "hsl(var(--brand) / 0.03)",
+              border: `1px solid ${colors.border}`,
+              color: colors.text,
+            }}
           />
         ) : (
           <CustomSelect
             value=""
             onChange={add}
-            placeholder={placeholder ?? _("إضافة…", "Add…", "Ajouter…")}
+            placeholder={placeholder ?? t("add")}
             options={options.filter((o) => !value.includes(o.value))}
             emptyLabel={emptyLabel}
           />
-        )
-      )}
+        ))}{" "}
     </div>
   );
 }

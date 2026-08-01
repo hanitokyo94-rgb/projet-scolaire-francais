@@ -22,8 +22,34 @@ async function checkAndExpireSubscriptions() {
     const res = await repos.subscriptionRepo.getAll();
     const subscriptions = Array.isArray(res) ? res : (res?.subscriptions || []);
     const now = new Date();
+    const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+
     for (const sub of subscriptions) {
-      if (sub.status === 'active' && new Date(sub.expiresAt) <= now) {
+      const expiresAt = new Date(sub.expiresAt);
+
+      // Check for near-expiry (3 days warning)
+      if (sub.status === 'active' && expiresAt > now && expiresAt <= threeDaysFromNow) {
+        try {
+          const notificationService = require('./notification.service.js').default;
+          const client = global.discordClient;
+          if (client) {
+            const alreadySent = await notificationService.wasRecentlySent(sub.guildId, 'sub_expiring', 72);
+            if (!alreadySent) {
+              const daysLeft = Math.ceil((expiresAt.getTime() - now.getTime()) / (24 * 60 * 60 * 1000));
+              await notificationService.sendBillingNotification(client, sub.guildId, 'sub_expiring', {
+                daysLeft,
+                expiresAt: expiresAt.toISOString(),
+                activationMethod: sub.activationMethod ?? (sub.paypalSubscriptionId ? 'paypal' : 'code'),
+              });
+            }
+          }
+        } catch (e) {
+          console.error(`[SubsGuard] Near-expiry notification failed for ${sub.guildId}:`, e.message);
+        }
+      }
+
+      // Expire subscriptions
+      if (sub.status === 'active' && expiresAt <= now) {
         sub.status = 'expired';
         await repos.subscriptionRepo.save(sub);
         try {

@@ -1,6 +1,6 @@
 import { Bot, Zap, Shield, Settings, Star, Users, Hash, Volume2, MessageSquare, Gift, BarChart2, RefreshCw, Ticket, UserCheck, Globe, CheckCircle, Crown, Sparkles, FileCode } from "lucide-react";
 
-export const ORANGE = "#E8380D";
+export const ORANGE = "#006bff";
 export const BG = "#F0EBE3";
 export const DARK = "#1A1A1A";
 export const DARK_CARD = "#2A2A2A";

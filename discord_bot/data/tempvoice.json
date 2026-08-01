@@ -1,9 +1,9 @@
 {
   "1478551599830794353": {
-    "enabled": true,
-    "joinToCreateChannelId": "1489415088191307888",
-    "categoryId": "1516573164677759117",
-    "panelChannelId": "1489030322979995810",
+    "enabled": false,
+    "joinToCreateChannelId": "",
+    "categoryId": "",
+    "panelChannelId": "",
     "panelMessageId": "",
     "panelPostedChannelId": "",
     "defaults": {
@@ -15,51 +15,66 @@
     "embed": {
       "title": "🎤 الرومات الصوتية المؤقتة",
       "description": "ادخل القناة الصوتية لإنشاء روم خاص بك، ثم تحكم به من اللوحة بالأسفل.",
-      "color": "#a4acfe",
+      "color": "#5865F2",
       "thumbnail": "",
       "banner": "",
-      "footer": ""
+      "footer": "Click a button to get started",
+      "authorName": "",
+      "authorIconUrl": "",
+      "authorUrl": "",
+      "titleUrl": "",
+      "fields": [],
+      "showTimestamp": false,
+      "isComponentsV2": true
     },
     "buttons": {
       "lock": {
         "enabled": true,
         "label": "قفل",
-        "emoji": "🔒"
+        "emoji": "🔒",
+        "showText": true
       },
       "unlock": {
         "enabled": true,
         "label": "فتح",
-        "emoji": "🔓"
+        "emoji": "🔓",
+        "showText": true
       },
       "limit": {
         "enabled": true,
         "label": "الحد الأقصى",
-        "emoji": "👥"
+        "emoji": "👥",
+        "showText": true
       },
       "rename": {
         "enabled": true,
         "label": "تغيير الاسم",
-        "emoji": "✏️"
+        "emoji": "<:a93a91a59b9234ea17b0583f2123749f:1521191525025841334>",
+        "showText": true
       },
       "transfer": {
         "enabled": true,
         "label": "نقل الملكية",
-        "emoji": "👑"
+        "emoji": "👑",
+        "showText": true
       },
       "invite": {
         "enabled": true,
         "label": "دعوة",
-        "emoji": "➕"
+        "emoji": "➕",
+        "showText": true
       },
       "kick": {
         "enabled": true,
         "label": "طرد",
-        "emoji": "➖"
+        "emoji": "➖",
+        "showText": true
       },
       "delete": {
         "enabled": true,
         "label": "حذف الروم",
-        "emoji": "🗑️"
+        "emoji": "🗑️",
+        "showText": true
       },
       "music_play": {
         "enabled": false,
@@ -98,6 +113,6 @@
       "mode": "everyone",
       "allowedRoleIds": []
     },
-    "updatedAt": "2026-06-28T16:25:03.576Z"
+    "updatedAt": "2026-07-31T00:49:30.005Z"
   }
 }

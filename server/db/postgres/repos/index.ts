@@ -24,3 +24,9 @@ export {
 
 
 export { PgJsonDocumentRepo, pgJsonDocuments } from "./pg-json-document.repo.js";
+
+// Billing / credit domain (Phase 2) — registered as direct Pg repos (money-safe).
+export { PgGuildBalanceRepo } from "./pg-guild-balance.repo.js";
+export { PgPricingConfigRepo } from "./pg-pricing-config.repo.js";
+export { PgDiscountCodeRepo } from "./pg-discount-code.repo.js";
+export { PgTopupPackageRepo } from "./pg-topup-package.repo.js";

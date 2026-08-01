@@ -36,6 +36,10 @@ import {
   PgStreamingSubscriptionRepo,
   PgTransactionRepo,
   PgJsonDocumentRepo,
+  PgGuildBalanceRepo,
+  PgPricingConfigRepo,
+  PgDiscountCodeRepo,
+  PgTopupPackageRepo,
 } from "../../server/db/postgres/repos/index.js";
 
 import {
@@ -67,6 +71,10 @@ import type {
   IUsageRepo,
   ITransactionRepo,
   ITempVoiceConfigRepo,
+  IGuildBalanceRepo,
+  IPricingConfigRepo,
+  IDiscountCodeRepo,
+  ITopupPackageRepo,
 } from "./interfaces.js";
 
 // Apply any MIGRATION_STAGE_* env overrides before building the registry
@@ -74,6 +82,15 @@ applyEnvOverrides();
 
 class RepoRegistry {
   readonly jsonDocumentRepo = new PgJsonDocumentRepo();
+
+  // Billing / credit domain (Phase 2). Direct Pg — NOT wrapped in
+  // createMigratingRepo: money movement needs SELECT FOR UPDATE + idempotency
+  // (Postgres only), and the migrating proxy's write-heuristic would misclassify
+  // credit()/debit() as reads. Mirrors the jsonDocumentRepo precedent above.
+  readonly guildBalanceRepo: IGuildBalanceRepo = new PgGuildBalanceRepo();
+  readonly pricingConfigRepo: IPricingConfigRepo = new PgPricingConfigRepo();
+  readonly discountCodeRepo: IDiscountCodeRepo = new PgDiscountCodeRepo();
+  readonly topupPackageRepo: ITopupPackageRepo = new PgTopupPackageRepo();
 
   readonly userRepo: IUserRepo = createMigratingRepo<IUserRepo>(
     "users",

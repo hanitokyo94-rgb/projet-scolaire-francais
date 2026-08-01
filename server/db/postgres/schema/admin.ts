@@ -26,9 +26,9 @@ export const adminLogs = pgTable(
     ip: text("ip"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   },
-  (t) => ({
-    adminIdx: index("admin_logs_admin_idx").on(t.adminDiscordId),
-    createdIdx: index("admin_logs_created_idx").on(t.createdAt),
+  (item) => ({
+    adminIdx: index("admin_logs_admin_idx").on(item.adminDiscordId),
+    createdIdx: index("admin_logs_created_idx").on(item.createdAt),
   })
 );
 
@@ -49,8 +49,8 @@ export const botConfig = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
     updatedBy: text("updated_by"), // admin Discord ID
   },
-  (t) => ({
-    guildIdx: index("bot_config_guild_idx").on(t.guildId),
+  (item) => ({
+    guildIdx: index("bot_config_guild_idx").on(item.guildId),
   })
 );
 
@@ -69,9 +69,9 @@ export const userBans = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }), // null = permanent
     active: boolean("active").notNull().default(true),
   },
-  (t) => ({
-    discordIdx: index("user_bans_discord_idx").on(t.discordId),
-    activeIdx: index("user_bans_active_idx").on(t.active),
+  (item) => ({
+    discordIdx: index("user_bans_discord_idx").on(item.discordId),
+    activeIdx: index("user_bans_active_idx").on(item.active),
   })
 );
 

@@ -5,7 +5,7 @@ export const JobPayloadSchema = new Schema({
   queue: String,
   payload: Schema.Types.Mixed,
   createdAt: { type: Date, default: Date.now },
-  expiresAt: { type: Date, index: true },
+  expiresAt: { type: Date },
 }, { collection: "job_payloads" });
 
 JobPayloadSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });

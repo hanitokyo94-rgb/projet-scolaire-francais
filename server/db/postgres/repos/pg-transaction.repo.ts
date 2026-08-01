@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "../client.js";
 import { transactions, userBalances } from "../schema/subscriptions.js";
 import { users } from "../schema/identity.js";
-import type { ITransactionRepo } from "../../../../shared/repos/interfaces.js";
+import type { ITransactionRepo, GuildId } from "../../../../shared/repos/interfaces.js";
 
 export class PgTransactionRepo implements ITransactionRepo {
   private get db() {
@@ -29,11 +29,27 @@ export class PgTransactionRepo implements ITransactionRepo {
       .where(eq(transactions.userId, internalId));
   }
 
+  async getByGuildId(
+    guildId: GuildId,
+    opts?: { type?: string; limit?: number },
+  ): Promise<unknown[]> {
+    const where = opts?.type
+      ? and(eq(transactions.guildId, guildId), eq(transactions.type, opts.type as any))
+      : eq(transactions.guildId, guildId);
+    const q = this.db
+      .select()
+      .from(transactions)
+      .where(where)
+      .orderBy(desc(transactions.createdAt));
+    if (opts?.limit) return q.limit(opts.limit);
+    return q;
+  }
+
   async add(txn: unknown): Promise<void> {
     const t = txn as Record<string, unknown>;
     await this.db.insert(transactions).values({
       id: t.id as string | undefined,
-      userId: t.userId as string,
+      userId: (t.userId ?? null) as string | null,
       guildId: t.guildId as string | undefined,
       type: t.type as "credit" | "debit" | "refund" | "gift" | "redeem" | "subscription",
       amount: String(t.amount ?? "0"),

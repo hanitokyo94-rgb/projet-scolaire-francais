@@ -32,4 +32,8 @@ export class JsonUsageRepo implements IUsageRepo {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(fp, JSON.stringify(data, null, 2));
   }
+
+  async getByGuild(guildId: GuildId, limit?: number): Promise<unknown[]> {
+    return [];
+  }
 }

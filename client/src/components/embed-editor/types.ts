@@ -1,0 +1,78 @@
+export const ORANGE = "#5865F2"; // Discord blurple style
+
+export interface EmbedFieldData {
+    id: string;
+    name: string;
+    value: string;
+    inline: boolean;
+}
+
+export interface EmbedData {
+    content?: string;
+    authorName?: string;
+    authorIconUrl?: string;
+    authorUrl?: string;
+    title?: string;
+    titleUrl?: string;
+    description?: string;
+    color: string;
+    thumbnailUrl?: string;
+    imageUrl?: string;
+    footerText?: string;
+    footerIconUrl?: string;
+    showTimestamp?: boolean;
+    fields: EmbedFieldData[];
+    isComponentsV2?: boolean;
+}
+
+export interface EmbedPlaceholder {
+    value: string;
+    descAr: string;
+    descEn: string;
+}
+
+export interface EmbedEditorLimits {
+    content: number;
+    authorName: number;
+    title: number;
+    description: number;
+    fieldName: number;
+    fieldValue: number;
+    footerText: number;
+}
+
+export interface EmbedEditorConfig {
+    isAr: boolean;
+    botName?: string;
+    botAvatarUrl?: string;
+    placeholders?: EmbedPlaceholder[];
+    showContent?: boolean;
+    showAuthor?: boolean;
+    showThumbnail?: boolean;
+    showImage?: boolean;
+    showFooter?: boolean;
+    showFields?: boolean;
+    showTimestampToggle?: boolean;
+    maxFields?: number;
+    limits?: Partial<EmbedEditorLimits>;
+    emptyLabels?: Partial<{
+        author: string;
+        title: string;
+        description: string;
+        footer: string;
+        fieldName: string;
+        fieldValue: string;
+    }>;
+}
+
+export const DEFAULT_LIMITS: EmbedEditorLimits = {
+    content: 2000,
+    authorName: 256,
+    title: 256,
+    description: 4096,
+    fieldName: 256,
+    fieldValue: 1024,
+    footerText: 2048,
+};
+
+export const PALETTE_SWATCHES = ["#5865F2", "#248046", "#DA373C", "#F0B232", "#EB459E", "#00B0F4", "#949BA4", "#E8380D"];
