@@ -1,3 +1,24 @@
+/**
+ * Applications schema + normalizer.
+ *
+ * Model: one panel = one Discord message + N buttons. Every applicant-facing
+ * setting (questions, eligibility, review routing, workflow actions, DMs) lives
+ * on the BUTTON, not the panel. Panels older than this schema carried exactly
+ * one button's worth of config at panel level; `mergeApplicationsConfig`
+ * migrates those losslessly into a single button with the fixed id
+ * `LEGACY_BUTTON_ID` — fixed, not random, so the migration is idempotent and
+ * customIds already posted to Discord keep resolving.
+ */
+
+/** Discord allows 5 action rows x 5 buttons on one message. Hard ceiling. */
+export const MAX_BUTTONS_PER_PANEL = 25;
+
+/** Discord modals accept at most 5 text inputs. */
+export const MAX_QUESTIONS_PER_BUTTON = 5;
+
+/** Id of the button synthesized from a pre-buttons panel. */
+export const LEGACY_BUTTON_ID = "btn_legacy";
+
 export interface ApplicationQuestion {
   id: string;
   text: string;
@@ -5,25 +26,142 @@ export interface ApplicationQuestion {
   required: boolean;
 }
 
+export type ActionKind =
+  | "add_role"
+  | "remove_role"
+  | "send_dm"
+  | "log_channel"
+  | "block_reapply";
+
+export const ACTION_KINDS: ActionKind[] = [
+  "add_role",
+  "remove_role",
+  "send_dm",
+  "log_channel",
+  "block_reapply",
+];
+
+export interface ApplicationAction {
+  id: string;
+  kind: ActionKind;
+  /** add_role / remove_role */
+  roleIds: string[];
+  /** send_dm */
+  message: string;
+  /** log_channel */
+  channelId: string;
+}
+
+export type ButtonStyleName = "Primary" | "Secondary" | "Success" | "Danger";
+
+export const BUTTON_STYLE_NAMES: ButtonStyleName[] = [
+  "Primary",
+  "Secondary",
+  "Success",
+  "Danger",
+];
+
+/** An embed authored in the dashboard's shared embed-editor. Stored verbatim. */
+export interface EmbedFieldData {
+  id: string;
+  name: string;
+  value: string;
+  inline: boolean;
+}
+
+export interface PanelMessage {
+  content: string;
+  authorName: string;
+  authorIconUrl: string;
+  authorUrl: string;
+  title: string;
+  titleUrl: string;
+  description: string;
+  color: string;
+  thumbnailUrl: string;
+  imageUrl: string;
+  footerText: string;
+  footerIconUrl: string;
+  showTimestamp: boolean;
+  fields: EmbedFieldData[];
+  isComponentsV2: boolean;
+}
+
+export interface DmMessage {
+  enabled: boolean;
+  mode: "text" | "embed";
+  text: string;
+  embed: PanelMessage;
+}
+
+/** How a review post handles answers that overflow Discord's length budget. */
+export type OverflowMode = "compact" | "truncate" | "split";
+
+export interface VotingConfig {
+  enabled: boolean;
+  requiredVotes: number;
+  voterRoles: string[];
+}
+
+export interface AutoDenyConfig {
+  enabled: boolean;
+  afterDays: number;
+}
+
+export interface ApplicationButton {
+  id: string;
+  enabled: boolean;
+  label: string;
+  emoji: string;
+  style: ButtonStyleName;
+  /** Only "dialog" (modal) exists today; reserved for a future channel flow. */
+  flowType: "dialog";
+  questions: ApplicationQuestion[];
+
+  // Staff review
+  reviewChannelId: string;
+  reviewerRoles: string[];
+  addThread: boolean;
+
+  // Eligibility & limits
+  requiredRoles: string[];
+  ignoredRoles: string[];
+  /**
+   * Users a moderator blocked from the Discord review message. Written by the
+   * bot, never edited in the dashboard — but it MUST survive a save, or every
+   * save silently unblocks everyone.
+   */
+  blockedUsers: string[];
+  cooldownMs: number;
+  /** 0 = unlimited concurrent pending submissions. */
+  maxPending: number;
+  blockAfterAccept: boolean;
+  blockAfterReject: boolean;
+
+  // Workflow
+  onSubmit: ApplicationAction[];
+  onAccept: ApplicationAction[];
+  onDeny: ApplicationAction[];
+
+  // Messages
+  dmOnSubmit: DmMessage;
+  dmOnAccept: DmMessage;
+  dmOnDeny: DmMessage;
+
+  // Premium
+  voting: VotingConfig;
+  autoDeny: AutoDenyConfig;
+  overflow: OverflowMode;
+}
+
 export interface ApplicationPanel {
   id: string;
   name: string;
   channelId: string;
-  reviewChannelId: string;
-  managerRoles: string[];
-  requiredRoles: string[];
-  ignoredRoles: string[];
-  addRolesOnAccept: string[];
-  removeRolesOnAccept: string[];
-  addRolesOnReject: string[];
-  dmMessageOnAccept: string;
-  dmMessageOnReject: string;
-  blockAfterReject: boolean;
-  blockAfterAccept: boolean;
-  questions: ApplicationQuestion[];
-  buttonLabel: string;
-  buttonEmoji: string;
-  blockedUsers?: string[];
+  message: PanelMessage;
+  buttons: ApplicationButton[];
+  /** Set by the bot after a successful send, so the panel can be edited in place. */
+  messageId?: string;
 }
 
 export interface ApplicationsConfig {
@@ -31,45 +169,358 @@ export interface ApplicationsConfig {
   updatedAt?: string;
 }
 
-export function defaultApplicationsConfig(): ApplicationsConfig {
+// ── Primitives ──────────────────────────────────────────────────────────────
+
+const rid = (prefix: string) =>
+  `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+const str = (v: unknown, fallback = ""): string =>
+  typeof v === "string" ? v : fallback;
+
+const bool = (v: unknown, fallback: boolean): boolean =>
+  typeof v === "boolean" ? v : fallback;
+
+const int = (v: unknown, fallback: number): number => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.trunc(n) : fallback;
+};
+
+const strArray = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+
+export function defaultPanelMessage(): PanelMessage {
   return {
-    panels: [],
+    content: "",
+    authorName: "",
+    authorIconUrl: "",
+    authorUrl: "",
+    title: "",
+    titleUrl: "",
+    description: "",
+    color: "#5865F2",
+    thumbnailUrl: "",
+    imageUrl: "",
+    footerText: "",
+    footerIconUrl: "",
+    showTimestamp: false,
+    fields: [],
+    isComponentsV2: true,
   };
+}
+
+export function normalizePanelMessage(raw: unknown): PanelMessage {
+  const base = defaultPanelMessage();
+  if (!raw || typeof raw !== "object") return base;
+  const m = raw as Record<string, unknown>;
+  return {
+    content: str(m.content),
+    authorName: str(m.authorName),
+    authorIconUrl: str(m.authorIconUrl),
+    authorUrl: str(m.authorUrl),
+    title: str(m.title),
+    titleUrl: str(m.titleUrl),
+    description: str(m.description),
+    color: str(m.color, base.color) || base.color,
+    thumbnailUrl: str(m.thumbnailUrl),
+    imageUrl: str(m.imageUrl),
+    footerText: str(m.footerText),
+    footerIconUrl: str(m.footerIconUrl),
+    showTimestamp: bool(m.showTimestamp, false),
+    fields: Array.isArray(m.fields)
+      ? m.fields.map((f: any) => ({
+          id: str(f?.id) || rid("f"),
+          name: str(f?.name),
+          value: str(f?.value),
+          inline: bool(f?.inline, false),
+        }))
+      : [],
+    isComponentsV2: m.isComponentsV2 !== false,
+  };
+}
+
+export function defaultDmMessage(text = ""): DmMessage {
+  return {
+    enabled: !!text,
+    mode: "text",
+    text,
+    embed: defaultPanelMessage(),
+  };
+}
+
+function normalizeDmMessage(raw: unknown, legacyText = ""): DmMessage {
+  if (!raw || typeof raw !== "object") return defaultDmMessage(legacyText);
+  const d = raw as Record<string, unknown>;
+  const text = str(d.text, legacyText);
+  return {
+    enabled: bool(d.enabled, !!text),
+    mode: d.mode === "embed" ? "embed" : "text",
+    text,
+    embed: normalizePanelMessage(d.embed),
+  };
+}
+
+export function newAction(kind: ActionKind): ApplicationAction {
+  return { id: rid("act"), kind, roleIds: [], message: "", channelId: "" };
+}
+
+function normalizeAction(raw: unknown): ApplicationAction | null {
+  if (!raw || typeof raw !== "object") return null;
+  const a = raw as Record<string, unknown>;
+  const kind = ACTION_KINDS.includes(a.kind as ActionKind)
+    ? (a.kind as ActionKind)
+    : null;
+  if (!kind) return null;
+  return {
+    id: str(a.id) || rid("act"),
+    kind,
+    roleIds: strArray(a.roleIds),
+    message: str(a.message),
+    channelId: str(a.channelId),
+  };
+}
+
+const normalizeActions = (raw: unknown): ApplicationAction[] =>
+  Array.isArray(raw)
+    ? raw.map(normalizeAction).filter((a): a is ApplicationAction => a !== null)
+    : [];
+
+function normalizeQuestions(raw: unknown): ApplicationQuestion[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((q: any) => ({
+    id: str(q?.id) || rid("q"),
+    text: str(q?.text),
+    type: q?.type === "long" ? "long" : "short",
+    required: bool(q?.required, true),
+  }));
+}
+
+export function newButton(overrides: Partial<ApplicationButton> = {}): ApplicationButton {
+  return {
+    id: rid("btn"),
+    enabled: true,
+    label: "",
+    emoji: "",
+    style: "Primary",
+    flowType: "dialog",
+    questions: [],
+    reviewChannelId: "",
+    reviewerRoles: [],
+    addThread: false,
+    requiredRoles: [],
+    ignoredRoles: [],
+    blockedUsers: [],
+    cooldownMs: 0,
+    maxPending: 1,
+    blockAfterAccept: false,
+    blockAfterReject: false,
+    onSubmit: [],
+    onAccept: [],
+    onDeny: [],
+    dmOnSubmit: defaultDmMessage(),
+    dmOnAccept: defaultDmMessage(),
+    dmOnDeny: defaultDmMessage(),
+    voting: { enabled: false, requiredVotes: 3, voterRoles: [] },
+    autoDeny: { enabled: false, afterDays: 7 },
+    overflow: "compact",
+    ...overrides,
+  };
+}
+
+export function normalizeButton(raw: unknown): ApplicationButton {
+  const base = newButton();
+  if (!raw || typeof raw !== "object") return base;
+  const b = raw as Record<string, unknown>;
+  const v = (b.voting ?? {}) as Record<string, unknown>;
+  const ad = (b.autoDeny ?? {}) as Record<string, unknown>;
+  return {
+    id: str(b.id) || base.id,
+    enabled: bool(b.enabled, true),
+    label: str(b.label),
+    emoji: str(b.emoji),
+    style: BUTTON_STYLE_NAMES.includes(b.style as ButtonStyleName)
+      ? (b.style as ButtonStyleName)
+      : "Primary",
+    flowType: "dialog",
+    questions: normalizeQuestions(b.questions).slice(0, MAX_QUESTIONS_PER_BUTTON),
+    reviewChannelId: str(b.reviewChannelId),
+    reviewerRoles: strArray(b.reviewerRoles),
+    addThread: bool(b.addThread, false),
+    requiredRoles: strArray(b.requiredRoles),
+    ignoredRoles: strArray(b.ignoredRoles),
+    blockedUsers: strArray(b.blockedUsers),
+    cooldownMs: Math.max(0, int(b.cooldownMs, 0)),
+    maxPending: Math.max(0, int(b.maxPending, 1)),
+    blockAfterAccept: bool(b.blockAfterAccept, false),
+    blockAfterReject: bool(b.blockAfterReject, false),
+    onSubmit: normalizeActions(b.onSubmit),
+    onAccept: normalizeActions(b.onAccept),
+    onDeny: normalizeActions(b.onDeny),
+    dmOnSubmit: normalizeDmMessage(b.dmOnSubmit),
+    dmOnAccept: normalizeDmMessage(b.dmOnAccept),
+    dmOnDeny: normalizeDmMessage(b.dmOnDeny),
+    voting: {
+      enabled: bool(v.enabled, false),
+      requiredVotes: Math.max(1, int(v.requiredVotes, 3)),
+      voterRoles: strArray(v.voterRoles),
+    },
+    autoDeny: {
+      enabled: bool(ad.enabled, false),
+      afterDays: Math.max(0, int(ad.afterDays, 7)),
+    },
+    overflow:
+      b.overflow === "truncate" || b.overflow === "split"
+        ? (b.overflow as OverflowMode)
+        : "compact",
+  };
+}
+
+// ── Legacy migration ────────────────────────────────────────────────────────
+
+/**
+ * Fields a pre-buttons panel carried at panel level. Present here only so the
+ * migration can be typed without `any`; nothing else should read this shape.
+ */
+interface LegacyPanelFields {
+  buttonLabel?: unknown;
+  buttonEmoji?: unknown;
+  questions?: unknown;
+  reviewChannelId?: unknown;
+  managerRoles?: unknown;
+  requiredRoles?: unknown;
+  ignoredRoles?: unknown;
+  blockedUsers?: unknown;
+  addRolesOnAccept?: unknown;
+  removeRolesOnAccept?: unknown;
+  addRolesOnReject?: unknown;
+  dmMessageOnAccept?: unknown;
+  dmMessageOnReject?: unknown;
+  blockAfterAccept?: unknown;
+  blockAfterReject?: unknown;
+}
+
+/**
+ * Builds the single button a pre-buttons panel is equivalent to. The legacy
+ * role settings become workflow actions, so the runtime has exactly one code
+ * path. `blockedUsers` carries over verbatim — losing it unblocks every user a
+ * moderator ever blocked.
+ */
+function legacyButton(p: LegacyPanelFields): ApplicationButton {
+  const onAccept: ApplicationAction[] = [];
+  const onDeny: ApplicationAction[] = [];
+
+  const addAccept = strArray(p.addRolesOnAccept);
+  if (addAccept.length) onAccept.push({ ...newAction("add_role"), roleIds: addAccept });
+
+  const removeAccept = strArray(p.removeRolesOnAccept);
+  if (removeAccept.length)
+    onAccept.push({ ...newAction("remove_role"), roleIds: removeAccept });
+
+  const addReject = strArray(p.addRolesOnReject);
+  if (addReject.length) onDeny.push({ ...newAction("add_role"), roleIds: addReject });
+
+  return newButton({
+    id: LEGACY_BUTTON_ID,
+    label: str(p.buttonLabel) || "Apply",
+    emoji: str(p.buttonEmoji),
+    questions: normalizeQuestions(p.questions).slice(0, MAX_QUESTIONS_PER_BUTTON),
+    reviewChannelId: str(p.reviewChannelId),
+    reviewerRoles: strArray(p.managerRoles),
+    requiredRoles: strArray(p.requiredRoles),
+    ignoredRoles: strArray(p.ignoredRoles),
+    blockedUsers: strArray(p.blockedUsers),
+    blockAfterAccept: bool(p.blockAfterAccept, false),
+    blockAfterReject: bool(p.blockAfterReject, false),
+    onAccept,
+    onDeny,
+    dmOnAccept: defaultDmMessage(str(p.dmMessageOnAccept)),
+    dmOnDeny: defaultDmMessage(str(p.dmMessageOnReject)),
+  });
+}
+
+/**
+ * The message a pre-buttons panel used to render. Reproduces the hardcoded
+ * container the bot sent (`## 📝 {name}` + a fixed instruction line), so an
+ * already-posted panel looks the same after migrating.
+ */
+function legacyMessage(name: string): PanelMessage {
+  return {
+    ...defaultPanelMessage(),
+    title: `📝 ${name}`.trim(),
+    description:
+      "Click the button below to submit a new application.\n" +
+      "Please make sure to fill out all required fields accurately.",
+  };
+}
+
+// ── Panel / config ──────────────────────────────────────────────────────────
+
+export function newPanel(overrides: Partial<ApplicationPanel> = {}): ApplicationPanel {
+  return {
+    id: rid("panel"),
+    name: "",
+    channelId: "",
+    message: defaultPanelMessage(),
+    buttons: [],
+    ...overrides,
+  };
+}
+
+export function normalizePanel(raw: unknown): ApplicationPanel {
+  if (!raw || typeof raw !== "object") return newPanel();
+  const p = raw as Record<string, unknown>;
+  const name = str(p.name);
+
+  // A panel that predates the buttons model has no `buttons` array. Anything
+  // with one — even an empty one — is already migrated and must not be
+  // re-migrated, or a user who deleted every button would get one back.
+  const migrated = Array.isArray(p.buttons);
+
+  const buttons = migrated
+    ? (p.buttons as unknown[]).map(normalizeButton).slice(0, MAX_BUTTONS_PER_PANEL)
+    : [legacyButton(p as LegacyPanelFields)];
+
+  const message =
+    p.message !== undefined || migrated
+      ? normalizePanelMessage(p.message)
+      : legacyMessage(name);
+
+  return {
+    id: str(p.id) || rid("panel"),
+    name,
+    channelId: str(p.channelId),
+    message,
+    buttons,
+    ...(typeof p.messageId === "string" && p.messageId ? { messageId: p.messageId } : {}),
+  };
+}
+
+export function defaultApplicationsConfig(): ApplicationsConfig {
+  return { panels: [] };
 }
 
 export function mergeApplicationsConfig(stored: unknown): ApplicationsConfig {
   const base = defaultApplicationsConfig();
   if (!stored || typeof stored !== "object") return base;
-  const s = stored as Record<string, any>;
-
-  const panels = Array.isArray(s.panels) ? s.panels.map((p: any) => ({
-    id: p.id || "panel_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    name: p.name || "",
-    channelId: p.channelId || "",
-    reviewChannelId: p.reviewChannelId || "",
-    managerRoles: Array.isArray(p.managerRoles) ? p.managerRoles : [],
-    requiredRoles: Array.isArray(p.requiredRoles) ? p.requiredRoles : [],
-    ignoredRoles: Array.isArray(p.ignoredRoles) ? p.ignoredRoles : [],
-    addRolesOnAccept: Array.isArray(p.addRolesOnAccept) ? p.addRolesOnAccept : [],
-    removeRolesOnAccept: Array.isArray(p.removeRolesOnAccept) ? p.removeRolesOnAccept : [],
-    addRolesOnReject: Array.isArray(p.addRolesOnReject) ? p.addRolesOnReject : [],
-    dmMessageOnAccept: p.dmMessageOnAccept || "",
-    dmMessageOnReject: p.dmMessageOnReject || "",
-    blockAfterReject: typeof p.blockAfterReject === "boolean" ? p.blockAfterReject : false,
-    blockAfterAccept: typeof p.blockAfterAccept === "boolean" ? p.blockAfterAccept : false,
-    buttonLabel: p.buttonLabel || "تقديم / Apply",
-    buttonEmoji: p.buttonEmoji || "📝",
-    blockedUsers: Array.isArray(p.blockedUsers) ? p.blockedUsers : [],
-    questions: Array.isArray(p.questions) ? p.questions.map((q: any) => ({
-      id: q.id || "q_" + Math.random().toString(36).slice(2, 6),
-      text: q.text || "",
-      type: q.type === "long" ? "long" : "short",
-      required: typeof q.required === "boolean" ? q.required : true,
-    })) : [],
-  })) : [];
+  const s = stored as Record<string, unknown>;
 
   return {
-    panels,
-    updatedAt: s.updatedAt,
+    panels: Array.isArray(s.panels) ? s.panels.map(normalizePanel) : [],
+    updatedAt: typeof s.updatedAt === "string" ? s.updatedAt : undefined,
   };
+}
+
+/** Total buttons across every panel — what the `applicationButton` limit counts. */
+export function countButtons(panels: ApplicationPanel[]): number {
+  return panels.reduce((n, p) => n + (Array.isArray(p.buttons) ? p.buttons.length : 0), 0);
+}
+
+/** Submission key. Legacy rows were keyed by panelId alone. */
+export function submissionKey(panelId: string, buttonId: string): string {
+  return `${panelId}:${buttonId}`;
+}
+
+export function parseSubmissionKey(key: string): { panelId: string; buttonId: string } {
+  const i = key.indexOf(":");
+  if (i === -1) return { panelId: key, buttonId: LEGACY_BUTTON_ID };
+  return { panelId: key.slice(0, i), buttonId: key.slice(i + 1) };
 }

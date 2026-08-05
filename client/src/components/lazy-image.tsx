@@ -36,5 +36,8 @@ export function LazyImage({
   };
   const handleLoad = React.useCallback(() => {
     setIsLoading(false);
-  }, []); // Load image only when inView React.useEffect(() => { if (inView && isInView && !imgSrc) { setImgSrc(src); } }, [inView, isInView, src, imgSrc]); // Handle cached images instantly React.useEffect(() => { if (imgRef.current?.complete) { handleLoad(); } }, [handleLoad]); return ( <AspectRatio className={cn( "relative size-full overflow-hidden border bg-accent/30", containerClassName )} ratio={ratio} ref={ref} > {imgSrc && ( // biome-ignore lint/correctness/useImageSize: dynamic image size <img alt={alt} className={cn( "size-full object-cover transition-opacity duration-500", isLoading ? "opacity-0" : "opacity-100", className )} decoding="async" fetchPriority={inView ? "high" : "low"} loading="lazy" onError={handleError} onLoad={handleLoad} ref={imgRef} role="presentation" // Changed from "img" to "presentation" since it's decorative src={imgSrc} /> )} </AspectRatio> );
+  }, []);
+  // Load image only when inView
+  React.useEffect(() => { if (inView && isInView && !imgSrc) { setImgSrc(src); } }, [inView, isInView, src, imgSrc]); // Handle cached images instantly React.useEffect(() => { if (imgRef.current?.complete) { handleLoad(); } }, [handleLoad]); return ( <AspectRatio className={cn( "relative size-full overflow-hidden border bg-accent/30", containerClassName )} ratio={ratio} ref={ref} > {imgSrc && ( // biome-ignore lint/correctness/useImageSize: dynamic image size <img alt={alt} className={cn( "size-full object-cover transition-opacity duration-500", isLoading ? "opacity-0" : "opacity-100", className )} decoding="async" fetchPriority={inView ? "high" : "low"} loading="lazy" onError={handleError} onLoad={handleLoad} ref={imgRef} role="presentation" // Changed from "img" to "presentation" since it's decorative src={imgSrc} /> )} </AspectRatio> );
 }
+

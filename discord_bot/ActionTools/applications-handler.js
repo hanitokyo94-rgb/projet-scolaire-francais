@@ -1,13 +1,22 @@
 'use strict';
 
+/**
+ * Applications runtime.
+ *
+ * Model: one panel = one Discord message + N buttons. Every applicant-facing
+ * setting (questions, eligibility, review routing, workflow actions, DMs) lives
+ * on the BUTTON. Panels stored under the pre-buttons schema are migrated on read
+ * by `mergeApplicationsConfig` into a single button with the fixed id
+ * `btn_legacy`, which is also what the legacy-customId branch resolves to — so a
+ * panel posted to Discord months ago still works against the new config.
+ *
+ * Rendering lives in `applications/render.js`, the workflow engine in
+ * `applications/actions.js`, persistence in `applications/store.js`, and the
+ * customId codec in `applications/ids.js`.
+ */
+
 const {
-  ContainerBuilder,
-  TextDisplayBuilder,
-  SectionBuilder,
-  ThumbnailBuilder,
   ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle,
@@ -15,18 +24,35 @@ const {
   MessageFlags,
 } = require('discord.js');
 const { getRepos } = require('../services/db');
-const { mergeApplicationsConfig } = require('../../shared/config/applications-defaults');
+const {
+  mergeApplicationsConfig,
+  MAX_QUESTIONS_PER_BUTTON,
+} = require('../../shared/config/applications-defaults');
 const { dispatchLog } = require('../logs/dispatcher');
+const { buildCustomId, parseCustomId, isApplicationsId } = require('./applications/ids');
+const {
+  buildPanelMessage,
+  buildReviewContainers,
+  buildDecisionContainer,
+  countVotes,
+  sendDmMessage,
+} = require('./applications/render');
+const { runActions } = require('./applications/actions');
+const {
+  loadSubmissions,
+  readSubmission,
+  updateSubmission,
+  blockUserOnButton,
+  submissionKey,
+} = require('./applications/store');
 
 const configCache = new Map();
 
 async function getGuildConfig(guildId) {
-  if (configCache.has(guildId)) {
-    return configCache.get(guildId);
-  }
+  if (configCache.has(guildId)) return configCache.get(guildId);
   try {
     const repos = getRepos();
-    const stored = await repos.jsonDocumentRepo.getOrDefault("applications", guildId, {});
+    const stored = await repos.jsonDocumentRepo.getOrDefault('applications', guildId, {});
     const config = mergeApplicationsConfig(stored);
     configCache.set(guildId, config);
     return config;
@@ -41,554 +67,592 @@ function invalidateApplicationsCache(guildId) {
   console.log(`[Applications] Cache invalidated for guild: ${guildId}`);
 }
 
-async function sendApplicationPanel(client, guildId, panel) {
-  const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
-  if (!guild) throw new Error("Guild not found");
+const t = (locale, ar, en) => (locale === 'ar' ? ar : en);
 
-  const channel = guild.channels.cache.get(panel.channelId) || await guild.channels.fetch(panel.channelId).catch(() => null);
-  if (!channel) throw new Error("Target channel not found in guild");
-
-  const container = new ContainerBuilder()
-    .setAccentColor(0xE8380D)
-    .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(
-        `## 📝 ${panel.name}\n` +
-        (guild.preferredLocale === "ar"
-          ? `اضغط على الزر أدناه لتقديم طلب جديد.\nيرجى التأكد من ملء جميع الأسئلة المطلوبة بدقة.`
-          : `Click the button below to submit a new application.\nPlease make sure to fill out all required fields accurately.`)
-      )
-    );
-
-  const button = new ButtonBuilder()
-    .setCustomId(`app_apply_${panel.id}`)
-    .setLabel(panel.buttonLabel || "تقديم / Apply")
-    .setStyle(ButtonStyle.Primary);
-
-  if (panel.buttonEmoji) {
-    button.setEmoji(panel.buttonEmoji);
-  }
-
-  const row = new ActionRowBuilder().addComponents(button);
-  container.addActionRowComponents(row);
-
-  await channel.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
+/** Resolves `{panel, button}` from a decoded customId, or null with a reply sent. */
+async function resolveTarget(interaction, parsed) {
+  const config = await getGuildConfig(interaction.guildId);
+  const panel = config.panels.find((p) => p.id === parsed.panelId);
+  if (!panel) return null;
+  const button = panel.buttons.find((b) => b.id === parsed.buttonId) || panel.buttons[0] || null;
+  if (!button) return null;
+  return { config, panel, button };
 }
 
+/** Placeholder values every DM / action message can use. */
+function placeholderVars({ guild, panel, button, applicantId, managerId, reason }) {
+  return {
+    user: `<@${applicantId}>`,
+    server: guild.name,
+    panel: panel.name,
+    button: button.label,
+    manager: managerId ? `<@${managerId}>` : '',
+    reason: reason || '',
+  };
+}
+
+// ── Panel dispatch ──────────────────────────────────────────────────────────
+
+/**
+ * Posts (or re-posts) a panel. When the panel already has a `messageId` the
+ * existing message is edited in place, so re-sending after an edit does not
+ * leave a trail of dead panels in the channel.
+ */
+async function sendApplicationPanel(client, guildId, panel) {
+  const guild = client.guilds.cache.get(guildId) || (await client.guilds.fetch(guildId).catch(() => null));
+  if (!guild) throw new Error('Guild not found');
+
+  const channel =
+    guild.channels.cache.get(panel.channelId) ||
+    (await guild.channels.fetch(panel.channelId).catch(() => null));
+  if (!channel) throw new Error('Target channel not found in guild');
+
+  const enabled = (panel.buttons || []).filter((b) => b && b.enabled !== false);
+  if (!enabled.length) throw new Error('This panel has no enabled buttons');
+
+  const payload = buildPanelMessage(panel, { server: guild.name, panel: panel.name });
+
+  if (panel.messageId) {
+    const existing = await channel.messages.fetch(panel.messageId).catch(() => null);
+    if (existing) {
+      await existing.edit(payload);
+      return { messageId: existing.id, edited: true };
+    }
+  }
+
+  const sent = await channel.send(payload);
+  await persistMessageId(guildId, panel.id, sent.id);
+  return { messageId: sent.id, edited: false };
+}
+
+/** Stores the posted message id on the STORED panel (not the merged one). */
+async function persistMessageId(guildId, panelId, messageId) {
+  try {
+    const repos = getRepos();
+    const stored = (await repos.jsonDocumentRepo.getOrDefault('applications', guildId, {})) || {};
+    const panel = Array.isArray(stored.panels) ? stored.panels.find((p) => p?.id === panelId) : null;
+    if (!panel) return;
+    panel.messageId = messageId;
+    await repos.jsonDocumentRepo.save('applications', guildId, stored);
+    invalidateApplicationsCache(guildId);
+  } catch (err) {
+    console.error('[Applications] Failed to persist panel messageId:', err.message);
+  }
+}
+
+// ── Interaction entry point ─────────────────────────────────────────────────
+
 async function execute(interaction) {
-  const { guild, user, guildId } = interaction;
-  if (!guild) return;
+  const { guild, customId } = interaction;
+  if (!guild || !customId) return;
 
-  const repos = getRepos();
+  const parsed = parseCustomId(customId);
+  if (!parsed) return;
 
-  // 1. Show Apply Modal
-  if (interaction.isButton() && interaction.customId.startsWith('app_apply_')) {
-    const panelId = interaction.customId.substring('app_apply_'.length);
-    const config = await getGuildConfig(guildId);
-    const panel = config.panels.find((p) => p.id === panelId);
-    if (!panel) {
-      return interaction.reply({ content: "❌ لم يتم العثور على إعدادات هذا التقديم.", ephemeral: true });
-    }
-
-    const member = interaction.member;
-
-    // Check Ignored Roles (Block list)
-    if (panel.ignoredRoles && panel.ignoredRoles.length > 0) {
-      const hasIgnored = member.roles.cache.some((role) => panel.ignoredRoles.includes(role.id));
-      if (hasIgnored) {
-        return interaction.reply({
-          content: guild.preferredLocale === "ar"
-            ? "❌ غير مسموح لك بالتقديم بسبب امتلاكك لرتبة مستثناة."
-            : "❌ You are not allowed to apply due to having an ignored role.",
-          ephemeral: true
-        });
-      }
-    }
-
-    // Check Required Roles (Eligible list)
-    if (panel.requiredRoles && panel.requiredRoles.length > 0) {
-      const hasRequired = member.roles.cache.some((role) => panel.requiredRoles.includes(role.id));
-      if (!hasRequired) {
-        return interaction.reply({
-          content: guild.preferredLocale === "ar"
-            ? "❌ لا تملك الرتبة المطلوبة لكي تتمكن من التقديم."
-            : "❌ You do not have the required role to apply.",
-          ephemeral: true
-        });
-      }
-    }
-
-    // Check Blocked Users
-    if (panel.blockedUsers && panel.blockedUsers.includes(user.id)) {
-      return interaction.reply({
-        content: guild.preferredLocale === "ar"
-          ? "🚫 تم حظرك من تقديم الطلبات في هذا القسم."
-          : "🚫 You have been blocked from applying in this section.",
-        ephemeral: true
-      });
-    }
-
-    // Check Submissions states (blockAfterAccept, blockAfterReject)
-    const submissions = await repos.jsonDocumentRepo.getOrDefault("applications_submissions", guildId, {});
-    const userState = submissions[user.id]?.[panelId];
-    if (userState) {
-      if (userState.status === "pending") {
-        return interaction.reply({
-          content: guild.preferredLocale === "ar"
-            ? "⏳ لديك طلب قيد المراجعة بالفعل لهذا القسم."
-            : "⏳ You already have a pending application for this section.",
-          ephemeral: true
-        });
-      }
-      if (userState.status === "accepted" && panel.blockAfterAccept) {
-        return interaction.reply({
-          content: guild.preferredLocale === "ar"
-            ? "✅ تم قبول طلبك سابقاً، ولا يمكنك إعادة التقديم."
-            : "✅ Your application was already accepted previously, and re-applying is disabled.",
-          ephemeral: true
-        });
-      }
-      if (userState.status === "rejected" && panel.blockAfterReject) {
-        return interaction.reply({
-          content: guild.preferredLocale === "ar"
-            ? "❌ تم رفض طلبك سابقاً، ولا يُسمح لك بإعادة التقديم."
-            : "❌ Your application was rejected previously, and re-applying is disabled.",
-          ephemeral: true
-        });
-      }
-    }
-
-    // Create Modal
-    if (!panel.questions || panel.questions.length === 0) {
-      return interaction.reply({ content: "❌ لا توجد أسئلة مضافة لهذا التقديم.", ephemeral: true });
-    }
-
-    const modal = new ModalBuilder()
-      .setCustomId(`app_modal_${panelId}`)
-      .setTitle(panel.name.substring(0, 45));
-
-    // Limit modal inputs to max 5 items due to Discord API constraints
-    const questionsToShow = panel.questions.slice(0, 5);
-    const rows = questionsToShow.map((q) => {
-      const input = new TextInputBuilder()
-        .setCustomId(`q_${q.id}`)
-        .setLabel(q.text.substring(0, 45))
-        .setStyle(q.type === "long" ? TextInputStyle.Paragraph : TextInputStyle.Short)
-        .setRequired(!!q.required);
-      return new ActionRowBuilder().addComponents(input);
+  const locale = guild.preferredLocale === 'ar' ? 'ar' : 'en';
+  const target = await resolveTarget(interaction, parsed);
+  if (!target) {
+    return interaction.reply({
+      content: t(locale, '❌ لم يتم العثور على إعدادات هذا التقديم.', '❌ This application no longer exists.'),
+      ephemeral: true,
     });
-
-    modal.addComponents(rows);
-    await interaction.showModal(modal);
-    return;
   }
 
-  // 2. Submit Apply Modal
-  if (interaction.isModalSubmit() && interaction.customId.startsWith('app_modal_')) {
-    const panelId = interaction.customId.substring('app_modal_'.length);
-    const config = await getGuildConfig(guildId);
-    const panel = config.panels.find((p) => p.id === panelId);
-    if (!panel) {
-      return interaction.reply({ content: "❌ لم يتم العثور على إعدادات هذا التقديم.", ephemeral: true });
-    }
+  const ctx = { ...target, parsed, locale };
 
-    const reviewChannel = guild.channels.cache.get(panel.reviewChannelId) || await guild.channels.fetch(panel.reviewChannelId).catch(() => null);
-    if (!reviewChannel) {
-      return interaction.reply({ content: "❌ قناة مراجعة التقديمات غير صالحة أو لم يتم تحديدها من قبل الإدارة.", ephemeral: true });
-    }
+  switch (parsed.action) {
+    case 'apply':
+      return handleApply(interaction, ctx);
+    case 'modal':
+      return handleModalSubmit(interaction, ctx);
+    case 'accept':
+    case 'deny':
+      return handleDecision(interaction, ctx, parsed.action === 'accept');
+    case 'reason':
+      return handleReasonPrompt(interaction, ctx);
+    case 'rmodal':
+      return handleDecision(interaction, ctx, false, interaction.fields.getTextInputValue('reason_text'));
+    case 'block':
+      return handleBlock(interaction, ctx);
+    case 'vote':
+      return handleVote(interaction, ctx);
+    default:
+      return;
+  }
+}
 
-    // Read Fields answers
-    const answers = [];
-    for (const q of panel.questions.slice(0, 5)) {
-      let val = "";
-      try {
-        val = interaction.fields.getTextInputValue(`q_${q.id}`);
-      } catch {}
-      answers.push({ question: q.text, answer: val || "لا يوجد / None" });
-    }
+// ── 1. Apply → eligibility → modal ──────────────────────────────────────────
 
-    // Save submission state to database
-    const submissions = await repos.jsonDocumentRepo.getOrDefault("applications_submissions", guildId, {});
-    const userPanelSub = submissions[user.id] || {};
-    userPanelSub[panelId] = {
-      status: "pending",
-      timestamp: Date.now(),
-      answers
-    };
-    submissions[user.id] = userPanelSub;
-    await repos.jsonDocumentRepo.save("applications_submissions", guildId, submissions);
+async function handleApply(interaction, { panel, button, locale }) {
+  const { guildId, user, member } = interaction;
+  const deny = (ar, en) => interaction.reply({ content: t(locale, ar, en), ephemeral: true });
 
-    // Create Review Container V2
-    const reviewContainer = new ContainerBuilder()
-      .setAccentColor(0x5865F2);
+  if (button.enabled === false) {
+    return deny('❌ هذا التقديم مغلق حالياً.', '❌ This application is currently closed.');
+  }
 
-    let mainText = `## 📋 تقديم جديد: ${panel.name}\n`;
-    mainText += `> **العضو / Applicant:** <@${user.id}> (${user.tag})\n`;
-    mainText += `> **تاريخ الانضمام / Joined:** <t:${Math.floor(interaction.member.joinedTimestamp / 1000)}:R>\n\n`;
-
-    const qaLines = answers.map(ans => `**${ans.question}**\n${ans.answer}`).join('\n\n');
-    mainText += qaLines;
-
-    const avatarUrl = user.displayAvatarURL({ size: 128 });
-    
-    reviewContainer.addSectionComponents(
-      new SectionBuilder()
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(mainText.substring(0, 4000)))
-        .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl))
+  if (button.ignoredRoles?.length && member.roles.cache.some((r) => button.ignoredRoles.includes(r.id))) {
+    return deny(
+      '❌ غير مسموح لك بالتقديم بسبب امتلاكك لرتبة مستثناة.',
+      '❌ You are not allowed to apply due to having an ignored role.',
     );
-
-    const acceptBtn = new ButtonBuilder()
-      .setCustomId(`app_accept_${panelId}_${user.id}`)
-      .setLabel(guild.preferredLocale === "ar" ? "قبول" : "Accept")
-      .setStyle(ButtonStyle.Success);
-
-    const rejectBtn = new ButtonBuilder()
-      .setCustomId(`app_reject_${panelId}_${user.id}`)
-      .setLabel(guild.preferredLocale === "ar" ? "رفض" : "Reject")
-      .setStyle(ButtonStyle.Danger);
-
-    const reasonBtn = new ButtonBuilder()
-      .setCustomId(`app_reason_${panelId}_${user.id}`)
-      .setLabel(guild.preferredLocale === "ar" ? "رفض مع سبب" : "Reject with Reason")
-      .setStyle(ButtonStyle.Primary);
-
-    const blockBtn = new ButtonBuilder()
-      .setCustomId(`app_block_${panelId}_${user.id}`)
-      .setLabel(guild.preferredLocale === "ar" ? "حظر التقديم" : "Block User")
-      .setStyle(ButtonStyle.Secondary);
-
-    const row = new ActionRowBuilder().addComponents(acceptBtn, rejectBtn, reasonBtn, blockBtn);
-    reviewContainer.addActionRowComponents(row);
-
-    await reviewChannel.send({ components: [reviewContainer], flags: MessageFlags.IsComponentsV2 });
-
-    await interaction.reply({
-      content: guild.preferredLocale === "ar"
-        ? "✅ تم إرسال طلبك بنجاح! سيتم مراجعته من قبل الإدارة وسوف تتلقى رسالة خاصة بالقرار قريباً."
-        : "✅ Your application has been submitted successfully! It will be reviewed by staff and you will receive a DM shortly.",
-      ephemeral: true
-    });
-    return;
   }
 
-  // 3. Manager Action Buttons
-  const managerBtnPrefixes = ['app_accept_', 'app_reject_', 'app_reason_', 'app_block_'];
-  const matchingPrefix = managerBtnPrefixes.find(pre => interaction.customId.startsWith(pre));
-  if (interaction.isButton() && matchingPrefix) {
-    const remaining = interaction.customId.substring(matchingPrefix.length);
-    const separatorIdx = remaining.lastIndexOf('_');
-    if (separatorIdx === -1) return;
-
-    const panelId = remaining.substring(0, separatorIdx);
-    const applicantId = remaining.substring(separatorIdx + 1);
-
-    const config = await getGuildConfig(guildId);
-    const panel = config.panels.find((p) => p.id === panelId);
-    if (!panel) {
-      return interaction.reply({ content: "❌ لم يتم العثور على لوحة التقديمات هذه.", ephemeral: true });
-    }
-
-    // Check manager authority: must have Administrator permission OR have at least one of managerRoles
-    const managerMember = interaction.member;
-    const isManager = managerMember.permissions.has(PermissionFlagsBits.Administrator) ||
-      (panel.managerRoles && panel.managerRoles.length > 0 && managerMember.roles.cache.some(r => panel.managerRoles.includes(r.id)));
-
-    if (!isManager) {
-      return interaction.reply({
-        content: guild.preferredLocale === "ar"
-          ? "❌ ليس لديك صلاحية اتخاذ قرار بشأن هذا التقديم."
-          : "❌ You do not have permission to manage this application.",
-        ephemeral: true
-      });
-    }
-
-    const applicantUser = client.users.cache.get(applicantId) || await client.users.fetch(applicantId).catch(() => null);
-
-    // Block User Button
-    if (matchingPrefix === 'app_block_') {
-      const guildConfig = await repos.jsonDocumentRepo.getOrDefault("applications", guildId, { panels: [] });
-      const targetPanel = guildConfig.panels?.find(p => p.id === panelId);
-      if (targetPanel) {
-        if (!targetPanel.blockedUsers) targetPanel.blockedUsers = [];
-        if (!targetPanel.blockedUsers.includes(applicantId)) {
-          targetPanel.blockedUsers.push(applicantId);
-        }
-      }
-      await repos.jsonDocumentRepo.save("applications", guildId, guildConfig);
-      invalidateApplicationsCache(guildId);
-
-      return interaction.reply({
-        content: guild.preferredLocale === "ar"
-          ? `🚫 تم حظر العضو <@${applicantId}> من التقديم بنجاح!`
-          : `🚫 Blocked <@${applicantId}> from applying successfully!`,
-        ephemeral: true
-      });
-    }
-
-    const applicantMember = guild.members.cache.get(applicantId) || await guild.members.fetch(applicantId).catch(() => null);
-
-    // Accept Application
-    if (matchingPrefix === 'app_accept_') {
-      await interaction.deferUpdate();
-
-      if (applicantMember) {
-        // Add roles
-        if (panel.addRolesOnAccept && panel.addRolesOnAccept.length > 0) {
-          await applicantMember.roles.add(panel.addRolesOnAccept).catch(console.error);
-        }
-        // Remove roles
-        if (panel.removeRolesOnAccept && panel.removeRolesOnAccept.length > 0) {
-          await applicantMember.roles.remove(panel.removeRolesOnAccept).catch(console.error);
-        }
-      }
-
-      // Send DM
-      if (applicantUser) {
-        let template = panel.dmMessageOnAccept ||
-          (guild.preferredLocale === "ar"
-            ? "تهانينا! لقد تم قبول طلبك لـ **{panel}** في سيرفر **{server}**."
-            : "Congratulations! Your application for **{panel}** in **{server}** has been accepted.");
-
-        const dmMsg = template
-          .replaceAll("{user}", `<@${applicantId}>`)
-          .replaceAll("{server}", guild.name)
-          .replaceAll("{panel}", panel.name)
-          .replaceAll("{manager}", `<@${user.id}>`);
-
-        await applicantUser.send(dmMsg).catch(() => console.log(`Failed to DM accepted user ${applicantId}`));
-      }
-
-      // Update State in DB
-      const submissions = await repos.jsonDocumentRepo.getOrDefault("applications_submissions", guildId, {});
-      if (submissions[applicantId]?.[panelId]) {
-        submissions[applicantId][panelId].status = "accepted";
-      }
-      await repos.jsonDocumentRepo.save("applications_submissions", guildId, submissions);
-
-      // Update V2 Container
-      const originalText = interaction.message.components[0]?.components?.[0]?.components?.[0]?.content || "";
-      let updatedText = originalText.replace("📋 تقديم جديد:", "✅ تم قبول التقديم:");
-      updatedText += `\n\n**${guild.preferredLocale === "ar" ? "القرار" : "Decision"}:** ${guild.preferredLocale === "ar" ? `مقبول بواسطة <@${user.id}>` : `Accepted by <@${user.id}>`}`;
-
-      const acceptContainer = new ContainerBuilder()
-        .setAccentColor(0x57F287);
-
-      const originalThumbnail = interaction.message.components[0]?.components?.[0]?.accessory?.media?.url;
-
-      if (originalThumbnail) {
-        acceptContainer.addSectionComponents(
-          new SectionBuilder()
-            .addTextDisplayComponents(new TextDisplayBuilder().setContent(updatedText.substring(0, 4000)))
-            .setThumbnailAccessory(new ThumbnailBuilder().setURL(originalThumbnail))
-        );
-      } else {
-        acceptContainer.addTextDisplayComponents(new TextDisplayBuilder().setContent(updatedText.substring(0, 4000)));
-      }
-
-      await interaction.editReply({ components: [acceptContainer], flags: MessageFlags.IsComponentsV2 });
-
-      // Dispatch Log
-      try {
-        dispatchLog({
-          guild,
-          category: 'server',
-          event: 'roleUpdate', // log under general server audit
-          client,
-          payload: {
-            title: `✅ Accept Application: ${panel.name}`,
-            description: `**Manager:** <@${user.id}>\n**Applicant:** <@${applicantId}>`,
-            color: 0x57F287
-          }
-        });
-      } catch (err) {
-        console.error("dispatchLog error:", err);
-      }
-      return;
-    }
-
-    // Reject Application (Without Reason)
-    if (matchingPrefix === 'app_reject_') {
-      await interaction.deferUpdate();
-
-      if (applicantMember && panel.addRolesOnReject && panel.addRolesOnReject.length > 0) {
-        await applicantMember.roles.add(panel.addRolesOnReject).catch(console.error);
-      }
-
-      // Send DM
-      if (applicantUser) {
-        let template = panel.dmMessageOnReject ||
-          (guild.preferredLocale === "ar"
-            ? "نأسف لإبلاغك بأنه تم رفض طلبك لـ **{panel}** في سيرفر **{server}**."
-            : "We regret to inform you that your application for **{panel}** in **{server}** has been rejected.");
-
-        const dmMsg = template
-          .replaceAll("{user}", `<@${applicantId}>`)
-          .replaceAll("{server}", guild.name)
-          .replaceAll("{panel}", panel.name)
-          .replaceAll("{manager}", `<@${user.id}>`);
-
-        await applicantUser.send(dmMsg).catch(() => console.log(`Failed to DM rejected user ${applicantId}`));
-      }
-
-      // Update State in DB
-      const submissions = await repos.jsonDocumentRepo.getOrDefault("applications_submissions", guildId, {});
-      if (submissions[applicantId]?.[panelId]) {
-        submissions[applicantId][panelId].status = "rejected";
-      }
-      await repos.jsonDocumentRepo.save("applications_submissions", guildId, submissions);
-
-      // Update V2 Container
-      const originalText = interaction.message.components[0]?.components?.[0]?.components?.[0]?.content || "";
-      let updatedText = originalText.replace("📋 تقديم جديد:", "❌ تم رفض التقديم:");
-      updatedText += `\n\n**${guild.preferredLocale === "ar" ? "القرار" : "Decision"}:** ${guild.preferredLocale === "ar" ? `مرفوض بواسطة <@${user.id}>` : `Rejected by <@${user.id}>`}`;
-
-      const rejectContainer = new ContainerBuilder()
-        .setAccentColor(0xED4245);
-
-      const originalThumbnail = interaction.message.components[0]?.components?.[0]?.accessory?.media?.url;
-
-      if (originalThumbnail) {
-        rejectContainer.addSectionComponents(
-          new SectionBuilder()
-            .addTextDisplayComponents(new TextDisplayBuilder().setContent(updatedText.substring(0, 4000)))
-            .setThumbnailAccessory(new ThumbnailBuilder().setURL(originalThumbnail))
-        );
-      } else {
-        rejectContainer.addTextDisplayComponents(new TextDisplayBuilder().setContent(updatedText.substring(0, 4000)));
-      }
-
-      await interaction.editReply({ components: [rejectContainer], flags: MessageFlags.IsComponentsV2 });
-
-      // Dispatch Log
-      try {
-        dispatchLog({
-          guild,
-          category: 'server',
-          event: 'roleUpdate',
-          client,
-          payload: {
-            title: `❌ Reject Application: ${panel.name}`,
-            description: `**Manager:** <@${user.id}>\n**Applicant:** <@${applicantId}>`,
-            color: 0xED4245
-          }
-        });
-      } catch (err) {
-        console.error("dispatchLog error:", err);
-      }
-      return;
-    }
-
-    // Show Reject Reason Modal
-    if (matchingPrefix === 'app_reason_') {
-      const modal = new ModalBuilder()
-        .setCustomId(`app_reason_modal_${panelId}_${applicantId}`)
-        .setTitle(guild.preferredLocale === "ar" ? "سبب الرفض" : "Rejection Reason");
-
-      const input = new TextInputBuilder()
-        .setCustomId("reason_text")
-        .setLabel(guild.preferredLocale === "ar" ? "اكتب سبب الرفض هنا" : "Enter rejection reason")
-        .setStyle(TextInputStyle.Paragraph)
-        .setRequired(true);
-
-      modal.addComponents(new ActionRowBuilder().addComponents(input));
-      await interaction.showModal(modal);
-      return;
-    }
+  if (button.requiredRoles?.length && !member.roles.cache.some((r) => button.requiredRoles.includes(r.id))) {
+    return deny(
+      '❌ لا تملك الرتبة المطلوبة لكي تتمكن من التقديم.',
+      '❌ You do not have the required role to apply.',
+    );
   }
 
-  // 4. Submit Rejection Reason Modal
-  if (interaction.isModalSubmit() && interaction.customId.startsWith('app_reason_modal_')) {
-    const remaining = interaction.customId.substring('app_reason_modal_'.length);
-    const lastUnderscore = remaining.lastIndexOf('_');
-    if (lastUnderscore === -1) return;
-    const panelId = remaining.substring(0, lastUnderscore);
-    const applicantId = remaining.substring(lastUnderscore + 1);
+  if (button.blockedUsers?.includes(user.id)) {
+    return deny(
+      '🚫 تم حظرك من تقديم الطلبات في هذا القسم.',
+      '🚫 You have been blocked from applying in this section.',
+    );
+  }
 
-    const config = await getGuildConfig(guildId);
-    const panel = config.panels.find((p) => p.id === panelId);
-    if (!panel) {
-      return interaction.reply({ content: "❌ لم يتم العثور على لوحة التقديمات هذه.", ephemeral: true });
-    }
+  const submissions = await loadSubmissions(guildId);
+  const state = readSubmission(submissions, user.id, panel.id, button.id);
 
-    const reason = interaction.fields.getTextInputValue("reason_text");
-
-    await interaction.deferUpdate();
-
-    const applicantMember = guild.members.cache.get(applicantId) || await guild.members.fetch(applicantId).catch(() => null);
-    if (applicantMember && panel.addRolesOnReject && panel.addRolesOnReject.length > 0) {
-      await applicantMember.roles.add(panel.addRolesOnReject).catch(console.error);
-    }
-
-    const applicantUser = client.users.cache.get(applicantId) || await client.users.fetch(applicantId).catch(() => null);
-
-    // Send DM with Reason
-    if (applicantUser) {
-      let template = panel.dmMessageOnReject ||
-        (guild.preferredLocale === "ar"
-          ? "نأسف لإبلاغك بأنه تم رفض طلبك لـ **{panel}** في سيرفر **{server}**.\n**السبب:** {reason}"
-          : "We regret to inform you that your application for **{panel}** in **{server}** has been rejected.\n**Reason:** {reason}");
-
-      const dmMsg = template
-        .replaceAll("{user}", `<@${applicantId}>`)
-        .replaceAll("{server}", guild.name)
-        .replaceAll("{panel}", panel.name)
-        .replaceAll("{manager}", `<@${user.id}>`)
-        .replaceAll("{reason}", reason);
-
-      await applicantUser.send(dmMsg).catch(() => console.log(`Failed to DM rejected user ${applicantId}`));
-    }
-
-    // Update state
-    const submissions = await repos.jsonDocumentRepo.getOrDefault("applications_submissions", guildId, {});
-    if (submissions[applicantId]?.[panelId]) {
-      submissions[applicantId][panelId].status = "rejected";
-      submissions[applicantId][panelId].reason = reason;
-    }
-    await repos.jsonDocumentRepo.save("applications_submissions", guildId, submissions);
-
-    // Update V2 Container
-    const originalText = interaction.message.components[0]?.components?.[0]?.components?.[0]?.content || "";
-    let updatedText = originalText.replace("📋 تقديم جديد:", "❌ تم رفض التقديم:");
-    updatedText += `\n\n**${guild.preferredLocale === "ar" ? "القرار" : "Decision"}:** ${guild.preferredLocale === "ar" ? `مرفوض بواسطة <@${user.id}>` : `Rejected by <@${user.id}>`}`;
-    updatedText += `\n**${guild.preferredLocale === "ar" ? "سبب الرفض" : "Reason"}:** ${reason}`;
-
-    const rejectContainer = new ContainerBuilder()
-      .setAccentColor(0xED4245);
-
-    const originalThumbnail = interaction.message.components[0]?.components?.[0]?.accessory?.media?.url;
-
-    if (originalThumbnail) {
-      rejectContainer.addSectionComponents(
-        new SectionBuilder()
-          .addTextDisplayComponents(new TextDisplayBuilder().setContent(updatedText.substring(0, 4000)))
-          .setThumbnailAccessory(new ThumbnailBuilder().setURL(originalThumbnail))
+  if (state) {
+    // maxPending 0 means unlimited concurrent submissions; anything else means
+    // one pending submission at a time, which is what the dashboard's copy says.
+    if (state.status === 'pending' && (button.maxPending ?? 1) > 0) {
+      return deny(
+        '⏳ لديك طلب قيد المراجعة بالفعل لهذا القسم.',
+        '⏳ You already have a pending application for this section.',
       );
-    } else {
-      rejectContainer.addTextDisplayComponents(new TextDisplayBuilder().setContent(updatedText.substring(0, 4000)));
+    }
+    if (state.status === 'accepted' && button.blockAfterAccept) {
+      return deny(
+        '✅ تم قبول طلبك سابقاً، ولا يمكنك إعادة التقديم.',
+        '✅ Your application was already accepted, and re-applying is disabled.',
+      );
+    }
+    if (state.status === 'rejected' && button.blockAfterReject) {
+      return deny(
+        '❌ تم رفض طلبك سابقاً، ولا يُسمح لك بإعادة التقديم.',
+        '❌ Your application was denied, and re-applying is disabled.',
+      );
     }
 
-    await interaction.editReply({ components: [rejectContainer], flags: MessageFlags.IsComponentsV2 });
-
-    // Dispatch Log
-    try {
-      dispatchLog({
-        guild,
-        category: 'server',
-        event: 'roleUpdate',
-        client,
-        payload: {
-          title: `❌ Reject Application: ${panel.name}`,
-          description: `**Manager:** <@${user.id}>\n**Applicant:** <@${applicantId}>\n**Reason:** ${reason}`,
-          color: 0xED4245
-        }
-      });
-    } catch (err) {
-      console.error("dispatchLog error:", err);
+    const cooldown = button.cooldownMs || 0;
+    if (cooldown > 0 && state.timestamp) {
+      const readyAt = state.timestamp + cooldown;
+      if (Date.now() < readyAt) {
+        const stamp = `<t:${Math.floor(readyAt / 1000)}:R>`;
+        return deny(
+          `⏳ يمكنك إعادة التقديم ${stamp}.`,
+          `⏳ You can apply again ${stamp}.`,
+        );
+      }
     }
   }
+
+  if (!button.questions?.length) {
+    return deny('❌ لا توجد أسئلة مضافة لهذا التقديم.', '❌ This application has no questions configured.');
+  }
+
+  const modal = new ModalBuilder()
+    .setCustomId(buildCustomId('modal', panel.id, button.id))
+    .setTitle((button.label || panel.name || 'Application').slice(0, 45));
+
+  // Discord allows at most 5 text inputs per modal; the schema caps questions
+  // at the same number, so this slice is belt-and-braces.
+  modal.addComponents(
+    button.questions.slice(0, MAX_QUESTIONS_PER_BUTTON).map((q) =>
+      new ActionRowBuilder().addComponents(
+        new TextInputBuilder()
+          .setCustomId(`q_${q.id}`)
+          .setLabel((q.text || 'Question').slice(0, 45))
+          .setStyle(q.type === 'long' ? TextInputStyle.Paragraph : TextInputStyle.Short)
+          .setRequired(!!q.required),
+      ),
+    ),
+  );
+
+  await interaction.showModal(modal);
+}
+
+// ── 2. Modal submit → store → review post → onSubmit actions ────────────────
+
+async function handleModalSubmit(interaction, { panel, button, locale }) {
+  const { guild, guildId, user } = interaction;
+
+  const reviewChannelId = button.reviewChannelId;
+  const reviewChannel = reviewChannelId
+    ? guild.channels.cache.get(reviewChannelId) || (await guild.channels.fetch(reviewChannelId).catch(() => null))
+    : null;
+
+  if (!reviewChannel) {
+    return interaction.reply({
+      content: t(
+        locale,
+        '❌ قناة مراجعة التقديمات غير صالحة أو لم يتم تحديدها من قبل الإدارة.',
+        '❌ The review channel is missing or invalid. Ask an admin to configure it.',
+      ),
+      ephemeral: true,
+    });
+  }
+
+  const answers = button.questions.slice(0, MAX_QUESTIONS_PER_BUTTON).map((q) => {
+    let val = '';
+    try {
+      val = interaction.fields.getTextInputValue(`q_${q.id}`);
+    } catch {
+      /* an optional field left blank */
+    }
+    return { question: q.text, answer: val || t(locale, 'لا يوجد', 'None') };
+  });
+
+  await interaction.deferReply({ ephemeral: true });
+
+  // Identity + names are denormalized onto the record so the dashboard's
+  // Submissions tab renders a row without an extra Discord API lookup.
+  await updateSubmission(guildId, user.id, panel.id, button.id, () => ({
+    status: 'pending',
+    timestamp: Date.now(),
+    username: user.tag || user.username,
+    displayName: interaction.member?.displayName || user.username,
+    avatar: user.avatar || null,
+    panelName: panel.name,
+    buttonLabel: button.label,
+    answers,
+    votes: {},
+  }));
+
+  const containers = buildReviewContainers({
+    panel,
+    button,
+    applicant: user,
+    member: interaction.member,
+    answers,
+    locale,
+    dashboardUrl: dashboardSubmissionsUrl(guildId),
+    votes: {},
+  });
+
+  const reviewMessage = await reviewChannel.send({
+    content: button.reviewerRoles?.length
+      ? button.reviewerRoles.map((id) => `<@&${id}>`).join(' ')
+      : undefined,
+    components: containers,
+    flags: MessageFlags.IsComponentsV2,
+  });
+
+  if (button.addThread && typeof reviewMessage.startThread === 'function') {
+    await reviewMessage
+      .startThread({
+        name: `${user.username} — ${button.label || panel.name}`.slice(0, 90),
+        autoArchiveDuration: 1440,
+      })
+      .catch(() => {
+        /* thread creation needs a permission the bot may not have here */
+      });
+  }
+
+  await updateSubmission(guildId, user.id, panel.id, button.id, (sub) =>
+    sub ? { ...sub, reviewChannelId: reviewChannel.id, reviewMessageId: reviewMessage.id } : null,
+  );
+
+  const vars = placeholderVars({ guild, panel, button, applicantId: user.id });
+  await sendDmMessage(user, button.dmOnSubmit, vars);
+
+  await runActions(
+    {
+      guild,
+      member: interaction.member,
+      user,
+      panel,
+      button,
+      stage: 'submit',
+      vars,
+      blockUser: (id) => blockUserOnButton(guildId, panel.id, button.id, id).then(() => invalidateApplicationsCache(guildId)),
+    },
+    button.onSubmit,
+  );
+
+  await interaction.editReply({
+    content: t(
+      locale,
+      '✅ تم إرسال طلبك بنجاح! سيتم مراجعته من قبل الإدارة وسوف تتلقى رسالة خاصة بالقرار قريباً.',
+      '✅ Your application has been submitted. Staff will review it and you will receive a DM with the decision.',
+    ),
+  });
+}
+
+// ── 3. Staff decisions ──────────────────────────────────────────────────────
+
+/** Administrator, or a member holding one of the button's reviewer roles. */
+function isReviewer(member, button) {
+  if (member.permissions.has(PermissionFlagsBits.Administrator)) return true;
+  const roles = button.reviewerRoles || [];
+  return roles.length > 0 && member.roles.cache.some((r) => roles.includes(r.id));
+}
+
+async function handleReasonPrompt(interaction, { panel, button, parsed, locale }) {
+  if (!isReviewer(interaction.member, button)) {
+    return interaction.reply({
+      content: t(locale, '❌ ليس لديك صلاحية اتخاذ قرار بشأن هذا التقديم.', '❌ You cannot decide on this application.'),
+      ephemeral: true,
+    });
+  }
+
+  const modal = new ModalBuilder()
+    .setCustomId(buildCustomId('rmodal', panel.id, button.id, parsed.applicantId))
+    .setTitle(t(locale, 'سبب الرفض', 'Denial reason'));
+
+  modal.addComponents(
+    new ActionRowBuilder().addComponents(
+      new TextInputBuilder()
+        .setCustomId('reason_text')
+        .setLabel(t(locale, 'اكتب سبب الرفض هنا', 'Enter the denial reason'))
+        .setStyle(TextInputStyle.Paragraph)
+        .setRequired(true),
+    ),
+  );
+
+  await interaction.showModal(modal);
+}
+
+/**
+ * Every side effect of a decision, with no `interaction` in sight: claim the
+ * record, DM the applicant, run the stage's workflow actions, write the audit
+ * log. The manual buttons, the reason modal, the voting threshold and the
+ * auto-deny sweeper all call this, so their behaviour cannot drift apart.
+ *
+ * Returns `false` when the submission was no longer pending — the caller decides
+ * whether that deserves a message.
+ */
+async function applyDecision({ client, guild, panel, button, applicantId, accepted, reason, deciderId }) {
+  const guildId = guild.id;
+
+  // Claim in the DB FIRST. Two staff clicking at once then means the second one
+  // is a no-op rather than a second round of roles and DMs.
+  let claimed = false;
+  await updateSubmission(guildId, applicantId, panel.id, button.id, (sub) => {
+    if (!sub || sub.status !== 'pending') return null;
+    claimed = true;
+    return {
+      ...sub,
+      status: accepted ? 'accepted' : 'rejected',
+      decidedAt: Date.now(),
+      decidedBy: deciderId || null,
+      ...(reason ? { reason } : {}),
+    };
+  });
+  if (!claimed) return false;
+
+  const applicantUser =
+    client.users.cache.get(applicantId) || (await client.users.fetch(applicantId).catch(() => null));
+  const applicantMember =
+    guild.members.cache.get(applicantId) || (await guild.members.fetch(applicantId).catch(() => null));
+
+  const vars = placeholderVars({ guild, panel, button, applicantId, managerId: deciderId, reason });
+
+  await sendDmMessage(applicantUser, accepted ? button.dmOnAccept : button.dmOnDeny, vars);
+
+  await runActions(
+    {
+      guild,
+      member: applicantMember,
+      user: applicantUser,
+      panel,
+      button,
+      stage: accepted ? 'accept' : 'deny',
+      vars,
+      blockUser: (id) =>
+        blockUserOnButton(guildId, panel.id, button.id, id).then(() => invalidateApplicationsCache(guildId)),
+    },
+    accepted ? button.onAccept : button.onDeny,
+  );
+
+  try {
+    dispatchLog({
+      guild,
+      category: 'server',
+      event: 'roleUpdate',
+      client,
+      payload: {
+        title: `${accepted ? '✅ Accepted' : '❌ Denied'} application: ${panel.name} / ${button.label}`,
+        description:
+          `**Reviewer:** ${deciderId ? `<@${deciderId}>` : 'Automatic'}\n**Applicant:** <@${applicantId}>` +
+          (reason ? `\n**Reason:** ${reason}` : ''),
+        color: accepted ? 0x57f287 : 0xed4245,
+      },
+    });
+  } catch (err) {
+    console.error('dispatchLog error:', err.message);
+  }
+
+  return true;
+}
+
+/** Interaction wrapper around `applyDecision`: permissions in, message edit out. */
+async function handleDecision(interaction, ctx, accepted, reason, options = {}) {
+  const { panel, button, parsed, locale } = ctx;
+  const { guild, client, user: actor } = interaction;
+  const applicantId = parsed.applicantId;
+  if (!applicantId) return;
+
+  if (!options.skipPermissionCheck && !isReviewer(interaction.member, button)) {
+    return interaction.reply({
+      content: t(locale, '❌ ليس لديك صلاحية اتخاذ قرار بشأن هذا التقديم.', '❌ You cannot decide on this application.'),
+      ephemeral: true,
+    });
+  }
+
+  if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+
+  const decided = await applyDecision({
+    client,
+    guild,
+    panel,
+    button,
+    applicantId,
+    accepted,
+    reason,
+    deciderId: actor.id,
+  });
+
+  if (!decided) {
+    return interaction
+      .followUp({
+        content: t(locale, 'ℹ️ تم اتخاذ قرار بشأن هذا التقديم بالفعل.', 'ℹ️ This application was already decided.'),
+        ephemeral: true,
+      })
+      .catch(() => {});
+  }
+
+  const container = buildDecisionContainer(interaction.message, {
+    accepted,
+    deciderId: actor.id,
+    reason,
+    locale,
+  });
+  await interaction.editReply({ components: [container], flags: MessageFlags.IsComponentsV2 });
+}
+
+async function handleBlock(interaction, { panel, button, parsed, locale }) {
+  const { guildId } = interaction;
+  if (!isReviewer(interaction.member, button)) {
+    return interaction.reply({
+      content: t(locale, '❌ ليس لديك صلاحية اتخاذ قرار بشأن هذا التقديم.', '❌ You cannot decide on this application.'),
+      ephemeral: true,
+    });
+  }
+
+  const ok = await blockUserOnButton(guildId, panel.id, button.id, parsed.applicantId);
+  invalidateApplicationsCache(guildId);
+
+  return interaction.reply({
+    content: ok
+      ? t(locale, `🚫 تم حظر <@${parsed.applicantId}> من التقديم.`, `🚫 Blocked <@${parsed.applicantId}> from applying.`)
+      : t(locale, '❌ تعذر حفظ الحظر.', '❌ Could not save the block.'),
+    ephemeral: true,
+  });
+}
+
+// ── 4. Staff voting ─────────────────────────────────────────────────────────
+
+/**
+ * Records one reviewer's vote and re-renders the tally. Reaching
+ * `requiredVotes` on either side runs the same decision path a manual button
+ * does — including the pending-status claim, so a vote landing at the same
+ * moment as a manual click cannot double-apply.
+ */
+async function handleVote(interaction, ctx) {
+  const { panel, button, parsed, locale } = ctx;
+  const { guildId, user: voter } = interaction;
+
+  if (!button.voting?.enabled) {
+    return interaction.reply({
+      content: t(locale, '❌ التصويت غير مفعل لهذا التقديم.', '❌ Voting is not enabled for this application.'),
+      ephemeral: true,
+    });
+  }
+
+  const allowed =
+    interaction.member.permissions.has(PermissionFlagsBits.Administrator) ||
+    (button.voting.voterRoles?.length
+      ? interaction.member.roles.cache.some((r) => button.voting.voterRoles.includes(r.id))
+      : isReviewer(interaction.member, button));
+
+  if (!allowed) {
+    return interaction.reply({
+      content: t(locale, '❌ ليس لديك صلاحية التصويت على هذا التقديم.', '❌ You cannot vote on this application.'),
+      ephemeral: true,
+    });
+  }
+
+  const choice = parsed.extra === 'down' ? 'down' : 'up';
+  let votes = {};
+  let stillPending = false;
+
+  await updateSubmission(guildId, parsed.applicantId, panel.id, button.id, (sub) => {
+    if (!sub || sub.status !== 'pending') return null;
+    stillPending = true;
+    const next = { ...(sub.votes || {}) };
+    // Clicking your current vote again withdraws it.
+    if (next[voter.id] === choice) delete next[voter.id];
+    else next[voter.id] = choice;
+    votes = next;
+    return { ...sub, votes: next };
+  });
+
+  if (!stillPending) {
+    return interaction.reply({
+      content: t(locale, 'ℹ️ تم اتخاذ قرار بشأن هذا التقديم بالفعل.', 'ℹ️ This application was already decided.'),
+      ephemeral: true,
+    });
+  }
+
+  const tally = countVotes(votes);
+  const required = Math.max(1, button.voting.requiredVotes || 3);
+
+  if (tally.up >= required || tally.down >= required) {
+    return handleDecision(interaction, ctx, tally.up >= required, undefined, {
+      skipPermissionCheck: true,
+    });
+  }
+
+  // Below threshold: refresh the counts on the buttons without touching the text.
+  await interaction.deferUpdate();
+  const applicant =
+    interaction.client.users.cache.get(parsed.applicantId) ||
+    (await interaction.client.users.fetch(parsed.applicantId).catch(() => null));
+  const submissions = await loadSubmissions(guildId);
+  const sub = readSubmission(submissions, parsed.applicantId, panel.id, button.id);
+
+  if (!applicant || !sub) return;
+
+  const containers = buildReviewContainers({
+    panel,
+    button,
+    applicant,
+    member: null,
+    answers: sub.answers || [],
+    locale,
+    dashboardUrl: dashboardSubmissionsUrl(guildId),
+    votes,
+  });
+  await interaction.editReply({ components: containers, flags: MessageFlags.IsComponentsV2 });
+}
+
+/** Deep link to the guild's Submissions tab, used by `overflow: "compact"`. */
+function dashboardSubmissionsUrl(guildId) {
+  const base = process.env.DASHBOARD_URL || process.env.PUBLIC_URL || '';
+  return base ? `${base.replace(/\/$/, '')}/server/${guildId}/applications?tab=submissions` : '';
 }
 
 module.exports = {
   invalidateApplicationsCache,
   sendApplicationPanel,
-  execute
+  execute,
+  isApplicationsId,
+  // used by the auto-deny sweeper, which has no interaction to work from
+  applyDecision,
+  getGuildConfig,
+  submissionKey,
 };

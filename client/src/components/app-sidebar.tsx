@@ -8,6 +8,7 @@ import {
   ChevronDown, Check,
   UserPlus, Image as ImageIcon, LogOut, Bell, Zap,
   SlidersHorizontal, Hash, ListChecks, Filter, LayoutGrid, HeartPulse,
+  LayoutPanelLeft, Inbox, BarChart3,
 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import SettingsPage from "@/pages/Settings";
@@ -22,6 +23,12 @@ interface NavEntry {
   icon: NavIcon;
   disabled?: boolean;
   requiredPerm?: string;
+  /**
+   * Marks a leaf whose siblings share one pathname and differ only by `?tab=`.
+   * Such leaves are matched with `isSectionActive` instead of `isLeafActive`,
+   * which would otherwise highlight the default entry on every sub-page.
+   */
+  section?: boolean;
   children?: NavEntry[];
 }
 // Brand color as CSS variable — use in inline styles (div backgrounds, borders, text)
@@ -274,12 +281,11 @@ const IconCustomizeMsg = ({ active }: { active?: boolean }) => (
     <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
-const IconApplications = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="4" y="4" width="16" height="16" rx="2" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} />
-    <path d="M9 9h6M9 13h6M9 17h4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" />
-  </svg>
-);
+// Applications category leaves. Lucide icons inherit `currentColor`, and NavItem's
+// wrapper already paints that white when active — same result as the hand-rolled SVGs.
+const IconAppPanels = () => <LayoutPanelLeft className="w-[18px] h-[18px]" strokeWidth={1.6} />;
+const IconAppSubmissions = () => <Inbox className="w-[18px] h-[18px]" strokeWidth={1.6} />;
+const IconAppAnalytics = () => <BarChart3 className="w-[18px] h-[18px]" strokeWidth={1.6} />;
 
 /* ── Nav Item ──────────────────────────────────── */
 function NavItem({
@@ -489,7 +495,11 @@ function AccordionCategory({
                 icon={item.icon}
                 label={item.title}
                 href={item.url}
-                active={isLeafActive(item.url, location)}
+                active={
+                  item.section
+                    ? isSectionActive(item.url, location, search)
+                    : isLeafActive(item.url, location)
+                }
                 disabled={item.disabled}
                 theme={theme}
               />
@@ -961,7 +971,17 @@ export function AppSidebar() {
         { title: lang === "ar" ? "الرومات المؤقتة" : "Temp Voice",          url: `/dashboard/${guildId}/tempvoice`,        icon: IconTempVoice, requiredPerm: "manage_tempvoice" },
         { title: lang === "ar" ? "جدولة المهام" : "Task Scheduler",         url: `/dashboard/${guildId}/scheduler`,        icon: IconScheduler, requiredPerm: "manage_scheduler" },
         { title: lang === "ar" ? "الإجراءات المخصصة" : "Custom Actions",  url: `/dashboard/${guildId}/custom-actions`,   icon: IconCustomActions, requiredPerm: "manage_custom_actions" },
-        { title: lang === "ar" ? "نظام التقديمات" : "Applications",       url: `/dashboard/${guildId}/applications`,     icon: IconApplications, requiredPerm: "manage_applications" },
+      ],
+    },
+    // Applications is its own top-level category: one page, three sub-pages
+    // addressed by `?tab=`. `section: true` makes each leaf match on the tab
+    // param, so exactly one of the three highlights at a time.
+    {
+      category: lang === "ar" ? "التقديمات" : "APPLICATIONS",
+      items: [
+        { title: lang === "ar" ? "اللوحات" : "Panels",           url: `/dashboard/${guildId}/applications`,                   icon: IconAppPanels,      section: true, requiredPerm: "manage_applications" },
+        { title: lang === "ar" ? "الطلبات" : "Submissions",      url: `/dashboard/${guildId}/applications?tab=submissions`,   icon: IconAppSubmissions, section: true, requiredPerm: "manage_applications" },
+        { title: lang === "ar" ? "الإحصائيات" : "Analytics",     url: `/dashboard/${guildId}/applications?tab=analytics`,     icon: IconAppAnalytics,   section: true, requiredPerm: "manage_applications" },
       ],
     },
     {
