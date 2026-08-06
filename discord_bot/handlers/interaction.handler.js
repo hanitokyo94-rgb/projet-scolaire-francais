@@ -7,8 +7,10 @@ module.exports = function (client, state) {
   const { conversationHistory, pendingActions } = state;
 
   client.on('interactionCreate', async (interaction) => {
-    // Applications actions (buttons, modals)
-    if (interaction.customId && (interaction.customId.startsWith('app_') || interaction.customId.startsWith('app_apply_') || interaction.customId.startsWith('app_reason_modal_'))) {
+    // Applications actions (buttons, modals). The codec owns the id shapes —
+    // current ids are `app|…`-delimited, so a `startsWith('app_')` test would
+    // silently drop every one of them.
+    if (interaction.customId && require('../ActionTools/applications/ids').isApplicationsId(interaction.customId)) {
       try {
         const appHandler = require('../ActionTools/applications-handler');
         await appHandler.execute(interaction);

@@ -21,27 +21,31 @@ export async function seedPlans(): Promise<void> {
   const existing = await db.select().from(plans);
   const existingCodes = new Set(existing.map((p: any) => p.code));
 
+  // `applicationButton` is per-panel, not per-guild. MAX is "unlimited" as far as
+  // the product goes, but Discord itself caps a message at 25 buttons (5 rows × 5),
+  // so the top value is 25 rather than 999 — a higher number would promise
+  // something Discord rejects at send time.
   const trialFeatures = {
     creditRenewal: "none",
-    limits: { ticketPanel: 1, applicationPanel: 1, suggestionPanel: 1, feedbackPanel: 1 },
+    limits: { ticketPanel: 1, applicationPanel: 1, applicationButton: 2, suggestionPanel: 1, feedbackPanel: 1 },
     features: { aiCharacters: false, botCustomization: false, advancedProtection: false, dataTransfer: false },
     allowedModelTiers: ["lite"],
   };
   const freeFeatures = {
     creditRenewal: "monthly",
-    limits: { ticketPanel: 1, applicationPanel: 1, suggestionPanel: 1, feedbackPanel: 1 },
+    limits: { ticketPanel: 1, applicationPanel: 1, applicationButton: 2, suggestionPanel: 1, feedbackPanel: 1 },
     features: { aiCharacters: false, botCustomization: false, advancedProtection: false, dataTransfer: false },
     allowedModelTiers: ["lite"],
   };
   const proFeatures = {
     creditRenewal: "monthly",
-    limits: { ticketPanel: 3, applicationPanel: 3, suggestionPanel: 3, feedbackPanel: 3 },
+    limits: { ticketPanel: 3, applicationPanel: 3, applicationButton: 8, suggestionPanel: 3, feedbackPanel: 3 },
     features: { aiCharacters: false, botCustomization: false, advancedProtection: true, dataTransfer: true },
     allowedModelTiers: ["lite", "standard", "pro"],
   };
   const maxFeatures = {
     creditRenewal: "monthly",
-    limits: { ticketPanel: 999, applicationPanel: 999, suggestionPanel: 999, feedbackPanel: 999 },
+    limits: { ticketPanel: 999, applicationPanel: 999, applicationButton: 25, suggestionPanel: 999, feedbackPanel: 999 },
     features: { aiCharacters: true, botCustomization: true, advancedProtection: true, dataTransfer: true },
     allowedModelTiers: ["lite", "standard", "pro", "ultra"],
   };

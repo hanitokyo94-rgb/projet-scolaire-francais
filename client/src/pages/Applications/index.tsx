@@ -1,39 +1,437 @@
-import { useState, useEffect, useMemo } from "react";
-import { useParams } from "wouter";
-import { api, getApiErrorMessage } from "@/lib/api";
-import { motion, AnimatePresence } from "framer-motion";
+import { useCallback, useMemo, useState } from "react";
+import { useParams, useLocation, useSearch } from "wouter";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ClipboardList, LayoutPanelLeft, Inbox, BarChart3 } from "lucide-react";
+import { api, getApiErrorCode, getApiErrorMessage } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { usePermissions } from "@/hooks/use-permissions";
-import { ReadOnlyBanner } from "@/components/permission-gate";
-import { Switch } from "@/components/ui/switch";
-import { SmartTextarea } from "@/components/ui/smart-textarea";
-import { EmojiPicker } from "@/components/ui/emoji-picker";
-import {
-  ClipboardList,
-  Plus,
-  Trash2,
-  Users,
-  Settings2,
-  Send,
-  Loader2,
-  Hash,
-  Lock,
-  UserCheck,
-  UserX,
-  MessageSquare,
-  AlertCircle,
-  FileText,
-  Sparkles,
-  Save,
-} from "lucide-react";
-import { PageShell, PageHeader } from "@/components/dashboard";
-import { SectionCard } from "@/components/ui/section-card";
-import { CustomSelect } from "@/components/ui/custom-select";
 import { useTranslation } from "@/hooks/use-translation";
-import { BRAND_ORANGE } from "@/lib/brand";
-const O = BRAND_ORANGE;
-import { Panel, Question } from "./types";
-import { PLACEHOLDERS } from "./constants";
-import { PanelEditor } from "./components/PanelEditor";
-import { PanelSidebar } from "./components/PanelSidebar";
-import { MultiRolePicker } from "./components/RolePicker"; // ─── Main Export ─────────────────────────────────────────────────────────── export default function ApplicationsPage() { const { guildId } = useParams<{ guildId: string }>(); const { toast } = useToast(); const perms = usePermissions(guildId); const readOnly = !perms.canManage("manage_applications"); const { isAr, t } = useTranslation(); const [panels, setPanels] = useState<Panel[]>([]); const [channels, setChannels] = useState<{ id: string; name: string }[]>([]); const [roles, setRoles] = useState<{ id: string; name: string }[]>([]); const [isLoading, setIsLoading] = useState(true); const [isSaving, setIsSaving] = useState(false); const [isSendingPanel, setIsSendingPanel] = useState<string | null>(null); const [activePanelId, setActivePanelId] = useState<string | null>(null); const activePanel = useMemo( () => panels.find((p) => p.id === activePanelId) || null, [panels, activePanelId] ); useEffect(() => { if (!guildId) return; let cancelled = false; (async () => { setIsLoading(true); try { const [configRes, channelsRes, rolesRes] = await Promise.all([ api.get(`/applications/${guildId}`), api.get(`/guilds/${guildId}/channels`), api.get(`/guilds/${guildId}/roles`), ]); if (cancelled) return; const ps = configRes.data.panels || []; setPanels(ps); if (ps.length > 0) setActivePanelId(ps[0].id); const chs = channelsRes.data.channels || channelsRes.data || []; setChannels(chs.filter((c: any) => c.type === 0 || c.type === 5)); setRoles(rolesRes.data.roles || rolesRes.data || []); } catch (err) { toast({ variant: "destructive", title: t("failed_to_load"), description: getApiErrorMessage(err) }); } finally { if (!cancelled) setIsLoading(false); } })(); return () => { cancelled = true; }; }, [guildId]); const handleSave = async (updatedPanels: Panel[]) => { if (readOnly) return; try { setIsSaving(true); const res = await api.post( "/applications/update", { guildId, settings: { panels: updatedPanels } } ); setPanels(res.data.config.panels); toast({ title: t("settings_saved_successfully") }); } catch (err) { toast({ variant: "destructive", title: t("save_failed"), description: getApiErrorMessage(err) }); } finally { setIsSaving(false); } }; const handleSendPanel = async (panelId: string) => { if (readOnly) return; try { setIsSendingPanel(panelId); await api.post("/applications/send-panel", { guildId, panelId }); toast({ title: t("panel_sent_successfully") }); } catch (err) { toast({ variant: "destructive", title: t("send_failed"), description: getApiErrorMessage(err) }); } finally { setIsSendingPanel(null); } }; const addPanel = () => { if (readOnly) return; const newPanel: Panel = { id: "panel_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: t("new_application"), channelId: "", reviewChannelId: "", managerRoles: [], requiredRoles: [], ignoredRoles: [], addRolesOnAccept: [], removeRolesOnAccept: [], addRolesOnReject: [], dmMessageOnAccept: "", dmMessageOnReject: "", blockAfterReject: false, blockAfterAccept: false, buttonLabel: t("apply"), buttonEmoji: "", questions: [ { id: "q_1", text: t("full_name"), type: "short", required: true }, { id: "q_2", text: t("why_do_you_want"), type: "long", required: true }, ], }; const updated = [...panels, newPanel]; setPanels(updated); setActivePanelId(newPanel.id); handleSave(updated); }; const deletePanel = (id: string) => { if (readOnly) return; const updated = panels.filter((p) => p.id !== id); setPanels(updated); if (activePanelId === id) setActivePanelId(updated[0]?.id || null); handleSave(updated); }; const updateActivePanel = (key: keyof Panel, value: any) => { if (readOnly || !activePanel) return; setPanels(panels.map((p) => (p.id === activePanel.id ? { ...p, [key]: value } : p))); }; const addQuestion = () => { if (readOnly || !activePanel || activePanel.questions.length >= 5) return; updateActivePanel("questions", [ ...activePanel.questions, { id: "q_" + Math.random().toString(36).slice(2, 6), text: t("new_question"), type: "short", required: true, }, ]); }; const updateQuestion = (qId: string, key: keyof Question, value: any) => { if (readOnly || !activePanel) return; updateActivePanel("questions", activePanel.questions.map((q) => (q.id === qId ? { ...q, [key]: value } : q))); }; const deleteQuestion = (qId: string) => { if (readOnly || !activePanel) return; updateActivePanel("questions", activePanel.questions.filter((q) => q.id !== qId)); }; const labelCls = "text-[11px] font-medium text-muted-foreground block mb-1.5"; const inputCls = "w-full h-10 rounded-xl px-3.5 text-sm outline-none transition-all " + "focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500/40 " + "border border-card-border bg-secondary text-foreground"; if (isLoading) return <PageShell maxWidth="5xl" loading />; return ( <PageShell maxWidth="5xl"> <PageHeader title={t("applications_system")} description={t("create_and_manage_multiple")} icon={<ClipboardList className="w-5 h-5" />} actions={!readOnly ? ( <div className="flex items-center gap-2 flex-shrink-0"> <button type="button" onClick={addPanel} className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold border border-card-border bg-secondary text-foreground hover:border-[#E8380D]/40 transition-all" > <Plus className="w-4 h-4" /> {t("new_panel")} </button> <button type="button" onClick={() => handleSave(panels)} disabled={isSaving} className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-50" style={{ background: O }} > {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} {t("save")} </button> </div> ) : undefined} /> {readOnly && <ReadOnlyBanner />} {/* ── Empty State ── */} {panels.length === 0 ? ( <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="py-20 text-center rounded-2xl border border-dashed border-card-border bg-card flex flex-col items-center gap-4" > <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: `${O}10` }}> <ClipboardList className="w-7 h-7" style={{ color: O }} /> </div> <div> <h2 className="text-base font-bold text-foreground"> {t("no_application_panels")} </h2> <p className="text-sm text-muted-foreground mt-1"> {t("create_your_first_panel")} </p> </div> {!readOnly && ( <button type="button" onClick={addPanel} className="inline-flex items-center gap-2 px-5 h-10 rounded-xl text-sm font-semibold text-white" style={{ background: O }} > <Plus className="w-4 h-4" /> {t("create_panel")} </button> )} </motion.div> ) : ( <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"> <PanelSidebar panels={panels} activePanelId={activePanelId} setActivePanelId={setActivePanelId} addPanel={addPanel} deletePanel={deletePanel} readOnly={readOnly} O={O} /> <PanelEditor activePanel={activePanel} guildId={guildId} isAr={isAr} readOnly={readOnly} updateActivePanel={updateActivePanel} updateQuestion={updateQuestion} deleteQuestion={deleteQuestion} addQuestion={addQuestion} handleSendPanel={handleSendPanel} isSendingPanel={isSendingPanel} O={O} channels={channels} roles={roles} labelCls={labelCls} inputCls={inputCls} /> </div> )} </PageShell> ); }
+import { usePermissions } from "@/hooks/use-permissions";
+import { useGuildConfig } from "@/hooks/useGuildConfig";
+import { useDirtyState } from "@/hooks/useDirtyState";
+import { ReadOnlyBanner } from "@/components/permission-gate";
+import {
+  PageShell,
+  PageHeader,
+  SaveBar,
+  SubTabs,
+  ErrorState,
+  type SubTab,
+} from "@/components/dashboard";
+
+import { PanelsTab } from "./tabs/PanelsTab";
+import { SubmissionsTab } from "./tabs/SubmissionsTab";
+import { AnalyticsTab } from "./tabs/AnalyticsTab";
+import { PanelEditorShell } from "./components/panel/PanelEditorShell";
+import { useApplicationsStats } from "./api";
+import {
+  APPLICATIONS_CHANNEL_TYPES,
+  APPLICATIONS_TABS,
+  MAX_BUTTONS,
+  PANEL_TABS,
+  newButton,
+  newPanel,
+  newQuestion,
+  normalizeApplicationsConfig,
+  starterPanelMessage,
+  type AppTab,
+  type PanelTab,
+} from "./constants";
+import { panelFromTemplate, type PanelTemplate } from "./templates";
+import type { ApplicationsConfigClient, Entity, Panel, PanelButton } from "./types";
+
+const DEFAULT_CONFIG: ApplicationsConfigClient = { panels: [] };
+
+/** Discord's channel/role endpoints return either a bare array or `{channels|roles}`. */
+function toEntities(payload: unknown, key: "channels" | "roles"): Entity[] {
+  const raw = Array.isArray(payload)
+    ? payload
+    : ((payload as Record<string, unknown>)?.[key] as unknown[]) ?? [];
+  return (raw as { id: string; name: string; type?: number }[]).filter(Boolean);
+}
+
+export default function ApplicationsPage() {
+  const { guildId } = useParams<{ guildId: string }>();
+  const { t, isAr } = useTranslation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const perms = usePermissions(guildId);
+  const readOnly = !perms.canManage("manage_applications");
+
+  // ── Routing: `?tab=` picks the sub-page, `?panel=` opens the editor ──
+  // Both params are written through one navigate call: `useTabParam` and a second
+  // setter would each close over the same stale `search` and one write would be lost.
+  const search = useSearch();
+  const [location, navigate] = useLocation();
+
+  const params = useMemo(() => new URLSearchParams(search), [search]);
+  const rawTab = params.get("tab") as AppTab | null;
+  const tab: AppTab = rawTab && APPLICATIONS_TABS.includes(rawTab) ? rawTab : "panels";
+  const selectedPanelId = params.get("panel");
+  const rawPanelTab = params.get("ptab") as PanelTab | null;
+  const panelTab: PanelTab =
+    rawPanelTab && PANEL_TABS.includes(rawPanelTab) ? rawPanelTab : "general";
+  const openButtonId = params.get("btn");
+
+  const goTo = useCallback(
+    (
+      next: {
+        tab?: AppTab;
+        panel?: string | null;
+        ptab?: PanelTab | null;
+        btn?: string | null;
+      },
+      opts?: { replace?: boolean },
+    ) => {
+      const p = new URLSearchParams(search);
+      if (next.tab !== undefined) {
+        if (next.tab === "panels") p.delete("tab");
+        else p.set("tab", next.tab);
+      }
+      if (next.panel !== undefined) {
+        if (next.panel === null) {
+          // Leaving the panel must also drop everything scoped to it, or a stale
+          // `?ptab=buttons&btn=…` would reopen a button inside the next panel.
+          p.delete("panel");
+          p.delete("ptab");
+          p.delete("btn");
+        } else p.set("panel", next.panel);
+      }
+      if (next.ptab !== undefined) {
+        if (next.ptab === null || next.ptab === "general") p.delete("ptab");
+        else p.set("ptab", next.ptab);
+      }
+      if (next.btn !== undefined) {
+        if (next.btn === null) p.delete("btn");
+        else p.set("btn", next.btn);
+      }
+      const qs = p.toString();
+      navigate(qs ? `${location}?${qs}` : location, { replace: opts?.replace ?? false });
+    },
+    [search, location, navigate],
+  );
+
+  // ── Config ──
+  const {
+    data: config,
+    setData: setConfig,
+    initial,
+    loading,
+    error,
+    reload,
+    commit,
+    reset,
+  } = useGuildConfig<ApplicationsConfigClient>({
+    endpoint: `/applications/${guildId}`,
+    defaultData: DEFAULT_CONFIG,
+    enabled: !!guildId,
+    normalize: normalizeApplicationsConfig,
+  });
+
+  const { dirty, commit: commitDirty } = useDirtyState(config, initial);
+  const [saving, setSaving] = useState(false);
+  const [sendingPanelId, setSendingPanelId] = useState<string | null>(null);
+
+  const panels = config.panels;
+
+  // ── Discord metadata ──
+  const { data: channels = [] } = useQuery<Entity[]>({
+    queryKey: ["guild-channels", guildId],
+    enabled: !!guildId,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const res = await api.get(`/guilds/${guildId}/channels`);
+      return toEntities(res.data, "channels").filter((c) =>
+        APPLICATIONS_CHANNEL_TYPES.includes((c as { type?: number }).type ?? 0),
+      );
+    },
+  });
+
+  const { data: roles = [] } = useQuery<Entity[]>({
+    queryKey: ["guild-roles", guildId],
+    enabled: !!guildId,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const res = await api.get(`/guilds/${guildId}/roles`);
+      return toEntities(res.data, "roles");
+    },
+  });
+
+  const { data: stats } = useApplicationsStats(guildId);
+
+  const selectedPanel = useMemo(
+    () => panels.find((p) => p.id === selectedPanelId) ?? null,
+    [panels, selectedPanelId],
+  );
+
+  const openButton = useMemo(
+    () => selectedPanel?.buttons.find((b) => b.id === openButtonId) ?? null,
+    [selectedPanel, openButtonId],
+  );
+
+  // ── Mutations (local only — nothing persists until Save) ──
+  const patchPanel = useCallback(
+    <K extends keyof Panel>(key: K, value: Panel[K]) => {
+      if (readOnly || !selectedPanelId) return;
+      setConfig((prev) => ({
+        ...prev,
+        panels: prev.panels.map((p) => (p.id === selectedPanelId ? { ...p, [key]: value } : p)),
+      }));
+    },
+    [readOnly, selectedPanelId, setConfig],
+  );
+
+  /** Replaces the selected panel's button list. All button edits funnel here. */
+  const setButtons = useCallback(
+    (updater: (buttons: PanelButton[]) => PanelButton[]) => {
+      if (readOnly || !selectedPanelId) return;
+      setConfig((prev) => ({
+        ...prev,
+        panels: prev.panels.map((p) =>
+          p.id === selectedPanelId ? { ...p, buttons: updater(p.buttons) } : p,
+        ),
+      }));
+    },
+    [readOnly, selectedPanelId, setConfig],
+  );
+
+  const patchButton = useCallback(
+    <K extends keyof PanelButton>(key: K, value: PanelButton[K]) => {
+      if (!openButtonId) return;
+      setButtons((buttons) =>
+        buttons.map((b) => (b.id === openButtonId ? { ...b, [key]: value } : b)),
+      );
+    },
+    [openButtonId, setButtons],
+  );
+
+  const handleAddButton = useCallback(() => {
+    if (!selectedPanel) return;
+    // Discord's ceiling is absolute; the plan limit is only advisory client-side
+    // (the server 403 is the authority), so only this cap blocks the click.
+    if (selectedPanel.buttons.length >= MAX_BUTTONS) return;
+    const created = newButton({ label: t("apply") });
+    setButtons((buttons) => [...buttons, created]);
+    goTo({ ptab: "buttons", btn: created.id });
+  }, [selectedPanel, setButtons, goTo, t]);
+
+  const handleDeleteButton = useCallback(
+    (buttonId: string) => {
+      if (readOnly) return;
+      if (!window.confirm(t("app_delete_button_confirm"))) return;
+      setButtons((buttons) => buttons.filter((b) => b.id !== buttonId));
+      if (openButtonId === buttonId) goTo({ btn: null }, { replace: true });
+    },
+    [readOnly, t, setButtons, openButtonId, goTo],
+  );
+
+  const handleReorderButton = useCallback(
+    (buttonId: string, direction: -1 | 1) => {
+      setButtons((buttons) => {
+        const from = buttons.findIndex((b) => b.id === buttonId);
+        const to = from + direction;
+        if (from === -1 || to < 0 || to >= buttons.length) return buttons;
+        const next = [...buttons];
+        [next[from], next[to]] = [next[to], next[from]];
+        return next;
+      });
+    },
+    [setButtons],
+  );
+
+  const addPanel = useCallback(
+    (panel: Panel) => {
+      if (readOnly) return;
+      setConfig((prev) => ({ ...prev, panels: [...prev.panels, panel] }));
+      // Open the new panel straight away — it needs a channel before it does anything.
+      goTo({ tab: "panels", panel: panel.id });
+    },
+    [readOnly, setConfig, goTo],
+  );
+
+  const handleCreateBlank = useCallback(() => {
+    const name = t("new_application");
+    addPanel(
+      newPanel({
+        name,
+        // An empty message renders as a bare accent bar in Discord, so a blank
+        // panel still starts from real copy the author can edit down.
+        message: starterPanelMessage(name, isAr),
+        // A panel with no buttons does nothing, so a blank one starts with one.
+        buttons: [newButton({ label: t("apply") })],
+      }),
+    );
+  }, [addPanel, t, isAr]);
+
+  const handleCreateFromTemplate = useCallback(
+    (tpl: PanelTemplate) => {
+      addPanel(panelFromTemplate(tpl, isAr));
+    },
+    [addPanel, isAr],
+  );
+
+  const handleDuplicate = useCallback(
+    (panelId: string) => {
+      if (readOnly) return;
+      setConfig((prev) => {
+        const source = prev.panels.find((p) => p.id === panelId);
+        if (!source) return prev;
+        // `newPanel`/`newButton` mint the fresh ids; the spreads must not carry
+        // the source's over them, and every question needs its own new id too.
+        const { id: _panelId, messageId: _messageId, ...rest } = source;
+        const clone = newPanel({
+          ...rest,
+          name: `${source.name} (${t("app_copy_suffix")})`,
+          buttons: source.buttons.map((b) => {
+            const { id: _buttonId, ...button } = b;
+            return newButton({
+              ...button,
+              // A duplicate must not inherit the original's block list — those
+              // bans belong to the button the moderator applied them on.
+              blockedUsers: [],
+              questions: b.questions.map((q) => newQuestion(q.text, q.type, q.required)),
+            });
+          }),
+        });
+        return { ...prev, panels: [...prev.panels, clone] };
+      });
+    },
+    [readOnly, setConfig, t],
+  );
+
+  const handleDelete = useCallback(
+    (panelId: string) => {
+      if (readOnly) return;
+      if (!window.confirm(t("app_delete_panel_confirm"))) return;
+      setConfig((prev) => ({ ...prev, panels: prev.panels.filter((p) => p.id !== panelId) }));
+      if (selectedPanelId === panelId) goTo({ panel: null }, { replace: true });
+    },
+    [readOnly, setConfig, t, selectedPanelId, goTo],
+  );
+
+  // ── Save ──
+  const handleSave = async () => {
+    if (readOnly || saving) return;
+    setSaving(true);
+    try {
+      const res = await api.post("/applications/update", {
+        guildId,
+        settings: { panels },
+      });
+      const saved = normalizeApplicationsConfig(res.data?.config ?? { panels });
+      setConfig(saved);
+      // Two independent baselines: useGuildConfig's `initial` and useDirtyState's
+      // `baseline`. Both must be committed or the SaveBar stays up after a save.
+      commit(saved);
+      commitDirty(saved);
+      queryClient.invalidateQueries({ queryKey: ["applications-stats", guildId] });
+      toast({ title: t("settings_saved_successfully") });
+    } catch (err) {
+      // The server enforces the panel limit; the client only reports it.
+      const message =
+        getApiErrorCode(err) === "PLAN_LIMIT_REACHED"
+          ? t("app_panel_limit_reached")
+          : getApiErrorMessage(err);
+      toast({ variant: "destructive", title: t("save_failed"), description: message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSendPanel = async () => {
+    if (readOnly || !selectedPanel) return;
+    setSendingPanelId(selectedPanel.id);
+    try {
+      await api.post("/applications/send-panel", { guildId, panelId: selectedPanel.id });
+      toast({ title: t("panel_sent_successfully") });
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: t("send_failed"),
+        description: getApiErrorMessage(err),
+      });
+    } finally {
+      setSendingPanelId(null);
+    }
+  };
+
+  // ── Render ──
+  const tabs: SubTab[] = [
+    { key: "panels", label: t("panels"), icon: <LayoutPanelLeft className="w-3.5 h-3.5" /> },
+    { key: "submissions", label: t("app_submissions"), icon: <Inbox className="w-3.5 h-3.5" /> },
+    { key: "analytics", label: t("app_analytics"), icon: <BarChart3 className="w-3.5 h-3.5" /> },
+  ];
+
+  const description =
+    tab === "submissions"
+      ? t("app_submissions_desc")
+      : tab === "analytics"
+        ? t("app_analytics_desc")
+        : t("create_and_manage_multiple");
+
+  // No `maxWidth`: this page's panel editor puts the Discord message beside its
+  // settings, and a 5xl cap left both columns cramped with the rest of the
+  // viewport empty. PageShell falls back to `w-full`.
+  if (loading) return <PageShell loading />;
+
+  return (
+    <PageShell>
+      <PageHeader
+        title={t("applications_system")}
+        description={description}
+        icon={<ClipboardList className="w-5 h-5" />}
+      />
+
+      {readOnly && <ReadOnlyBanner />}
+
+      <SubTabs
+        tabs={tabs}
+        active={tab}
+        onChange={(key) => goTo({ tab: key as AppTab, panel: null })}
+      />
+
+      {error ? (
+        <ErrorState description={getApiErrorMessage(error)} onRetry={() => reload()} />
+      ) : tab === "submissions" ? (
+        <SubmissionsTab guildId={guildId} panels={panels} />
+      ) : tab === "analytics" ? (
+        <AnalyticsTab guildId={guildId} />
+      ) : selectedPanel ? (
+        <PanelEditorShell
+          panel={selectedPanel}
+          patch={patchPanel}
+          channels={channels}
+          roles={roles}
+          guildId={guildId}
+          readOnly={readOnly}
+          tab={panelTab}
+          onTabChange={(next) => goTo({ ptab: next, btn: null })}
+          openButton={openButton}
+          patchButton={patchButton}
+          onOpenButton={(id) => goTo({ ptab: "buttons", btn: id })}
+          onAddButton={handleAddButton}
+          onDeleteButton={handleDeleteButton}
+          onReorderButton={handleReorderButton}
+          buttonLimit={stats?.buttonLimit ?? null}
+          onBack={() => goTo({ panel: null })}
+          onDelete={() => handleDelete(selectedPanel.id)}
+          onSendPanel={handleSendPanel}
+          sending={sendingPanelId === selectedPanel.id}
+        />
+      ) : (
+        <PanelsTab
+          panels={panels}
+          channels={channels}
+          stats={stats}
+          onOpen={(id) => goTo({ panel: id })}
+          onCreateBlank={handleCreateBlank}
+          onCreateFromTemplate={handleCreateFromTemplate}
+          onDuplicate={handleDuplicate}
+          onDelete={handleDelete}
+          readOnly={readOnly}
+        />
+      )}
+
+      {!readOnly && <SaveBar dirty={dirty} onSave={handleSave} onReset={reset} saving={saving} />}
+    </PageShell>
+  );
+}

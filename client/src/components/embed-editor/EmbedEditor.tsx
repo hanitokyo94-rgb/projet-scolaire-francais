@@ -230,9 +230,13 @@ export function EmbedEditor({
             </div>
           </div>
 
+          {/* Same `flex items-start gap-3` + `w-8` spacer as the colour-swatch row
+              above, so `children` lines up with the embed's left edge instead of
+              hanging outside it — and so it still flips correctly under RTL. */}
           {children && (
-            <div className="max-w-[520px] w-full mt-3">
-              {children}
+            <div className="flex items-start gap-3 mt-3">
+              <div className="w-8 shrink-0" aria-hidden />
+              <div className="max-w-[520px] w-full min-w-0">{children}</div>
             </div>
           )}
         </div>

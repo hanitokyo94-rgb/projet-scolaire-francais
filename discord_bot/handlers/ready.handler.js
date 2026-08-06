@@ -34,6 +34,11 @@ module.exports = function (client) {
     } catch (e) { console.error('[Ticket] Failed to start idle checker:', e.message); }
 
     try {
+      const { startAutoDenySweeper } = require('../ActionTools/applications/auto-deny');
+      startAutoDenySweeper(client);
+    } catch (e) { console.error('[Applications] Failed to start auto-deny sweeper:', e.message); }
+
+    try {
       const levelSystem = require('../level');
       levelSystem.init(client);
     } catch (e) { console.error('[Level] Failed to initialize level system:', e.message); }

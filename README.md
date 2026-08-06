@@ -1,282 +1,396 @@
-# Dorx — Discord Bot SaaS Platform
+# ⚡ Dorx — Discord Bot & SaaS Management Platform
 
-بوت ديسكورد SaaS متكامل مع لوحة تحكم ويب — إدارة السيرفر بالكامل من مكان واحد.
+<p align="center">
+  <b>منصة سحابية متكاملة لإدارة سيرفرات ديسكورد وتقديم خدمات SaaS وبوتات الذكاء الاصطناعي</b>
+  <br />
+  <i>Comprehensive Cloud-Native Discord Bot SaaS & Server Management Platform</i>
+</p>
 
-> **حالة المشروع:** 🟢 Phases 0–10 Complete — Production-Ready Cloud-Native Architecture
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-20.x-green?style=for-the-badge&logo=node.js" alt="Node.js" />
+  <img src="https://img.shields.io/badge/TypeScript-5.6-blue?style=for-the-badge&logo=typescript" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react" alt="React" />
+  <img src="https://img.shields.io/badge/Express-4.21-000000?style=for-the-badge&logo=express" alt="Express" />
+  <img src="https://img.shields.io/badge/Discord.js-14.25-5865F2?style=for-the-badge&logo=discord" alt="Discord.js" />
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Redis-BullMQ-DC382D?style=for-the-badge&logo=redis" alt="Redis" />
+  <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker" alt="Docker" />
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License" />
+</p>
 
 ---
 
-## Quick Start
+## 📌 حالة المشروع (Project Status)
+
+> 🟢 **الوضع الحالي:** جاهز للإنتاج (Production-Ready) — تم إكمال المراحل 0 إلى 10 بنجاح مع بنية تحتية سحابية متكاملة (Cloud-Native Infrastructure)، دعم كامل للمراقبة والجيل الجديد من البوت ولوحة التحكم.
+
+---
+
+## 📖 فهرس المحتويات (Table of Contents)
+
+- [نظرة عامة](#-نظرة-عامة-overview)
+- [المميزات الرئيسية](#-المميزات-الرئيسية-key-features)
+- [المعمارية والبنية التحتية](#-المعمارية-والبنية-التحتية-system-architecture)
+- [هيكل المشروع المفصل](#-هيكل-المشروع-المفصل-directory-structure)
+- [مصفوفة التقنيات](#-مصفوفة-التقنيات-technology-stack)
+- [دليل التشغيل السريع](#-دليل-التشغيل-السريع-quick-start)
+- [متغيرات البيئة](#-متغيرات-البيئة-environment-variables)
+- [النشر والتشغيل](#-النشر-والتشغيل-deployment--ops)
+- [أدلة التصحيح والتشغيل (Runbooks)](#-أدلة-التصحيح-والتشغيل-runbook-index)
+- [خريطة الطريق](#-خريطة-الطريق-roadmap)
+- [الترخيص](#-الترخيص-license)
+
+---
+
+## 🌟 نظرة عامة (Overview)
+
+**Dorx** هو نظام SaaS متكامل ومحرك بوت ديسكورد عالي الأداء مصمم لإدارة مجتمعات وسيرفرات Discord الاحترافية وتوليد الإيرادات. يوفر المشروع لوحة تحكم ويب حديثة ومستجيبة تعتمد على React و Express، متصلة بشكل مباشر ومباشر مع بوت ديسكورد قوي يتضمن محرك ذكاء اصطناعي متعدد الموفرين (OpenAI, OpenRouter, Google GenAI)، نظام تذاكر المبيعات والدعم الفني، مشغل موسيقى عالي الأداء عبر Lavalink، ونظام حماية وإدارة اشتراكات متقدم.
+
+---
+
+## 🔥 المميزات الرئيسية (Key Features)
+
+### 🤖 الذكاء الاصطناعي والمحادثات (AI Engine)
+- **دعم متعدد الموفرين**: تكامل مع OpenAI، OpenRouter، و Google GenAI (`@google/genai`).
+- **Character AI**: تخصيص شخصيات البوت، سياق المحادثة، والذاكرة المؤقتة.
+- **توليد الصور والصوت**: إمكانية توليد صور عالية الجودة والتحادث الصوتي التفاعلي (Voice AI).
+- **نظام Prompts ديناميكي**: مستويات متعددة للبرومبت حسب باقة المستخدم (FREE / PRO / MAX).
+
+### 🎫 نظام التذاكر والمشاريع (Ticket & Project Management)
+- **لوحات تذاكر متعددة الفئات**: إنشاء وإدارة تذاكر الدعم والمبيعات مع أزرار تفاعلية وقوائم اختيار.
+- **سجلات التذاكر (Transcripts)**: أرشفة المحادثات بالكامل وتصديرها بصيغ متعددة.
+- **إسناد المهام والمشاريع**: ربط التذاكر بمهام العمل وإسناد الأعضاء وتتبع حالات التنفيذ.
+
+### 🎵 مشغل الموسيقى المتطور (Music & Audio Engine)
+- **تشغيل عبر Lavalink & Shoukaku**: أداء صوتي عالي النقاء وبدون تقطيع.
+- **تحكم كامل بالطابور**: تشغيل، إيقاف، تخطي، تكرار، قائمة انتظار (Queue Management).
+- **لوحة تحكم موسيقية تفاعلية**: أزرار تحكم بالصوت والتشغيل داخل الديسكورد ولوحة الويب.
+
+### 👋 الترحيب ونظام المستويات (Welcome & Leveling)
+- **بطاقات ترحيب مخصصة Canvas**: إنشاء بطاقات ترحيب جذابة تلقائياً عند انضمام الأعضاء.
+- **نظام XP والمستويات**: تتبع تفاعل الأعضاء ومستوياتهم وإتاحة لوحة متصدرين (Leaderboard).
+- **التعيين التلقائي للأدوار (Auto-Roles)**: إعطاء الرتب تلقائياً بناءً على مستوى العضو أو انضمامه.
+
+### 🛡️ الحماية والنسخ الاحتياطي (Security & Moderation)
+- **أنظمة حماية تلقائية**: Anti-Raid، Anti-Spam، الفلترة التلقائية للروابط والكلمات المحظورة.
+- **سجل المراقبة والتنبيهات**: تسجيل كافة العمليات والإجراءات الإدارية.
+- **نظام النسخ الاحتياطي والأنماط (Backup & Rollback)**: إمكانية حفظ واسترجاع كامل إعدادات السيرفر والأدوار والقنوات بضغطة زر.
+
+### 💰 الاشتراكات والفوترة (Subscriptions & Billing)
+- **نظام باقات متعدد المستويات**: Free و Pro و Tiered Custom.
+- **إدارة الكوبونات والخصومات**: نظام أكواد ترويجية وتتبع استخدامها.
+- **تكامل دفع PayPal**: استقبال وتسديد اشتراكات الميزات المدفوعة بسهولة.
+
+### 📊 المراقبة والقياس عن بعد (Telemetry & Observability)
+- **OpenTelemetry & Jaeger**: تتبع مسار الطلبات بين الخدمات (Distributed Tracing).
+- **Prometheus Metrics & Grafana**: تجميع وتصدير المقاييس عبر نقطة `/metrics` المحمية.
+- **BullMQ Dashboard**: لوحة تحكم مخصصة لإدارة طوابير المهام الخلفية (Background Queues).
+- **Sentry Integration**: تتبع الأخطاء البرمجية والاستثناءات لحظياً.
+
+---
+
+## 🏗️ المعمارية والبنية التحتية (System Architecture)
+
+يعتمد **Dorx** على معمارية سحابية مقسمة بوضوح (Cloud-Native Decoupled Architecture):
+
+```
+                                  +-----------------------+
+                                  |    Discord API /      |
+                                  |   Webhooks & Events   |
+                                  +-----------+-----------+
+                                              |
+                                              v
++------------------------+        +-----------+-----------+        +------------------------+
+|   Client (React SPA)   | <----> |  Express API Gateway  | <----> |  Discord Bot Engine    |
+| React 18 / Tailwind    |        |  (Server Layer)       |        |  Discord.js 14 / Voice |
++------------------------+        +-----------+-----------+        +------------------------+
+                                              |
+                       +----------------------+----------------------+
+                       |                      |                      |
+                       v                      v                      v
+            +----------+----------+ +---------+----------+ +---------+----------+
+            |   PostgreSQL DB     | |     MongoDB        | |    Redis Cache     |
+            |   (Drizzle ORM)     | |  (Logs & Sessions) | |   & BullMQ Queue |
+            +---------------------+ +--------------------+ +--------------------+
+                       |                      |                      |
+                       +----------------------+----------------------+
+                                              |
+                                              v
+                                  +-----------+-----------+
+                                  | Prometheus / Grafana  |
+                                  | OpenTelemetry Tracing |
+                                  +-----------------------+
+```
+
+---
+
+## 📂 هيكل المشروع المفصل (Directory Structure)
+
+```
+dorx/
+├── client/                        # الواجهة الأمامية (React 18 + Vite + TailwindCSS + shadcn/ui)
+│   ├── src/
+│   │   ├── components/            # مكونات الواجهة Reusable UI Components
+│   │   ├── hooks/                 # React Custom Hooks
+│   │   ├── lib/                   # مكتبات المساعدة والأدوات
+│   │   ├── locales/               # ملفات الترجمة وتعدد اللغات (i18n)
+│   │   ├── pages/                 # صفحات لوحة التحكم (Tickets, Login, Settings, Dashboard, etc.)
+│   │   ├── types/                 # تعريفات TypeScript للواجهة
+│   │   ├── App.tsx                # المكون الرئيسي ومحرك المسارات Wouter
+│   │   ├── ServerWelcome.tsx      # صفحة الترحيب للسيرفر
+│   │   └── main.tsx               # نقطة دخول React
+│   ├── index.html                 # مستند HTML الرئيسي
+│   └── vite.config.ts             # إعدادات Vite
+│
+├── server/                        # سيرفر الخلفية (Express + TypeScript API Gateway)
+│   ├── controllers/               # متحكمات معالجة الطلبات
+│   ├── db/                        # اتصال وإعدادات PostgreSQL و MongoDB
+│   ├── lib/                       # أدوات التشفير والـ S3 والمساعدة
+│   ├── middleware/                # المصادقة (Auth)، إدارة الأخطاء، معدل الطلبات (Rate Limiters)
+│   ├── queues/                    # طوابير المهام الخلفية BullMQ
+│   ├── repositories/              # طبقة التعامل مع البيانات (Data Access Layer)
+│   ├── routes/                    # مقسم إلى 14 Module متكامل:
+│   │   ├── auth.routes.ts         # تسجيل الدخول عبر Discord OAuth2
+│   │   ├── guild.routes.ts        # إدارة السيرفرات والأعضاء والأدوار
+│   │   ├── settings.routes.ts     # إعدادات النظام والسيرفر
+│   │   ├── ticket.routes.ts       # التذاكر والمشاريع والإدارة
+│   │   ├── subscription.routes.ts # باقات الاشتراك والاشتراكات
+│   │   ├── protection.routes.ts   # إعدادات الحماية والأمان
+│   │   ├── level.routes.ts        # نظام XP والركب
+│   │   ├── welcome.routes.ts      # إعدادات الترحيب والبطاقات
+│   │   ├── character.routes.ts    # الذكاء الاصطناعي والشخصيات
+│   │   ├── botprofile.routes.ts   # ملف تعريف البوت
+│   │   ├── rollback.routes.ts     # النسخ الاحتياطي والاستعادة
+│   │   ├── file.routes.ts         # رفع وإدارة الملفات (MinIO / S3)
+│   │   ├── user.routes.ts         # بيانات ورصيد المستخدمين
+│   │   └── helpers.ts             # الأدوات المساعدة للروابط
+│   ├── services/                  # منطق الأعمال الأساسي (Business Logic Services)
+│   ├── workers/                   # العمال الخفيون لمعالجة الطوابير (Bull Workers)
+│   ├── index.ts                   # نقطة تشغيل السيرفر الرئيسية
+│   └── routes.ts                  # المحرك الموحد المجمع لجميع الـ Routes
+│
+├── discord_bot/                   # بوت ديسكورد (Discord.js 14 + Music + AI)
+│   ├── actions/                   # معالجات الأوامر والإجراءات (Admin, Mod, Tickets, Music, Fun, AI)
+│   ├── ActionTools/               # أدوات مساعدة للتذاكر والحماية
+│   ├── core/                      # محرك التنفيذ، الـ Parser، وفحص الصلاحيات
+│   ├── handlers/                  # معالجات الأحداث (Message, Interaction, Member, Voice, Ready)
+│   ├── lavalink/                  # إعدادات وتكامل سيرفر Lavalink
+│   ├── level/                     # معالج النقاط والـ XP للبوت
+│   ├── managers/                  # مديري التوقيت، طوابير الموسيقى، الهدايا، والمحادثات
+│   ├── memory/                    # إدارة الذاكرة مؤقتاً ومزامنتها
+│   ├── music/                     # نظام مشغل الموسيقى والتشغيل
+│   ├── owner/                     # أوامر المالك والتحكم الخاص
+│   ├── prompts/                   # أنظمة التوجيه الذكي (FREE / PRO / MAX)
+│   ├── services/                  # خدمات AI والمزامنة والتنبيهات
+│   ├── action.js                  # معالج الأفعال المباشر
+│   ├── index.js                   # نقطة تشغيل البوت الرئيسية
+│   └── owner_dm.js                # معالج أوامر المالك عبر الرسائل الخاصة
+│
+├── shared/                        # الكود والأنواع المشتركة بين السيرفر والبوت
+│   ├── config.ts                  # إعدادات الذكاء الاصطناعي وموديلات النظام الموحدة
+│   ├── schema.ts                  # مخطط قاعدة البيانات الشامل (Drizzle Schema)
+│   └── utils/                     # أدوات التشفير و JSON Store المشتركة
+│
+├── docs/                          # التوثيق الشامل والمعمارية
+│   ├── architecture/              # مخططات النظام والمعمارية
+│   ├── dashboards/                # توثيق لوحات القياس Prometheus/Grafana
+│   ├── runbooks/                  # 18 دليل تشغيل ومعالجة الأعطال السريعة
+│   └── plans/                     # خطط التطوير الهيكلي
+│
+├── scripts/                       # سكربتات التشغيل والأتمتة والصيانة
+│   ├── ops/                       # سكربتات إدارة قواعد البيانات وفحوصات التشغيل
+│   ├── build.ts                   # سكربت بناء المشروع للإنتاج
+│   ├── setup-domain.sh            # إعداد النطاقات والنظام
+│   └── add-applications-i18n.mjs  # سكربتات التوثيق وتدويل النصوص
+│
+├── k8s/                           # ملفات نشر Kubernetes
+├── docker-compose.yml             # ملف التشغيل الحاوي المحلي للمطورين (Postgres, Mongo, Redis, MinIO, Prometheus, Grafana, Jaeger)
+├── drizzle.config.ts              # إعدادات Drizzle ORM
+├── vite.config.ts                 # إعدادات البناء للواجهة Frontend
+└── package.json                   # التبعيات والسكربتات الرئيسية
+```
+
+---
+
+## 🛠️ مصفوفة التقنيات (Technology Stack)
+
+| الطبقة | التقنيات والأدوات |
+|---|---|
+| **الواجهة الأمامية (Frontend)** | React 18, TypeScript, Vite 7, Tailwind CSS 3, shadcn/ui, Radix UI, Recharts, Framer Motion, Wouter, Lucide Icons |
+| **السيرفر (Backend Server)** | Node.js 20, Express 4, TypeScript, tsx, Drizzle ORM, Zod, Passport OAuth2, Pino Logging |
+| **محرك ديسكورد (Discord Engine)** | Discord.js 14, Lavalink, Shoukaku, @discordjs/voice, DisTube YTDL, Canvas |
+| **قواعد البيانات والتخزين (Data & Storage)** | PostgreSQL 16 (Drizzle ORM), MongoDB (Mongoose), Redis (ioredis), MinIO / S3 (`@aws-sdk/client-s3`) |
+| **طوابير المهام (Queue Processing)** | BullMQ, Bull-Board (لوحة متابعة الطوابير) |
+| **الذكاء الاصطناعي (AI Integration)** | OpenAI API, OpenRouter API, Google GenAI SDK (`@google/genai`) |
+| **المراقبة والأداء (Observability)** | OpenTelemetry (OTLP), Prometheus Client (`prom-client`), Grafana, Sentry (`@sentry/node`), Jaeger |
+| **البنية والحاويات (DevOps & Infra)** | Docker, Docker Compose, Kubernetes (K8s), Helm / Kustomize Ready |
+
+---
+
+## 🚀 دليل التشغيل السريع (Quick Start)
+
+### المتطلبات الأساسية (Prerequisites)
+- **Node.js**: `v20.x` أو أحدث
+- **npm**: `v10.x` أو أحدث
+- **Docker & Docker Compose**: للتشغيل المحلي للخدمات (Postgres, Redis, Mongo, MinIO, Jaeger, Prometheus)
+
+### الخطوات (Step-by-Step Installation)
 
 ```bash
-# 1. Clone and install
-git clone https://github.com/your-org/dorx.git && cd dorx
+# 1. استنساخ المستودع والدخول للمجلد
+git clone https://github.com/your-org/dorx.git
+cd dorx
+
+# 2. تثبيت الحزم والتبعيات
 npm install
 
-# 2. Copy env and configure
+# 3. نسخ وتكوين ملف البيئة
 cp .env.example .env
-# Edit .env with your Discord credentials, DB URLs, etc.
+# قم بتعديل .env وإضافة مفاتيح Discord والذكاء الاصطناعي وقواعد البيانات
 
-# 3. Start all services (Postgres, Mongo, Redis, MinIO, Prometheus, Grafana, Jaeger)
+# 4. تشغيل جميع الخدمات المساندة عبر Docker Compose
 docker compose up -d
 
-# 4. Run DB migrations
+# 5. تطبيق تحديثات وقواعد البيانات (Migrations & Indexes)
 npm run db:push
 npx tsx scripts/ops/mongo-create-indexes.ts
 
-# 5. Start development server
+# 6. تشغيل النظام في وضع التطوير (Dev Mode)
 npm run dev
 ```
-
-## Environment Variables
-
-See [`.env.example`](.env.example) for a full reference. Key variables:
-
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `MONGO_URI` | MongoDB connection string |
-| `REDIS_URL` | Redis URL (or use `REDIS_SENTINELS`) |
-| `DISCORD_BOT_TOKEN` | Discord bot token |
-| `ENCRYPTION_KEY` | AES-256-GCM key (base64, 32 bytes) |
-| `SENTRY_DSN` | Sentry error tracking DSN |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Jaeger/OTLP endpoint (e.g. `http://localhost:4318`) |
-| `METRICS_TOKEN` | Bearer token to protect `/metrics` endpoint |
-
-## Architecture
-
-See [`docs/architecture/final-system-diagram.md`](docs/architecture/final-system-diagram.md) for a full ASCII diagram of all components.
 
 ---
 
-## المميزات
+## 🔑 متغيرات البيئة (Environment Variables)
 
-- **🤖 ذكاء اصطناعي** — محادثة ذكية مع البوت، Character AI، توليد صور
-- **🎫 نظام التذاكر** — لوحة تذاكر كاملة مع إحصائيات
-- **🎵 موسيقى** — تشغيل موسيقى عبر Lavalink مع تحكم كامل
-- **👋 نظام الترحيب** — رسائل ترحيب مخصصة لكل سيرفر
-- **📊 مستويات ** — نظام XP ومستويات تلقائي
-- **🛡️ حماية** — anti-raid, anti-spam, فلترة تلقائية
-- **🔁 النسخ الاحتياطي** — backup/rollback كامل لإعدادات السيرفر
-- **🎮 أوامر مخصصة** — إنشاء أوامر مخصصة بدون برمجة
-- **💰 نظام اشتراكات** — Free/Pro مع كوبونات وفوترة
-- **🔧 إعدادات متقدمة** — لوحة تحكم شاملة لكل الإعدادات
+يوجد توثيق شامل في ملف [`.env.example`](.env.example). أبرز المتغيرات المطلوبة:
 
-## هيكل المشروع
+### 1. إعدادات السيرفر والمصادقة (Core Server)
+| المتغير | الوصف | مثال / القيمة |
+|---|---|---|
+| `PORT` | منفذ تشغيل سيرفر Express | `5000` |
+| `NODE_ENV` | وضع التشغيل | `development` / `production` |
+| `SESSION_SECRET` | نص التشفير السري للجلسات | `your-super-secret-key` |
+| `ENCRYPTION_KEY` | مفتاح تشفير البيانات الحساسة (Base64, 32 bytes) | `AES-256-GCM Key` |
 
-```
-dorx-agent-discord/
-├── server/                    # السيرفر الرئيسي (Express + TypeScript)
-│   ├── routes.ts              # ~250 سطر — يستورد route modules
-│   ├── routes/                # 14 ملف Module لكل مجموعة endpoints
-│   │   ├── auth.routes.ts     # المصادقة (Discord OAuth)
-│   │   ├── guild.routes.ts    # السيرفرات والأدوار
-│   │   ├── settings.routes.ts # الإعدادات
-│   │   ├── file.routes.ts     # إدارة الملفات
-│   │   ├── user.routes.ts     # المستخدمين
-│   │   ├── level.routes.ts    # نظام المستويات
-│   │   ├── protection.routes.ts    # الحماية
-│   │   ├── subscription.routes.ts  # الاشتراكات
-│   │   ├── botprofile.routes.ts    # بروفايل البوت
-│   │   ├── character.routes.ts     # الذكاء الاصطناعي
-│   │   ├── welcome.routes.ts       # الترحيب والإحصائيات
-│   │   ├── rollback.routes.ts      # النسخ الاحتياطي
-│   │   ├── ticket.routes.ts        # التذاكر + المشاريع + الإدارة
-│   │   └── helpers.ts              # middleware مشترك
-│   ├── middleware/            # Auth, error handler, rate limiter
-│   ├── auth.ts                # إدارة الجلسات
-│   └── index.ts               # نقطة الدخول
-├── client/                    # الواجهة الأمامية (React + Vite + shadcn)
-│   └── src/pages/             # ~20 صفحة
-├── discord_bot/               # بوت الديسكورد (JavaScript)
-│   ├── action.js              # 140+ action handler
-│   ├── index.js               # نقطة دخول البوت
-│   ├── owner_dm.js            # أوامر المالك عبر DM
-│   ├── music_panel.js         # لوحة الموسيقى
-│   ├── voice_ai.js            # الذكاء الاصطناعي الصوتي
-│   ├── prompts.js             # نظام PRO/MAX/FREE prompts
-│   └── ActionTools/           # أدوات إضافية (تذاكر, حماية, الخ)
-├── shared/                    # كود مشترك بين السيرفر والبوت
-│   ├── config.ts              # إعدادات موحدة (AI keys, models)
-│   ├── schema.ts              # Drizzle schema
-│   └── utils/                 # تشفير, JSON store
-├── JSON/                      # قاعدة بيانات JSON مؤقتة
-└── plans/                     # خطة إعادة الهيكلة
-```
+### 2. قواعد البيانات والذاكرة المؤقتة (Databases & Caching)
+| المتغير | الوصف |
+|---|---|
+| `DATABASE_URL` | رابط الاتصال بقاعدة بيانات PostgreSQL |
+| `MONGO_URI` | رابط الاتصال بقاعدة بيانات MongoDB |
+| `REDIS_URL` | رابط الاتصال بخادم Redis (أو استخدام `REDIS_SENTINELS`) |
 
-## التقنيات
+### 3. تطبيق ديسكورد (Discord Application Credentials)
+| المتغير | الوصف |
+|---|---|
+| `DISCORD_CLIENT_ID` | Client ID الخاص بتطبيق Discord |
+| `DISCORD_CLIENT_SECRET` | Client Secret الخاص بتطبيق Discord |
+| `DISCORD_BOT_TOKEN` | توكن البوت (Bot Token) |
+| `DISCORD_CALLBACK_URL` | رابط العودة بعد تسجيل الدخول عبر Discord OAuth2 |
 
-| الطبقة | التقنيات |
-|--------|---------|
-| **الواجهة** | React 18, TypeScript, Tailwind CSS 3, shadcn/ui, Recharts, Framer Motion |
-| **السيرفر** | Express 4, TypeScript, tsx, Drizzle ORM |
-| **قاعدة البيانات** | PostgreSQL (Drizzle ORM), JSON files (مؤقت) |
-| **البوت** | Discord.js 14, Lavalink, @discordjs/voice |
-| **الذكاء الاصطناعي** | OpenAI API, OpenRouter, Google GenAI |
-| **الأدوات** | Vite 7, Zod validation, Canvas, Multer |
+### 4. خدمات الذكاء الاصطناعي (AI Keys & Providers)
+| المتغير | الوصف |
+|---|---|
+| `OPENAI_API_KEY` | مفتاح API الخاص بـ OpenAI |
+| `OPENROUTER_API_KEY` | مفتاح API الخاص بـ OpenRouter |
+| `GEMINI_API_KEY` | مفتاح API الخاص بـ Google Gemini |
 
-## التشغيل
+### 5. المراقبة والتتبع (Observability & Tracking)
+| المتغير | الوصف |
+|---|---|
+| `SENTRY_DSN` | رابط تتبع الأخطاء Sentry DSN |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | نقطة تجميع OpenTelemetry / Jaeger (مثال: `http://localhost:4318`) |
+| `METRICS_TOKEN` | توكن حماية نقطة القياس المترية `/metrics` |
+
+---
+
+## 📦 النشر والتشغيل (Deployment & Ops)
+
+### الأوامر البرمجية الأساسية
 
 ```bash
-# متغيرات البيئة — انسخ .env.example إلى .env واملأ القيم
-cp .env.example .env
-
-# تشغيل السيرفر + البوت + الواجهة
+# تشغيل خادم التطوير (Server + Bot + React Frontend)
 npm run dev
 
-# بناء للإنتاج
+# بناء المشروع للإنتاج (Production Build)
 npm run build
 
-# فحص الأخطاء
+# تشغيل النسخة المبنية (Start Production Server)
+npm start
+
+# إرسال تحديثات المخطط لقاعدة البيانات (Drizzle Push)
+npm run db:push
+
+# فحص أنواع TypeScript
 npm run check
 ```
 
-### متغيرات البيئة المطلوبة
-
-| المتغير | الوصف |
-|---------|-------|
-| `DISCORD_CLIENT_ID` | Client ID تطبيق Discord |
-| `DISCORD_CLIENT_SECRET` | Client Secret تطبيق Discord |
-| `DISCORD_BOT_TOKEN` | توكن البوت |
-| `SESSION_SECRET` | مفتاح تشفير الجلسات |
-| `OPENROUTER_API_KEY` | مفتاح OpenRouter (اختياري) |
-| `DATABASE_URL` | رابط PostgreSQL |
-
-## الهيكل المستقبلي (قيد التطوير)
-
-```
-dorx-agent-discord/
-├── server/                          # Express + TypeScript
-│   ├── routes/                      # 14 Module (مستقر ✅)
-│   │   ├── auth.routes.ts
-│   │   ├── guild.routes.ts
-│   │   ├── settings.routes.ts
-│   │   ├── file.routes.ts
-│   │   ├── user.routes.ts
-│   │   ├── level.routes.ts
-│   │   ├── protection.routes.ts
-│   │   ├── subscription.routes.ts
-│   │   ├── botprofile.routes.ts
-│   │   ├── character.routes.ts
-│   │   ├── welcome.routes.ts
-│   │   ├── rollback.routes.ts
-│   │   └── ticket.routes.ts
-│   └── middleware/                   # Auth, error handling, rate limiting
-├── discord_bot/                     # JavaScript → TypeScript (قيد التطوير 🔄)
-│   ├── actions/                     # 17+ Module لكل مجموعة أوامر
-│   │   ├── admin.actions.ts         # ban, kick, timeout, role
-│   │   ├── moderation.actions.ts    # warn, mute, purge
-│   │   ├── channel.actions.ts       # create, delete, edit channels
-│   │   ├── voice.actions.ts         # join, leave, move
-│   │   ├── music.actions.ts         # play, skip, queue, loop
-│   │   ├── welcome.actions.ts       # set-welcome, test-welcome
-│   │   ├── ticket.actions.ts        # ticket-create, ticket-close
-│   │   ├── level.actions.ts         # set-xp, rank, leaderboard
-│   │   ├── role.actions.ts          # add-role, remove-role, autorole
-│   │   ├── fun.actions.ts           # giveaway, poll, quran
-│   │   ├── info.actions.ts          # server-info, user-info, help
-│   │   ├── image.actions.ts         # generate-image, avatar
-│   │   ├── owner.actions.ts         # add-balance, set-plan, broadcast
-│   │   ├── char-ai.actions.ts       # Character AI
-│   │   ├── security.actions.ts      # anti-raid, anti-spam
-│   │   ├── user.actions.ts          # إجراءات المستخدمين
-│   │   └── deployment.actions.ts    # create guild, setup templates
-│   ├── core/                        # المحرك الأساسي
-│   │   ├── executor.ts              # Executor class
-│   │   ├── parser.ts                # [action: param=value] parser
-│   │   └── permission-checker.ts    # فحص الصلاحيات
-│   ├── managers/                    # مديري الأنظمة
-│   │   ├── timer.manager.ts         # المؤقتات
-│   │   ├── giveaway.manager.ts      # الهدايا
-│   │   ├── queue.manager.ts         # طابور الموسيقى
-│   │   └── conversation.manager.ts  # تاريخ المحادثات
-│   ├── handlers/                    # معالجات الأحداث
-│   │   ├── message.handler.ts
-│   │   ├── interaction.handler.ts
-│   │   ├── voice.handler.ts
-│   │   ├── member.handler.ts
-│   │   └── ready.handler.ts
-│   ├── services/                    # خدمات
-│   │   ├── ai.service.ts            # محادثة ذكية
-│   │   ├── usage.service.ts         # الحدود اليومية
-│   │   ├── subscription.service.ts  # الاشتراكات
-│   │   └── memory.service.ts        # قراءة/حفظ JSON
-│   └── prompts/                     # أنظمة الـ prompts
-│       ├── pro-max.ts
-│       ├── free.ts
-│       └── owner-dm.ts
-├── client/                          # React + Vite (قيد التطوير 🔄)
-│   └── src/pages/                   # Lazy loading لكل صفحة
-│       ├── TicketSettings/          # مقسم إلى 5 مكونات
-│       ├── Login/                   # مقسم إلى 3 مكونات
-│       └── custom-actions/          # مقسم إلى 4 مكونات
-└── shared/                          # كود مشترك (مستقر ✅)
-    ├── config.ts
-    ├── schema.ts
-    └── utils/
-        ├── encryption.ts
-        └── json-store.ts
+### النشر عبر Docker
+```bash
+# بناء والتشغيل عبر Docker Compose
+docker compose -f docker-compose.yml up --build -d
 ```
 
-## خريطة الطريق (Roadmap)
+### النشر على Kubernetes (K8s)
+تتوفر مانفيستات الموارد داخل مجلد [`k8s/`](k8s/) للتشغيل على بيئات Kubernetes الإنتاجية.
 
-### 🟢 مكتمل
-- [x] إزالة Agent4 بالكامل (12000+ سطر)
-- [x] بنية تحتية مشتركة (تشفير، middleware، rate limiting)
-- [x] تقسيم routes.ts إلى 14 module (2431 → 253 سطر)
-- [x] إزالة 12 hardcoded secret إلى `.env`
-- [x] README + خطة إعادة الهيكلة
+---
 
-### 🟡 قيد التطوير (Phase 3)
-- [ ] تقسيم `action.js` (4096 سطر) → 17 module
-- [ ] تقسيم `index.js` (2345 سطر) → 6 handler/service modules
-- [ ] تقسيم `ticket.js` (2026 سطر) → 5 ticket modules
-- [ ] تقسيم `owner_dm.js`, `music_panel.js`, `prompts.js`
-- [ ] تحويل البوت إلى TypeScript
+## 📑 أدلة التصحيح والتشغيل (Runbook Index)
 
-### 🔵 المرحلة القادمة (Phase 4)
-- [ ] تقسيم `TicketSettings.tsx` (1917 سطر)
-- [ ] تقسيم `Login.tsx` (1210 سطر)
-- [ ] تقسيم `custom-actions.tsx` (1015 سطر)
-- [ ] إضافة Lazy Loading لكل الصفحات الكبيرة
+يحتوي مجلد [`docs/runbooks/`](docs/runbooks/) على 18 دليل تشغيل مباشر لمواجهة وسيناريوهات الأعطال وإدارتها بالكامل:
 
-### 🟣 قريباً (Phase 5-7)
-- [ ] ترحيل JSON → PostgreSQL/Drizzle
-- [ ] إضافة اختبارات (unit + integration)
-- [ ] WebSocket للـ real-time updates
-- [ ] CI/CD pipeline
-
-### 🚀 الرؤية المستقبلية
-- **Agent أذكى** — قدرة البوت على تنفيذ إجراءات أكثر في السيرفر (إدارة كاملة بدون تدخل يدوي)
-- **إجراءات غير محدودة** — إضافة action handlers جديدة باستمرار (moderation, automation, analytics)
-- **Dashboard احترافي** — إعادة تصميم كامل للوحة التحكم (UI/UX محسّن، responsive، fast)
-- **تعدد اللغات** — دعم كامل للعربية، الإنجليزية، الفرنسية — والبوت يرد بلغة المستخدم
-- **أداء عالي** — تحسين سرعة الاتصال، تقليل زمن الاستجابة، منع الـ rate limits والـ crashes
-- **استقرار تام** — معالجة الأخطاء، fallbacks ذكية، Zero-downtime deployments
-
-## Runbook Index
-
-| Runbook | Scenario |
+| الدليل (Runbook) | السيناريو والمهمة |
 |---|---|
-| [db-failover.md](docs/runbooks/db-failover.md) | PostgreSQL primary fails |
-| [redis-outage.md](docs/runbooks/redis-outage.md) | Redis master unreachable |
-| [bot-crash.md](docs/runbooks/bot-crash.md) | All bot workers crash |
-| [ddos.md](docs/runbooks/ddos.md) | DDoS / traffic spike |
-| [data-breach.md](docs/runbooks/data-breach.md) | Token leak / data breach |
-| [ai-provider-down.md](docs/runbooks/ai-provider-down.md) | AI provider unavailable |
-| [queue-backlog.md](docs/runbooks/queue-backlog.md) | BullMQ depth > 10K |
-| [restore-postgres.md](docs/runbooks/restore-postgres.md) | PG restore from S3 |
-| [restore-mongo.md](docs/runbooks/restore-mongo.md) | Mongo restore from S3 |
-| [rotate-discord-token.md](docs/runbooks/rotate-discord-token.md) | Zero-downtime token rotation |
-| [json-archive.md](docs/runbooks/json-archive.md) | JSON archive queries |
-| [tail-logs.md](docs/runbooks/tail-logs.md) | Tailing structured logs |
-| [db-tuning.md](docs/runbooks/db-tuning.md) | DB query performance |
-| [redis-keyspace.md](docs/runbooks/redis-keyspace.md) | Redis key layout |
-| [sharding-notes.md](docs/runbooks/sharding-notes.md) | Sharding readiness |
-| [dr-drill-results.md](docs/runbooks/dr-drill-results.md) | DR drill RTO/RPO |
-| [load-test-results.md](docs/runbooks/load-test-results.md) | Load test results |
-| [input-validation-audit.md](docs/runbooks/input-validation-audit.md) | Input validation audit |
+| [`db-failover.md`](docs/runbooks/db-failover.md) | التعامل مع تعطل قاعدة PostgreSQL الرئيسية (Primary Failover) |
+| [`redis-outage.md`](docs/runbooks/redis-outage.md) | انقطاع أو عدم استجابة خادم Redis |
+| [`bot-crash.md`](docs/runbooks/bot-crash.md) | تعطل جميع عمال البوت (Bot Worker Crash) |
+| [`ddos.md`](docs/runbooks/ddos.md) | هجمات حجب الخدمة وزيادة الحركة المفاجئة (DDoS / Traffic Spike) |
+| [`data-breach.md`](docs/runbooks/data-breach.md) | تسريب توكن أو اختراق بيانات (Token Leak / Data Breach) |
+| [`ai-provider-down.md`](docs/runbooks/ai-provider-down.md) | توقف موفر خدمة الذكاء الاصطناعي (AI Provider Outage) |
+| [`queue-backlog.md`](docs/runbooks/queue-backlog.md) | تراكم المهام في طابور BullMQ بأكثر من 10 آلاف مهمة |
+| [`restore-postgres.md`](docs/runbooks/restore-postgres.md) | استعادة قاعدة PostgreSQL من النسخ الاحتياطي في S3 |
+| [`restore-mongo.md`](docs/runbooks/restore-mongo.md) | استعادة قاعدة MongoDB من S3 |
+| [`rotate-discord-token.md`](docs/runbooks/rotate-discord-token.md) | تدوير توكن البوت بدون توقف الخدمة (Zero-Downtime Token Rotation) |
+| [`json-archive.md`](docs/runbooks/json-archive.md) | الاستعلام عن أرشيف ملفات JSON القديمة |
+| [`tail-logs.md`](docs/runbooks/tail-logs.md) | تتبع وتصفية السجلات المنظمة (Structured Logs) |
+| [`db-tuning.md`](docs/runbooks/db-tuning.md) | تحسين أداء الاستعلامات الضخمة وتعديل ضبط قواعد البيانات |
+| [`redis-keyspace.md`](docs/runbooks/redis-keyspace.md) | توزيع ومحيط المفاتيح داخل Redis |
+| [`sharding-notes.md`](docs/runbooks/sharding-notes.md) | إعدادات وجاهزية الشاردنج (Sharding Readiness) |
+| [`dr-drill-results.md`](docs/runbooks/dr-drill-results.md) | نتائج تمارين التعافي من الكوارث (DR Drill RTO/RPO) |
+| [`load-test-results.md`](docs/runbooks/load-test-results.md) | نتائج اختبارات الحمل والأداء الجسيم |
+| [`input-validation-audit.md`](docs/runbooks/input-validation-audit.md) | تدقيق أمان فحص وتطهير المدخلات |
 
-## الترخيص
+---
 
-MIT
+## 🗺️ خريطة الطريق والتقدم (Roadmap)
+
+### 🟢 مكتمل (Completed Phases)
+- [x] إزالة الكود القديم وإعادة صياغة البنية التحتية بالكامل.
+- [x] إنشاء بنية تحتية مشتركة للتشفير والـ middleware ومعدل الطلبات.
+- [x] تقسيم `routes.ts` إلى 14 Module منفصل ومستقل.
+- [x] تأمين وحفظ جميع المفاتيح الحساسة داخل `.env`.
+- [x] إعداد البنية السحابية المتقدمة (Docker, OpenTelemetry, Prometheus, Grafana, Sentry).
+- [x] إنشاء 18 دليل تشغيل تفصيلي (Runbooks).
+
+### 🟡 قيد التطوير والتحسين (Active Engineering)
+- [ ] استكمال تحويل باقي أجزاء البوت إلى TypeScript بنسبة 100%.
+- [ ] تقسيم المكونات الضخمة في الواجهة الأمامية (`TicketSettings.tsx`, `Login.tsx`, `custom-actions.tsx`).
+- [ ] إضافة التقسيم الديناميكي (Lazy Loading) لجميع الصفحات الكبيرة.
+
+### 🟣 الرؤية المستقبلية (Future Roadmap)
+- 🤖 **Agent أذكى**: توسيع قدرات البوت لاتخاذ قرارات آليه معقدة داخل السيرفر بناءً على الذكاء الاصطناعي.
+- 🌐 **دعم كامل لتعدد اللغات (i18n)**: التبديل التلقائي بين العربية والإنجليزية والفرنسية للواجهة والبوت.
+- ⚡ **تحديثات لحظية WebSocket**: ربط الأحداث المباشرة من البوت مباشرة بلوحة التحكم لحظياً.
+
+---
+
+## 📄 الترخيص (License)
+
+هذا المشروع مرخص بموجب رخصة **MIT**. لمزيد من التفاصيل، راجع ملف [`SECURITY.md`](SECURITY.md).
+
+---
+
+<p align="center">
+  <b>تم التطوير والتحسين بواسطة فريق Dorx 🚀</b>
+</p>
