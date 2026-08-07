@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glass Icons Preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+      min-height: 100vh;
+      padding: 40px;
+      color: #fff;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 40px;
+      font-size: 2.5em;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .icon-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .icon-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+    .icon-card img {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+    }
+    .icon-card span {
+      font-size: 0.85em;
+      color: rgba(255, 255, 255, 0.7);
+      display: block;
+      margin-top: 8px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(102, 126, 234, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 16px 32px;
+      border-radius: 12px;
+      font-size: 1em;
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <h1>✨ Glass Icons Collection</h1>
+  <div class="grid" id="iconGrid"></div>
+  <div class="toast" id="toast">Copied: <span id="toastName"></span></div>
+
+  <script>
+    const icons = [
+      'dashboard', 'settings', 'users', 'server', 'applications', 'tickets',
+      'analytics', 'billing', 'home', 'logout', 'notification', 'guilds',
+      'plugins', 'security', 'protection', 'levels', 'giveaways', 'music',
+      'logs', 'moderation', 'commands', 'suggestions', 'welcome'
+    ];
+
+    const grid = document.getElementById('iconGrid');
+    const toast = document.getElementById('toast');
+    const toastName = document.getElementById('toastName');
+
+    icons.forEach(name => {
+      const card = document.createElement('div');
+      card.className = 'icon-card';
+      card.innerHTML = `
+        <img src="/icons/glass/${name}.svg" alt="${name}" />
+        <span>${name}</span>
+      `;
+      card.onclick = () => {
+        const svg = `<img src="/icons/glass/${name}.svg" width="24" height="24" />`;
+        navigator.clipboard.writeText(svg);
+        toastName.textContent = name + '.svg';
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+      };
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>

@@ -1,21 +1,10 @@
 import React, { useState } from "react";
-import {
-  Palette,
-  Smile,
-  Link2,
-  Image as ImageIcon,
-  Plus,
-  Trash2,
-  Eye,
-  EyeOff,
-  GripVertical,
-} from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { EmojiPicker } from "@/components/ui/emoji-picker";
 import {
   EmbedData,
   EmbedEditorConfig,
@@ -25,11 +14,7 @@ import {
 } from "./types";
 import { useBotProfile } from "./hooks/useBotProfile";
 import { useEmbedEditor } from "./hooks/useEmbedEditor";
-import { insertAtCursor } from "./utils";
-import { AutoTextarea } from "./components/AutoTextarea";
-import { CharCounter } from "./components/CharCounter";
 import { ImageUrlOrUpload } from "./components/ImageUrlOrUpload";
-import { ColorPopover } from "./components/ColorPopover";
 import { EmbedToolbar } from "./components/EmbedToolbar";
 import { EmbedHeader } from "./components/EmbedHeader";
 import { EmbedColor } from "./components/EmbedColor";
@@ -39,7 +24,8 @@ import { EmbedTitle } from "./components/EmbedTitle";
 import { EmbedDescription } from "./components/EmbedDescription";
 import { EmbedFields } from "./components/EmbedFields";
 import { EmbedImage } from "./components/EmbedImage";
-import { EmbedFooter } from "./components/EmbedFooter"; // Re-export utils for compatibility
+import { EmbedFooter } from "./components/EmbedFooter";
+import { EmbedStats } from "./components/EmbedStats"; // Re-export utils for compatibility
 export * from "./types";
 export * from "./utils";
 export function EmbedEditor({
@@ -240,9 +226,7 @@ export function EmbedEditor({
             </div>
           )}
         </div>
-        <div className="flex justify-end gap-3 mt-3 pr-2 select-none text-[10px] font-bold text-zinc-500">
-          <span>SIZE {calculateTotalSize()}/6000</span>
-        </div>
+        <EmbedStats calculateTotalSize={calculateTotalSize} />
       </div>
     </div>
   );
