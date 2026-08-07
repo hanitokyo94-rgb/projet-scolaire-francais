@@ -56,14 +56,19 @@
   --chart-4: 45 90% 50%;
   --chart-5: 330 80% 50%;
 
-  --sidebar: 0 0% 100%;
-  --sidebar-foreground: 225 15% 10%;
-  --sidebar-border: 225 15% 90%;
-  --sidebar-ring: 217 100% 50%;
-  --sidebar-primary: 217 100% 50%;
+  --sidebar: 0 0% 98%;           /* White sidebar */
+  --sidebar-foreground: 0 0% 10%;
+  --sidebar-border: 0 0% 90%;
+  --sidebar-ring: 240 3% 60%;     /* Gray ring */
+  --sidebar-primary: 240 3% 60%;   /* Gray primary */
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 225 15% 96%;
-  --sidebar-accent-foreground: 225 15% 10%;
+  --sidebar-accent: 0 0% 95%;
+  --sidebar-accent-foreground: 0 0% 10%;
+  --sidebar-bg: 0 0% 98%;        /* Sidebar background */
+  --sidebar-surface: 0 0% 100%;    /* Sidebar surface */
+  --sidebar-surface-hover: 0 0% 96%; /* Hover */
+  --sidebar-active: 0 0% 93%;     /* Active item */
+  --sidebar-hover: 0 0% 96%;      /* Hover background */
 
   --page-max-width: 1200px;
 }
@@ -117,11 +122,16 @@
   --sidebar: 0 0% 4%;            /* #0A0A0A - Sidebar background */
   --sidebar-foreground: 0 0% 96%;
   --sidebar-border: 240 5% 12%;   /* #1c1c20 */
-  --sidebar-ring: 0 0% 100%;
-  --sidebar-primary: 0 0% 100%;
+  --sidebar-ring: 240 3% 60%;    /* Gray ring instead of blue */
+  --sidebar-primary: 240 3% 60%;  /* Gray primary instead of blue */
   --sidebar-primary-foreground: 0 0% 0%;
   --sidebar-accent: 0 0% 100% / 8%; /* Semi-transparent selection */
   --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-bg: 0 0% 4%;         /* Sidebar background */
+  --sidebar-surface: 0 0% 8%;     /* Sidebar surface */
+  --sidebar-surface-hover: 0 0% 10%; /* Sidebar hover */
+  --sidebar-active: 0 0% 12%;     /* Active item background */
+  --sidebar-hover: 0 0% 8%;       /* Hover background */
 }
 
 @layer base {
@@ -196,4 +206,24 @@
   .text-secondary {
     @apply text-muted-foreground;
   }
+}
+
+/* Sidebar Initial Animation - Fade & Scale In */
+@keyframes fadeScaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-\[fadeScaleIn_0\.6s_ease-out\] {
+  animation: fadeScaleIn 0.6s ease-out forwards;
 }

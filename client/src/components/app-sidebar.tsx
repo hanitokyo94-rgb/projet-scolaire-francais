@@ -14,6 +14,35 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import SettingsPage from "@/pages/Settings";
 import { usePermissions } from "@/hooks/use-permissions";
 
+// 3D Glass icon colors
+const WHITE = "#ffffff";
+const GLASS_STROKE = "rgba(255, 255, 255, 0.6)";  // Semi-transparent stroke
+const GLASS_FILL = "rgba(255, 255, 255, 0.12)";   // Glass fill
+const GLASS_SHADOW = "rgba(0, 0, 0, 0.15)";       // 3D shadow
+
+// Alias for compatibility
+const DUO_PRIMARY = WHITE;
+const DUO_SECONDARY = GLASS_STROKE;
+const DUO_ACCENT = GLASS_FILL;
+
+// Convert hex to rgba
+function hexToRgba(hex: string, alpha: number): string {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+// Duo-style icon wrapper - applies duotone effect
+function DuoIcon({ children, active }: { children: React.ReactNode; active?: boolean }) {
+  const primaryColor = active ? "#ffffff" : DUO_PRIMARY;
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      {children}
+    </svg>
+  );
+}
+
 // A single sidebar entry. A leaf is a plain link; an entry with `children`
 // renders as a nested collapsible group (each child is itself a NavEntry).
 type NavIcon = (p: { active?: boolean }) => React.ReactNode;
@@ -71,61 +100,165 @@ function cssVar(name: string, fallback: string): string {
 }
 
 function useSidebarTheme() {
+  const [isDark, setIsDark] = useState(false);
+  
+  useEffect(() => {
+    const checkTheme = () => {
+      const dark = document.documentElement.getAttribute("data-app-theme") === "dark";
+      setIsDark(dark);
+    };
+    
+    checkTheme();
+    window.addEventListener("storage", checkTheme);
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-app-theme"] });
+    
+    return () => {
+      window.removeEventListener("storage", checkTheme);
+      observer.disconnect();
+    };
+  }, []);
+  
   return {
-    bg: "#0A0A0A",
-    surface: "rgba(255, 255, 255, 0.08)",
-    surfaceHover: "rgba(255, 255, 255, 0.04)",
-    card: "#141417",
-    text: "hsl(var(--foreground))",
-    muted: "hsl(var(--muted-foreground))",
-    border: "hsl(var(--card-border))",
-    divider: "hsl(var(--sidebar-border))",
+    bg: isDark ? "hsl(0 0% 4%)" : "hsl(0 0% 98%)",
+    surface: isDark ? "hsl(0 0% 8%)" : "hsl(0 0% 100%)",
+    surfaceHover: isDark ? "hsl(0 0% 10%)" : "hsl(0 0% 96%)",
+    card: isDark ? "hsl(0 0% 8%)" : "hsl(0 0% 100%)",
+    text: isDark ? "hsl(0 0% 96%)" : "hsl(0 0% 10%)",
+    muted: isDark ? "hsl(0 0% 60%)" : "hsl(0 0% 40%)",
+    border: isDark ? "hsl(0 0% 12%)" : "hsl(0 0% 90%)",
+    divider: isDark ? "hsl(0 0% 12%)" : "hsl(0 0% 90%)",
     activeText: "#ffffff",
-    activeBg: "rgba(255, 255, 255, 0.08)",
-    hoverBg: "rgba(255, 255, 255, 0.04)",
-    disabledText: "hsl(var(--muted-foreground))",
-    logoutText: "hsl(var(--destructive))",
-    logoutHover: "hsl(var(--destructive) / 0.12)",
+    activeBg: isDark ? "hsl(0 0% 12%)" : "hsl(0 0% 93%)",
+    hoverBg: isDark ? "hsl(0 0% 8%)" : "hsl(0 0% 96%)",
+    disabledText: isDark ? "hsl(0 0% 50%)" : "hsl(0 0% 55%)",
+    logoutText: "hsl(0 85% 60%)",
+    logoutHover: "hsl(0 85% 60% / 0.12)",
   };
 }
 
-/* ── Custom SVG Icons ──────────────────────────── */
-const IconDashboard = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="3" width="8" height="8" rx="2" fill={active ? "#ffffff" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <rect x="13" y="3" width="8" height="5" rx="2" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <rect x="3" y="13" width="5" height="8" rx="2" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <rect x="10" y="10" width="11" height="11" rx="2" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-  </svg>
-);
-const IconSetup = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
-const IconUsage = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="12" width="4" height="9" rx="1.5" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <rect x="10" y="7" width="4" height="14" rx="1.5" fill={active ? "#ffffff" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <rect x="17" y="3" width="4" height="18" rx="1.5" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-  </svg>
-);
-const IconBilling = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="2" y="5" width="20" height="14" rx="2.5" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M2 10h20" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M6 15h4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.8} strokeLinecap="round"/>
-  </svg>
-);
-const IconProtection = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M9 12l2 2 4-4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
+/* ── Custom SVG Icons with Glassmorphism ──────────────────────────── */
+// Hook to detect theme
+function useIconTheme() {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  
+  useEffect(() => {
+    const checkTheme = () => {
+      const isDark = document.documentElement.getAttribute("data-app-theme") === "dark";
+      setTheme(isDark ? "dark" : "light");
+    };
+    checkTheme();
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-app-theme"] });
+    return () => observer.disconnect();
+  }, []);
+  
+  return theme;
+}
+
+// Glass IconDashboard - Only main shape has glassmorphism
+const IconDashboard = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      {/* Glass background on main shape */}
+      <rect x="3" y="3" width="8" height="8" rx="2" 
+        fill={glassBg} 
+        stroke={iconStroke} 
+        strokeWidth={1.5}
+        style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }}
+      />
+      {/* Other shapes - stroke only */}
+      <rect x="13" y="3" width="8" height="5" rx="2" fill="none" stroke={iconStroke} strokeWidth={1.5}/>
+      <rect x="3" y="13" width="5" height="8" rx="2" fill="none" stroke={iconStroke} strokeWidth={1.5}/>
+      <rect x="10" y="10" width="11" height="11" rx="2" fill="none" stroke={iconStroke} strokeWidth={1.5}/>
+    </svg>
+  );
+};
+
+// Glass IconSetup - Only circle has glassmorphism
+const IconSetup = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      {/* Glass circle */}
+      <circle cx="12" cy="12" r="9" fill={glassBg} stroke={iconStroke} strokeWidth={1.4}
+        style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }}
+      />
+      <circle cx="12" cy="12" r="3" fill={iconStroke}/>
+      <path d="M19.5 9.5l1.5-1.5" stroke={iconStroke} strokeWidth={1.5} strokeLinecap="round"/>
+      <path d="M4.5 14.5l-1.5 1.5" stroke={iconStroke} strokeWidth={1.5} strokeLinecap="round"/>
+      <path d="M18.5 14.5l1.5 1.5" stroke={iconStroke} strokeWidth={1.5} strokeLinecap="round"/>
+    </svg>
+  );
+};
+
+// Glass IconUsage - Only bars have glassmorphism
+const IconUsage = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <rect x="3" y="12" width="4" height="9" rx="1.5" fill={glassBg} stroke={iconStroke} strokeWidth={1.5}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <rect x="10" y="7" width="4" height="14" rx="1.5" fill={glassBg} stroke={iconStroke} strokeWidth={1.5}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <rect x="17" y="3" width="4" height="18" rx="1.5" fill={glassBg} stroke={iconStroke} strokeWidth={1.5}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+    </svg>
+  );
+};
+
+// Glass IconBilling - Only card has glassmorphism
+const IconBilling = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <rect x="2" y="5" width="20" height="14" rx="2.5" fill={glassBg} stroke={iconStroke} strokeWidth={1.5}
+        style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }}
+      />
+      <path d="M2 10h20" stroke={iconStroke} strokeWidth={1.5}/>
+      <rect x="15" y="13" width="5" height="3" rx="1" fill={iconStroke}/>
+    </svg>
+  );
+};
+
+// Glass IconProtection - Only shield has glassmorphism
+const IconProtection = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill={glassBg} stroke={iconStroke} strokeWidth={1.5}
+        style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }}
+      />
+      <path d="M9 12l2 2 4-4" stroke={iconStroke} strokeWidth={2} fill="none"/>
+    </svg>
+  );
+};
 const IconRollback = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+  <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
     <circle cx="12" cy="13" r="7" fill={active ? "rgba(255,255,255,0.12)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
     <path d="M12 10v3.5l2.5 1.5" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
     <path d="M7.5 4.5C8.9 3.6 10.4 3 12 3" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
@@ -133,7 +266,7 @@ const IconRollback = ({ active }: { active?: boolean }) => (
   </svg>
 );
 const IconTickets = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+  <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
     <circle cx="8.5" cy="10" r="1" fill={active ? "#ffffff" : "currentColor"}/>
     <circle cx="12" cy="10" r="1" fill={active ? "#ffffff" : "currentColor"}/>
@@ -141,151 +274,326 @@ const IconTickets = ({ active }: { active?: boolean }) => (
   </svg>
 );
 const IconTempVoice = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+  <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
     <rect x="9" y="2" width="6" height="11" rx="3" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
     <path d="M5 10a7 7 0 0 0 14 0M12 17v4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
   </svg>
 );
 const IconScheduler = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+  <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
     <circle cx="12" cy="13" r="8" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
     <path d="M12 9v4l2.5 2M9 2h6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
   </svg>
 );
 const IconLevels = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
+  <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
     <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
     <path d="M9 14l1.5 1.5L15 10" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
-const IconMembership = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="2" y="5" width="20" height="14" rx="3" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M2 10h20" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <circle cx="7" cy="15.5" r="1.5" fill={active ? "#ffffff" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4}/>
-    <path d="M11 15h6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M11 17.5h4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.5"/>
-  </svg>
-);
-const IconHome = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M9 21V13h6v8" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
-const IconLogout = () => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-    <polyline points="16 17 21 12 16 7"/>
-    <line x1="21" y1="12" x2="9" y2="12"/>
-  </svg>
-);
-const IconAutoRole = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <circle cx="9" cy="7" r="3" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M3 20c0-3.3 2.7-6 6-6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M16 11l1.5 1.5L21 9" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
-    <circle cx="18" cy="13" r="4" fill={active ? "rgba(255,255,255,0.12)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.5}/>
-  </svg>
-);
-const IconBotProfile = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <circle cx="12" cy="8" r="4" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <rect x="3" y="18" width="18" height="4" rx="2" fill={active ? "rgba(255,255,255,0.12)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M6 18c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M14 5.5c.5.5 1 1.5 1 2.5" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.6"/>
-    <path d="M17 4c1 1 1.5 2.5 1.5 4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.35"/>
-  </svg>
-);
-const IconCharacterAI = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <circle cx="12" cy="9" r="4" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M9 9h6M10 7.5h4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.3} strokeLinecap="round" opacity="0.6"/>
-    <path d="M5 19c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M17 3l1 2M19 2l-1.5 2.5" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.5"/>
-    <circle cx="19.5" cy="5.5" r="1" fill={active ? "#ffffff" : "currentColor"} opacity="0.5"/>
-  </svg>
-);
-const IconCustomActions = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="5" width="18" height="14" rx="3" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <rect x="6" y="9" width="4" height="3" rx="1" fill={active ? "rgba(255,255,255,0.3)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4}/>
-    <rect x="11" y="9" width="4" height="3" rx="1" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4}/>
-    <path d="M9 15h6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.4} strokeLinecap="round" opacity="0.6"/>
-  </svg>
-);
-const IconWelcome = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <circle cx="9" cy="7" r="4" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M20 8l1.5 1.5L23 8" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
-const IconYouTube = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill={active ? YOUTUBE : "currentColor"}/>
-  </svg>
-);
-const IconTikTok = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill={active ? TIKTOK : "currentColor"}/>
-  </svg>
-);
-const IconTwitch = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" fill={active ? TWITCH : "currentColor"}/>
-  </svg>
-);
-const IconKick = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z" fill={active ? KICK : "currentColor"}/>
-  </svg>
-);
-const IconPermissions = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <circle cx="9" cy="8" r="3.5" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M3 19c0-3.3 2.7-6 6-6 1.2 0 2.3.35 3.2.95" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M14 14l4 4 4-5" fill="none" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
-const IconLogs = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="4" width="18" height="16" rx="2" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <line x1="7" y1="9" x2="17" y2="9" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <line x1="7" y1="13" x2="17" y2="13" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <line x1="7" y1="17" x2="13" y2="17" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-  </svg>
-);
-const IconServerLogs = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="3" width="18" height="18" rx="2" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <circle cx="8" cy="8" r="1.5" fill={active ? "#ffffff" : "currentColor"}/>
-    <circle cx="8" cy="12" r="1.5" fill={active ? "#ffffff" : "currentColor"}/>
-    <circle cx="8" cy="16" r="1.5" fill={active ? "#ffffff" : "currentColor"}/>
-    <line x1="12" y1="8" x2="17" y2="8" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <line x1="12" y1="12" x2="17" y2="12" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <line x1="12" y1="16" x2="17" y2="16" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-  </svg>
-);
-const IconAutoSystems = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <rect x="3" y="3" width="7" height="7" rx="2" fill={active ? "#ffffff" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <rect x="14" y="3" width="7" height="7" rx="2" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <rect x="3" y="14" width="7" height="7" rx="2" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M14 17.5h7M17.5 14v7" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-  </svg>
-);
-const IconCustomizeMsg = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
+// Glass Orange IconHome - Glass with gradient fills
+// Glass IconHome - Only house has glassmorphism
+const IconHome = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" 
+        fill={glassBg} 
+        stroke={iconStroke} 
+        strokeWidth={1.5}
+        style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }}
+      />
+      <path d="M9 21V13h6v8" fill="none" stroke={iconStroke} strokeWidth={1.5}/>
+    </svg>
+  );
+};
+
+// Glass IconMembership - Only card has glassmorphism
+const IconMembership = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <rect x="2" y="5" width="20" height="14" rx="3" 
+        fill={glassBg} 
+        stroke={iconStroke} 
+        strokeWidth={1.5}
+        style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }}
+      />
+      <path d="M2 10h20" stroke={iconStroke} strokeWidth={1.5}/>
+      <rect x="5" y="13" width="4" height="3" rx="0.5" fill={iconStroke}/>
+    </svg>
+  );
+};
+
+// IconLogout - Simple Red Icon
+const IconLogout = () => {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="#EF4444" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+      <polyline points="16 17 21 12 16 7" stroke="#EF4444" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+      <line x1="21" y1="12" x2="9" y2="12" stroke="#EF4444" strokeWidth="1.7" strokeLinecap="round"/>
+    </svg>
+  );
+};
+// IconAutoRole - Glassmorphism
+const IconAutoRole = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <circle cx="9" cy="7" r="3" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <path d="M3 20c0-3.3 2.7-6 6-6" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round" fill="none"/>
+      <path d="M16 11l1.5 1.5L21 9" stroke={iconStroke} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+      <circle cx="18" cy="13" r="4" fill={glassBg} stroke={iconStroke} strokeWidth={1.5}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+    </svg>
+  );
+};
+
+// IconBotProfile - Glassmorphism
+const IconBotProfile = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <circle cx="12" cy="8" r="4" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <rect x="3" y="18" width="18" height="4" rx="2" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <path d="M6 18c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round" fill="none"/>
+      <path d="M14 5.5c.5.5 1 1.5 1 2.5" stroke={iconStroke} strokeWidth={1.4} strokeLinecap="round" fill="none" opacity="0.6"/>
+      <path d="M17 4c1 1 1.5 2.5 1.5 4" stroke={iconStroke} strokeWidth={1.4} strokeLinecap="round" fill="none" opacity="0.35"/>
+    </svg>
+  );
+};
+
+// IconCharacterAI - Glassmorphism
+const IconCharacterAI = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <circle cx="12" cy="9" r="4" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <path d="M9 9h6M10 7.5h4" stroke={iconStroke} strokeWidth={1.3} strokeLinecap="round" fill="none" opacity="0.6"/>
+      <path d="M5 19c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round" fill="none"/>
+      <path d="M17 3l1 2M19 2l-1.5 2.5" stroke={iconStroke} strokeWidth={1.4} strokeLinecap="round" fill="none" opacity="0.5"/>
+      <circle cx="19.5" cy="5.5" r="1" fill={iconStroke} opacity="0.5"/>
+    </svg>
+  );
+};
+
+// IconCustomActions - Glassmorphism
+const IconCustomActions = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <rect x="3" y="5" width="18" height="14" rx="3" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }}
+      />
+      <rect x="6" y="9" width="4" height="3" rx="1" fill={iconStroke} stroke="none" opacity="0.8"/>
+      <rect x="11" y="9" width="4" height="3" rx="1" fill={iconStroke} stroke="none" opacity="0.5"/>
+      <path d="M9 15h6" stroke={iconStroke} strokeWidth={1.4} strokeLinecap="round" fill="none" opacity="0.6"/>
+    </svg>
+  );
+};
+
+// IconWelcome - Glassmorphism
+const IconWelcome = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill={glassBg} stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <circle cx="9" cy="7" r="4" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+      <path d="M20 8l1.5 1.5L23 8" stroke={iconStroke} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    </svg>
+  );
+};
+
+// IconYouTube - Glassmorphism
+const IconYouTube = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill={iconStroke}/>
+    </svg>
+  );
+};
+
+// IconTikTok - Glassmorphism
+const IconTikTok = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill={iconStroke}/>
+    </svg>
+  );
+};
+
+// IconTwitch - Glassmorphism
+const IconTwitch = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" fill={iconStroke}/>
+    </svg>
+  );
+};
+
+// IconKick - Glassmorphism
+const IconKick = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z" fill={iconStroke}/>
+    </svg>
+  );
+};
+
+// IconPermissions - Glassmorphism
+const IconPermissions = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <circle cx="9" cy="8" r="3.5" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <path d="M3 19c0-3.3 2.7-6 6-6 1.2 0 2.3.35 3.2.95" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round" fill="none"/>
+      <path d="M14 14l4 4 4-5" stroke={iconStroke} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    </svg>
+  );
+};
+
+// IconLogs - Glassmorphism
+const IconLogs = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <rect x="3" y="4" width="18" height="16" rx="2" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }}
+      />
+      <line x1="7" y1="9" x2="17" y2="9" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round"/>
+      <line x1="7" y1="13" x2="17" y2="13" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round"/>
+      <line x1="7" y1="17" x2="13" y2="17" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round"/>
+    </svg>
+  );
+};
+
+// IconServerLogs - Glassmorphism
+const IconServerLogs = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <rect x="3" y="3" width="18" height="18" rx="2" stroke={iconStroke} strokeWidth={1.6}/>
+      <circle cx="8" cy="8" r="1.5" fill={iconStroke}/>
+      <circle cx="8" cy="12" r="1.5" fill={iconStroke}/>
+      <circle cx="8" cy="16" r="1.5" fill={iconStroke}/>
+      <line x1="12" y1="8" x2="17" y2="8" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round"/>
+      <line x1="12" y1="12" x2="17" y2="12" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round"/>
+      <line x1="12" y1="16" x2="17" y2="16" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round"/>
+    </svg>
+  );
+};
+
+// IconAutoSystems - Glassmorphism
+const IconAutoSystems = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <rect x="3" y="3" width="7" height="7" rx="2" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <rect x="14" y="3" width="7" height="7" rx="2" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <rect x="3" y="14" width="7" height="7" rx="2" fill={glassBg} stroke={iconStroke} strokeWidth={1.6}
+        style={{ filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.1))' }}
+      />
+      <path d="M14 17.5h7M17.5 14v7" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round" fill="none"/>
+    </svg>
+  );
+};
+
+// IconCustomizeMsg - Glassmorphism
+const IconCustomizeMsg = ({ active }: { active?: boolean }) => {
+  const theme = useIconTheme();
+  const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
+  const iconStroke = active ? "#ffffff" : stroke;
+  
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+      <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke={iconStroke} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+};
 // Applications category leaves. Lucide icons inherit `currentColor`, and NavItem's
 // wrapper already paints that white when active — same result as the hand-rolled SVGs.
-const IconAppPanels = () => <LayoutPanelLeft className="w-[18px] h-[18px]" strokeWidth={1.6} />;
-const IconAppSubmissions = () => <Inbox className="w-[18px] h-[18px]" strokeWidth={1.6} />;
-const IconAppAnalytics = () => <BarChart3 className="w-[18px] h-[18px]" strokeWidth={1.6} />;
+const IconAppPanels = () => <LayoutPanelLeft className="w-[14px] h-[14px]" strokeWidth={1.6} />;
+const IconAppSubmissions = () => <Inbox className="w-[14px] h-[14px]" strokeWidth={1.6} />;
+const IconAppAnalytics = () => <BarChart3 className="w-[14px] h-[14px]" strokeWidth={1.6} />;
 
 /* ── Nav Item ──────────────────────────────────── */
 function NavItem({
@@ -298,17 +606,14 @@ function NavItem({
   disabled?: boolean;
   theme: ReturnType<typeof useSidebarTheme>;
 }) {
-  const renderedIcon = typeof icon === "function"
+const renderedIcon = typeof icon === "function"
     ? (icon as (p: { active?: boolean }) => React.ReactNode)({ active })
     : icon;
 
+  const isDark = document.documentElement.getAttribute("data-app-theme") === "dark";
+
   const content = (
     <>
-      {active && (
-        <span
-          className="absolute left-0 top-1/2 -translate-y-1/2 w-[3.5px] h-[20px] rounded-r-full bg-white"
-        />
-      )}
       <span
         className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200"
         style={{
@@ -327,7 +632,16 @@ function NavItem({
   );
 
   const sharedStyle = {
-    background: active ? "rgba(255, 255, 255, 0.08)" : "transparent",
+    background: active 
+      ? isDark 
+        ? "linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)" 
+        : "linear-gradient(135deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.04) 100%)"
+      : "transparent",
+    boxShadow: active 
+      ? isDark 
+        ? "inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 12px rgba(0,0,0,0.3)" 
+        : "inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 8px rgba(0,0,0,0.08)"
+      : "none",
     color: active ? "#ffffff" : disabled ? theme.disabledText : theme.text,
     pointerEvents: (disabled ? "none" : "auto") as React.CSSProperties["pointerEvents"],
     opacity: disabled ? 0.4 : 1,
@@ -335,10 +649,16 @@ function NavItem({
 
   const sharedEvents = {
     onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
-      if (!active && !disabled) (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.04)";
+      if (!active && !disabled) {
+        (e.currentTarget as HTMLElement).style.background = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)";
+        (e.currentTarget as HTMLElement).style.boxShadow = isDark ? "inset 0 1px 0 rgba(255,255,255,0.1)" : "inset 0 1px 0 rgba(255,255,255,0.5)";
+      }
     },
     onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
-      if (!active) (e.currentTarget as HTMLElement).style.background = "transparent";
+      if (!active) {
+        (e.currentTarget as HTMLElement).style.background = "transparent";
+        (e.currentTarget as HTMLElement).style.boxShadow = "none";
+      }
     },
   };
 
@@ -371,11 +691,13 @@ function NavGroup({
   location,
   search,
   theme,
+  onOpenChat,
 }: {
   entry: NavEntry;
   location: string;
   search: string;
   theme: ReturnType<typeof useSidebarTheme>;
+  onOpenChat?: () => void;
 }) {
   const children = entry.children ?? [];
   const anyChildActive = children.some((c) => isSectionActive(c.url, location, search));
@@ -389,25 +711,29 @@ function NavGroup({
     <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger asChild>
         <button
-          className="w-full flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200 relative group"
+          className="w-full flex items-center gap-2 px-2 py-2 rounded-xl transition-all duration-200 relative group"
           style={{
-            background: anyChildActive ? "rgba(255, 255, 255, 0.06)" : "transparent",
+            background: anyChildActive 
+              ? "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%)" 
+              : "transparent",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
             color: anyChildActive ? "#ffffff" : theme.text,
           }}
-          onMouseEnter={(e) => { if (!anyChildActive) (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.04)"; }}
+          onMouseEnter={(e) => { if (!anyChildActive) (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.06)"; }}
           onMouseLeave={(e) => { if (!anyChildActive) (e.currentTarget as HTMLElement).style.background = "transparent"; }}
         >
-          <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg" style={{ color: anyChildActive ? "#ffffff" : theme.muted }}>
+          <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-lg" style={{ color: anyChildActive ? "#ffffff" : theme.muted }}>
             {Icon({ active: anyChildActive })}
           </span>
-          <span className="text-[13px] font-semibold tracking-[-0.01em] truncate flex-1 text-left" style={{ color: anyChildActive ? "#ffffff" : theme.text }}>
+          <span className="text-[11px] font-medium tracking-[-0.01em] truncate flex-1 text-left" style={{ color: anyChildActive ? "#ffffff" : theme.text }}>
             {entry.title}
           </span>
-          <ChevronDown className="w-3.5 h-3.5 flex-shrink-0 transition-transform duration-300" style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)", color: theme.muted }} />
+          <ChevronDown className="w-3 h-3 flex-shrink-0 transition-transform duration-300" style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)", color: theme.muted }} />
         </button>
       </CollapsibleTrigger>
       <CollapsibleContent className="overflow-hidden">
-        <div className="ps-4 pt-0.5 space-y-0.5">
+        <div className="ps-3 pt-0.5 space-y-0.5">
           {children.map((child) => (
             <NavItem
               key={child.title}
@@ -419,6 +745,29 @@ function NavGroup({
               theme={theme}
             />
           ))}
+          
+          {/* Chat Input - iOS Glass Style */}
+          <button
+            onClick={onOpenChat}
+            className="w-full flex items-center gap-2 px-2 py-2 rounded-xl mt-1 transition-all duration-200"
+            style={{
+              background: "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)",
+              backdropFilter: "blur(16px)",
+              WebkitBackdropFilter: "blur(16px)",
+              border: "1px solid rgba(255,255,255,0.08)",
+            }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%)"; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)"; }}
+          >
+            <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-lg" style={{ color: theme.muted }}>
+              <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
+                <path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.936 1.444 5.544 3.7 7.254V22l4.072-2.244c.863.238 1.772.366 2.728.366 5.523 0 10-4.145 10-9.243S17.523 2 12 2z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </span>
+            <span className="text-[11px] font-medium tracking-[-0.01em] truncate flex-1 text-left" style={{ color: theme.text }}>
+              Chat
+            </span>
+          </button>
         </div>
       </CollapsibleContent>
     </Collapsible>
@@ -433,6 +782,7 @@ function AccordionCategory({
   search,
   theme,
   defaultOpen = true,
+  onOpenChat,
 }: {
   category: string;
   items: NavEntry[];
@@ -440,6 +790,7 @@ function AccordionCategory({
   search: string;
   theme: ReturnType<typeof useSidebarTheme>;
   defaultOpen?: boolean;
+  onOpenChat?: () => void;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -465,16 +816,16 @@ function AccordionCategory({
       {/* Category header */}
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-150 group"
+        className="w-full flex items-center gap-2 px-2 py-1 rounded-lg transition-all duration-150 group"
         style={{ color: theme.muted }}
         onMouseEnter={e => (e.currentTarget.style.color = theme.text)}
         onMouseLeave={e => (e.currentTarget.style.color = theme.muted)}
       >
-        <span className="text-[10px] font-bold uppercase tracking-[0.1em] flex-1 text-left">
+        <span className="text-[10px] font-medium uppercase tracking-[0.08em] flex-1 text-left">
           {category}
         </span>
         <ChevronDown
-          className="w-3.5 h-3.5 flex-shrink-0 transition-transform duration-300"
+          className="w-3 h-3 flex-shrink-0 transition-transform duration-300"
           style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)" }}
         />
       </button>
@@ -488,7 +839,7 @@ function AccordionCategory({
         <div className="space-y-0.5 pt-0.5">
           {items.map(item =>
             item.children && item.children.length > 0 ? (
-              <NavGroup key={item.title} entry={item} location={location} search={search} theme={theme} />
+              <NavGroup key={item.title} entry={item} location={location} search={search} theme={theme} onOpenChat={onOpenChat} />
             ) : (
           <NavItem
                 key={item.title}
@@ -633,11 +984,16 @@ function ServerSelector({
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all duration-200"
         style={{
-          background: open ? theme.surfaceHover : theme.surface,
+          background: open 
+            ? "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)" 
+            : "linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)",
           border: `1px solid ${theme.border}`,
+          boxShadow: open 
+            ? "inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 8px rgba(0,0,0,0.1)" 
+            : "inset 0 1px 0 rgba(255,255,255,0.05)",
         }}
-        onMouseEnter={e => { if (!open) (e.currentTarget as HTMLElement).style.background = theme.surfaceHover; }}
-        onMouseLeave={e => { if (!open) (e.currentTarget as HTMLElement).style.background = theme.surface; }}
+        onMouseEnter={e => { if (!open) { (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)"; (e.currentTarget as HTMLElement).style.boxShadow = "inset 0 1px 0 rgba(255,255,255,0.08)"; }}}
+        onMouseLeave={e => { if (!open) { (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)"; (e.currentTarget as HTMLElement).style.boxShadow = "inset 0 1px 0 rgba(255,255,255,0.05)"; }}}
       >
         <Avatar
           className="w-7 h-7 rounded-lg flex-shrink-0"
@@ -739,7 +1095,11 @@ function ServerSelector({
 }
 
 /* ── Main Sidebar ──────────────────────────────── */
-export function AppSidebar() {
+interface AppSidebarProps {
+  onOpenChat?: () => void;
+}
+
+export function AppSidebar({ onOpenChat }: AppSidebarProps) {
   const theme = useSidebarTheme();
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
   const [location, setLocation] = useLocation();
@@ -1076,7 +1436,7 @@ export function AppSidebar() {
     >
       {/* ── Banner + Avatar ── */}
       <div className="relative flex-shrink-0">
-        <div className="h-20 w-full overflow-hidden relative">
+        <div className="h-24 w-full overflow-hidden relative">
           {displayBanner ? (
             <img src={displayBanner} alt="" className="w-full h-full object-cover" />
           ) : displayAvatar ? (
@@ -1090,30 +1450,37 @@ export function AppSidebar() {
             }} />
           )}
           {displayBanner && <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%)' }} />}
-          {/* Top-right utilities */}
+          {/* Glass overlay */}
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 30%)' }} />
+          {/* Top-right utilities - iOS style */}
           <div className="absolute top-2 right-2 flex gap-1 z-20 items-center">
               <button
                 onClick={() => setShowSettings(true)}
-                className="w-7 h-7 rounded-full flex items-center justify-center transition-all hover:bg-black/20"
+                className="w-8 h-8 rounded-full flex items-center justify-center transition-all backdrop-blur-md"
+                style={{ 
+                  background: "rgba(255,255,255,0.2)",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.3)"
+                }}
                 title="Settings"
               >
-                <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4" stroke="white" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="4" y1="7" x2="20" y2="7"/>
+                <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="white" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="4" y1="6" x2="20" y2="6"/>
                   <line x1="4" y1="12" x2="20" y2="12"/>
-                  <line x1="4" y1="17" x2="20" y2="17"/>
-                  <circle cx="9" cy="7" r="1.5"/>
-                  <circle cx="14" cy="12" r="1.5"/>
-                  <circle cx="7" cy="17" r="1.5"/>
+                  <line x1="4" y1="18" x2="20" y2="18"/>
                 </svg>
               </button>
           </div>
         </div>
 
-        {/* Avatar */}
+        {/* Avatar - Inside glass banner */}
         <div className="absolute -bottom-8 left-4">
           <div
             className="rounded-2xl p-[3px] transition-colors duration-300"
-            style={{ background: theme.bg, boxShadow: "0 4px 20px rgba(0,0,0,0.16)" }}
+            style={{ 
+              background: "linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)", 
+              boxShadow: "0 4px 20px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)",
+              backdropFilter: "blur(8px)"
+            }}
           >
             <Avatar className="w-14 h-14 rounded-xl">
               {displayAvatar ? (
@@ -1130,7 +1497,7 @@ export function AppSidebar() {
         </div>
       </div>
 
-      {/* ── User Info ── */}
+      {/* ── User Info - Outside banner ── */}
       <div className="pt-10 px-4 pb-3">
         <p className="text-sm font-bold truncate transition-colors duration-300" style={{ color: theme.text }}>
           {displayName}
@@ -1152,8 +1519,15 @@ export function AppSidebar() {
         />
       </div>
 
-      {/* ── Divider ── */}
-      <div className="mx-3 mb-1" style={{ borderTop: `1px solid ${theme.border}` }} />
+      {/* ── Glassmorphism Divider ── */}
+      <div className="mx-4 mb-2">
+        <div 
+          className="h-[2px] rounded-full"
+          style={{
+            background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 15%, rgba(255,255,255,0.1) 85%, transparent 100%)"
+          }}
+        />
+      </div>
 
       {/* ── Nav ── */}
       <nav className="flex-1 overflow-y-auto px-2 pb-4 pt-1">
@@ -1167,26 +1541,35 @@ export function AppSidebar() {
               search={search}
               theme={theme}
               defaultOpen={true}
+              onOpenChat={onOpenChat}
             />
           ))}
         </div>
       </nav>
 
+      {/* ── Glassmorphism Footer Divider ── */}
+      <div className="mx-4 mt-2 mb-2">
+        <div 
+          className="h-[2px] rounded-full"
+          style={{
+            background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 15%, rgba(255,255,255,0.08) 85%, transparent 100%)"
+          }}
+        />
+      </div>
+
       {/* ── Footer ── */}
       <div
-        className="flex-shrink-0 px-2 pb-4 pt-2 transition-colors duration-300"
-        style={{ borderTop: `1px solid ${theme.border}` }}
+        className="flex-shrink-0 px-2 pb-4 pt-1 transition-colors duration-300"
       >
         <button
           onClick={handleLogout}
           className="w-full flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200"
-          style={{ color: theme.logoutText }}
-          onMouseEnter={e => (e.currentTarget.style.background = theme.logoutHover)}
-          onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+          style={{ color: theme.text }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(239,68,68,0.08)"; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
         >
           <span
             className="w-8 h-8 flex items-center justify-center rounded-lg flex-shrink-0"
-            style={{ background: theme.logoutHover }}
           >
             <IconLogout />
           </span>
