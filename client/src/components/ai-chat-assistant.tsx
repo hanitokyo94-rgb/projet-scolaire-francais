@@ -32,6 +32,7 @@ function AiChatAssistantContent({
     setInput,
   } = useChat();
   const [flipIdx, setFlipIdx] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
   const lang =
     typeof window !== "undefined"
       ? localStorage.getItem("ui-lang") === "ar"
@@ -94,30 +95,77 @@ function AiChatAssistantContent({
   };
   return (
     <>
-      {" "}
+      {/* AI Input - Glassmorphism with animated text */}
       {!isOpen && (
         <motion.div
-          initial={{ scale: 0.8, opacity: 0, y: 20 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.8, opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 20 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
-          className="fixed bottom-6 right-6 z-[100]"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[420px] z-[100]"
         >
-          {" "}
-          <button
+          <div 
             onClick={toggleOpen}
-            className="w-14 h-14 rounded-full bg-gradient-to-br from-[#E8380D] to-[#c0300a] flex items-center justify-center shadow-[0_8px_24px_rgba(232,56,13,0.35)] transition-all duration-300 hover:scale-110 hover:shadow-[0_10px_28px_rgba(232,56,13,0.45)] group active:scale-95 cursor-pointer relative"
-            title={lang === "ar" ? "شات المساعد الذكي" : "AI Assistant Chat"}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            className="relative cursor-pointer group"
           >
-            {" "}
-            <img
-              src={droxLogo}
-              alt=""
-              className="w-7 h-7 rounded-lg group-hover:rotate-12 transition-transform duration-300 filter brightness-0 invert"
-            />{" "}
-            {/* Subtle pulsing glow ring around the button */}{" "}
-            <span className="absolute inset-0 rounded-full border border-orange-500/30 animate-ping pointer-events-none opacity-40 scale-105" />{" "}
-          </button>{" "}
+            {/* Pure Glassmorphism Input Bar */}
+            <div className="relative px-5 py-4 rounded-2xl overflow-hidden"
+              style={{
+                background: "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%)",
+                backdropFilter: "blur(24px)",
+                WebkitBackdropFilter: "blur(24px)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                boxShadow: "0 8px 40px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.2)",
+              }}
+            >
+              {/* Subtle white border on hover */}
+              <div 
+                className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{
+                  border: "1px solid rgba(255,255,255,0.25)",
+                }}
+              />
+              
+              <div className="relative flex items-center justify-center gap-3">
+                {/* Animated Text */}
+                <div className="flex-1 text-center">
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={flipIdx}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.3, ease: "easeOut" }}
+                      className="text-sm font-medium text-white/80"
+                    >
+                      {flipTexts[flipIdx]}
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
+                
+                {/* White sparkle indicator */}
+                <motion.div
+                  animate={{ 
+                    scale: [1, 1.2, 1],
+                    opacity: [0.4, 0.8, 0.4]
+                  }}
+                  transition={{ 
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  className="w-2 h-2 rounded-full bg-white/60 shrink-0"
+                />
+              </div>
+            </div>
+            
+            {/* Subtle hint */}
+            <div className="absolute -bottom-5 left-0 right-0 text-center text-[10px] text-white/40">
+              {lang === "ar" ? "اضغط للدردشة مع الذكاء" : "Click to chat with AI"}
+            </div>
+          </div>
         </motion.div>
       )}{" "}
       <AnimatePresence>
@@ -145,12 +193,12 @@ function AiChatAssistantContent({
                   ? { duration: 0 }
                   : { type: "spring", damping: 28, stiffness: 260 }
               }
-              className="fixed top-0 right-0 h-full max-w-full bg-card border-l border-card-border/40 shadow-[-8px_0_32px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden z-[250] pointer-events-auto"
+              style={{width: width, background: "linear-gradient(180deg, rgba(30,30,35,0.92) 0%, rgba(25,25,30,0.95) 100%)", backdropFilter: "blur(40px)", WebkitBackdropFilter: "blur(40px)", borderLeft: "1px solid rgba(255,255,255,0.06)", boxShadow: "-20px 0 80px rgba(0,0,0,0.5), -10px 0 40px rgba(0,0,0,0.35), inset 1px 0 0 rgba(255,255,255,0.04)"}} className="fixed top-0 right-0 h-full max-w-full flex flex-col overflow-hidden z-[250] pointer-events-auto"
             >
               {" "}
               {/* Resizing Handle */}{" "}
               <div
-                className="absolute left-0 top-0 w-1.5 h-full cursor-ew-resize z-[300] hover:bg-orange-500/20 active:bg-orange-500/30 transition-colors"
+                className="absolute left-0 top-0 w-1.5 h-full cursor-ew-resize z-[300] hover:bg-white/10 active:bg-white/15 transition-colors"
                 onMouseDown={handleMouseDown}
               />{" "}
               {/* Main */}{" "}

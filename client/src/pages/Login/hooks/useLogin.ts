@@ -8,7 +8,7 @@ export const useLogin = () => {
   const discordAuthUrl = new URL("https://discord.com/api/oauth2/authorize");
   discordAuthUrl.searchParams.append("client_id", import.meta.env.VITE_DISCORD_CLIENT_ID || "");
   discordAuthUrl.searchParams.append("response_type", "code");
-  discordAuthUrl.searchParams.append("redirect_uri", import.meta.env.VITE_DISCORD_REDIRECT_URI || `${window.location.origin}/api/auth/discord/callback`);
+  discordAuthUrl.searchParams.append("redirect_uri", import.meta.env.VITE_DISCORD_REDIRECT_URI || `${window.location.origin}/auth/callback`);
   discordAuthUrl.searchParams.append("scope", "identify email guilds");
 
   const handleLogin = async () => {

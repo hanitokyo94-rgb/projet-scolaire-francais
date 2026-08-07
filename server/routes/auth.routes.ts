@@ -5,6 +5,23 @@ import { getSessionUser, generateSessionToken, storeSession, createUser } from "
 import { repos } from "../../shared/repos/registry.js";
 
 export function registerAuthRoutes(app: Express): void {
+  // Redirect /auth/callback to /api/auth/discord/callback
+  app.get("/auth/callback", (req: Request, res: Response) => {
+    const { code, error, error_description } = req.query;
+    
+    if (error) {
+      console.error("Discord OAuth error:", error, error_description);
+      return res.redirect(`/?error=${encodeURIComponent(String(error_description || error))}`);
+    }
+    
+    if (!code) {
+      return res.redirect("/?error=no_code");
+    }
+    
+    // Forward to the actual OAuth handler
+    res.redirect(`/api/auth/discord/callback?code=${code}`);
+  });
+
   /**
    * Internal, server-to-server bridge for the Next dashboard. Auth.js holds
    * Discord OAuth tokens in an encrypted HTTP-only cookie; it exchanges one
