@@ -95,28 +95,27 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
           ].map((stat) => (
             <div
               key={stat.label}
-              className="p-6 rounded-2xl"
-              style={{ background: colors.card, border: `1px solid ${colors.border}` }}
+              className="glass-card p-6 rounded-3xl"
             >
               <div className={`flex flex-col gap-3 ${lang === 'ar' ? 'text-right' : 'text-left'}`}>
-                <p className="text-xs font-medium uppercase tracking-wider" style={{ color: colors.sub }}>
+                <p className="text-xs font-medium uppercase tracking-wider" style={{ color: isDark ? "#9AA0A6" : "#5F6368" }}>
                   {stat.label}
                 </p>
-                <p className="text-3xl font-bold" style={{ color: colors.text }}>{stat.value}</p>
+                <p className="text-3xl font-bold" style={{ color: isDark ? "#E8EAED" : "#202124" }}>{stat.value}</p>
               </div>
             </div>
           ))}
         </div>
       )}
       {isDiscordMode && (
-        <div className="p-6 rounded-3xl border border-white/5 bg-white/[0.02] space-y-6">
+        <div className="glass-card p-6 rounded-3xl space-y-6">
           <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-4 ${lang === "ar" ? "text-right" : "text-left"}`}>
             <div>
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <h3 className="text-lg font-bold flex items-center gap-2" style={{ color: isDark ? "#E8EAED" : "#202124" }}>
                 <Sparkles className="w-5 h-5 text-orange-500" />
                 {lang === "ar" ? "🚀 مرشد الإعداد السريع لسيرفرك" : "🚀 Quick Server Onboarding Wizard"}
               </h3>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs mt-1" style={{ color: isDark ? "#9AA0A6" : "#5F6368" }}>
                 {lang === "ar"
                   ? "أهلاً بك! دعنا نساعدك في تهيئة البوت وتشغيله في سيرفرك بخطوات بسيطة."
                   : "Welcome! Let's get the bot fully configured and running in your server."}
@@ -181,8 +180,8 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
               return (
                 <div
                   key={step.id}
-                  className={`p-4 rounded-2xl border transition-all flex items-start gap-3.5 group relative hover:border-orange-500/30 ${
-                    done ? "bg-orange-500/[0.02] border-orange-500/10" : "bg-white/[0.01] border-white/5"
+                  className={`glass-card p-4 rounded-2xl transition-all flex items-start gap-3.5 group relative hover:border-orange-500/30 ${
+                    done ? "border-orange-500/10" : ""
                   }`}
                 >
                   {/* Checkbox */}
@@ -194,7 +193,7 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
                     {done ? (
                       <CheckCircle className="w-5 h-5 fill-orange-500 text-[#1a1a1a]" />
                     ) : (
-                      <Circle className="w-5 h-5 text-white/20 hover:text-white/40" />
+                      <Circle className="w-5 h-5" style={{ color: isDark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.2)" }} />
                     )}
                   </button>
 
@@ -202,14 +201,14 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
                     <button
                       type="button"
                       onClick={() => setLocation(step.url)}
-                      className="font-bold text-sm text-white text-left hover:underline flex items-center gap-1.5 cursor-pointer group-hover:text-orange-400 transition-colors"
-                      style={{ textAlign: lang === "ar" ? "right" : "left" }}
+                      className="font-bold text-sm text-left hover:underline flex items-center gap-1.5 cursor-pointer group-hover:text-orange-400 transition-colors"
+                      style={{ color: isDark ? "#E8EAED" : "#202124", textAlign: lang === "ar" ? "right" : "left" }}
                     >
                       <StepIcon className="w-4 h-4 text-orange-500/80" />
                       <span>{lang === "ar" ? step.titleAr : step.titleEn}</span>
                       {lang === "ar" ? <ArrowLeft className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1" /> : <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1" />}
                     </button>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    <p className="text-[11px] leading-relaxed" style={{ color: isDark ? "#9AA0A6" : "#5F6368" }}>
                       {lang === "ar" ? step.descAr : step.descEn}
                     </p>
                   </div>

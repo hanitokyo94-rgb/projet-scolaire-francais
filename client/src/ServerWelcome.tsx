@@ -32,7 +32,7 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
     { label: t.members, value: serverData?.member_count || 0, valueColor: colors.text, iconBg: isDark ? "rgba(255,255,255,0.08)" : "#E8E8E8", Icon: Users, iconColor: colors.sub },
     { label: t.joins, value: stats.joins, valueColor: "#10b981", iconBg: "rgba(16,185,129,0.12)", Icon: LogIn, iconColor: "#10b981" },
     { label: t.leaves, value: stats.leaves, valueColor: "#f43f5e", iconBg: "rgba(244,63,94,0.12)", Icon: LogOut, iconColor: "#f43f5e" },
-    { label: t.messages, value: stats.agent_uses, valueColor: "#3b82f6", iconBg: "rgba(59,130,246,0.12)", Icon: MessageSquare, iconColor: "#3b82f6" },
+    { label: t.messages, value: stats.agent_uses, valueColor: "#9ca3af", iconBg: "rgba(59,130,246,0.12)", Icon: MessageSquare, iconColor: "#9ca3af" },
   ];
 
   return (
@@ -73,15 +73,15 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
               <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorActivity" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#9ca3af" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#9ca3af" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke={gridColor} strokeDasharray="3 3" />
                 <XAxis dataKey="date" tick={{ fill: tickColor, fontSize: 11 }} tickFormatter={(d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fill: tickColor, fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ backgroundColor: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: '8px', fontSize: '12px' }} itemStyle={{ color: '#3b82f6' }} />
-                <Area type="monotone" dataKey="agent_uses" stroke="#3b82f6" strokeWidth={2} fillOpacity={1} fill="url(#colorActivity)" />
+                <Tooltip contentStyle={{ backgroundColor: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: '8px', fontSize: '12px' }} itemStyle={{ color: '#9ca3af' }} />
+                <Area type="monotone" dataKey="agent_uses" stroke="#9ca3af" strokeWidth={2} fillOpacity={1} fill="url(#colorActivity)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

@@ -3,7 +3,7 @@ import { YOUTUBE, TIKTOK, TWITCH, KICK } from "./theme";
 
 // Hex equivalent of CSS --brand (hsl 215 100% 50%) — used in SVG fills where alpha
 // appending (e.g. `${ORANGE}40`) is required. Keep in sync with index.css --brand.
-const ORANGE = "#006BFF";
+const ORANGE = "#ffffff";
 
 export const IconDashboard = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">

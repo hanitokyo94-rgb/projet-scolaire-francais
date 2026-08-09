@@ -111,7 +111,7 @@ export function AIModelsTab() {
                     )}
 
                     {isFallback && (
-                      <span className="text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold bg-gray-500/10 text-gray-400 border border-gray-500/20 px-2 py-0.5 rounded-full">
                         Fallback #{fallbackIndex} (Priority {m.priority})
                       </span>
                     )}

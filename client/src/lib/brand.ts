@@ -2,4 +2,4 @@
 // Mirrors the `--brand` CSS token (hsl(18 88% 47%) === #E8380D).
 // Prefer the `brand` Tailwind color in className; use this constant only
 // for inline styles where a raw hex is required.
-export const BRAND_ORANGE = "#006bff";
+export const BRAND_ORANGE = "#ffffff";

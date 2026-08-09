@@ -46,9 +46,9 @@ export function TopUpPackagesSection({
           {" "}
           <div className="flex items-center gap-3">
             {" "}
-            <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-gray-500/10 flex items-center justify-center">
               {" "}
-              <Zap size={18} className="text-blue-400" />{" "}
+              <Zap size={18} className="text-gray-400" />{" "}
             </div>{" "}
             <div>
               {" "}

@@ -1,7 +1,8 @@
 import React, { useState, useCallback, useEffect } from "react";
-import { Send, Bot, Hash, AtSign, Smile } from "lucide-react";
+import { Send, Bot, Hash, AtSign, Smile, Sparkles } from "lucide-react";
 import { useChat } from "./chat-context";
 import { getToken, getSessionUser, userAvatarUrl } from "./chat-utils";
+import { AIPromptInput } from "./AIPromptInput";
 export function MentionAutocomplete({
   guildId,
   inputRef: _ir,
@@ -215,63 +216,34 @@ export function ChatInputArea({
   } = useChat();
   const userAvatar = userAvatarUrl();
   const sessionUser = getSessionUser();
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
+
+  const handleAISubmit = (message: string) => {
+    setInput(message);
+    setTimeout(() => handleSend(), 100);
   };
+
   return (
-    <div className="px-4 py-3 border-t border-card-border/20 shrink-0">
-      {" "}
-      <div className="relative">
-        {" "}
-        <div className="flex items-center gap-2.5 bg-background/50 border border-card-border/30 rounded-2xl px-3.5 py-2.5 transition-all duration-200 focus-within:border-orange-500/30">
-          {" "}
-          <input
-            ref={inputRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={
-              guildId
-                ? "Ask AI to manage your server..."
-                : "Select a server first..."
-            }
-            className="flex-1 bg-transparent border-none outline-none text-sm text-foreground placeholder-muted-foreground"
-            disabled={!guildId}
-          />{" "}
-          <button
-            onClick={handleSend}
-            disabled={!input.trim() || isGenerating || !guildId}
-            className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shrink-0 shadow-[0_0_12px_hsl(var(--primary)/0.3)] disabled:opacity-40 disabled:shadow-none transition-all hover:shadow-[0_0_16px_hsl(var(--primary)/0.45)]"
-          >
-            {" "}
-            <Send className="w-3.5 h-3.5 text-white" />{" "}
-          </button>{" "}
-        </div>{" "}
-        <MentionAutocomplete
-          guildId={guildId}
-          inputRef={inputRef}
-          onInputChange={setInput}
-        />{" "}
-      </div>{" "}
-      <div className="flex items-center justify-between mt-2 px-1">
-        {" "}
-        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          {" "}
+    <div className="px-4 py-3 border-t border-[#3C4043] shrink-0">
+      <AIPromptInput
+        onSubmit={handleAISubmit}
+        placeholder={guildId ? "Ask AI to manage your server..." : "Select a server first..."}
+        disabled={!guildId || isGenerating}
+      />
+      
+      {/* Footer */}
+      <div className="flex items-center justify-between mt-3 px-1">
+        <div className="flex items-center gap-1.5 text-[11px] text-[#9AA0A6]">
           {userAvatar ? (
             <img src={userAvatar} alt="" className="w-4 h-4 rounded-full" />
           ) : (
             <Bot className="w-3 h-3" />
-          )}{" "}
-          {sessionUser?.username || "GPT-5.4 Nano"}{" "}
-        </div>{" "}
+          )}
+          <span>{sessionUser?.username || "Dorx AI"}</span>
+        </div>
         <div className="flex items-center gap-2">
-          {" "}
-          <span className="text-[11px] text-muted-foreground/50">
-            Type # @ : for mentions
-          </span>{" "}
+          <span className="text-[11px] text-[#9AA0A6]/50">
+            Type # @ for mentions
+          </span>
           <button
             onClick={() => {
               setShowGuildPicker(true);
@@ -283,13 +255,12 @@ export function ChatInputArea({
                 setGuildPickerGuilds(cached);
               }
             }}
-            className="text-[11px] text-orange-500/70 hover:text-orange-500 transition-colors"
+            className="text-[11px] text-[#8AB4F8] hover:text-[#AECBFA] transition-colors"
           >
-            {" "}
-            Switch server{" "}
-          </button>{" "}
-        </div>{" "}
-      </div>{" "}
+            Switch server
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

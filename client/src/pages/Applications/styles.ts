@@ -9,7 +9,7 @@ export const BRAND = "hsl(var(--brand))";
  * attributes (recharts `stroke` / `fill` / `stopColor`), where `var()` does not
  * resolve. Keep in sync with `--brand` in `index.css`.
  */
-export const BRAND_HEX = "#006bff";
+export const BRAND_HEX = "#ffffff";
 
 /** Brand at partial alpha, e.g. `brandAlpha(0.12)` for a tint background. */
 export const brandAlpha = (a: number) => `hsl(var(--brand) / ${a})`;

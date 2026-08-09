@@ -81,65 +81,148 @@ export default function UserOverview({ lang }: UserOverviewProps) {
   const svgColor = isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.1)";
 
   return (
-    <div className="space-y-10" dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="space-y-1 pb-8" style={{ borderBottom: `1px solid ${colors.border}` }}>
-        <h1 className={`text-2xl font-semibold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.text }}>
-          {t.welcome}{userName ? `, ${userName}` : ''}
+    <div className="space-y-6" dir={isAr ? 'rtl' : 'ltr'}>
+      {/* Welcome - Decorated Style */}
+      <div className="flex items-center gap-2 py-2 flex-wrap">
+        <h1 
+          className={`text-3xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`}
+          style={{ 
+            color: "#E8EAED",
+            fontFamily: "'Playfair Display', serif",
+            textShadow: "2px 2px 4px rgba(0,0,0,0.3), 0 0 20px rgba(138,180,248,0.2)",
+            letterSpacing: "0.02em",
+          }}
+        >
+          {t.welcome}
         </h1>
-        <p className={`text-sm ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>
-          {isAr ? 'مرحبا بك في لوحة التحكم' : 'Welcome to your dashboard'}
-        </p>
+        <img 
+          src="/candle-icon-v2/candle-front/gradient.png" 
+          alt="" 
+          className="w-10 h-10 object-contain"
+        />
+        {userName && (
+          <h1 
+            className={`text-3xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`}
+            style={{ 
+              color: "#E8EAED",
+              fontFamily: "'Playfair Display', serif",
+              textShadow: "2px 2px 4px rgba(0,0,0,0.3), 0 0 20px rgba(138,180,248,0.2)",
+              letterSpacing: "0.02em",
+            }}
+          >
+            {userName}
+          </h1>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Balance Card - Liquid Glass */}
         <div
-          className="p-6 rounded-2xl transition-all space-y-4"
-          style={{ background: colors.card, border: `1px solid ${colors.border}` }}
+          className="relative p-6 rounded-3xl overflow-hidden"
+          style={{
+            background: isDark 
+              ? "rgba(255,255,255,0.03)" 
+              : "rgba(255,255,255,0.6)",
+            border: "1px solid rgba(255,255,255,0.18)",
+            backdropFilter: "blur(40px)",
+            WebkitBackdropFilter: "blur(40px)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 1px rgba(0,0,0,0.05)",
+          }}
           data-testid="card-balance"
         >
-          <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>
-            {t.balance}
-          </p>
-          <p className={`text-3xl font-semibold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.text }}>
-            {accountBalance === null
-              ? <span className="inline-block w-24 h-8 rounded-lg animate-pulse" style={{ background: skeletonBg }} />
-              : accountBalance.toLocaleString()}
-          </p>
-          <div className="h-12">
-            <svg width="100%" height="100%" viewBox="0 0 200 48">
-              <polyline points="10,30 40,22 70,26 100,14 130,18 160,10 190,20" fill="none" stroke={svgColor} strokeWidth="1.5" />
+          <div className="relative flex items-start justify-between">
+            <div className="space-y-2">
+              <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: "#9AA0A6" }}>
+                {t.balance}
+              </p>
+              <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: "#E8EAED" }}>
+                {accountBalance === null
+                  ? <span className="inline-block w-24 h-10 rounded-xl animate-pulse" style={{ background: "rgba(255,255,255,0.1)" }} />
+                  : `$${accountBalance.toLocaleString()}`
+                }
+              </p>
+            </div>
+            
+            {/* Wallet Icon */}
+            <div className="shrink-0">
+              <img 
+                src="/wallet-icon/wallet-dynamic/gradient.png" 
+                alt="Wallet" 
+                className="w-20 h-20 object-contain"
+              />
+            </div>
+          </div>
+          
+          {/* Mini Chart */}
+          <div className="mt-4 h-8 relative">
+            <svg width="100%" height="100%" viewBox="0 0 200 32" className="opacity-30">
+              <polyline points="10,24 40,18 70,20 100,10 130,14 160,8 190,16" fill="none" stroke="#9AA0A6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </div>
         </div>
 
+        {/* Requests Card - Liquid Glass */}
         <div
-          className="p-6 rounded-2xl transition-all space-y-4"
-          style={{ background: colors.card, border: `1px solid ${colors.border}` }}
+          className="relative p-6 rounded-3xl overflow-hidden"
+          style={{
+            background: isDark 
+              ? "rgba(255,255,255,0.03)" 
+              : "rgba(255,255,255,0.6)",
+            border: "1px solid rgba(255,255,255,0.18)",
+            backdropFilter: "blur(40px)",
+            WebkitBackdropFilter: "blur(40px)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 1px rgba(0,0,0,0.05)",
+          }}
           data-testid="card-requests"
         >
-          <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>
-            {t.requests}
-          </p>
-          <p className={`text-3xl font-semibold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.text }}>
-            {requestsData.today.toLocaleString()}
-          </p>
-          <div className="h-12">
-            <svg width="100%" height="100%" viewBox="0 0 200 48" fill={svgColor}>
-              <rect x="15" y="26" width="14" height="16" />
-              <rect x="40" y="18" width="14" height="24" />
-              <rect x="65" y="10" width="14" height="32" />
-              <rect x="90" y="22" width="14" height="20" />
-              <rect x="115" y="14" width="14" height="28" />
-              <rect x="140" y="20" width="14" height="22" />
-              <rect x="165" y="30" width="14" height="12" />
-            </svg>
+          <div className="relative flex items-start justify-between">
+            <div className="space-y-2">
+              <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: "#9AA0A6" }}>
+                {t.requests}
+              </p>
+              <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: "#E8EAED" }}>
+                {requestsData.today.toLocaleString()}
+              </p>
+              <p className={`text-xs ${isAr ? 'text-right' : 'text-left'}`} style={{ color: "#9AA0A6" }}>
+                {requestsData.percentUsed}% of {requestsData.limit.toLocaleString()}
+              </p>
+            </div>
+            
+            {/* Calendar Icon */}
+            <div className="shrink-0">
+              <img 
+                src="/calendar-icon/calender-dynamic/gradient.png" 
+                alt="Calendar" 
+                className="w-20 h-20 object-contain"
+              />
+            </div>
+          </div>
+          
+          {/* Progress Bar */}
+          <div className="mt-4 h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.1)" }}>
+            <div 
+              className="h-full rounded-full transition-all duration-1000"
+              style={{ 
+                width: `${requestsData.percentUsed}%`,
+                background: "rgba(255,255,255,0.25)",
+              }}
+            />
           </div>
         </div>
       </div>
 
+      {/* Recent Transactions - Liquid Glass */}
       <div
-        className="p-6 rounded-2xl transition-all space-y-4"
-        style={{ background: colors.card, border: `1px solid ${colors.border}` }}
+        className="relative p-6 rounded-3xl overflow-hidden"
+        style={{
+          background: isDark 
+            ? "rgba(255,255,255,0.03)" 
+            : "rgba(255,255,255,0.6)",
+          border: "1px solid rgba(255,255,255,0.18)",
+          backdropFilter: "blur(40px)",
+          WebkitBackdropFilter: "blur(40px)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 1px rgba(0,0,0,0.05)",
+        }}
         data-testid="card-recent-transactions"
       >
         <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>

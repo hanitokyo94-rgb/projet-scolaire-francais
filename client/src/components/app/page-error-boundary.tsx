@@ -44,7 +44,7 @@ export class PageErrorBoundary extends Component<
             style={{
               fontWeight: 700,
               fontSize: 18,
-              color: "#006bff",
+              color: "#ffffff",
               textAlign: "center",
             }}
           >
@@ -68,7 +68,7 @@ export class PageErrorBoundary extends Component<
               marginTop: 8,
               padding: "10px 24px",
               borderRadius: 12,
-              background: "#006bff",
+              background: "#ffffff",
               color: "#fff",
               fontWeight: 600,
               border: "none",

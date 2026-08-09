@@ -77,7 +77,7 @@ export function TourManager() {
     };
   }, [resetIdleTimer]);
   const ar = lang !== "en";
-  const ORANGE = "#006bff";
+  const ORANGE = "#ffffff";
   return (
     <>
       {" "}

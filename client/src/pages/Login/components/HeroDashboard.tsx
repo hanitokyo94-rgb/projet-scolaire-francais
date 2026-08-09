@@ -288,9 +288,9 @@ export function HeroDashboard() {
               {
                 label: "JOINS",
                 value: "3",
-                valueColor: "#3b82f6",
+                valueColor: "#9ca3af",
                 iconBg: "rgba(59,130,246,0.1)",
-                iconColor: "#3b82f6",
+                iconColor: "#9ca3af",
                 Icon: ArrowRight,
               },
               {
@@ -304,9 +304,9 @@ export function HeroDashboard() {
               {
                 label: "MESSAGES TODAY",
                 value: "93",
-                valueColor: "#3b82f6",
+                valueColor: "#9ca3af",
                 iconBg: "rgba(59,130,246,0.1)",
-                iconColor: "#3b82f6",
+                iconColor: "#9ca3af",
                 Icon: MessageSquare,
               },
             ].map((s, i) => (
@@ -381,12 +381,12 @@ export function HeroDashboard() {
                       {" "}
                       <stop
                         offset="0%"
-                        stopColor="#3b82f6"
+                        stopColor="#9ca3af"
                         stopOpacity="0.25"
                       />{" "}
                       <stop
                         offset="100%"
-                        stopColor="#3b82f6"
+                        stopColor="#9ca3af"
                         stopOpacity="0"
                       />{" "}
                     </linearGradient>{" "}
@@ -408,7 +408,7 @@ export function HeroDashboard() {
                     transition={{ duration: 2, delay: 0.8 }}
                     d="M0,90 C30,88 60,82 90,70 C110,60 125,42 150,35 C170,28 195,32 215,42 C235,52 260,62 300,88"
                     fill="url(#areaGrad2)"
-                    stroke="#3b82f6"
+                    stroke="#9ca3af"
                     strokeWidth="1.5"
                   />{" "}
                 </svg>{" "}

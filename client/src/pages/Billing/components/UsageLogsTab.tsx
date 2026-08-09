@@ -178,7 +178,7 @@ export function UsageLogsTab() {
                     {" "}
                     {modelShort}{" "}
                   </td>{" "}
-                  <td className="py-3 font-mono" style={{ color: "#006bff" }}>
+                  <td className="py-3 font-mono" style={{ color: "#ffffff" }}>
                     {" "}
                     ${cost}{" "}
                   </td>{" "}

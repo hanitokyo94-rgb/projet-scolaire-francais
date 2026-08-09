@@ -65,7 +65,7 @@ export function AdminStatsBar({ logs = [], bans = [], guilds = [] }: Props) {
         icon={Server}
         label="Configured Guilds"
         value={configuredGuildsCount}
-        color="blue"
+        color="gray"
       />{" "}
       <StatCard
         icon={Users}

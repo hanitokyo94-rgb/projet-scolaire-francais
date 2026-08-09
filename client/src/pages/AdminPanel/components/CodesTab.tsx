@@ -86,7 +86,7 @@ export function CodesTab() {
                     {c.code}
                   </p>{" "}
                   <span
-                    className={`text-[9px] px-2 py-0.5 rounded-full font-semibold ${c.plan === "max_monthly" ? "bg-purple-500/20 text-purple-400 border border-purple-500/30" : "bg-blue-500/20 text-blue-400 border border-blue-500/30"}`}
+                    className={`text-[9px] px-2 py-0.5 rounded-full font-semibold ${c.plan === "max_monthly" ? "bg-purple-500/20 text-purple-400 border border-purple-500/30" : "bg-gray-500/20 text-gray-400 border border-gray-500/30"}`}
                   >
                     {" "}
                     {c.plan === "max_monthly" ? "MAX" : "PRO"}{" "}

@@ -75,10 +75,10 @@ export function TopUpTab() {
             <button
               key={pkg.id}
               onClick={() => setSelectedPkg(pkg.id)}
-              className={`relative p-6 rounded-2xl text-left transition-all ${isSelected ? "ring-2 ring-[#006bff]" : ""}`}
+              className={`relative p-6 rounded-2xl text-left transition-all ${isSelected ? "ring-2 ring-[#ffffff]" : ""}`}
               style={{
                 background: colors.card,
-                border: `2px solid ${isSelected ? "#006bff" : colors.border}`,
+                border: `2px solid ${isSelected ? "#ffffff" : colors.border}`,
               }}
             >
               {" "}
@@ -87,7 +87,7 @@ export function TopUpTab() {
                   className="absolute top-3 right-3 px-2 py-1 rounded-full text-[10px] font-bold flex items-center gap-1"
                   style={{
                     background: "rgba(0,107,255,0.12)",
-                    color: "#006bff",
+                    color: "#ffffff",
                   }}
                 >
                   {" "}
@@ -110,7 +110,7 @@ export function TopUpTab() {
                 </span>{" "}
               </div>{" "}
               {hasBonus && (
-                <p className="text-xs mb-3" style={{ color: "#006bff" }}>
+                <p className="text-xs mb-3" style={{ color: "#ffffff" }}>
                   {" "}
                   {isAr
                     ? `+ $${pkg.bonusUsd} مكافأة`
@@ -122,7 +122,7 @@ export function TopUpTab() {
                 style={{ color: colors.text }}
               >
                 {" "}
-                <Zap className="w-4 h-4" style={{ color: "#006bff" }} />{" "}
+                <Zap className="w-4 h-4" style={{ color: "#ffffff" }} />{" "}
                 <span>
                   {" "}
                   {isAr ? `${totalCredit} رصيد` : `${totalCredit} credits`}{" "}
@@ -137,7 +137,7 @@ export function TopUpTab() {
               {isSelected && (
                 <div
                   className="absolute top-3 left-3 w-6 h-6 rounded-full flex items-center justify-center"
-                  style={{ background: "#006bff" }}
+                  style={{ background: "#ffffff" }}
                 >
                   {" "}
                   <Check className="w-4 h-4 text-white" />{" "}
@@ -173,7 +173,7 @@ export function TopUpTab() {
                 ${selectedPackage.amountUsd}{" "}
               </span>{" "}
               {Number(selectedPackage.bonusUsd || 0) > 0 && (
-                <span className="text-sm" style={{ color: "#006bff" }}>
+                <span className="text-sm" style={{ color: "#ffffff" }}>
                   {" "}
                   (+${selectedPackage.bonusUsd} {isAr ? "مكافأة" : "bonus"}
                   ){" "}

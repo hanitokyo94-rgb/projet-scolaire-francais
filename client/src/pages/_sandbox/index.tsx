@@ -232,7 +232,7 @@ export default function SandboxPage() {
         <RuleCard
           title={t("welcome_rule")}
           subtitle={t("channels_general")}
-          badge={{ label: t("all_messages"), color: "#006bff" }}
+          badge={{ label: t("all_messages"), color: "#ffffff" }}
           enabled={ruleOn}
           onToggle={(v) => {
             setRuleOn(v);

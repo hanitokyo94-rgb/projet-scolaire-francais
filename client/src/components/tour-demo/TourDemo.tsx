@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, type CSSProperties } from "react";
 import { STEPS } from "./steps";
-const ORANGE = "#006bff";
+const ORANGE = "#ffffff";
 export function TourDemo({
   onClose,
   lang = "ar",

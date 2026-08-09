@@ -56,7 +56,7 @@ export default function App() {
         {" "}
         <NavigationProvider>
           {" "}
-          <AppContent />{" "}
+          <AppContent />
         </NavigationProvider>{" "}
         <Toaster />{" "}
       </TooltipProvider>{" "}
