@@ -44,7 +44,7 @@ export function CapabilitiesTab({
       sublabel: "AI Chat",
       count: categoryCounts.aiChat,
       total: totalActions,
-      color: "#006bff",
+      color: "#ffffff",
       spark: rawChart.slice(-8).map((x: any) => x.agent_uses || 0),
       detail: `${categoryCounts.aiChat} محادثة`,
     },

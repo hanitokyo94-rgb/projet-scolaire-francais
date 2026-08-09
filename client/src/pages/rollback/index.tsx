@@ -277,7 +277,7 @@ export default function RollbackServer() {
                 <Button
                   onClick={handleImportBackup}
                   className="w-full rounded-xl h-11 font-semibold text-white"
-                  style={{ background: "#006bff" }}
+                  style={{ background: "#ffffff" }}
                 >
                   {" "}
                   {t.importCode}{" "}

@@ -218,7 +218,7 @@ export function RestoreDialog({
             onClick={onRestore}
             disabled={isLoading}
             className="w-full h-12 rounded-2xl font-bold text-sm transition-all active:scale-95 text-white"
-            style={{ background: "#006bff" }}
+            style={{ background: "#ffffff" }}
           >
             {" "}
             {isLoading ? (

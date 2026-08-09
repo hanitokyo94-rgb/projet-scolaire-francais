@@ -1,4 +1,4 @@
-export const O = "#006bff";
+export const O = "#ffffff";
 
 export type { AutoRoleConfig, GuildRole as Role, InviteRoleRule as InviteRule } from "@/types/config";
 

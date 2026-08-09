@@ -75,7 +75,7 @@ export default function LogsPage() {
     if (act.includes("protection"))
       return <Shield className="w-[18px] h-[18px] text-emerald-500 shrink-0" />;
     if (act.includes("welcome"))
-      return <Users className="w-[18px] h-[18px] text-blue-500 shrink-0" />;
+      return <Users className="w-[18px] h-[18px] text-gray-500 shrink-0" />;
     if (act.includes("character"))
       return (
         <Sparkles className="w-[18px] h-[18px] text-purple-500 shrink-0" />

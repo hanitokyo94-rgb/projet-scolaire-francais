@@ -66,7 +66,7 @@ const BRAND = "hsl(var(--brand))";
 const ORANGE = BRAND;
 // Hex equivalent of --brand (215 100% 50%) for SVG fill/stroke with alpha suffixes
 // e.g. `${ORANGE_HEX}40`. Keep in sync with index.css --brand.
-const ORANGE_HEX = "#006BFF";
+const ORANGE_HEX = "#ffffff";
 const YOUTUBE = "#FF0000";
 
 
@@ -120,6 +120,7 @@ function useSidebarTheme() {
   }, []);
   
   return {
+    isDark,
     bg: isDark ? "hsl(0 0% 4%)" : "hsl(0 0% 98%)",
     surface: isDark ? "hsl(0 0% 8%)" : "hsl(0 0% 100%)",
     surfaceHover: isDark ? "hsl(0 0% 10%)" : "hsl(0 0% 96%)",
@@ -713,15 +714,12 @@ function NavGroup({
         <button
           className="w-full flex items-center gap-2 px-2 py-2 rounded-xl transition-all duration-200 relative group"
           style={{
-            background: anyChildActive 
-              ? "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%)" 
-              : "transparent",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
+            background: anyChildActive ? "rgba(255,255,255,0.08)" : "transparent",
+
             color: anyChildActive ? "#ffffff" : theme.text,
           }}
-          onMouseEnter={(e) => { if (!anyChildActive) (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.06)"; }}
-          onMouseLeave={(e) => { if (!anyChildActive) (e.currentTarget as HTMLElement).style.background = "transparent"; }}
+          onMouseEnter={(e) => { if (!anyChildActive) e.currentTarget.style.background = "rgba(255,255,255,0.05)"; }}
+          onMouseLeave={(e) => { if (!anyChildActive) e.currentTarget.style.background = "transparent"; }}
         >
           <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-lg" style={{ color: anyChildActive ? "#ffffff" : theme.muted }}>
             {Icon({ active: anyChildActive })}
@@ -729,45 +727,50 @@ function NavGroup({
           <span className="text-[11px] font-medium tracking-[-0.01em] truncate flex-1 text-left" style={{ color: anyChildActive ? "#ffffff" : theme.text }}>
             {entry.title}
           </span>
-          <ChevronDown className="w-3 h-3 flex-shrink-0 transition-transform duration-300" style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)", color: theme.muted }} />
+          <svg 
+            className="w-3 h-3 flex-shrink-0 transition-transform duration-200" 
+            viewBox="0 0 24 24" 
+            fill="none" 
+            stroke={theme.muted}
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ transform: open ? "rotate(90deg)" : "rotate(0deg)" }}
+          >
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
         </button>
       </CollapsibleTrigger>
       <CollapsibleContent className="overflow-hidden">
-        <div className="ps-3 pt-0.5 space-y-0.5">
+        <div className="relative ml-5 pl-4 space-y-0 mt-0.5">
+          {/* Vertical line */}
+          <div 
+            className="absolute left-[6px] top-0 bottom-1 w-[1px]" 
+            style={{ background: "rgba(255,255,255,0.08)" }}
+          />
           {children.map((child) => (
-            <NavItem
-              key={child.title}
-              icon={child.icon}
-              label={child.title}
-              href={child.url}
-              active={isSectionActive(child.url, location, search)}
-              disabled={child.disabled}
-              theme={theme}
-            />
+            <div 
+              key={child.title} 
+              className="relative py-[2px] flex items-center"
+            >
+              {/* Horizontal connector */}
+              <div 
+                className="absolute left-[6px] top-1/2 w-2 h-[1px] -translate-y-1/2" 
+                style={{ background: "rgba(255,255,255,0.08)" }}
+              />
+              <div className="pl-2.5 flex-1">
+                <NavItem
+                  icon={child.icon}
+                  label={child.title}
+                  href={child.url}
+                  active={isSectionActive(child.url, location, search)}
+                  disabled={child.disabled}
+                  theme={theme}
+                />
+              </div>
+            </div>
           ))}
           
-          {/* Chat Input - iOS Glass Style */}
-          <button
-            onClick={onOpenChat}
-            className="w-full flex items-center gap-2 px-2 py-2 rounded-xl mt-1 transition-all duration-200"
-            style={{
-              background: "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)",
-              backdropFilter: "blur(16px)",
-              WebkitBackdropFilter: "blur(16px)",
-              border: "1px solid rgba(255,255,255,0.08)",
-            }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%)"; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)"; }}
-          >
-            <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-lg" style={{ color: theme.muted }}>
-              <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
-                <path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.936 1.444 5.544 3.7 7.254V22l4.072-2.244c.863.238 1.772.366 2.728.366 5.523 0 10-4.145 10-9.243S17.523 2 12 2z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </span>
-            <span className="text-[11px] font-medium tracking-[-0.01em] truncate flex-1 text-left" style={{ color: theme.text }}>
-              Chat
-            </span>
-          </button>
         </div>
       </CollapsibleContent>
     </Collapsible>
@@ -825,37 +828,44 @@ function AccordionCategory({
           {category}
         </span>
         <ChevronDown
-          className="w-3 h-3 flex-shrink-0 transition-transform duration-300"
+          className="w-3 h-3 flex-shrink-0 transition-transform duration-200"
           style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)" }}
         />
       </button>
 
-      {/* Animated items */}
+      {/* Animated items - collapse from top */}
       <div
         ref={contentRef}
-        className="overflow-hidden transition-all duration-300 ease-in-out"
-        style={{ maxHeight: height === undefined ? "none" : `${height}px`, opacity: height === 0 ? 0 : 1 }}
+        className="overflow-hidden"
+        style={{ 
+          display: "grid",
+          gridTemplateRows: height === 0 ? "0fr" : "1fr",
+          transition: "grid-template-rows 0.2s ease-out, opacity 0.15s ease-out",
+          opacity: height === 0 ? 0 : 1,
+        }}
       >
-        <div className="space-y-0.5 pt-0.5">
-          {items.map(item =>
-            item.children && item.children.length > 0 ? (
-              <NavGroup key={item.title} entry={item} location={location} search={search} theme={theme} onOpenChat={onOpenChat} />
-            ) : (
-          <NavItem
-                key={item.title}
-                icon={item.icon}
-                label={item.title}
-                href={item.url}
-                active={
-                  item.section
-                    ? isSectionActive(item.url, location, search)
-                    : isLeafActive(item.url, location)
-                }
-                disabled={item.disabled}
-                theme={theme}
-              />
-            )
-          )}
+        <div className="min-h-0">
+          <div className="space-y-0.5 pt-0.5">
+            {items.map(item =>
+              item.children && item.children.length > 0 ? (
+                <NavGroup key={item.title} entry={item} location={location} search={search} theme={theme} onOpenChat={onOpenChat} />
+              ) : (
+                <NavItem
+                  key={item.title}
+                  icon={item.icon}
+                  label={item.title}
+                  href={item.url}
+                  active={
+                    item.section
+                      ? isSectionActive(item.url, location, search)
+                      : isLeafActive(item.url, location)
+                  }
+                  disabled={item.disabled}
+                  theme={theme}
+                />
+              )
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -1008,7 +1018,7 @@ function ServerSelector({
           {currentLabel}
         </span>
         <ChevronDown
-          className="w-4 h-4 flex-shrink-0 transition-transform duration-300"
+          className="w-4 h-4 flex-shrink-0 transition-transform duration-200"
           style={{ color: theme.muted, transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
         />
       </button>
@@ -1430,8 +1440,12 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
   return (
     <>
     <aside
-      className="flex flex-col h-full w-64 select-none overflow-hidden transition-colors duration-300"
-      style={{ background: theme.bg, borderRight: `1.5px solid ${theme.border}` }}
+      className="flex flex-col h-full w-64 select-none overflow-hidden my-3 mr-3 rounded-r-3xl"
+      style={{ 
+        background: "linear-gradient(180deg, #1a1a1a 0%, #141414 100%)",
+        border: "1px solid rgba(255,255,255,0.06)",
+        borderLeft: "none",
+      }}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       {/* ── Banner + Avatar ── */}
@@ -1456,17 +1470,13 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
           <div className="absolute top-2 right-2 flex gap-1 z-20 items-center">
               <button
                 onClick={() => setShowSettings(true)}
-                className="w-8 h-8 rounded-full flex items-center justify-center transition-all backdrop-blur-md"
-                style={{ 
-                  background: "rgba(255,255,255,0.2)",
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.3)"
-                }}
+                className="w-8 h-8 rounded-full flex items-center justify-center transition-all"
                 title="Settings"
               >
-                <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="white" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="4" y1="6" x2="20" y2="6"/>
-                  <line x1="4" y1="12" x2="20" y2="12"/>
-                  <line x1="4" y1="18" x2="20" y2="18"/>
+                <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="white" strokeWidth={2} strokeLinecap="round">
+                  <line x1="6" y1="4" x2="6" y2="20"/>
+                  <line x1="12" y1="4" x2="12" y2="20"/>
+                  <line x1="18" y1="4" x2="18" y2="20"/>
                 </svg>
               </button>
           </div>
@@ -1475,12 +1485,7 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
         {/* Avatar - Inside glass banner */}
         <div className="absolute -bottom-8 left-4">
           <div
-            className="rounded-2xl p-[3px] transition-colors duration-300"
-            style={{ 
-              background: "linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)", 
-              boxShadow: "0 4px 20px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)",
-              backdropFilter: "blur(8px)"
-            }}
+            className="rounded-2xl p-[3px]"
           >
             <Avatar className="w-14 h-14 rounded-xl">
               {displayAvatar ? (
@@ -1499,10 +1504,10 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
 
       {/* ── User Info - Outside banner ── */}
       <div className="pt-10 px-4 pb-3">
-        <p className="text-sm font-bold truncate transition-colors duration-300" style={{ color: theme.text }}>
+        <p className="text-sm font-bold truncate transition-colors duration-200" style={{ color: theme.text }}>
           {displayName}
         </p>
-        <p className="text-[11px] mt-0.5 transition-colors duration-300" style={{ color: theme.muted }}>
+        <p className="text-[11px] mt-0.5 transition-colors duration-200" style={{ color: theme.muted }}>
           {displayTag}
         </p>
       </div>
@@ -1559,7 +1564,7 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
 
       {/* ── Footer ── */}
       <div
-        className="flex-shrink-0 px-2 pb-4 pt-1 transition-colors duration-300"
+        className="flex-shrink-0 px-2 pb-4 pt-1 transition-colors duration-200"
       >
         <button
           onClick={handleLogout}

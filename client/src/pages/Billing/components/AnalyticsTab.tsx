@@ -41,7 +41,7 @@ export function AnalyticsTab() {
     return (
       <div className="flex justify-center py-20">
         {" "}
-        <div className="w-8 h-8 border-4 border-t-[#006bff] border-gray-200 rounded-full animate-spin" />{" "}
+        <div className="w-8 h-8 border-4 border-t-[#ffffff] border-gray-200 rounded-full animate-spin" />{" "}
       </div>
     );
   }
@@ -54,14 +54,14 @@ export function AnalyticsTab() {
     );
   }
   const typeColors: Record<string, string> = {
-    ai_call: "#006bff",
+    ai_call: "#ffffff",
     image_gen: "#F59E0B",
     action: "#10B981",
     voice: "#3B82F6",
   };
   const providerColors: Record<string, string> = {
     OpenAI: "#10B981",
-    Anthropic: "#006bff",
+    Anthropic: "#ffffff",
     Google: "#3B82F6",
     Flux: "#F59E0B",
     Meta: "#8B5CF6",
@@ -183,9 +183,9 @@ export function AnalyticsTab() {
         {" "}
         <div className="flex items-center gap-3 mb-4">
           {" "}
-          <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-gray-500/10 flex items-center justify-center">
             {" "}
-            <Cpu className="w-5 h-5 text-blue-400" />{" "}
+            <Cpu className="w-5 h-5 text-gray-400" />{" "}
           </div>{" "}
           <div>
             {" "}
@@ -383,7 +383,7 @@ export function AnalyticsTab() {
           {" "}
           <div className="flex items-center gap-2 mb-2">
             {" "}
-            <BarChart3 className="w-4 h-4 text-blue-400" />{" "}
+            <BarChart3 className="w-4 h-4 text-gray-400" />{" "}
             <span className="text-xs font-medium" style={{ color: colors.sub }}>
               {" "}
               {t("avg_costop")}{" "}

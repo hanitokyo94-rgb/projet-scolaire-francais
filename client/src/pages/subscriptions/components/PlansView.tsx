@@ -30,8 +30,8 @@ export function PlansView({
   const getPlanColor = (code: string) => {
     const c = code.toLowerCase();
     if (c.includes("max")) return "#7c3aed";
-    if (c.includes("pro") || c.includes("monthly")) return "#006bff";
-    if (c.includes("trial")) return "#3b82f6";
+    if (c.includes("pro") || c.includes("monthly")) return "#ffffff";
+    if (c.includes("trial")) return "#9ca3af";
     return "#6b7280";
   };
   return (
@@ -100,7 +100,7 @@ export function PlansView({
       {plansLoading ? (
         <div className="flex justify-center py-20">
           {" "}
-          <div className="w-8 h-8 border-4 border-t-[#006bff] border-gray-200 rounded-full animate-spin" />{" "}
+          <div className="w-8 h-8 border-4 border-t-[#ffffff] border-gray-200 rounded-full animate-spin" />{" "}
         </div>
       ) : plans.length === 0 ? (
         <div className="text-center py-16" style={{ color: colors.sub }}>

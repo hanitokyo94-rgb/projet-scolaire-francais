@@ -332,7 +332,7 @@ export default function TempVoicePage() {
     <PageShell>
       {/* Top Page Header */}
       <PageHeader
-        icon={<Mic className="w-5 h-5 text-blue-500" />}
+        icon={<Mic className="w-5 h-5 text-gray-500" />}
         title="Temp Voice"
         description="Configure temporary voice channels for your server"
         actions={
@@ -377,7 +377,7 @@ export default function TempVoicePage() {
               <Button
                 onClick={() => setIsCreateModalOpen(true)}
                 disabled={readOnly}
-                className="bg-[#006bff] hover:bg-[#0052cc] text-white font-medium px-4 py-2 rounded-xl text-sm transition-all shadow-md flex items-center gap-2"
+                className="bg-[#ffffff] hover:bg-[#0052cc] text-white font-medium px-4 py-2 rounded-xl text-sm transition-all shadow-md flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
                 Create Channel
@@ -399,7 +399,7 @@ export default function TempVoicePage() {
                   {s.joinToCreateChannelId ? (
                     <tr className="hover:bg-white/[0.02] transition-colors">
                       <td className="py-4 px-4 font-medium text-white flex items-center gap-2">
-                        <Volume2 className="w-4 h-4 text-blue-400" />
+                        <Volume2 className="w-4 h-4 text-gray-400" />
                         {voiceChannels.find((c) => c.id === s.joinToCreateChannelId)
                           ?.name || "Join To Create"}
                       </td>
@@ -537,7 +537,7 @@ export default function TempVoicePage() {
                 <Button
                   onClick={handleSendInterface}
                   disabled={sendingPanel || readOnly}
-                  className="w-full bg-[#006bff] hover:bg-[#0052cc] text-white font-medium py-2.5 rounded-xl transition-all flex items-center justify-center gap-2"
+                  className="w-full bg-[#ffffff] hover:bg-[#0052cc] text-white font-medium py-2.5 rounded-xl transition-all flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
                   {sendingPanel ? "Sending..." : "Send"}
@@ -586,7 +586,7 @@ export default function TempVoicePage() {
               <Input
                 value={newChannelName}
                 onChange={(e) => setNewChannelName(e.target.value)}
-                className="bg-[#111214] border-[#26282e] text-white text-sm focus:border-[#006bff] rounded-xl"
+                className="bg-[#111214] border-[#26282e] text-white text-sm focus:border-[#ffffff] rounded-xl"
               />
             </div>
 
@@ -597,7 +597,7 @@ export default function TempVoicePage() {
               <Input
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
-                className="bg-[#111214] border-[#26282e] text-white text-sm focus:border-[#006bff] rounded-xl"
+                className="bg-[#111214] border-[#26282e] text-white text-sm focus:border-[#ffffff] rounded-xl"
               />
             </div>
 
@@ -632,7 +632,7 @@ export default function TempVoicePage() {
             </Button>
             <Button
               onClick={handleCreateChannelSubmit}
-              className="bg-[#006bff] hover:bg-[#0052cc] text-white font-medium rounded-xl px-5"
+              className="bg-[#ffffff] hover:bg-[#0052cc] text-white font-medium rounded-xl px-5"
             >
               Create Channel
             </Button>
@@ -663,7 +663,7 @@ export default function TempVoicePage() {
                 onCheckedChange={(v) =>
                   setBtnForm((p) => ({ ...p, enabled: !v }))
                 }
-                className="data-[state=checked]:bg-[#006bff]"
+                className="data-[state=checked]:bg-[#ffffff]"
               />
             </div>
 
@@ -675,7 +675,7 @@ export default function TempVoicePage() {
                 onCheckedChange={(v) =>
                   setBtnForm((p) => ({ ...p, showText: v }))
                 }
-                className="data-[state=checked]:bg-[#006bff]"
+                className="data-[state=checked]:bg-[#ffffff]"
               />
             </div>
 
@@ -728,7 +728,7 @@ export default function TempVoicePage() {
                 onChange={(e) =>
                   setBtnForm((p) => ({ ...p, label: e.target.value }))
                 }
-                className="bg-[#111214] border-[#26282e] text-white text-sm focus:border-[#006bff] rounded-xl"
+                className="bg-[#111214] border-[#26282e] text-white text-sm focus:border-[#ffffff] rounded-xl"
               />
               <div className="text-right text-[10px] text-zinc-500 mt-1">
                 {btnForm.label.length}/20
@@ -746,7 +746,7 @@ export default function TempVoicePage() {
             </Button>
             <Button
               onClick={handleSaveButtonModal}
-              className="bg-[#006bff] hover:bg-[#0052cc] text-white font-medium rounded-xl px-5"
+              className="bg-[#ffffff] hover:bg-[#0052cc] text-white font-medium rounded-xl px-5"
             >
               Save
             </Button>

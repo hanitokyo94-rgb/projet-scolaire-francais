@@ -42,7 +42,7 @@ export default function TicketOverview({ lang, colors, stats, loadingStats, onBa
             <div className="grid grid-cols-2 gap-3">
               {[
                 { icon: <Ticket className="w-5 h-5" />, label: _("التذاكر المفتوحة", "Open Tickets", "Tickets Ouverts"), value: stats?.totalOpen ?? 0, color: "#f97316" },
-                { icon: <BarChart3 className="w-5 h-5" />, label: _("اللوحات", "Panels", "Panels"), value: stats?.panelCount ?? 0, color: "#3b82f6" },
+                { icon: <BarChart3 className="w-5 h-5" />, label: _("اللوحات", "Panels", "Panels"), value: stats?.panelCount ?? 0, color: "#9ca3af" },
               ].map((item, i) => (
                 <div key={i} className="p-5 rounded-2xl space-y-3" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${lang === "ar" ? "mr-auto" : ""}`} style={{ background: `${item.color}18`, color: item.color }}>

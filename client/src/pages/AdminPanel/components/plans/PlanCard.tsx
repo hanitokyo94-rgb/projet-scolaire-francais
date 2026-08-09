@@ -15,7 +15,7 @@ export function PlanCard({ plan, onEdit }: PlanCardProps) {
     const c = code.toLowerCase();
     if (c.includes("max")) return "#7c3aed";
     if (c.includes("pro") || c.includes("monthly")) return "#E8380D";
-    if (c.includes("trial")) return "#3b82f6";
+    if (c.includes("trial")) return "#9ca3af";
     return "#6b7280";
   };
   return (

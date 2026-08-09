@@ -64,7 +64,7 @@ export function BillingConfigTab() {
             {" "}
             <div className="flex items-center gap-2 mb-2">
               {" "}
-              <Globe size={16} className="text-blue-400" />{" "}
+              <Globe size={16} className="text-gray-400" />{" "}
               <h5 className="text-sm font-semibold text-[var(--ap-text)]">
                 Currency Settings
               </h5>{" "}
@@ -163,9 +163,9 @@ export function BillingConfigTab() {
             </div>{" "}
           </div>{" "}
         </div>{" "}
-        <div className="mt-5 p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+        <div className="mt-5 p-3 rounded-lg bg-gray-500/10 border border-gray-500/20">
           {" "}
-          <p className="text-xs text-blue-300">
+          <p className="text-xs text-gray-300">
             {" "}
             <strong>Edit via database:</strong>{" "}
             <code className="text-[10px] bg-black/30 px-1 rounded">

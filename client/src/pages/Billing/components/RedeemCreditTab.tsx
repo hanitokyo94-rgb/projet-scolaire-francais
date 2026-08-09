@@ -90,7 +90,7 @@ export function RedeemCreditTab() {
           style={{ background: "rgba(0,107,255,0.12)" }}
         >
           {" "}
-          <Gift className="w-8 h-8" style={{ color: "#006bff" }} />{" "}
+          <Gift className="w-8 h-8" style={{ color: "#ffffff" }} />{" "}
         </div>{" "}
         <h3 className="text-lg font-bold mb-2" style={{ color: colors.text }}>
           {" "}
@@ -121,7 +121,7 @@ export function RedeemCreditTab() {
             onClick={handleRedeem}
             disabled={redeeming || !code.trim()}
             className="w-full px-6 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ background: "#006bff", color: "#fff" }}
+            style={{ background: "#ffffff", color: "#fff" }}
           >
             {" "}
             {redeeming ? (

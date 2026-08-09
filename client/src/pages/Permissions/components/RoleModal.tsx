@@ -224,7 +224,7 @@ export function RoleModal({
                           key={s.id}
                           onClick={() => toggle(s.id)}
                           disabled={locked}
-                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-left transition-all ${checked ? "bg-[#006bff]/10 border border-[#006bff]/20 text-[#006bff]" : "border border-transparent hover:bg-muted/50"}`}
+                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-left transition-all ${checked ? "bg-[#ffffff]/10 border border-[#ffffff]/20 text-[#ffffff]" : "border border-transparent hover:bg-muted/50"}`}
                           style={{
                             background: checked ? undefined : colors.card,
                             borderColor: checked ? undefined : colors.border,
@@ -235,7 +235,7 @@ export function RoleModal({
                           {" "}
                           {getScopeIcon(
                             s.icon,
-                            `w-4 h-4 shrink-0 ${checked ? "text-[#006bff]" : ""}`,
+                            `w-4 h-4 shrink-0 ${checked ? "text-[#ffffff]" : ""}`,
                           )}{" "}
                           <span className="truncate flex-1">
                             {" "}
@@ -245,7 +245,7 @@ export function RoleModal({
                           <span
                             className="w-4 h-4 rounded-md flex items-center justify-center shrink-0"
                             style={{
-                              background: checked ? "#006bff" : "transparent",
+                              background: checked ? "#ffffff" : "transparent",
                               border: checked
                                 ? "none"
                                 : `1.5px solid ${colors.border}`,
@@ -282,7 +282,7 @@ export function RoleModal({
           onClick={save}
           disabled={saving}
           className="flex-1 py-2.5 rounded-xl text-[13px] font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50"
-          style={{ background: "#006bff" }}
+          style={{ background: "#ffffff" }}
         >
           {" "}
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}{" "}

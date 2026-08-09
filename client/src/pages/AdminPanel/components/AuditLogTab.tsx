@@ -27,7 +27,7 @@ export function AuditLogTab() {
   const actionColor: Record<string, string> = {
     ban_user: "text-red-400 bg-red-400/10",
     unban_user: "text-emerald-400 bg-emerald-400/10",
-    update_guild_config: "text-blue-400 bg-blue-400/10",
+    update_guild_config: "text-gray-400 bg-gray-400/10",
     bot_restart: "text-amber-400 bg-amber-400/10",
   };
   if (isLoading) {

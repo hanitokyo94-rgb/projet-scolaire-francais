@@ -107,7 +107,7 @@ export function TRow({
       <Switch
         checked={checked}
         onCheckedChange={onChange}
-        className="data-[state=checked]:bg-[#006bff] shrink-0 ml-3 rtl:mr-3 rtl:ml-0"
+        className="data-[state=checked]:bg-[#ffffff] shrink-0 ml-3 rtl:mr-3 rtl:ml-0"
         onClick={(e) => e.stopPropagation()}
       />{" "}
     </div>
@@ -116,7 +116,7 @@ export function TRow({
 export function Inp({ ...props }: any) {
   return (
     <input
-      className="w-full h-10 rounded-xl px-3.5 text-sm outline-none transition-all focus:ring-2 focus:ring-[#006bff]/20 focus:border-[#006bff]/40"
+      className="w-full h-10 rounded-xl px-3.5 text-sm outline-none transition-all focus:ring-2 focus:ring-[#ffffff]/20 focus:border-[#ffffff]/40"
       {...props}
     />
   );
@@ -124,7 +124,7 @@ export function Inp({ ...props }: any) {
 export function TA({ ...props }: any) {
   return (
     <textarea
-      className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none resize-none transition-all focus:ring-2 focus:ring-[#006bff]/20 focus:border-[#006bff]/40"
+      className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none resize-none transition-all focus:ring-2 focus:ring-[#ffffff]/20 focus:border-[#ffffff]/40"
       {...props}
     />
   );
@@ -190,7 +190,7 @@ export function Vars({
         <code
           key={v}
           onClick={() => onSelect?.(v)}
-          className="px-1.5 py-0.5 rounded-md font-mono text-[9px] cursor-pointer hover:bg-[#006bff]/20 active:scale-95 transition-all select-none"
+          className="px-1.5 py-0.5 rounded-md font-mono text-[9px] cursor-pointer hover:bg-[#ffffff]/20 active:scale-95 transition-all select-none"
           style={{ background: `${O}10`, color: O }}
         >
           {v}
@@ -235,7 +235,7 @@ export function EP({
         style={{ zIndex: 10 }}
       >
         {" "}
-        <span className="text-[8px] font-bold tracking-wide uppercase px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500 dark:bg-blue-400/20 dark:text-blue-400">
+        <span className="text-[8px] font-bold tracking-wide uppercase px-1.5 py-0.5 rounded bg-gray-500/10 text-gray-500 dark:bg-gray-400/20 dark:text-gray-400">
           Components V2
         </span>{" "}
       </div>{" "}
@@ -325,7 +325,7 @@ export function CP({
 }) {
   return (
     <div
-      className="flex items-center gap-2 h-10 px-3 rounded-xl transition-all focus-within:ring-2 focus-within:ring-[#006bff]/20"
+      className="flex items-center gap-2 h-10 px-3 rounded-xl transition-all focus-within:ring-2 focus-within:ring-[#ffffff]/20"
       style={{
         background: "hsl(var(--background))",
         border: "1px solid hsl(var(--card-border))",

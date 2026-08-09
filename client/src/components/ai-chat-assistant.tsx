@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { PanelLeft, X, Server } from "lucide-react";
+import { PanelLeft, X, Server, Sparkles } from "lucide-react";
 import droxLogo from "../pages/drox.png";
 import { ChatProvider, useChat } from "./chat-assistant/chat-context";
 import { ChatMessagesList } from "./chat-assistant/ChatMessagesList";
@@ -93,96 +93,78 @@ function AiChatAssistantContent({
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("mouseup", handleMouseUp);
   };
+  const [isExpanded, setIsExpanded] = useState(true);
+
+  useEffect(() => {
+    if (!isOpen) {
+      const timer = setTimeout(() => setIsExpanded(false), 3000);
+      return () => clearTimeout(timer);
+    } else {
+      setIsExpanded(true);
+    }
+  }, [isOpen]);
+
   return (
     <>
-      {/* AI Input - Glassmorphism with animated text */}
+      {/* AI Input - Minimal Style */}
       {!isOpen && (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
-          transition={{ duration: 0.25, ease: "easeOut" }}
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[420px] z-[100]"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="fixed bottom-5 right-5 z-[100]"
         >
-          <div 
-            onClick={toggleOpen}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            className="relative cursor-pointer group"
-          >
-            {/* Pure Glassmorphism Input Bar */}
-            <div className="relative px-5 py-4 rounded-2xl overflow-hidden"
-              style={{
-                background: "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%)",
-                backdropFilter: "blur(24px)",
-                WebkitBackdropFilter: "blur(24px)",
-                border: "1px solid rgba(255,255,255,0.15)",
-                boxShadow: "0 8px 40px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.2)",
-              }}
+          {isExpanded ? (
+            /* Expanded - Simple text bar */
+            <motion.div
+              initial={{ width: "auto" }}
+              animate={{ width: "auto" }}
+              onClick={toggleOpen}
+              className="cursor-pointer flex items-center gap-2 bg-[#2A2A2A] rounded-full px-4 py-2.5 border border-[#3A3A3A] hover:border-[#4A4A4A] transition-all"
             >
-              {/* Subtle white border on hover */}
-              <div 
-                className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                style={{
-                  border: "1px solid rgba(255,255,255,0.25)",
-                }}
-              />
-              
-              <div className="relative flex items-center justify-center gap-3">
-                {/* Animated Text */}
-                <div className="flex-1 text-center">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={flipIdx}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.3, ease: "easeOut" }}
-                      className="text-sm font-medium text-white/80"
-                    >
-                      {flipTexts[flipIdx]}
-                    </motion.span>
-                  </AnimatePresence>
-                </div>
-                
-                {/* White sparkle indicator */}
-                <motion.div
-                  animate={{ 
-                    scale: [1, 1.2, 1],
-                    opacity: [0.4, 0.8, 0.4]
-                  }}
-                  transition={{ 
-                    duration: 2,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                  className="w-2 h-2 rounded-full bg-white/60 shrink-0"
-                />
-              </div>
-            </div>
-            
-            {/* Subtle hint */}
-            <div className="absolute -bottom-5 left-0 right-0 text-center text-[10px] text-white/40">
-              {lang === "ar" ? "اضغط للدردشة مع الذكاء" : "Click to chat with AI"}
-            </div>
-          </div>
+              <Sparkles className="w-4 h-4 text-[#9AA0A6] shrink-0" />
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={flipIdx}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className="text-xs text-[#9AA0A6] whitespace-nowrap"
+                >
+                  {flipTexts[flipIdx]}
+                </motion.span>
+              </AnimatePresence>
+            </motion.div>
+          ) : (
+            /* Collapsed - Just icon */
+            <motion.button
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={toggleOpen}
+              className="w-11 h-11 rounded-full bg-[#2A2A2A] border border-[#3A3A3A] flex items-center justify-center hover:border-[#4A4A4A] transition-all"
+            >
+              <Sparkles className="w-5 h-5 text-[#9AA0A6]" />
+            </motion.button>
+          )}
         </motion.div>
-      )}{" "}
+      )}
       <AnimatePresence>
-        {" "}
         {isOpen && (
           <div className="fixed inset-0 z-[200] pointer-events-none">
-            {" "}
-            {/* Mobile backdrop */}{" "}
+            {/* Mobile backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
-              className="absolute inset-0 bg-black/40 sm:hidden pointer-events-auto"
+              className="absolute inset-0 bg-black/50 sm:hidden pointer-events-auto"
               onClick={toggleOpen}
-            />{" "}
-            {/* Sidebar drawer */}{" "}
+            />
+            {/* Sidebar drawer - Gemini style */}
             <motion.div
               style={{ width: width }}
               initial={{ x: "100%" }}
@@ -193,98 +175,75 @@ function AiChatAssistantContent({
                   ? { duration: 0 }
                   : { type: "spring", damping: 28, stiffness: 260 }
               }
-              style={{width: width, background: "linear-gradient(180deg, rgba(30,30,35,0.92) 0%, rgba(25,25,30,0.95) 100%)", backdropFilter: "blur(40px)", WebkitBackdropFilter: "blur(40px)", borderLeft: "1px solid rgba(255,255,255,0.06)", boxShadow: "-20px 0 80px rgba(0,0,0,0.5), -10px 0 40px rgba(0,0,0,0.35), inset 1px 0 0 rgba(255,255,255,0.04)"}} className="fixed top-0 right-0 h-full max-w-full flex flex-col overflow-hidden z-[250] pointer-events-auto"
+              className="fixed top-0 right-0 h-full max-w-full flex flex-col overflow-hidden z-[250] pointer-events-auto bg-[#202124]"
             >
-              {" "}
-              {/* Resizing Handle */}{" "}
-              <div
-                className="absolute left-0 top-0 w-1.5 h-full cursor-ew-resize z-[300] hover:bg-white/10 active:bg-white/15 transition-colors"
-                onMouseDown={handleMouseDown}
-              />{" "}
-              {/* Main */}{" "}
-              <div className="flex-1 flex flex-col min-w-0 min-h-0">
-                {" "}
-                {/* Header */}{" "}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-card-border/30 shrink-0">
-                  {" "}
-                  <div className="flex items-center gap-3 min-w-0">
-                    {" "}
+              {/* Header */}
+              <div className="flex items-center justify-between px-4 py-3 border-b border-[#3C4043] shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <button
+                    onClick={() => setSessionsOpen(true)}
+                    className="p-1.5 rounded-full hover:bg-[#3C4043] transition-colors shrink-0 relative"
+                  >
+                    <PanelLeft className="w-5 h-5 text-[#9AA0A6]" />
+                    {sessions.length > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#8AB4F8]" />
+                    )}
+                  </button>
+                  <img
+                    src={droxLogo}
+                    alt=""
+                    className="w-8 h-8 rounded-lg shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-medium text-white truncate">
+                      Dorx AI Assistant
+                    </h2>
                     <button
                       onClick={() => setSessionsOpen(true)}
-                      className="p-1 rounded-md hover:bg-card-border/15 transition-colors shrink-0 relative"
+                      className="text-[11px] text-[#8AB4F8] hover:text-[#AECBFA] transition-colors text-left"
                     >
-                      {" "}
-                      <PanelLeft className="w-4 h-4 text-muted-foreground" />{" "}
-                      {sessions.length > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-orange-500" />
-                      )}{" "}
-                    </button>{" "}
-                    <img
-                      src={droxLogo}
-                      alt=""
-                      className="w-7 h-7 rounded-xl shrink-0"
-                    />{" "}
-                    <div className="min-w-0">
-                      {" "}
-                      <h2 className="text-sm font-semibold text-foreground truncate">
-                        Dashboard Agent
-                      </h2>{" "}
-                      <button
-                        onClick={() => setSessionsOpen(true)}
-                        className="text-[10px] text-orange-500/70 hover:text-orange-500 transition-colors text-left"
-                      >
-                        {" "}
-                        {sessions.length} session
-                        {sessions.length !== 1 ? "s" : ""}{" "}
-                      </button>{" "}
-                    </div>{" "}
-                  </div>{" "}
-                  <button
-                    onClick={toggleOpen}
-                    className="w-8 h-8 rounded-lg hover:bg-card-border/15 flex items-center justify-center transition-colors shrink-0"
-                  >
-                    {" "}
-                    <X className="w-4 h-4 text-muted-foreground" />{" "}
-                  </button>{" "}
-                </div>{" "}
-                {/* Messages List */}{" "}
-                <ChatMessagesList setInput={setInput} inputRef={inputRef} />{" "}
-                {/* Guild picker placeholder inside chat area */}{" "}
-                {showGuildPicker &&
-                  guildPickerGuilds.length > 0 &&
-                  messages.length === 0 && (
-                    <div className="px-4 pb-3">
-                      {" "}
-                      <div
-                        className="flex items-center gap-2 px-4 py-3 rounded-xl bg-background/50 border border-card-border/20 text-sm text-foreground cursor-pointer"
-                        onClick={() => setShowGuildPicker(false)}
-                      >
-                        {" "}
-                        <Server className="w-4 h-4 text-muted-foreground" />{" "}
-                        <span className="flex-1">
-                          Select a server to manage:
-                        </span>{" "}
-                        <span className="text-[11px] text-orange-500 font-medium">
-                          Choose
-                        </span>{" "}
-                      </div>{" "}
+                      {sessions.length} conversation{sessions.length !== 1 ? "s" : ""}
+                    </button>
+                  </div>
+                </div>
+                <button
+                  onClick={toggleOpen}
+                  className="w-8 h-8 rounded-full hover:bg-[#3C4043] flex items-center justify-center transition-colors"
+                >
+                  <X className="w-5 h-5 text-[#9AA0A6]" />
+                </button>
+              </div>
+              {/* Messages List */}
+              <ChatMessagesList setInput={setInput} inputRef={inputRef} />
+              {/* Guild picker placeholder inside chat area */}
+              {showGuildPicker &&
+                guildPickerGuilds.length > 0 &&
+                messages.length === 0 && (
+                  <div className="px-4 pb-3">
+                    <div
+                      className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[#303134] border border-[#5F6368] text-sm text-[#E8EAED] cursor-pointer hover:bg-[#3C4043] transition-colors"
+                      onClick={() => setShowGuildPicker(false)}
+                    >
+                      <Server className="w-4 h-4 text-[#9AA0A6]" />
+                      <span className="flex-1">Select a server to manage:</span>
+                      <span className="text-[11px] text-[#8AB4F8] font-medium">Choose</span>
                     </div>
-                  )}{" "}
-                {/* Input Area */} <ChatInputArea inputRef={inputRef} />{" "}
-              </div>{" "}
-            </motion.div>{" "}
+                  </div>
+                )}
+              {/* Input Area */}
+              <ChatInputArea inputRef={inputRef} />
+            </motion.div>
           </div>
-        )}{" "}
-      </AnimatePresence>{" "}
-      <AssistantSettings />{" "}
+        )}
+      </AnimatePresence>
+      <AssistantSettings />
     </>
   );
 }
 export default function AiChatAssistant(props: AiChatAssistantProps) {
   return (
     <ChatProvider>
-      {" "}
-      <AiChatAssistantContent {...props} />{" "}
+      <AiChatAssistantContent {...props} />
     </ChatProvider>
   );
 }

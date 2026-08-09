@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ChevronDown, Check } from "lucide-react";
 export const cl = (isDark: boolean, light: string, dark: string) =>
   isDark ? dark : light;
-export const ACCENT = "#006bff";
+export const ACCENT = "#ffffff";
 export function ToggleSwitch({
   enabled,
   onChange,
@@ -53,7 +53,7 @@ export function ColorSwatch({
           style={{
             background:
               "conic-gradient(red, yellow, lime, aqua, blue, magenta, red)",
-            border: selected ? "2px solid #006bff" : "2px solid transparent",
+            border: selected ? "2px solid #ffffff" : "2px solid transparent",
             boxShadow: selected ? "0 0 0 3px rgba(0,107,255,0.2)" : "none",
           }}
         >

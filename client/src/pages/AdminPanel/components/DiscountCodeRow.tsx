@@ -69,7 +69,7 @@ export function DiscountCodeRow({
             <div className="flex gap-2 mt-2 text-[10px]">
               {" "}
               {code.oncePerUser && (
-                <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                <span className="px-1.5 py-0.5 rounded bg-gray-500/10 text-gray-400 border border-gray-500/20">
                   {" "}
                   once/user{" "}
                 </span>

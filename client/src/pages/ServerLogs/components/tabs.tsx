@@ -216,10 +216,10 @@ export function HealthTab({ readOnly, t, healthStatus, isTesting, onTest, onExpo
         </div>
         <div className="p-5 rounded-2xl border border-card-border bg-card flex flex-col justify-between min-h-[160px]">
           <div>
-            <h3 className="font-bold text-foreground flex items-center gap-2"><FileDown className="w-5 h-5 text-blue-500" />{t.health.export}</h3>
+            <h3 className="font-bold text-foreground flex items-center gap-2"><FileDown className="w-5 h-5 text-gray-500" />{t.health.export}</h3>
             <p className="text-xs text-muted-foreground mt-2">{t.health.exportDesc}</p>
           </div>
-          <Button onClick={onExport} className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold w-full mt-4">{t.health.export}</Button>
+          <Button onClick={onExport} className="bg-gray-600 hover:bg-gray-700 text-white rounded-xl font-bold w-full mt-4">{t.health.export}</Button>
         </div>
         <div className="p-5 rounded-2xl border border-card-border bg-card flex flex-col justify-between min-h-[160px]">
           <div>
