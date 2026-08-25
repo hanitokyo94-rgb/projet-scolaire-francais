@@ -28,40 +28,48 @@ export function UpgradeRequiredModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[3px]"
+        className="fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-[6px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upgrade-required-title"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="relative w-full max-w-[430px] overflow-hidden rounded-[28px] border p-1"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
         style={{
-          borderColor: colors.border,
-          background: isDark ? "#24262b" : "#f4f4f5",
+          background: isDark ? "rgba(7, 9, 14, 0.46)" : "rgba(255, 255, 255, 0.26)",
+        }}
+      >
+      <div
+        className="relative w-full max-w-[430px] overflow-hidden rounded-[28px] border"
+        style={{
+          borderColor: isDark ? "rgba(255,255,255,0.42)" : "rgba(20,24,32,0.24)",
+          backgroundImage: "url('/upgrade-glass-background.webp')",
+          backgroundPosition: "center",
+          backgroundSize: "cover",
           boxShadow: isDark
             ? "0 24px 80px rgba(0,0,0,0.46)"
             : "0 24px 80px rgba(30,34,40,0.18)",
+          backdropFilter: "blur(18px) saturate(1.12)",
+          WebkitBackdropFilter: "blur(18px) saturate(1.12)",
         }}
         dir={isAr ? "rtl" : "ltr"}
       >
         <div
-          className="relative overflow-hidden rounded-[23px] px-6 py-7 sm:px-8 sm:py-9"
+          className="relative overflow-hidden rounded-[27px] px-6 py-7 sm:px-8 sm:py-9"
           style={{
-            background: isDark ? "#303238" : "#fafafa",
+            background: isDark ? "rgba(12, 15, 22, 0.48)" : "rgba(255, 255, 255, 0.30)",
+            border: `1px solid ${isDark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.62)"}`,
             color: colors.text,
+            backdropFilter: "blur(14px) saturate(1.08)",
+            WebkitBackdropFilter: "blur(14px) saturate(1.08)",
           }}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-80"
+            className="pointer-events-none absolute inset-0 opacity-35"
             style={{
-              background: isDark
-                ? "radial-gradient(circle at 8% 8%, rgba(109,150,255,0.28), transparent 34%), radial-gradient(circle at 90% 12%, rgba(247,180,116,0.19), transparent 30%), radial-gradient(circle at 58% 110%, rgba(86,209,188,0.18), transparent 42%)"
-                : "radial-gradient(circle at 8% 8%, rgba(109,150,255,0.22), transparent 34%), radial-gradient(circle at 90% 12%, rgba(247,180,116,0.23), transparent 30%), radial-gradient(circle at 58% 110%, rgba(86,209,188,0.18), transparent 42%)",
-              filter: "blur(24px)",
+              background: "linear-gradient(135deg, rgba(255,255,255,0.26), transparent 46%, rgba(255,255,255,0.08))",
+              mixBlendMode: isDark ? "screen" : "normal",
             }}
           />
           <div className="relative space-y-6">
@@ -105,7 +113,7 @@ export function UpgradeRequiredModal({
                 style={{
                   borderColor: colors.border,
                   color: colors.text,
-                  background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)",
+                  background: isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.22)",
                 }}
               >
                 {isAr ? "لاحقًا" : "Not now"}
