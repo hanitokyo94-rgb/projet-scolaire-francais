@@ -76,7 +76,7 @@ export function ReplyRuleModal({ initial, channels, roles, onSave, onCancel }: {
           <EmbedEditor
             value={{ content: "", authorName: "", title: rule.embedTitle || "", description: rule.embedDescription || "", color: rule.embedColor || "#5865F2", thumbnailUrl: "", imageUrl: rule.imageUrl || "", footerText: "", showTimestamp: false, fields: [], isComponentsV2: rule.isComponentsV2 !== false }}
             onChange={(v) => patch({ embedTitle: v.title || "", embedDescription: v.description || "", embedColor: v.color, imageUrl: v.imageUrl || "", isComponentsV2: v.isComponentsV2 })}
-            config={{ isAr, botName: "Dorx Bot", showContent: false, showAuthor: false, showThumbnail: false, showImage: true, showFooter: false, showFields: false }}
+            config={{ mode: "container-v2", isAr, botName: "Dorx Bot", showContent: false, showAuthor: false, showThumbnail: false, showImage: true, showFooter: false, showFields: false }}
           />
         </div>
       ) : (

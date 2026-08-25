@@ -402,6 +402,7 @@ export default function CustomizeMsgPage() {
               value={activeEmbed}
               onChange={handleEmbedChange}
               config={{
+                mode: "embed",
                 isAr,
                 botName: "Dorx Bot",
                 placeholders: getPlaceholders(),

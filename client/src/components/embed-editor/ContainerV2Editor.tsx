@@ -1,5 +1,5 @@
 import React from "react";
-import { Plus, Trash2, Image as ImageIcon, GripVertical } from "lucide-react";
+import { Plus, Trash2, Image as ImageIcon, GripVertical, Palette } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { EmbedData, EmbedEditorConfig, DEFAULT_LIMITS } from "./types";
 
@@ -56,7 +56,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
   return (
     <div className="container-v2-editor w-full min-w-0 space-y-4" dir={dir}>
       <div className="rounded-2xl border p-3 sm:p-4" style={{ background: colors.card, borderColor: colors.border }}>
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-3 flex items-start justify-between gap-3">
           <div>
             <p className="text-sm font-semibold" style={{ color: colors.text }}>
               {isAr ? "معاينة Container V2" : "Container V2 preview"}
@@ -65,9 +65,22 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
               {isAr ? "رسالة Components V2" : "Components V2 message"}
             </p>
           </div>
-          <span className="rounded-lg border px-2 py-1 text-[10px] font-semibold" style={{ borderColor: colors.border, color: colors.sub }}>
-            V2
-          </span>
+          <div className="flex items-center gap-2">
+            <label className="flex h-8 items-center gap-1.5 rounded-lg border px-2" style={{ borderColor: colors.border, color: colors.sub }}>
+              <Palette className="h-3.5 w-3.5" />
+              <span className="sr-only">{isAr ? "لون الحاوية" : "Container color"}</span>
+              <input
+                type="color"
+                value={value.color || "#5865F2"}
+                onChange={(event) => set({ color: event.target.value })}
+                className="h-5 w-5 cursor-pointer rounded border-0 bg-transparent p-0"
+                aria-label={isAr ? "لون الحاوية" : "Container color"}
+              />
+            </label>
+            <span className="rounded-lg border px-2 py-1 text-[10px] font-semibold" style={{ borderColor: colors.border, color: colors.sub }}>
+              V2
+            </span>
+          </div>
         </div>
 
         <div className="rounded-2xl border p-3 sm:p-4" style={{ background: surface, borderColor: colors.border }}>

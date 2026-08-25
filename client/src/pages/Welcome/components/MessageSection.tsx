@@ -113,6 +113,7 @@ export function MessageSection<T extends Msg>({
             value={msgToEmbed(msg)}
             onChange={(emb) => onChange(applyEmbedToMsg(msg, emb))}
             config={{
+              mode: "embed",
               isAr,
               botName: "Dorx Bot",
               placeholders: WELCOME_PLACEHOLDERS,

@@ -533,6 +533,7 @@ export function OptionsStep({
             }))
           }
           config={{
+            mode: "container-v2",
             isAr,
             botName: "Dorx Bot",
             placeholders: WELCOME_PLACEHOLDERS,

@@ -36,7 +36,12 @@ export interface TicketOption {
   buttonStyle: string;
   nameFormat: string;
   welcomeEmbed: TicketOptionWelcome;
-  modal: { enabled: boolean; questions: TicketQuestion[] };
+  modal: {
+    enabled: boolean;
+    title?: string;
+    description?: string;
+    questions: TicketQuestion[];
+  };
 }
 
 export interface TicketButton {

@@ -99,7 +99,7 @@ export function AppearanceStep({ config, setConfig, readOnly }: StepProps) {
               <EmbedEditor
                 value={ticketEmbedToEmbed(emb)}
                 onChange={(newEmbed) => setConfig((c) => ({ ...c, embeds: c.embeds.map((e, idx) => (idx === i ? applyEmbedToTicketEmbed(e, newEmbed) : e)) }))}
-                config={{ isAr, botName: "Dorx Bot", placeholders: [], showContent: false, showAuthor: true, showThumbnail: true, showImage: true, showFooter: true, showFields: false, showTimestampToggle: false }}
+                config={{ mode: "embed", isAr, botName: "Dorx Bot", placeholders: [], showContent: false, showAuthor: true, showThumbnail: true, showImage: true, showFooter: true, showFields: false, showTimestampToggle: false }}
               />
             </SectionCard>
           ))}

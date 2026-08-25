@@ -36,7 +36,11 @@ export function EmbedEditor(props: {
   config: EmbedEditorConfig;
   children?: React.ReactNode;
 }) {
-  if (props.config.mode === "container-v2" || props.value.isComponentsV2 === true) {
+  const supportsContainer =
+    props.config.mode === "container-v2" ||
+    (props.config.mode === "both" && props.value.isComponentsV2 === true) ||
+    (props.config.mode === undefined && props.value.isComponentsV2 === true);
+  if (supportsContainer) {
     return <ContainerV2Editor {...props} />;
   }
   return <ClassicEmbedEditor {...props} />;
@@ -72,7 +76,7 @@ function ClassicEmbedEditor({
     calculateTotalSize,
   } = useEmbedEditor(value, onChange, maxFields);
 
-  const isV2 = value.isComponentsV2 !== false;
+  const isV2 = config.mode === "both" && value.isComponentsV2 === true;
   const activeBotName = botProfile?.name || config.botName || "Vetox";
   const activeBotAvatar = botProfile?.avatarUrl || config.botAvatarUrl;
 

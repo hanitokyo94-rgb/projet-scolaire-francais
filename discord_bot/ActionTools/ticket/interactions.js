@@ -390,18 +390,20 @@ async function handleInteraction(interaction) {
         if (selectedOption.modal?.enabled && selectedOption.modal.questions?.length > 0) {
             const modal = new ModalBuilder()
                 .setCustomId(`ticket_modal_open_${panelId || 'default'}_${optionIndex}`)
-                .setTitle(selectedOption.label || 'فتح تذكرة');
+                .setTitle((selectedOption.modal.title || selectedOption.label || 'فتح تذكرة').slice(0, 45));
 
-            const questions = selectedOption.modal.questions.slice(0, 3);
+            // Discord modals support up to five text inputs. The editor and executor
+            // intentionally share this limit so saved questions are not silently dropped.
+            const questions = selectedOption.modal.questions.slice(0, 5);
             for (let qi = 0; qi < questions.length; qi++) {
                 const q = questions[qi];
                 modal.addComponents(
                     new ActionRowBuilder().addComponents(
                         new TextInputBuilder()
                             .setCustomId(`q_${qi}`)
-                            .setLabel(q.label || `سؤال ${qi + 1}`)
+                            .setLabel((q.label || `سؤال ${qi + 1}`).slice(0, 45))
                             .setStyle(q.long ? TextInputStyle.Paragraph : TextInputStyle.Short)
-                            .setPlaceholder(q.placeholder || '')
+                            .setPlaceholder((q.placeholder || '').slice(0, 100))
                             .setRequired(q.required !== false)
                             .setMaxLength(q.long ? 1000 : 200)
                     )

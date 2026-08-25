@@ -42,8 +42,8 @@ export interface EmbedEditorLimits {
 }
 
 export interface EmbedEditorConfig {
-    /** Visual editor mode. Container V2 uses Discord Components V2 layout primitives. */
-    mode?: "embed" | "container-v2";
+    /** Explicit editor mode: classic embed, Container V2, or a flow that supports both. */
+    mode?: "embed" | "container-v2" | "both";
     isAr: boolean;
     botName?: string;
     botAvatarUrl?: string;

@@ -92,7 +92,7 @@ export function DmMessageEditor({
         <EmbedEditor
           value={value.embed}
           onChange={handleEmbedChange}
-          config={{ isAr, placeholders: PLACEHOLDERS }}
+          config={{ mode: "embed", isAr, placeholders: PLACEHOLDERS }}
         />
       )}
     </div>

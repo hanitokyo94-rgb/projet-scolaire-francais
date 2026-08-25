@@ -129,6 +129,7 @@ export function LineRuleModal({
               })
             }
             config={{
+              mode: "container-v2",
               isAr,
               botName: "Dorx Bot",
               showContent: false,

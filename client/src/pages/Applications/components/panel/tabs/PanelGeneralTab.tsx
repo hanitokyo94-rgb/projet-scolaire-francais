@@ -101,6 +101,7 @@ export function PanelGeneralTab({
           value={panel.message}
           onChange={handleMessageChange}
           config={{
+            mode: "embed",
             isAr,
             placeholders: PLACEHOLDERS,
             showContent: true,
