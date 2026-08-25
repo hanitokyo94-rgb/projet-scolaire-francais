@@ -1273,7 +1273,7 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
       category: lang === "ar" ? "عام" : "GENERAL",
       items: [
         { title: lang === "ar" ? "نظرة عامة" : "Overview",         url: `/dashboard/${guildId}/overview`,    icon: IconDashboard, requiredPerm: "view_overview" },
-        { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/serversetup`, icon: IconSetup, requiredPerm: "manage_server_setup" },
+        { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/server-setup`, icon: IconSetup, requiredPerm: "manage_server_setup" },
         { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile, requiredPerm: "manage_botprofile" },
         { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI, requiredPerm: "manage_character" },
         { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },

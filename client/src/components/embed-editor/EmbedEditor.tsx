@@ -26,10 +26,23 @@ import { EmbedDescription } from "./components/EmbedDescription";
 import { EmbedFields } from "./components/EmbedFields";
 import { EmbedImage } from "./components/EmbedImage";
 import { EmbedFooter } from "./components/EmbedFooter";
-import { EmbedStats } from "./components/EmbedStats"; // Re-export utils for compatibility
+import { EmbedStats } from "./components/EmbedStats";
+import { ContainerV2Editor } from "./ContainerV2Editor"; // Re-export utils for compatibility
 export * from "./types";
 export * from "./utils";
-export function EmbedEditor({
+export function EmbedEditor(props: {
+  value: EmbedData;
+  onChange: (v: EmbedData) => void;
+  config: EmbedEditorConfig;
+  children?: React.ReactNode;
+}) {
+  if (props.config.mode === "container-v2" || props.value.isComponentsV2 === true) {
+    return <ContainerV2Editor {...props} />;
+  }
+  return <ClassicEmbedEditor {...props} />;
+}
+
+function ClassicEmbedEditor({
   value,
   onChange,
   config,

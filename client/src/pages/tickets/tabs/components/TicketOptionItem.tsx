@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { Trash2, ChevronRight, MessageSquare, Plus } from "lucide-react";
+import { ModalOpenEditor } from "@/components/modal-open-editor/ModalOpenEditor";
 interface TicketOptionItemProps {
   opt: any;
   i: number;
@@ -307,141 +308,29 @@ export function TicketOptionItem({
               )}{" "}
             </div>{" "}
           </div>{" "}
-          {/* ── Modal Questions ── */}{" "}
-          <div
-            className="space-y-3 pt-2"
-            style={{ borderTop: `1px solid ${colors.border}` }}
-          >
-            {" "}
-            <div className="flex items-center justify-between">
-              {" "}
-              <div className="flex items-center gap-2">
-                {" "}
-                <Switch
-                  checked={opt.modal?.enabled || false}
-                  onCheckedChange={(c) => {
-                    const o = [...config.options];
-                    if (!o[i].modal)
-                      o[i].modal = { enabled: false, questions: [] };
-                    o[i].modal.enabled = c;
-                    setConfig({ ...config, options: o });
-                  }}
-                />{" "}
-              </div>{" "}
-              <div
-                className={`flex items-center gap-2 ${isAr ? "" : "flex-row-reverse"}`}
-              >
-                {" "}
-                <div className={isAr ? "text-right" : "text-left"}>
-                  {" "}
-                  <p className="font-medium text-sm">
-                    {isAr ? "مودال الأسئلة" : "Questions Modal"}
-                  </p>{" "}
-                  <p className="text-[10px]" style={subColor}>
-                    {isAr
-                      ? "يظهر عند فتح التذكرة (أقصى 3 أسئلة)"
-                      : "Shown when opening ticket (max 3)"}
-                  </p>{" "}
-                </div>{" "}
-                <MessageSquare className="w-4 h-4" style={subColor} />{" "}
-              </div>{" "}
-            </div>{" "}
-            {opt.modal?.enabled && (
-              <div className="space-y-2">
-                {" "}
-                {(opt.modal.questions || []).map((q: any, qi: number) => (
-                  <div
-                    key={qi}
-                    className="p-3 rounded-xl space-y-2"
-                    style={{
-                      background: isDark
-                        ? "rgba(0,0,0,0.15)"
-                        : "rgba(0,0,0,0.03)",
-                      border: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {" "}
-                    <div className="flex items-center justify-between">
-                      {" "}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-red-500/50 hover:text-red-500 h-6 w-6"
-                        onClick={() => removeQuestion(i, qi)}
-                      >
-                        {" "}
-                        <Trash2 className="w-3 h-3" />{" "}
-                      </Button>{" "}
-                      <span className="text-[10px] font-bold" style={subColor}>
-                        {isAr ? `سؤال ${qi + 1}` : `Question ${qi + 1}`}
-                      </span>{" "}
-                    </div>{" "}
-                    <Input
-                      placeholder={isAr ? "نص السؤال..." : "Question label..."}
-                      value={q.label || ""}
-                      onChange={(e) =>
-                        updateQuestion(i, qi, "label", e.target.value)
-                      }
-                      className={inputClass}
-                    />{" "}
-                    <Input
-                      placeholder={
-                        isAr
-                          ? "placeholder (اختياري)"
-                          : "Placeholder (optional)"
-                      }
-                      value={q.placeholder || ""}
-                      onChange={(e) =>
-                        updateQuestion(i, qi, "placeholder", e.target.value)
-                      }
-                      className={inputClass}
-                    />{" "}
-                    <div className="flex items-center justify-between">
-                      {" "}
-                      <div className="flex items-center gap-2">
-                        {" "}
-                        <Switch
-                          checked={q.long || false}
-                          onCheckedChange={(c) =>
-                            updateQuestion(i, qi, "long", c)
-                          }
-                        />{" "}
-                        <span className="text-[10px]" style={subColor}>
-                          {isAr ? "إجابة طويلة" : "Long answer"}
-                        </span>{" "}
-                      </div>{" "}
-                      <div className="flex items-center gap-2">
-                        {" "}
-                        <Switch
-                          checked={q.required !== false}
-                          onCheckedChange={(c) =>
-                            updateQuestion(i, qi, "required", c)
-                          }
-                        />{" "}
-                        <span className="text-[10px]" style={subColor}>
-                          {isAr ? "إلزامي" : "Required"}
-                        </span>{" "}
-                      </div>{" "}
-                    </div>{" "}
-                  </div>
-                ))}{" "}
-                {(!opt.modal.questions || opt.modal.questions.length < 3) && (
-                  <button
-                    onClick={() => addQuestion(i)}
-                    className="w-full h-9 rounded-xl flex items-center justify-center gap-1.5 text-xs transition-all"
-                    style={{
-                      border: `1px dashed ${colors.border}`,
-                      color: colors.sub,
-                    }}
-                  >
-                    {" "}
-                    <Plus className="w-3 h-3" />{" "}
-                    {isAr ? "إضافة سؤال" : "Add Question"}{" "}
-                  </button>
-                )}{" "}
-              </div>
-            )}{" "}
-          </div>{" "}
+          <ModalOpenEditor
+            isAr={isAr}
+            value={{
+              enabled: opt.modal?.enabled || false,
+              title: opt.modal?.title || "",
+              description: opt.modal?.description || "",
+              questions: (opt.modal?.questions || []).map((q: any, qi: number) => ({
+                ...q,
+                id: q.id || `${i}-${qi}`,
+              })),
+            }}
+            onChange={(next) => {
+              const options = [...config.options];
+              options[i].modal = {
+                ...(options[i].modal || {}),
+                enabled: next.enabled,
+                title: next.title || "",
+                description: next.description || "",
+                questions: next.questions.map(({ id: _id, ...question }) => question),
+              };
+              setConfig({ ...config, options });
+            }}
+          />
         </div>
       )}{" "}
     </div>

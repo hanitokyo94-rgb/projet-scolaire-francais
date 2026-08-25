@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Trash2, Layout, Type } from "lucide-react";
 import { ImageUploader } from "@/components/ui/image-uploader";
+import { ContainerV2Editor } from "@/components/embed-editor/ContainerV2Editor";
 import { CustomActionConfig } from "../types";
 export function AppearanceStep({
   config,
@@ -115,169 +116,61 @@ export function AppearanceStep({
         </div>
       )}{" "}
       {config.type === "embed" &&
-        (config.embeds || []).map((emb: any, i: number) => (
-          <div key={i} className="p-6 rounded-2xl space-y-5" style={cardStyle}>
-            {" "}
-            <div className="flex items-center justify-between">
-              {" "}
-              <div>
-                {" "}
-                {i > 0 && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-red-500/60 hover:text-red-500 h-8 w-8"
-                    onClick={() => {
-                      const e = [...(config.embeds || [])];
-                      e.splice(i, 1);
-                      setConfig({ ...config, embeds: e });
-                    }}
-                  >
-                    {" "}
-                    <Trash2 className="w-3.5 h-3.5" />{" "}
-                  </Button>
-                )}{" "}
-              </div>{" "}
-              <span
-                className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? "text-right" : "text-left"}`}
-                style={subColor}
+        (config.embeds || []).map((emb: any, i: number) => {
+          const editorValue = {
+            content: "",
+            authorName: emb.author?.name || "",
+            authorIconUrl: emb.author?.icon_url || "",
+            authorUrl: "",
+            title: emb.title || "",
+            titleUrl: "",
+            description: emb.description || "",
+            color: emb.color || "#5865F2",
+            thumbnailUrl: emb.thumbnail || "",
+            imageUrl: emb.image || "",
+            footerText: emb.footer?.text || "",
+            footerIconUrl: emb.footer?.icon_url || "",
+            showTimestamp: false,
+            fields: [],
+            isComponentsV2: true,
+          };
+          const updateEditor = (next: any) => {
+            const embeds = (config.embeds || []).map((item: any, index: number) =>
+              index === i
+                ? {
+                    ...item,
+                    title: next.title,
+                    description: next.description,
+                    color: next.color,
+                    thumbnail: next.thumbnailUrl,
+                    image: next.imageUrl,
+                    author: { ...(item.author || {}), name: next.authorName, icon_url: next.authorIconUrl },
+                    footer: { ...(item.footer || {}), text: next.footerText, icon_url: next.footerIconUrl },
+                    isComponentsV2: true,
+                  }
+                : item,
+            );
+            setConfig({ ...config, embeds });
+          };
+          return (
+            <div key={i} className="min-w-0 rounded-2xl border p-3 sm:p-4" style={cardStyle}>
+              <ContainerV2Editor
+                value={editorValue}
+                onChange={updateEditor}
+                config={{ isAr, mode: "container-v2", showAuthor: true, showImage: true, showThumbnail: true, showFooter: true, showFields: false }}
               >
-                {" "}
-                {isAr ? `كونتينر #${i + 1}` : `Container #${i + 1}`}{" "}
-              </span>{" "}
-            </div>{" "}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {" "}
-              <div className="space-y-2">
-                {" "}
-                <Label className="text-[10px]" style={subColor}>
-                  {" "}
-                  {isAr ? "العنوان" : "Title"}{" "}
-                </Label>{" "}
-                <Input
-                  value={emb.title || ""}
-                  onChange={(e) => updateEmbed(i, "title", e.target.value)}
-                  className={inputClass}
-                />{" "}
-              </div>{" "}
-              <div className="space-y-2">
-                {" "}
-                <Label className="text-[10px]" style={subColor}>
-                  {" "}
-                  {isAr ? "اللون" : "Color"}{" "}
-                </Label>{" "}
-                <div className="flex gap-2">
-                  {" "}
-                  <Input
-                    type="color"
-                    value={emb.color || "#5865f2"}
-                    onChange={(e) => updateEmbed(i, "color", e.target.value)}
-                    className="h-10 w-10 p-1 rounded-lg cursor-pointer"
-                    style={{ border: `1px solid ${colors.border}` }}
-                  />{" "}
-                  <Input
-                    value={emb.color || ""}
-                    onChange={(e) => updateEmbed(i, "color", e.target.value)}
-                    placeholder="#5865f2"
-                    className={inputClass + " flex-1"}
-                  />{" "}
-                </div>{" "}
-              </div>{" "}
-            </div>{" "}
-            <div className="space-y-2">
-              {" "}
-              <Label className="text-[10px]" style={subColor}>
-                {" "}
-                {isAr ? "الوصف" : "Description"}{" "}
-              </Label>{" "}
-              <textarea
-                value={emb.description || ""}
-                onChange={(e) => updateEmbed(i, "description", e.target.value)}
-                className="w-full min-h-[80px] rounded-xl p-3 text-xs focus:outline-none resize-none"
-                style={{
-                  background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9",
-                  border: `1px solid ${colors.border}`,
-                  color: colors.text,
-                }}
-              />{" "}
-            </div>{" "}
-            {[
-              {
-                label: isAr ? "المؤلف" : "Author",
-                nameField: "author.name",
-                fileField: "author.icon_url",
-                val: emb.author?.name,
-              },
-              {
-                label: isAr ? "الفوتر" : "Footer",
-                nameField: "footer.text",
-                fileField: "footer.icon_url",
-                val: emb.footer?.text,
-              },
-            ].map((row) => (
-              <div key={row.label} className="space-y-2">
-                {" "}
-                <Label className="text-[10px]" style={subColor}>
-                  {" "}
-                  {row.label}{" "}
-                </Label>{" "}
-                <div className="flex gap-2">
-                  {" "}
-                  <Input
-                    value={row.val || ""}
-                    onChange={(e) =>
-                      updateEmbed(i, row.nameField, e.target.value)
-                    }
-                    className={inputClass + " flex-1 h-9"}
-                  />{" "}
-                  <ImageUploader
-                    isInline
-                    value={
-                      row.fileField === "author.icon_url"
-                        ? emb.author?.icon_url || ""
-                        : emb.footer?.icon_url || ""
-                    }
-                    onChange={(url) => updateEmbed(i, row.fileField, url)}
-                    category="custom-actions"
-                    className="h-9 w-9"
-                  />{" "}
-                </div>{" "}
-              </div>
-            ))}{" "}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {" "}
-              {[
-                { label: isAr ? "صورة كبيرة" : "Image", field: "image" },
-                { label: isAr ? "مصغرة" : "Thumbnail", field: "thumbnail" },
-              ].map((img) => (
-                <div key={img.field} className="space-y-2">
-                  {" "}
-                  <Label className="text-[10px]" style={subColor}>
-                    {" "}
-                    {img.label}{" "}
-                  </Label>{" "}
-                  <div className="flex gap-1.5">
-                    {" "}
-                    <Input
-                      value={emb[img.field] || ""}
-                      onChange={(e) =>
-                        updateEmbed(i, img.field, e.target.value)
-                      }
-                      className={inputClass + " flex-1 h-9"}
-                    />{" "}
-                    <ImageUploader
-                      isInline
-                      value={emb[img.field] || ""}
-                      onChange={(url) => updateEmbed(i, img.field, url)}
-                      category="custom-actions"
-                      className="h-9 w-9"
-                    />{" "}
-                  </div>{" "}
-                </div>
-              ))}{" "}
-            </div>{" "}
-          </div>
-        ))}{" "}
+                {(config.buttons?.length || config.selects?.length || config.reactions?.length) ? (
+                  <div className="space-y-2 rounded-xl border p-3" style={{ borderColor: colors.border, background: isDark ? "rgba(255,255,255,0.025)" : "hsl(var(--secondary) / 0.45)" }}>
+                    <p className="text-[10px] font-semibold" style={subColor}>{isAr ? "عناصر التفاعل" : "Interactive components"}</p>
+                    {!!config.buttons?.length && <div className="flex flex-wrap gap-1.5">{config.buttons.map((button: any) => <span key={button.id} className="rounded-lg border px-2 py-1 text-[10px]" style={{ borderColor: colors.border, color: colors.text }}>{button.emoji} {button.label || "Button"}</span>)}</div>}
+                    {!!config.selects?.length && <div className="flex flex-wrap gap-1.5">{config.selects.map((select: any) => <span key={select.id} className="rounded-lg border px-2 py-1 text-[10px]" style={{ borderColor: colors.border, color: colors.text }}>{select.placeholder || "Select menu"}</span>)}</div>}
+                    {!!config.reactions?.length && <div className="flex flex-wrap gap-1.5">{config.reactions.map((reaction: any) => <span key={reaction.id} className="rounded-full border px-2 py-1 text-xs" style={{ borderColor: colors.border, color: colors.text }}>{reaction.emoji || "•"}</span>)}</div>}
+                  </div>
+                ) : null}
+              </ContainerV2Editor>
+            </div>
+          );
+        })}
       {config.type === "embed" && (config.embeds || []).length < 3 && (
         <button
           onClick={() =>

@@ -332,7 +332,7 @@ export default function TempVoicePage() {
     <PageShell>
       {/* Top Page Header */}
       <PageHeader
-        icon={<Mic className="w-5 h-5 text-gray-500" />}
+        icon={<Mic className="w-5 h-5 text-muted-foreground" />}
         title="Temp Voice"
         description="Configure temporary voice channels for your server"
         actions={
@@ -340,7 +340,7 @@ export default function TempVoicePage() {
             variant="ghost"
             size="icon"
             onClick={() => reload()}
-            className="text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
           >
             <RefreshCw className="w-4 h-4" />
           </Button>
@@ -350,7 +350,7 @@ export default function TempVoicePage() {
       {readOnly && <ReadOnlyBanner />}
 
       {/* Navigation SubTabs */}
-      <div className="mb-6 border-b border-[#26282e]">
+      <div className="mb-6 border-b border-border">
         <SubTabs
           tabs={[
             { key: "channels", label: "Channels" },
@@ -364,20 +364,20 @@ export default function TempVoicePage() {
       {/* ================= CHANNELS TAB ================= */}
       {activeTab === "channels" && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-[#26282e] bg-[#16171a] p-6 shadow-lg">
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-lg font-semibold text-white tracking-tight">
+                <h2 className="text-lg font-semibold text-foreground tracking-tight">
                   Temporary Voice Channels
                 </h2>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {configuredChannelCount} channels configured
                 </p>
               </div>
               <Button
                 onClick={() => setIsCreateModalOpen(true)}
                 disabled={readOnly}
-                className="bg-[#ffffff] hover:bg-[#0052cc] text-white font-medium px-4 py-2 rounded-xl text-sm transition-all shadow-md flex items-center gap-2"
+                className="bg-foreground text-background hover:opacity-90 font-medium px-3 sm:px-4 py-2 rounded-xl text-sm flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
                 Create Channel
@@ -385,29 +385,29 @@ export default function TempVoicePage() {
             </div>
 
             {/* Channels Table */}
-            <div className="overflow-x-auto rounded-xl border border-[#26282e]">
+            <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#26282e] bg-[#1a1b1e] text-[11px] font-bold text-zinc-400 tracking-wider">
+                  <tr className="border-b border-border bg-secondary text-[11px] font-bold text-muted-foreground tracking-wider">
                     <th className="py-3.5 px-4 uppercase">Channel Name</th>
                     <th className="py-3.5 px-4 uppercase">Category</th>
                     <th className="py-3.5 px-4 uppercase">Created At</th>
                     <th className="py-3.5 px-4 uppercase text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#26282e] text-xs">
+                <tbody className="divide-y divide-border text-xs">
                   {s.joinToCreateChannelId ? (
-                    <tr className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-4 px-4 font-medium text-white flex items-center gap-2">
-                        <Volume2 className="w-4 h-4 text-gray-400" />
+                    <tr className="hover:bg-muted">
+                      <td className="py-4 px-4 font-medium text-foreground flex items-center gap-2">
+                        <Volume2 className="w-4 h-4 text-muted-foreground" />
                         {voiceChannels.find((c) => c.id === s.joinToCreateChannelId)
                           ?.name || "Join To Create"}
                       </td>
-                      <td className="py-4 px-4 text-zinc-300">
+                      <td className="py-4 px-4 text-muted-foreground">
                         {categories.find((c) => c.id === s.categoryId)?.name ||
                           "TempVoice Category"}
                       </td>
-                      <td className="py-4 px-4 text-zinc-400">Configured</td>
+                      <td className="py-4 px-4 text-muted-foreground">Configured</td>
                       <td className="py-4 px-4 text-right">
                         <Button
                           variant="ghost"
@@ -423,7 +423,7 @@ export default function TempVoicePage() {
                     <tr>
                       <td
                         colSpan={4}
-                        className="py-12 text-center text-zinc-400 bg-[#16171a]"
+                        className="py-12 text-center text-muted-foreground bg-card"
                       >
                         <p className="text-sm font-medium">
                           No temporary voice channels configured yet
@@ -443,17 +443,17 @@ export default function TempVoicePage() {
         <div className="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
           {/* Main Interface Embed Editor Column */}
           <div className="space-y-6">
-            <div className="rounded-2xl border border-[#26282e] bg-[#16171a] p-6 shadow-lg">
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-white tracking-tight">
+                  <h2 className="text-lg font-semibold text-foreground tracking-tight">
                     Interface Embed
                   </h2>
-                  <p className="text-xs text-zinc-400 mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     Customize the embed message for the temporary voice interface
                   </p>
                 </div>
-                <div className="text-[10px] font-bold text-zinc-500 tracking-wider">
+                <div className="text-[10px] font-bold text-muted-foreground tracking-wider">
                   SIZE {calculateEmbedSize()}/6000
                 </div>
               </div>
@@ -471,6 +471,7 @@ export default function TempVoicePage() {
                     showImage: true,
                     showFooter: true,
                     showFields: true,
+                    mode: "container-v2",
                   }}
                 >
                   {/* Interactive Discord Action Buttons Grid */}
@@ -478,7 +479,7 @@ export default function TempVoicePage() {
                     {ACTION_BUTTON_ROWS.map((row, rIdx) => (
                       <div
                         key={rIdx}
-                        className="grid grid-cols-5 gap-2"
+                        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1.5 sm:gap-2"
                       >
                         {row.map((btnDef) => {
                           const btnState = s.buttons[btnDef.key];
@@ -494,10 +495,10 @@ export default function TempVoicePage() {
                               type="button"
                               onClick={() => handleOpenEditButton(btnDef.key)}
                               disabled={readOnly}
-                              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-semibold transition-all border shadow-sm select-none ${
+                              className={`flex min-w-0 items-center justify-center gap-1 px-1.5 sm:px-2 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border select-none ${
                                 isEnabled
-                                  ? "bg-[#2b2d31] hover:bg-[#35373c] border-white/10 text-zinc-100 hover:text-white"
-                                  : "bg-[#1e1f22]/60 border-white/5 text-zinc-500 opacity-60 hover:opacity-100"
+                                  ? "bg-secondary border-border text-secondary-foreground"
+                                  : "bg-muted border-border text-muted-foreground opacity-60"
                               }`}
                             >
                               {renderEmoji(currentEmoji)}
@@ -518,8 +519,8 @@ export default function TempVoicePage() {
           {/* Right Sidebar Column */}
           <div className="space-y-6">
             {/* Send Interface Card */}
-            <div className="rounded-2xl border border-[#26282e] bg-[#16171a] p-5 shadow-lg space-y-4">
-              <h3 className="text-base font-semibold text-white">
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
+              <h3 className="text-base font-semibold text-foreground">
                 Send Interface
               </h3>
               <div className="space-y-3">
@@ -531,13 +532,13 @@ export default function TempVoicePage() {
                   options={textChannels.map((c) => ({
                     value: c.id,
                     label: `#${c.name}`,
-                    icon: <Hash className="w-4 h-4 text-zinc-400" />,
+                    icon: <Hash className="w-4 h-4 text-muted-foreground" />,
                   }))}
                 />
                 <Button
                   onClick={handleSendInterface}
                   disabled={sendingPanel || readOnly}
-                  className="w-full bg-[#ffffff] hover:bg-[#0052cc] text-white font-medium py-2.5 rounded-xl transition-all flex items-center justify-center gap-2"
+                  className="w-full bg-foreground text-background hover:opacity-90 font-medium py-2.5 rounded-xl flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
                   {sendingPanel ? "Sending..." : "Send"}
@@ -546,10 +547,10 @@ export default function TempVoicePage() {
             </div>
 
             {/* Reset Panel Card */}
-            <div className="rounded-2xl border border-[#26282e] bg-[#16171a] p-5 shadow-lg space-y-4">
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
               <div>
-                <h3 className="text-base font-semibold text-white">Reset Panel</h3>
-                <p className="text-xs text-zinc-400 mt-1">
+                <h3 className="text-base font-semibold text-foreground">Reset Panel</h3>
+                <p className="text-xs text-muted-foreground mt-1">
                   Revert all panel settings to their default values
                 </p>
               </div>
@@ -557,7 +558,7 @@ export default function TempVoicePage() {
                 variant="outline"
                 onClick={handleResetPanel}
                 disabled={readOnly}
-                className="w-full border-[#26282e] bg-[#1a1b1e] hover:bg-[#222429] text-zinc-200 hover:text-white font-medium py-2.5 rounded-xl transition-all"
+                className="w-full border-border bg-secondary hover:bg-muted text-secondary-foreground hover:text-foreground font-medium py-2.5 rounded-xl transition-none"
               >
                 Revert to Default
               </Button>
@@ -568,54 +569,54 @@ export default function TempVoicePage() {
 
       {/* ================= MODAL 1: Create Temp Voice Channel ================= */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="bg-[#18191c] border-[#26282e] text-white max-w-md p-6 rounded-2xl">
+        <DialogContent className="bg-popover border-border text-popover-foreground w-[calc(100vw-2rem)] max-w-md p-4 sm:p-6 rounded-2xl">
           <DialogHeader className="space-y-1">
-            <DialogTitle className="text-xl font-bold text-white">
+            <DialogTitle className="text-xl font-bold text-foreground">
               Create Temp Voice Channel
             </DialogTitle>
-            <DialogDescription className="text-xs text-zinc-400">
+            <DialogDescription className="text-xs text-muted-foreground">
               Configure a new temporary voice channel for your server
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 my-2">
             <div>
-              <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
+              <label className="text-xs font-semibold text-muted-foreground block mb-1.5">
                 Channel Name
               </label>
               <Input
                 value={newChannelName}
                 onChange={(e) => setNewChannelName(e.target.value)}
-                className="bg-[#111214] border-[#26282e] text-white text-sm focus:border-[#ffffff] rounded-xl"
+                className="bg-input border-border text-foreground text-sm focus:border-foreground rounded-xl w-full"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
+              <label className="text-xs font-semibold text-muted-foreground block mb-1.5">
                 Category Name
               </label>
               <Input
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
-                className="bg-[#111214] border-[#26282e] text-white text-sm focus:border-[#ffffff] rounded-xl"
+                className="bg-input border-border text-foreground text-sm focus:border-foreground rounded-xl w-full"
               />
             </div>
 
             {/* Discord UI Preview Box */}
             <div>
-              <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
+              <label className="text-xs font-semibold text-muted-foreground block mb-1.5">
                 Discord Preview
               </label>
-              <div className="bg-[#2b2d31] border border-[#35373c] rounded-xl p-4 space-y-2">
-                <div className="flex items-center gap-1 text-[11px] font-bold text-zinc-400 uppercase tracking-wide">
+              <div className="bg-muted border border-border rounded-xl p-3 sm:p-4 space-y-2">
+                <div className="flex items-center gap-1 text-[11px] font-bold text-muted-foreground uppercase tracking-wide">
                   <span>{newCategoryName || "TempVoice Category"}</span>
                   <ChevronDown className="w-3 h-3" />
                 </div>
-                <div className="flex items-center gap-2 text-xs font-semibold text-zinc-200 bg-[#35373c]/50 p-2 rounded-lg">
-                  <Volume2 className="w-4 h-4 text-zinc-400" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-secondary-foreground bg-secondary/50 p-2 rounded-lg">
+                  <Volume2 className="w-4 h-4 text-muted-foreground" />
                   <span>{newChannelName || "Join To Create"}</span>
                 </div>
-                <p className="text-[10px] italic text-zinc-500 pt-1">
+                <p className="text-[10px] italic text-muted-foreground pt-1">
                   This is how it will appear in Discord
                 </p>
               </div>
@@ -626,13 +627,13 @@ export default function TempVoicePage() {
             <Button
               variant="ghost"
               onClick={() => setIsCreateModalOpen(false)}
-              className="text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-xl"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl"
             >
               Cancel
             </Button>
             <Button
               onClick={handleCreateChannelSubmit}
-              className="bg-[#ffffff] hover:bg-[#0052cc] text-white font-medium rounded-xl px-5"
+              className="bg-foreground text-background font-medium rounded-xl px-4 sm:px-5"
             >
               Create Channel
             </Button>
@@ -645,9 +646,9 @@ export default function TempVoicePage() {
         open={Boolean(editingBtnKey)}
         onOpenChange={(op) => !op && setEditingBtnKey(null)}
       >
-        <DialogContent className="bg-[#18191c] border-[#26282e] text-white max-w-md p-6 rounded-2xl">
+        <DialogContent className="bg-popover border-border text-popover-foreground w-[calc(100vw-2rem)] max-w-md p-4 sm:p-6 rounded-2xl">
           <DialogHeader className="space-y-1">
-            <DialogTitle className="text-xl font-bold text-white">
+            <DialogTitle className="text-xl font-bold text-foreground">
               Configure {btnForm.label || editingBtnDef?.labelEn || "Button"} Button
             </DialogTitle>
           </DialogHeader>
@@ -655,7 +656,7 @@ export default function TempVoicePage() {
           <div className="space-y-5 my-3">
             {/* Toggle 1: Disable Button / Limit */}
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-zinc-200">
+              <span className="text-sm font-medium text-secondary-foreground">
                 Disable {btnForm.label || editingBtnDef?.labelEn || "Button"}
               </span>
               <Switch
@@ -663,46 +664,46 @@ export default function TempVoicePage() {
                 onCheckedChange={(v) =>
                   setBtnForm((p) => ({ ...p, enabled: !v }))
                 }
-                className="data-[state=checked]:bg-[#ffffff]"
+                className=""
               />
             </div>
 
             {/* Toggle 2: Show Text */}
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-zinc-200">Show Text</span>
+              <span className="text-sm font-medium text-secondary-foreground">Show Text</span>
               <Switch
                 checked={btnForm.showText}
                 onCheckedChange={(v) =>
                   setBtnForm((p) => ({ ...p, showText: v }))
                 }
-                className="data-[state=checked]:bg-[#ffffff]"
+                className=""
               />
             </div>
 
             {/* Field: Emoji Selection with EmojiPickerContent */}
             <div>
-              <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
+              <label className="text-xs font-semibold text-muted-foreground block mb-1.5">
                 Emoji / الايموجي
               </label>
               <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className="flex items-center justify-between w-full px-3 py-2.5 rounded-xl border border-[#26282e] bg-[#111214] hover:bg-[#1a1b1e] text-white text-sm transition-all cursor-pointer"
+                    className="flex items-center justify-between w-full px-3 py-2.5 rounded-xl border border-border bg-input text-foreground text-sm cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-lg bg-[#2b2d31] border border-white/10 flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-lg bg-secondary border border-border flex items-center justify-center">
                         {renderEmoji(btnForm.emoji)}
                       </div>
-                      <span className="text-xs text-zinc-300 font-mono">
+                      <span className="text-xs text-muted-foreground font-mono">
                         {btnForm.emoji || "Select emoji..."}
                       </span>
                     </div>
-                    <Smile className="w-4 h-4 text-orange-500" />
+                    <Smile className="w-4 h-4 text-muted-foreground" />
                   </button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className="p-0 border-0 bg-transparent shadow-none"
+                  className="p-0 border-0 bg-transparent"
                   align="start"
                 >
                   <EmojiPickerContent
@@ -719,7 +720,7 @@ export default function TempVoicePage() {
 
             {/* Input: Button Text */}
             <div>
-              <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
+              <label className="text-xs font-semibold text-muted-foreground block mb-1.5">
                 Button Text
               </label>
               <Input
@@ -728,9 +729,9 @@ export default function TempVoicePage() {
                 onChange={(e) =>
                   setBtnForm((p) => ({ ...p, label: e.target.value }))
                 }
-                className="bg-[#111214] border-[#26282e] text-white text-sm focus:border-[#ffffff] rounded-xl"
+                className="bg-input border-border text-foreground text-sm focus:border-foreground rounded-xl w-full"
               />
-              <div className="text-right text-[10px] text-zinc-500 mt-1">
+              <div className="text-right text-[10px] text-muted-foreground mt-1">
                 {btnForm.label.length}/20
               </div>
             </div>
@@ -740,13 +741,13 @@ export default function TempVoicePage() {
             <Button
               variant="ghost"
               onClick={() => setEditingBtnKey(null)}
-              className="bg-[#2b2d31] hover:bg-[#35373c] text-zinc-300 hover:text-white rounded-xl"
+              className="bg-secondary text-secondary-foreground rounded-xl"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSaveButtonModal}
-              className="bg-[#ffffff] hover:bg-[#0052cc] text-white font-medium rounded-xl px-5"
+              className="bg-foreground text-background font-medium rounded-xl px-4 sm:px-5"
             >
               Save
             </Button>

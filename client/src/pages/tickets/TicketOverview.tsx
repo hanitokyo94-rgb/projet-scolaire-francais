@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, Ticket, BarChart3, Trophy } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
@@ -24,11 +23,11 @@ export default function TicketOverview({ lang, colors, stats, loadingStats, onBa
     name: s.username?.split(' ')[0] || `#${s.userId.slice(-4)}`,
     points: s.points, userId: s.userId, avatar: s.avatar, fullName: s.username
   }));
-  const COLORS = ["#f97316", "#fb923c", "#fdba74", "#e2e8f0", "#cbd5e1", "#94a3b8", "#64748b", "#475569"];
+  const COLORS = ["#d1d1d6", "#a1a1aa", "#71717a", "#52525b", "#3f3f46", "#27272a", "#e4e4e7", "#fafafa"];
 
   return (
     <div className="min-h-screen font-sans" style={{ background: colors.bg, color: colors.text }} dir={lang === "ar" ? "rtl" : "ltr"}>
-      <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto p-4 md:p-8 pb-32 space-y-4">
+      <div className="max-w-xl mx-auto p-4 md:p-8 pb-32 space-y-4">
         <div className={`flex items-center gap-2 mb-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
           <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full shrink-0" style={{ color: colors.text }}>
             <ChevronLeft className={lang === "ar" ? "rotate-180" : ""} />
@@ -39,13 +38,13 @@ export default function TicketOverview({ lang, colors, stats, loadingStats, onBa
           <div className="py-6"><SkeletonStats /></div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 -mx-1">
               {[
-                { icon: <Ticket className="w-5 h-5" />, label: _("التذاكر المفتوحة", "Open Tickets", "Tickets Ouverts"), value: stats?.totalOpen ?? 0, color: "#f97316" },
-                { icon: <BarChart3 className="w-5 h-5" />, label: _("اللوحات", "Panels", "Panels"), value: stats?.panelCount ?? 0, color: "#9ca3af" },
+                { icon: <Ticket className="w-5 h-5" />, label: _("التذاكر المفتوحة", "Open Tickets", "Tickets Ouverts"), value: stats?.totalOpen ?? 0 },
+                { icon: <BarChart3 className="w-5 h-5" />, label: _("اللوحات", "Panels", "Panels"), value: stats?.panelCount ?? 0 },
               ].map((item, i) => (
-                <div key={i} className="p-5 rounded-2xl space-y-3" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${lang === "ar" ? "mr-auto" : ""}`} style={{ background: `${item.color}18`, color: item.color }}>
+                <div key={i} className="min-w-[min(78vw,280px)] snap-start p-5 rounded-2xl border space-y-3" style={{ background: colors.card, borderColor: colors.border }}>
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${lang === "ar" ? "mr-auto" : ""}`} style={{ background: colors.background, color: colors.text }}>
                     {item.icon}
                   </div>
                   <div className={lang === "ar" ? "text-right" : "text-left"}>
@@ -117,7 +116,7 @@ export default function TicketOverview({ lang, colors, stats, loadingStats, onBa
             )}
           </>
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }

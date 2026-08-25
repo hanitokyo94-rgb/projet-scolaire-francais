@@ -13,7 +13,7 @@ export function useNavigationConfig(lang: string, guildId: string | null, isAdmi
       category: lang === "ar" ? "عام" : "GENERAL",
       items: [
         { title: lang === "ar" ? "نظرة عامة" : "Overview", url: `/dashboard/${guildId}/overview`, icon: IconDashboard, requiredPerm: "view_overview" },
-        { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/serversetup`, icon: IconSetup, requiredPerm: "manage_server_setup" },
+        { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/server-setup`, icon: IconSetup, requiredPerm: "manage_server_setup" },
         { title: lang === "ar" ? "ملف البوت" : "Bot Profile", url: `/dashboard/${guildId}/botprofile`, icon: IconBotProfile, requiredPerm: "manage_botprofile" },
         { title: lang === "ar" ? "شخصية الذكاء" : "AI Character", url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI, requiredPerm: "manage_character" },
         { title: lang === "ar" ? "مكتبة الصور" : "Image Library", url: `/dashboard/${guildId}/image-library`, icon: IconImageLibrary, requiredPerm: "view_overview" },

@@ -329,6 +329,29 @@ body:has(.dashboard-ui) [role="dialog"] button:focus-visible {
   background-color: hsl(var(--secondary)) !important;
 }
 
+.dashboard-ui [role="switch"] {
+  border-color: hsl(var(--border)) !important;
+  background-color: hsl(var(--muted)) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+.dashboard-ui [role="switch"][data-state="checked"] {
+  border-color: hsl(var(--foreground)) !important;
+  background-color: hsl(var(--foreground)) !important;
+  color: hsl(var(--background)) !important;
+}
+
+.dashboard-ui [role="switch"] > span {
+  background-color: hsl(var(--muted-foreground)) !important;
+  transition: transform 180ms ease-out, background-color 0ms linear !important;
+}
+
+.dashboard-ui [role="switch"][data-state="checked"] > span {
+  background-color: hsl(var(--background)) !important;
+}
+
 .dashboard-ui select,
 .dashboard-ui [role="listbox"],
 .dashboard-ui [role="option"] {
@@ -359,6 +382,24 @@ body:has(.dashboard-ui) [role="dialog"] button:focus-visible {
 [data-app-theme="light"] .dashboard-ui select {
   background-color: hsl(var(--input)) !important;
   color: hsl(var(--foreground)) !important;
+}
+
+/* Dashboard controls stay calm and consistent: no decorative motion or shadow. */
+.dashboard-ui button,
+.dashboard-ui input,
+.dashboard-ui textarea,
+.dashboard-ui select,
+.dashboard-ui [role="dialog"],
+.dashboard-ui [role="dialog"] *,
+body:has(.dashboard-ui) [data-radix-popper-content-wrapper] * {
+  transition: none !important;
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+/* The switch thumb keeps only its functional slide so on/off remains legible. */
+.dashboard-ui [role="switch"] > span {
+  transition: transform 180ms ease-out, background-color 0ms linear !important;
 }
 
 /* Sidebar Initial Animation - Fade & Scale In */

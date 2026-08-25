@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import {
   Clock,
   X,
@@ -14,11 +13,9 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Card, Hdr, Inp, TA } from "../../Welcome/components/UI";
-import { BRAND_ORANGE } from "@/lib/brand";
 import type { AppColors } from "@/lib/use-app-theme";
 import type { Task, Schedule, Kind, Preset } from "../types";
 import { COMMON_ACTIONS } from "../constants";
-const O = BRAND_ORANGE;
 import { useTranslation } from "@/hooks/use-translation";
 export function TaskEditor({
   task,
@@ -50,30 +47,23 @@ export function TaskEditor({
     setT((p) => ({ ...p, params: { ...(p.params || {}), [k]: v } }));
   const labelCls = "text-[11px] font-medium mb-1.5 block";
   const inpStyle = {
-    background: isDark ? "rgba(0,0,0,0.2)" : "#fff",
+    background: isDark ? "rgba(255,255,255,0.04)" : "hsl(var(--input))",
     border: `1px solid ${colors.border}`,
     color: colors.text,
   };
   const preset = taskObj.schedule.preset || "daily";
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
       onClick={onClose}
     >
       {" "}
-      <motion.div
-        initial={{ scale: 0.95, y: 10 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.95, y: 10 }}
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto"
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
         dir={isAr ? "rtl" : "ltr"}
       >
         {" "}
-        <Card accent>
+        <Card>
           {" "}
           <Hdr
             icon={Clock}
@@ -115,13 +105,11 @@ export function TaskEditor({
                   <button
                     key={k}
                     onClick={() => upd({ kind: k })}
-                    className="flex-1 py-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 rounded-[10px]"
+                    className="flex-1 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-[10px]"
                     style={{
-                      background: taskObj.kind === k ? O : "transparent",
+                      background: taskObj.kind === k ? colors.text : "transparent",
                       color:
-                        taskObj.kind === k
-                          ? "white"
-                          : "var(--muted-foreground)",
+                        taskObj.kind === k ? colors.bg : colors.sub,
                     }}
                   >
                     {" "}
@@ -311,19 +299,19 @@ export function TaskEditor({
                 <Switch
                   checked={taskObj.enabled}
                   onCheckedChange={(v) => upd({ enabled: v })}
-                  className="data-[state=checked]:bg-orange-500"
+
                 />{" "}
                 {t("enabled")}{" "}
               </label>{" "}
               <button
                 onClick={() => onSave(taskObj)}
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-40"
-                style={{ background: O }}
+                className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold disabled:opacity-40"
+                style={{ background: colors.text, color: colors.bg }}
               >
                 {" "}
                 {saving ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4" />
                 ) : (
                   <Save className="w-4 h-4" />
                 )}{" "}
@@ -332,7 +320,7 @@ export function TaskEditor({
             </div>{" "}
           </div>{" "}
         </Card>{" "}
-      </motion.div>{" "}
-    </motion.div>
+      </div>{" "}
+    </div>
   );
 }

@@ -85,30 +85,19 @@ export function SubmissionsTab({ guildId, panels }: { guildId?: string; panels: 
   return (
     <div className="space-y-4">
       {/* KPI tiles — counts ignore the status filter, so the chips don't move them. */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatTile
-          icon={<Inbox className="w-4 h-4" />}
-          label={t("app_total_submissions")}
-          value={countTotal}
-        />
-        <StatTile
-          icon={<Clock className="w-4 h-4" />}
-          label={t("app_status_pending")}
-          value={counts.pending}
-          color={STATUS_COLORS.pending}
-        />
-        <StatTile
-          icon={<Check className="w-4 h-4" />}
-          label={t("app_status_accepted")}
-          value={counts.accepted}
-          color={STATUS_COLORS.accepted}
-        />
-        <StatTile
-          icon={<X className="w-4 h-4" />}
-          label={t("app_status_rejected")}
-          value={counts.rejected}
-          color={STATUS_COLORS.rejected}
-        />
+      <div className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 -mx-1 md:gap-4">
+        <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
+          <StatTile icon={<Inbox className="w-4 h-4" />} label={t("app_total_submissions")} value={countTotal} />
+        </div>
+        <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
+          <StatTile icon={<Clock className="w-4 h-4" />} label={t("app_status_pending")} value={counts.pending} color={STATUS_COLORS.pending} />
+        </div>
+        <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
+          <StatTile icon={<Check className="w-4 h-4" />} label={t("app_status_accepted")} value={counts.accepted} color={STATUS_COLORS.accepted} />
+        </div>
+        <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
+          <StatTile icon={<X className="w-4 h-4" />} label={t("app_status_rejected")} value={counts.rejected} color={STATUS_COLORS.rejected} />
+        </div>
       </div>
 
       {/* Filters */}

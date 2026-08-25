@@ -1,5 +1,4 @@
 import { useParams } from "wouter";
-import { AnimatePresence } from "framer-motion";
 import { Clock, Plus, Calendar } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -8,12 +7,10 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { PageShell, PageHeader } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { Card } from "../Welcome/components/UI";
-import { BRAND_ORANGE } from "@/lib/brand";
 import { useScheduler } from "./hooks/useScheduler";
 import { TaskEditor } from "./components/TaskEditor";
 import { TaskItem } from "./components/TaskItem";
 import { WEEKDAYS_AR, WEEKDAYS_EN } from "./constants";
-const O = BRAND_ORANGE;
 export default function SchedulerPage() {
   const { isDark, colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
@@ -49,8 +46,8 @@ export default function SchedulerPage() {
           !readOnly ? (
             <button
               onClick={() => setEditing(newTask())}
-              className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold text-white transition-all"
-              style={{ background: O }}
+              className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold"
+              style={{ background: colors.text, color: colors.bg }}
             >
               {" "}
               <Plus className="w-4 h-4" /> {t("new_task")}{" "}
@@ -69,7 +66,7 @@ export default function SchedulerPage() {
               {" "}
               <Calendar
                 className="w-10 h-10 mx-auto mb-3 opacity-30"
-                style={{ color: O }}
+                style={{ color: colors.sub }}
               />{" "}
               <p className="text-sm font-medium">
                 {t("no_scheduled_tasks_yet")}
@@ -102,22 +99,19 @@ export default function SchedulerPage() {
           </div>
         )}{" "}
         {/* Editor modal */}{" "}
-        <AnimatePresence>
-          {" "}
-          {editing && (
-            <TaskEditor
-              task={editing}
-              channels={textChannels}
-              isAr={isAr}
-              isDark={isDark}
-              colors={colors}
-              saving={saving}
-              weekdays={isAr ? WEEKDAYS_AR : WEEKDAYS_EN}
-              onClose={() => setEditing(null)}
-              onSave={saveTask}
-            />
-          )}{" "}
-        </AnimatePresence>{" "}
+        {editing && (
+          <TaskEditor
+            task={editing}
+            channels={textChannels}
+            isAr={isAr}
+            isDark={isDark}
+            colors={colors}
+            saving={saving}
+            weekdays={isAr ? WEEKDAYS_AR : WEEKDAYS_EN}
+            onClose={() => setEditing(null)}
+            onSave={saveTask}
+          />
+        )}{" "}
       </div>{" "}
     </PageShell>
   );

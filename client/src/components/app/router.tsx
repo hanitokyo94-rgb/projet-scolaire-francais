@@ -66,9 +66,13 @@ export function AppRouter() {
           {" "}
           <GuildProtectedRoute component={UsagePage} />{" "}
         </Route>{" "}
+        <Route path="/dashboard/:guildId/server-setup">
+          {" "}
+          <GuildProtectedRoute component={ServerSetupPage} />
+        </Route>{" "}
         <Route path="/dashboard/:guildId/serversetup">
           {" "}
-          <GuildProtectedRoute component={ServerSetupPage} />{" "}
+          <GuildProtectedRoute component={ServerSetupPage} />
         </Route>{" "}
         <Route path="/dashboard/:guildId/protection">
           {" "}
