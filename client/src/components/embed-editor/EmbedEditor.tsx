@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Image as ImageIcon } from "lucide-react";
+import { useAppTheme } from "@/lib/use-app-theme";
 import {
   Popover,
   PopoverContent,
@@ -40,6 +41,8 @@ export function EmbedEditor({
   children?: React.ReactNode;
 }) {
   const { isAr } = config;
+  const { isDark, colors } = useAppTheme();
+  const embedSurface = isDark ? "#2b2d31" : "#f1f1f3";
   const limits: EmbedEditorLimits = { ...DEFAULT_LIMITS, ...config.limits };
   const maxFields = config.maxFields ?? 25;
   const [showAuthorUrl, setShowAuthorUrl] = useState(!!value.authorUrl);
@@ -62,7 +65,7 @@ export function EmbedEditor({
 
   return (
     <div
-      className="space-y-4 font-sans text-left w-full"
+      className="embed-editor space-y-4 font-sans text-left w-full min-w-0"
       dir={isAr ? "rtl" : "ltr"}
     >
       <EmbedToolbar
@@ -72,7 +75,10 @@ export function EmbedEditor({
         onSetV2={(v) => set({ isComponentsV2: v })}
         onPickPlaceholder={handlePickPlaceholder}
       />
-      <div className="rounded-2xl border border-[#26282e] bg-[#16171a] p-4 select-text">
+      <div
+        className="rounded-2xl border p-3 select-text sm:p-4"
+        style={{ background: colors.card, borderColor: colors.border, color: colors.text }}
+      >
         <EmbedHeader avatarUrl={activeBotAvatar} botName={activeBotName} />
         {config.showContent && (
           <EmbedContent
@@ -92,14 +98,15 @@ export function EmbedEditor({
               isAr={isAr}
             />
             <div
-              className="relative flex-1 rounded-r-lg bg-[#2B2D31] px-4 py-3.5 space-y-3 transition-all border-l-[4px] shadow-sm max-w-[520px] w-full"
-              style={{ borderColor: value.color }}
+              className="relative flex-1 min-w-0 rounded-r-lg px-3 py-3.5 space-y-3 border-l-[4px] max-w-[520px] w-full sm:px-4"
+              style={{ background: embedSurface, borderColor: value.color }}
             >
               {config.showThumbnail && (
                 <div className="absolute top-3.5 right-4 z-10">
                   <Popover>
                     <PopoverTrigger asChild>
-                      <div className="w-20 h-20 rounded-xl border-2 border-dashed border-white/10 bg-black/15 flex items-center justify-center cursor-pointer overflow-hidden group hover:border-orange-500/50 transition-all select-none">
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden group transition-none select-none"
+                      style={{ borderColor: colors.border, background: isDark ? "rgba(0,0,0,0.15)" : "rgba(0,0,0,0.04)" }}>
                         {value.thumbnailUrl ? (
                           <img
                             src={value.thumbnailUrl}
@@ -107,7 +114,7 @@ export function EmbedEditor({
                             alt="thumbnail"
                           />
                         ) : (
-                          <div className="flex flex-col items-center justify-center text-white/20 group-hover:text-white/40">
+                          <div className="flex flex-col items-center justify-center" style={{ color: colors.sub }}>
                             <ImageIcon className="w-5 h-5" />
                             <span className="text-[8px] font-bold mt-1 uppercase">
                               Thumb
@@ -133,7 +140,7 @@ export function EmbedEditor({
                 </div>
               )}
               <div
-                className={config.showThumbnail ? "pr-24 space-y-3" : "space-y-3"}
+                className={config.showThumbnail ? "pr-20 sm:pr-24 space-y-3" : "space-y-3"}
               >
                 {config.showAuthor && (
                   <EmbedAuthor

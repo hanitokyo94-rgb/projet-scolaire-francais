@@ -76,7 +76,13 @@ function tabOf(qs: string): string | null {
   return qs ? new URLSearchParams(qs.replace(/^\?/, "")).get("tab") : null;
 }
 function isLeafActive(url: string, location: string): boolean {
-  return location === url || (url !== "/" && location.startsWith(url));
+  const [urlPath] = url.split("?");
+  const normalizedUrl = urlPath.length > 1 ? urlPath.replace(/\/$/, "") : urlPath;
+  const normalizedLocation = location.length > 1 ? location.replace(/\/$/, "") : location;
+
+  // Sidebar leaves represent concrete destinations. Match the complete
+  // pathname only, so Dashboard cannot remain active on Membership.
+  return normalizedLocation === normalizedUrl;
 }
 // Section children of a nested group all share one pathname and differ only by
 // `?tab=`. The default section (url without a tab) is active when no tab is set.
@@ -162,7 +168,7 @@ const IconDashboard = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -186,7 +192,7 @@ const IconSetup = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -207,7 +213,7 @@ const IconUsage = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -229,7 +235,7 @@ const IconBilling = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -247,7 +253,7 @@ const IconProtection = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -260,36 +266,36 @@ const IconProtection = ({ active }: { active?: boolean }) => {
 };
 const IconRollback = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
-    <circle cx="12" cy="13" r="7" fill={active ? "rgba(255,255,255,0.12)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M12 10v3.5l2.5 1.5" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M7.5 4.5C8.9 3.6 10.4 3 12 3" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
-    <path d="M5.5 6l2-1.5-1.5-2" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="12" cy="13" r="7" fill={active ? "rgba(255,255,255,0.12)" : "none"} stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.6}/>
+    <path d="M12 10v3.5l2.5 1.5" stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M7.5 4.5C8.9 3.6 10.4 3 12 3" stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <path d="M5.5 6l2-1.5-1.5-2" stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 const IconTickets = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <circle cx="8.5" cy="10" r="1" fill={active ? "#ffffff" : "currentColor"}/>
-    <circle cx="12" cy="10" r="1" fill={active ? "#ffffff" : "currentColor"}/>
-    <circle cx="15.5" cy="10" r="1" fill={active ? "#ffffff" : "currentColor"}/>
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="8.5" cy="10" r="1" fill={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"}/>
+    <circle cx="12" cy="10" r="1" fill={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"}/>
+    <circle cx="15.5" cy="10" r="1" fill={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"}/>
   </svg>
 );
 const IconTempVoice = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
-    <rect x="9" y="2" width="6" height="11" rx="3" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M5 10a7 7 0 0 0 14 0M12 17v4" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <rect x="9" y="2" width="6" height="11" rx="3" fill={active ? "rgba(255,255,255,0.2)" : "none"} stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.6}/>
+    <path d="M5 10a7 7 0 0 0 14 0M12 17v4" stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
   </svg>
 );
 const IconScheduler = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
-    <circle cx="12" cy="13" r="8" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6}/>
-    <path d="M12 9v4l2.5 2M9 2h6" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
+    <circle cx="12" cy="13" r="8" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.6}/>
+    <path d="M12 9v4l2.5 2M9 2h6" stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.6} strokeLinecap="round"/>
   </svg>
 );
 const IconLevels = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
-    <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M9 14l1.5 1.5L15 10" stroke={active ? "#ffffff" : "currentColor"} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" fill={active ? "rgba(255,255,255,0.15)" : "none"} stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M9 14l1.5 1.5L15 10" stroke={active ? (typeof document !== "undefined" && document.documentElement.getAttribute("data-app-theme") === "dark" ? "#ffffff" : "#111111") : "currentColor"} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 // Glass Orange IconHome - Glass with gradient fills
@@ -298,7 +304,7 @@ const IconHome = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -318,7 +324,7 @@ const IconMembership = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -349,7 +355,7 @@ const IconAutoRole = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -370,7 +376,7 @@ const IconBotProfile = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -392,7 +398,7 @@ const IconCharacterAI = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -412,7 +418,7 @@ const IconCustomActions = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -431,7 +437,7 @@ const IconWelcome = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -451,7 +457,7 @@ const IconWelcome = ({ active }: { active?: boolean }) => {
 const IconYouTube = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -464,7 +470,7 @@ const IconYouTube = ({ active }: { active?: boolean }) => {
 const IconTikTok = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -477,7 +483,7 @@ const IconTikTok = ({ active }: { active?: boolean }) => {
 const IconTwitch = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -490,7 +496,7 @@ const IconTwitch = ({ active }: { active?: boolean }) => {
 const IconKick = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -504,7 +510,7 @@ const IconPermissions = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -522,7 +528,7 @@ const IconLogs = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -540,7 +546,7 @@ const IconLogs = ({ active }: { active?: boolean }) => {
 const IconServerLogs = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -560,7 +566,7 @@ const IconAutoSystems = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const glassBg = theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -582,7 +588,7 @@ const IconAutoSystems = ({ active }: { active?: boolean }) => {
 const IconCustomizeMsg = ({ active }: { active?: boolean }) => {
   const theme = useIconTheme();
   const stroke = theme === "dark" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)";
-  const iconStroke = active ? "#ffffff" : stroke;
+  const iconStroke = active ? (theme === "dark" ? "#ffffff" : "#111111") : stroke;
   
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[14px] h-[14px]">
@@ -612,20 +618,21 @@ const renderedIcon = typeof icon === "function"
     : icon;
 
   const isDark = document.documentElement.getAttribute("data-app-theme") === "dark";
+  const activeColor = isDark ? "#ffffff" : theme.text;
 
   const content = (
     <>
       <span
         className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200"
         style={{
-          color: active ? "#ffffff" : disabled ? theme.disabledText : theme.muted,
+          color: active ? activeColor : disabled ? theme.disabledText : theme.muted,
         }}
       >
         {renderedIcon}
       </span>
       <span
         className="text-[13px] font-semibold tracking-[-0.01em] truncate flex-1"
-        style={{ color: active ? "#ffffff" : disabled ? theme.disabledText : theme.text }}
+        style={{ color: active ? activeColor : disabled ? theme.disabledText : theme.text }}
       >
         {label}
       </span>
@@ -633,35 +640,26 @@ const renderedIcon = typeof icon === "function"
   );
 
   const sharedStyle = {
-    background: active 
-      ? isDark 
-        ? "linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)" 
-        : "linear-gradient(135deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.04) 100%)"
-      : "transparent",
-    boxShadow: active 
-      ? isDark 
-        ? "inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 12px rgba(0,0,0,0.3)" 
-        : "inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 8px rgba(0,0,0,0.08)"
+    // Active state is an edge-only treatment: no filled pill behind the label.
+    background: "transparent",
+    border: active
+      ? isDark
+        ? "1px solid rgba(255,255,255,0.46)"
+        : "1px solid rgba(17,24,39,0.32)"
+      : "1px solid transparent",
+    boxShadow: active
+      ? isDark
+        ? "inset 0 1px 0 rgba(255,255,255,0.2), 0 0 0 1px rgba(255,255,255,0.04)"
+        : "inset 0 1px 0 rgba(255,255,255,0.72), 0 0 0 1px rgba(17,24,39,0.04)"
       : "none",
-    color: active ? "#ffffff" : disabled ? theme.disabledText : theme.text,
+    color: active ? activeColor : disabled ? theme.disabledText : theme.text,
     pointerEvents: (disabled ? "none" : "auto") as React.CSSProperties["pointerEvents"],
     opacity: disabled ? 0.4 : 1,
   };
 
-  const sharedEvents = {
-    onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
-      if (!active && !disabled) {
-        (e.currentTarget as HTMLElement).style.background = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)";
-        (e.currentTarget as HTMLElement).style.boxShadow = isDark ? "inset 0 1px 0 rgba(255,255,255,0.1)" : "inset 0 1px 0 rgba(255,255,255,0.5)";
-      }
-    },
-    onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
-      if (!active) {
-        (e.currentTarget as HTMLElement).style.background = "transparent";
-        (e.currentTarget as HTMLElement).style.boxShadow = "none";
-      }
-    },
-  };
+  // Keep nav surfaces transparent in every state. Active is communicated only
+  // by its edge treatment; hover never leaves an inline gray fill behind.
+  const sharedEvents = {};
 
   if (disabled) {
     return (
@@ -677,7 +675,7 @@ const renderedIcon = typeof icon === "function"
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200 relative group"
+      className={`sidebar-nav-item ${active ? "sidebar-nav-item-active" : ""} flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200 relative group`}
       style={sharedStyle}
       {...sharedEvents}
     >
@@ -714,17 +712,15 @@ function NavGroup({
         <button
           className="w-full flex items-center gap-2 px-2 py-2 rounded-xl transition-all duration-200 relative group"
           style={{
-            background: anyChildActive ? "rgba(255,255,255,0.08)" : "transparent",
-
-            color: anyChildActive ? "#ffffff" : theme.text,
+            background: "transparent",
+            border: "1px solid transparent",
+            color: theme.text,
           }}
-          onMouseEnter={(e) => { if (!anyChildActive) e.currentTarget.style.background = "rgba(255,255,255,0.05)"; }}
-          onMouseLeave={(e) => { if (!anyChildActive) e.currentTarget.style.background = "transparent"; }}
         >
-          <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-lg" style={{ color: anyChildActive ? "#ffffff" : theme.muted }}>
+          <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-lg" style={{ color: anyChildActive ? (theme.isDark ? "#ffffff" : theme.text) : theme.muted }}>
             {Icon({ active: anyChildActive })}
           </span>
-          <span className="text-[11px] font-medium tracking-[-0.01em] truncate flex-1 text-left" style={{ color: anyChildActive ? "#ffffff" : theme.text }}>
+          <span className="text-[11px] font-medium tracking-[-0.01em] truncate flex-1 text-left" style={{ color: theme.text }}>
             {entry.title}
           </span>
           <svg 
@@ -994,16 +990,11 @@ function ServerSelector({
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all duration-200"
         style={{
-          background: open 
-            ? "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)" 
-            : "linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)",
+          background: "transparent",
           border: `1px solid ${theme.border}`,
-          boxShadow: open 
-            ? "inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 8px rgba(0,0,0,0.1)" 
-            : "inset 0 1px 0 rgba(255,255,255,0.05)",
+          boxShadow: "none",
         }}
-        onMouseEnter={e => { if (!open) { (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)"; (e.currentTarget as HTMLElement).style.boxShadow = "inset 0 1px 0 rgba(255,255,255,0.08)"; }}}
-        onMouseLeave={e => { if (!open) { (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)"; (e.currentTarget as HTMLElement).style.boxShadow = "inset 0 1px 0 rgba(255,255,255,0.05)"; }}}
+
       >
         <Avatar
           className="w-7 h-7 rounded-lg flex-shrink-0"
@@ -1233,7 +1224,7 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
   // guildId = URL param first, then session fallback
   const guildId = urlGuildId || session?.selectedGuildId;
 
-  const { isFullAccess, canView, isLoading: permsLoading } = usePermissions(guildId);
+  const { isFullAccess, canView, canManage, isLoading: permsLoading } = usePermissions(guildId);
 
   const selectedGuild = guilds.find(g => g.id === guildId);
 
@@ -1370,7 +1361,7 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
   // we optimistically show all items to avoid a flash of an empty sidebar.
   // Groups (items with children) filter their children too and drop out when
   // every child is hidden.
-  const canSee = (perm?: string) => isFullAccess || permsLoading || canView(perm);
+  const canSee = (perm?: string) => isFullAccess || permsLoading || canView(perm) || canManage(perm);
   const filterEntries = (entries: NavEntry[]): NavEntry[] =>
     entries.reduce<NavEntry[]>((acc, item) => {
       if (item.children && item.children.length > 0) {
@@ -1440,32 +1431,34 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
   return (
     <>
     <aside
-      className="flex flex-col h-full w-64 select-none overflow-hidden my-3 mr-3 rounded-r-3xl"
-      style={{ 
-        background: "linear-gradient(180deg, #1a1a1a 0%, #141414 100%)",
-        border: "1px solid rgba(255,255,255,0.06)",
+      className="flex flex-col h-full w-64 select-none overflow-hidden my-0 mr-3 rounded-r-3xl"
+      style={{
+        background: theme.isDark
+          ? "linear-gradient(180deg, hsl(0 0% 8% / 0.98) 0%, hsl(0 0% 5% / 0.98) 100%)"
+          : "linear-gradient(180deg, hsl(0 0% 100% / 0.98) 0%, hsl(0 0% 97% / 0.98) 100%)",
+        border: `1px solid ${theme.isDark ? "rgba(255,255,255,0.08)" : "rgba(17,24,39,0.12)"}`,
         borderLeft: "none",
       }}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       {/* ── Banner + Avatar ── */}
       <div className="relative flex-shrink-0">
-        <div className="h-24 w-full overflow-hidden relative">
-          {displayBanner ? (
+        <div className="h-12 w-full overflow-hidden relative">
+          {false ? (
             <img src={displayBanner} alt="" className="w-full h-full object-cover" />
-          ) : displayAvatar ? (
+          ) : false ? (
             <>
               <img src={displayAvatar} alt="" className="w-full h-full object-cover scale-150 blur-sm" />
               <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.65) 100%)' }} />
             </>
           ) : (
             <div className="h-full w-full" style={{
-              background: `linear-gradient(135deg, hsl(var(--brand) / 0.13) 0%, transparent 100%)`,
+              background: "transparent",
             }} />
           )}
           {displayBanner && <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%)' }} />}
           {/* Glass overlay */}
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 30%)' }} />
+          <div className="absolute inset-0" style={{ background: "transparent" }} />
           {/* Top-right utilities - iOS style */}
           <div className="absolute top-2 right-2 flex gap-1 z-20 items-center">
               <button

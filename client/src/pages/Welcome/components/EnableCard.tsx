@@ -31,22 +31,9 @@ export function EnableCard({
       iconColor={iconColor}
       title={title}
       description={description}
-      accent={enabled}
-      actions={<Switch checked={enabled} onCheckedChange={onEnabledChange} disabled={disabled} className="data-[state=checked]:bg-orange-500" />}
+      actions={<Switch checked={enabled} onCheckedChange={onEnabledChange} disabled={disabled} />}
     >
-      <AnimatePresence initial={false}>
-        {enabled && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: "easeInOut" }}
-            className="overflow-hidden"
-          >
-            <div className="pt-2 space-y-4">{children}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {enabled && <div className="pt-2 space-y-4">{children}</div>}
     </SectionCard>
   );
 }

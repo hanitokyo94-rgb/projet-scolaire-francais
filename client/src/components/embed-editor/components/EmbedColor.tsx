@@ -1,5 +1,6 @@
 import React from "react";
 import { Palette } from "lucide-react";
+import { useAppTheme } from "@/lib/use-app-theme";
 import {
   Popover,
   PopoverContent,
@@ -12,13 +13,15 @@ interface EmbedColorProps {
   isAr: boolean;
 }
 export function EmbedColor({ color, onChange, isAr }: EmbedColorProps) {
+  const { colors } = useAppTheme();
   return (
     <Popover>
       {" "}
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="w-8 h-8 rounded-lg border border-white/10 bg-[#2b2d31] hover:bg-white/5 flex items-center justify-center shrink-0 shadow-md text-white transition-all mt-1"
+          className="w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-none mt-1"
+          style={{ background: colors.card, borderColor: colors.border }}
           title={isAr ? "لون الإيمبيد" : "Embed color"}
         >
           <Palette className="w-4 h-4" style={{ color }} />

@@ -1,5 +1,6 @@
 import React from "react";
 import { EmbedPlaceholder } from "../types";
+import { useAppTheme } from "@/lib/use-app-theme";
 export function PlaceholderPopover({
   placeholders,
   isAr,
@@ -11,11 +12,13 @@ export function PlaceholderPopover({
   onPick: (val: string) => void;
   onClose: () => void;
 }) {
+  const { colors } = useAppTheme();
   return (
-    <div className="w-64 max-h-64 overflow-y-auto rounded-xl border border-white/10 bg-[#1e1f22] p-1.5 shadow-2xl">
+    <div className="w-[min(16rem,calc(100vw-2rem))] max-h-64 overflow-y-auto rounded-xl border p-1.5"
+      style={{ background: colors.card, borderColor: colors.border }}>
       {" "}
       {placeholders.length === 0 && (
-        <div className="px-3 py-2 text-xs text-white/40">
+        <div className="px-3 py-2 text-xs" style={{ color: colors.sub }}>
           {isAr ? "لا يوجد متغيرات" : "No placeholders"}
         </div>
       )}{" "}
@@ -26,14 +29,14 @@ export function PlaceholderPopover({
             onPick(p.value);
             onClose();
           }}
-          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-white/5 text-left font-sans"
+          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-muted text-left font-sans"
         >
           {" "}
-          <code className="text-xs font-bold text-orange-500">
+          <code className="text-xs font-bold" style={{ color: colors.text }}>
             {" "}
             {p.value}{" "}
           </code>{" "}
-          <span className="text-[10px] text-zinc-400 font-medium">
+          <span className="text-[10px] font-medium" style={{ color: colors.sub }}>
             {isAr ? p.descAr : p.descEn}
           </span>{" "}
         </button>

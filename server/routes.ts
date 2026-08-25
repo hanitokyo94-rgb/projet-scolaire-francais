@@ -33,7 +33,7 @@ export async function registerRoutes(
   
   console.log("\x1b[36m%s\x1b[0m", "│  Status:     Booting Services...                 │");
   
-  const isProd = process.env.NODE_ENV === "production" || __filename.includes("dist") || __dirname.includes("dist");
+  const isProd = process.env.NODE_ENV === "production";
   const botScript = isProd 
     ? path.join(process.cwd(), "dist", "bot.cjs")
     : path.join(process.cwd(), "discord_bot", "index.js");

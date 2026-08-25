@@ -210,30 +210,19 @@ export function AnalyticsTab({ guildId }: { guildId?: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatTile
-          icon={<Inbox className="w-4 h-4" />}
-          label={t("app_total_submissions")}
-          value={stats.totals.total}
-        />
-        <StatTile
-          icon={<Clock className="w-4 h-4" />}
-          label={t("app_status_pending")}
-          value={stats.totals.pending}
-          color={STATUS_COLORS.pending}
-        />
-        <StatTile
-          icon={<Check className="w-4 h-4" />}
-          label={t("app_status_accepted")}
-          value={stats.totals.accepted}
-          color={STATUS_COLORS.accepted}
-        />
-        <StatTile
-          icon={<Percent className="w-4 h-4" />}
-          label={t("app_acceptance_rate")}
-          value={`${Math.round(stats.acceptanceRate * 100)}%`}
-          sub={`${t("app_plan_label")}: ${stats.plan}`}
-        />
+      <div className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 -mx-1 md:gap-4">
+        <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
+          <StatTile icon={<Inbox className="w-4 h-4" />} label={t("app_total_submissions")} value={stats.totals.total} />
+        </div>
+        <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
+          <StatTile icon={<Clock className="w-4 h-4" />} label={t("app_status_pending")} value={stats.totals.pending} color={STATUS_COLORS.pending} />
+        </div>
+        <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
+          <StatTile icon={<Check className="w-4 h-4" />} label={t("app_status_accepted")} value={stats.totals.accepted} color={STATUS_COLORS.accepted} />
+        </div>
+        <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
+          <StatTile icon={<Percent className="w-4 h-4" />} label={t("app_acceptance_rate")} value={`${Math.round(stats.acceptanceRate * 100)}%`} sub={`${t("app_plan_label")}: ${stats.plan}`} />
+        </div>
       </div>
 
       {hasData ? (

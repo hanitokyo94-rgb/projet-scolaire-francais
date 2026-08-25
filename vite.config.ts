@@ -27,7 +27,8 @@ export default defineConfig({
     },
   },
   root: path.resolve(import.meta.dirname, "client"),
-  envDir: path.resolve(import.meta.dirname, "client"),
+  // Load the shared root .env; Vite exposes only VITE_* variables to the client bundle.
+  envDir: path.resolve(import.meta.dirname),
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
       sourcemap: false,

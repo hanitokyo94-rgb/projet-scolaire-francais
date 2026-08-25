@@ -1,5 +1,6 @@
 import React from "react";
 import { ImageUploader } from "@/components/ui/image-uploader";
+import { useAppTheme } from "@/lib/use-app-theme";
 export function ImageUrlOrUpload({
   value,
   onChange,
@@ -11,10 +12,12 @@ export function ImageUrlOrUpload({
   placeholder?: string;
   isAr?: boolean;
 }) {
+  const { isDark, colors } = useAppTheme();
   return (
-    <div className="p-3.5 w-72 space-y-3 bg-[#1e1f22] border border-white/10 rounded-xl text-left shadow-2xl">
+    <div className="p-3.5 w-[min(18rem,calc(100vw-2rem))] space-y-3 rounded-xl border text-left"
+      style={{ background: colors.card, borderColor: colors.border, color: colors.text }}>
       {" "}
-      <p className="text-xs font-bold text-[#dbdee1]">
+      <p className="text-xs font-bold" style={{ color: colors.text }}>
         {isAr ? "رابط الصورة..." : "Image URL..."}
       </p>{" "}
       <input
@@ -22,15 +25,16 @@ export function ImageUrlOrUpload({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full bg-[#111214] border border-white/5 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+        className="w-full rounded-lg border px-2.5 py-1.5 text-xs outline-none"
+        style={{ background: isDark ? "rgba(0,0,0,0.18)" : "rgba(0,0,0,0.04)", borderColor: colors.border, color: colors.text }}
       />{" "}
       <div className="flex items-center justify-center gap-2">
         {" "}
-        <span className="h-[1px] bg-white/10 flex-1" />{" "}
+        <span className="h-px bg-border flex-1" />{" "}
         <span className="text-[10px] font-bold text-muted-foreground uppercase">
           {isAr ? "أو" : "or"}
         </span>{" "}
-        <span className="h-[1px] bg-white/10 flex-1" />{" "}
+        <span className="h-px bg-border flex-1" />{" "}
       </div>{" "}
       <ImageUploader
         value={value}

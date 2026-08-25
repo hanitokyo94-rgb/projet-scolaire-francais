@@ -19,6 +19,7 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
   const [, setLocation] = useLocation();
   const { guildId } = useParams<{ guildId?: string }>();
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+  const [rangeDays, setRangeDays] = useState<7 | 30>(7);
 
   useEffect(() => {
     if (!guildId) return;
@@ -70,9 +71,10 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
   };
 
   const chartData = serverData?.chartData || [];
-  const totalActions = chartData.reduce((acc: number, curr: any) => acc + (curr.agent_uses || 0), 0);
-  const totalJoins = chartData.reduce((acc: number, curr: any) => acc + (curr.joins || 0), 0);
-  const totalLeaves = chartData.reduce((acc: number, curr: any) => acc + (curr.leaves || 0), 0);
+  const rangeData = chartData.slice(-rangeDays);
+  const totalActions = rangeData.reduce((acc: number, curr: any) => acc + (curr.agent_uses || 0), 0);
+  const totalJoins = rangeData.reduce((acc: number, curr: any) => acc + (curr.joins || 0), 0);
+  const totalLeaves = rangeData.reduce((acc: number, curr: any) => acc + (curr.leaves || 0), 0);
   const todaysMessages = serverData?.todaysMessages || 0;
 
   const chartLineColor = isDark ? "#ffffff" : ORANGE;
@@ -86,26 +88,91 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
   return (
     <div className="space-y-12 pb-20">
       {isDiscordMode && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {[
-            { label: t.joins, value: totalJoins },
-            { label: t.leaves, value: totalLeaves },
-            { label: t.messagesToday, value: todaysMessages || totalActions },
-            { label: t.messagesAnalyzed, value: totalActions },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="glass-card p-6 rounded-3xl"
-            >
-              <div className={`flex flex-col gap-3 ${lang === 'ar' ? 'text-right' : 'text-left'}`}>
-                <p className="text-xs font-medium uppercase tracking-wider" style={{ color: isDark ? "#9AA0A6" : "#5F6368" }}>
-                  {stat.label}
-                </p>
-                <p className="text-3xl font-bold" style={{ color: isDark ? "#E8EAED" : "#202124" }}>{stat.value}</p>
-              </div>
+        <section className="space-y-4" aria-label={lang === "ar" ? "إحصاءات السيرفر" : "Server analytics"}>
+          <div className={`flex items-end justify-between gap-4 ${lang === "ar" ? "text-right" : "text-left"}`}>
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em]" style={{ color: colors.sub }}>
+                {lang === "ar" ? "نظرة عامة" : "Overview"}
+              </p>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight" style={{ color: colors.text }}>
+                {lang === "ar" ? "أداء السيرفر" : "Server performance"}
+              </h2>
             </div>
-          ))}
-        </div>
+            <p className="hidden text-xs md:block" style={{ color: colors.sub }}>
+              {lang === "ar" ? "اسحب لاكتشاف الإحصاءات" : "Swipe to explore analytics"}
+            </p>
+          </div>
+
+          <div className="overview-stats-scroller flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-3 -mx-1">
+            <article
+              className="relative min-w-[min(86vw,560px)] snap-start overflow-hidden rounded-[28px] p-6 text-white shadow-[0_18px_60px_rgba(0,0,0,0.24)] md:p-7"
+              style={{
+                backgroundImage: "linear-gradient(115deg, rgba(7,7,10,0.94) 4%, rgba(7,7,10,0.56) 56%, rgba(7,7,10,0.08) 100%), url('/assets/overview-hero.jpg')",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
+            >
+              <div className="relative z-10 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-white/70">{lang === "ar" ? "الأعضاء" : "Members"}</p>
+                  <p className="mt-3 text-5xl font-semibold tracking-[-0.06em]">{totalJoins}</p>
+                  <p className="mt-2 text-xs text-white/65">
+                    {lang === "ar" ? `إجمالي آخر ${rangeDays} يومًا` : `total members · last ${rangeDays} days`}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/20 p-1 backdrop-blur-xl">
+                  {[7, 30].map((days) => (
+                    <button
+                      key={days}
+                      type="button"
+                      onClick={() => setRangeDays(days as 7 | 30)}
+                      className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all ${rangeDays === days ? "bg-white text-black shadow-sm" : "text-white/70 hover:bg-white/10 hover:text-white"}`}
+                    >
+                      {lang === "ar" ? `${days} يوم` : `${days} days`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="relative z-10 mt-10 flex items-end justify-between gap-4">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs text-white/80 backdrop-blur-md">
+                  <span className="h-2 w-2 rounded-full bg-orange-400 shadow-[0_0_14px_rgba(251,146,60,0.9)]" />
+                  {lang === "ar" ? "نشاط موثوق" : "Live activity"}
+                </span>
+                <div className="h-16 w-40 opacity-90" aria-hidden="true">
+                  <svg viewBox="0 0 160 64" className="h-full w-full" preserveAspectRatio="none">
+                    <path d="M0 54 C18 44 22 48 38 40 S62 44 76 32 S94 38 108 25 S130 30 160 8" fill="none" stroke="rgba(251,146,60,0.95)" strokeWidth="2" />
+                    <path d="M0 54 C18 44 22 48 38 40 S62 44 76 32 S94 38 108 25 S130 30 160 8 V64 H0 Z" fill="url(#overviewSparkFill)" opacity="0.38" />
+                    <defs><linearGradient id="overviewSparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fb923c" /><stop offset="1" stopColor="#fb923c" stopOpacity="0" /></linearGradient></defs>
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            {[
+              { label: t.joins, value: totalJoins, note: lang === "ar" ? "انضمامًا" : "new joins", accent: "#f97316" },
+              { label: t.leaves, value: totalLeaves, note: lang === "ar" ? "مغادرة" : "left the server", accent: "#a78bfa" },
+              { label: t.messagesAnalyzed, value: totalActions, note: lang === "ar" ? "إجراءً" : "actions processed", accent: "#22c55e" },
+              { label: t.messagesToday, value: todaysMessages || totalActions, note: lang === "ar" ? "اليوم" : "today", accent: "#38bdf8" },
+            ].map((stat) => (
+              <article
+                key={stat.label}
+                className="glass-card min-w-[250px] snap-start rounded-[28px] p-6 md:min-w-[280px]"
+                style={{ background: colors.card, borderColor: colors.border }}
+              >
+                <div className="flex h-full min-h-[190px] flex-col justify-between">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: colors.sub }}>{stat.label}</p>
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: stat.accent, boxShadow: `0 0 18px ${stat.accent}` }} />
+                  </div>
+                  <div>
+                    <p className="text-4xl font-semibold tracking-[-0.06em]" style={{ color: colors.text }}>{stat.value}</p>
+                    <p className="mt-2 text-xs" style={{ color: colors.sub }}>{stat.note} · {rangeDays}d</p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
       )}
       {isDiscordMode && (
         <div className="glass-card p-6 rounded-3xl space-y-6">

@@ -6,6 +6,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Braces } from "lucide-react";
+import { useAppTheme } from "@/lib/use-app-theme";
 import { PlaceholderPopover } from "./PlaceholderPopover";
 import { EmbedPlaceholder } from "../types";
 
@@ -22,16 +23,17 @@ export function EmbedToolbar({
   onSetV2: (v: boolean) => void;
   onPickPlaceholder: (val: string) => void;
 }) {
+  const { colors } = useAppTheme();
   if (!placeholders?.length) return null;
 
   return (
-    <div className="flex items-center justify-end p-3 rounded-2xl border border-[#26282e] bg-[#16171a]">
+    <div className="flex items-center justify-end p-3 rounded-2xl border" style={{ background: colors.card, borderColor: colors.border }}>
       <Popover>
         <PopoverTrigger asChild>
           <Button
             variant="outline"
             size="sm"
-            className="text-xs font-bold gap-1.5 h-8 border-white/10 hover:bg-white/5 text-white/70"
+            className="text-xs font-bold gap-1.5 h-8"
           >
             <Braces className="w-3.5 h-3.5" />
             {isAr ? "إدراج متغير" : "Insert placeholder"}

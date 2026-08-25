@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { Switch } from "@/components/ui/switch";
-import { Trophy } from "lucide-react";
+import { Trophy, Sparkles, MessageSquare, ShieldAlert, Gauge, Settings2 } from "lucide-react";
 import { api } from "@/lib/api";
 import {
   TABS,
@@ -17,9 +16,8 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useGuildData } from "@/hooks/useGuildData";
 import { useDirtyState } from "@/hooks/useDirtyState";
-import { PageShell, PageHeader, SaveBar } from "@/components/dashboard";
+import { PageShell, PageHeader, SaveBar, SubTabs } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
-import { BRAND_ORANGE } from "@/lib/brand";
 import { useServerLevelSettings } from "./useServerLevelSettings";
 import { MainTab } from "./components/MainTab";
 import { XpTab } from "./components/XpTab";
@@ -66,6 +64,7 @@ export default function Serverlevel() {
     removeChannelMultiplier,
     toggleExclusion,
   } = useServerLevelSettings(setSettings);
+  const activeTabColor = isDark ? "#d1d1d6" : "#5f6066";
   const cardStyle = {
     background: colors.card,
     border: `1px solid ${colors.border}`,
@@ -114,10 +113,7 @@ export default function Serverlevel() {
       <div dir={lang === "ar" ? "rtl" : "ltr"} className="space-y-4">
         {" "}
         {readOnly && <ReadOnlyBanner />} {/* Enable Toggle */}{" "}
-        <motion.div
-          initial={{ opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between p-5 rounded-2xl"
+        <div className="flex items-center justify-between p-5 rounded-2xl"
           style={cardStyle}
         >
           {" "}
@@ -135,29 +131,15 @@ export default function Serverlevel() {
             onCheckedChange={(v) =>
               setSettings((s: any) => ({ ...s, enabled: v }))
             }
-            className="data-[state=checked]:bg-orange-500"
+            className="data-[state=checked]:bg-primary"
           />{" "}
-        </motion.div>{" "}
+        </div>{" "}
         {/* Tabs */}{" "}
-        <div className="flex overflow-x-auto gap-1 pb-1 scrollbar-none">
-          {" "}
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setTab(item.id)}
-              className="flex-shrink-0 px-4 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap"
-              style={{
-                background:
-                  tab === item.id
-                    ? BRAND_ORANGE
-                    : isDark
-                      ? "rgba(255,255,255,0.05)"
-                      : "#EBEBEB",
-                color: tab === item.id ? "white" : colors.sub,
-              }}
-            >
-              {" "}
-              {lang === "ar"
+        <SubTabs
+          tabs={TABS.map((item) => ({
+            key: item.id,
+            label:
+              lang === "ar"
                 ? item.label
                 : lang === "fr" && item.id === "main"
                   ? "Principal"
@@ -171,20 +153,19 @@ export default function Serverlevel() {
                           ? "Exclusions"
                           : lang === "fr" && item.id === "multipliers"
                             ? "Multiplicateurs"
-                            : item.labelEn}{" "}
-            </button>
-          ))}{" "}
-        </div>{" "}
-        <AnimatePresence mode="wait">
-          {" "}
-          <motion.div
-            key={tab}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.15 }}
-            className="space-y-4"
-          >
+                            : item.labelEn,
+            icon:
+              item.id === "main" ? <Settings2 className="h-4 w-4" />
+              : item.id === "xp" ? <Sparkles className="h-4 w-4" />
+              : item.id === "rewards" ? <Trophy className="h-4 w-4" />
+              : item.id === "messages" ? <MessageSquare className="h-4 w-4" />
+              : item.id === "exclusions" ? <ShieldAlert className="h-4 w-4" />
+              : <Gauge className="h-4 w-4" />,
+          }))}
+          active={tab}
+          onChange={setTab}
+        />{" "}
+        <div className="space-y-4">
             {" "}
             {tab === "main" && (
               <MainTab settings={settings} cardStyle={cardStyle} />
@@ -238,8 +219,7 @@ export default function Serverlevel() {
                 inputStyle={inputStyle}
               />
             )}{" "}
-          </motion.div>{" "}
-        </AnimatePresence>{" "}
+        </div>{" "}
       </div>{" "}
       {!readOnly && (
         <SaveBar

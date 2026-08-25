@@ -1,6 +1,5 @@
-import { History, Users, LogIn, LogOut, MessageSquare } from "lucide-react";
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { History, Users, LogIn, LogOut, MessageSquare, Hand } from "lucide-react";
+import { useEffect, useState } from "react";
 import { ResponsiveContainer, AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { useAppTheme } from "@/lib/use-app-theme";
 
@@ -11,7 +10,18 @@ interface ServerOverviewProps {
 
 export default function ServerWelcome({ serverData, lang }: ServerOverviewProps) {
   const [timePeriod, setTimePeriod] = useState("7days");
+  const [showSwipeHint, setShowSwipeHint] = useState(false);
   const { isDark, colors } = useAppTheme();
+
+  useEffect(() => {
+    setShowSwipeHint(localStorage.getItem("drox_overview_swipe_hint_seen") !== "1");
+  }, []);
+
+  const dismissSwipeHint = () => {
+    if (!showSwipeHint) return;
+    setShowSwipeHint(false);
+    localStorage.setItem("drox_overview_swipe_hint_seen", "1");
+  };
 
   const t = {
     en: { members: "Members", joins: "Joins", leaves: "Leaves", messages: "Messages Today", activity: "Activity", logs: "Usage Logs", lastWeek: "Last 7 days", lastMonth: "Last 30 days" },
@@ -21,56 +31,126 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
 
   const stats = serverData?.stats || { joins: 0, leaves: 0, agent_uses: 0 };
   const chartData = serverData?.chartData || [];
+  const rangeDays = timePeriod === "30days" ? 30 : 7;
+  const rangeData = chartData.slice(-rangeDays);
   const logs = serverData?.logs || [];
 
   const tickColor = isDark ? "rgba(255,255,255,0.3)" : "#888888";
-  const gridColor = isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.05)";
+  const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+  const neutralAccent = isDark ? "#d1d1d6" : "#5f6066";
   const tooltipBg = isDark ? "#000" : "#fff";
   const tooltipBorder = isDark ? "rgba(255,255,255,0.1)" : colors.border;
 
   const statCards = [
-    { label: t.members, value: serverData?.member_count || 0, valueColor: colors.text, iconBg: isDark ? "rgba(255,255,255,0.08)" : "#E8E8E8", Icon: Users, iconColor: colors.sub },
-    { label: t.joins, value: stats.joins, valueColor: "#10b981", iconBg: "rgba(16,185,129,0.12)", Icon: LogIn, iconColor: "#10b981" },
-    { label: t.leaves, value: stats.leaves, valueColor: "#f43f5e", iconBg: "rgba(244,63,94,0.12)", Icon: LogOut, iconColor: "#f43f5e" },
-    { label: t.messages, value: stats.agent_uses, valueColor: "#9ca3af", iconBg: "rgba(59,130,246,0.12)", Icon: MessageSquare, iconColor: "#9ca3af" },
+    { label: t.joins, value: stats.joins, note: lang === "ar" ? "انضمامًا" : "new joins", accent: neutralAccent, Icon: LogIn },
+    { label: t.leaves, value: stats.leaves, note: lang === "ar" ? "مغادرة" : "left the server", accent: neutralAccent, Icon: LogOut },
+    { label: t.messages, value: stats.agent_uses, note: lang === "ar" ? "إجراءً" : "actions processed", accent: neutralAccent, Icon: MessageSquare },
   ];
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8 pb-20">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {statCards.map((card) => (
-          <div key={card.label} className="p-6 rounded-2xl transition-all" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
-            <div className={`flex items-center justify-between ${lang === 'ar' ? 'flex-row-reverse' : ''}`}>
-              <div className={`flex flex-col gap-2 ${lang === 'ar' ? 'text-right' : 'text-left'}`}>
-                <p className="text-xs font-medium uppercase tracking-wider" style={{ color: colors.sub }}>{card.label}</p>
-                <p className="text-3xl font-bold" style={{ color: card.valueColor }}>{card.value}</p>
+    <div className="space-y-8 pb-20">
+      <section className="space-y-4" aria-label={lang === "ar" ? "إحصاءات السيرفر" : "Server analytics"}>
+        <div className={`flex items-end justify-between gap-4 ${lang === "ar" ? "text-right" : "text-left"}`}>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em]" style={{ color: colors.sub }}>
+              {lang === "ar" ? "نظرة عامة" : "Overview"}
+            </p>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight" style={{ color: colors.text }}>
+              {lang === "ar" ? "أداء السيرفر" : "Server performance"}
+            </h2>
+          </div>
+          <p className="hidden text-xs md:block" style={{ color: colors.sub }}>
+            {lang === "ar" ? "اسحب لاكتشاف الإحصاءات" : "Swipe to explore analytics"}
+          </p>
+        </div>
+
+        <div className="relative">
+          {showSwipeHint && (
+            <div
+              className="pointer-events-none mb-2 flex items-center justify-center gap-2 text-[11px] font-medium"
+              style={{ color: colors.sub }}
+            >
+              <Hand className="h-4 w-4" />
+              {lang === "ar" ? "اسحب لمشاهدة البطاقات" : "Swipe to explore cards"}
+            </div>
+          )}
+          <div
+            className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-3 -mx-1 md:gap-4"
+            onPointerDown={dismissSwipeHint}
+          >
+          <article
+            key={`members-${timePeriod}`}
+            className="relative min-h-[210px] w-[calc(100vw-3rem)] min-w-[calc(100vw-3rem)] snap-start overflow-hidden rounded-2xl border border-white/25 p-5 text-white md:w-[600px] md:min-w-[600px] md:p-6"
+            style={{
+              backgroundImage: "linear-gradient(115deg, rgba(7,7,10,0.94) 4%, rgba(7,7,10,0.56) 56%, rgba(7,7,10,0.08) 100%), url('/assets/overview-hero.jpg')",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              borderColor: isDark ? "rgba(255,255,255,0.24)" : "rgba(0,0,0,0.16)",
+            }}
+          >
+            <div className="relative z-10 flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-white/70">{t.members}</p>
+                <p className="mt-3 text-5xl font-semibold tracking-[-0.06em]">{serverData?.member_count || 0}</p>
+                <p className="mt-2 text-xs text-white/65">
+                  {lang === "ar" ? `أعضاء السيرفر · آخر ${rangeDays} يومًا` : `server members · last ${rangeDays} days`}
+                </p>
               </div>
-              <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ background: card.iconBg }}>
-                <card.Icon className="w-6 h-6" style={{ color: card.iconColor }} />
+              <div className="relative flex h-8 w-[132px] items-center">
+                <div
+                  className="absolute inset-y-0.5 w-1/2 rounded-full bg-white"
+                  style={{ left: timePeriod === "7days" ? 0 : "50%" }}
+                />
+                {['7days', '30days'].map((period) => {
+                  const days = period === "7days" ? 7 : 30;
+                  return (
+                    <button
+                      key={period}
+                      type="button"
+                      onClick={() => setTimePeriod(period)}
+                      className={`relative z-10 h-full flex-1 text-[11px] font-semibold transition-colors ${timePeriod === period ? "text-black" : "text-white/70 hover:text-white"}`}
+                    >
+                      {days}d
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+            <div className="relative z-10 mt-8 flex items-end justify-end gap-4">
+              <div className="h-16 w-full max-w-[280px] opacity-90" aria-hidden="true">
+                <svg viewBox="0 0 160 64" className="h-full w-full" preserveAspectRatio="none">
+                  <path d="M0 54 C18 44 22 48 38 40 S62 44 76 32 S94 38 108 25 S130 30 160 8" fill="none" stroke={neutralAccent} strokeWidth="2" />
+                  <path d="M0 54 C18 44 22 48 38 40 S62 44 76 32 S94 38 108 25 S130 30 160 8 V64 H0 Z" fill="url(#serverOverviewSparkFill)" opacity="0.38" />
+                  <defs><linearGradient id="serverOverviewSparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={neutralAccent} /><stop offset="1" stopColor={neutralAccent} stopOpacity="0" /></linearGradient></defs>
+                </svg>
+              </div>
+            </div>
+          </article>
 
-      <div className={`flex items-center gap-2 ${lang === 'ar' ? 'flex-row-reverse' : ''}`}>
-        <select
-          value={timePeriod}
-          onChange={(e) => setTimePeriod(e.target.value)}
-          className="px-4 py-2 rounded-lg text-sm appearance-none cursor-pointer transition-colors"
-          style={{ background: colors.card, border: `1px solid ${colors.border}`, color: colors.text }}
-        >
-          <option value="7days">{t.lastWeek}</option>
-          <option value="30days">{t.lastMonth}</option>
-        </select>
-      </div>
+          {statCards.map((card) => (
+            <article key={card.label} className="min-h-[210px] w-[calc(100vw-3rem)] min-w-[calc(100vw-3rem)] snap-start rounded-2xl border p-5 md:w-[360px] md:min-w-[360px] md:p-6" style={{ background: colors.card, borderColor: colors.border }}>
+              <div className="flex h-full min-h-[174px] flex-col justify-between md:min-h-[162px]">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: colors.sub }}>{card.label}</p>
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: card.accent }} />
+                </div>
+                <div>
+                  <p className="text-4xl font-semibold tracking-[-0.06em]" style={{ color: colors.text }}>{card.value}</p>
+                  <p className="mt-2 text-xs" style={{ color: colors.sub }}>{card.note} · {rangeDays}d</p>
+                </div>
+              </div>
+            </article>
+          ))}
+          </div>
+        </div>
+      </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="p-6 rounded-2xl" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
           <h3 className="text-sm font-medium mb-4 uppercase tracking-wider" style={{ color: colors.sub }}>{t.activity}</h3>
           <div className="w-full h-[250px] -ml-4">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+              <AreaChart data={rangeData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorActivity" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#9ca3af" stopOpacity={0.2} />
@@ -91,13 +171,13 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
           <h3 className="text-sm font-medium mb-4 uppercase tracking-wider" style={{ color: colors.sub }}>{t.activity}</h3>
           <div className="w-full h-[250px] -ml-4">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+              <BarChart data={rangeData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke={gridColor} strokeDasharray="3 3" />
                 <XAxis dataKey="date" tick={{ fill: tickColor, fontSize: 11 }} tickFormatter={(d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fill: tickColor, fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ backgroundColor: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: '8px', fontSize: '12px' }} cursor={{ fill: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' }} />
-                <Bar dataKey="joins" fill="#10b981" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="leaves" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="joins" fill={neutralAccent} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="leaves" fill={neutralAccent} radius={[4, 4, 0, 0]} opacity={0.58} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -111,11 +191,9 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
         <div className="max-h-[400px] overflow-y-auto">
           {logs.length > 0 ? (
             logs.map((log: any, i: number) => (
-              <motion.div
+              <div
                 key={i}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className={`p-4 flex items-center gap-4 transition-colors ${lang === 'ar' ? 'flex-row-reverse' : ''}`}
+                className={`p-4 flex items-center gap-4 ${lang === 'ar' ? 'flex-row-reverse' : ''}`}
                 style={{ borderBottom: `1px solid ${colors.border}` }}
                 onMouseEnter={e => (e.currentTarget.style.background = isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)')}
                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
@@ -131,7 +209,7 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
                     <span className="text-[10px] flex-shrink-0" style={{ color: colors.sub }}>{new Date(log.timestamp).toLocaleTimeString()}</span>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             ))
           ) : (
             <div className="p-8 text-center" style={{ color: colors.sub }}>
@@ -140,6 +218,6 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

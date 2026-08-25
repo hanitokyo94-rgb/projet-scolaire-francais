@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
-import { BRAND, brandAlpha } from "../../styles";
 
 interface StatTileProps {
   icon: ReactNode;
@@ -21,20 +20,21 @@ interface StatTileProps {
  * trick unconditionally — hex gets the suffix, anything else falls back to a
  * brand-alpha tint.
  */
-export function StatTile({ icon, label, value, color = BRAND, sub }: StatTileProps) {
-  const { colors } = useAppTheme();
+export function StatTile({ icon, label, value, color: _color, sub }: StatTileProps) {
+  const { colors, isDark } = useAppTheme();
   const { lang } = useTranslation();
   const isAr = lang === "ar";
-  const tint = color.startsWith("#") ? `${color}18` : brandAlpha(0.12);
+  const accent = isDark ? "#d1d1d6" : "#5f6066";
+  const tint = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.045)";
 
   return (
     <div
-      className="p-4 rounded-2xl space-y-3"
-      style={{ background: colors.card, border: `1px solid ${colors.border}` }}
+      className="min-h-[150px] p-4 rounded-2xl border space-y-3"
+      style={{ background: colors.card, borderColor: colors.border }}
     >
       <div
         className={`w-9 h-9 rounded-xl flex items-center justify-center ${isAr ? "ms-auto" : ""}`}
-        style={{ background: tint, color }}
+        style={{ background: tint, color: accent }}
       >
         {icon}
       </div>

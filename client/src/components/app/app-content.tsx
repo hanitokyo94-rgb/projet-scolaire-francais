@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -9,7 +9,7 @@ import { PageErrorBoundary } from "./page-error-boundary";
 import { AppRouter } from "./router";
 import { TourManager } from "@/components/TourDemo";
 import AiChatAssistant from "@/components/ai-chat-assistant";
-export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
+export function Header({ onToggleSidebar, scrollingDown = false }: { onToggleSidebar: () => void; scrollingDown?: boolean }) {
   const [location] = useLocation();
   const { isDark } = useAppTheme();
   const session = getSession();
@@ -84,14 +84,23 @@ export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
           .replace(/\b\w/g, (l) => l.toUpperCase()) || "Overview";
   return (
     <header
-      className="flex items-center gap-3 px-5 h-14 sticky top-0 z-30"
-      style={{ background: "transparent" }}
+      className={`dashboard-header absolute inset-x-0 top-0 z-30 flex items-center gap-3 px-5 h-14 pointer-events-none ${scrollingDown ? "dashboard-header-scrolling-down" : ""}`}
+      style={{
+        background: "transparent",
+        backgroundImage: "none",
+        border: "none",
+        borderBottom: "none",
+        outline: "none",
+        boxShadow: "none",
+        backdropFilter: "none",
+        WebkitBackdropFilter: "none",
+      }}
     >
       {" "}
       <button
         data-testid="button-sidebar-toggle"
         onClick={onToggleSidebar}
-        className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors hover:bg-black/5"
+        className="dashboard-header-glass pointer-events-auto w-8 h-8 flex items-center justify-center rounded-lg"
         style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
       >
         {" "}
@@ -109,7 +118,7 @@ export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
           <path d="M9 3v18" />{" "}
         </svg>{" "}
       </button>{" "}
-      <div className="flex items-center gap-1.5 min-w-0">
+      <div className="dashboard-header-identity dashboard-header-identity-glass pointer-events-auto flex items-center gap-1.5 min-w-0">
         {" "}
         {guildId ? (
           <>
@@ -134,24 +143,26 @@ export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
                 </div>
               )}{" "}
             </div>{" "}
-            <span
-              className="text-[13px] font-semibold truncate"
-              style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}
-            >
-              {guildName || guildId}
-            </span>{" "}
-            <span
-              className="text-[13px] font-medium shrink-0"
-              style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
-            >
-              /
-            </span>{" "}
-            <span
-              className="text-[13px] truncate"
-              style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
-            >
-              {sectionName}
-            </span>{" "}
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span
+                className="text-[13px] font-semibold truncate"
+                style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}
+              >
+                {guildName || guildId}
+              </span>{" "}
+              <span
+                className="text-[13px] font-medium shrink-0"
+                style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
+              >
+                /
+              </span>{" "}
+              <span
+                className="text-[13px] truncate"
+                style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
+              >
+                {sectionName}
+              </span>{" "}
+            </div>{" "}
           </>
         ) : (
           <>
@@ -176,18 +187,20 @@ export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
                 </div>
               )}{" "}
             </div>{" "}
-            <span
-              className="text-[13px] font-semibold"
-              style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}
-            >
-              {sectionName}
-            </span>{" "}
+            <div className="flex items-center min-w-0">
+              <span
+                className="text-[13px] font-semibold"
+                style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}
+              >
+                {sectionName}
+              </span>{" "}
+            </div>{" "}
           </>
         )}{" "}
       </div>{" "}
       <div className="flex-1" />{" "}
       {adminsAvatars.length > 0 && (
-        <div className="flex items-center gap-2 mr-4 overflow-visible relative">
+        <div className="pointer-events-auto flex items-center gap-2 mr-4 overflow-visible relative">
           {" "}
           <span
             className="text-[11px] font-semibold opacity-70 hidden sm:inline"
@@ -213,7 +226,10 @@ export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
 }
 export function AppContent() {
   const [location] = useLocation();
+  const { colors } = useAppTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [headerScrollingDown, setHeaderScrollingDown] = useState(false);
+  const headerScrollTop = useRef(0);
   const [aiChatOpen, setAiChatOpen] = useState(false);
   const [aiChatWidth, setAiChatWidth] = useState(() => {
     const saved = localStorage.getItem("ai_chat_width");
@@ -274,7 +290,7 @@ export function AppContent() {
     return <AppRouter />;
   }
   return (
-    <div className="relative flex h-screen w-full overflow-hidden bg-background">
+    <div className="dashboard-ui relative flex h-screen w-full overflow-hidden" style={{ background: colors.bg }}>
       {" "}
       {sidebarOpen && (
         <div
@@ -286,18 +302,31 @@ export function AppContent() {
         className={`fixed md:relative top-0 left-0 h-full md:shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${sidebarOpen ? "translate-x-0 w-64 z-[60] md:z-20 shadow-[4px_0_32px_rgba(0,0,0,0.12)]" : "-translate-x-full md:translate-x-0 w-0 md:w-64 shadow-none md:shadow-[4px_0_32px_rgba(0,0,0,0.12)] md:z-20"}`}
       >
         {" "}
-        <div className="w-64 h-full shrink-0 animate-[fadeScaleIn_0.6s_ease-out]" style={{ width: "16rem" }}>
+        <div className="w-64 h-full shrink-0" style={{ width: "16rem" }}>
           {" "}
           <AppSidebar onOpenChat={() => setAiChatOpen(true)} />{" "}
         </div>{" "}
       </div>{" "}
       <div
         className={`flex-1 min-w-0 flex flex-col overflow-hidden ${isAiChatDragging ? "" : "transition-all duration-300 ease-in-out"}`}
-        style={{ marginRight: aiChatOpen ? `${aiChatWidth}px` : "0px" }}
+        style={{ marginRight: aiChatOpen ? `${aiChatWidth}px` : "0px", background: colors.bg }}
       >
         {" "}
-        <Header onToggleSidebar={() => setSidebarOpen((o) => !o)} />{" "}
-        <main className="flex-1 overflow-auto">
+        <Header onToggleSidebar={() => setSidebarOpen((o) => !o)} scrollingDown={headerScrollingDown} />{" "}
+        <main
+          className="flex-1 overflow-auto pt-20 md:pt-24"
+          style={{ background: colors.bg }}
+          onScroll={(event) => {
+            const nextScrollTop = event.currentTarget.scrollTop;
+            const delta = nextScrollTop - headerScrollTop.current;
+            headerScrollTop.current = nextScrollTop;
+            if (nextScrollTop <= 8 || delta < -1) {
+              setHeaderScrollingDown(false);
+            } else if (delta > 1) {
+              setHeaderScrollingDown(true);
+            }
+          }}
+        >
           {" "}
           <PageErrorBoundary location={location}>
             {" "}

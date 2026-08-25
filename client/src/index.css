@@ -36,9 +36,9 @@
   --accent-foreground: 0 0% 100%;
   --accent-border: #333;
 
-  --destructive: 352 100% 49%;
+  --destructive: 0 0% 18%;
   --destructive-foreground: 0 0% 100%;
-  --destructive-border: #ea001d;
+  --destructive-border: #333;
 
   --border: 0 0% 88%;
   --input: 0 0% 100%;
@@ -49,11 +49,11 @@
   --font-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: 'Geist Mono', monospace;
 
-  --chart-1: 0 0% 45%;
-  --chart-2: 200 85% 45%;
-  --chart-3: 140 70% 40%;
-  --chart-4: 45 90% 50%;
-  --chart-5: 330 80% 50%;
+  --chart-1: 0 0% 35%;
+  --chart-2: 0 0% 48%;
+  --chart-3: 0 0% 60%;
+  --chart-4: 0 0% 72%;
+  --chart-5: 0 0% 84%;
 
   --sidebar: 0 0% 98%;
   --sidebar-foreground: 0 0% 10%;
@@ -103,19 +103,19 @@
   --accent-foreground: 0 0% 100%;
   --accent-border: #999;
 
-  --destructive: 352 100% 49%;
-  --destructive-foreground: 0 0% 100%;
-  --destructive-border: #ea001d;
+  --destructive: 0 0% 72%;
+  --destructive-foreground: 0 0% 8%;
+  --destructive-border: #999;
 
   --border: 240 5% 15%;
   --input: 240 6% 7%;
   --ring: 0 0% 70%;
 
-  --chart-1: 0 0% 70%;
-  --chart-2: 200 75% 50%;
-  --chart-3: 140 65% 45%;
-  --chart-4: 45 85% 55%;
-  --chart-5: 330 75% 55%;
+  --chart-1: 0 0% 72%;
+  --chart-2: 0 0% 62%;
+  --chart-3: 0 0% 52%;
+  --chart-4: 0 0% 42%;
+  --chart-5: 0 0% 32%;
 
   --sidebar: 0 0% 4%;
   --sidebar-foreground: 0 0% 92%;
@@ -198,12 +198,167 @@
   }
 
   .transition-smooth {
-    @apply transition-all duration-150 ease-out;
+    @apply transition-none;
   }
 
   .text-secondary {
     @apply text-muted-foreground;
   }
+}
+
+/* Sidebar Initial Animation - Fade & Scale In */
+.dashboard-ui .shadow,
+.dashboard-ui .shadow-sm,
+.dashboard-ui .shadow-md,
+.dashboard-ui .shadow-lg,
+.dashboard-ui .shadow-xl,
+.dashboard-ui [class*="shadow-["] {
+  box-shadow: none !important;
+}
+
+.dashboard-ui [class*="animate-"],
+.dashboard-ui [class*="transition-"] {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
+}
+
+.dashboard-ui :focus-visible {
+  outline: 1px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Portal surfaces remain part of the dashboard theme even when mounted on body. */
+body:has(.dashboard-ui) .dashboard-custom-select,
+body:has(.dashboard-ui) [role="dialog"],
+body:has(.dashboard-ui) [data-radix-popper-content-wrapper] > * {
+  background-color: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  border-color: hsl(var(--popover-border)) !important;
+  box-shadow: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+body:has(.dashboard-ui) .dashboard-custom-select button:hover,
+body:has(.dashboard-ui) .dashboard-custom-select button:focus-visible,
+body:has(.dashboard-ui) [role="dialog"] button:hover,
+body:has(.dashboard-ui) [role="dialog"] button:focus-visible {
+  background-color: hsl(var(--muted)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Dashboard uses one neutral visual language in both themes. */
+.dashboard-ui [class*="bg-orange-"],
+.dashboard-ui [class*="bg-amber-"],
+.dashboard-ui [class*="bg-yellow-"],
+.dashboard-ui [class*="bg-emerald-"],
+.dashboard-ui [class*="bg-green-"],
+.dashboard-ui [class*="bg-red-"],
+.dashboard-ui [class*="bg-rose-"],
+.dashboard-ui [class*="bg-purple-"],
+.dashboard-ui [class*="bg-violet-"],
+.dashboard-ui [class*="bg-blue-"],
+.dashboard-ui [class*="bg-cyan-"],
+.dashboard-ui [class*="bg-indigo-"] {
+  background-color: hsl(var(--secondary)) !important;
+}
+
+.dashboard-ui [class*="text-orange-"],
+.dashboard-ui [class*="text-amber-"],
+.dashboard-ui [class*="text-yellow-"],
+.dashboard-ui [class*="text-emerald-"],
+.dashboard-ui [class*="text-green-"],
+.dashboard-ui [class*="text-red-"],
+.dashboard-ui [class*="text-rose-"],
+.dashboard-ui [class*="text-purple-"],
+.dashboard-ui [class*="text-violet-"],
+.dashboard-ui [class*="text-blue-"],
+.dashboard-ui [class*="text-cyan-"],
+.dashboard-ui [class*="text-indigo-"] {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.dashboard-ui [class*="border-orange-"],
+.dashboard-ui [class*="border-amber-"],
+.dashboard-ui [class*="border-yellow-"],
+.dashboard-ui [class*="border-emerald-"],
+.dashboard-ui [class*="border-green-"],
+.dashboard-ui [class*="border-red-"],
+.dashboard-ui [class*="border-rose-"],
+.dashboard-ui [class*="border-purple-"],
+.dashboard-ui [class*="border-violet-"],
+.dashboard-ui [class*="border-blue-"],
+.dashboard-ui [class*="border-cyan-"],
+.dashboard-ui [class*="border-indigo-"] {
+  border-color: hsl(var(--border)) !important;
+}
+
+.dashboard-ui svg {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.dashboard-ui [style*="rgb(245, 158, 11)"],
+.dashboard-ui [style*="rgb(249, 115, 22)"],
+.dashboard-ui [style*="rgb(251, 146, 60)"],
+.dashboard-ui [style*="rgb(16, 185, 129)"],
+.dashboard-ui [style*="rgb(239, 68, 68)"],
+.dashboard-ui [style*="rgb(244, 63, 94)"],
+.dashboard-ui [style*="rgb(88, 101, 242)"] {
+  color: hsl(var(--muted-foreground)) !important;
+  background-color: hsl(var(--secondary)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+.dashboard-ui [style*="#f59e0b"],
+.dashboard-ui [style*="#f97316"],
+.dashboard-ui [style*="#fb923c"],
+.dashboard-ui [style*="#10b981"],
+.dashboard-ui [style*="#ef4444"],
+.dashboard-ui [style*="#f43f5e"],
+.dashboard-ui [style*="#5865f2"] {
+  color: hsl(var(--muted-foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+.dashboard-ui [style*="#f59e0b"],
+.dashboard-ui [style*="#f97316"],
+.dashboard-ui [style*="#fb923c"],
+.dashboard-ui [style*="#10b981"],
+.dashboard-ui [style*="#ef4444"],
+.dashboard-ui [style*="#f43f5e"] {
+  background-color: hsl(var(--secondary)) !important;
+}
+
+.dashboard-ui select,
+.dashboard-ui [role="listbox"],
+.dashboard-ui [role="option"] {
+  color-scheme: dark;
+}
+
+.dashboard-ui select {
+  appearance: none;
+  background-color: hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 0.75rem;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+.dashboard-ui select option {
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+
+[data-app-theme="light"] .dashboard-ui select,
+[data-app-theme="light"] .dashboard-ui [role="listbox"],
+[data-app-theme="light"] .dashboard-ui [role="option"] {
+  color-scheme: light;
+}
+
+[data-app-theme="light"] .dashboard-ui select {
+  background-color: hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
 }
 
 /* Sidebar Initial Animation - Fade & Scale In */
@@ -224,4 +379,92 @@
 
 .animate-\[fadeScaleIn_0\.6s_ease-out\] {
   animation: fadeScaleIn 0.6s ease-out forwards;
+}
+
+
+/* Dashboard header is intentionally empty: no fill, glass, border, shadow,
+   or scroll treatment so content beneath it remains fully visible. */
+.dashboard-header {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-bottom: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+
+/* Dashboard header: transparent by default. Only its marked controls receive
+   a small iOS-style glass surface while the content is moving downward. */
+.dashboard-header {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.dashboard-header-glass {
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: none;
+}
+
+.dashboard-header-scrolling-down .dashboard-header-glass {
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: none;
+}
+
+[data-app-theme="dark"] .dashboard-header-scrolling-down .dashboard-header-glass {
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: none;
+}
+
+
+/* The dashboard identity is one glass capsule; the menu control remains separate. */
+.dashboard-header-identity-glass {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: none;
+}
+
+.dashboard-header-scrolling-down .dashboard-header-identity-glass {
+  background: rgba(255, 255, 255, 0.09);
+  padding: 5px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: none;
+}
+
+[data-app-theme="dark"] .dashboard-header-scrolling-down .dashboard-header-identity-glass {
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: none;
+}
+
+
+.overview-stats-scroller {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  cursor: grab;
+}
+
+.overview-stats-scroller:active {
+  cursor: grabbing;
+}
+
+.overview-stats-scroller::-webkit-scrollbar {
+  display: none;
 }

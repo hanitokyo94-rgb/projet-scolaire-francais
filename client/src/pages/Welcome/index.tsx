@@ -106,14 +106,14 @@ export default function WelcomePage() {
 
       {readOnly && <ReadOnlyBanner />}
 
-      <SectionCard accent={s.enabled}>
+      <SectionCard>
         <SettingRow
           label={_("تفعيل نظام رسائل الأعضاء", "Enable Member Messages", "Activer les messages")}
           hint={_("تشغيل أو إيقاف النظام بالكامل في السيرفر", "Turn the entire system on or off", "Activer/désactiver tout le système")}
           icon={<Sparkles className="w-[18px] h-[18px]" style={{ color: s.enabled ? O : colors.sub }} />}
           iconColor={s.enabled ? O : colors.sub}
         >
-          <Switch checked={s.enabled} onCheckedChange={(v) => setS((p) => ({ ...p, enabled: v }))} disabled={readOnly} className="data-[state=checked]:bg-orange-500" />
+          <Switch checked={s.enabled} onCheckedChange={(v) => setS((p) => ({ ...p, enabled: v }))} disabled={readOnly} />
         </SettingRow>
       </SectionCard>
 
@@ -202,7 +202,7 @@ export default function WelcomePage() {
                   onChange={(e) => setS((p) => ({ ...p, greet: { ...p.greet, message: e.target.value } }))}
                   rows={2}
                   disabled={readOnly}
-                  className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none resize-none transition-all focus:ring-2 focus:ring-orange-500/20"
+                  className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none resize-none transition-all focus:ring-2 focus:ring-ring/20"
                   style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#f5f5f5", border: `1px solid ${colors.border}`, color: colors.text }}
                   placeholder={_("أهلاً {user} في {server}!", "Welcome {user} to {server}!", "Bienvenue {user} sur {server}!")}
                 />
@@ -220,7 +220,7 @@ export default function WelcomePage() {
                   value={s.greet.duration}
                   disabled={readOnly}
                   onChange={(e) => setS((p) => ({ ...p, greet: { ...p.greet, duration: +e.target.value } }))}
-                  className="w-full h-1.5 rounded-full cursor-pointer accent-orange-500"
+                  className="w-full h-1.5 rounded-full cursor-pointer accent-primary"
                 />
               </div>
             </EnableCard>
