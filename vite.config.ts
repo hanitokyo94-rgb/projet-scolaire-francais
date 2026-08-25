@@ -35,6 +35,8 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
+    // Allow local development and temporary Manus preview subdomains.
+    allowedHosts: ["localhost", "127.0.0.1", ".manus.computer"],
     fs: {
       strict: true,
       deny: ["**/.*"],

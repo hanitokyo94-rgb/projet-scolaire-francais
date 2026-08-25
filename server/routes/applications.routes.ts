@@ -11,6 +11,7 @@ import {
   MAX_BUTTONS_PER_PANEL,
 } from "../../shared/config/applications-defaults.js";
 import { resolveGuildPlan, isWithinPanelLimit, getLimit } from "../../shared/entitlements.js";
+import { validateComponentsV2Message } from "../../shared/config/components-v2.js";
 
 const DISCORD_API = "https://discord.com/api/v10";
 
@@ -248,6 +249,14 @@ export function registerApplicationsRoutes(app: Express): void {
         }
 
         const config = mergeApplicationsConfig({ ...settings, updatedAt: new Date().toISOString() });
+        for (const panel of config.panels) {
+          const tree = panel.message?.componentsV2;
+          if (tree !== undefined) {
+            const validation = validateComponentsV2Message(tree);
+            if ("error" in validation) return res.status(400).json({ error: "INVALID_COMPONENTS_V2", message: validation.error });
+            panel.message.componentsV2 = validation.value;
+          }
+        }
         await repos.jsonDocumentRepo.save("applications", guildId, config);
 
         const botProcess = (global as any).botProcess;

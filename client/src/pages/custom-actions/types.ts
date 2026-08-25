@@ -56,10 +56,14 @@ export interface ReactionConfig {
   roleId?: string;
 }
 
+import type { ComponentsV2Message } from "@shared/config/components-v2";
+
 export interface CustomActionConfig {
   name?: string;
   type?: string;
   embeds?: EmbedConfig[];
+  /** Real Discord Components V2 tree used by the runtime renderer. */
+  componentsV2?: ComponentsV2Message;
   content?: string;
   buttons?: ButtonConfig[];
   selects?: SelectConfig[];

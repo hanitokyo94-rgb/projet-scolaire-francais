@@ -17,6 +17,7 @@ import type {
   Panel,
   Question,
 } from "./types";
+import { createComponentsV2Message } from "@shared/config/components-v2";
 
 export const PLACEHOLDERS = [
   { value: "{user}", descAr: "منشن العضو المتقدم", descEn: "Applicant mention" },
@@ -105,16 +106,24 @@ export function newPanel(overrides: Partial<Panel> = {}): Panel {
  */
 export function starterPanelMessage(name: string, isAr: boolean, color?: string) {
   const base = sharedNewPanel().message;
+  const description = isAr
+    ? "اضغط على الزر بالأسفل لبدء التقديم.\nتأكد من الإجابة على كل الأسئلة المطلوبة بدقة."
+    : "Press the button below to start your application.\nPlease answer every required question accurately.";
+  const footerText = isAr ? "التقديمات مفتوحة" : "Applications are open";
+  const resolvedColor = color || base.color;
   return {
     ...base,
     title: name,
-    description: isAr
-      ? "اضغط على الزر بالأسفل لبدء التقديم.\nتأكد من الإجابة على كل الأسئلة المطلوبة بدقة."
-      : "Press the button below to start your application.\n" +
-        "Please answer every required question accurately.",
-    footerText: isAr ? "التقديمات مفتوحة" : "Applications are open",
+    description,
+    footerText,
     showTimestamp: true,
-    ...(color ? { color } : {}),
+    color: resolvedColor,
+    componentsV2: createComponentsV2Message({
+      content: `## ${name}\n${description}`,
+      color: resolvedColor,
+      footerText,
+      showTimestamp: true,
+    }),
   };
 }
 

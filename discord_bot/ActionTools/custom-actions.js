@@ -1,15 +1,12 @@
 const { getRepos } = require('../services/db');
 
 const {
-    ContainerBuilder,
-    TextDisplayBuilder,
-    SeparatorBuilder,
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
     StringSelectMenuBuilder,
-    MessageFlags,
 } = require("discord.js");
+const { buildComponentsV2Payload, appendToContainer } = require('./components-v2-renderer');
 
 function normalizeAction(action) {
     const config = action?.config || action || {};
@@ -46,33 +43,29 @@ function resolveEmoji(emojiStr) {
     return emojiStr;
 }
 
-function buildMessage(panel) {
-    const rawColor = panel.embeds?.[0]?.color || panel.accentColor;
-    const accentColor = rawColor ? parseInt(rawColor.replace("#", ""), 16) : 0x5865F2;
-    const container = new ContainerBuilder().setAccentColor(isNaN(accentColor) ? 0x5865F2 : accentColor);
+function legacyMessage(panel) {
+    const first = panel.embeds?.[0] || {};
+    return {
+        content: panel.content || "",
+        authorName: first.author?.name || "",
+        title: first.title || "",
+        description: first.description || "",
+        color: first.color || panel.accentColor || "#5865F2",
+        thumbnailUrl: first.thumbnail || "",
+        imageUrl: first.image || "",
+        footerText: first.footer?.text || "",
+        fields: [],
+    };
+}
 
-    if (panel.type === "text") {
-        if (panel.content) {
-            container.addTextDisplayComponents(new TextDisplayBuilder().setContent(panel.content));
-        }
-    } else {
-        const embeds = panel.embeds || [];
-        embeds.forEach((emb, idx) => {
-            if (idx > 0) container.addSeparatorComponents(s => s.setSpacing(2));
-            let text = "";
-            if (emb.author?.name) text += `-# ${emb.author.name}\n`;
-            if (emb.title)        text += `## ${emb.title}\n`;
-            if (emb.description)  text += `${emb.description}`;
-            if (emb.footer?.text) text += `\n-# ${emb.footer.text}`;
-            if (text.trim()) {
-                container.addTextDisplayComponents(new TextDisplayBuilder().setContent(text.trim()));
-            }
-        });
-    }
+function buildMessage(panel) {
+    const authored = panel.componentsV2 || legacyMessage(panel);
+    const payload = buildComponentsV2Payload(authored, {}, panel.name || "Custom Action");
+    const additions = [];
 
     const buttons = panel.buttons || [];
     if (buttons.length > 0) {
-        container.addSeparatorComponents(s => s.setSpacing(1));
+        additions.push({ type: 14, divider: true, spacing: 1 });
         const styleMap = {
             Primary: ButtonStyle.Primary, Secondary: ButtonStyle.Secondary,
             Success: ButtonStyle.Success, Danger: ButtonStyle.Danger,
@@ -83,23 +76,23 @@ function buildMessage(panel) {
                 chunk.map(btn => {
                     const b = new ButtonBuilder()
                         .setCustomId(`ca_btn_${panel.id}_${btn.id}`)
-                        .setLabel(btn.label || "زر")
+                        .setLabel((btn.label || "زر").slice(0, 80))
                         .setStyle(styleMap[btn.style] || ButtonStyle.Primary);
                     const emoji = resolveEmoji(btn.emoji);
                     if (emoji) { try { b.setEmoji(typeof emoji === "string" ? { name: emoji } : emoji); } catch {} }
                     return b;
                 })
             );
-            container.addActionRowComponents(row);
+            additions.push(row);
         }
     }
 
     const selects = panel.selects || [];
     if (selects.length > 0) {
-        container.addSeparatorComponents(s => s.setSpacing(1));
+        additions.push({ type: 14, divider: true, spacing: 1 });
         selects.slice(0, 5).forEach(sel => {
             const options = (sel.options || []).slice(0, 25).map((opt, oi) => {
-                const o = { label: opt.label || `خيار ${oi + 1}`, value: `ca_opt_${panel.id}_${sel.id}_${opt.id}` };
+                const o = { label: (opt.label || `خيار ${oi + 1}`).slice(0, 100), value: `ca_opt_${panel.id}_${sel.id}_${opt.id}` };
                 if (opt.description) o.description = opt.description.slice(0, 100);
                 const emoji = resolveEmoji(opt.emoji);
                 if (emoji) o.emoji = typeof emoji === "string" ? { name: emoji } : emoji;
@@ -109,10 +102,10 @@ function buildMessage(panel) {
             const row = new ActionRowBuilder().addComponents(
                 new StringSelectMenuBuilder()
                     .setCustomId(`ca_sel_${panel.id}_${sel.id}`)
-                    .setPlaceholder(sel.placeholder || "اختر خياراً...")
+                    .setPlaceholder((sel.placeholder || "اختر خياراً...").slice(0, 150))
                     .addOptions(options)
             );
-            container.addActionRowComponents(row);
+            additions.push(row);
         });
     }
 
@@ -123,14 +116,12 @@ function buildMessage(panel) {
             return `${r.emoji} ${label}`;
         });
         if (rxnLines.length > 0) {
-            container.addSeparatorComponents(s => s.setSpacing(1));
-            container.addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`-# 💡 فاعل بالرياكشن للحصول على الدور\n${rxnLines.join("\n")}`)
-            );
+            additions.push({ type: 14, divider: true, spacing: 1 });
+            additions.push({ type: 10, content: `-# 💡 فاعل بالرياكشن للحصول على الدور\n${rxnLines.join("\n")}` });
         }
     }
 
-    return { components: [container], flags: MessageFlags.IsComponentsV2 };
+    return appendToContainer(payload, additions);
 }
 
 async function addReactions(guild, msg, panel) {
@@ -238,25 +229,21 @@ function buildRoleResponse(actionType, roleId, hadRole) {
     } else {
         accentColor = 0x5865F2; emoji = "✅"; title = "تمت العملية"; desc = "تمت العملية بنجاح.";
     }
-    const container = new ContainerBuilder()
-        .setAccentColor(accentColor)
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emoji} **${title}**`))
-        .addSeparatorComponents(s => s.setSpacing(1))
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(desc));
-    return { components: [container], flags: MessageFlags.IsComponentsV2 };
+    return buildComponentsV2Payload({
+        version: 2,
+        components: [{ type: 17, accent_color: accentColor, components: [
+            { type: 10, content: `${emoji} **${title}**` },
+            { type: 14, divider: true, spacing: 1 },
+            { type: 10, content: desc },
+        ] }],
+    });
 }
 
 function buildReplyResponse(content) {
-    if (!content) {
-        return {
-            components: [new ContainerBuilder().setAccentColor(0x5865F2)
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent("✅ تم!"))],
-            flags: MessageFlags.IsComponentsV2,
-        };
-    }
-    const container = new ContainerBuilder().setAccentColor(0x5865F2)
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(content));
-    return { components: [container], flags: MessageFlags.IsComponentsV2 };
+    return buildComponentsV2Payload({
+        version: 2,
+        components: [{ type: 17, accent_color: 0x5865F2, components: [{ type: 10, content: content || "✅ تم!" }] }],
+    });
 }
 
 module.exports = {
@@ -266,6 +253,7 @@ module.exports = {
     loadData,
     saveData,
     findPanelEntry,
+    buildMessage,
     setup(client) {
 
         process.on("message", async (ipcMsg) => {
@@ -287,7 +275,7 @@ module.exports = {
             const customId = interaction.customId;
             if (!customId.startsWith("ca_btn_") && !customId.startsWith("ca_sel_")) return;
 
-            await interaction.deferReply({ flags: MessageFlags.Ephemeral }).catch(() => {});
+            await interaction.deferReply({ flags: 64 }).catch(() => {});
 
             const data      = await loadData();
             const guildId   = interaction.guildId;

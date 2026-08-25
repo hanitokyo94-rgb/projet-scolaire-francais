@@ -1,4 +1,6 @@
 import { MessageSquare, UserPlus, UserMinus, ToggleLeft } from "lucide-react";
+import { createComponentsV2Message } from "@shared/config/components-v2";
+
 export const STEPS = [
   { id: 1, label: "المظهر", labelEn: "Appearance" },
   { id: 2, label: "الأزرار", labelEn: "Buttons" },
@@ -102,6 +104,7 @@ export const defaultConfig = (count: number) => ({
     },
   ],
   content: "",
+  componentsV2: createComponentsV2Message({ content: "## Welcome!\nUse the buttons below to interact.", color: "#5865f2" }),
   buttons: [],
   selects: [],
   reactions: [],
