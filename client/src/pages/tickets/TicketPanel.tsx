@@ -404,6 +404,7 @@ export default function TicketPanel({
                       <div className="flex gap-2">
                         <Input value={config.imageUrl || ""} onChange={(e) => setConfig({ ...config, imageUrl: e.target.value })} className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`} />
                         <ImageUploader
+                              guildId={guildId}
                           isInline
                           value={config.imageUrl || ""}
                           onChange={(url) => setConfig({ ...config, imageUrl: url })}
@@ -471,6 +472,7 @@ export default function TicketPanel({
                             <Input value={(row.nameField.includes("author") ? emb.author?.name : emb.footer?.text) || ""}
                               onChange={(e) => updateEmbed(i, row.nameField, e.target.value)} className={inputClass + " flex-1 h-9"} />
                             <ImageUploader
+                              guildId={guildId}
                               isInline
                               value={(row.fileField.includes("author") ? emb.author?.icon_url : emb.footer?.icon_url) || ""}
                               onChange={(url) => updateEmbed(i, row.fileField, url)}
@@ -491,6 +493,7 @@ export default function TicketPanel({
                             <div className="flex gap-1.5">
                               <Input value={emb[img.field] || ""} onChange={(e) => updateEmbed(i, img.field, e.target.value)} className={inputClass + " flex-1 h-9"} />
                               <ImageUploader
+                              guildId={guildId}
                                 isInline
                                 value={emb[img.field] || ""}
                                 onChange={(url) => updateEmbed(i, img.field, url)}
@@ -911,6 +914,7 @@ export default function TicketPanel({
                             <div className="flex gap-2">
                               <Input value={config.welcomeEmbed?.[img.field] || ""} onChange={(e) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), [img.field]: e.target.value } })} placeholder="https://..." className={inputClass + " flex-1 h-9"} />
                               <ImageUploader
+                              guildId={guildId}
                                 isInline
                                 value={config.welcomeEmbed?.[img.field] || ""}
                                 onChange={(url) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), [img.field]: url } })}
@@ -931,6 +935,7 @@ export default function TicketPanel({
                             <div className="flex gap-2">
                               <Input value={config.welcomeEmbed?.footerIconUrl || ""} onChange={(e) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), footerIconUrl: e.target.value } })} placeholder="https://..." className={inputClass + " flex-1 h-9"} />
                               <ImageUploader
+                              guildId={guildId}
                                 isInline
                                 value={config.welcomeEmbed?.footerIconUrl || ""}
                                 onChange={(url) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), footerIconUrl: url } })}

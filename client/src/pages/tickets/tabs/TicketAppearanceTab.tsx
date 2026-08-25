@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 export function TicketAppearanceTab() {
   const { isDark, colors } = useAppTheme();
-  const { config, setConfig, isAr, updateEmbed } = useTicketConfig();
+  const { config, setConfig, isAr, guildId, updateEmbed } = useTicketConfig();
   const [showSupportHours, setShowSupportHours] = useState(false);
   const cardStyle = {
     background: colors.card,
@@ -172,9 +172,10 @@ export function TicketAppearanceTab() {
               }
               className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}
             />{" "}
-            <ImageUploader
-              isInline
-              value={config.imageUrl || ""}
+              <ImageUploader
+                isInline
+                guildId={guildId}
+                value={config.imageUrl || ""}
               onChange={(url) => setConfig({ ...config, imageUrl: url })}
               category="tickets"
               className="h-11 w-11"
@@ -319,6 +320,7 @@ export function TicketAppearanceTab() {
                   />{" "}
                   <ImageUploader
                     isInline
+                    guildId={guildId}
                     value={
                       (row.fileField.includes("author")
                         ? emb.author?.icon_url
@@ -356,6 +358,7 @@ export function TicketAppearanceTab() {
                     />{" "}
                     <ImageUploader
                       isInline
+                      guildId={guildId}
                       value={emb[img.field] || ""}
                       onChange={(url) => updateEmbed(i, img.field, url)}
                       category="tickets"

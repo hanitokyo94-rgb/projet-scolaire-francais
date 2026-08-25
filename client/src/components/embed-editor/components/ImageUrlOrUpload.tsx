@@ -1,4 +1,5 @@
 import React from "react";
+import { useParams } from "wouter";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { useAppTheme } from "@/lib/use-app-theme";
 export function ImageUrlOrUpload({
@@ -13,6 +14,7 @@ export function ImageUrlOrUpload({
   isAr?: boolean;
 }) {
   const { isDark, colors } = useAppTheme();
+  const { guildId } = useParams<{ guildId?: string }>();
   return (
     <div className="p-3.5 w-[min(18rem,calc(100vw-2rem))] space-y-3 rounded-xl border text-left"
       style={{ background: colors.card, borderColor: colors.border, color: colors.text }}>
@@ -40,6 +42,7 @@ export function ImageUrlOrUpload({
         value={value}
         onChange={onChange}
         placeholder={isAr ? "رفع صورة" : "Upload Image"}
+        guildId={guildId}
         className="py-3"
       />{" "}
     </div>

@@ -25,7 +25,7 @@ const TICKET_PLACEHOLDERS = [
 ];
 export function GlobalWelcomeEmbed() {
   const { isDark, colors } = useAppTheme();
-  const { config, setConfig, isAr } = useTicketConfig();
+  const { config, setConfig, isAr, guildId } = useTicketConfig();
   const [showGlobalWelcome, setShowGlobalWelcome] = useState(false);
   const cardStyle = {
     background: colors.card,
@@ -203,6 +203,7 @@ export function GlobalWelcomeEmbed() {
                 />{" "}
                 <ImageUploader
                   isInline
+                  guildId={guildId}
                   value={(config.welcomeEmbed as any)?.[img.field] || ""}
                   onChange={(url) =>
                     setConfig({
@@ -265,6 +266,7 @@ export function GlobalWelcomeEmbed() {
                 />{" "}
                 <ImageUploader
                   isInline
+                  guildId={guildId}
                   value={config.welcomeEmbed?.footerIconUrl || ""}
                   onChange={(url) =>
                     setConfig({

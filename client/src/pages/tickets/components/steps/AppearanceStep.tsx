@@ -10,7 +10,7 @@ import { Collapsible, FieldLabel } from "../primitives";
 import { ticketEmbedToEmbed, applyEmbedToTicketEmbed, DAYS, type TicketEmbed } from "../../constants";
 import type { StepProps } from "./types";
 
-export function AppearanceStep({ config, setConfig, readOnly }: StepProps) {
+export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepProps) {
   const { isDark, colors } = useAppTheme();
   const { isAr, _ } = useTranslation();
   const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
@@ -71,7 +71,7 @@ export function AppearanceStep({ config, setConfig, readOnly }: StepProps) {
         <SectionCard title={_("رابط الصورة", "Image URL")}>
           <div className="flex gap-2">
             <Input value={config.imageUrl || ""} disabled={readOnly} onChange={(e) => setConfig((c) => ({ ...c, imageUrl: e.target.value }))} className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`} />
-            <ImageUploader isInline value={config.imageUrl || ""} onChange={(url) => setConfig((c) => ({ ...c, imageUrl: url }))} category="tickets" className="h-11 w-11" />
+            <ImageUploader guildId={guildId} isInline value={config.imageUrl || ""} onChange={(url) => setConfig((c) => ({ ...c, imageUrl: url }))} category="tickets" className="h-11 w-11" />
           </div>
         </SectionCard>
       )}

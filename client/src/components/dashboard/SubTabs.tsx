@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
@@ -16,20 +17,28 @@ interface SubTabsProps {
 export function SubTabs({ tabs, active, onChange }: SubTabsProps) {
   const { colors } = useAppTheme();
   const { lang } = useTranslation();
+  const activeTabRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    activeTabRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
+
   return (
     <div
-      className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1"
-      style={{ borderColor: colors.border }}
-      dir={lang === "ar" ? "rtl" : "ltr"}
+      className="flex min-w-0 items-center gap-1 overflow-x-auto pb-1"
+      style={{ borderColor: colors.border, direction: "ltr" }}
+      dir="ltr"
     >
       {" "}
       {tabs.map((tab) => {
         const isActive = tab.key === active;
         return (
           <button
+            ref={isActive ? activeTabRef : undefined}
             key={tab.key}
             onClick={() => onChange(tab.key)}
-            className="relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-none"
+            dir={lang === "ar" ? "rtl" : "ltr"}
+            className="relative flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-none"
             style={{ color: isActive ? colors.text : colors.sub }}
           >
             {isActive && (

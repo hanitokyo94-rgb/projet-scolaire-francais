@@ -141,6 +141,7 @@ export default function BotProfile() {
             >
               {" "}
               <ImageUploader
+                guildId={guildId}
                 asBase64
                 value={avatarPreview || ""}
                 onChange={(val) => {

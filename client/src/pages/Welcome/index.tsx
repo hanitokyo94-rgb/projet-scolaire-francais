@@ -153,6 +153,7 @@ export default function WelcomePage() {
                 isDark={isDark}
                 colors={colors}
                 lang={lang}
+                guildId={guildId}
               />
             </EnableCard>
           )}

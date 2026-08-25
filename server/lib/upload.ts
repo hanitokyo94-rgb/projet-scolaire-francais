@@ -19,7 +19,20 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
 });
 
-router.post("/api/upload", requireAuth, upload.single("file"), async (req, res) => {
+// Multer runs before the route handler, so its errors must be converted to JSON
+// explicitly; otherwise the browser receives an HTML error page and the shared
+// uploader only reports a generic failure.
+const uploadSingle = (req: any, res: any, next: any) => {
+  upload.single("file")(req, res, (error: any) => {
+    if (!error) return next();
+    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({ error: "Maximum image size is 10MB" });
+    }
+    return res.status(400).json({ error: error.message || "Invalid image upload" });
+  });
+};
+
+router.post("/api/upload", requireAuth, uploadSingle, async (req, res) => {
   try {
     const r = req as any;
     if (!r.file) {
@@ -43,11 +56,12 @@ router.post("/api/upload", requireAuth, upload.single("file"), async (req, res) 
       const storage = getObjectStorage();
       await storage.put(key, r.file.buffer, r.file.mimetype);
 
-      // Construct S3 public URL
+      // Prefer a configured public URL; otherwise return a signed URL that the
+      // browser can actually open even when the bucket is private.
       if (process.env.S3_PUBLIC_URL) {
-        url = `${process.env.S3_PUBLIC_URL}/${key}`;
+        url = `${process.env.S3_PUBLIC_URL.replace(/\/$/, "")}/${key}`;
       } else {
-        url = `/${key}`;
+        url = await storage.presignGet(key, 60 * 60 * 24);
       }
       finalPath = key;
     } else {

@@ -12,6 +12,7 @@ export default function ImagePreview({
   isDark,
   colors,
   lang = "ar",
+  guildId,
 }: {
   img: WS["image"];
   onChange: (v: WS["image"]) => void;
@@ -19,6 +20,7 @@ export default function ImagePreview({
   isDark: boolean;
   colors: AppColors;
   lang?: string;
+  guildId?: string;
 }) {
   const isCircle = img.avatarShape !== "square";
   const pr = useRef<HTMLDivElement>(null);
@@ -300,6 +302,7 @@ export default function ImagePreview({
                       value={img.backgroundPath}
                       onChange={(url) => setS("backgroundPath", url)}
                       category="welcome"
+                      guildId={guildId}
                       placeholder={_("رفع صورة الخلفية", "Upload Background Image")}
                     />
                   </div>

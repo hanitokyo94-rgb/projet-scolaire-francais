@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Upload, Trash2, Loader2, ImagePlus } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, getApiErrorMessage } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { Button } from "./button";
@@ -13,6 +13,8 @@ interface ImageUploaderProps {
   className?: string;
   isInline?: boolean;
   asBase64?: boolean;
+  /** Optional guild id used to record the upload in the server image library. */
+  guildId?: string;
 }
 
 const toBase64Resized = (file: File, maxSize = 256): Promise<string> =>
@@ -45,13 +47,15 @@ export function ImageUploader({
   className = "",
   isInline = false,
   asBase64 = false,
+  guildId,
 }: ImageUploaderProps) {
   const { isDark, colors } = useAppTheme();
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const input = e.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
 
     if (file.size > 10 * 1024 * 1024) {
@@ -76,7 +80,7 @@ export function ImageUploader({
         toast({
           variant: "destructive",
           title: "Processing failed",
-          description: err.message || "Failed to process image",
+          description: getApiErrorMessage(err) || "Failed to process image",
         });
       } finally {
         setUploading(false);
@@ -89,10 +93,16 @@ export function ImageUploader({
       const formData = new FormData();
       formData.append("file", file);
       formData.append("category", category);
+      if (guildId) formData.append("guildId", guildId);
 
       const res = await api.post("/upload", formData);
-      const url = res.data.url;
-      const finalUrl = url.startsWith("http") ? url : window.location.origin + url;
+      const url = res.data?.url || res.data?.path;
+      if (typeof url !== "string" || !url.trim()) {
+        throw new Error("Upload completed without an image URL");
+      }
+      const finalUrl = /^(https?:|data:|blob:)/i.test(url)
+        ? url
+        : new URL(url, window.location.origin).toString();
 
       onChange(finalUrl);
       toast({
@@ -103,10 +113,12 @@ export function ImageUploader({
       toast({
         variant: "destructive",
         title: "Upload failed",
-        description: err.response?.data?.error || err.message || "Failed to upload image",
+        description: getApiErrorMessage(err) || "Failed to upload image",
       });
     } finally {
       setUploading(false);
+      // Allow selecting the same file again after a failed or cleared upload.
+      input.value = "";
     }
   };
 
