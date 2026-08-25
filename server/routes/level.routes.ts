@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
 import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { repos } from "../../shared/repos/registry.js";
+import { normalizeComponentsV2Message, validateComponentsV2Message } from "../../shared/config/components-v2.js";
 import { auditGuildAction } from "../lib/audit.js";
 
 export function registerLevelRoutes(app: Express): void {
@@ -48,6 +49,12 @@ export function registerCustomActionRoutes(app: Express): void {
     try {
       const { guildId } = req.params;
       const { config } = req.body;
+      if (!config || typeof config !== "object") return res.status(400).json({ error: "Missing config" });
+      if (config.componentsV2 !== undefined) {
+        const validation = validateComponentsV2Message(config.componentsV2);
+        if ("error" in validation) return res.status(400).json({ error: "INVALID_COMPONENTS_V2", message: validation.error });
+        config.componentsV2 = normalizeComponentsV2Message(config.componentsV2);
+      }
       const MAX_PANELS = 20;
 
       const existing = await repos.customActionRepo.getByGuildId(guildId) as Array<Record<string, unknown>>;

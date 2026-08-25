@@ -1,14 +1,96 @@
-import { Layout, Image as ImageIcon, Type, Trash2, Plus, PowerOff, Clock } from "lucide-react";
+import { Gamepad2, Handshake, Image as ImageIcon, Layout, LifeBuoy, Plus, PowerOff, ShieldCheck, ShoppingBag, Trash2, Type, UserPlus, Clock } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { EmbedEditor } from "@/components/embed-editor/EmbedEditor";
+import { ContainerTemplateGallery } from "@/components/embed-editor/ContainerTemplateGallery";
 import { SectionCard, SettingRow } from "@/components/dashboard";
 import { Collapsible, FieldLabel } from "../primitives";
 import { ticketEmbedToEmbed, applyEmbedToTicketEmbed, DAYS, type TicketEmbed } from "../../constants";
 import type { StepProps } from "./types";
+
+type TicketTemplate = {
+  id: string;
+  titleAr: string;
+  titleEn: string;
+  subtitleAr: string;
+  subtitleEn: string;
+  accent: string;
+  background: string;
+  icon: React.ReactNode;
+  embed: TicketEmbed;
+};
+
+const TICKET_TEMPLATES: TicketTemplate[] = [
+  {
+    id: "support",
+    titleAr: "دعم عام",
+    titleEn: "General Support",
+    subtitleAr: "مساعدة الأعضاء والاستفسارات",
+    subtitleEn: "Member help and questions",
+    accent: "#5865F2",
+    background: "radial-gradient(circle at 78% 18%, rgba(129,140,248,0.9), transparent 34%), linear-gradient(135deg, #171329 0%, #312e81 52%, #0f172a 100%)",
+    icon: <LifeBuoy className="h-5 w-5" />,
+    embed: { author: { name: "Drox Support", icon_url: "" }, title: "🎫 الدعم العام", description: "مرحباً! افتح تذكرة وسيساعدك فريق الدعم بأسرع وقت.", thumbnail: "", image: "", footer: { text: "سيتم الرد عليك قريباً", icon_url: "" }, color: "#5865F2" },
+  },
+  {
+    id: "partnership",
+    titleAr: "شراكات",
+    titleEn: "Partnerships",
+    subtitleAr: "طلبات الشراكة والتعاون",
+    subtitleEn: "Partnership and collab requests",
+    accent: "#10B981",
+    background: "radial-gradient(circle at 78% 22%, rgba(110,231,183,0.82), transparent 32%), linear-gradient(135deg, #052e2b 0%, #047857 52%, #172554 100%)",
+    icon: <Handshake className="h-5 w-5" />,
+    embed: { author: { name: "Drox Partnerships", icon_url: "" }, title: "🤝 طلب شراكة", description: "أرسل تفاصيل سيرفرك وفكرة التعاون وسيراجعها الفريق.", thumbnail: "", image: "", footer: { text: "Partnership Desk", icon_url: "" }, color: "#10B981" },
+  },
+  {
+    id: "gaming",
+    titleAr: "مجتمع الألعاب",
+    titleEn: "Gaming Community",
+    subtitleAr: "مشاكل الألعاب والفعاليات",
+    subtitleEn: "Game issues and events",
+    accent: "#A855F7",
+    background: "radial-gradient(circle at 18% 22%, rgba(216,180,254,0.78), transparent 30%), linear-gradient(135deg, #25133c 0%, #7e22ce 52%, #1e1b4b 100%)",
+    icon: <Gamepad2 className="h-5 w-5" />,
+    embed: { author: { name: "Drox Gaming", icon_url: "" }, title: "🎮 تذكرة ألعاب", description: "اختر اللعبة واشرح المشكلة أو الفعالية التي تحتاج المساعدة فيها.", thumbnail: "", image: "", footer: { text: "Gaming Support", icon_url: "" }, color: "#A855F7" },
+  },
+  {
+    id: "store",
+    titleAr: "المتجر والشراء",
+    titleEn: "Store & Purchase",
+    subtitleAr: "الدفع والطلبات والمنتجات",
+    subtitleEn: "Payments, orders and products",
+    accent: "#F59E0B",
+    background: "radial-gradient(circle at 24% 18%, rgba(253,224,71,0.8), transparent 30%), linear-gradient(135deg, #451a03 0%, #b45309 54%, #431407 100%)",
+    icon: <ShoppingBag className="h-5 w-5" />,
+    embed: { author: { name: "Drox Store", icon_url: "" }, title: "🛍️ دعم المتجر", description: "أرسل رقم طلبك وتفاصيل المشكلة لنساعدك في أسرع وقت.", thumbnail: "", image: "", footer: { text: "Order Support", icon_url: "" }, color: "#F59E0B" },
+  },
+  {
+    id: "report",
+    titleAr: "بلاغ ومشكلة",
+    titleEn: "Report a Problem",
+    subtitleAr: "بلاغات المشرفين والمحتوى",
+    subtitleEn: "Moderation and content reports",
+    accent: "#EF4444",
+    background: "radial-gradient(circle at 75% 20%, rgba(252,165,165,0.78), transparent 31%), linear-gradient(135deg, #450a0a 0%, #b91c1c 54%, #1f2937 100%)",
+    icon: <ShieldCheck className="h-5 w-5" />,
+    embed: { author: { name: "Drox Moderation", icon_url: "" }, title: "🚨 بلاغ ومشكلة", description: "اكتب التفاصيل والروابط اللازمة ليتعامل معها الفريق بسرية.", thumbnail: "", image: "", footer: { text: "Moderation Desk", icon_url: "" }, color: "#EF4444" },
+  },
+  {
+    id: "welcome",
+    titleAr: "مساعدة الأعضاء",
+    titleEn: "Member Assistance",
+    subtitleAr: "أسئلة الأعضاء الجدد",
+    subtitleEn: "Questions from new members",
+    accent: "#0EA5E9",
+    background: "radial-gradient(circle at 74% 20%, rgba(125,211,252,0.84), transparent 32%), linear-gradient(135deg, #082f49 0%, #0369a1 52%, #172554 100%)",
+    icon: <UserPlus className="h-5 w-5" />,
+    embed: { author: { name: "Drox Community", icon_url: "" }, title: "👋 مساعدة الأعضاء", description: "نحن هنا لمساعدتك. اشرح طلبك وسيصل إلى الفريق المناسب.", thumbnail: "", image: "", footer: { text: "Community Care", icon_url: "" }, color: "#0EA5E9" },
+  },
+];
 
 export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepProps) {
   const { isDark, colors } = useAppTheme();
@@ -99,7 +181,7 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
               <EmbedEditor
                 value={ticketEmbedToEmbed(emb)}
                 onChange={(newEmbed) => setConfig((c) => ({ ...c, embeds: c.embeds.map((e, idx) => (idx === i ? applyEmbedToTicketEmbed(e, newEmbed) : e)) }))}
-                config={{ mode: "embed", isAr, botName: "Dorx Bot", placeholders: [], showContent: false, showAuthor: true, showThumbnail: true, showImage: true, showFooter: true, showFields: false, showTimestampToggle: false }}
+                config={{ mode: "container-v2", isAr, botName: "Drox Bot", placeholders: [], showContent: false, showAuthor: true, showThumbnail: true, showImage: true, showFooter: true, showFields: false, showTimestampToggle: false }}
               />
             </SectionCard>
           ))}
@@ -114,6 +196,30 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
               {_("إضافة Container (أقصى 3)", "Add Container (Max 3)")}
             </button>
           )}
+          <ContainerTemplateGallery
+            title={isAr ? "قوالب تذاكر جاهزة" : "Ready-made ticket templates"}
+            description={isAr ? "اختر الخلفية والأيقونة المناسبة، ثم عدّل النصوص من محرر Container V2." : "Choose a visual, then fine-tune the copy in the Container V2 editor."}
+            templates={TICKET_TEMPLATES.map((template) => ({
+              id: template.id,
+              title: isAr ? template.titleAr : template.titleEn,
+              subtitle: isAr ? template.subtitleAr : template.subtitleEn,
+              accent: template.accent,
+              background: template.background,
+              icon: template.icon,
+            }))}
+            disabled={readOnly}
+            buttonLabel={isAr ? "استخدام القالب" : "Use template"}
+            onSelect={(selected) => {
+              const template = TICKET_TEMPLATES.find((item) => item.id === selected.id);
+              if (!template || readOnly) return;
+              setConfig((current) => ({
+                ...current,
+                embeds: current.embeds.length > 0
+                  ? current.embeds.map((embed, index) => index === 0 ? { ...template.embed } : embed)
+                  : [{ ...template.embed }],
+              }));
+            }}
+          />
         </>
       )}
 

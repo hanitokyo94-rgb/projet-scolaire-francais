@@ -10,6 +10,7 @@ import fs from "fs";
 import path from "path";
 import { auditGuildAction } from "../lib/audit.js";
 import { resolveGuildPlan, isWithinPanelLimit } from "../../shared/entitlements.js";
+import { validateComponentsV2Message } from "../../shared/config/components-v2.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
 
@@ -31,6 +32,14 @@ export function registerTicketRoutes(app: Express): void {
     try {
       const { guildId } = req.params;
       const { config } = req.body;
+      if (!config || typeof config !== "object") return res.status(400).json({ error: "Missing config" });
+      for (const embed of Array.isArray(config.embeds) ? config.embeds : []) {
+        if (embed?.componentsV2 !== undefined) {
+          const validation = validateComponentsV2Message(embed.componentsV2);
+          if ("error" in validation) return res.status(400).json({ error: "INVALID_COMPONENTS_V2", message: validation.error });
+          embed.componentsV2 = validation.value;
+        }
+      }
 
       const newId = config.id || Date.now().toString();
 

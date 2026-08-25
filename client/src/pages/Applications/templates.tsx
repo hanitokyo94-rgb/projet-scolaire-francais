@@ -15,6 +15,7 @@ import {
   MAX_QUESTIONS,
 } from "./constants";
 import type { Panel, PanelButton } from "./types";
+import { createComponentsV2Message } from "@shared/config/components-v2";
 
 export type TemplateId =
   | "staff"
@@ -36,6 +37,8 @@ export interface PanelTemplate {
   icon: ReactNode;
   /** Hex, so `${accent}18` tints work. */
   accent: string;
+  /** CSS background used by the visual quick-start card. */
+  background: string;
   nameEn: string;
   nameAr: string;
   descEn: string;
@@ -58,6 +61,7 @@ export const TEMPLATES: PanelTemplate[] = [
     id: "staff",
     icon: <ShieldCheck className={ICON_CLS} />,
     accent: "#6366f1",
+    background: "radial-gradient(circle at 78% 18%, rgba(129,140,248,0.9), transparent 34%), linear-gradient(135deg, #171329 0%, #312e81 52%, #0f172a 100%)",
     nameEn: "Staff Application",
     nameAr: "التقديم للإدارة",
     descEn: "Recruit moderators with experience and scenario questions.",
@@ -98,6 +102,7 @@ export const TEMPLATES: PanelTemplate[] = [
     id: "game_member",
     icon: <Gamepad2 className={ICON_CLS} />,
     accent: "#a855f7",
+    background: "radial-gradient(circle at 18% 22%, rgba(216,180,254,0.78), transparent 30%), linear-gradient(135deg, #25133c 0%, #7e22ce 52%, #1e1b4b 100%)",
     nameEn: "Game Member",
     nameAr: "عضوية الفريق",
     descEn: "Recruit players — in-game identity, rank and availability.",
@@ -118,6 +123,7 @@ export const TEMPLATES: PanelTemplate[] = [
     id: "role_request",
     icon: <UserCog className={ICON_CLS} />,
     accent: "#0ea5e9",
+    background: "radial-gradient(circle at 74% 20%, rgba(125,211,252,0.84), transparent 32%), linear-gradient(135deg, #082f49 0%, #0369a1 52%, #172554 100%)",
     nameEn: "Role Request",
     nameAr: "طلب رتبة",
     descEn: "Let members request a specific role with proof.",
@@ -135,6 +141,7 @@ export const TEMPLATES: PanelTemplate[] = [
     id: "event_signup",
     icon: <CalendarCheck className={ICON_CLS} />,
     accent: "#f59e0b",
+    background: "radial-gradient(circle at 24% 18%, rgba(253,224,71,0.8), transparent 30%), linear-gradient(135deg, #451a03 0%, #b45309 54%, #431407 100%)",
     nameEn: "Event Signup",
     nameAr: "التسجيل في حدث",
     descEn: "Collect entries for tournaments and events. Re-signup allowed.",
@@ -155,6 +162,7 @@ export const TEMPLATES: PanelTemplate[] = [
     id: "partner",
     icon: <Handshake className={ICON_CLS} />,
     accent: "#10b981",
+    background: "radial-gradient(circle at 78% 22%, rgba(110,231,183,0.82), transparent 32%), linear-gradient(135deg, #052e2b 0%, #047857 52%, #172554 100%)",
     nameEn: "Partner Inquiry",
     nameAr: "طلب شراكة",
     descEn: "Vet partnership requests from other servers and brands.",
@@ -175,6 +183,7 @@ export const TEMPLATES: PanelTemplate[] = [
     id: "verification",
     icon: <BadgeCheck className={ICON_CLS} />,
     accent: "#22c55e",
+    background: "radial-gradient(circle at 22% 18%, rgba(187,247,208,0.78), transparent 30%), linear-gradient(135deg, #052e16 0%, #15803d 52%, #14532d 100%)",
     nameEn: "Verification",
     nameAr: "التحقق",
     descEn: "Screen new members before granting server access.",
@@ -200,18 +209,25 @@ export const TEMPLATES: PanelTemplate[] = [
 export function panelFromTemplate(tpl: PanelTemplate, isAr: boolean): Panel {
   const name = isAr ? tpl.nameAr : tpl.nameEn;
   const label = isAr ? tpl.buttonLabelAr : tpl.buttonLabelEn;
+  const title = `${tpl.buttonEmoji} ${name}`.trim();
+  const description = `${isAr ? tpl.descAr : tpl.descEn}\n\n${
+    isAr
+      ? `اضغط على **${label}** بالأسفل للبدء.`
+      : `Press **${label}** below to get started.`
+  }`;
+  const starter = starterPanelMessage(name, isAr, tpl.accent);
   return newPanel({
     name,
     message: {
-      ...starterPanelMessage(name, isAr, tpl.accent),
-      title: `${tpl.buttonEmoji} ${name}`.trim(),
-      // The template's own pitch, then the call to action — the starter copy's
-      // generic first line would only repeat what the description already says.
-      description: `${isAr ? tpl.descAr : tpl.descEn}\n\n${
-        isAr
-          ? `اضغط على **${label}** بالأسفل للبدء.`
-          : `Press **${label}** below to get started.`
-      }`,
+      ...starter,
+      title,
+      description,
+      componentsV2: createComponentsV2Message({
+        content: `## ${title}\n${description}`,
+        color: tpl.accent,
+        footerText: starter.footerText,
+        showTimestamp: starter.showTimestamp,
+      }),
     },
     buttons: [
       newButton({

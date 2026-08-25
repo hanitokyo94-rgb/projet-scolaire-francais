@@ -1,14 +1,10 @@
-import { Sparkles, Plus, ArrowRight } from "lucide-react";
+import { Plus } from "lucide-react";
 import { SectionCard } from "@/components/dashboard";
+import { ContainerTemplateGallery, type ContainerTemplateCard } from "@/components/embed-editor/ContainerTemplateGallery";
 import { useTranslation } from "@/hooks/use-translation";
 import { TEMPLATES, type PanelTemplate } from "../../templates";
 import { BRAND } from "../../styles";
 
-/**
- * Template gallery shown under the panels table. Each card carries its own accent
- * hex (not the brand var) so the six templates stay visually distinguishable —
- * `${accent}18` tints only work because those are hex literals.
- */
 export function QuickStart({
   onPick,
   onBlank,
@@ -20,74 +16,43 @@ export function QuickStart({
 }) {
   const { t, isAr } = useTranslation();
 
+  const cards: ContainerTemplateCard[] = TEMPLATES.map((tpl) => ({
+    id: tpl.id,
+    title: isAr ? tpl.nameAr : tpl.nameEn,
+    subtitle: isAr ? tpl.buttonLabelAr : tpl.buttonLabelEn,
+    accent: tpl.accent,
+    background: tpl.background,
+    icon: tpl.icon,
+  }));
+
   return (
     <SectionCard
-      icon={<Sparkles className="w-3.5 h-3.5" />}
+      icon={<Plus className="w-3.5 h-3.5" />}
       iconColor={BRAND}
       title={t("app_quick_start")}
-      description={t("app_quick_start_desc")}
+      description={isAr ? "اختر تصميماً جاهزاً وابدأ من رسالة مرتبة خلال ثوانٍ." : "Pick a ready visual and start from a clean message in seconds."}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {TEMPLATES.map((tpl) => (
-          <button
-            key={tpl.id}
-            type="button"
-            onClick={() => onPick(tpl)}
-            disabled={disabled}
-            className="group text-start p-4 rounded-xl border border-card-border bg-secondary transition-all hover:border-[hsl(var(--brand)/0.4)] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-          >
-            <div className="flex items-start gap-3">
-              <span
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{
-                  background: `${tpl.accent}18`,
-                  color: tpl.accent,
-                  border: `1px solid ${tpl.accent}2e`,
-                }}
-              >
-                {tpl.icon}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-foreground truncate">
-                  {isAr ? tpl.nameAr : tpl.nameEn}
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                  {isAr ? tpl.descAr : tpl.descEn}
-                </p>
-                <span
-                  className="inline-flex items-center gap-1 mt-2 text-[10px] font-bold uppercase tracking-[0.06em] opacity-0 group-hover:opacity-100 transition-opacity"
-                  style={{ color: tpl.accent }}
-                >
-                  {t("app_use_template")}
-                  <ArrowRight className="w-3 h-3 rtl:rotate-180" />
-                </span>
-              </div>
-            </div>
-          </button>
-        ))}
+      <ContainerTemplateGallery
+        title={isAr ? "قوالب جاهزة" : "Ready-made templates"}
+        description={isAr ? "خلفية وأيقونة وزر جاهز — عدّل التفاصيل من محرر Container V2 بعد الاختيار." : "A background, glass icon and ready button. Fine-tune the message in the Container V2 editor after selecting."}
+        templates={cards}
+        disabled={disabled}
+        buttonLabel={isAr ? "استخدام القالب" : "Use template"}
+        onSelect={(card) => {
+          const template = TEMPLATES.find((item) => item.id === card.id);
+          if (template) onPick(template);
+        }}
+      />
 
-        {/* Blank panel — same card footprint so the grid stays even. */}
-        <button
-          type="button"
-          onClick={onBlank}
-          disabled={disabled}
-          className="group text-start p-4 rounded-xl border border-dashed border-card-border transition-all hover:border-[hsl(var(--brand)/0.4)] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-        >
-          <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-secondary text-muted-foreground border border-card-border">
-              <Plus className="w-5 h-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-foreground truncate">
-                {t("app_blank_panel")}
-              </p>
-              <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                {t("app_blank_panel_desc")}
-              </p>
-            </div>
-          </div>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onBlank}
+        disabled={disabled}
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/80 px-4 py-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <Plus className="h-3.5 w-3.5" />
+        {isAr ? "ابدأ من لوحة فارغة" : "Start with a blank panel"}
+      </button>
     </SectionCard>
   );
 }

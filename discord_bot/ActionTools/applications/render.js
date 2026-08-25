@@ -18,6 +18,7 @@ const {
 } = require('discord.js');
 const { MAX_BUTTONS_PER_PANEL } = require('../../../shared/config/applications-defaults');
 const { buildCustomId } = require('./ids');
+const { buildComponentsV2Payload, appendToContainer } = require('../components-v2-renderer');
 
 /** A Components V2 container's total text budget. Discord rejects more. */
 const CONTAINER_TEXT_LIMIT = 3900;
@@ -195,30 +196,23 @@ function buildPanelRows(panel) {
 }
 
 /**
- * Full send payload for a panel: the optional plain-text line above the embed,
- * the container, then the button rows behind a separator.
- *
- * The text line cannot go in `content` — Discord rejects that field outright on
- * a `IsComponentsV2` message — so it is a top-level TextDisplay instead, which
- * renders in exactly the same place.
+ * Full send payload for a panel. The authored tree is used as-is when present;
+ * legacy PanelMessage fields are converted only for records created before the
+ * real Components V2 editor existed. Dynamic Apply buttons are appended inside
+ * the Container so the persisted tree remains reusable for preview and edits.
  */
 function buildPanelMessage(panel, vars) {
-  const container = buildPanelContainer(panel, vars);
-
+  const payload = buildComponentsV2Payload(
+    panel.message?.componentsV2 || panel.message,
+    vars,
+    `📝 ${panel.name || 'Application'}`,
+  );
   const rows = buildPanelRows(panel);
   if (rows.length) {
-    container.addSeparatorComponents((s) => s.setSpacing(1));
-    for (const row of rows) container.addActionRowComponents(row);
+    const separator = { type: 14, divider: true, spacing: 1 };
+    appendToContainer(payload, [separator, ...rows]);
   }
-
-  const components = [];
-  const content = applyPlaceholders(panel.message?.content, vars).trim();
-  if (content) {
-    components.push(new TextDisplayBuilder().setContent(content.slice(0, 2000)));
-  }
-  components.push(container);
-
-  return { components, flags: MessageFlags.IsComponentsV2 };
+  return payload;
 }
 
 // ── Review post ─────────────────────────────────────────────────────────────
@@ -418,11 +412,13 @@ async function sendDmMessage(user, dm, vars) {
   if (!user || !dm || dm.enabled === false) return false;
   try {
     if (dm.mode === 'embed') {
-      // Same builder the panel uses, so a DM authored in the same editor gets
-      // its thumbnail, banner and footer instead of a flattened text blob.
-      const container = buildMessageContainer(dm.embed, vars);
-      if (!container) return false;
-      await user.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
+      // A V2-authored DM must use the same real component tree as the panel.
+      const payload = buildComponentsV2Payload(
+        dm.embed?.componentsV2 || dm.embed,
+        vars,
+        '## Drox',
+      );
+      await user.send(payload);
       return true;
     }
     const text = applyPlaceholders(dm.text, vars);

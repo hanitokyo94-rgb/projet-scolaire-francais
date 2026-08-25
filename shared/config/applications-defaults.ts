@@ -10,6 +10,9 @@
  * customIds already posted to Discord keep resolving.
  */
 
+import type { ComponentsV2Message } from "./components-v2";
+import { emptyComponentsV2Message, normalizeComponentsV2Message } from "./components-v2";
+
 /** Discord allows 5 action rows x 5 buttons on one message. Hard ceiling. */
 export const MAX_BUTTONS_PER_PANEL = 25;
 
@@ -85,6 +88,8 @@ export interface PanelMessage {
   showTimestamp: boolean;
   fields: EmbedFieldData[];
   isComponentsV2: boolean;
+  /** Real Discord Components V2 tree. Optional for legacy records. */
+  componentsV2?: ComponentsV2Message;
 }
 
 export interface DmMessage {
@@ -205,6 +210,7 @@ export function defaultPanelMessage(): PanelMessage {
     showTimestamp: false,
     fields: [],
     isComponentsV2: true,
+    componentsV2: emptyComponentsV2Message(),
   };
 }
 
@@ -212,6 +218,7 @@ export function normalizePanelMessage(raw: unknown): PanelMessage {
   const base = defaultPanelMessage();
   if (!raw || typeof raw !== "object") return base;
   const m = raw as Record<string, unknown>;
+  const componentsV2 = normalizeComponentsV2Message(m.componentsV2);
   return {
     content: str(m.content),
     authorName: str(m.authorName),
@@ -235,6 +242,7 @@ export function normalizePanelMessage(raw: unknown): PanelMessage {
         }))
       : [],
     isComponentsV2: m.isComponentsV2 !== false,
+    ...(componentsV2 ? { componentsV2 } : {}),
   };
 }
 

@@ -1,3 +1,5 @@
+import type { ComponentsV2Message } from "@shared/config/components-v2";
+
 export const ORANGE = "#5865F2"; // Discord blurple style
 
 export interface EmbedFieldData {
@@ -23,6 +25,8 @@ export interface EmbedData {
     showTimestamp?: boolean;
     fields: EmbedFieldData[];
     isComponentsV2?: boolean;
+    /** Real persisted Discord Components V2 tree. Legacy fields remain for migration only. */
+    componentsV2?: ComponentsV2Message;
 }
 
 export interface EmbedPlaceholder {

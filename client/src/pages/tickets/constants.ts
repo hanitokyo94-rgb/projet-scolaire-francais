@@ -1,5 +1,7 @@
 import type { EmbedData } from "@/components/embed-editor/EmbedEditor";
 
+import type { ComponentsV2Message } from "@shared/config/components-v2";
+
 // ─── Types ─────────────────────────────────────────────────────────────
 export interface TicketEmbed {
   author: { name: string; icon_url: string };
@@ -9,6 +11,8 @@ export interface TicketEmbed {
   image: string;
   footer: { text: string; icon_url: string };
   color: string;
+  isComponentsV2?: boolean;
+  componentsV2?: ComponentsV2Message;
 }
 
 export interface TicketQuestion {
@@ -197,6 +201,8 @@ export const ticketEmbedToEmbed = (emb: Partial<TicketEmbed> | undefined): Embed
   imageUrl: emb?.image || "",
   thumbnailUrl: emb?.thumbnail || "",
   fields: [],
+  isComponentsV2: emb?.isComponentsV2 !== false,
+  componentsV2: emb?.componentsV2,
 });
 
 export const applyEmbedToTicketEmbed = (emb: TicketEmbed, embed: EmbedData): TicketEmbed => ({
@@ -208,6 +214,8 @@ export const applyEmbedToTicketEmbed = (emb: TicketEmbed, embed: EmbedData): Tic
   footer: { text: embed.footerText || "", icon_url: embed.footerIconUrl || "" },
   image: embed.imageUrl || "",
   thumbnail: embed.thumbnailUrl || "",
+  isComponentsV2: true,
+  ...(embed.componentsV2 ? { componentsV2: embed.componentsV2 } : {}),
 });
 
 export const welcomeEmbedToEmbed = (emb: TicketConfig["welcomeEmbed"] | undefined): EmbedData => ({
