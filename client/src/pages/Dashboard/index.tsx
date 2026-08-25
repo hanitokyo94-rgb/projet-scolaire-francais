@@ -71,7 +71,7 @@ export default function DashboardPage() {
 
   const normalizedPath = location.replace(/\/+$/, "") || "/";
   const isSettingsPage = normalizedPath === "/dashboard/settings" || normalizedPath === "/settings" || normalizedPath === "/notifications";
-  const isCreditsPage = normalizedPath === "/dashboard/membership";
+  const isCreditsPage = normalizedPath === "/dashboard/membership" || normalizedPath === "/membership";
   const isServerOverviewPage = guildId ? normalizedPath === `/dashboard/${guildId}/overview` : false;
 
   return (

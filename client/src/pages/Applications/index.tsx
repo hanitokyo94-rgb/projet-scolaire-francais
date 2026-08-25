@@ -14,6 +14,7 @@ import {
   PageHeader,
   SaveBar,
   SubTabs,
+  UpgradeRequiredModal,
   ErrorState,
   type SubTab,
 } from "@/components/dashboard";
@@ -130,6 +131,10 @@ export default function ApplicationsPage() {
   const { dirty, commit: commitDirty } = useDirtyState(config, initial);
   const [saving, setSaving] = useState(false);
   const [sendingPanelId, setSendingPanelId] = useState<string | null>(null);
+  const [upgradeRequest, setUpgradeRequest] = useState<{
+    plan: "PRO" | "MAX";
+    feature: string;
+  } | null>(null);
 
   const panels = config.panels;
 
@@ -157,6 +162,11 @@ export default function ApplicationsPage() {
   });
 
   const { data: stats } = useApplicationsStats(guildId);
+
+  const currentPlan = String(stats?.plan || "free").toLowerCase();
+  const requiredPlan = currentPlan === "monthly" || currentPlan === "pro" ? "MAX" : "PRO";
+  const showUpgrade = (feature: string, plan: "PRO" | "MAX" = requiredPlan) =>
+    setUpgradeRequest({ feature, plan });
 
   const selectedPanel = useMemo(
     () => panels.find((p) => p.id === selectedPanelId) ?? null,
@@ -206,13 +216,18 @@ export default function ApplicationsPage() {
 
   const handleAddButton = useCallback(() => {
     if (!selectedPanel) return;
+    const buttonLimit = stats?.buttonLimit;
+    if (buttonLimit !== null && buttonLimit !== undefined && selectedPanel.buttons.length >= buttonLimit) {
+      showUpgrade(isAr ? "إضافة أزرار أكثر إلى لوحة التقديم" : "Adding more buttons to this application panel");
+      return;
+    }
     // Discord's ceiling is absolute; the plan limit is only advisory client-side
     // (the server 403 is the authority), so only this cap blocks the click.
     if (selectedPanel.buttons.length >= MAX_BUTTONS) return;
     const created = newButton({ label: t("apply") });
     setButtons((buttons) => [...buttons, created]);
     goTo({ ptab: "buttons", btn: created.id });
-  }, [selectedPanel, setButtons, goTo, t]);
+  }, [selectedPanel, stats?.buttonLimit, setButtons, goTo, t, isAr, requiredPlan]);
 
   const handleDeleteButton = useCallback(
     (buttonId: string) => {
@@ -241,11 +256,15 @@ export default function ApplicationsPage() {
   const addPanel = useCallback(
     (panel: Panel) => {
       if (readOnly) return;
+      if (stats?.panelLimit !== null && stats?.panelLimit !== undefined && panels.length >= stats.panelLimit) {
+        showUpgrade(isAr ? "إنشاء لوحات تقديم إضافية" : "Creating additional application panels");
+        return;
+      }
       setConfig((prev) => ({ ...prev, panels: [...prev.panels, panel] }));
       // Open the new panel straight away — it needs a channel before it does anything.
       goTo({ tab: "panels", panel: panel.id });
     },
-    [readOnly, setConfig, goTo],
+    [readOnly, setConfig, goTo, stats?.panelLimit, panels.length, isAr, requiredPlan],
   );
 
   const handleCreateBlank = useCallback(() => {
@@ -272,6 +291,10 @@ export default function ApplicationsPage() {
   const handleDuplicate = useCallback(
     (panelId: string) => {
       if (readOnly) return;
+      if (stats?.panelLimit !== null && stats?.panelLimit !== undefined && panels.length >= stats.panelLimit) {
+        showUpgrade(isAr ? "إنشاء لوحات تقديم إضافية" : "Creating additional application panels");
+        return;
+      }
       setConfig((prev) => {
         const source = prev.panels.find((p) => p.id === panelId);
         if (!source) return prev;
@@ -295,7 +318,7 @@ export default function ApplicationsPage() {
         return { ...prev, panels: [...prev.panels, clone] };
       });
     },
-    [readOnly, setConfig, t],
+    [readOnly, setConfig, t, stats?.panelLimit, panels.length, isAr, requiredPlan],
   );
 
   const handleDelete = useCallback(
@@ -327,11 +350,11 @@ export default function ApplicationsPage() {
       toast({ title: t("settings_saved_successfully") });
     } catch (err) {
       // The server enforces the panel limit; the client only reports it.
-      const message =
-        getApiErrorCode(err) === "PLAN_LIMIT_REACHED"
-          ? t("app_panel_limit_reached")
-          : getApiErrorMessage(err);
-      toast({ variant: "destructive", title: t("save_failed"), description: message });
+      if (getApiErrorCode(err) === "PLAN_LIMIT_REACHED") {
+        showUpgrade(isAr ? "هذه الميزة في Applications" : "This Applications feature");
+      } else {
+        toast({ variant: "destructive", title: t("save_failed"), description: getApiErrorMessage(err) });
+      }
     } finally {
       setSaving(false);
     }
@@ -432,6 +455,13 @@ export default function ApplicationsPage() {
       )}
 
       {!readOnly && <SaveBar dirty={dirty} onSave={handleSave} onReset={reset} saving={saving} />}
+      {upgradeRequest && (
+        <UpgradeRequiredModal
+          plan={upgradeRequest.plan}
+          feature={upgradeRequest.feature}
+          onClose={() => setUpgradeRequest(null)}
+        />
+      )}
     </PageShell>
   );
 }

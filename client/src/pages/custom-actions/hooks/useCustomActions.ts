@@ -23,6 +23,7 @@ export function useCustomActions() {
   const [channels, setChannels] = useState<any[]>([]);
   const [serverEmojis, setServerEmojis] = useState<any[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
 
   const [expandedBtn, setExpandedBtn] = useState<string | null>(null);
   const [expandedSelect, setExpandedSelect] = useState<string | null>(null);
@@ -103,8 +104,13 @@ export function useCustomActions() {
       setView("list");
       setStep(1);
     } catch (err) {
-      const msg = getApiErrorCode(err) || (isAr ? "حدث خطأ" : "Something went wrong");
-      toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: msg });
+      const code = getApiErrorCode(err);
+      const msg = String(code || "");
+      if (code === "PLAN_LIMIT_REACHED" || msg.toLowerCase().includes("maximum")) {
+        setUpgradeRequired(true);
+      } else {
+        toast({ variant: "destructive", title: isAr ? "خطأ" : "Error", description: code || (isAr ? "حدث خطأ" : "Something went wrong") });
+      }
     } finally {
       setIsSaving(false);
     }
@@ -185,6 +191,8 @@ export function useCustomActions() {
     channels,
     serverEmojis,
     isSaving,
+    upgradeRequired,
+    setUpgradeRequired,
     expandedBtn,
     setExpandedBtn,
     expandedSelect,

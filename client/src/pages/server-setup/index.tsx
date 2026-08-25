@@ -17,7 +17,7 @@ import {
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import ProModal from "@/pages/pro-page";
+import { UpgradeRequiredModal } from "@/components/dashboard";
 import { useParams } from "wouter";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
@@ -509,10 +509,10 @@ export default function ServerSetup() {
         />
       )}{" "}
       {showProModal && (
-        <ProModal
-          lang={lang}
+        <UpgradeRequiredModal
+          plan={proModalPlan}
+          feature={isAr ? "إعدادات السيرفر المتقدمة" : "Advanced server setup"}
           onClose={() => setShowProModal(false)}
-          planType={proModalPlan}
         />
       )}{" "}
     </PageShell>

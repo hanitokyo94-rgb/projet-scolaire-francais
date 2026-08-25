@@ -3,14 +3,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Bot } from "lucide-react";
 import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
-import ProModal from "@/pages/pro-page";
+import { UpgradeRequiredModal } from "@/components/dashboard";
 import { ORANGE } from "./constants";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useTranslation } from "@/hooks/use-translation";
 import { PageShell, PageHeader, SaveBar } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { useCharacterData } from "./hooks/useCharacterData";
-import AccessGate from "./components/AccessGate";
 import OverviewTab from "./components/tabs/OverviewTab";
 import PersonalityTab from "./components/tabs/PersonalityTab";
 import ModelTab from "./components/tabs/ModelTab";
@@ -18,7 +17,7 @@ import FeaturesTab from "./components/tabs/FeaturesTab";
 import ChannelsTab from "./components/tabs/ChannelsTab";
 export default function CharacterAI() {
   const { isDark, colors } = useAppTheme();
-  const { lang, isAr } = useTranslation();
+  const { isAr } = useTranslation();
   const { guildId } = useParams<{ guildId: string }>();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_character");
@@ -85,14 +84,7 @@ export default function CharacterAI() {
       <div className="space-y-4">
         {" "}
         {readOnly && <ReadOnlyBanner />}{" "}
-        {accessChecked && !isMaxSub && (
-          <AccessGate
-            isAr={isAr}
-            colors={colors}
-            cardStyle={cardStyle}
-            setShowProModal={setShowProModal}
-          />
-        )}{" "}
+
         {isMaxSub && isLoading && (
           <div className="py-20 flex justify-center">
             {" "}
@@ -231,12 +223,11 @@ export default function CharacterAI() {
           onReset={reset}
         />
       )}{" "}
-      {showProModal && (
-        <ProModal
-          lang={lang}
+      {showProModal && accessChecked && !isMaxSub && (
+        <UpgradeRequiredModal
+          plan="MAX"
+          feature={isAr ? "شخصية الذكاء الاصطناعي" : "AI Character"}
           onClose={() => setShowProModal(false)}
-          planType="MAX"
-          accessDeniedPage={isAr ? "شخصية الذكاء الاصطناعي" : "AI Character"}
         />
       )}{" "}
     </PageShell>

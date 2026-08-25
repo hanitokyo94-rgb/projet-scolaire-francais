@@ -6,7 +6,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { usePermissions } from "@/hooks/use-permissions";
 import { api } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
-import { PageShell } from "@/components/dashboard";
+import { PageShell, UpgradeRequiredModal } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import TicketOverview from "./TicketOverview";
 import TicketList from "./TicketList";
@@ -21,6 +21,7 @@ export default function TicketSettings() {
   const { toast } = useToast();
   const [view, setView] = useState<"list" | "edit" | "overview">("list");
   const [baselineConfig, setBaselineConfig] = useState<any | null>(null);
+  const [upgradeRequest, setUpgradeRequest] = useState<{ plan: "PRO" | "MAX"; feature: string } | null>(null);
   const panelsQuery = useQuery<any[]>({
     queryKey: ["tickets-panels", guildId],
     enabled: Boolean(guildId),
@@ -53,19 +54,21 @@ export default function TicketSettings() {
   });
   const panels = panelsQuery.data || [];
   const subscription = subQuery.data;
-  const isMaxActive =
-    subscription?.status === "active" && subscription?.plan === "max_monthly";
+  const hasActiveSubscription = subscription?.status === "active";
+  const isMaxActive = hasActiveSubscription && subscription?.plan === "max_monthly";
+  const isProActive = hasActiveSubscription && subscription?.plan === "monthly";
+  const ticketPanelLimit = isMaxActive ? Infinity : isProActive ? 3 : 1;
+  const requiredUpgradePlan = isProActive ? "MAX" : "PRO";
   const cardStyle = {
     background: colors.card,
     border: `1px solid ${colors.border}`,
   };
   const subColor = { color: colors.sub };
   const openNew = () => {
-    if (!isMaxActive && panels.length >= 1) {
-      toast({
-        variant: "destructive",
-        title: t("max_required"),
-        description: t("creating_multiple_panels_requires"),
+    if (panels.length >= ticketPanelLimit) {
+      setUpgradeRequest({
+        plan: requiredUpgradePlan,
+        feature: isAr ? "إنشاء لوحة تذاكر إضافية" : "Creating an additional ticket panel",
       });
       return;
     }
@@ -90,32 +93,44 @@ export default function TicketSettings() {
   };
   if (view === "overview") {
     return (
-      <TicketOverview
-        lang={lang}
-        colors={colors}
-        stats={statsQuery.data}
-        loadingStats={statsQuery.isFetching}
-        onBack={() => setView("list")}
-      />
+      <>
+        <TicketOverview
+          lang={lang}
+          colors={colors}
+          stats={statsQuery.data}
+          loadingStats={statsQuery.isFetching}
+          onBack={() => setView("list")}
+        />
+        {upgradeRequest && <UpgradeRequiredModal plan={upgradeRequest.plan} feature={upgradeRequest.feature} onClose={() => setUpgradeRequest(null)} />}
+      </>
     );
   }
   if (view === "list") {
     if (panelsQuery.isPending || subQuery.isPending)
       return <PageShell loading />;
     return (
-      <TicketList
-        lang={lang}
-        colors={colors}
-        panels={panels}
-        isMaxActive={isMaxActive}
-        subColor={subColor}
-        cardStyle={cardStyle}
-        onNewPanel={openNew}
-        onEditPanel={openEdit}
-        onDeletePanel={deletePanel}
-        onViewOverview={() => setView("overview")}
-        readOnly={readOnly}
-      />
+      <>
+        <TicketList
+          lang={lang}
+          colors={colors}
+          panels={panels}
+          isMaxActive={isMaxActive}
+          subColor={subColor}
+          cardStyle={cardStyle}
+          onNewPanel={openNew}
+          onEditPanel={openEdit}
+          onDeletePanel={deletePanel}
+          onViewOverview={() => setView("overview")}
+          readOnly={readOnly}
+        />
+        {upgradeRequest && (
+          <UpgradeRequiredModal
+            plan={upgradeRequest.plan}
+            feature={upgradeRequest.feature}
+            onClose={() => setUpgradeRequest(null)}
+          />
+        )}
+      </>
     );
   }
   if (view === "edit") {

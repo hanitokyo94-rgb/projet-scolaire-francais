@@ -174,6 +174,10 @@ export function AppRouter() {
           {" "}
           <ProtectedRoute component={DashboardPage} />{" "}
         </Route>{" "}
+        <Route path="/membership">
+          {" "}
+          <ProtectedRoute component={DashboardPage} />{" "}
+        </Route>{" "}
         <Route path="/dashboard/settings">
           {" "}
           <ProtectedRoute component={DashboardPage} />{" "}

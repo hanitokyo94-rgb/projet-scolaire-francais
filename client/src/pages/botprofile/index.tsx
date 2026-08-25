@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo } from "react";
-import { Lock, Bot } from "lucide-react";
+import { Bot } from "lucide-react";
 import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { doneLoading } from "@/components/ui/skeleton";
-import ProModal from "@/pages/pro-page";
+import { UpgradeRequiredModal } from "@/components/dashboard";
 import { api } from "@/lib/api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
@@ -15,7 +15,7 @@ import { PageShell, PageHeader, SaveBar } from "@/components/dashboard";
 import { useDirtyState } from "@/hooks/useDirtyState";
 export default function BotProfile() {
   const { isDark, colors } = useAppTheme();
-  const { isAr, t, lang } = useTranslation();
+  const { isAr, t } = useTranslation();
   const { guildId } = useParams<{ guildId: string }>();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_botprofile");
@@ -122,47 +122,13 @@ export default function BotProfile() {
         description={t("customize_how_the_bot")}
       />{" "}
       {readOnly && <ReadOnlyBanner />} {/* Access gate */}{" "}
-      {accessChecked && !isMaxSub && (
-        <SectionCard>
-          {" "}
-          <div className="space-y-4 text-center">
-            {" "}
-            <div className="flex justify-center">
-              {" "}
-              <div
-                className="w-14 h-14 rounded-2xl flex items-center justify-center"
-                style={{
-                  background: "rgba(124,58,237,0.1)",
-                  border: "1px solid rgba(124,58,237,0.2)",
-                }}
-              >
-                {" "}
-                <Lock className="w-7 h-7" style={{ color: "#7c3aed" }} />{" "}
-              </div>{" "}
-            </div>{" "}
-            <div>
-              {" "}
-              <h3 className="font-semibold text-base">
-                {t("this_page_is_locked")}
-              </h3>{" "}
-              <p className="text-sm mt-1" style={{ color: colors.sub }}>
-                {" "}
-                {t("you_need_a_max")}{" "}
-              </p>{" "}
-            </div>{" "}
-            <button
-              onClick={() => setShowProModal(true)}
-              className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white"
-              style={{
-                background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
-              }}
-            >
-              {" "}
-              {t("upgrade_to_max")}{" "}
-            </button>{" "}
-          </div>{" "}
-        </SectionCard>
-      )}{" "}
+      {showProModal && accessChecked && !isMaxSub && (
+        <UpgradeRequiredModal
+          plan="MAX"
+          feature={isAr ? "تخصيص ملف البوت" : "Bot Profile customization"}
+          onClose={() => setShowProModal(false)}
+        />
+      )}
       {/* Content (shown only for MAX) - P4: Settings in 2-col grid */}{" "}
       {isMaxSub && (
         <>
@@ -227,14 +193,7 @@ export default function BotProfile() {
       {isMaxSub && !readOnly && (
         <SaveBar dirty={dirty} onSave={handleSave} saving={isSaving} />
       )}{" "}
-      {showProModal && (
-        <ProModal
-          lang={lang}
-          onClose={() => setShowProModal(false)}
-          planType="MAX"
-          accessDeniedPage={t("bot_profile")}
-        />
-      )}{" "}
+
     </PageShell>
   );
 }

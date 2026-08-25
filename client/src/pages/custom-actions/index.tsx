@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Zap, PlusCircle, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReadOnlyBanner } from "@/components/permission-gate";
-import { PageShell, PageHeader } from "@/components/dashboard";
+import { PageShell, PageHeader, UpgradeRequiredModal } from "@/components/dashboard";
 import { useTranslation } from "@/hooks/use-translation";
 import { defaultConfig, STEPS } from "./constants";
 import ActionList from "./ActionList";
@@ -45,6 +45,8 @@ export default function CustomActions() {
     DRAFT_KEY,
     autoSaveLabel,
     draftRestored,
+    upgradeRequired,
+    setUpgradeRequired,
   } = useCustomActions();
   if (isLoading) return <PageShell loading />;
   if (view === "list") {
@@ -59,20 +61,19 @@ export default function CustomActions() {
             !readOnly ? (
               <Button
                 onClick={() => {
+                  if (panels.length >= 20) {
+                    setUpgradeRequired(true);
+                    return;
+                  }
                   setConfig(defaultConfig(panels.length));
                   setView("edit");
                   setStep(1);
                 }}
-                disabled={panels.length >= 20}
                 className="rounded-full px-6 h-11 gap-2"
                 style={{
-                  background:
-                    panels.length >= 20
-                      ? isDark
-                        ? "rgba(255,255,255,0.08)"
-                        : "rgba(0,0,0,0.07)"
-                      : colors.text,
-                  color: panels.length >= 20 ? colors.sub : colors.bg,
+                  background: colors.text,
+                  color: colors.bg,
+                  opacity: panels.length >= 20 ? 0.72 : 1,
                 }}
               >
                 {" "}
@@ -93,6 +94,13 @@ export default function CustomActions() {
           onDelete={deletePanel}
           readOnly={readOnly}
         />{" "}
+        {upgradeRequired && (
+          <UpgradeRequiredModal
+            plan="PRO"
+            feature={isAr ? "لوحات Custom Actions إضافية" : "Additional Custom Actions panels"}
+            onClose={() => setUpgradeRequired(false)}
+          />
+        )}
       </PageShell>
     );
   }
@@ -234,6 +242,13 @@ export default function CustomActions() {
           </motion.div>{" "}
         </AnimatePresence>{" "}
       </motion.div>{" "}
+      {upgradeRequired && (
+        <UpgradeRequiredModal
+          plan="PRO"
+          feature={isAr ? "لوحات Custom Actions إضافية" : "Additional Custom Actions panels"}
+          onClose={() => setUpgradeRequired(false)}
+        />
+      )}
     </PageShell>
   );
 }
