@@ -68,7 +68,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
     .join("")
     .toUpperCase()
     .slice(0, 2);
-  const sectionName = guildId
+  const sectionNameRaw = guildId
     ? (
         location.replace(/\/dashboard\/[^/]+/, "").replace(/^\//, "") ||
         "Overview"
@@ -82,6 +82,39 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
           .pop()
           ?.replace(/-/g, " ")
           .replace(/\b\w/g, (l) => l.toUpperCase()) || "Overview";
+
+  const arabicSectionMap: Record<string, string> = {
+    "Overview": "نظرة عامة",
+    "Server Setup": "إعداد السيرفر",
+    "Botprofile": "ملف البوت",
+    "Characterai": "شخصية الذكاء",
+    "Usage": "الاستخدام",
+    "Billing": "الفواتير والاشتراك",
+    "Logs": "سجل لوحة التحكم",
+    "Server Logs": "سجلات السيرفر",
+    "Protection": "الحماية",
+    "Rollback": "نسخ احتياطي",
+    "Permissions": "إدارة الصلاحيات",
+    "Levels": "نظام المستويات",
+    "Welcome": "إعدادات الترحيب",
+    "Autorole": "الرتب التلقائية",
+    "Auto Systems": "الأنظمة التلقائية",
+    "Customize Msg": "تخصيص الرسائل",
+    "Tickets": "نظام التذاكر",
+    "Tempvoice": "الرومات المؤقتة",
+    "Scheduler": "جدولة المهام",
+    "Custom Actions": "الإجراءات المخصصة",
+    "Applications": "التقديمات",
+    "Youtube": "YouTube",
+    "Tiktok": "TikTok",
+    "Twitch": "Twitch",
+    "Kick": "Kick",
+    "Membership": "عضوية السيرفر",
+    "Settings": "الإعدادات",
+  };
+
+  const sectionName = isAr ? (arabicSectionMap[sectionNameRaw] || sectionNameRaw) : sectionNameRaw;
+
   return (
     <header
       aria-hidden={sidebarOpen}
@@ -236,6 +269,7 @@ export function AppContent() {
     const saved = localStorage.getItem("ai_chat_width");
     return saved ? parseInt(saved, 10) : 420;
   });
+  const [isAr, setIsAr] = useState(() => (localStorage.getItem("ui-lang") || "en") === "ar");
   const [isAiChatDragging, setIsAiChatDragging] = useState(false);
   useEffect(() => {
     const savedTheme = localStorage.getItem("app-theme");
@@ -256,6 +290,7 @@ export function AppContent() {
   }, []);
   useEffect(() => {
     const savedLang = localStorage.getItem("ui-lang") || "en";
+    setIsAr(savedLang === "ar");
     document.documentElement.setAttribute(
       "dir",
       savedLang === "ar" ? "rtl" : "ltr",
@@ -267,6 +302,7 @@ export function AppContent() {
     }
     const handler = (e: any) => {
       const l = e.detail?.lang || "en";
+      setIsAr(l === "ar");
       document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
       if (l === "ar") {
         document.body.classList.add("rtl-mode");
@@ -309,11 +345,14 @@ export function AppContent() {
         </div>{" "}
       </div>{" "}
       <div
-        className={`flex-1 min-w-0 flex flex-col overflow-hidden ${isAiChatDragging ? "" : "transition-all duration-300 ease-in-out"}`}
-        style={{ marginRight: aiChatOpen ? `${aiChatWidth}px` : "0px", background: colors.bg }}
+        className={`relative flex-1 min-w-0 flex flex-col overflow-hidden ${isAiChatDragging ? "" : "transition-all duration-300 ease-in-out"}`}
+        style={{
+          marginRight: (!isAr && aiChatOpen) ? `${aiChatWidth}px` : "0px",
+          marginLeft: (isAr && aiChatOpen) ? `${aiChatWidth}px` : "0px",
+          background: colors.bg,
+        }}
       >
-        {" "}
-        <Header onToggleSidebar={() => setSidebarOpen((o) => !o)} scrollingDown={headerScrollingDown} sidebarOpen={sidebarOpen} />{" "}
+        <Header onToggleSidebar={() => setSidebarOpen((o) => !o)} scrollingDown={headerScrollingDown} sidebarOpen={sidebarOpen} />
         <main
           className="flex-1 overflow-auto pt-20 md:pt-24"
           style={{ background: colors.bg }}

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, Ticket, BarChart3, Trophy } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { SkeletonStats } from "@/components/ui/skeleton";
+import { useDragScroll } from "@/hooks/use-drag-scroll";
 
 interface TicketOverviewProps {
   lang: string;
@@ -13,6 +14,7 @@ interface TicketOverviewProps {
 
 export default function TicketOverview({ lang, colors, stats, loadingStats, onBack }: TicketOverviewProps) {
   const isAr = lang === "ar";
+  const { ref: scrollerRef } = useDragScroll();
   const _ = (ar: string, en: string, fr: string) => {
     if (lang === "ar") return ar;
     if (lang === "fr") return fr;
@@ -38,7 +40,7 @@ export default function TicketOverview({ lang, colors, stats, loadingStats, onBa
           <div className="py-6"><SkeletonStats /></div>
         ) : (
           <>
-            <div className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 -mx-1">
+            <div ref={scrollerRef} className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 -mx-1 select-none cursor-grab active:cursor-grabbing">
               {[
                 { icon: <Ticket className="w-5 h-5" />, label: _("التذاكر المفتوحة", "Open Tickets", "Tickets Ouverts"), value: stats?.totalOpen ?? 0 },
                 { icon: <BarChart3 className="w-5 h-5" />, label: _("اللوحات", "Panels", "Panels"), value: stats?.panelCount ?? 0 },

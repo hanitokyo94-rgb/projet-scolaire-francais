@@ -1,7 +1,8 @@
-import { History, Users, LogIn, LogOut, MessageSquare, Hand } from "lucide-react";
+import { History, Users, LogIn, LogOut, MessageSquare, Hand, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ResponsiveContainer, AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { useAppTheme } from "@/lib/use-app-theme";
+import { useDragScroll } from "@/hooks/use-drag-scroll";
 
 interface ServerOverviewProps {
   serverData: any;
@@ -12,6 +13,7 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
   const [timePeriod, setTimePeriod] = useState("7days");
   const [showSwipeHint, setShowSwipeHint] = useState(false);
   const { isDark, colors } = useAppTheme();
+  const { ref: scrollerRef, scrollToPrev, scrollToNext } = useDragScroll();
 
   useEffect(() => {
     setShowSwipeHint(localStorage.getItem("drox_overview_swipe_hint_seen") !== "1");
@@ -59,9 +61,39 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
               {lang === "ar" ? "أداء السيرفر" : "Server performance"}
             </h2>
           </div>
-          <p className="hidden text-xs md:block" style={{ color: colors.sub }}>
-            {lang === "ar" ? "اسحب لاكتشاف الإحصاءات" : "Swipe to explore analytics"}
-          </p>
+          <div className="flex items-center gap-2.5">
+            <p className="hidden text-xs md:block select-none" style={{ color: colors.sub }}>
+              {lang === "ar" ? "اسحب لاكتشاف الإحصاءات" : "Swipe to explore analytics"}
+            </p>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={lang === "ar" ? scrollToNext : scrollToPrev}
+                className="w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer"
+                style={{
+                  background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
+                  color: isDark ? "#ffffff" : "#111111",
+                  border: `1px solid ${colors.border}`,
+                }}
+                title={lang === "ar" ? "السابق" : "Previous"}
+              >
+                <ChevronLeft className={`w-4 h-4 ${lang === "ar" ? "rotate-180" : ""}`} />
+              </button>
+              <button
+                type="button"
+                onClick={lang === "ar" ? scrollToPrev : scrollToNext}
+                className="w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer"
+                style={{
+                  background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
+                  color: isDark ? "#ffffff" : "#111111",
+                  border: `1px solid ${colors.border}`,
+                }}
+                title={lang === "ar" ? "التالي" : "Next"}
+              >
+                <ChevronRight className={`w-4 h-4 ${lang === "ar" ? "rotate-180" : ""}`} />
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="relative">
@@ -75,7 +107,8 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
             </div>
           )}
           <div
-            className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-3 -mx-1 md:gap-4"
+            ref={scrollerRef}
+            className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-3 -mx-1 md:gap-4 select-none cursor-grab active:cursor-grabbing"
             onPointerDown={dismissSwipeHint}
           >
           <article

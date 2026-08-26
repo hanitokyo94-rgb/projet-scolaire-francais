@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { useLocation, useParams } from "wouter";
 import OverviewServer from "../overviewserver";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { Sparkles, Shield, Trophy, Users, CheckCircle, Circle, ArrowRight, ArrowLeft } from "lucide-react";
+import { Sparkles, Shield, Trophy, Users, CheckCircle, Circle, ArrowRight, ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { useDragScroll } from "@/hooks/use-drag-scroll";
 
 interface OverviewProps {
   agentData: any;
@@ -20,6 +21,7 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
   const { guildId } = useParams<{ guildId?: string }>();
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
   const [rangeDays, setRangeDays] = useState<7 | 30>(7);
+  const { ref: scrollerRef, scrollToPrev, scrollToNext } = useDragScroll();
 
   useEffect(() => {
     if (!guildId) return;
@@ -98,12 +100,45 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
                 {lang === "ar" ? "أداء السيرفر" : "Server performance"}
               </h2>
             </div>
-            <p className="hidden text-xs md:block" style={{ color: colors.sub }}>
-              {lang === "ar" ? "اسحب لاكتشاف الإحصاءات" : "Swipe to explore analytics"}
-            </p>
+            <div className="flex items-center gap-2.5">
+              <p className="hidden text-xs md:block select-none" style={{ color: colors.sub }}>
+                {lang === "ar" ? "اسحب لاكتشاف الإحصاءات" : "Swipe to explore analytics"}
+              </p>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={lang === "ar" ? scrollToNext : scrollToPrev}
+                  className="w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer"
+                  style={{
+                    background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
+                    color: isDark ? "#ffffff" : "#111111",
+                    border: `1px solid ${colors.border}`,
+                  }}
+                  title={lang === "ar" ? "السابق" : "Previous"}
+                >
+                  <ChevronLeft className={`w-4 h-4 ${lang === "ar" ? "rotate-180" : ""}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={lang === "ar" ? scrollToPrev : scrollToNext}
+                  className="w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer"
+                  style={{
+                    background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
+                    color: isDark ? "#ffffff" : "#111111",
+                    border: `1px solid ${colors.border}`,
+                  }}
+                  title={lang === "ar" ? "التالي" : "Next"}
+                >
+                  <ChevronRight className={`w-4 h-4 ${lang === "ar" ? "rotate-180" : ""}`} />
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="overview-stats-scroller flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-3 -mx-1">
+          <div
+            ref={scrollerRef}
+            className="overview-stats-scroller flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-3 -mx-1 select-none cursor-grab active:cursor-grabbing"
+          >
             <article
               className="relative min-w-[min(86vw,560px)] snap-start overflow-hidden rounded-[28px] p-6 text-white shadow-[0_18px_60px_rgba(0,0,0,0.24)] md:p-7"
               style={{

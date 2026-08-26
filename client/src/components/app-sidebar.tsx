@@ -873,7 +873,18 @@ const BOT_INVITE_URL = (guildId: string) =>
   `https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot&guild_id=${guildId}`;
 
 function ServerSelector({
-  guilds, selectedGuildId, user, lang, onSelect, theme,
+  guilds,
+  selectedGuildId,
+  user,
+  lang,
+  onSelect,
+  theme,
+  isDiscordMode,
+  displayBanner,
+  displayAvatar,
+  displayName,
+  displayTag,
+  onOpenSettings,
 }: {
   guilds: any[];
   selectedGuildId?: string;
@@ -881,6 +892,12 @@ function ServerSelector({
   lang: string;
   onSelect: (value: string) => void;
   theme: ReturnType<typeof useSidebarTheme>;
+  isDiscordMode: boolean;
+  displayBanner?: string;
+  displayAvatar?: string;
+  displayName: string;
+  displayTag: string;
+  onOpenSettings: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -917,27 +934,23 @@ function ServerSelector({
       ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
       : undefined;
 
-  const currentLabel = selected ? selected.name : lang === "ar" ? "الملف الشخصي" : "Personal Profile";
-  const currentIcon = selected ? guildIcon(selected) : userAvatar;
-  const currentInitials = selected ? getInitials(selected.name) : user ? getInitials(user.username) : "?";
-
   const renderGuildRow = (guild: any, hasBot: boolean) => {
     if (hasBot) {
       return (
         <button
           key={guild.id}
           onClick={() => { onSelect(guild.id); setOpen(false); }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 transition-all duration-150"
+          className="w-full flex items-center gap-2.5 px-3 py-2 transition-all duration-150 cursor-pointer"
           onMouseEnter={e => (e.currentTarget.style.background = theme.hoverBg)}
           onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
         >
           <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
-            {guildIcon(guild) ? <AvatarImage src={guildIcon(guild)!} className="rounded-xl" /> : null}
+            {guildIcon(guild) ? <AvatarImage src={guildIcon(guild)!} className="rounded-xl object-cover" /> : null}
             <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: "#5865F2" }}>
               {getInitials(guild.name)}
             </AvatarFallback>
           </Avatar>
-          <div className="flex-1 text-left min-w-0">
+          <div className="flex-1 text-left rtl:text-right min-w-0">
             <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>{guild.name}</p>
           </div>
           {selectedGuildId === guild.id && (
@@ -957,12 +970,12 @@ function ServerSelector({
         style={{ opacity: 0.55 }}
       >
         <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
-          {guildIcon(guild) ? <AvatarImage src={guildIcon(guild)!} className="rounded-xl" /> : null}
+          {guildIcon(guild) ? <AvatarImage src={guildIcon(guild)!} className="rounded-xl object-cover" /> : null}
           <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: "#4e5058" }}>
             {getInitials(guild.name)}
           </AvatarFallback>
         </Avatar>
-        <div className="flex-1 text-left min-w-0">
+        <div className="flex-1 text-left rtl:text-right min-w-0">
           <p className="text-[13px] font-semibold truncate" style={{ color: theme.muted }}>{guild.name}</p>
         </div>
         <a
@@ -985,111 +998,162 @@ function ServerSelector({
   };
 
   return (
-    <div ref={ref} className="relative">
-      <button
-        onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all duration-200"
-        style={{
-          background: "transparent",
-          border: `1px solid ${theme.border}`,
-          boxShadow: "none",
-        }}
-
-      >
-        <Avatar
-          className="w-7 h-7 rounded-lg flex-shrink-0"
-          style={{ border: "1.5px solid hsl(var(--brand) / 0.35)" }}
-        >
-          {currentIcon ? <AvatarImage src={currentIcon} className="rounded-lg object-cover" /> : null}
-          <AvatarFallback className="rounded-lg text-[10px] font-bold text-white" style={{ background: ORANGE }}>
-            {currentInitials}
-          </AvatarFallback>
-        </Avatar>
-        <span className="flex-1 text-left text-[13px] font-semibold truncate" style={{ color: theme.text }}>
-          {currentLabel}
-        </span>
-        <ChevronDown
-          className="w-4 h-4 flex-shrink-0 transition-transform duration-200"
-          style={{ color: theme.muted, transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
-        />
-      </button>
-
-      {/* Dropdown */}
-      <div
-        className="absolute left-0 right-0 mt-1.5 rounded-2xl overflow-hidden z-50 transition-all duration-200 origin-top"
-        style={{
-          background: theme.card,
-          border: `1px solid ${theme.border}`,
-          boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
-          top: "100%",
-          opacity: open ? 1 : 0,
-          transform: open ? "scaleY(1)" : "scaleY(0.92)",
-          pointerEvents: open ? "auto" : "none",
-        }}
-      >
-        <div className="px-3 pt-3 pb-1.5">
-          <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: theme.muted }}>
-            {lang === "ar" ? "اختر حساب" : "Switch Account"}
-          </p>
+    <div ref={ref} className="relative flex-shrink-0">
+      {/* ── Banner ── */}
+      <div className="h-16 w-full overflow-hidden relative">
+        {displayBanner ? (
+          <img src={displayBanner} alt="" className="w-full h-full object-cover" />
+        ) : (
+          <div className="h-full w-full" style={{
+            background: `linear-gradient(135deg, hsl(var(--brand) / 0.18) 0%, transparent 100%)`,
+          }} />
+        )}
+        {displayBanner && <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%)' }} />}
+        
+        {/* Settings button on top right of banner */}
+        <div className="absolute top-2.5 right-2.5 rtl:right-auto rtl:left-2.5 flex gap-1 z-20 items-center">
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="w-7 h-7 rounded-full flex items-center justify-center transition-all bg-black/25 hover:bg-black/45 text-white/90 hover:text-white cursor-pointer backdrop-blur-sm"
+            title={lang === "ar" ? "الإعدادات" : "Settings"}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+          </button>
         </div>
+      </div>
 
+      {/* ── Single Interactive Header Trigger ── */}
+      <div className="px-3 pt-0 pb-3">
         <button
-          onClick={() => { onSelect("none"); setOpen(false); }}
-          className="w-full flex items-center gap-2.5 px-3 py-2.5 transition-all duration-150"
-          onMouseEnter={e => (e.currentTarget.style.background = theme.hoverBg)}
-          onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+          type="button"
+          onClick={() => setOpen(o => !o)}
+          className="w-full -mt-7 flex items-end justify-between p-2 rounded-2xl transition-all duration-200 group text-left rtl:text-right cursor-pointer"
+          style={{
+            background: open ? (theme.isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)") : "transparent",
+            border: `1px solid ${open ? theme.border : "transparent"}`,
+          }}
         >
-          <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
-            {userAvatar ? <AvatarImage src={userAvatar} className="rounded-xl" /> : null}
-            <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: ORANGE }}>
-              {user ? getInitials(user.username) : "?"}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 text-left">
-            <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>{user?.username || "User"}</p>
-            <p className="text-[10px]" style={{ color: theme.muted }}>{lang === "ar" ? "الملف الشخصي" : "Personal Profile"}</p>
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            {/* Single Avatar */}
+            <div
+              className="rounded-2xl p-[3px] shrink-0 transition-transform duration-200 group-hover:scale-105"
+              style={{
+                background: theme.bg,
+                boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
+              }}
+            >
+              <Avatar className="w-12 h-12 rounded-xl">
+                {displayAvatar ? (
+                  <AvatarImage src={displayAvatar} className="rounded-xl object-cover" />
+                ) : null}
+                <AvatarFallback
+                  className="rounded-xl text-base font-bold text-white"
+                  style={{ background: isDiscordMode ? "#5865F2" : "hsl(var(--brand))" }}
+                >
+                  {getInitials(displayName)}
+                </AvatarFallback>
+              </Avatar>
+            </div>
+
+            {/* Single Name + Tag + Chevron */}
+            <div className="min-w-0 flex-1 pt-6">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm font-bold truncate transition-colors duration-200" style={{ color: theme.text }}>
+                  {displayName}
+                </p>
+                <ChevronDown
+                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-200"
+                  style={{
+                    color: theme.muted,
+                    transform: open ? "rotate(180deg)" : "rotate(0deg)",
+                  }}
+                />
+              </div>
+              <p className="text-[11px] transition-colors duration-200 truncate mt-0.5" style={{ color: theme.muted }}>
+                {displayTag}
+              </p>
+            </div>
           </div>
-          {!selectedGuildId && (
-            <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
-              <Check className="w-3 h-3 text-white" />
-            </span>
-          )}
         </button>
 
-        {guilds.length > 0 && (
-          <>
-            <div className="mx-3 my-1" style={{ borderTop: `1px solid ${theme.divider}` }} />
+        {/* Dropdown */}
+        <div
+          className="absolute left-3 right-3 mt-1.5 rounded-2xl overflow-hidden z-50 transition-all duration-200 origin-top"
+          style={{
+            background: theme.card,
+            border: `1px solid ${theme.border}`,
+            boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
+            top: "100%",
+            opacity: open ? 1 : 0,
+            transform: open ? "scaleY(1)" : "scaleY(0.92)",
+            pointerEvents: open ? "auto" : "none",
+          }}
+        >
+          <div className="px-3 pt-3 pb-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-left rtl:text-right" style={{ color: theme.muted }}>
+              {lang === "ar" ? "اختر حساب" : "Switch Account"}
+            </p>
+          </div>
 
-            {/* Bot-present guilds */}
-            {withBot.length > 0 && (
-              <>
-                <div className="px-3 pb-1">
-                  <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: theme.muted }}>
-                    {lang === "ar" ? "السيرفرات" : "Servers"}
-                  </p>
-                </div>
-                <div className="max-h-44 overflow-y-auto pb-1">
-                  {withBot.map(guild => renderGuildRow(guild, true))}
-                </div>
-              </>
+          <button
+            type="button"
+            onClick={() => { onSelect("none"); setOpen(false); }}
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 transition-all duration-150 cursor-pointer"
+            onMouseEnter={e => (e.currentTarget.style.background = theme.hoverBg)}
+            onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+          >
+            <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
+              {userAvatar ? <AvatarImage src={userAvatar} className="rounded-xl object-cover" /> : null}
+              <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: ORANGE }}>
+                {user ? getInitials(user.username) : "?"}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1 text-left rtl:text-right min-w-0">
+              <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>{user?.username || "User"}</p>
+              <p className="text-[10px]" style={{ color: theme.muted }}>{lang === "ar" ? "الملف الشخصي" : "Personal Profile"}</p>
+            </div>
+            {!selectedGuildId && (
+              <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
+                <Check className="w-3 h-3 text-white" />
+              </span>
             )}
+          </button>
 
-            {/* Guilds without bot */}
-            {withoutBot.length > 0 && (
-              <>
-                <div className="mx-3 my-1" style={{ borderTop: `1px solid ${theme.divider}` }} />
-                <div className="px-3 pb-1">
-                  <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: theme.muted }}>
-                    {lang === "ar" ? "سيرفرات بدون البوت" : "Add Bot to Server"}
-                  </p>
-                </div>
-                <div className="max-h-36 overflow-y-auto pb-2">
-                  {withoutBot.map(guild => renderGuildRow(guild, false))}
-                </div>
-              </>
-            )}
-          </>
-        )}
+          {guilds.length > 0 && (
+            <>
+              <div className="mx-3 my-1" style={{ borderTop: `1px solid ${theme.divider}` }} />
+
+              {/* Bot-present guilds */}
+              {withBot.length > 0 && (
+                <>
+                  <div className="px-3 pb-1">
+                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1 text-left rtl:text-right" style={{ color: theme.muted }}>
+                      {lang === "ar" ? "السيرفرات" : "Servers"}
+                    </p>
+                  </div>
+                  <div className="max-h-44 overflow-y-auto pb-1">
+                    {withBot.map(guild => renderGuildRow(guild, true))}
+                  </div>
+                </>
+              )}
+
+              {withoutBot.length > 0 && (
+                <>
+                  <div className="mx-3 my-1" style={{ borderTop: `1px solid ${theme.divider}` }} />
+                  <div className="px-3 pb-1">
+                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1 text-left rtl:text-right" style={{ color: theme.muted }}>
+                      {lang === "ar" ? "سيرفرات بدون البوت" : "Add Bot to Server"}
+                    </p>
+                  </div>
+                  <div className="max-h-36 overflow-y-auto pb-2">
+                    {withoutBot.map(guild => renderGuildRow(guild, false))}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -1431,91 +1495,32 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
   return (
     <>
     <aside
-      className="flex flex-col h-full w-64 select-none overflow-hidden my-0 mr-3 rounded-r-3xl"
+      className="flex flex-col h-full w-64 select-none overflow-hidden my-0 mr-3 rtl:mr-0 rtl:ml-3 rounded-r-3xl rtl:rounded-r-none rtl:rounded-l-3xl"
       style={{
         background: theme.isDark
           ? "linear-gradient(180deg, hsl(0 0% 8% / 0.98) 0%, hsl(0 0% 5% / 0.98) 100%)"
           : "linear-gradient(180deg, hsl(0 0% 100% / 0.98) 0%, hsl(0 0% 97% / 0.98) 100%)",
         border: `1px solid ${theme.isDark ? "rgba(255,255,255,0.08)" : "rgba(17,24,39,0.12)"}`,
-        borderLeft: "none",
+        borderLeft: lang === "ar" ? undefined : "none",
+        borderRight: lang === "ar" ? "none" : undefined,
       }}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
-      {/* ── Banner + Avatar ── */}
-      <div className="relative flex-shrink-0">
-        <div className="h-12 w-full overflow-hidden relative">
-          {false ? (
-            <img src={displayBanner} alt="" className="w-full h-full object-cover" />
-          ) : false ? (
-            <>
-              <img src={displayAvatar} alt="" className="w-full h-full object-cover scale-150 blur-sm" />
-              <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.65) 100%)' }} />
-            </>
-          ) : (
-            <div className="h-full w-full" style={{
-              background: "transparent",
-            }} />
-          )}
-          {displayBanner && <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%)' }} />}
-          {/* Glass overlay */}
-          <div className="absolute inset-0" style={{ background: "transparent" }} />
-          {/* Top-right utilities - iOS style */}
-          <div className="absolute top-2 right-2 flex gap-1 z-20 items-center">
-              <button
-                onClick={() => setShowSettings(true)}
-                className="w-8 h-8 rounded-full flex items-center justify-center transition-all"
-                title="Settings"
-              >
-                <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" stroke="white" strokeWidth={2} strokeLinecap="round">
-                  <line x1="6" y1="4" x2="6" y2="20"/>
-                  <line x1="12" y1="4" x2="12" y2="20"/>
-                  <line x1="18" y1="4" x2="18" y2="20"/>
-                </svg>
-              </button>
-          </div>
-        </div>
-
-        {/* Avatar - Inside glass banner */}
-        <div className="absolute -bottom-8 left-4">
-          <div
-            className="rounded-2xl p-[3px]"
-          >
-            <Avatar className="w-14 h-14 rounded-xl">
-              {displayAvatar ? (
-                <AvatarImage src={displayAvatar} className="rounded-xl" />
-              ) : null}
-              <AvatarFallback
-                className="rounded-xl text-base font-bold text-white"
-                style={{ background: isDiscordMode ? "#5865F2" : "hsl(var(--brand))" }}
-              >
-                {isDiscordMode && selectedGuild ? getInitials(selectedGuild.name) : user ? getInitials(user.username) : "?"}
-              </AvatarFallback>
-            </Avatar>
-          </div>
-        </div>
-      </div>
-
-      {/* ── User Info - Outside banner ── */}
-      <div className="pt-10 px-4 pb-3">
-        <p className="text-sm font-bold truncate transition-colors duration-200" style={{ color: theme.text }}>
-          {displayName}
-        </p>
-        <p className="text-[11px] mt-0.5 transition-colors duration-200" style={{ color: theme.muted }}>
-          {displayTag}
-        </p>
-      </div>
-
-      {/* ── Server Selector ── */}
-      <div className="px-3 pb-4">
-        <ServerSelector
-          guilds={guilds}
-          selectedGuildId={session?.selectedGuildId}
-          user={user}
-          lang={lang}
-          onSelect={handleGuildSelect}
-          theme={theme}
-        />
-      </div>
+      {/* ── Unified Server / Account Selector Header ── */}
+      <ServerSelector
+        guilds={guilds}
+        selectedGuildId={session?.selectedGuildId}
+        user={user}
+        lang={lang}
+        onSelect={handleGuildSelect}
+        theme={theme}
+        isDiscordMode={isDiscordMode}
+        displayBanner={displayBanner}
+        displayAvatar={displayAvatar}
+        displayName={displayName}
+        displayTag={displayTag}
+        onOpenSettings={() => setShowSettings(true)}
+      />
 
       {/* ── Glassmorphism Divider ── */}
       <div className="mx-4 mb-2">

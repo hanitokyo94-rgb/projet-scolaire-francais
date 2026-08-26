@@ -12,6 +12,7 @@ import { Inbox, Clock, Check, Percent, TrendingUp, LayoutPanelLeft } from "lucid
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { EmptyState, ErrorState, LoadingState } from "@/components/dashboard";
+import { useDragScroll } from "@/hooks/use-drag-scroll";
 import { StatTile } from "../components/shared/StatTile";
 import { DataTable, type Column } from "../components/shared/DataTable";
 import { useApplicationsStats } from "../api";
@@ -199,6 +200,7 @@ function PerPanelTable({ rows }: { rows: PanelStatBreakdown[] }) {
 
 export function AnalyticsTab({ guildId }: { guildId?: string }) {
   const { t } = useTranslation();
+  const { ref: scrollerRef } = useDragScroll();
   const { data: stats, isLoading, isError, refetch } = useApplicationsStats(guildId);
 
   if (isLoading) return <LoadingState />;
@@ -210,7 +212,7 @@ export function AnalyticsTab({ guildId }: { guildId?: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 -mx-1 md:gap-4">
+      <div ref={scrollerRef} className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 -mx-1 md:gap-4 select-none cursor-grab active:cursor-grabbing">
         <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
           <StatTile icon={<Inbox className="w-4 h-4" />} label={t("app_total_submissions")} value={stats.totals.total} />
         </div>

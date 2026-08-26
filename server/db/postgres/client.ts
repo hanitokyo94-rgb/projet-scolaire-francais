@@ -9,11 +9,13 @@ let db: ReturnType<typeof drizzle> | null = null;
 export function getPgPool(): Pool {
   if (pool) return pool;
   const env = getEnv();
+  const requiresSsl = env.DATABASE_URL.includes("sslmode=require") || env.DATABASE_URL.includes("ssl=true") || env.DATABASE_URL.includes("neon.tech") || env.DATABASE_URL.includes("supabase.co") || env.DATABASE_URL.includes("aivencloud.com");
   pool = new Pool({
     connectionString: env.DATABASE_URL,
     max: parseInt(env.PG_POOL_SIZE, 10),
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 30000,
+    ssl: requiresSsl ? { rejectUnauthorized: false } : undefined,
   });
   pool.on("error", (err) => {
     getLogger().error({ err }, "pg_pool_error");

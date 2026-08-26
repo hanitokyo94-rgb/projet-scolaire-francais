@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";
+import { useDragScroll } from "@/hooks/use-drag-scroll";
 import { EmptyState, ErrorState, LoadingState } from "@/components/dashboard";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { getApiErrorMessage } from "@/lib/api";
@@ -27,6 +28,7 @@ type StatusFilter = SubmissionStatus | "all";
 export function SubmissionsTab({ guildId, panels }: { guildId?: string; panels: Panel[] }) {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const { ref: scrollerRef } = useDragScroll();
 
   const [panelId, setPanelId] = useState("all");
   const [status, setStatus] = useState<StatusFilter>("all");
@@ -85,7 +87,7 @@ export function SubmissionsTab({ guildId, panels }: { guildId?: string; panels: 
   return (
     <div className="space-y-4">
       {/* KPI tiles — counts ignore the status filter, so the chips don't move them. */}
-      <div className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 -mx-1 md:gap-4">
+      <div ref={scrollerRef} className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 -mx-1 md:gap-4 select-none cursor-grab active:cursor-grabbing">
         <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
           <StatTile icon={<Inbox className="w-4 h-4" />} label={t("app_total_submissions")} value={countTotal} />
         </div>

@@ -497,9 +497,12 @@ body:has(.dashboard-ui) [data-radix-popper-content-wrapper] * {
 .overview-stats-scroller {
   scrollbar-width: none;
   -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   overscroll-behavior-x: contain;
   cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .overview-stats-scroller:active {
@@ -509,3 +512,4 @@ body:has(.dashboard-ui) [data-radix-popper-content-wrapper] * {
 .overview-stats-scroller::-webkit-scrollbar {
   display: none;
 }
+
