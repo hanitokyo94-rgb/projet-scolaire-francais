@@ -9,7 +9,7 @@ import { PageErrorBoundary } from "./page-error-boundary";
 import { AppRouter } from "./router";
 import { TourManager } from "@/components/TourDemo";
 import AiChatAssistant from "@/components/ai-chat-assistant";
-export function Header({ onToggleSidebar, scrollingDown = false }: { onToggleSidebar: () => void; scrollingDown?: boolean }) {
+export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = false }: { onToggleSidebar: () => void; scrollingDown?: boolean; sidebarOpen?: boolean }) {
   const [location] = useLocation();
   const { isDark } = useAppTheme();
   const session = getSession();
@@ -84,7 +84,8 @@ export function Header({ onToggleSidebar, scrollingDown = false }: { onToggleSid
           .replace(/\b\w/g, (l) => l.toUpperCase()) || "Overview";
   return (
     <header
-      className={`dashboard-header absolute inset-x-0 top-0 z-30 flex items-center gap-3 px-5 h-14 pointer-events-none ${scrollingDown ? "dashboard-header-scrolling-down" : ""}`}
+      aria-hidden={sidebarOpen}
+      className={`dashboard-header absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-3 overflow-hidden px-5 pointer-events-none transition-opacity duration-150 ${scrollingDown ? "dashboard-header-scrolling-down" : ""} ${sidebarOpen ? "invisible opacity-0 md:visible md:opacity-100" : "visible opacity-100"}`}
       style={{
         background: "transparent",
         backgroundImage: "none",
@@ -118,7 +119,7 @@ export function Header({ onToggleSidebar, scrollingDown = false }: { onToggleSid
           <path d="M9 3v18" />{" "}
         </svg>{" "}
       </button>{" "}
-      <div className="dashboard-header-identity dashboard-header-identity-glass pointer-events-auto flex items-center gap-1.5 min-w-0">
+      <div className="dashboard-header-identity dashboard-header-identity-glass pointer-events-auto flex min-w-0 max-w-[min(72vw,560px)] items-center gap-1.5 overflow-hidden">
         {" "}
         {guildId ? (
           <>
@@ -143,9 +144,9 @@ export function Header({ onToggleSidebar, scrollingDown = false }: { onToggleSid
                 </div>
               )}{" "}
             </div>{" "}
-            <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
               <span
-                className="text-[13px] font-semibold truncate"
+                className="min-w-0 truncate text-[13px] font-semibold"
                 style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}
               >
                 {guildName || guildId}
@@ -157,7 +158,7 @@ export function Header({ onToggleSidebar, scrollingDown = false }: { onToggleSid
                 /
               </span>{" "}
               <span
-                className="text-[13px] truncate"
+                className="min-w-0 truncate text-[13px]"
                 style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
               >
                 {sectionName}
@@ -312,7 +313,7 @@ export function AppContent() {
         style={{ marginRight: aiChatOpen ? `${aiChatWidth}px` : "0px", background: colors.bg }}
       >
         {" "}
-        <Header onToggleSidebar={() => setSidebarOpen((o) => !o)} scrollingDown={headerScrollingDown} />{" "}
+        <Header onToggleSidebar={() => setSidebarOpen((o) => !o)} scrollingDown={headerScrollingDown} sidebarOpen={sidebarOpen} />{" "}
         <main
           className="flex-1 overflow-auto pt-20 md:pt-24"
           style={{ background: colors.bg }}
