@@ -28,15 +28,20 @@ export function UpgradeRequiredModal({
 
   return (
     <div
-        className="fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-[6px]"
+        className="fixed inset-0 z-[100] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="upgrade-required-title"
+        aria-labelledby="upgrade-required-title"
+        aria-describedby="upgrade-required-description"
         onMouseDown={(event) => {
           if (event.target === event.currentTarget) onClose();
         }}
         style={{
-          background: isDark ? "rgba(7, 9, 14, 0.46)" : "rgba(255, 255, 255, 0.26)",
+          background: isDark
+            ? "radial-gradient(circle at 50% 44%, rgba(112, 130, 255, 0.10), transparent 38%), rgba(7, 9, 14, 0.22)"
+            : "radial-gradient(circle at 50% 44%, rgba(88, 101, 242, 0.08), transparent 38%), rgba(255, 255, 255, 0.18)",
+          backdropFilter: "blur(7px) saturate(0.86)",
+          WebkitBackdropFilter: "blur(7px) saturate(0.86)",
         }}
       >
       <div
@@ -87,7 +92,7 @@ export function UpgradeRequiredModal({
               >
                 {isAr ? `يرجى الترقية إلى خطة ${planLabel}` : `Please upgrade to ${planLabel}`}
               </h2>
-              <p className="text-sm leading-6" style={{ color: colors.sub }}>
+              <p id="upgrade-required-description" className="text-sm leading-6" style={{ color: colors.sub }}>
                 {isAr
                   ? `تحتاج ${featureLabel} إلى اشتراك ${planLabel} لفتحها ومتابعة الاستخدام.`
                   : `${featureLabel} requires an active ${planLabel} plan to continue.`}
