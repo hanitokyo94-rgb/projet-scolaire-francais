@@ -1199,23 +1199,33 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
   // Extract guildId from the URL path — this is the source of truth
   const urlGuildId = (() => {
     const segs = location.split("/").filter(Boolean);
-    if (segs[0] === "dashboard" && segs[1] && !["membership", "settings"].includes(segs[1])) {
+    const nonGuildRoutes = ["membership", "settings", "notifications", "billing", "usage", "admin"];
+    if (segs[0] === "dashboard" && segs[1] && !nonGuildRoutes.includes(segs[1])) {
       return segs[1];
     }
     return null;
   })();
 
-  // Sync session.selectedGuildId with URL whenever the URL has a valid guildId
+  // Sync session.selectedGuildId with URL (clear when on personal /dashboard)
   useEffect(() => {
-    if (!urlGuildId) return;
     const s = getSession();
     if (!s) return;
-    if (s.selectedGuildId !== urlGuildId) {
-      s.selectedGuildId = urlGuildId;
-      localStorage.setItem("auth_session", JSON.stringify(s));
-      setRenderTick(t => t + 1);
-      window.dispatchEvent(new CustomEvent("guilds-changed"));
-      window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
+    if (urlGuildId) {
+      if (s.selectedGuildId !== urlGuildId) {
+        s.selectedGuildId = urlGuildId;
+        localStorage.setItem("auth_session", JSON.stringify(s));
+        setRenderTick(t => t + 1);
+        window.dispatchEvent(new CustomEvent("guilds-changed"));
+        window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
+      }
+    } else {
+      if (s.selectedGuildId) {
+        delete s.selectedGuildId;
+        localStorage.setItem("auth_session", JSON.stringify(s));
+        setRenderTick(t => t + 1);
+        window.dispatchEvent(new CustomEvent("guilds-changed"));
+        window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
+      }
     }
   }, [urlGuildId]);
 
@@ -1285,15 +1295,15 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
   const session = getSession();
   const user = session?.user;
 
-  // guildId = URL param first, then session fallback
-  const guildId = urlGuildId || session?.selectedGuildId;
+  // guildId is STRICTLY derived from the URL (no stale session fallback)
+  const guildId = urlGuildId;
 
-  const { isFullAccess, canView, canManage, isLoading: permsLoading } = usePermissions(guildId);
+  const { isFullAccess, canView, canManage, isLoading: permsLoading } = usePermissions(guildId || undefined);
 
-  const selectedGuild = guilds.find(g => g.id === guildId);
+  const selectedGuild = guildId ? guilds.find(g => g.id === guildId) : undefined;
 
-  // isDiscordMode = we have a guildId (from URL or session)
-  const isDiscordMode = !!guildId;
+  // isDiscordMode = true only when a valid guild is in the URL
+  const isDiscordMode = Boolean(guildId);
 
   // isBotInGuild: if we have loaded guilds, check properly.
   // Guilds where hasBot is unknown (undefined) are treated as having the bot.
@@ -1509,7 +1519,7 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
       {/* ── Unified Server / Account Selector Header ── */}
       <ServerSelector
         guilds={guilds}
-        selectedGuildId={session?.selectedGuildId}
+        selectedGuildId={guildId || undefined}
         user={user}
         lang={lang}
         onSelect={handleGuildSelect}
