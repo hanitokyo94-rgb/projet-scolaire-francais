@@ -9,6 +9,7 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { useTabParam } from "@/hooks/useTabParam";
+import { useAppTheme } from "@/lib/use-app-theme";
 import { useQuery } from "@tanstack/react-query";
 import { PageShell, PageHeader, SubTabs, SaveBar } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
@@ -24,6 +25,7 @@ type Tab = (typeof SERVERLOGS_TABS)[number];
 interface Entity { id: string; name: string; type?: number; color?: number }
 
 export default function ServerLogs() {
+  const { colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
   const { lang, isAr } = useTranslation();
   const t = SERVERLOGS_I18N[(lang as ServerLogsLang)] ?? SERVERLOGS_I18N.en;
@@ -66,7 +68,7 @@ export default function ServerLogs() {
       commit(config);
       commitDirty(config);
       healthQuery.refetch();
-      toast({ title: t.saveSuccess, className: "bg-[#2ECC71] text-white font-bold" });
+      toast({ title: t.saveSuccess });
     } catch {
       toast({ variant: "destructive", title: "Error", description: "Failed to update logs config." });
     } finally {
@@ -80,7 +82,7 @@ export default function ServerLogs() {
     setIsTesting(true);
     try {
       await api.post(`/logs/test`, { guildId });
-      toast({ title: t.testSuccess, className: "bg-[#2ECC71] text-white font-bold" });
+      toast({ title: t.testSuccess });
     } catch {
       toast({ variant: "destructive", title: t.testFailed });
     } finally {
@@ -111,22 +113,41 @@ export default function ServerLogs() {
     };
   };
 
-  if (loading || guildDataLoading) return <PageShell maxWidth="xl" loading />;
+  if (loading || guildDataLoading) return <PageShell loading />;
 
   const tabs = (Object.keys(t.tabs) as Tab[]).map((key) => ({ key, label: t.tabs[key] }));
   const tabProps = { config, setConfig: update, channels, roles: roleEntities, readOnly, t, isAr };
 
   return (
-    <PageShell maxWidth="xl">
+    <PageShell>
       <PageHeader
         icon={<Shield className="w-5 h-5" />}
         title={t.title}
         description={t.desc}
         actions={
-          <div className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border ${config.enabled ? "border-[#2ECC71]/30 bg-[#2ECC71]/5" : "border-card-border"}`}>
-            <span className={`w-2 h-2 rounded-full ${config.enabled ? "bg-[#2ECC71]" : "bg-muted-foreground"}`} />
-            <span className="font-bold text-sm text-foreground">{config.enabled ? (isAr ? "نشط" : "Active") : (isAr ? "معطل" : "Disabled")}</span>
-            <Switch checked={config.enabled} disabled={readOnly} onCheckedChange={(v) => update((c) => ({ ...c, enabled: v }))} />
+          <div
+            className="flex items-center gap-3 px-3.5 py-2 rounded-xl transition-all"
+            style={{
+              background: colors.card,
+              border: `1px solid ${colors.border}`,
+            }}
+          >
+            <span
+              className={`w-2 h-2 rounded-full transition-colors ${
+                config.enabled
+                  ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"
+                  : "bg-muted-foreground/40"
+              }`}
+            />
+            <span className="font-semibold text-xs" style={{ color: colors.text }}>
+              {config.enabled ? (isAr ? "نشط" : "Active") : (isAr ? "معطل" : "Disabled")}
+            </span>
+            <Switch
+              checked={config.enabled}
+              disabled={readOnly}
+              onCheckedChange={(v) => update((c) => ({ ...c, enabled: v }))}
+              className="data-[state=checked]:bg-orange-500"
+            />
           </div>
         }
       />
@@ -140,10 +161,25 @@ export default function ServerLogs() {
       {activeTab === "events" && <EventsTab {...tabProps} />}
       {activeTab === "ignores" && <IgnoresTab {...tabProps} />}
       {activeTab === "presets" && (
-        <PresetsTab {...tabProps} onApplied={(key) => toast({ title: `${t.presets[key as keyof typeof t.presets]} ${isAr ? "تم تحميله" : "loaded"}`, description: isAr ? "اضغط حفظ لتطبيق الإعدادات." : "Click Save to apply." })} />
+        <PresetsTab
+          {...tabProps}
+          onApplied={(key) =>
+            toast({
+              title: `${t.presets[key as keyof typeof t.presets]} ${isAr ? "تم تحميله" : "loaded"}`,
+              description: isAr ? "اضغط حفظ لتطبيق الإعدادات." : "Click Save to apply.",
+            })
+          }
+        />
       )}
       {activeTab === "health" && (
-        <HealthTab {...tabProps} healthStatus={healthQuery.data ?? null} isTesting={isTesting} onTest={triggerTestLog} onExport={handleExport} onImport={handleImport} />
+        <HealthTab
+          {...tabProps}
+          healthStatus={healthQuery.data ?? null}
+          isTesting={isTesting}
+          onTest={triggerTestLog}
+          onExport={handleExport}
+          onImport={handleImport}
+        />
       )}
 
       {!readOnly && <SaveBar dirty={dirty} saving={isSaving} onSave={handleSave} onReset={reset} />}
