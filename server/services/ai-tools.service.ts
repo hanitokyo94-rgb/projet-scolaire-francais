@@ -634,7 +634,7 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
     try {
       const { plan, days } = args;
       const planType = (plan === 'max' || plan === 'MAX') ? 'max_monthly' : 'monthly';
-      const OWNER_ID = "1046437379935834152";
+      const OWNER_ID = process.env.BOT_OWNER_ID?.split(",")?.[0]?.trim() || "system";
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       const rand = (n: number) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
       

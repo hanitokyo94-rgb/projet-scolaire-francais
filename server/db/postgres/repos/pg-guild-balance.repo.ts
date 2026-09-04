@@ -130,8 +130,11 @@ export class PgGuildBalanceRepo implements IGuildBalanceRepo {
           } as any)
           .where(eq(guildBalances.guildId, guildId));
 
+        const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        const validUserId = meta.userId && UUID_REGEX.test(meta.userId) ? meta.userId : null;
+
         await tx.insert(transactions).values({
-          userId: meta.userId ?? null,
+          userId: validUserId,
           guildId,
           type: ledgerType,
           amount: String(Math.abs(delta)),

@@ -4,6 +4,7 @@ import { requireDashboardPermission } from "../middleware/require-dashboard-perm
 import { repos } from "../../shared/repos/registry.js";
 import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
 import { auditGuildAction } from "../lib/audit.js";
+import { resolveGuildPlan, isFeatureAllowed } from "../../shared/entitlements.js";
 
 export function registerCharacterRoutes(app: Express): void {
   function buildDays(stats: any, n: number) {
@@ -46,6 +47,17 @@ export function registerCharacterRoutes(app: Express): void {
     try {
       const { guildId } = req.params;
       const { name, personality, customPrompt, chatModel, imageModel, features, channels } = req.body;
+
+      // Gate AI Character Persona on the plan's aiCharacters entitlement (MAX only per NEW_PRICING_SYSTEM.md)
+      const plan = await resolveGuildPlan(guildId);
+      const allowed = await isFeatureAllowed(plan, "aiCharacters");
+      if (!allowed) {
+        return res.status(403).json({
+          error: "FEATURE_NOT_AVAILABLE",
+          message: "AI Characters are not available on your plan. Upgrade to MAX to unlock this feature.",
+        });
+      }
+
       const existing: any = (await repos.characterPersonaRepo.getById(guildId)) || { usage: { tokens: 0, requests: 0 } };
       const updated = {
         ...existing,

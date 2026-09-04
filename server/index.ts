@@ -181,7 +181,7 @@ const httpServer = createServer(app);
             scriptSrc: ["'self'", "https://cdn.jsdelivr.net", "https://cdn.discordapp.com", "https://www.paypal.com", "https://www.paypalobjects.com"],
             styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net"],
             fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdn.jsdelivr.net"],
-            imgSrc: ["'self'", "data:", "https://cdn.discordapp.com", "https://www.paypalobjects.com", cdnBase].filter(Boolean),
+            imgSrc: ["'self'", "data:", "https://cdn.discordapp.com", "https://www.paypalobjects.com", "https://d8j0ntlcm91z4.cloudfront.net", "https://images.higgs.ai", cdnBase].filter(Boolean),
             mediaSrc: ["'self'", "https://cdn.jiro.build", cdnBase].filter(Boolean),
             connectSrc: ["'self'", "https://www.paypal.com", "https://www.sandbox.paypal.com"],
             frameSrc: ["https://www.paypal.com", "https://www.sandbox.paypal.com"],

@@ -4,11 +4,11 @@ const fs   = require('fs');
 const path = require('path');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
-const OWNER_IDS       = (process.env.BOT_OWNER_ID || '1046437379935834152').split(',').map(id => id.trim());
-const OWNER_ID        = OWNER_IDS[0] || '1046437379935834152';
+const OWNER_IDS       = (process.env.BOT_OWNER_ID || '').split(',').map(id => id.trim()).filter(Boolean);
+const OWNER_ID        = OWNER_IDS[0] || '';
 
 function isOwner(userId) {
-    return OWNER_IDS.includes(userId);
+    return OWNER_IDS.length > 0 && OWNER_IDS.includes(userId);
 }
 
 const SUBS_PATH       = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data', 'subs.json');

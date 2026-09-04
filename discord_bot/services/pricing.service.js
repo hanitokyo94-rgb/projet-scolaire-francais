@@ -253,6 +253,7 @@ async function getTierModels(tier) {
     return {
       primary: tierData.primaryModelId || null,
       fallback: tierData.fallbackModelId || null,
+      modelIds: tierData.modelIds || [tierData.primaryModelId, tierData.fallbackModelId].filter(Boolean),
     };
   } catch {
     return null;

@@ -65,7 +65,9 @@ export class PgGuildSettingsRepo implements IGuildSettingsRepo {
       .limit(1);
 
     const existingCustom = (existing[0]?.customSettings || {}) as Record<string, unknown>;
-    const incomingCustom = (s.customSettings || s) as Record<string, unknown>;
+    const rawCustom = (s.customSettings && typeof s.customSettings === "object") ? (s.customSettings as Record<string, unknown>) : {};
+    const { language, prefix, features, customSettings: _c, name, iconHash, ownerId, guildId: _g, ...extraFields } = s;
+    const incomingCustom = { ...extraFields, ...rawCustom };
     const mergedCustom = { ...existingCustom, ...incomingCustom };
 
     await this.db

@@ -163,6 +163,21 @@ export class AdminBillingController {
     }
   }
 
+  static async updateBillingConfig(req: Request, res: Response) {
+    try {
+      const { config } = req.body || {};
+      const user = (req as any).user;
+      if (!config || typeof config !== "object") {
+        return res.status(400).json({ error: "missing_config" });
+      }
+      await AdminBillingService.updateBillingConfig(config, user?.username || user?.id);
+      const updated = await AdminBillingService.getBillingConfig();
+      res.json({ success: true, config: updated });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
   // Refunds
   static async refund(req: Request, res: Response) {
     try {

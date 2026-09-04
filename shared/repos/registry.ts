@@ -40,6 +40,7 @@ import {
   PgPricingConfigRepo,
   PgDiscountCodeRepo,
   PgTopupPackageRepo,
+  PgDataTransferRepo,
 } from "../../server/db/postgres/repos/index.js";
 
 import {
@@ -75,6 +76,7 @@ import type {
   IPricingConfigRepo,
   IDiscountCodeRepo,
   ITopupPackageRepo,
+  IDataTransferRepo,
 } from "./interfaces.js";
 
 // Apply any MIGRATION_STAGE_* env overrides before building the registry
@@ -91,6 +93,7 @@ class RepoRegistry {
   readonly pricingConfigRepo: IPricingConfigRepo = new PgPricingConfigRepo();
   readonly discountCodeRepo: IDiscountCodeRepo = new PgDiscountCodeRepo();
   readonly topupPackageRepo: ITopupPackageRepo = new PgTopupPackageRepo();
+  readonly dataTransferRepo: IDataTransferRepo = new PgDataTransferRepo();
 
   readonly userRepo: IUserRepo = createMigratingRepo<IUserRepo>(
     "users",

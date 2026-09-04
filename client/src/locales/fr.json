@@ -818,5 +818,18 @@
   "app_overflow_truncate_desc": "Coupe chaque réponse pour que tout tienne dans un message.",
   "app_overflow_split": "Diviser en plusieurs messages",
   "app_overflow_split_desc": "Conserve chaque réponse en entier, réparties sur plusieurs messages.",
-  "app_strip_hint": "Cliquez sur un bouton pour ouvrir ses réglages."
+  "app_strip_hint": "Cliquez sur un bouton pour ouvrir ses réglages.",
+
+  "current_balance": "Solde actuel",
+  "ai_credit_balance": "Solde de crédit IA",
+  "plan": "Abonnement",
+  "status": "Statut",
+  "days_left": "Jours restants",
+  "credits_are_deducted_when": "Les crédits sont déduits chaque fois que l'IA traite une requête sur votre serveur.",
+  "recent_activity": "Activité récente",
+  "data_transfer": "Transfert de Données",
+  "data_transfer_desc": "Transférer les crédits, l'abonnement et la configuration.",
+  "cooldown_14_days": "Restriction d'attente : une fois tous les 14 jours",
+  "data_deletion": "Suppression Définitive des Données",
+  "delete_data": "Supprimer les données"
 }

@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { api } from "@/lib/api";
 interface PayPalTopUpCheckoutProps {
@@ -6,6 +5,7 @@ interface PayPalTopUpCheckoutProps {
   packageId: string;
   guildId: string;
   clientId: string;
+  discountCode?: string;
   onApprove: (orderId: string) => void;
   onError: (error: any) => void;
 }
@@ -14,15 +14,14 @@ export function PayPalTopUpCheckout({
   packageId,
   guildId,
   clientId,
+  discountCode,
   onApprove,
   onError,
 }: PayPalTopUpCheckoutProps) {
-  const [isReady, setIsReady] = useState(false);
   return (
     <PayPalScriptProvider
       options={{ clientId, currency: "USD", intent: "capture" }}
     >
-      {" "}
       <PayPalButtons
         style={{
           layout: "vertical",
@@ -32,9 +31,10 @@ export function PayPalTopUpCheckout({
         }}
         createOrder={async () => {
           try {
-            const res = await api.post(`/paypal/topup/create-order`, {
+            const res = await api.post(`/topup/create-order`, {
               guildId,
               packageId,
+              discountCode,
             });
             return res.data.orderId;
           } catch (err: any) {

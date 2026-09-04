@@ -1,6 +1,11 @@
-import React, { useMemo } from "react";
-import { Braces, ChevronDown, GripVertical, Image as ImageIcon, Palette, Plus, Trash2 } from "lucide-react";
+import React, { useMemo, useRef, useState } from "react";
+import { Braces, ChevronDown, Eye, EyeOff, GripVertical, Image as ImageIcon } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import type {
   ComponentsV2Message,
   V2Container,
@@ -9,7 +14,17 @@ import type {
   V2TextDisplay,
 } from "@shared/config/components-v2";
 import { COMPONENTS_V2_FLAG } from "@shared/config/components-v2";
-import { EmbedData, EmbedEditorConfig } from "./types";
+import { EmbedData, EmbedEditorConfig, EmbedEditorLimits, DEFAULT_LIMITS } from "./types";
+import { useBotProfile } from "./hooks/useBotProfile";
+import { insertAtCursor } from "./utils";
+import { ImageUrlOrUpload } from "./components/ImageUrlOrUpload";
+import { EmbedToolbar } from "./components/EmbedToolbar";
+import { EmbedHeader } from "./components/EmbedHeader";
+import { EmbedColor } from "./components/EmbedColor";
+import { EmbedDescription } from "./components/EmbedDescription";
+import { EmbedImage } from "./components/EmbedImage";
+import { EmbedStats } from "./components/EmbedStats";
+import { CharCounter } from "./components/CharCounter";
 
 interface ContainerV2EditorProps {
   value: EmbedData;
@@ -30,12 +45,6 @@ function toColorInt(raw: string | number | undefined) {
 function toHex(raw: number | undefined) {
   const value = Number.isFinite(raw) ? Math.max(0, Math.min(0xffffff, raw as number)) : DEFAULT_ACCENT;
   return `#${value.toString(16).padStart(6, "0")}`;
-}
-
-function createId() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : Math.random().toString(36).slice(2, 10);
 }
 
 function legacyMarkdown(value: EmbedData) {
@@ -114,32 +123,17 @@ function getTimestamp(container: V2Container) {
   );
 }
 
-function FieldShell({
-  label,
-  counter,
-  children,
-  colors,
-}: {
-  label: string;
-  counter?: string;
-  children: React.ReactNode;
-  colors: { sub: string };
-}) {
-  return (
-    <label className="block min-w-0">
-      <span className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.08em]" style={{ color: colors.sub }}>
-        <span>{label}</span>
-        {counter ? <span dir="ltr" className="tabular-nums text-[9px] font-medium opacity-70">{counter}</span> : null}
-      </span>
-      {children}
-    </label>
-  );
-}
-
 export function ContainerV2Editor({ value, onChange, config, children }: ContainerV2EditorProps) {
   const { isDark, colors } = useAppTheme();
-  const isAr = config.isAr;
+  const { isAr } = config;
   const dir = isAr ? "rtl" : "ltr";
+  const embedSurface = isDark ? "#2b2d31" : "#f1f1f3";
+  const limits: EmbedEditorLimits = { ...DEFAULT_LIMITS, ...config.limits };
+  const botProfile = useBotProfile();
+  const activeBotName = botProfile?.name || config.botName || "Vetox";
+  const activeBotAvatar = botProfile?.avatarUrl || config.botAvatarUrl;
+  const [payloadOpen, setPayloadOpen] = useState(false);
+
   const message = value.componentsV2 || buildInitialMessage(value);
   const container = getContainer(message);
   const bodyText = getBodyText(container);
@@ -148,15 +142,18 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
   const footerText = getFooterText(container);
   const showTimestamp = getTimestamp(container);
   const accent = toHex(container.accent_color ?? toColorInt(value.color));
-  const editorSurface = isDark ? "#17181c" : "#f5f5f7";
-  const previewSurface = isDark ? "#23252b" : "#ffffff";
-  const controlSurface = isDark ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.035)";
-  const controlStyle: React.CSSProperties = {
-    background: controlSurface,
-    borderColor: colors.border,
-    color: colors.text,
+  const bodyLimit = limits.description;
+  const footerLimit = limits.footerText;
+
+  // Mirrors the classic editor's focus-tracking so the placeholder picker in
+  // EmbedToolbar can insert into whichever field (body or footer) was last focused.
+  const activeTarget = useRef<{
+    el: HTMLTextAreaElement | HTMLInputElement;
+    setter: (v: string) => void;
+  } | null>(null);
+  const registerFocus = (el: HTMLTextAreaElement | HTMLInputElement, setter: (v: string) => void) => {
+    activeTarget.current = { el, setter };
   };
-  const bodyLimit = config.limits?.description || 4000;
 
   const commitMessage = (nextMessage: ComponentsV2Message, legacyPatch: Partial<EmbedData> = {}) => {
     onChange({
@@ -171,7 +168,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
     const nextMessage: ComponentsV2Message = {
       ...message,
       version: 2,
-      components: message.components.map((component) => component.type === 17 ? nextContainer : component),
+      components: message.components.map((component) => (component.type === 17 ? nextContainer : component)),
     };
     if (!nextMessage.components.some((component) => component.type === 17)) nextMessage.components.unshift(nextContainer);
     commitMessage(nextMessage, legacyPatch);
@@ -188,6 +185,15 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
       components.unshift({ type: 10, content });
     }
     commitContainer({ ...container, components }, { content, title: "", description: content });
+  };
+
+  const handlePickPlaceholder = (val: string) => {
+    const target = activeTarget.current;
+    if (target) {
+      insertAtCursor(target.el, target.el.value, target.setter, val);
+    } else {
+      updateBody(bodyText + val);
+    }
   };
 
   const updateThumbnail = (url: string) => {
@@ -210,7 +216,9 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
   };
 
   const updateFooter = (text: string, timestamp = showTimestamp) => {
-    const components = container.components.filter((component, index) => !(component.type === 10 && index > 0 && component.content.startsWith("-# ")) && component.type !== 14);
+    const components = container.components.filter(
+      (component, index) => !(component.type === 10 && index > 0 && component.content.startsWith("-# ")) && component.type !== 14,
+    );
     if (text || timestamp) {
       components.push({ type: 14, divider: true, spacing: 1 });
       components.push({ type: 10, content: `-# ${[text, timestamp ? "<t:TIMESTAMP:f>" : ""].filter(Boolean).join(" • ")}` });
@@ -219,90 +227,174 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
   };
 
   const payload = useMemo(() => ({ flags: COMPONENTS_V2_FLAG, components: message.components }), [message]);
+  const calculateTotalSize = () => bodyText.length + footerText.length;
 
   return (
-    <div className="container-v2-editor w-full min-w-0 space-y-3 font-sans" dir={dir}>
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/80 px-3 py-2.5 sm:px-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#5865F2] shadow-[0_0_0_4px_rgba(88,101,242,0.12)]" />
-            <p className="truncate text-sm font-semibold text-foreground">{isAr ? "محرر Discord Container V2" : "Discord Container V2 editor"}</p>
-          </div>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">{isAr ? "مكونات حقيقية تُحفظ وتُرسل مع flag 32768" : "Real components saved and sent with flag 32768"}</p>
+    <div className="embed-editor space-y-4 font-sans text-left w-full min-w-0" dir={dir}>
+      <EmbedToolbar
+        isV2
+        isAr={isAr}
+        placeholders={config.placeholders}
+        onSetV2={() => { }}
+        onPickPlaceholder={handlePickPlaceholder}
+      />
+      <div
+        className="rounded-2xl border p-3 select-text sm:p-4"
+        style={{ background: colors.card, borderColor: colors.border, color: colors.text }}
+      >
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <EmbedHeader avatarUrl={activeBotAvatar} botName={activeBotName} />
+          <span
+            className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0"
+            style={{ background: "#5865F2", color: "#fff" }}
+            title={isAr ? "Components V2" : "Components V2"}
+          >
+            V2
+          </span>
         </div>
-        <FieldShell label={isAr ? "Accent" : "Accent"} colors={{ sub: colors.sub }}>
-          <span className="sr-only">{isAr ? "لون الحاوية" : "Container color"}</span>
-          <input type="color" value={accent} onChange={(event) => commitContainer({ ...container, accent_color: toColorInt(event.target.value) }, { color: event.target.value })} className="h-8 w-10 cursor-pointer rounded-lg border-0 bg-transparent p-0" aria-label={isAr ? "لون الحاوية" : "Container color"} />
-        </FieldShell>
-      </div>
-
-      <div className="rounded-2xl border border-border/70 p-2.5 shadow-sm sm:p-3" style={{ background: editorSurface }}>
-        <div className="mb-3 flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-            <span className="rounded-md bg-[#5865F2]/15 px-2 py-1 text-[#7289da]">V2</span>
-            <span>{isAr ? "مكوّنات الرسالة" : "Message components"}</span>
-          </div>
-          <span className="text-[10px] text-muted-foreground">{isAr ? "معاينة حقيقية" : "API-shaped preview"}</span>
-        </div>
-
-        <div className="rounded-2xl border p-3 sm:p-4" style={{ background: previewSurface, borderColor: colors.border }}>
-          <div className="mb-3 flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#5865F2]/15 text-[11px] font-bold text-[#7289da]">DX</div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold" style={{ color: colors.text }}>{config.botName || "Drox Bot"}</p>
-              <p className="text-[10px]" style={{ color: colors.sub }}>{isAr ? "الآن" : "Just now"}</p>
+        <div className="pl-12 space-y-3">
+          <div className="flex items-start gap-3">
+            <EmbedColor
+              color={accent}
+              onChange={(c) => commitContainer({ ...container, accent_color: toColorInt(c) }, { color: c })}
+              isAr={isAr}
+            />
+            <div
+              className="relative flex-1 min-w-0 rounded-r-lg px-3 py-3.5 space-y-3 border-l-[4px] max-w-[520px] w-full sm:px-4"
+              style={{ background: embedSurface, borderColor: accent }}
+            >
+              {config.showThumbnail && (
+                <div className="absolute top-3.5 right-4 z-10">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <div
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden group transition-none select-none"
+                        style={{ borderColor: colors.border, background: isDark ? "rgba(0,0,0,0.15)" : "rgba(0,0,0,0.04)" }}
+                      >
+                        {thumbnailUrl ? (
+                          <img src={thumbnailUrl} className="w-full h-full object-cover" alt="thumbnail" />
+                        ) : (
+                          <div className="flex flex-col items-center justify-center" style={{ color: colors.sub }}>
+                            <ImageIcon className="w-5 h-5" />
+                            <span className="text-[8px] font-bold mt-1 uppercase">Thumb</span>
+                          </div>
+                        )}
+                      </div>
+                    </PopoverTrigger>
+                    <PopoverContent className="p-0 border-0 bg-transparent shadow-none" align="end">
+                      <ImageUrlOrUpload
+                        value={thumbnailUrl}
+                        onChange={updateThumbnail}
+                        placeholder={isAr ? "رابط صورة مصغرة" : "Thumbnail URL..."}
+                        isAr={isAr}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              )}
+              <div className={config.showThumbnail ? "pr-20 sm:pr-24 space-y-3" : "space-y-3"}>
+                <EmbedDescription
+                  value={bodyText}
+                  onChange={updateBody}
+                  registerFocus={registerFocus}
+                  activeTarget={activeTarget}
+                  max={bodyLimit}
+                  isAr={isAr}
+                  placeholder={isAr ? "## عنوان\nاكتب محتوى الحاوية هنا..." : "## Title\nWrite the container content here..."}
+                />
+              </div>
+              {config.showImage && <EmbedImage imageUrl={imageUrl} onChange={updateImage} isAr={isAr} />}
+              {config.showFooter && (
+                <div className="space-y-1.5 border-t border-white/5 pt-3.5 mt-2 flex flex-col gap-2">
+                  <div className="flex items-center gap-2 group/footer">
+                    <input
+                      type="text"
+                      value={footerText}
+                      onChange={(e) => updateFooter(e.target.value)}
+                      onFocus={(e) => registerFocus(e.target, (v) => updateFooter(v))}
+                      placeholder={config.emptyLabels?.footer || (isAr ? "نص الفوتر" : "Footer text")}
+                      className="flex-1 bg-transparent outline-none text-[11px] text-[#949BA4] placeholder:text-white/20 font-medium"
+                    />
+                    <div className="opacity-0 group-focus-within/footer:opacity-100 group-hover/footer:opacity-100 transition-opacity flex items-center gap-1.5 select-none">
+                      <CharCounter value={footerText} max={footerLimit} />
+                      {config.showTimestampToggle && (
+                        <button
+                          type="button"
+                          onClick={() => updateFooter(footerText, !showTimestamp)}
+                          className={`p-1 rounded hover:bg-white/5 transition-all ${showTimestamp ? "text-orange-500" : "text-white/30"}`}
+                          title={isAr ? "إظهار/إخفاء التوقيت" : "Toggle timestamp"}
+                        >
+                          {showTimestamp ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {showTimestamp && (
+                    <div className="text-[10px] text-zinc-500 font-semibold pl-7 select-none">
+                      {isAr ? "اليوم في 5:56 م" : "Today at 5:56 PM"}
+                    </div>
+                  )}
+                </div>
+              )}
+              {config.showFields && (
+                <div className="rounded-xl border border-white/5 bg-black/10 p-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#F2F3F5]">
+                    <GripVertical className="h-3.5 w-3.5 text-white/30" />
+                    {isAr ? "الحقول ليست Embed fields" : "Fields are not Embed fields"}
+                  </div>
+                  <p className="mt-1.5 text-[10px] leading-5 text-white/40">
+                    {isAr
+                      ? "في Components V2 استخدم Markdown داخل النص أعلاه بدل الحقول. تُرحَّل الحقول القديمة كنص Markdown تلقائياً."
+                      : "Components V2 has no Embed fields — use Markdown in the text above instead. Legacy fields are migrated into Markdown automatically."}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="rounded-xl border p-3.5 sm:p-4" style={{ background: controlSurface, borderColor: colors.border, borderInlineStartColor: accent, borderInlineStartWidth: 3 }}>
-            <FieldShell label={isAr ? "Text Display · Markdown" : "Text Display · Markdown"} counter={`${bodyText.length}/${bodyLimit}`} colors={{ sub: colors.sub }}>
-              <textarea value={bodyText} onChange={(event) => updateBody(event.target.value)} rows={6} maxLength={bodyLimit} dir={dir} placeholder={isAr ? "## عنوان\nاكتب محتوى الحاوية هنا..." : "## Title\nWrite the container content here..."} className="w-full resize-y rounded-xl border px-3 py-3 text-sm leading-6 outline-none transition-colors focus:border-[#5865F2]/60" style={controlStyle} />
-            </FieldShell>
-
-            {config.showThumbnail && (
-              <div className="mt-3 rounded-xl border p-3" style={{ borderColor: colors.border }}>
-                <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.08em]" style={{ color: colors.sub }}><ImageIcon className="h-3.5 w-3.5" />{isAr ? "Thumbnail accessory" : "Thumbnail accessory"}</div>
-                <input value={thumbnailUrl} onChange={(event) => updateThumbnail(event.target.value)} dir="ltr" placeholder="https://..." className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[#5865F2]/60" style={controlStyle} />
-                <p className="mt-1.5 text-[10px]" style={{ color: colors.sub }}>{isAr ? "يستخدم Section حقيقياً مع Thumbnail كـ accessory." : "Uses a real Section with a Thumbnail accessory."}</p>
-              </div>
-            )}
-
-            {config.showImage && (
-              <div className="mt-3 rounded-xl border p-3" style={{ borderColor: colors.border }}>
-                <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.08em]" style={{ color: colors.sub }}><ImageIcon className="h-3.5 w-3.5" />{isAr ? "Media Gallery" : "Media Gallery"}</div>
-                <input value={imageUrl} onChange={(event) => updateImage(event.target.value)} dir="ltr" placeholder="https://..." className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[#5865F2]/60" style={controlStyle} />
-                <p className="mt-1.5 text-[10px]" style={{ color: colors.sub }}>{isAr ? "صورة واحدة الآن، ويمكن توسيعها إلى 10 عناصر لاحقاً." : "One image for now; the API supports up to 10 gallery items."}</p>
-              </div>
-            )}
-
-            {config.showFooter && (
-              <div className="mt-3 grid gap-3 rounded-xl border p-3 sm:grid-cols-[1fr_auto] sm:items-end" style={{ borderColor: colors.border }}>
-                <FieldShell label={isAr ? "Footer Text Display" : "Footer Text Display"} counter={`${footerText.length}/${config.limits?.footerText || 2048}`} colors={{ sub: colors.sub }}>
-                  <input value={footerText} onChange={(event) => updateFooter(event.target.value)} dir={dir} placeholder={isAr ? "نص صغير أسفل الحاوية" : "Small text below the container"} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[#5865F2]/60" style={controlStyle} />
-                </FieldShell>
-                {config.showTimestampToggle && (
-                  <label className="flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs" style={{ borderColor: colors.border, color: colors.text }}><input type="checkbox" checked={showTimestamp} onChange={(event) => updateFooter(footerText, event.target.checked)} className="h-4 w-4 accent-[#5865F2]" />{isAr ? "وقت" : "Time"}</label>
-                )}
-              </div>
-            )}
-
-            {config.showFields && (
-              <div className="mt-3 rounded-xl border p-3" style={{ borderColor: colors.border }}>
-                <div className="flex items-center gap-2 text-xs font-semibold" style={{ color: colors.text }}><GripVertical className="h-3.5 w-3.5" />{isAr ? "الحقول ليست Embed fields" : "Fields are not Embed fields"}</div>
-                <p className="mt-1.5 text-[10px] leading-5" style={{ color: colors.sub }}>{isAr ? "في Components V2 استخدم Markdown داخل Text Display أو Section. لذلك يتم الحفاظ على الحقول القديمة كنص Markdown أثناء الترحيل." : "Components V2 has no Embed fields. Use Markdown inside Text Display or Section; legacy fields are migrated into Markdown."}</p>
-              </div>
-            )}
-
-            {children ? <div className="mt-3">{children}</div> : null}
-          </div>
+          {/* Same `flex items-start gap-3` + `w-8` spacer as the colour-swatch row
+              above, so `children` lines up with the container's left edge instead of
+              hanging outside it — and so it still flips correctly under RTL. */}
+          {children && (
+            <div className="flex items-start gap-3 mt-3">
+              <div className="w-8 shrink-0" aria-hidden />
+              <div className="max-w-[520px] w-full min-w-0">{children}</div>
+            </div>
+          )}
         </div>
+        <EmbedStats calculateTotalSize={calculateTotalSize} />
 
-        <details className="mt-3 rounded-xl border" style={{ borderColor: colors.border }}>
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-semibold" style={{ color: colors.text }}><span className="flex items-center gap-2"><Braces className="h-3.5 w-3.5 text-[#7289da]" />{isAr ? "معاينة Payload Discord" : "Discord payload preview"}</span><ChevronDown className="h-3.5 w-3.5 text-muted-foreground" /></summary>
-          <pre dir="ltr" className="max-h-64 overflow-auto border-t px-3 py-3 text-[10px] leading-5" style={{ borderColor: colors.border, color: colors.sub }}>{JSON.stringify(payload, null, 2)}</pre>
+        <details
+          className="mt-3 rounded-xl border"
+          style={{ borderColor: colors.border }}
+          onToggle={(e) => setPayloadOpen((e.target as HTMLDetailsElement).open)}
+        >
+          <summary
+            className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-semibold"
+            style={{ color: colors.text }}
+          >
+            <span className="flex items-center gap-2">
+              <Braces className="h-3.5 w-3.5" style={{ color: accent }} />
+              {isAr ? "معاينة Payload Discord" : "Discord payload preview"}
+            </span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform ${payloadOpen ? "rotate-180" : ""}`}
+              style={{ color: colors.sub }}
+            />
+          </summary>
+          <pre
+            dir="ltr"
+            className="max-h-64 overflow-auto border-t px-3 py-3 text-[10px] leading-5"
+            style={{ borderColor: colors.border, color: colors.sub }}
+          >
+            {JSON.stringify(payload, null, 2)}
+          </pre>
         </details>
-
-        <p className="mt-2 px-1 text-[10px] text-muted-foreground">{isAr ? "يُحفظ هذا النموذج كشجرة Components V2، ثم يحوله البوت إلى Builders ويرسله بدون content أو embeds." : "This is saved as a Components V2 tree, then rendered by the bot with Builders without content or embeds."}</p>
+        <p className="mt-2 pl-1 text-[10px]" style={{ color: colors.sub }}>
+          {isAr
+            ? "يُحفظ هذا النموذج كشجرة Components V2 حقيقية وتُرسل بدون content أو embeds."
+            : "This form is saved as a real Components V2 tree and sent without content or embeds."}
+        </p>
       </div>
     </div>
   );

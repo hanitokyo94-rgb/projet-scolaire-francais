@@ -110,15 +110,47 @@ export class PgDiscountCodeRepo implements IDiscountCodeRepo {
     ctx: { userId?: string; guildId?: GuildId },
   ): Promise<void> {
     await this.db.transaction(async (tx) => {
+      // 1. Atomically lock and increment usedCount ONLY IF below maxUses
+      const [updated] = await tx
+        .update(discountCodes)
+        .set({ usedCount: sql`COALESCE(${discountCodes.usedCount}, 0) + 1` } as any)
+        .where(
+          and(
+            eq(discountCodes.code, code),
+            sql`(${discountCodes.maxUses} IS NULL OR COALESCE(${discountCodes.usedCount}, 0) < ${discountCodes.maxUses})`
+          )
+        )
+        .returning();
+
+      if (!updated) {
+        throw new Error("max_uses_reached");
+      }
+
+      // 2. Atomically verify oncePerUser inside transaction
+      if (ctx.userId) {
+        const [usedUser] = await tx
+          .select({ id: discountRedemptions.id })
+          .from(discountRedemptions)
+          .where(and(eq(discountRedemptions.code, code), eq(discountRedemptions.userId, ctx.userId)))
+          .limit(1);
+        if (usedUser) throw new Error("already_used_by_user");
+      }
+
+      // 3. Atomically verify oncePerGuild inside transaction
+      if (ctx.guildId) {
+        const [usedGuild] = await tx
+          .select({ id: discountRedemptions.id })
+          .from(discountRedemptions)
+          .where(and(eq(discountRedemptions.code, code), eq(discountRedemptions.guildId, ctx.guildId)))
+          .limit(1);
+        if (usedGuild) throw new Error("already_used_by_guild");
+      }
+
       await tx.insert(discountRedemptions).values({
         code,
         userId: ctx.userId ?? null,
         guildId: ctx.guildId ?? null,
       } as any);
-      await tx
-        .update(discountCodes)
-        .set({ usedCount: sql`${discountCodes.usedCount} + 1` } as any)
-        .where(eq(discountCodes.code, code));
     });
   }
 

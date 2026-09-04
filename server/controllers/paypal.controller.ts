@@ -32,7 +32,7 @@ export class PaypalController {
     try {
       if (!isPaypalConfigured()) return res.status(503).json({ error: "paypal_unavailable" });
       const { guildId } = req.params;
-      const { subscriptionID, plan, yearly, guildName } = req.body || {};
+      const { subscriptionID, plan, yearly, guildName, discountCode } = req.body || {};
       const user = (req as any).user;
       if (!subscriptionID || !plan) return res.status(400).json({ error: "missing_fields" });
 
@@ -77,13 +77,25 @@ export class PaypalController {
 
       await repos.subscriptionRepo.save(subscription);
 
+      // Record discount code redemption if applied
+      if (discountCode) {
+        try {
+          await repos.discountCodeRepo.recordRedemption(discountCode, {
+            userId: user.id,
+            guildId,
+          });
+        } catch (err) {
+          console.error("[PayPal] Discount redemption recording failed:", err);
+        }
+      }
+
       await SubscriptionService.grantSubscriptionCredit(guildId, subscription.planCode as string, subscriptionID, subscriptionID);
 
       try {
         await repos.transactionRepo.add({
           userId: user.id, guildId, type: "subscription",
           amount: "0", balanceAfter: "0",
-          description: `PayPal ${isMaxPlan ? "MAX" : "PRO"} ${yearly ? "yearly" : "monthly"}`,
+          description: `PayPal ${isMaxPlan ? "MAX" : "PRO"} ${yearly ? "yearly" : "monthly"}${discountCode ? ` (discount: ${discountCode})` : ""}`,
           reference: subscriptionID, idempotencyKey: subscriptionID,
         });
       } catch (e) { console.error("[PayPal] transaction record failed:", e); }

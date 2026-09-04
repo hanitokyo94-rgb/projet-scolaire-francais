@@ -47,9 +47,12 @@ export class PgTransactionRepo implements ITransactionRepo {
 
   async add(txn: unknown): Promise<void> {
     const t = txn as Record<string, unknown>;
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const validUserId = typeof t.userId === "string" && UUID_REGEX.test(t.userId) ? t.userId : null;
+
     await this.db.insert(transactions).values({
       id: t.id as string | undefined,
-      userId: (t.userId ?? null) as string | null,
+      userId: validUserId,
       guildId: t.guildId as string | undefined,
       type: t.type as "credit" | "debit" | "refund" | "gift" | "redeem" | "subscription",
       amount: String(t.amount ?? "0"),

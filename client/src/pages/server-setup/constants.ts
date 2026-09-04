@@ -7,6 +7,7 @@ export interface ServerSetupConfig {
   language: string;
   enabled: boolean;
   plan: string;
+  preferredTier: string;
   allowedChannels: string[];
   blockedChannels: string[];
 }
@@ -18,6 +19,7 @@ export const defaultServerSetup: ServerSetupConfig = {
   language: "ar",
   enabled: true,
   plan: "free",
+  preferredTier: "auto",
   allowedChannels: [],
   blockedChannels: [],
 };
@@ -33,6 +35,7 @@ export function normalizeServerSetup(slice: Record<string, unknown> | undefined)
     language: (g.language as string) || "ar",
     enabled: g.enabled !== undefined ? Boolean(g.enabled) : true,
     plan: (g.plan as string) || "free",
+    preferredTier: (g.preferredTier as string) || "auto",
     allowedChannels: (g.allowedChannels as string[]) || [],
     blockedChannels: (g.blockedChannels as string[]) || [],
   };
@@ -48,17 +51,52 @@ export function serverSetupPayload(guildId: string, c: ServerSetupConfig) {
     enabled: c.enabled,
     language: c.language,
     plan: c.plan,
+    preferredTier: c.preferredTier || "auto",
     allowedChannels: c.allowedChannels || [],
     blockedChannels: c.blockedChannels || [],
   };
 }
 
 export function getServerSetupT(lang: string) {
-  const t: Record<string, { title: string; desc: string; save: string; saving: string; saved: string; error: string; lang: string; langDesc: string; response: string; responseDesc: string; plan: string; planDesc: string; free: string; pro: string; freeDesc: string; proDesc: string; maxDesc: string; noSub: string; upgrade: string; activeSub: string; allowedChannels: string; blockedChannels: string; allowedDesc: string; blockedDesc: string; channel: string; nickname: string; mention: string }> = {
+  const t: Record<string, {
+    title: string;
+    desc: string;
+    save: string;
+    saving: string;
+    saved: string;
+    error: string;
+    lang: string;
+    langDesc: string;
+    response: string;
+    responseDesc: string;
+    plan: string;
+    planDesc: string;
+    tier: string;
+    tierDesc: string;
+    autoTier: string;
+    free: string;
+    pro: string;
+    freeDesc: string;
+    proDesc: string;
+    maxDesc: string;
+    noSub: string;
+    upgrade: string;
+    activeSub: string;
+    allowedChannels: string;
+    blockedChannels: string;
+    allowedDesc: string;
+    blockedDesc: string;
+    channel: string;
+    nickname: string;
+    mention: string;
+  }> = {
     en: {
       title: "Settings", desc: "Manage your server bot configuration.", save: "Save Changes", saving: "Saving...", saved: "Saved", error: "Save Error",
       lang: "Language", langDesc: "Bot response language.", response: "Response Method", responseDesc: "How the bot interacts with users.",
-      plan: "Plan", planDesc: "Current subscription plan.", free: "Free", pro: "PRO",
+      plan: "Plan", planDesc: "Current subscription plan.",
+      tier: "AI Intelligence Level", tierDesc: "Choose the model tier for this server. Higher tiers offer more advanced thinking at proportional credit costs.",
+      autoTier: "Automatic (Best Available for Plan)",
+      free: "Free", pro: "PRO",
       freeDesc: "Chat & image analysis only", proDesc: "Full admin actions + all features", maxDesc: "Unlimited actions + all PRO features",
       noSub: "No active subscription", upgrade: "Upgrade to PRO", activeSub: "Active subscription",
       allowedChannels: "Allowed Channels", blockedChannels: "Blocked Channels",
@@ -69,7 +107,10 @@ export function getServerSetupT(lang: string) {
     ar: {
       title: "الإعدادات", desc: "إدارة تكوين بوت السيرفر الخاص بك.", save: "حفظ التغييرات", saving: "جاري الحفظ...", saved: "تم الحفظ", error: "خطأ في الحفظ",
       lang: "اللغة", langDesc: "لغة استجابة البوت.", response: "طريقة الرد", responseDesc: "كيف يتفاعل البوت مع المستخدمين.",
-      plan: "الخطة", planDesc: "خطة الاشتراك الحالية.", free: "مجاني", pro: "برو",
+      plan: "الخطة", planDesc: "خطة الاشتراك الحالية.",
+      tier: "مستوى ذكاء النموذج (Model Tier)", tierDesc: "اختر مستوى الذكاء المفضل لسيرفرك. الفئات الأعلى توفر فهماً أعمق وتحليلاً أدق باستهلاك رصيد متناسب.",
+      autoTier: "تلقائي (الأفضل المتاح لخطتك)",
+      free: "مجاني", pro: "برو",
       freeDesc: "دردشة وتحليل صور فقط", proDesc: "أوامر إدارية كاملة + كل الميزات", maxDesc: "إجراءات لا نهائية + كل ميزات PRO",
       noSub: "لا يوجد اشتراك نشط", upgrade: "الترقية إلى PRO", activeSub: "اشتراك نشط",
       allowedChannels: "قنوات مسموحة", blockedChannels: "قنوات محظورة",
@@ -80,7 +121,10 @@ export function getServerSetupT(lang: string) {
     fr: {
       title: "Paramètres", desc: "Gérer la configuration du bot de votre serveur.", save: "Sauvegarder", saving: "Sauvegarde...", saved: "Enregistré", error: "Erreur de sauvegarde",
       lang: "Langue", langDesc: "Langue de réponse du bot.", response: "Méthode de Réponse", responseDesc: "Comment le bot interagit avec les utilisateurs.",
-      plan: "Plan", planDesc: "Plan d'abonnement actuel.", free: "Gratuit", pro: "PRO",
+      plan: "Plan", planDesc: "Plan d'abonnement actuel.",
+      tier: "Niveau d'Intelligence IA", tierDesc: "Choisissez le niveau d'intelligence IA adapté à vos besoins.",
+      autoTier: "Automatique (Meilleur selon le forfait)",
+      free: "Gratuit", pro: "PRO",
       freeDesc: "Chat et analyse d'images uniquement", proDesc: "Actions administratives complètes + toutes les fonctionnalités", maxDesc: "Actions illimitées + toutes les fonctionnalités PRO",
       noSub: "Aucun abonnement actif", upgrade: "Passer à PRO", activeSub: "Abonnement actif",
       allowedChannels: "Canaux Autorisés", blockedChannels: "Canaux Bloqués",

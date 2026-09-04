@@ -4,6 +4,14 @@ import { requireBotOwner } from "../middleware/auth.js";
 import fs from "fs";
 import path from "path";
 
+function isSensitivePath(filePath: string): boolean {
+  const norm = filePath.replace(/\\/g, "/").toLowerCase();
+  const base = path.basename(norm);
+  if (base.startsWith(".env") || base.startsWith(".git") || base.includes("id_rsa") || base.endsWith(".pem") || base.endsWith(".key")) return true;
+  if (norm.includes("/.git/") || norm.includes("/node_modules/") || norm.includes("/dist/")) return true;
+  return false;
+}
+
 export function registerFileRoutes(app: Express): void {
   app.get("/api/files/all", requireAuth, requireBotOwner, async (req, res) => {
     try {
@@ -11,11 +19,13 @@ export function registerFileRoutes(app: Express): void {
         const name = path.basename(dir);
         const stats = fs.statSync(dir);
         if (stats.isFile()) {
+          if (isSensitivePath(relative || name)) return null;
           return { type: "file", name, path: relative || name };
         }
         const items = fs.readdirSync(dir)
-          .filter(item => !["node_modules", ".git", ".upm", ".replit", "dist"].includes(item))
-          .map(item => getFilesRecursively(path.join(dir, item), path.join(relative, item)));
+          .filter(item => !["node_modules", ".git", ".upm", ".replit", "dist"].includes(item) && !item.startsWith(".env"))
+          .map(item => getFilesRecursively(path.join(dir, item), path.join(relative, item)))
+          .filter(Boolean);
         return { type: "folder", name: name || "root", path: relative || name, children: items };
       };
       const fileData = getFilesRecursively(process.cwd());
@@ -29,9 +39,10 @@ export function registerFileRoutes(app: Express): void {
         const items = fs.readdirSync(dir);
         const result: any = {};
         for (const item of items) {
-          if (["node_modules", ".git", ".upm", ".replit", "dist"].includes(item)) continue;
+          if (["node_modules", ".git", ".upm", ".replit", "dist"].includes(item) || item.startsWith(".env")) continue;
           const fullPath = path.join(dir, item);
           const relativePath = path.relative(process.cwd(), fullPath);
+          if (isSensitivePath(relativePath)) continue;
           const stats = fs.statSync(fullPath);
           if (stats.isDirectory()) {
             const children = getFilesRecursively(fullPath);
@@ -56,8 +67,10 @@ export function registerFileRoutes(app: Express): void {
     try {
       const filePath = req.query.path as string;
       if (!filePath) return res.status(400).json({ error: "Path parameter is required" });
+      if (isSensitivePath(filePath)) return res.status(403).json({ error: "Access to sensitive file is forbidden" });
       const fullPath = path.resolve(process.cwd(), filePath);
       if (!fullPath.startsWith(process.cwd())) return res.status(403).json({ error: "Forbidden" });
+      if (isSensitivePath(fullPath)) return res.status(403).json({ error: "Access to sensitive file is forbidden" });
       if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) return res.status(404).json({ error: "File not found" });
       res.send(fs.readFileSync(fullPath, "utf8"));
     } catch (error: any) { res.status(500).json({ error: "Internal server error" }); }
@@ -67,8 +80,10 @@ export function registerFileRoutes(app: Express): void {
     try {
       const { path: filePath, content } = req.body;
       if (!filePath || content === undefined) return res.status(400).json({ error: "Path and content are required" });
+      if (isSensitivePath(filePath)) return res.status(403).json({ error: "Modification of sensitive file is forbidden" });
       const fullPath = path.resolve(process.cwd(), filePath);
       if (!fullPath.startsWith(process.cwd())) return res.status(403).json({ error: "Forbidden" });
+      if (isSensitivePath(fullPath)) return res.status(403).json({ error: "Modification of sensitive file is forbidden" });
       const dir = path.dirname(fullPath);
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(fullPath, content, "utf8");

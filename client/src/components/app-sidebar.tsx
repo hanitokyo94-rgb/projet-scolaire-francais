@@ -999,81 +999,91 @@ function ServerSelector({
 
   return (
     <div ref={ref} className="relative flex-shrink-0">
-      {/* ── Banner ── */}
-      <div className="h-16 w-full overflow-hidden relative">
-        {displayBanner ? (
-          <img src={displayBanner} alt="" className="w-full h-full object-cover" />
-        ) : (
-          <div className="h-full w-full" style={{
-            background: `linear-gradient(135deg, hsl(var(--brand) / 0.18) 0%, transparent 100%)`,
-          }} />
-        )}
-        {displayBanner && <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%)' }} />}
-        
-        {/* Settings button on top right of banner */}
-        <div className="absolute top-2.5 right-2.5 rtl:right-auto rtl:left-2.5 flex gap-1 z-20 items-center">
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="w-7 h-7 rounded-full flex items-center justify-center transition-all bg-black/25 hover:bg-black/45 text-white/90 hover:text-white cursor-pointer backdrop-blur-sm"
-            title={lang === "ar" ? "الإعدادات" : "Settings"}
+      {/* ── Banner + Overlapping Avatar ── */}
+      <div className="relative">
+        <div className="h-20 w-full overflow-hidden relative">
+          {displayBanner ? (
+            <img src={displayBanner} alt="" className="w-full h-full object-cover" />
+          ) : (
+            <div className="h-full w-full" style={{
+              background: `linear-gradient(135deg, hsl(var(--brand) / 0.25) 0%, rgba(20,20,24,0.9) 100%)`,
+            }} />
+          )}
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%)' }} />
+          
+          {/* Settings button on top right of banner */}
+          <div className="absolute top-2.5 right-2.5 rtl:right-auto rtl:left-2.5 flex gap-1 z-20 items-center">
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="w-7 h-7 rounded-full flex items-center justify-center transition-all bg-black/35 hover:bg-black/60 text-white/90 hover:text-white cursor-pointer backdrop-blur-md border border-white/10 shadow-sm"
+              title={lang === "ar" ? "الإعدادات" : "Settings"}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Crisp Floating Avatar */}
+        <div className="absolute -bottom-6 left-3.5 rtl:left-auto rtl:right-3.5 z-10">
+          <div
+            className="p-[3px] rounded-2xl transition-transform duration-200 shadow-xl"
+            style={{
+              background: theme.isDark ? "#141416" : "#ffffff",
+              border: `1.5px solid ${theme.isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)"}`,
+            }}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-          </button>
+            <Avatar className="w-12 h-12 rounded-xl overflow-hidden">
+              {displayAvatar ? (
+                <AvatarImage src={displayAvatar} className="rounded-xl object-cover w-full h-full" />
+              ) : null}
+              <AvatarFallback
+                className="rounded-xl text-sm font-bold text-white"
+                style={{ background: isDiscordMode ? "#5865F2" : "hsl(var(--brand))" }}
+              >
+                {getInitials(displayName)}
+              </AvatarFallback>
+            </Avatar>
+          </div>
         </div>
       </div>
 
-      {/* ── Single Interactive Header Trigger ── */}
-      <div className="px-3 pt-0 pb-3">
+      {/* ── Interactive Switcher Row ── */}
+      <div className="pt-7 px-3 pb-2.5">
         <button
           type="button"
           onClick={() => setOpen(o => !o)}
-          className="w-full -mt-7 flex items-end justify-between p-2 rounded-2xl transition-all duration-200 group text-left rtl:text-right cursor-pointer"
+          className="w-full flex items-center justify-between px-2 py-1.5 rounded-xl transition-all duration-200 group text-left rtl:text-right cursor-pointer"
           style={{
             background: open ? (theme.isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)") : "transparent",
-            border: `1px solid ${open ? theme.border : "transparent"}`,
+            border: `1px solid ${open ? (theme.isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)") : "transparent"}`,
+          }}
+          onMouseEnter={e => {
+            if (!open) e.currentTarget.style.background = theme.isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)";
+          }}
+          onMouseLeave={e => {
+            if (!open) e.currentTarget.style.background = "transparent";
           }}
         >
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            {/* Single Avatar */}
-            <div
-              className="rounded-2xl p-[3px] shrink-0 transition-transform duration-200 group-hover:scale-105"
-              style={{
-                background: theme.bg,
-                boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
-              }}
-            >
-              <Avatar className="w-12 h-12 rounded-xl">
-                {displayAvatar ? (
-                  <AvatarImage src={displayAvatar} className="rounded-xl object-cover" />
-                ) : null}
-                <AvatarFallback
-                  className="rounded-xl text-base font-bold text-white"
-                  style={{ background: isDiscordMode ? "#5865F2" : "hsl(var(--brand))" }}
-                >
-                  {getInitials(displayName)}
-                </AvatarFallback>
-              </Avatar>
-            </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-bold truncate transition-colors duration-200" style={{ color: theme.text }}>
+              {displayName}
+            </p>
+            <p className="text-[11px] transition-colors duration-200 truncate mt-0.5" style={{ color: theme.muted }}>
+              {displayTag}
+            </p>
+          </div>
 
-            {/* Single Name + Tag + Chevron */}
-            <div className="min-w-0 flex-1 pt-6">
-              <div className="flex items-center gap-1.5">
-                <p className="text-sm font-bold truncate transition-colors duration-200" style={{ color: theme.text }}>
-                  {displayName}
-                </p>
-                <ChevronDown
-                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-200"
-                  style={{
-                    color: theme.muted,
-                    transform: open ? "rotate(180deg)" : "rotate(0deg)",
-                  }}
-                />
-              </div>
-              <p className="text-[11px] transition-colors duration-200 truncate mt-0.5" style={{ color: theme.muted }}>
-                {displayTag}
-              </p>
-            </div>
+          <div
+            className="w-6 h-6 rounded-lg flex items-center justify-center transition-all shrink-0 ms-2"
+            style={{
+              background: theme.isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
+              color: theme.muted,
+            }}
+          >
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180 text-white" : ""}`}
+            />
           </div>
         </button>
 

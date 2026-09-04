@@ -53,7 +53,9 @@ export class SubscriptionController {
 
       await repos.subscriptionRepo.save(subscription);
 
-      await SubscriptionService.grantSubscriptionCredit(guildId, subscription.planCode as string, subscription.id, subscription.id);
+      // Idempotent trial grant: ensures even under high concurrency, trial credit is granted EXACTLY ONCE per guild
+      const trialGrantKey = `trial-grant:${guildId}`;
+      await SubscriptionService.grantSubscriptionCredit(guildId, subscription.planCode as string, trialGrantKey, "FREE-TRIAL");
 
       try {
         const freeData = await SubscriptionService.loadFreeTrials();
@@ -78,28 +80,35 @@ export class SubscriptionController {
       if (!code || !guildId) return res.status(400).json({ error: "Missing code or guildId" });
 
       const codeKey = code.trim().toUpperCase();
-      const codeEntry = (await repos.redeemCodeRepo.getByCode(codeKey)) as Record<string, unknown> | null;
-      if (!codeEntry) return res.status(404).json({ error: "invalid_code" });
-      if (codeEntry.used) return res.status(400).json({ error: "code_used" });
 
       const existing = await repos.subscriptionRepo.getByGuildId(guildId) as Record<string, unknown> | null;
       if (existing && existing.status === "active") {
         return res.status(400).json({ error: "already_subscribed" });
       }
 
+      // ATOMIC CLAIM: Lock and claim the subscription code atomically in DB transaction.
+      // Eliminates race conditions where concurrent requests could redeem the same code twice.
+      const userId = user.discordId || user.id;
+      const claimedCode = await repos.redeemCodeRepo.claimSubscriptionCode(codeKey, userId);
+      if (!claimedCode) {
+        const rawCode = await repos.redeemCodeRepo.getByCode(codeKey);
+        if (!rawCode) return res.status(404).json({ error: "invalid_code" });
+        return res.status(400).json({ error: "code_used" });
+      }
+
       const now = new Date();
-      const durationDays = (codeEntry.durationDays as number) ?? 30;
+      const durationDays = (claimedCode.durationDays as number) ?? 30;
       const expiresAt = new Date(now.getTime() + durationDays * 24 * 60 * 60 * 1000);
       const subscription = {
-        id: crypto.randomUUID(), code: codeKey, plan: codeEntry.plan,
-        durationDays, price: codeEntry.price, guildId, guildName: guildName || guildId,
-        userId: user.discordId || user.id, userName: user.username,
+        id: crypto.randomUUID(), code: codeKey, plan: claimedCode.plan,
+        durationDays, price: claimedCode.price, guildId, guildName: guildName || guildId,
+        userId, userName: user.username,
         activatedAt: now.toISOString(), expiresAt: expiresAt.toISOString(), status: "active",
         currentPeriodStart: now.toISOString(), currentPeriodEnd: expiresAt.toISOString(),
-        planCode: codeEntry.plan,
+        planCode: claimedCode.plan,
       };
       
-      const isMaxPlan = (codeEntry.plan as string)?.includes("max");
+      const isMaxPlan = (claimedCode.plan as string)?.includes("max");
       const guildSettings = ((await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null) ?? {};
       guildSettings.plan = isMaxPlan ? "MAX" : "PRO";
       if (guildName) guildSettings.name = guildName;
@@ -108,14 +117,6 @@ export class SubscriptionController {
       await repos.subscriptionRepo.save(subscription);
 
       await SubscriptionService.grantSubscriptionCredit(guildId, subscription.planCode as string, subscription.id, codeKey);
-
-      await repos.redeemCodeRepo.save(codeKey, {
-        ...codeEntry,
-        used: true,
-        usedBy: user.discordId || user.id,
-        usedAt: now.toISOString(),
-        redeemedCount: ((codeEntry.redeemedCount as number) ?? 0) + 1,
-      });
 
       try {
         const ownerId = (await fetchGuildOwnerId(guildId)) || user.discordId || user.id;

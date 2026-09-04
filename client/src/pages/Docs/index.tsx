@@ -73,95 +73,100 @@ export default function DocsPage() {
       className="min-h-screen flex flex-col"
     >
       {" "}
-      {/* ── Navbar ── */}{" "}
+      {/* ── Navbar ── */}
       <header
         className="sticky top-0 z-50 transition-all duration-300"
         style={{
-          background: scrolled ? "rgba(240,235,227,0.95)" : BG,
-          backdropFilter: scrolled ? "blur(16px)" : "none",
-          borderBottom: `1px solid ${scrolled ? "rgba(0,0,0,0.07)" : "rgba(0,0,0,0.05)"}`,
+          background: scrolled ? "rgba(22,22,22,0.92)" : BG,
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          borderBottom: "1px solid rgba(255,255,255,0.08)",
         }}
       >
-        {" "}
         <div className="max-w-7xl mx-auto px-5 h-14 flex items-center gap-4">
-          {" "}
           <Link href="/">
-            {" "}
             <div className="flex items-center gap-2.5 cursor-pointer">
-              {" "}
-              <img src={droxLogo} className="w-7 h-7" alt="Drox" />{" "}
+              <svg width="24" height="24" viewBox="0 0 66 62" fill="none">
+                <line x1="33" y1="1" x2="33" y2="61" stroke="#ffffff" strokeWidth="5" strokeLinecap="square" />
+                <line x1="3" y1="31" x2="63" y2="31" stroke="#ffffff" strokeWidth="5" strokeLinecap="square" />
+                <line x1="11.8" y1="9.8" x2="54.2" y2="52.2" stroke="#ffffff" strokeWidth="5" strokeLinecap="square" />
+                <line x1="54.2" y1="9.8" x2="11.8" y2="52.2" stroke="#ffffff" strokeWidth="5" strokeLinecap="square" />
+              </svg>
               <span
                 className="font-bold text-base tracking-tight hidden sm:block"
                 style={{ color: DARK }}
               >
-                drox
-              </span>{" "}
-            </div>{" "}
-          </Link>{" "}
+                ORBIT
+              </span>
+            </div>
+          </Link>
           <div
             className="w-px h-4 mx-1"
-            style={{ background: "rgba(0,0,0,0.12)" }}
-          />{" "}
+            style={{ background: "rgba(255,255,255,0.15)" }}
+          />
           <span
             className="font-semibold text-sm"
-            style={{ color: `${DARK}60` }}
+            style={{ color: "rgba(255,255,255,0.6)" }}
           >
             Docs
-          </span>{" "}
-          <div className="flex-1" />{" "}
+          </span>
+          <div className="flex-1" />
+          <Link href="/pricing">
+            <span className="text-sm cursor-pointer hover:text-white transition-colors" style={{ color: "rgba(255,255,255,0.6)" }}>
+              الأسعار / Pricing
+            </span>
+          </Link>
           <div
-            className="hidden md:flex items-center gap-2 rounded-full px-3 py-2"
+            className="hidden md:flex items-center gap-2 rounded-full px-3 py-1.5"
             style={{
-              background: "rgba(0,0,0,0.06)",
-              border: "1px solid rgba(0,0,0,0.08)",
+              background: "rgba(255,255,255,0.05)",
+              border: "1px solid rgba(255,255,255,0.1)",
             }}
           >
-            {" "}
             <Search
               className="w-3.5 h-3.5"
-              style={{ color: `${DARK}50` }}
-            />{" "}
+              style={{ color: "rgba(255,255,255,0.4)" }}
+            />
             <input
               placeholder={isAr ? "ابحث في المستندات..." : "Search docs..."}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="bg-transparent text-sm outline-none w-44"
               style={{ color: DARK }}
-            />{" "}
-          </div>{" "}
+            />
+          </div>
           <Link href="/">
-            {" "}
             <button
-              className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all hover:opacity-90"
-              style={{ background: ORANGE, color: "white" }}
+              className="hidden sm:flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-all hover:opacity-90"
+              style={{ background: "#ffffff", color: "#161616" }}
             >
-              {" "}
-              ابدأ مجاناً <ForwardIcon className="w-3.5 h-3.5" />{" "}
-            </button>{" "}
-          </Link>{" "}
+              ابدأ مجاناً <ForwardIcon className="w-3.5 h-3.5" />
+            </button>
+          </Link>
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
             className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center"
             style={{
-              background: mobileMenuOpen ? DARK : "rgba(0,0,0,0.07)",
-              color: mobileMenuOpen ? "white" : DARK,
+              background: mobileMenuOpen ? "#ffffff" : "rgba(255,255,255,0.08)",
+              color: mobileMenuOpen ? "#161616" : "#ffffff",
             }}
           >
-            {" "}
             {mobileMenuOpen ? (
               <X className="w-4 h-4" />
             ) : (
               <Menu className="w-4 h-4" />
-            )}{" "}
-          </button>{" "}
-        </div>{" "}
-      </header>{" "}
+            )}
+          </button>
+        </div>
+      </header>
       <div className="flex flex-1 max-w-7xl mx-auto w-full">
-        {" "}
-        {/* ── Sidebar Desktop ── */}{" "}
+        {/* ── Sidebar Desktop ── */}
         <aside
           className="hidden lg:block w-64 flex-shrink-0 sticky top-14 h-[calc(100vh-56px)] overflow-y-auto py-8 px-4"
-          style={{ borderRight: "1px solid rgba(0,0,0,0.06)" }}
+          style={{
+            borderRight: isAr ? "none" : "1px solid rgba(255,255,255,0.08)",
+            borderLeft: isAr ? "1px solid rgba(255,255,255,0.08)" : "none",
+          }}
         >
           {" "}
           <div className="space-y-6">
@@ -187,32 +192,35 @@ export default function DocsPage() {
                         onClick={() => goTo(section.id)}
                         className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-all ${isAr ? "text-right" : "text-left"}`}
                         style={{
-                          background: isActive ? ORANGE : "transparent",
-                          color: isActive ? "white" : `${DARK}80`,
+                          background: isActive
+                            ? "linear-gradient(135deg, rgba(253, 134, 219, 0.16) 0%, rgba(255, 197, 220, 0.06) 100%)"
+                            : "transparent",
+                          color: isActive ? "#ffffff" : "rgba(255, 255, 255, 0.65)",
+                          border: isActive
+                            ? "1px solid rgba(253, 134, 219, 0.35)"
+                            : "1px solid transparent",
                           fontWeight: isActive ? 600 : 400,
                         }}
                       >
-                        {" "}
                         <Icon
                           className="w-3.5 h-3.5 flex-shrink-0"
                           style={{
                             color: isActive
-                              ? "white"
-                              : section.color || `${DARK}50`,
+                              ? "#fd86db"
+                              : section.color || "rgba(255, 255, 255, 0.4)",
                           }}
-                        />{" "}
-                        {section.title}{" "}
+                        />
+                        {section.title}
                       </button>
                     );
-                  })}{" "}
-                </div>{" "}
+                  })}
+                </div>
               </div>
-            ))}{" "}
-          </div>{" "}
-        </aside>{" "}
-        {/* ── Mobile Menu ── */}{" "}
+            ))}
+          </div>
+        </aside>
+        {/* ── Mobile Menu ── */}
         <AnimatePresence>
-          {" "}
           {mobileMenuOpen && (
             <motion.div
               initial={{ opacity: 0, x: -20 }}
@@ -220,39 +228,35 @@ export default function DocsPage() {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.2 }}
               className="fixed inset-0 top-14 z-40 lg:hidden overflow-y-auto py-6 px-4"
-              style={{ background: BG }}
+              style={{ background: "#161616" }}
             >
-              {" "}
               <div
                 className="mb-4 flex items-center gap-2 rounded-full px-3 py-2"
                 style={{
-                  background: "rgba(0,0,0,0.06)",
-                  border: "1px solid rgba(0,0,0,0.08)",
+                  background: "rgba(255, 255, 255, 0.05)",
+                  border: "1px solid rgba(255, 255, 255, 0.1)",
                 }}
               >
-                {" "}
                 <Search
                   className="w-3.5 h-3.5"
-                  style={{ color: `${DARK}50` }}
-                />{" "}
+                  style={{ color: "rgba(255, 255, 255, 0.4)" }}
+                />
                 <input
                   placeholder={isAr ? "ابحث..." : "Search..."}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="bg-transparent text-sm outline-none flex-1"
                   style={{ color: DARK }}
-                />{" "}
-              </div>{" "}
+                />
+              </div>
               {filteredNav.map((cat) => (
                 <div key={cat.label} className="mb-5">
-                  {" "}
                   <p
                     className="text-[10px] font-bold uppercase tracking-widest mb-2 px-2"
-                    style={{ color: `${DARK}40` }}
+                    style={{ color: "rgba(255, 255, 255, 0.4)" }}
                   >
-                    {" "}
-                    {cat.label}{" "}
-                  </p>{" "}
+                    {cat.label}
+                  </p>
                   {cat.sections.map((section) => {
                     const Icon = section.icon;
                     const isActive = activeId === section.id;
@@ -262,26 +266,30 @@ export default function DocsPage() {
                         onClick={() => goTo(section.id)}
                         className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm mb-1 transition-all"
                         style={{
-                          background: isActive ? ORANGE : "rgba(0,0,0,0.04)",
-                          color: isActive ? "white" : DARK,
+                          background: isActive
+                            ? "linear-gradient(135deg, rgba(253, 134, 219, 0.2) 0%, rgba(255, 197, 220, 0.08) 100%)"
+                            : "rgba(255, 255, 255, 0.03)",
+                          color: isActive ? "#ffffff" : "rgba(255, 255, 255, 0.75)",
+                          border: isActive
+                            ? "1px solid rgba(253, 134, 219, 0.35)"
+                            : "1px solid rgba(255, 255, 255, 0.05)",
                           fontWeight: isActive ? 600 : 400,
                         }}
                       >
-                        {" "}
                         <Icon
                           className="w-4 h-4 flex-shrink-0"
                           style={{
                             color: isActive
-                              ? "white"
-                              : section.color || `${DARK}60`,
+                              ? "#fd86db"
+                              : section.color || "rgba(255, 255, 255, 0.4)",
                           }}
-                        />{" "}
-                        {section.title}{" "}
+                        />
+                        {section.title}
                       </button>
                     );
-                  })}{" "}
+                  })}
                 </div>
-              ))}{" "}
+              ))}
             </motion.div>
           )}{" "}
         </AnimatePresence>{" "}
@@ -310,38 +318,33 @@ export default function DocsPage() {
               {activeSection?.title}
             </span>{" "}
           </div>{" "}
-          {/* Page header */}{" "}
+          {/* Page header */}
           <div
             className="mb-10 pb-8"
-            style={{ borderBottom: "1px solid rgba(0,0,0,0.07)" }}
+            style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.08)" }}
           >
-            {" "}
             <div className="flex items-center gap-3 mb-3">
-              {" "}
               {activeSection && (
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: `${activeSection.color || ORANGE}15` }}
+                  style={{ background: `${activeSection.color || ORANGE}20` }}
                 >
-                  {" "}
                   <activeSection.icon
                     className="w-5 h-5"
                     style={{ color: activeSection.color || ORANGE }}
-                  />{" "}
+                  />
                 </div>
-              )}{" "}
+              )}
               <h1
                 className="text-3xl font-bold"
-                style={{ letterSpacing: "-1px", color: DARK }}
+                style={{ letterSpacing: "-0.5px", color: DARK }}
               >
-                {" "}
-                {activeSection?.title}{" "}
-              </h1>{" "}
-            </div>{" "}
-          </div>{" "}
-          {/* Content */}{" "}
+                {activeSection?.title}
+              </h1>
+            </div>
+          </div>
+          {/* Content */}
           <AnimatePresence mode="wait">
-            {" "}
             <motion.div
               key={activeId}
               initial={{ opacity: 0, y: 10 }}
@@ -349,50 +352,49 @@ export default function DocsPage() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25 }}
             >
-              {" "}
               {currentContent || (
                 <Para>هذا المستند قيد الإعداد. تحقق مرة أخرى قريباً.</Para>
-              )}{" "}
-            </motion.div>{" "}
-          </AnimatePresence>{" "}
-          {/* Navigation between sections */}{" "}
+              )}
+            </motion.div>
+          </AnimatePresence>
+          {/* Navigation between sections */}
           <div
             className="flex justify-between gap-4 mt-16 pt-8"
-            style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}
+            style={{ borderTop: "1px solid rgba(255, 255, 255, 0.08)" }}
           >
-            {" "}
             {(() => {
               const idx = ALL_SECTIONS.findIndex((s) => s.id === activeId);
               const prev = ALL_SECTIONS[idx - 1];
               const next = ALL_SECTIONS[idx + 1];
               return (
                 <>
-                  {" "}
                   {prev ? (
                     <button
                       onClick={() => goTo(prev.id)}
                       className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-medium transition-all hover:opacity-90"
-                      style={{ background: GRAY_CARD, color: DARK }}
+                      style={{
+                        background: "rgba(255, 255, 255, 0.05)",
+                        border: "1px solid rgba(255, 255, 255, 0.1)",
+                        color: "#ffffff",
+                      }}
                     >
-                      {" "}
-                      <ChevronBack className="w-4 h-4" /> {prev.title}{" "}
+                      <ChevronBack className="w-4 h-4" /> {prev.title}
                     </button>
                   ) : (
                     <div />
-                  )}{" "}
+                  )}
                   {next && (
                     <button
                       onClick={() => goTo(next.id)}
-                      className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-medium transition-all hover:opacity-90"
-                      style={{ background: ORANGE, color: "white" }}
+                      className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold transition-all hover:opacity-90"
+                      style={{ background: "#ffffff", color: "#161616" }}
                     >
-                      {" "}
-                      {next.title} <ChevronFwd className="w-4 h-4" />{" "}
+                      {next.title} <ChevronFwd className="w-4 h-4" />
                     </button>
-                  )}{" "}
+                  )}
                 </>
               );
-            })()}{" "}
+            })()}
           </div>{" "}
         </main>{" "}
       </div>{" "}

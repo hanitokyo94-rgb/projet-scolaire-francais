@@ -1,11 +1,11 @@
 import { Bot, Zap, Shield, Settings, Star, Users, Hash, Volume2, MessageSquare, Gift, BarChart2, RefreshCw, Ticket, UserCheck, Globe, CheckCircle, Crown, Sparkles, FileCode } from "lucide-react";
 
-export const ORANGE = "#ffffff";
-export const BG = "#F0EBE3";
-export const DARK = "#1A1A1A";
-export const DARK_CARD = "#2A2A2A";
-export const PEACH = "#F5C4AF";
-export const GRAY_CARD = "#E2DDD8";
+export const ORANGE = "#fd86db";
+export const BG = "#161616";
+export const DARK = "#ffffff";
+export const DARK_CARD = "#1f1f1f";
+export const PEACH = "#ffc5dc";
+export const GRAY_CARD = "#242424";
 
 export interface DocSection {
   id: string;

@@ -94,6 +94,8 @@ export interface IRedeemCodeRepo {
   recordCreditRedemption(code: string, ctx: { userId?: string; guildId?: GuildId }): Promise<void>;
   /** List all redemptions for a credit code (from creditCodeRedemptions table). */
   listCreditRedemptions(code: string): Promise<unknown[]>;
+  /** Atomically lock and claim a subscription code (prevents race conditions). */
+  claimSubscriptionCode(code: string, userId: string): Promise<Record<string, unknown> | null>;
 }
 
 export interface ICharacterPersonaRepo {
@@ -208,6 +210,7 @@ export interface ModelTier {
   label?: string | null;
   primaryModelId?: string | null;
   fallbackModelId?: string | null;
+  modelIds?: string[];
   sortOrder: number;
 }
 
@@ -235,6 +238,7 @@ export interface IPricingConfigRepo {
   updatePlan(code: string, updates: Partial<PlanEntitlements>): Promise<void>;
   updateOpCost(key: string, updates: Partial<OpCost>): Promise<void>;
   updateModelTier(tier: string, updates: Partial<ModelTier>): Promise<void>;
+  updateBillingConfig(entries: Record<string, string>, updatedBy?: string): Promise<void>;
 }
 
 export interface DiscountCode {
@@ -284,3 +288,18 @@ export interface ITopupPackageRepo {
   upsert(pkg: Partial<TopupPackage> & { id?: string }): Promise<TopupPackage>;
   remove(id: string): Promise<void>;
 }
+
+export interface DataTransferRecord {
+  id: string;
+  fromGuildId: string;
+  toGuildId: string;
+  userId?: string | null;
+  transferredAt: Date;
+}
+
+export interface IDataTransferRepo {
+  getLastTransfer(fromGuildId: string): Promise<DataTransferRecord | null>;
+  recordTransfer(fromGuildId: string, toGuildId: string, userId?: string | null): Promise<DataTransferRecord>;
+  getHistory(guildId: string): Promise<DataTransferRecord[]>;
+}
+

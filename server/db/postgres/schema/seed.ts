@@ -116,7 +116,7 @@ export async function seedBilling(): Promise<void> {
     { key: "trial.allowReactivation", value: "false" },
     { key: "transfer.cooldownDays",  value: "14" },
     { key: "balance.lowThreshold",   value: "1" },
-    { key: "billing.enforce",        value: "false" },
+    { key: "billing.enforce",        value: "true" },
   ];
   const existingCfg = new Set((await db.select().from(botGlobalConfig)).map((c: any) => c.key));
   const missingCfg = desiredConfig.filter((c) => !existingCfg.has(c.key));

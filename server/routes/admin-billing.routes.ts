@@ -35,6 +35,7 @@ export function registerAdminBillingRoutes(app: Express): void {
 
   // Billing Config (Phase 8)
   app.get("/api/admin/billing-config", requireAuth, requireGlobalAdmin, AdminBillingController.getBillingConfig);
+  app.put("/api/admin/billing-config", requireAuth, requireGlobalAdmin, AdminBillingController.updateBillingConfig);
 
   // Refunds (Phase 5)
   app.post("/api/admin/refund", requireAuth, requireGlobalAdmin, AdminBillingController.refund);

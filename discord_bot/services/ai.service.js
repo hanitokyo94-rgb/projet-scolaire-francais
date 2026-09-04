@@ -156,46 +156,97 @@ async function executeWithFallback({
     const tierFiltered = allowedModels.filter(m => allowedTiers.includes(m.costTier || 'lite'));
     if (tierFiltered.length > 0) {
       allowedModels = tierFiltered;
-      // Use the best (last) tier available for tier model lookup
-      useCostTier = allowedTiers[allowedTiers.length - 1];
+
+      // Check if guild has a preferred tier configured in server setup
+      let guildPreferredTier = null;
+      if (guildId) {
+        try {
+          const gSettings = await getRepos().guildSettingsRepo.getByGuildId(guildId);
+          if (gSettings?.preferredTier && gSettings.preferredTier !== 'auto' && allowedTiers.includes(gSettings.preferredTier)) {
+            guildPreferredTier = gSettings.preferredTier;
+          }
+        } catch {
+          // fail-safe: use plan default
+        }
+      }
+
+      // Use guild preference if set and allowed, otherwise use the best tier in plan
+      useCostTier = guildPreferredTier || allowedTiers[allowedTiers.length - 1];
     }
   }
 
-  // ── Try tier-specific models first (primary + fallback) ──────────────────
-  // If the plan has a specific tier and that tier has configured models,
-  // prioritize those models before falling back to the general model list.
+  // ── Smart Multi-Model Tier & Dynamic Emergency Fallback ──────────────────
+  // If the server selected/preferred a tier (e.g. "pro"):
+  // 1. Gather all models configured for that tier.
+  // 2. Sort tier models: Online first, then fastest avgResponseMs.
+  // 3. If all models in the preferred tier are down/offline OR during execution all fail:
+  //    Seamlessly fall back to the fastest online working model across all other allowed tiers (e.g. standard/lite).
+  // 4. In chargeOnSuccess, charge the ACTUAL tier used, not the preferred tier!
   let targetModels = [];
+
+  const sortModelsByHealthAndSpeed = (modelList) => {
+    return [...modelList].sort((a, b) => {
+      const statusOrder = { 'Online': 0, 'Degraded': 1, 'Offline': 2 };
+      const sA = statusOrder[a.status] ?? 1;
+      const sB = statusOrder[b.status] ?? 1;
+      if (sA !== sB) return sA - sB;
+
+      // Faster latency first (lowest response time in ms)
+      const latA = a.avgResponseMs || 999999;
+      const latB = b.avgResponseMs || 999999;
+      return latA - latB;
+    });
+  };
 
   if (useCostTier && !preferredModelId) {
     try {
       const tierModels = await pricing.getTierModels(useCostTier);
-      if (tierModels && (tierModels.primary || tierModels.fallback)) {
-        // Build tier-specific model list from configured IDs
-        const tierModelIds = [tierModels.primary, tierModels.fallback].filter(Boolean);
-        const tierSpecificModels = tierModelIds
-          .map(id => allowedModels.find(m => m.id === id))
-          .filter(Boolean);
-
-        if (tierSpecificModels.length > 0) {
-          console.log(`[AI] Using tier-specific models for ${useCostTier}: ${tierSpecificModels.map(m => m.modelId).join(' → ')}`);
-          targetModels = [...tierSpecificModels, ...allowedModels.filter(m => !tierModelIds.includes(m.id))];
+      let tierModelIds = [];
+      if (tierModels) {
+        if (Array.isArray(tierModels.modelIds) && tierModels.modelIds.length > 0) {
+          tierModelIds = [...tierModels.modelIds];
+        } else {
+          tierModelIds = [tierModels.primary, tierModels.fallback].filter(Boolean);
         }
+      }
+
+      // Map IDs to models available in registry
+      let tierSpecificModels = tierModelIds
+        .map(id => models.find(m => m.id === id || m.modelId === id))
+        .filter(Boolean);
+
+      const sortedTierModels = sortModelsByHealthAndSpeed(tierSpecificModels);
+
+      // Other allowed models across remaining allowed tiers, sorted by fastest & online
+      const otherAllowedModels = allowedModels.filter(
+        m => !tierModelIds.includes(m.id) && !tierModelIds.includes(m.modelId)
+      );
+      const sortedOtherModels = sortModelsByHealthAndSpeed(otherAllowedModels);
+
+      // Check if any model in the preferred tier is actually online
+      const tierHasOnline = sortedTierModels.some(m => m.status === 'Online');
+      if (!tierHasOnline && sortedOtherModels.length > 0) {
+        console.warn(`[AI Fallback] All models for preferred tier [${useCostTier}] are OFFLINE! Emergency routing to fastest available model: ${sortedOtherModels[0].modelId} (${sortedOtherModels[0].status}, ${sortedOtherModels[0].avgResponseMs || '?'}ms)`);
+        targetModels = [...sortedOtherModels, ...sortedTierModels];
+      } else {
+        // Preferred tier models first (fastest first), then fallback to other tiers (fastest first)
+        targetModels = [...sortedTierModels, ...sortedOtherModels];
       }
     } catch (err) {
       console.warn(`[AI] Failed to load tier models for ${useCostTier}, using default fallback:`, err.message);
     }
   }
 
-  // If no tier models or preferredModelId was given, use standard priority
+  // If no tier models or preferredModelId was given, use standard priority sorted by health & speed
   if (targetModels.length === 0) {
-    targetModels = allowedModels;
+    targetModels = sortModelsByHealthAndSpeed(allowedModels);
     if (preferredModelId) {
-      const idx = allowedModels.findIndex(m => m.modelId === preferredModelId);
+      const idx = targetModels.findIndex(m => m.modelId === preferredModelId || m.id === preferredModelId);
       if (idx > -1) {
         targetModels = [
-          allowedModels[idx],
-          ...allowedModels.slice(0, idx),
-          ...allowedModels.slice(idx + 1)
+          targetModels[idx],
+          ...targetModels.slice(0, idx),
+          ...targetModels.slice(idx + 1)
         ];
       }
     }
@@ -204,14 +255,43 @@ async function executeWithFallback({
   let lastError = null;
   const startedAt = Date.now();
 
-  // Charge after a successful completion. Non-fatal unless enforcement rejects
-  // (chargeGuild re-throws InsufficientCreditsError only when enforcement is on).
+  // Charge after a successful completion.
+  // Charges for the tier of the model ACTUALLY used (e.g. if pro models failed and fallback used lite, charge lite rate).
   const chargeOnSuccess = async (usedModelId, usage) => {
     if (!guildId) return;
-    const usedTier = (targetModels.find(m => m.modelId === usedModelId)?.costTier) || 'lite';
+
+    let actualCostTier = 'lite';
+    try {
+      const allDbTiers = await getRepos().pricingConfigRepo.getModelTiers();
+      const matchingTier = allDbTiers.find(t =>
+        (Array.isArray(t.modelIds) && (t.modelIds.includes(usedModelId) || t.modelIds.some(id => id && usedModelId.includes(id)))) ||
+        t.primaryModelId === usedModelId ||
+        t.fallbackModelId === usedModelId
+      );
+      if (matchingTier) {
+        actualCostTier = matchingTier.tier;
+      } else {
+        const found = targetModels.find(m => m.modelId === usedModelId || m.id === usedModelId);
+        actualCostTier = found?.costTier || 'lite';
+      }
+    } catch {
+      const found = targetModels.find(m => m.modelId === usedModelId || m.id === usedModelId);
+      actualCostTier = found?.costTier || 'lite';
+    }
+
+    if (useCostTier && actualCostTier !== useCostTier) {
+      console.log(`[AI Fallback] Server preferred tier was [${useCostTier}], but answered with [${actualCostTier}] model (${usedModelId}). Charging at [${actualCostTier}] rate.`);
+    }
+
     await pricing.chargeGuild(guildId, {
-      userId, opType, costTier: usedTier, model: usedModelId, usage,
-      durationMs: Date.now() - startedAt, success: true, reference,
+      userId,
+      opType,
+      costTier: actualCostTier,
+      model: usedModelId,
+      usage,
+      durationMs: Date.now() - startedAt,
+      success: true,
+      reference,
       client: global.discordClient,
     });
   };

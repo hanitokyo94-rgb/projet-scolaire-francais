@@ -818,5 +818,18 @@
   "app_overflow_truncate_desc": "Clip every answer so the whole submission still fits in one message.",
   "app_overflow_split": "Split into multiple embeds",
   "app_overflow_split_desc": "Keep every answer in full, spread across several messages.",
-  "app_strip_hint": "Click a button to open its settings."
+  "app_strip_hint": "Click a button to open its settings.",
+
+  "current_balance": "Current Balance",
+  "ai_credit_balance": "AI Credit Balance",
+  "plan": "Plan",
+  "status": "Status",
+  "days_left": "Days Left",
+  "credits_are_deducted_when": "Credits are deducted each time the AI processes a request in your server.",
+  "recent_activity": "Recent Activity",
+  "data_transfer": "Server Data Transfer",
+  "data_transfer_desc": "Move credits, subscription, and bot settings to another server.",
+  "cooldown_14_days": "Cooldown restriction: once every 14 days",
+  "data_deletion": "Permanent Server Data Deletion",
+  "delete_data": "Delete Data"
 }

@@ -128,6 +128,12 @@ export function registerRollbackRoutes(app: Express): void {
       };
 
       if (options.deleteAll) {
+        if (!(req as any).permissionContext?.isFullAccess) {
+          return res.status(403).json({
+            error: "DESTRUCTIVE_ACTION_RESTRICTED",
+            message: "Only server owners or Discord administrators can perform a full server wipe restore.",
+          });
+        }
         const currentChannelsRes = await fetch(`${DISCORD_API}/guilds/${guildId}/channels`, { headers });
         if (currentChannelsRes.ok) {
           const channels = await currentChannelsRes.json();

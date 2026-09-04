@@ -119,6 +119,10 @@ export class AdminBillingService {
     return repos.pricingConfigRepo.getBillingConfig();
   }
 
+  static async updateBillingConfig(entries: Record<string, string>, updatedBy?: string) {
+    return repos.pricingConfigRepo.updateBillingConfig(entries, updatedBy);
+  }
+
   static async refund(transactionId: string, guildId: string, amount: number, reason: string | undefined, admin: any) {
     // Find the original transaction
     const txns = await repos.transactionRepo.getByGuildId(guildId);

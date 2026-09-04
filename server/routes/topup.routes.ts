@@ -77,6 +77,87 @@ export function registerTopupRoutes(app: Express): void {
   });
 
   /**
+   * Create a PayPal one-time Order for a top-up package.
+   * The client calls this from PayPalTopUpCheckout → createOrder callback.
+   * Returns { orderId } which the PayPal JS SDK uses to complete the payment.
+   * SECURITY: amount is read from our DB (topupPackages), not from the client.
+   */
+  app.post("/api/topup/create-order", requireAuth, async (req: any, res: any) => {
+    try {
+      if (!isPaypalConfigured()) {
+        return res.status(503).json({ error: "paypal_unavailable" });
+      }
+
+      const { packageId, guildId, discountCode } = req.body || {};
+      const user = (req as any).user;
+      if (!packageId || !guildId) {
+        return res.status(400).json({ error: "missing_fields" });
+      }
+
+      // Validate package exists and is active
+      const pkg = await repos.topupPackageRepo.getById(packageId);
+      if (!pkg || pkg.active === false) {
+        return res.status(400).json({ error: "invalid_package" });
+      }
+
+      let amount = Number(pkg.amountUsd);
+
+      // Validate and apply discount code if provided
+      if (discountCode) {
+        try {
+          const validation = await repos.discountCodeRepo.validate(discountCode, {
+            scope: "topup",
+            amount,
+            userId: user?.id,
+            guildId,
+          });
+          if (validation.valid && validation.finalAmount != null) {
+            amount = validation.finalAmount;
+          }
+        } catch (err) {
+          console.error("[TopUp] create-order discount validation failed:", err);
+        }
+      }
+
+      const token = await getPaypalAccessToken();
+
+      // Create a PayPal Order (one-time capture intent)
+      const orderRes = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          intent: "CAPTURE",
+          purchase_units: [
+            {
+              reference_id: `${guildId}:${packageId}`,
+              description: pkg.label || `AI Credit Top-Up $${amount}`,
+              amount: {
+                currency_code: "USD",
+                value: amount.toFixed(2),
+              },
+            },
+          ],
+        }),
+      });
+
+      if (!orderRes.ok) {
+        const err = await orderRes.text();
+        console.error("[TopUp] create-order failed:", err);
+        return res.status(502).json({ error: "paypal_order_failed" });
+      }
+
+      const order = (await orderRes.json()) as { id: string };
+      res.json({ orderId: order.id });
+    } catch (error: any) {
+      console.error("[TopUp] create-order error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  /**
    * Capture a PayPal order and credit the guild atomically.
    * SECURITY: re-fetch the order details from PayPal to prevent client tampering
    * on amount. The package ID comes from the client, but we read the authoritative
@@ -140,7 +221,7 @@ export function registerTopupRoutes(app: Express): void {
           }
         }
 
-        const totalCredit = finalAmount + bonusAmount;
+        const totalCredit = expectedAmount + bonusAmount;
 
         // Capture the PayPal order (idempotent: PayPal rejects duplicate captures)
         const capture = await captureOrder(orderId);
@@ -184,22 +265,6 @@ export function registerTopupRoutes(app: Express): void {
           reference: captureId || orderId,
           userId: user.id,
         });
-
-        // Record the transaction (best-effort)
-        try {
-          await repos.transactionRepo.add({
-            userId: user.id,
-            guildId,
-            type: "topup",
-            amount: String(totalCredit),
-            balanceAfter: after.balance,
-            description: pkg.label || `Top-Up $${expectedAmount}`,
-            reference: orderId,
-            idempotencyKey: orderId,
-          });
-        } catch (e) {
-          console.error("[TopUp] transaction record failed:", e);
-        }
 
         await auditGuildAction(req, guildId, "Top-Up credit purchase", {
           amount: expectedAmount,

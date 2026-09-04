@@ -112,8 +112,8 @@ export function useBillingApi(guildId?: string) {
 
   // Capture Top-Up Order (PayPal)
   const captureTopup = useMutation({
-    mutationFn: ({ orderId, packageId }: { orderId: string; packageId: string }) =>
-      api.post(`/topup/${guildId}/capture`, { orderId, packageId }).then((r) => r.data),
+    mutationFn: ({ orderId, packageId, discountCode }: { orderId: string; packageId: string; discountCode?: string }) =>
+      api.post(`/topup/${guildId}/capture`, { orderId, packageId, discountCode }).then((r) => r.data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["/api/billing", guildId, "balance"] });
       qc.invalidateQueries({ queryKey: ["/api/billing", guildId, "credit-history"] });
@@ -122,9 +122,21 @@ export function useBillingApi(guildId?: string) {
   });
 
   // Data Transfer (move all server data to another guild)
+  const useTransferStatus = () =>
+    useQuery({
+      queryKey: ["/api/billing", guildId, "transfer-status"],
+      queryFn: () =>
+        api.get(`/billing/${guildId}/transfer-status`).then((r) => r.data),
+      enabled: Boolean(guildId),
+    });
+
   const transferData = useMutation({
     mutationFn: (toGuildId: string) =>
       api.post(`/billing/${guildId}/transfer`, { toGuildId }).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["/api/billing", guildId] });
+      qc.invalidateQueries({ queryKey: ["/api/billing", guildId, "transfer-status"] });
+    },
   });
 
   // Delete All Data (permanent, requires confirmation)
@@ -142,6 +154,7 @@ export function useBillingApi(guildId?: string) {
     usePlans,
     useTopupPackages,
     usePaypalConfig,
+    useTransferStatus,
 
     // Mutations
     redeemCreditCode,

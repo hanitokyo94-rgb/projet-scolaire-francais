@@ -13,6 +13,7 @@ import {
   ShieldOff,
   CheckCircle2,
   Settings as SettingsIcon,
+  Cpu,
 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -110,6 +111,35 @@ export default function ServerSetup() {
   const loadingSub = subQuery.isPending;
   const hasSub = !!subscription && subscription.status === "active";
   const subLevel = subLevelOf(subscription);
+
+  const tiersQuery = useQuery<any>({
+    queryKey: ["/api/billing/model-tiers"],
+    queryFn: async () => {
+      try {
+        return (await api.get("/billing/model-tiers")).data.tiers;
+      } catch {
+        return [];
+      }
+    },
+  });
+  const allTiers = tiersQuery.data || [];
+
+  const plansQuery = useQuery<any>({
+    queryKey: ["/api/billing/plans"],
+    queryFn: async () => {
+      try {
+        return (await api.get("/billing/plans")).data.plans;
+      } catch {
+        return [];
+      }
+    },
+  });
+  const allPlans = plansQuery.data || [];
+  const currentPlanCode = (cfg.plan || "free").toLowerCase();
+  const currentPlanObj = allPlans.find((p: any) => p.code?.toLowerCase() === currentPlanCode);
+  const allowedTierKeys: string[] = currentPlanObj?.features?.allowedModelTiers ||
+    (currentPlanCode === "max" ? ["lite", "standard", "pro", "ultra"] : currentPlanCode === "pro" ? ["lite", "standard", "pro"] : ["lite"]);
+  const availableTiers = allTiers.filter((t: any) => allowedTierKeys.includes(t.tier));
   const persist = useCallback(
     async (c: ServerSetupConfig) => {
       if (!guildId) return;
@@ -321,8 +351,53 @@ export default function ServerSetup() {
             onChange={(v) => patch({ language: v })}
             isAr={isAr}
           />{" "}
-        </SectionCard>{" "}
-      </div>{" "}
+        </SectionCard>
+      </div>
+
+      {/* Model Tier (Intelligence Level) Selection */}
+      <SectionCard
+        title={tLocal.tier}
+        description={tLocal.tierDesc}
+        icon={<Cpu className="w-[18px] h-[18px]" />}
+        iconColor={BRAND_ORANGE}
+      >
+        <div className="space-y-3">
+          <Select
+            value={cfg.preferredTier || "auto"}
+            onValueChange={(v) => patch({ preferredTier: v })}
+            disabled={readOnly}
+          >
+            <SelectTrigger
+              className={selectTriggerCls}
+              style={selectTriggerStyle}
+            >
+              <SelectValue placeholder={tLocal.autoTier} />
+            </SelectTrigger>
+            <SelectContent
+              style={{
+                background: colors.card,
+                borderColor: colors.border,
+                color: colors.text,
+              }}
+            >
+              <SelectItem value="auto">
+                {tLocal.autoTier}
+              </SelectItem>
+              {availableTiers.map((t: any) => (
+                <SelectItem key={t.tier} value={t.tier}>
+                  {t.label || t.tier.toUpperCase()} {isAr ? `(مضاعف الاستهلاك ×${t.multiplier})` : `(Multiplier ×${t.multiplier})`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <p className="text-xs" style={{ color: colors.sub }}>
+            {isAr
+              ? "يتم اختيار أفضل وأسرع نموذج متاح أوتوماتيكياً ضمن الفئة المحددة لتوفير أفضل أداء بأقل تكلفة."
+              : "The bot automatically routes to the fastest and healthiest model within your selected tier."}
+          </p>
+        </div>
+      </SectionCard>
       <SectionCard
         title={tLocal.response}
         description={tLocal.responseDesc}

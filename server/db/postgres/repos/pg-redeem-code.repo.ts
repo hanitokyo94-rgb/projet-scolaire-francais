@@ -135,15 +135,47 @@ export class PgRedeemCodeRepo implements IRedeemCodeRepo {
     ctx: { userId?: string; guildId?: GuildId },
   ): Promise<void> {
     await this.db.transaction(async (tx) => {
+      // 1. Atomically lock and increment redeemedCount ONLY IF below maxRedemptions
+      const [claimed] = await tx
+        .update(redeemCodes)
+        .set({ redeemedCount: sql`COALESCE(${redeemCodes.redeemedCount}, 0) + 1` } as any)
+        .where(
+          and(
+            eq(redeemCodes.code, code),
+            sql`(${redeemCodes.maxRedemptions} IS NULL OR COALESCE(${redeemCodes.redeemedCount}, 0) < ${redeemCodes.maxRedemptions})`
+          )
+        )
+        .returning();
+
+      if (!claimed) {
+        throw new Error("max_uses_reached");
+      }
+
+      // 2. Atomically verify oncePerUser inside transaction
+      if (ctx.userId) {
+        const [usedUser] = await tx
+          .select({ id: creditCodeRedemptions.id })
+          .from(creditCodeRedemptions)
+          .where(and(eq(creditCodeRedemptions.code, code), eq(creditCodeRedemptions.userId, ctx.userId)))
+          .limit(1);
+        if (usedUser) throw new Error("already_used_by_user");
+      }
+
+      // 3. Atomically verify oncePerGuild inside transaction
+      if (ctx.guildId) {
+        const [usedGuild] = await tx
+          .select({ id: creditCodeRedemptions.id })
+          .from(creditCodeRedemptions)
+          .where(and(eq(creditCodeRedemptions.code, code), eq(creditCodeRedemptions.guildId, ctx.guildId)))
+          .limit(1);
+        if (usedGuild) throw new Error("already_used_by_guild");
+      }
+
       await tx.insert(creditCodeRedemptions).values({
         code,
         userId: ctx.userId ?? null,
         guildId: ctx.guildId ?? null,
       } as any);
-      await tx
-        .update(redeemCodes)
-        .set({ redeemedCount: sql`${redeemCodes.redeemedCount} + 1` } as any)
-        .where(eq(redeemCodes.code, code));
     });
   }
 
@@ -152,5 +184,41 @@ export class PgRedeemCodeRepo implements IRedeemCodeRepo {
       .select()
       .from(creditCodeRedemptions)
       .where(eq(creditCodeRedemptions.code, code));
+  }
+
+  async claimSubscriptionCode(code: string, userId: string): Promise<Record<string, unknown> | null> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(redeemCodes)
+        .where(eq(redeemCodes.code, code))
+        .for("update");
+
+      if (!row) return null;
+      const val = (row.value || {}) as Record<string, unknown>;
+      if (val.used === true) return null;
+
+      const now = new Date();
+      val.used = true;
+      val.usedBy = userId;
+      val.usedAt = now.toISOString();
+
+      await tx
+        .update(redeemCodes)
+        .set({
+          value: val,
+          redeemedCount: sql`COALESCE(${redeemCodes.redeemedCount}, 0) + 1`,
+        } as any)
+        .where(eq(redeemCodes.code, code));
+
+      return {
+        ...val,
+        code: row.code,
+        type: row.type ?? "subscription",
+        maxRedemptions: row.maxRedemptions,
+        redeemedCount: (row.redeemedCount || 0) + 1,
+        expiresAt: row.expiresAt,
+      };
+    });
   }
 }

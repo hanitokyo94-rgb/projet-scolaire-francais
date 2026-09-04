@@ -97,8 +97,8 @@ export class AiAgentController extends BaseController {
     const { message, guildId, guildName, conversationId, history = [], stream } = req.body;
     if (!message?.trim()) return res.status(400).json({ error: "Message is required" });
 
-    const ownerIds = (process.env.BOT_OWNER_ID || "1046437379935834152").split(",").map((id) => id.trim());
-    const isUserOwner = user.discordId ? ownerIds.includes(user.discordId) : false;
+    const ownerIds = (process.env.BOT_OWNER_ID || "").split(",").map((id) => id.trim()).filter(Boolean);
+    const isUserOwner = user.discordId && ownerIds.length ? ownerIds.includes(user.discordId) : false;
 
     if (guildId && !isUserOwner) {
       try {

@@ -321,9 +321,9 @@ export function AppContent() {
       window.removeEventListener("tour-sidebar", handler as EventListener);
   }, []);
   const isLoginPage = location === "/" || location === "/home";
-  const isDocsPage =
-    location.startsWith("/docs") || location.startsWith("/api/auth");
-  if (isLoginPage || isDocsPage) {
+  const isPricingPage = location === "/pricing";
+  const isAuthPage = location.startsWith("/api/auth");
+  if (isLoginPage || isPricingPage || isAuthPage) {
     return <AppRouter />;
   }
   return (

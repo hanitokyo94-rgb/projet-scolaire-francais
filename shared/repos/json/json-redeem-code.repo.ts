@@ -46,5 +46,16 @@ export class JsonRedeemCodeRepo implements IRedeemCodeRepo {
     // JSON fallback: return empty (Pg has the redemptions table)
     return [];
   }
+
+  async claimSubscriptionCode(code: string, userId: string): Promise<any | null> {
+    const all = await this.getAll();
+    const existing = all[code] as any;
+    if (!existing || existing.used) return null;
+    existing.used = true;
+    existing.usedBy = userId;
+    existing.usedAt = new Date().toISOString();
+    await this.save(code, existing);
+    return existing;
+  }
 }
 

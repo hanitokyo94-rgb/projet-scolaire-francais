@@ -35,6 +35,7 @@ export const modelTiers = pgTable("model_tiers", {
   label: text("label"),
   primaryModelId: text("primary_model_id"),      // maps to aiModels.id
   fallbackModelId: text("fallback_model_id"),    // maps to aiModels.id
+  modelIds: text("model_ids"),                   // JSON array string of model IDs: ["google/...", "openai/..."]
   sortOrder: integer("sort_order").default(0),
 });
 

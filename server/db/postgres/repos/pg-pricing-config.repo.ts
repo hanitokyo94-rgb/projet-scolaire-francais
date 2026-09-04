@@ -111,14 +111,27 @@ export class PgPricingConfigRepo implements IPricingConfigRepo {
     return cacheGet(CK.tiers, async () => {
       const rows = await this.db.select().from(modelTiers);
       return rows
-        .map((r: any) => ({
-          tier: r.tier,
-          multiplier: Number(r.multiplier),
-          label: r.label,
-          primaryModelId: r.primaryModelId,
-          fallbackModelId: r.fallbackModelId,
-          sortOrder: r.sortOrder ?? 0,
-        }))
+        .map((r: any) => {
+          let modelIds: string[] = [];
+          if (r.modelIds) {
+            try {
+              modelIds = typeof r.modelIds === "string" ? JSON.parse(r.modelIds) : r.modelIds;
+            } catch {
+              modelIds = String(r.modelIds).split(",").map((s) => s.trim()).filter(Boolean);
+            }
+          } else {
+            modelIds = [r.primaryModelId, r.fallbackModelId].filter(Boolean);
+          }
+          return {
+            tier: r.tier,
+            multiplier: Number(r.multiplier),
+            label: r.label,
+            primaryModelId: r.primaryModelId || modelIds[0] || null,
+            fallbackModelId: r.fallbackModelId || modelIds[1] || null,
+            modelIds: Array.isArray(modelIds) ? modelIds : [],
+            sortOrder: r.sortOrder ?? 0,
+          };
+        })
         .sort((a, b) => a.sortOrder - b.sortOrder);
     }, 300);
   }
@@ -129,6 +142,12 @@ export class PgPricingConfigRepo implements IPricingConfigRepo {
     if (updates.label !== undefined) patch.label = updates.label;
     if (updates.primaryModelId !== undefined) patch.primaryModelId = updates.primaryModelId || null;
     if (updates.fallbackModelId !== undefined) patch.fallbackModelId = updates.fallbackModelId || null;
+    if (updates.modelIds !== undefined) {
+      const arr = Array.isArray(updates.modelIds) ? updates.modelIds : [];
+      patch.modelIds = JSON.stringify(arr);
+      if (arr[0]) patch.primaryModelId = arr[0];
+      if (arr[1]) patch.fallbackModelId = arr[1];
+    }
     if (updates.sortOrder !== undefined) patch.sortOrder = updates.sortOrder;
 
     await this.db.update(modelTiers).set(patch).where(eq(modelTiers.tier, tier));
@@ -158,6 +177,27 @@ export class PgPricingConfigRepo implements IPricingConfigRepo {
       for (const r of rows as any[]) out[r.key] = r.value;
       return out;
     }, 300);
+  }
+
+  async updateBillingConfig(entries: Record<string, string>, updatedBy?: string): Promise<void> {
+    for (const [key, value] of Object.entries(entries)) {
+      await (this.db.insert(botGlobalConfig) as any)
+        .values({
+          key,
+          value: String(value),
+          updatedAt: new Date(),
+          updatedBy: updatedBy ?? null,
+        })
+        .onConflictDoUpdate({
+          target: botGlobalConfig.key,
+          set: {
+            value: String(value),
+            updatedAt: new Date(),
+            updatedBy: updatedBy ?? null,
+          },
+        });
+    }
+    await this.invalidate();
   }
 
   async invalidate(): Promise<void> {

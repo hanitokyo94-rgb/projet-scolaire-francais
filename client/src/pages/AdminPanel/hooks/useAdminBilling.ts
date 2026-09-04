@@ -122,6 +122,17 @@ export function useAdminBillingHook() {
     },
   });
 
+  const updateBillingConfig = useMutation({
+    mutationFn: (config: Record<string, string>) =>
+      apiFetch("/api/admin/billing-config", {
+        method: "PUT",
+        body: JSON.stringify({ config }),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["/api/admin/billing-config"] });
+    },
+  });
+
   return {
     usePlans,
     useOpCosts,
@@ -137,5 +148,6 @@ export function useAdminBillingHook() {
     updatePlan,
     updateOpCost,
     updateModelTier,
+    updateBillingConfig,
   };
 }

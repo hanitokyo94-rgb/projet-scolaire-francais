@@ -1,0 +1,438 @@
+.pricing-page {
+  min-height: 100vh;
+  background-color: #161616;
+  color: #ffffff;
+  font-family: "Orbit Sans", Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+  position: relative;
+  selection-background-color: #fd86db;
+}
+
+/* ── Glows ── */
+.pricing-glow-bg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1000px;
+  height: 500px;
+  background: radial-gradient(circle at 50% 20%, rgba(253, 134, 219, 0.08) 0%, rgba(255, 197, 220, 0.03) 40%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Top Header ── */
+.pricing-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(22, 22, 22, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 4vw, 60px);
+}
+
+.pricing-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #fff;
+}
+
+.pricing-brand-text {
+  font-family: "Orbit Display", "Times New Roman", Times, serif;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+}
+
+.pricing-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.pricing-nav-link {
+  color: rgba(255, 255, 255, 0.65);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s ease;
+}
+
+.pricing-nav-link:hover,
+.pricing-nav-link.active {
+  color: #fff;
+}
+
+.pricing-pill-btn {
+  background: #ffffff;
+  color: #161616;
+  border-radius: 999px;
+  padding: 8px 22px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pricing-pill-btn:hover {
+  transform: scale(1.03);
+  background: #f0f0f0;
+}
+
+/* ── Hero Section ── */
+.pricing-hero {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 70px 20px 40px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.pricing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  color: #ffc5dc;
+  margin-bottom: 24px;
+}
+
+.pricing-title {
+  font-family: "Orbit Display", "Times New Roman", Times, serif;
+  font-size: clamp(34px, 5.5vw, 64px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin-bottom: 18px;
+  font-weight: 400;
+}
+
+.pricing-title-gradient {
+  background: linear-gradient(180deg, #ffc5dc 0%, #fd86db 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pricing-desc {
+  font-size: clamp(15px, 1.8vw, 18px);
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.6;
+  max-width: 640px;
+  margin: 0 auto 36px;
+}
+
+/* ── Billing Toggle ── */
+.pricing-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 4px;
+  border-radius: 999px;
+  margin-bottom: 50px;
+  position: relative;
+}
+
+.pricing-toggle-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pricing-toggle-btn.active {
+  background: #ffffff;
+  color: #161616;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.pricing-discount-tag {
+  font-size: 11px;
+  background: linear-gradient(180deg, #ffc5dc 0%, #fd86db 100%);
+  color: #161616;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* ── Cards Grid ── */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto 80px;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.pricing-card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 20px;
+  padding: 36px 30px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+}
+
+.pricing-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pricing-card--popular {
+  border-color: rgba(253, 134, 219, 0.35);
+  background: linear-gradient(180deg, rgba(253, 134, 219, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  box-shadow: 0 12px 40px rgba(253, 134, 219, 0.08);
+}
+
+.pricing-card--popular:hover {
+  border-color: rgba(253, 134, 219, 0.55);
+}
+
+.pricing-popular-pill {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #ffc5dc 0%, #fd86db 100%);
+  color: #161616;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 14px;
+  border-radius: 999px;
+}
+
+.pricing-card-header {
+  margin-bottom: 24px;
+}
+
+.pricing-card-name {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #fff;
+}
+
+.pricing-card-subtitle {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.45);
+  min-height: 38px;
+  line-height: 1.4;
+}
+
+.pricing-price-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 20px 0 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pricing-amount {
+  font-family: "Orbit Display", "Times New Roman", Times, serif;
+  font-size: 44px;
+  font-weight: 400;
+  color: #fff;
+}
+
+.pricing-period {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.pricing-features-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.pricing-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.4;
+}
+
+.pricing-check-icon {
+  width: 18px;
+  height: 18px;
+  color: #fd86db;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.pricing-action-btn {
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  text-decoration: none;
+}
+
+.pricing-action-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.pricing-action-btn--primary {
+  background: #ffffff;
+  color: #161616;
+  border-color: #ffffff;
+}
+
+.pricing-action-btn--primary:hover {
+  background: #f0f0f0;
+  transform: translateY(-1px);
+}
+
+/* ── AI Credits Top-Up Section ── */
+.pricing-credits-section {
+  max-width: 1200px;
+  margin: 0 auto 90px;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.pricing-credits-box {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 44px clamp(24px, 4vw, 50px);
+}
+
+.pricing-credits-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+.pricing-credits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.pricing-credit-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.pricing-credit-card:hover {
+  border-color: rgba(253, 134, 219, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ── FAQ Section ── */
+.pricing-faq-section {
+  max-width: 850px;
+  margin: 0 auto 100px;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.pricing-faq-title {
+  text-align: center;
+  font-family: "Orbit Display", "Times New Roman", Times, serif;
+  font-size: 32px;
+  margin-bottom: 40px;
+}
+
+.pricing-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pricing-faq-item {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 20px 24px;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.pricing-faq-item:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.pricing-faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.pricing-faq-answer {
+  margin-top: 12px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.6;
+}
+
+/* ── Footer ── */
+.pricing-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 40px 20px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 13px;
+  position: relative;
+  z-index: 1;
+}

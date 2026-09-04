@@ -42,10 +42,11 @@ export function requireBotOwner(
   res: Response,
   next: NextFunction
 ): void {
-  const ownerIds = (process.env.BOT_OWNER_ID || "1046437379935834152")
+  const ownerIds = (process.env.BOT_OWNER_ID || "")
     .split(",")
-    .map((id) => id.trim());
-  if (!req.user?.discordId || !ownerIds.includes(req.user.discordId)) {
+    .map((id) => id.trim())
+    .filter(Boolean);
+  if (!ownerIds.length || !req.user?.discordId || !ownerIds.includes(req.user.discordId)) {
     res.status(403).json({ message: "Bot owner only" });
     return;
   }

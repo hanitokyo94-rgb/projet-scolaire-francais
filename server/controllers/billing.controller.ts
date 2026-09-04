@@ -181,4 +181,54 @@ export class BillingController {
       res.status(500).json({ error: error.message });
     }
   }
+
+  static async getModelTiers(req: Request, res: Response) {
+    try {
+      const tiers = await BillingService.getModelTiers();
+      // SECURITY: Sanitize for public / user dashboard — do NOT expose model IDs!
+      const sanitized = (tiers || []).map((t) => ({
+        tier: t.tier,
+        label: t.label || t.tier,
+        multiplier: t.multiplier,
+        sortOrder: t.sortOrder,
+      }));
+      res.json({ tiers: sanitized });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  static async getTransferStatus(req: Request, res: Response) {
+    try {
+      const { guildId } = req.params;
+      const status = await BillingService.getTransferStatus(guildId);
+      res.json(status);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  static async transferData(req: Request, res: Response) {
+    try {
+      const { guildId } = req.params;
+      const { toGuildId } = req.body;
+      const user = (req as any).user;
+      const userId = user?.id || user?.discordId || "unknown";
+
+      const result = await BillingService.transferData(guildId, toGuildId, userId);
+      res.json(result);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
+  static async deleteGuildData(req: Request, res: Response) {
+    try {
+      const { guildId } = req.params;
+      const result = await BillingService.deleteGuildData(guildId);
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
 }

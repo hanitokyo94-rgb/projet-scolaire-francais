@@ -64,8 +64,15 @@ export function registerWelcomeRoutes(app: Express): void {
         if (err) return res.status(400).json({ error: err.message });
         if (!req.file) return res.status(400).json({ error: "No file uploaded" });
 
+        const ext = path.extname(req.file.originalname).toLowerCase();
+        const ALLOWED_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+        const ALLOWED_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
+
+        if (!ALLOWED_MIMES.has(req.file.mimetype) || !ALLOWED_EXTS.has(ext)) {
+          return res.status(400).json({ error: "Only valid image files (PNG, JPEG, WebP, GIF) are allowed" });
+        }
+
         const guildId = (req.query?.guildId || req.body?.guildId || Date.now()) as string;
-        const ext = path.extname(req.file.originalname).toLowerCase() || ".png";
         const filename = `bg_${guildId}${ext}`;
         const key = `uploads/welcome/${filename}`;
 

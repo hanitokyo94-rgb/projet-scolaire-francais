@@ -43,9 +43,18 @@ router.post("/api/upload", requireAuth, uploadSingle, async (req, res) => {
     const guildId = (req.body.guildId as string) || "";
     const subDir = CATEGORY_MAP[category] || "uploads";
     
+    // SECURITY: strictly validate image MIME types and extensions
+    const ALLOWED_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+    const ALLOWED_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
+    const ext = path.extname(r.file.originalname).toLowerCase();
+
+    if (!ALLOWED_MIMES.has(r.file.mimetype) || !ALLOWED_EXTS.has(ext)) {
+      return res.status(400).json({ error: "Only valid image files (PNG, JPEG, WebP, GIF) are allowed" });
+    }
+
     // Generate unique filename
     const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const filename = uniqueSuffix + path.extname(r.file.originalname);
+    const filename = uniqueSuffix + ext;
     const key = `${subDir}/${filename}`;
 
     const isS3Configured = !!(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY && process.env.S3_SECRET_KEY);
