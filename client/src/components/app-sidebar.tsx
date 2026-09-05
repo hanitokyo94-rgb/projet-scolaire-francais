@@ -890,6 +890,8 @@ function ServerSelector({
   onSelect,
   theme,
   isDiscordMode,
+  isAdminMode,
+  isAdmin,
   displayBanner,
   displayAvatar,
   displayName,
@@ -903,6 +905,8 @@ function ServerSelector({
   onSelect: (value: string) => void;
   theme: ReturnType<typeof useSidebarTheme>;
   isDiscordMode: boolean;
+  isAdminMode: boolean;
+  isAdmin: boolean;
   displayBanner?: string;
   displayAvatar?: string;
   displayName: string;
@@ -1049,9 +1053,23 @@ function ServerSelector({
               ) : null}
               <AvatarFallback
                 className="rounded-xl text-sm font-bold text-white"
-                style={{ background: isDiscordMode ? "#5865F2" : "hsl(var(--brand))" }}
+                style={{
+                  background: isAdminMode
+                    ? (theme.isDark ? "#ffffff" : "#111111")
+                    : isDiscordMode
+                      ? "#5865F2"
+                      : "hsl(var(--brand))",
+                  color: isAdminMode ? (theme.isDark ? "#111111" : "#ffffff") : undefined,
+                }}
               >
-                {getInitials(displayName)}
+                {isAdminMode ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M9 12l2 2 4-4" />
+                  </svg>
+                ) : (
+                  getInitials(displayName)
+                )}
               </AvatarFallback>
             </Avatar>
           </div>
@@ -1133,12 +1151,47 @@ function ServerSelector({
               <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>{user?.username || "User"}</p>
               <p className="text-[10px]" style={{ color: theme.muted }}>{lang === "ar" ? "الملف الشخصي" : "Personal Profile"}</p>
             </div>
-            {!selectedGuildId && (
+            {!selectedGuildId && !isAdminMode && (
               <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
                 <Check className="w-3 h-3 text-white" />
               </span>
             )}
           </button>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => { onSelect("admin"); setOpen(false); }}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 transition-all duration-150 cursor-pointer"
+              onMouseEnter={e => (e.currentTarget.style.background = theme.hoverBg)}
+              onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+            >
+              <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
+                <AvatarFallback
+                  className="rounded-xl text-xs font-bold text-white"
+                  style={{ background: theme.isDark ? "#ffffff" : "#111111" }}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M9 12l2 2 4-4" />
+                  </svg>
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 text-left rtl:text-right min-w-0">
+                <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>
+                  {lang === "ar" ? "لوحة الأدمن" : "Admin Panel"}
+                </p>
+                <p className="text-[10px]" style={{ color: theme.muted }}>
+                  {lang === "ar" ? "صلاحيات إدارية عليا" : "Global administration"}
+                </p>
+              </div>
+              {isAdminMode && (
+                <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
+                  <Check className="w-3 h-3 text-white" />
+                </span>
+              )}
+            </button>
+          )}
 
           {guilds.length > 0 && (
             <>
@@ -1207,22 +1260,40 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
   // Whether the logged-in user is a global admin (discordId in ADMIN_DISCORD_IDS).
   // Verified server-side via /api/admin/me, which 403s non-admins.
   const [isAdmin, setIsAdmin] = useState(false);
+  const [adminCheckDone, setAdminCheckDone] = useState(false);
 
   useEffect(() => {
     const s = getSession();
-    if (!s?.token) { setIsAdmin(false); return; }
+    if (!s?.token) {
+      setIsAdmin(false);
+      setAdminCheckDone(true);
+      return;
+    }
     let cancelled = false;
     fetch("/api/admin/me", { headers: { Authorization: `Bearer ${s.token}` } })
       .then((res) => {
         if (!cancelled) {
           if (res.ok) {
-            res.json().then((data: any) => setIsAdmin(data.isAdmin === true));
+            res.json().then((data: any) => {
+              if (!cancelled) {
+                setIsAdmin(data.isAdmin === true);
+                setAdminCheckDone(true);
+              }
+            });
           } else {
-            setIsAdmin(false);
+            if (!cancelled) {
+              setIsAdmin(false);
+              setAdminCheckDone(true);
+            }
           }
         }
       })
-      .catch(() => { if (!cancelled) setIsAdmin(false); });
+      .catch(() => {
+        if (!cancelled) {
+          setIsAdmin(false);
+          setAdminCheckDone(true);
+        }
+      });
     return () => { cancelled = true; };
   }, [renderTick]);
 
@@ -1243,6 +1314,11 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
     return null;
   })();
 
+  // Admin mode is selected when the session records __admin__ and we're on /admin
+  const isAdminMode =
+    location.startsWith("/admin") &&
+    getSession()?.selectedGuildId === "__admin__";
+
   // Sync session.selectedGuildId with URL (clear when on personal /dashboard)
   useEffect(() => {
     const s = getSession();
@@ -1250,6 +1326,14 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
     if (urlGuildId) {
       if (s.selectedGuildId !== urlGuildId) {
         s.selectedGuildId = urlGuildId;
+        localStorage.setItem("auth_session", JSON.stringify(s));
+        setRenderTick(t => t + 1);
+        window.dispatchEvent(new CustomEvent("guilds-changed"));
+        window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
+      }
+    } else if (location.startsWith("/admin") && isAdmin) {
+      if (s.selectedGuildId !== "__admin__") {
+        s.selectedGuildId = "__admin__";
         localStorage.setItem("auth_session", JSON.stringify(s));
         setRenderTick(t => t + 1);
         window.dispatchEvent(new CustomEvent("guilds-changed"));
@@ -1264,7 +1348,7 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
         window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
       }
     }
-  }, [urlGuildId]);
+  }, [urlGuildId, location, isAdmin]);
 
   useEffect(() => {
     const handleLangChange = (e: any) => setLang(e.detail.lang);
@@ -1365,6 +1449,14 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
       window.dispatchEvent(new CustomEvent("guilds-changed"));
       window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
       setLocation("/dashboard");
+      return;
+    }
+    if (value === "admin") {
+      currentSession.selectedGuildId = "__admin__";
+      localStorage.setItem("auth_session", JSON.stringify(currentSession));
+      window.dispatchEvent(new CustomEvent("guilds-changed"));
+      window.dispatchEvent(new CustomEvent("dashboard-mode-change"));
+      setLocation("/admin?tab=overview");
       return;
     }
     const guild = guilds.find(g => g.id === value);
@@ -1496,15 +1588,26 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
         { title: lang === "ar" ? "عضوية السيرفر" : "Membership",  url: "/dashboard/membership", icon: IconMembership },
       ],
     },
-    // Admin Panel is only shown to global admins (discordId in ADMIN_DISCORD_IDS).
-    ...(isAdmin ? [{
-      category: lang === "ar" ? "النظام" : "SYSTEM",
+    // Admin Panel nav items are only shown when the user has explicitly
+    // switched to admin mode via the sidebar's Switch Account dropdown.
+    ...(isAdminMode && isAdmin && adminCheckDone ? [{
+      category: lang === "ar" ? "لوحة الأدمن" : "ADMIN PANEL",
       items: [
-        {
-          title: lang === "ar" ? "🔐 لوحة الأدمن" : "🔐 Admin Panel",
-          url: "/admin",
-          icon: IconProtection,
-        },
+        { title: lang === "ar" ? "نظرة عامة" : "Overview",          url: "/admin?tab=overview",       icon: IconDashboard,    section: true },
+        { title: lang === "ar" ? "حالة النماذج" : "Model Status",  url: "/admin?tab=models",         icon: IconUsage,        section: true },
+        { title: lang === "ar" ? "سجل النماذج" : "Model Registry", url: "/admin?tab=registry",       icon: IconSetup,        section: true },
+        { title: lang === "ar" ? "المزودون" : "AI Providers",      url: "/admin?tab=providers",      icon: IconProtection,   section: true },
+        { title: lang === "ar" ? "عقد لافالين" : "Lavalink Nodes",url: "/admin?tab=lavalink",       icon: IconTempVoice,    section: true },
+        { title: lang === "ar" ? "الخطط والحدود" : "Plans",       url: "/admin?tab=plans",          icon: IconLevels,       section: true },
+        { title: lang === "ar" ? "التسعير" : "Pricing",            url: "/admin?tab=pricing",        icon: IconBilling,      section: true },
+        { title: lang === "ar" ? "أكواد الخصم" : "Discount Codes",url: "/admin?tab=discounts",      icon: IconTickets,      section: true },
+        { title: lang === "ar" ? "تكوين الفوترة" : "Billing Config",url: "/admin?tab=billing-config", icon: IconHome,         section: true },
+        { title: lang === "ar" ? "السيرفرات" : "Guilds",          url: "/admin?tab=guilds",         icon: IconDashboard,    section: true },
+        { title: lang === "ar" ? "أكواد الاشتراكات" : "Sub Codes",url: "/admin?tab=codes",          icon: IconTickets,      section: true },
+        { title: lang === "ar" ? "المستخدمين" : "Users",          url: "/admin?tab=users",          icon: IconMembership,   section: true },
+        { title: lang === "ar" ? "قائمة الحظر" : "Bans",          url: "/admin?tab=bans",           icon: IconProtection,   section: true },
+        { title: lang === "ar" ? "سجل الرقابة" : "Audit Logs",    url: "/admin?tab=logs",           icon: IconLogs,         section: true },
+        { title: lang === "ar" ? "إعدادات البوت" : "Bot Config",  url: "/admin?tab=config",         icon: IconSetup,        section: true },
       ],
     }] : []),
   ];
@@ -1532,10 +1635,16 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
   const displayBanner = isDiscordMode ? (selectedGuildBanner || bannerGuildIcon) : userBanner;
   const displayAvatar = isDiscordMode ? bannerGuildIcon : avatarSrc;
 
-  const displayName = isDiscordMode && selectedGuild ? selectedGuild.name : user?.username || "User";
-  const displayTag  = isDiscordMode && selectedGuild
+  const displayName = isDiscordMode && selectedGuild
+    ? selectedGuild.name
+    : isAdminMode
+      ? (lang === "ar" ? "لوحة الأدمن" : "Admin Panel")
+      : user?.username || "User";
+  const displayTag = isDiscordMode && selectedGuild
     ? lang === "ar" ? "سيرفر Discord" : "Discord Server"
-    : lang === "ar" ? "حسابك الشخصي" : "Personal Account";
+    : isAdminMode
+      ? lang === "ar" ? "صلاحيات إدارية" : "Global administration"
+      : lang === "ar" ? "حسابك الشخصي" : "Personal Account";
 
   const categories = isDiscordMode ? discordCategories : personalCategories;
 
@@ -1562,6 +1671,8 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
         onSelect={handleGuildSelect}
         theme={theme}
         isDiscordMode={isDiscordMode}
+        isAdminMode={isAdminMode}
+        isAdmin={isAdmin && adminCheckDone}
         displayBanner={displayBanner}
         displayAvatar={displayAvatar}
         displayName={displayName}

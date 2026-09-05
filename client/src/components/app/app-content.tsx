@@ -35,6 +35,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
     }));
   }, [admins]);
   const isAr = localStorage.getItem("ui-lang") === "ar";
+  const isAdminPage = location.startsWith("/admin");
   const userAvatar =
     user?.avatar && user?.discordId
       ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
@@ -111,6 +112,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
     "Kick": "Kick",
     "Membership": "عضوية السيرفر",
     "Settings": "الإعدادات",
+    "Admin": "لوحة الأدمن",
   };
 
   const sectionName = isAr ? (arabicSectionMap[sectionNameRaw] || sectionNameRaw) : sectionNameRaw;
@@ -233,6 +235,31 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
         )}{" "}
       </div>{" "}
       <div className="flex-1" />{" "}
+      {isAdminPage && (
+        <button
+          data-testid="button-admin-nav"
+          onClick={() => window.dispatchEvent(new CustomEvent("admin-nav-toggle"))}
+          className="dashboard-header-glass pointer-events-auto flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12px] font-semibold"
+          style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
+          title={isAr ? "أقسام لوحة الأدمن" : "Admin sections"}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className="w-4 h-4"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span className="hidden sm:inline">{isAr ? "الأقسام" : "Sections"}</span>
+        </button>
+      )}{" "}
       {adminsAvatars.length > 0 && (
         <div className="pointer-events-auto flex items-center gap-2 mr-4 overflow-visible relative">
           {" "}

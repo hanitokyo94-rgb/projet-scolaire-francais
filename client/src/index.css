@@ -508,3 +508,24 @@ body:has(.dashboard-ui) [data-radix-popper-content-wrapper] * {
   display: none;
 }
 
+/* AdminPanel helpers — must coexist with the dashboard-ui neutralizer.
+   The .ap-root class sets its own theme variables; only the two pieces that
+   would otherwise be overridden by the dashboard global rules need explicit
+   declarations here. */
+.ap-root svg { color: inherit !important; }
+.ap-root [class*="text-rose-"],
+.ap-root [class*="text-emerald-"],
+.ap-root [class*="text-amber-"],
+.ap-root [class*="text-red-"],
+.ap-root [class*="text-blue-"] { color: inherit !important; }
+.ap-root [class*="bg-rose-"],
+.ap-root [class*="bg-emerald-"],
+.ap-root [class*="bg-amber-"],
+.ap-root [class*="bg-red-"],
+.ap-root [class*="bg-blue-"] { background-color: var(--ap-surface-hover) !important; }
+.ap-root [class*="border-rose-"],
+.ap-root [class*="border-emerald-"],
+.ap-root [class*="border-amber-"],
+.ap-root [class*="border-red-"],
+.ap-root [class*="border-blue-"] { border-color: var(--ap-border) !important; }
+
