@@ -15,7 +15,7 @@ export function PointsStep({ config, setConfig, roles, readOnly }: StepProps) {
     claimPoints: 1,
     rewards: [],
   };
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
   const setPs = (patch: Partial<typeof ps>) =>
     setConfig((c) => ({ ...c, pointsSystem: { ...c.pointsSystem, ...patch } }));
   return (

@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getSession, clearSession } from "@/lib/auth";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   ChevronDown, Check,
   UserPlus, Image as ImageIcon, LogOut, Bell, Zap,
@@ -604,7 +605,7 @@ const IconAppAnalytics = () => <BarChart3 className="w-[14px] h-[14px]" strokeWi
 
 /* ── Nav Item ──────────────────────────────────── */
 function NavItem({
-  icon, label, href, active, disabled, theme,
+  icon, label, href, active, disabled, theme, onClose,
 }: {
   icon: ((p: { active?: boolean }) => React.ReactNode) | React.ReactNode;
   label: string;
@@ -612,6 +613,7 @@ function NavItem({
   active: boolean;
   disabled?: boolean;
   theme: ReturnType<typeof useSidebarTheme>;
+  onClose?: () => void;
 }) {
 const renderedIcon = typeof icon === "function"
     ? (icon as (p: { active?: boolean }) => React.ReactNode)({ active })
@@ -666,6 +668,7 @@ const renderedIcon = typeof icon === "function"
       <span
         className="flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200 relative group cursor-not-allowed"
         style={sharedStyle}
+        onClick={onClose}
       >
         {content}
       </span>
@@ -678,6 +681,7 @@ const renderedIcon = typeof icon === "function"
       className={`sidebar-nav-item ${active ? "sidebar-nav-item-active" : ""} flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200 relative group`}
       style={sharedStyle}
       {...sharedEvents}
+      onClick={(e) => { onClose?.(); }}
     >
       {content}
     </Link>
@@ -691,12 +695,14 @@ function NavGroup({
   search,
   theme,
   onOpenChat,
+  onClose,
 }: {
   entry: NavEntry;
   location: string;
   search: string;
   theme: ReturnType<typeof useSidebarTheme>;
   onOpenChat?: () => void;
+  onClose?: () => void;
 }) {
   const children = entry.children ?? [];
   const anyChildActive = children.some((c) => isSectionActive(c.url, location, search));
@@ -762,6 +768,7 @@ function NavGroup({
                   active={isSectionActive(child.url, location, search)}
                   disabled={child.disabled}
                   theme={theme}
+                  onClose={onClose}
                 />
               </div>
             </div>
@@ -782,6 +789,7 @@ function AccordionCategory({
   theme,
   defaultOpen = true,
   onOpenChat,
+  onClose,
 }: {
   category: string;
   items: NavEntry[];
@@ -790,6 +798,7 @@ function AccordionCategory({
   theme: ReturnType<typeof useSidebarTheme>;
   defaultOpen?: boolean;
   onOpenChat?: () => void;
+  onClose?: () => void;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -844,7 +853,7 @@ function AccordionCategory({
           <div className="space-y-0.5 pt-0.5">
             {items.map(item =>
               item.children && item.children.length > 0 ? (
-                <NavGroup key={item.title} entry={item} location={location} search={search} theme={theme} onOpenChat={onOpenChat} />
+                <NavGroup key={item.title} entry={item} location={location} search={search} theme={theme} onOpenChat={onOpenChat} onClose={onClose} />
               ) : (
                 <NavItem
                   key={item.title}
@@ -858,6 +867,7 @@ function AccordionCategory({
                   }
                   disabled={item.disabled}
                   theme={theme}
+                  onClose={onClose}
                 />
               )
             )}
@@ -1172,10 +1182,12 @@ function ServerSelector({
 /* ── Main Sidebar ──────────────────────────────── */
 interface AppSidebarProps {
   onOpenChat?: () => void;
+  onCloseSidebar?: () => void;
 }
 
-export function AppSidebar({ onOpenChat }: AppSidebarProps) {
+export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
   const theme = useSidebarTheme();
+  const isMobile = useIsMobile();
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
   const [location, setLocation] = useLocation();
   const search = useSearch();
@@ -1201,10 +1213,25 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
     if (!s?.token) { setIsAdmin(false); return; }
     let cancelled = false;
     fetch("/api/admin/me", { headers: { Authorization: `Bearer ${s.token}` } })
-      .then((res) => { if (!cancelled) setIsAdmin(res.ok); })
+      .then((res) => {
+        if (!cancelled) {
+          if (res.ok) {
+            res.json().then((data: any) => setIsAdmin(data.isAdmin === true));
+          } else {
+            setIsAdmin(false);
+          }
+        }
+      })
       .catch(() => { if (!cancelled) setIsAdmin(false); });
     return () => { cancelled = true; };
   }, [renderTick]);
+
+  // On mobile, close settings when admin option is hidden (non-admin user)
+  useEffect(() => {
+    if (!isAdmin && showSettings && isMobile) {
+      setShowSettings(false);
+    }
+  }, [isAdmin, showSettings, isMobile]);
 
   // Extract guildId from the URL path — this is the source of truth
   const urlGuildId = (() => {
@@ -1518,8 +1545,8 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
       className="flex flex-col h-full w-64 select-none overflow-hidden my-0 mr-3 rtl:mr-0 rtl:ml-3 rounded-r-3xl rtl:rounded-r-none rtl:rounded-l-3xl"
       style={{
         background: theme.isDark
-          ? "linear-gradient(180deg, hsl(0 0% 8% / 0.98) 0%, hsl(0 0% 5% / 0.98) 100%)"
-          : "linear-gradient(180deg, hsl(0 0% 100% / 0.98) 0%, hsl(0 0% 97% / 0.98) 100%)",
+          ? "linear-gradient(180deg, hsl(0 0% 8%) 0%, hsl(0 0% 5%) 100%)"
+          : "linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(0 0% 97%) 100%)",
         border: `1px solid ${theme.isDark ? "rgba(255,255,255,0.08)" : "rgba(17,24,39,0.12)"}`,
         borderLeft: lang === "ar" ? undefined : "none",
         borderRight: lang === "ar" ? "none" : undefined,
@@ -1539,7 +1566,7 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
         displayAvatar={displayAvatar}
         displayName={displayName}
         displayTag={displayTag}
-        onOpenSettings={() => setShowSettings(true)}
+        onOpenSettings={() => { setShowSettings(true); onCloseSidebar?.(); }}
       />
 
       {/* ── Glassmorphism Divider ── */}
@@ -1565,6 +1592,7 @@ export function AppSidebar({ onOpenChat }: AppSidebarProps) {
               theme={theme}
               defaultOpen={true}
               onOpenChat={onOpenChat}
+              onClose={onCloseSidebar}
             />
           ))}
         </div>

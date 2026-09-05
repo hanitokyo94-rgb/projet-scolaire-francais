@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { getSession } from "@/lib/auth";
 import { api, getApiErrorCode } from "@/lib/api";
@@ -7,9 +8,17 @@ import { PLANS, ERROR_MSGS, formatDate, daysLeft, type Step, type CreditsProps }
 import { ServerSelect } from "./components/ServerSelect";
 import { PayPalCheckout } from "./components/PayPalCheckout";
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const pageVariants = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -8 },
+};
+
 export default function Credits({ agentData, lang }: CreditsProps) {
   const isAr = lang === "ar";
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const session = getSession();
 
   const [step, setStep] = useState<Step>("plans");
@@ -170,14 +179,24 @@ export default function Credits({ agentData, lang }: CreditsProps) {
     return crumbs;
   };
 
+  const stepIndex = ["plans", "server", "pay", "success"].indexOf(step);
+
+  // Monochrome palette derived from the reference
+  const ink = isDark ? "#f5f5f7" : "#1d1d1f";           // primary text / solid buttons
+  const inkSoft = isDark ? "#a1a1a6" : "#6e6e73";        // secondary text
+  const surface = isDark ? "#1c1c1e" : "#ffffff";        // cards
+  const surfaceDim = isDark ? "#2c2c2e" : "#f5f5f7";     // page bg / inactive track
+  const hairline = isDark ? "#3a3a3c" : "#d2d2d7";       // borders
+
   return (
-    <div className="max-w-lg mx-auto px-4 py-8" dir={isAr ? "rtl" : "ltr"}>
-      <div className="flex items-center gap-2 text-xs mb-6" style={{ color: colors.sub }}>
+    <div className="max-w-xl mx-auto px-4 py-8" dir={isAr ? "rtl" : "ltr"}>
+      {/* ── Breadcrumb ── */}
+      <div className="flex items-center gap-2 text-xs mb-2" style={{ color: inkSoft }}>
         {breadcrumb().map((c, i) => (
           <span key={i} className="flex items-center gap-2">
-            {i > 0 && <span>/</span>}
+            {i > 0 && <span className="opacity-50">/</span>}
             {c.onClick ? (
-              <button onClick={c.onClick} className="hover:underline">{c.label}</button>
+              <button onClick={c.onClick} className="hover:underline cursor-pointer">{c.label}</button>
             ) : (
               <span>{c.label}</span>
             )}
@@ -185,270 +204,482 @@ export default function Credits({ agentData, lang }: CreditsProps) {
         ))}
       </div>
 
-      {step === "plans" && (
-        <div className="space-y-6">
-          <div>
-            <h1 className="text-xl font-semibold" style={{ color: colors.text }}>
-              {isAr ? "اختر باقتك" : "Choose your plan"}
-            </h1>
-            <p className="text-sm mt-1" style={{ color: colors.sub }}>
-              {isAr ? "اشترك واستمتع بكل المميزات" : "Subscribe and unlock all features"}
-            </p>
-          </div>
-
-          <div className="flex rounded-lg p-0.5 w-fit" style={{ background: colors.muted || "var(--muted)" }}>
-            <button onClick={() => setYearly(false)} className="px-4 py-1.5 rounded-md text-xs font-medium transition-all"
-              style={{ background: !yearly ? colors.card : "transparent", color: !yearly ? colors.text : colors.sub, boxShadow: !yearly ? "0 1px 2px rgba(0,0,0,0.04)" : "none" }}>
-              {isAr ? "شهري" : "Monthly"}
-            </button>
-            <button onClick={() => setYearly(true)} className="px-4 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5"
-              style={{ background: yearly ? colors.card : "transparent", color: yearly ? colors.text : colors.sub, boxShadow: yearly ? "0 1px 2px rgba(0,0,0,0.04)" : "none" }}>
-              {isAr ? "سنوي" : "Yearly"}
-              <span className="text-[9px] px-1 rounded" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>-20%</span>
-            </button>
-          </div>
-
-          <div className="grid gap-3">
-            {PLANS.map(p => {
-              const price = yearly ? p.yearlyPrice : p.monthlyPrice;
-              const isMax = p.id === "max";
-              return (
-                <div key={p.id} onClick={() => handlePickPlan({ ...p, price })}
-                  className="group relative p-5 rounded-2xl border cursor-pointer transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
-                  style={{ borderColor: isMax ? "var(--primary)" : colors.border, background: colors.card, borderWidth: isMax ? 2 : 1 }}>
-                  {isMax && (
-                    <span className="absolute -top-2.5 end-4 text-[10px] font-bold px-2.5 py-0.5 rounded-full" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
-                      {isAr ? "الأكثر تميزاً" : "RECOMMENDED"}
-                    </span>
-                  )}
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <h3 className="font-bold text-base" style={{ color: colors.text }}>{isAr ? p.nameAr : p.name}</h3>
-                      <p className="text-xs mt-0.5" style={{ color: colors.sub }}>{isAr ? (yearly ? p.descYearly.ar : p.desc.ar) : (yearly ? p.descYearly.en : p.desc.en)}</p>
-                    </div>
-                    <div className="text-right overflow-hidden">
-                      <p className="text-2xl font-bold" style={{ color: colors.text }} key={`price-${p.id}-${yearly}`}>${price}</p>
-                      <p className="text-[10px]" style={{ color: colors.sub }}>{yearly ? (isAr ? "السنة" : "/yr") : (isAr ? "الشهر" : "/mo")}</p>
-                    </div>
-                  </div>
-                  <div className="h-px mb-3" style={{ background: colors.border }} />
-                  <ul className="space-y-1.5">
-                    {(isAr ? p.featuresAr : p.features).map((f, i) => (
-                      <li key={i} className="text-xs flex items-center gap-2" style={{ color: colors.sub }}>
-                        <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 h-9 rounded-xl flex items-center justify-center text-xs font-semibold transition-all" style={{ background: isMax ? "var(--primary)" : "transparent", color: isMax ? "var(--primary-foreground)" : "var(--primary)", border: isMax ? "none" : "1px solid var(--primary)" }}>
-                    {isAr ? "اختر هذه الباقة" : "Choose Plan"}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      {/* ── Step progress ── */}
+      {step !== "redeem" && step !== "plans" && (
+        <div className="flex items-center gap-1.5 mb-8">
+          {[isAr ? "الباقة" : "Plan", isAr ? "السيرفر" : "Server", isAr ? "الدفع" : "Pay", isAr ? "تم" : "Done"].map((label, i) => (
+            <div key={label} className="flex-1 relative">
+              {/* track */}
+              <div className="h-[3px] rounded-full overflow-hidden" style={{ background: isDark ? "#2c2c2e" : "#e8e8ed" }}>
+                <motion.div
+                  className="h-full rounded-full"
+                  style={{ background: ink }}
+                  initial={false}
+                  animate={{ width: stepIndex >= i ? "100%" : "0%" }}
+                  transition={{ duration: 0.8, ease: EASE }}
+                />
+              </div>
+              {/* label — pill highlight slides between steps */}
+              <div className="relative mt-2 flex">
+                <motion.p
+                  className="absolute px-2.5 py-1 rounded-full text-[9px] font-medium tracking-wide whitespace-nowrap"
+                  initial={false}
+                  animate={{
+                    opacity: stepIndex === i ? 1 : 0,
+                  }}
+                  transition={{ duration: 0.5, ease: EASE }}
+                  style={{
+                    background: surfaceDim,
+                    color: ink,
+                    border: `1px solid ${hairline}`,
+                    [isAr ? "right" : "left"]: 0,
+                    zIndex: 1,
+                  }}
+                >
+                  {label}
+                </motion.p>
+                <motion.p
+                  className="text-[9px] font-medium tracking-wide px-2.5"
+                  initial={false}
+                  animate={{ opacity: stepIndex === i ? 0 : 1 }}
+                  transition={{ duration: 0.5, ease: EASE }}
+                  style={{ color: stepIndex >= i ? ink : inkSoft, visibility: stepIndex === i ? "hidden" : "visible" }}
+                >
+                  {label}
+                </motion.p>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
-      {step === "server" && (
-        <div className="space-y-4">
-          <div className="p-5 rounded-xl border" style={{ background: colors.card, borderColor: colors.border }}>
-            <p className="text-sm font-medium mb-1" style={{ color: colors.text }}>{isAr ? "السيرفر" : "Server"}</p>
-            <p className="text-xs mb-4" style={{ color: colors.sub }}>{isAr ? "اختر السيرفر اللي تبي تفعّل عليه" : "Choose the server to activate"}</p>
+      <AnimatePresence mode="wait">
+        {step === "plans" && (
+          <motion.div key="plans" variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.3, ease: EASE }} className="space-y-10">
 
-            <ServerSelect
-              guilds={guilds}
-              selectedGuildId={selectedGuildId}
-              onChange={(id) => { setSelectedGuildId(id); setCheckError(""); setExistingSub(null); setOpen(false); }}
-              open={open}
-              onToggle={setOpen}
-              isAr={isAr}
-            />
-
-            {freeTrial && !existingSub && (
-              <div className="mt-3 p-3 rounded-lg text-xs" style={{ background: "rgba(234,179,8,0.08)", border: "1px solid rgba(234,179,8,0.2)", color: "#A68B00" }}>
-                {isAr ? `⚠️ استخدمت فترة مجانية سابقاً: ${freeTrial.code}` : `⚠️ Used free trial: ${freeTrial.code}`}
-              </div>
-            )}
-
-            {checkError && (
-              <div className="mt-3 space-y-3">
-                <p className="text-xs" style={{ color: "var(--destructive)" }}>{checkError}</p>
-                {existingSub && (
-                  <div className="p-3 rounded-lg border" style={{ background: colors.bg, borderColor: colors.border }}>
-                    {[
-                      { label: isAr ? "الخطة" : "Plan", value: existingSub.plan === "monthly" ? (isAr ? "شهري" : "Monthly") : existingSub.plan === "3days" ? (isAr ? "تجريبي" : "Trial") : (isAr ? "سنوي" : "Yearly") },
-                      { label: isAr ? "ينتهي" : "Expires", value: formatDate(existingSub.expiresAt, isAr) },
-                      { label: isAr ? "متبقي" : "Left", value: `${daysLeft(existingSub.expiresAt)} ${isAr ? "يوم" : "days"}` },
-                    ].map(r => (
-                      <div key={r.label} className="flex justify-between text-xs py-1">
-                        <span style={{ color: colors.sub }}>{r.label}</span>
-                        <span style={{ color: colors.text }}>{r.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            <button onClick={handleCheckServer} disabled={!selectedGuildId || checking}
-              className="w-full mt-4 h-11 rounded-xl text-sm font-medium transition-all disabled:opacity-40"
-              style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
-              {checking ? (isAr ? "...جاري" : "Checking...") : (isAr ? "متابعة" : "Continue")}
-            </button>
-
-            {selectedGuildId && !existingSub && !freeTrial && (
-              <div className="mt-3">
-                <button onClick={handleActivateTrial} disabled={trialLoading}
-                  className="w-full h-11 rounded-xl text-sm font-medium transition-all disabled:opacity-40"
-                  style={{ background: "transparent", color: "var(--primary)", border: "1px dashed var(--primary)" }}>
-                  {trialLoading
-                    ? (isAr ? "...جاري التفعيل" : "Activating...")
-                    : (isAr ? "🎁 فعّل تجربة PRO مجاناً 3 أيام" : "🎁 Activate 3-day PRO free trial")}
-                </button>
-                {trialError && (
-                  <p className="text-xs mt-2 text-center" style={{ color: "var(--destructive)" }}>{trialError}</p>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {step === "pay" && (
-        <div className="space-y-3">
-          {/* Order summary */}
-          <div className="p-5 rounded-2xl border" style={{ background: colors.card, borderColor: colors.border }}>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
-              </div>
-              <div>
-                <p className="text-sm font-semibold" style={{ color: colors.text }}>{isAr ? selectedPlan?.nameAr : selectedPlan?.name}</p>
-                <p className="text-xs" style={{ color: colors.sub }}>{selectedGuild?.name}</p>
-              </div>
-              <div className="ms-auto text-right">
-                <p className="text-lg font-bold" style={{ color: colors.text }}>${selectedPlan?.price}</p>
-                <p className="text-[10px]" style={{ color: colors.sub }}>{yearly ? (isAr ? "سنوي" : "/yr") : (isAr ? "شهري" : "/mo")}</p>
-              </div>
+            {/* ── Heading ── */}
+            <div className="text-center pt-2">
+              <motion.h1
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: EASE }}
+                className="text-[28px] font-semibold tracking-tight"
+                style={{ color: ink }}
+              >
+                {isAr ? "اختر باقتك" : "Choose your plan"}
+              </motion.h1>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.1, duration: 0.4 }}
+                className="text-[15px] mt-2"
+                style={{ color: inkSoft }}
+              >
+                {isAr ? "اشترك واستمتع بكل المميزات. ألغِ في أي وقت." : "Subscribe and unlock all features. Cancel anytime."}
+              </motion.p>
             </div>
-          </div>
 
-          {/* PayPal — primary payment method with auto-renewal */}
-          <div className="p-5 rounded-2xl border" style={{ background: colors.card, borderColor: colors.border }}>
-            <div className="flex items-center gap-2 mb-1">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2"><path d="M6 9V7a4 4 0 0 1 4-4h4a4 4 0 0 1 0 8h-3l-1 6H6l1-4"/><path d="M5 13l-1 6"/></svg>
-              <p className="text-sm font-semibold" style={{ color: colors.text }}>{isAr ? "الدفع عبر PayPal" : "Pay with PayPal"}</p>
+            {/* ── Billing cycle segmented control (Apple style) ── */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.12, duration: 0.35, ease: EASE }}
+              className="flex justify-center"
+            >
+              <div
+                className="relative flex rounded-full p-1"
+                style={{ background: surface, border: `1px solid ${hairline}`, boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}
+              >
+                {[
+                  { key: false, label: isAr ? "شهري" : "Monthly" },
+                  { key: true, label: isAr ? "سنوي" : "Yearly" },
+                ].map(opt => {
+                  const active = yearly === opt.key;
+                  return (
+                    <button
+                      key={String(opt.key)}
+                      onClick={() => setYearly(opt.key)}
+                      className="relative px-7 py-2 rounded-full text-[13px] font-medium z-10"
+                      style={{
+                        color: active ? surface : ink,
+                        background: active ? ink : "transparent",
+                        transition: "color 0.25s ease, background 0.25s ease",
+                      }}
+                    >
+                      {opt.label}
+                      {opt.key && !active && (
+                        <span className="absolute -top-2 -end-1.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-full"
+                          style={{ background: ink, color: surface }}>
+                          -20%
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+
+            {/* ── Plan cards ── */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {PLANS.map((p, i) => {
+                const price = yearly ? p.yearlyPrice : p.monthlyPrice;
+                const isMax = p.id === "max";
+                return (
+                  <motion.div
+                    key={p.id}
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.15 + i * 0.09, duration: 0.4, ease: EASE }}
+                    whileHover={{ y: -4, transition: { duration: 0.2, ease: EASE } }}
+                    onClick={() => handlePickPlan({ ...p, price })}
+                    className="group relative p-7 rounded-3xl cursor-pointer"
+                    style={{
+                      background: surface,
+                      border: `1px solid ${hairline}`,
+                      boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+                    }}
+                  >
+                    {isMax && (
+                      <span
+                        className="absolute top-6 end-6 text-[10px] font-semibold px-2.5 py-1 rounded-full"
+                        style={{ background: ink, color: surface }}
+                      >
+                        {isAr ? "الأكثر تميزاً" : "POPULAR"}
+                      </span>
+                    )}
+
+                    <h3 className="text-[13px] font-semibold tracking-[0.08em] uppercase" style={{ color: inkSoft }}>
+                      {isAr ? p.nameAr : p.name}
+                    </h3>
+
+                    {/* Price */}
+                    <div className="flex items-end gap-1.5 mt-2 mb-6">
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.span
+                          key={`${p.id}-${yearly}`}
+                          initial={{ y: 14, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          exit={{ y: -14, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: EASE }}
+                          className="text-[44px] leading-none font-semibold"
+                          style={{ color: ink, fontVariantNumeric: "tabular-nums" }}
+                        >
+                          ${price}
+                        </motion.span>
+                      </AnimatePresence>
+                      <span className="text-[13px] pb-1.5 font-medium" style={{ color: inkSoft }}>
+                        {yearly ? (isAr ? "/السنة" : "/yr") : (isAr ? "/الشهر" : "/mo")}
+                      </span>
+                      {yearly && (
+                        <span className="text-[11px] pb-1.5 line-through" style={{ color: inkSoft }}>
+                          ${p.monthlyPrice * 12}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Features */}
+                    <ul className="space-y-3">
+                      {(isAr ? p.featuresAr : p.features).map((f, fi) => (
+                        <motion.li
+                          key={fi}
+                          initial={{ opacity: 0, x: isAr ? 6 : -6 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.25 + i * 0.05 + fi * 0.05, duration: 0.3 }}
+                          className="text-[13px] flex items-start gap-2.5"
+                          style={{ color: ink }}
+                        >
+                          <svg className="w-[15px] h-[15px] mt-[2px] shrink-0" viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth="2.5"><path d="M20 6L9 17l-5-5" /></svg>
+                          {f}
+                        </motion.li>
+                      ))}
+                    </ul>
+
+                    {/* CTA */}
+                    <div
+                      className="mt-7 h-10 rounded-full flex items-center justify-center text-[13px] font-semibold"
+                      style={{
+                        background: isMax ? ink : "transparent",
+                        color: isMax ? surface : ink,
+                        border: isMax ? "none" : `1.5px solid ${ink}`,
+                        transition: "transform 0.15s ease",
+                      }}
+                    >
+                      {isAr ? "اختر الباقة" : "Select"}
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
-            <p className="text-xs mb-4" style={{ color: colors.sub }}>
-              {isAr ? "اشترك بأمان ويتجدد تلقائياً كل فترة. يمكنك الإلغاء في أي وقت." : "Subscribe securely — renews automatically each cycle. Cancel anytime."}
-            </p>
-            {selectedGuildId && selectedPlan && (
-              <PayPalCheckout
-                plan={selectedPlan.id}
-                yearly={yearly}
-                guildId={selectedGuildId}
-                guildName={selectedGuild?.name || selectedGuildId}
+
+            {/* ── Footnote ── */}
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="text-center text-[12px]"
+              style={{ color: inkSoft }}
+            >
+              {isAr ? "الدفع آمن عبر PayPal — تفعيل فوري بعد الاشتراك" : "Secure PayPal checkout — instant activation"}
+            </motion.p>
+          </motion.div>
+        )}
+
+        {step === "server" && (
+          <motion.div key="server" variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.3, ease: EASE }} className="space-y-5">
+            <div className="p-7 rounded-3xl" style={{ background: surface, border: `1px solid ${hairline}`, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+              <p className="text-[17px] font-semibold mb-1" style={{ color: ink }}>{isAr ? "اختر السيرفر" : "Pick your server"}</p>
+              <p className="text-[13px] mb-5" style={{ color: inkSoft }}>
+                {isAr ? "السيرفر اللي تبي تفعّل الباقة عليه" : "The server the plan will be activated on"}
+              </p>
+
+              <ServerSelect
+                guilds={guilds}
+                selectedGuildId={selectedGuildId}
+                onChange={(id) => { setSelectedGuildId(id); setCheckError(""); setExistingSub(null); setOpen(false); }}
+                open={open}
+                onToggle={setOpen}
                 isAr={isAr}
-                onSuccess={(sub) => { setActivatedSub(sub); setStep("success"); }}
               />
-            )}
-          </div>
 
-          {/* Divider */}
-          <div className="flex items-center gap-3 py-1">
-            <div className="flex-1 h-px" style={{ background: colors.border }} />
-            <span className="text-[11px]" style={{ color: colors.sub }}>{isAr ? "أو استخدم كوداً" : "or use a code"}</span>
-            <div className="flex-1 h-px" style={{ background: colors.border }} />
-          </div>
-
-          {/* Subscription code entry */}
-          <div className="p-5 rounded-2xl border" style={{ background: colors.card, borderColor: colors.border }}>
-            <div className="flex items-center gap-2 mb-1">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <p className="text-sm font-semibold" style={{ color: colors.text }}>{isAr ? "كود الاشتراك" : "Subscription Code"}</p>
-            </div>
-            <p className="text-xs mb-4" style={{ color: colors.sub }}>{isAr ? "أدخل كود التفعيل الذي حصلت عليه لتفعيل اشتراكك فوراً." : "Enter your activation code to unlock your subscription instantly."}</p>
-
-            <Input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setCodeError(""); }}
-              onKeyDown={e => e.key === "Enter" && code.trim() && handleRedeem()}
-              placeholder={isAr ? "مثال: PRO-ABCD-1234" : "e.g. PRO-ABCD-1234"}
-              className="h-12 rounded-xl text-center text-base font-mono tracking-[0.2em] uppercase"
-              style={{ borderColor: codeError ? "var(--destructive)" : colors.border, background: colors.bg }} />
-
-            {codeError && (
-              <div className="flex items-center gap-1.5 mt-2">
-                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="var(--destructive)" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <p className="text-xs" style={{ color: "var(--destructive)" }}>{codeError}</p>
-              </div>
-            )}
-
-            <button onClick={handleRedeem} disabled={codeLoading || !code.trim()}
-              className="w-full mt-4 h-12 rounded-xl text-sm font-semibold transition-all disabled:opacity-40 active:scale-[0.99]"
-              style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
-              {codeLoading ? (isAr ? "...جاري التفعيل" : "Activating...") : (isAr ? "تفعيل الكود" : "Activate Code")}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {step === "redeem" && (
-        <div className="space-y-4">
-          <div className="p-5 rounded-xl border" style={{ background: colors.card, borderColor: colors.border }}>
-            <p className="text-sm font-medium mb-1" style={{ color: colors.text }}>{isAr ? "كود الاشتراك" : "Subscription Code"}</p>
-            <p className="text-xs mb-4" style={{ color: colors.sub }}>{isAr ? "أدخل الكود اللي حصلت عليه" : "Enter the code you received"}</p>
-            <Input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setCodeError(""); }}
-              onKeyDown={e => e.key === "Enter" && handleRedeem()}
-              placeholder={isAr ? "مثال: PRO-ABCD-1234" : "e.g. PRO-ABCD-1234"}
-              className="h-12 rounded-xl text-sm font-mono tracking-widest" style={{ borderColor: colors.border, background: colors.bg }} />
-            {codeError && <p className="text-xs mt-2" style={{ color: "var(--destructive)" }}>{codeError}</p>}
-            <button onClick={handleRedeem} disabled={codeLoading || !code.trim()}
-              className="w-full mt-4 h-11 rounded-xl text-sm font-medium disabled:opacity-40"
-              style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
-              {codeLoading ? (isAr ? "...جاري" : "Activating...") : (isAr ? "تفعيل" : "Activate")}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {step === "success" && activatedSub && (
-        <div className="space-y-4">
-          <div className="p-6 rounded-xl border text-center" style={{ background: colors.card, borderColor: colors.border }}>
-            <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
-              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-            </div>
-            <h2 className="text-lg font-semibold mb-1" style={{ color: colors.text }}>{isAr ? "تم التفعيل!" : "Activated!"}</h2>
-            <p className="text-sm mb-4" style={{ color: colors.sub }}>{isAr ? "سيرفرك الآن على خطة PRO" : "Server upgraded to PRO"}</p>
-            <div className="h-px mb-4" style={{ background: colors.border }} />
-            <div className="space-y-2 text-sm text-left">
-              {[
-                { label: isAr ? "السيرفر" : "Server", value: activatedSub.guildName },
-                { label: isAr ? "الكود" : "Code", value: activatedSub.code },
-                { label: isAr ? "تاريخ التفعيل" : "Activated", value: formatDate(activatedSub.activatedAt, isAr) },
-                { label: isAr ? "ينتهي" : "Expires", value: formatDate(activatedSub.expiresAt, isAr) },
-              ].map(r => (
-                <div key={r.label} className="flex justify-between">
-                  <span style={{ color: colors.sub }}>{r.label}</span>
-                  <span style={{ color: colors.text }}>{r.value}</span>
+              {freeTrial && !existingSub && (
+                <div className="mt-3 p-3 rounded-xl text-xs"
+                  style={{ background: isDark ? "rgba(234,179,8,0.1)" : "rgba(234,179,8,0.08)", border: "1px solid rgba(234,179,8,0.25)", color: "#A68B00" }}>
+                  {isAr ? `استخدمت فترة مجانية سابقاً: ${freeTrial.code}` : `Used free trial: ${freeTrial.code}`}
                 </div>
-              ))}
+              )}
+
+              {checkError && (
+                <div className="mt-3 space-y-3">
+                  <p className="text-xs" style={{ color: "#ff3b30" }}>{checkError}</p>
+                  {existingSub && (
+                    <div className="p-4 rounded-2xl" style={{ background: surfaceDim, border: `1px solid ${hairline}` }}>
+                      {[
+                        { label: isAr ? "الخطة" : "Plan", value: existingSub.plan === "monthly" ? (isAr ? "شهري" : "Monthly") : existingSub.plan === "3days" ? (isAr ? "تجريبي" : "Trial") : (isAr ? "سنوي" : "Yearly") },
+                        { label: isAr ? "ينتهي" : "Expires", value: formatDate(existingSub.expiresAt, isAr) },
+                        { label: isAr ? "متبقي" : "Left", value: `${daysLeft(existingSub.expiresAt)} ${isAr ? "يوم" : "days"}` },
+                      ].map(r => (
+                        <div key={r.label} className="flex justify-between text-xs py-1">
+                          <span style={{ color: inkSoft }}>{r.label}</span>
+                          <span style={{ color: ink }}>{r.value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <motion.button
+                onClick={handleCheckServer}
+                disabled={!selectedGuildId || checking}
+                whileTap={{ scale: 0.98 }}
+                className="w-full mt-5 h-12 rounded-full text-[14px] font-semibold transition-all disabled:opacity-35"
+                style={{ background: ink, color: surface }}
+              >
+                {checking ? "..." : (isAr ? "متابعة" : "Continue")}
+              </motion.button>
+
+              {selectedGuildId && !existingSub && !freeTrial && (
+                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ delay: 0.12 }} className="mt-3 overflow-hidden">
+                  <button onClick={handleActivateTrial} disabled={trialLoading}
+                    className="w-full h-12 rounded-full text-[13px] font-medium disabled:opacity-35"
+                    style={{ color: ink, border: `1.5px dashed ${hairline}` }}>
+                    {trialLoading ? "..." : (isAr ? "🎁 تجربة PRO مجاناً 3 أيام" : "🎁 3-day PRO free trial")}
+                  </button>
+                  {trialError && <p className="text-xs mt-2 text-center" style={{ color: "#ff3b30" }}>{trialError}</p>}
+                </motion.div>
+              )}
             </div>
-            <div className="mt-4">
-              <div className="flex justify-between text-xs mb-1" style={{ color: colors.sub }}>
-                <span>{isAr ? "متبقي" : "Left"}</span>
-                <span>{daysLeft(activatedSub.expiresAt)} {isAr ? "يوم" : "days"}</span>
+          </motion.div>
+        )}
+
+        {step === "pay" && (
+          <motion.div key="pay" variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.3, ease: EASE }} className="space-y-4">
+            {/* ── Order summary ── */}
+            <div className="p-6 rounded-3xl" style={{ background: surface, border: `1px solid ${hairline}`, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+              <div className="flex items-center gap-3.5">
+                <div className="flex-1 min-w-0">
+                  <p className="text-[15px] font-semibold" style={{ color: ink }}>
+                    {isAr ? selectedPlan?.nameAr : selectedPlan?.name}
+                  </p>
+                  <p className="text-[12px] truncate mt-0.5" style={{ color: inkSoft }}>{selectedGuild?.name}</p>
+                </div>
+                <div className="text-end">
+                  <p className="text-[22px] font-semibold" style={{ color: ink }}>${selectedPlan?.price}</p>
+                  <p className="text-[10px]" style={{ color: inkSoft }}>{yearly ? (isAr ? "السنة" : "/yr") : (isAr ? "الشهر" : "/mo")}</p>
+                </div>
               </div>
-              <div className="h-1 rounded-full" style={{ background: "var(--muted)" }}>
-                <div className="h-full rounded-full" style={{ width: "100%", background: "var(--primary)" }} />
+
+              {/* ── Duration selector (monthly / yearly) ── */}
+              <div
+                className="relative flex rounded-full p-1 mt-5"
+                style={{ background: surfaceDim, border: `1px solid ${hairline}` }}
+              >
+                {[
+                  { key: false, label: isAr ? "شهري" : "Monthly" },
+                  { key: true, label: isAr ? "سنوي (-20%)" : "Yearly (-20%)" },
+                ].map(opt => {
+                  const active = yearly === opt.key;
+                  return (
+                    <button
+                      key={String(opt.key)}
+                      onClick={() => {
+                        setYearly(opt.key);
+                        if (selectedPlan) {
+                          const meta = PLANS.find(p => p.id === selectedPlan.id);
+                          if (meta) {
+                            setSelectedPlan({ ...meta, price: opt.key ? meta.yearlyPrice : meta.monthlyPrice });
+                          }
+                        }
+                      }}
+                      className="relative flex-1 px-4 py-2 rounded-full text-[13px] font-medium z-10"
+                      style={{
+                        color: active ? surface : inkSoft,
+                        background: active ? ink : "transparent",
+                        transition: "color 0.25s ease, background 0.25s ease",
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </div>
-          <button onClick={() => { setStep("plans"); setSelectedPlan(null); setCode(""); setActivatedSub(null); }}
-            className="w-full h-10 rounded-xl border text-xs" style={{ borderColor: colors.border, color: colors.sub }}>
-            {isAr ? "رجوع" : "Back"}
-          </button>
-        </div>
-      )}
+
+            {/* ── PayPal ── */}
+            <div className="p-6 rounded-3xl" style={{ background: surface, border: `1px solid ${hairline}`, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+              <div className="flex items-center justify-between mb-1">
+                <p className="text-[15px] font-semibold" style={{ color: ink }}>{isAr ? "طريقة الدفع" : "Payment method"}</p>
+                <div className="flex items-center gap-1.5 text-[10px] font-medium px-2 py-1 rounded-full"
+                  style={{ background: surfaceDim, color: inkSoft }}>
+                  <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                  {isAr ? "آمن" : "Secure"}
+                </div>
+              </div>
+              <p className="text-[12px] mb-4" style={{ color: inkSoft }}>
+                {isAr ? "اشترك بأمان ويتجدد تلقائياً كل فترة. يمكنك الإلغاء في أي وقت." : "Subscribe securely — renews automatically. Cancel anytime."}
+              </p>
+              {selectedGuildId && selectedPlan && (
+                <PayPalCheckout
+                  plan={selectedPlan.id}
+                  yearly={yearly}
+                  guildId={selectedGuildId}
+                  guildName={selectedGuild?.name || selectedGuildId}
+                  isAr={isAr}
+                  onSuccess={(sub) => { setActivatedSub(sub); setStep("success"); }}
+                />
+              )}
+
+              {/* ── Divider ── */}
+              <div className="flex items-center gap-3 mt-6 mb-5">
+                <div className="flex-1 h-px" style={{ background: hairline }} />
+                <span className="text-[11px]" style={{ color: inkSoft }}>{isAr ? "أو استخدم كوداً" : "or use a code"}</span>
+                <div className="flex-1 h-px" style={{ background: hairline }} />
+              </div>
+
+              {/* ── Code entry (inside payment card) ── */}
+              <Input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setCodeError(""); }}
+                onKeyDown={e => e.key === "Enter" && code.trim() && handleRedeem()}
+                placeholder={isAr ? "مثال: PRO-ABCD-1234" : "e.g. PRO-ABCD-1234"}
+                className="h-[46px] rounded-full text-center text-[14px] font-mono tracking-[0.18em] uppercase"
+                style={{ borderColor: codeError ? "#ff3b30" : hairline, background: surfaceDim, color: ink }} />
+
+              {codeError && (
+                <motion.p initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }} className="mt-2 text-xs" style={{ color: "#ff3b30" }}>
+                  {codeError}
+                </motion.p>
+              )}
+
+              <motion.button onClick={handleRedeem} disabled={codeLoading || !code.trim()}
+                whileTap={{ scale: 0.98 }}
+                className="w-full mt-3 h-[44px] rounded-full text-[13px] font-semibold disabled:opacity-35"
+                style={{ border: `1.5px solid ${ink}`, background: "transparent", color: ink }}>
+                {codeLoading ? "..." : (isAr ? "تفعيل الكود" : "Activate Code")}
+              </motion.button>
+            </div>
+          </motion.div>
+        )}
+
+        {step === "redeem" && (
+          <motion.div key="redeem" variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.3, ease: EASE }} className="space-y-4">
+            <div className="p-7 rounded-3xl" style={{ background: surface, border: `1px solid ${hairline}`, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+              <p className="text-[15px] font-semibold mb-1" style={{ color: ink }}>{isAr ? "كود الاشتراك" : "Subscription Code"}</p>
+              <p className="text-[12px] mb-4" style={{ color: inkSoft }}>{isAr ? "أدخل الكود اللي حصلت عليه" : "Enter the code you received"}</p>
+              <Input value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setCodeError(""); }}
+                onKeyDown={e => e.key === "Enter" && handleRedeem()}
+                placeholder={isAr ? "مثال: PRO-ABCD-1234" : "e.g. PRO-ABCD-1234"}
+                className="h-12 rounded-full text-sm font-mono tracking-widest"
+                style={{ borderColor: hairline, background: surfaceDim, color: ink }} />
+              {codeError && <p className="text-xs mt-2" style={{ color: "#ff3b30" }}>{codeError}</p>}
+              <button onClick={handleRedeem} disabled={codeLoading || !code.trim()}
+                className="w-full mt-4 h-12 rounded-full text-[14px] font-semibold disabled:opacity-35"
+                style={{ background: ink, color: surface }}>
+                {codeLoading ? "..." : (isAr ? "تفعيل" : "Activate")}
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {step === "success" && activatedSub && (
+          <motion.div key="success" variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.3, ease: EASE }} className="space-y-4">
+            <div className="p-8 rounded-3xl text-center" style={{ background: surface, border: `1px solid ${hairline}`, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 320, damping: 20 }}
+                className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-5"
+                style={{ background: ink, color: surface }}
+              >
+                <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6L9 17l-5-5" /></svg>
+              </motion.div>
+
+              <h2 className="text-[20px] font-semibold mb-1" style={{ color: ink }}>{isAr ? "تم التفعيل!" : "Activated!"}</h2>
+              <p className="text-[13px] mb-6" style={{ color: inkSoft }}>
+                {isAr ? "سيرفرك الآن جاهز بكل المميزات" : "Your server is now fully unlocked"}
+              </p>
+
+              <div className="space-y-2.5 text-[13px] text-left mb-6">
+                {[
+                  { label: isAr ? "السيرفر" : "Server", value: activatedSub.guildName },
+                  { label: isAr ? "الكود" : "Code", value: activatedSub.code },
+                  { label: isAr ? "تاريخ التفعيل" : "Activated", value: formatDate(activatedSub.activatedAt, isAr) },
+                  { label: isAr ? "ينتهي" : "Expires", value: formatDate(activatedSub.expiresAt, isAr) },
+                ].map((r, i) => (
+                  <motion.div
+                    key={r.label}
+                    initial={{ opacity: 0, x: isAr ? 8 : -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.2 + i * 0.07 }}
+                    className="flex justify-between"
+                  >
+                    <span style={{ color: inkSoft }}>{r.label}</span>
+                    <span className="font-semibold" style={{ color: ink }}>{r.value}</span>
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="flex justify-between text-[11px] mb-1.5">
+                <span style={{ color: inkSoft }}>{isAr ? "متبقي" : "Time left"}</span>
+                <span className="font-semibold" style={{ color: ink }}>{daysLeft(activatedSub.expiresAt)} {isAr ? "يوم" : "days"}</span>
+              </div>
+              <div className="h-[5px] rounded-full overflow-hidden" style={{ background: surfaceDim }}>
+                <motion.div
+                  className="h-full rounded-full"
+                  style={{ background: ink }}
+                  initial={{ width: "0%" }}
+                  animate={{ width: "100%" }}
+                  transition={{ duration: 0.7, delay: 0.35, ease: EASE }}
+                />
+              </div>
+            </div>
+
+            <button onClick={() => { setStep("plans"); setSelectedPlan(null); setCode(""); setActivatedSub(null); }}
+              className="w-full h-11 rounded-full text-[13px] font-medium"
+              style={{ border: `1px solid ${hairline}`, color: inkSoft, background: surface }}>
+              {isAr ? "رجوع للباقات" : "Back to plans"}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

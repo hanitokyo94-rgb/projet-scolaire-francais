@@ -336,12 +336,12 @@ export function AppContent() {
         />
       )}{" "}
       <div
-        className={`fixed md:relative top-0 left-0 h-full md:shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${sidebarOpen ? "translate-x-0 w-64 z-[60] md:z-20 shadow-[4px_0_32px_rgba(0,0,0,0.12)]" : "-translate-x-full md:translate-x-0 w-0 md:w-64 shadow-none md:shadow-[4px_0_32px_rgba(0,0,0,0.12)] md:z-20"}`}
+        className={`fixed md:relative top-0 left-0 h-full md:shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${sidebarOpen ? "translate-x-0 w-64 z-[9995] md:z-20 shadow-[4px_0_32px_rgba(0,0,0,0.12)]" : "-translate-x-full md:translate-x-0 w-0 md:w-64 shadow-none md:shadow-[4px_0_32px_rgba(0,0,0,0.12)] md:z-20"}`}
       >
         {" "}
         <div className="w-64 h-full shrink-0" style={{ width: "16rem" }}>
           {" "}
-          <AppSidebar onOpenChat={() => setAiChatOpen(true)} />{" "}
+          <AppSidebar onOpenChat={() => setAiChatOpen(true)} onCloseSidebar={() => setSidebarOpen(false)} />{" "}
         </div>{" "}
       </div>{" "}
       <div

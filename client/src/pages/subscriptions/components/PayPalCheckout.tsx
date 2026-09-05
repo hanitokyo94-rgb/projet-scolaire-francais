@@ -143,7 +143,7 @@ export function PayPalCheckout({
   return (
     <div className="space-y-4">
       {/* Discount Code Input Section */}
-      <div className="p-3 rounded-xl border border-white/10 bg-white/[0.02] space-y-2">
+      <div className="p-3 rounded-2xl border space-y-2" style={{ background: "hsl(var(--muted) / 0.5)", borderColor: "hsl(var(--border))" }}>
         <div className="flex items-center gap-2">
           <Tag className="w-3.5 h-3.5 text-amber-400" />
           <span className="text-xs font-medium" style={{ color: "var(--foreground)" }}>
@@ -187,7 +187,8 @@ export function PayPalCheckout({
                 }
               }}
               placeholder={isAr ? "أدخل كود الخصم (مثلاً SAVE20)" : "Enter promo code (e.g. SAVE20)"}
-              className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-white/10 bg-black/20 text-white placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-amber-400"
+              className="flex-1 px-3 py-1.5 text-xs rounded-lg border focus:outline-none focus:ring-1 focus:ring-amber-400"
+              style={{ background: "hsl(var(--background))", borderColor: "hsl(var(--border))", color: "hsl(var(--foreground))" }}
               dir="ltr"
             />
             <button
@@ -212,9 +213,9 @@ export function PayPalCheckout({
         )}
 
         {appliedDiscount && basePrice > 0 && (
-          <div className="flex justify-between items-center text-xs pt-1 border-t border-white/5 text-muted-foreground">
+          <div className="flex justify-between items-center text-xs pt-1 border-t" style={{ borderColor: "hsl(var(--border))", color: "hsl(var(--muted-foreground))" }}>
             <span>{isAr ? "السعر بعد الخصم:" : "Final price:"}</span>
-            <span className="font-bold text-white">${appliedDiscount.finalAmount.toFixed(2)}</span>
+            <span className="font-bold" style={{ color: "hsl(var(--foreground))" }}>${appliedDiscount.finalAmount.toFixed(2)}</span>
           </div>
         )}
       </div>

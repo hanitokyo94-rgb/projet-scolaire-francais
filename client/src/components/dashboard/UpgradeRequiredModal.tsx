@@ -62,8 +62,8 @@ export function UpgradeRequiredModal({
         <div
           className="relative overflow-hidden rounded-[27px] px-6 py-7 sm:px-8 sm:py-9"
           style={{
-            background: isDark ? "rgba(12, 15, 22, 0.48)" : "rgba(255, 255, 255, 0.30)",
-            border: `1px solid ${isDark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.62)"}`,
+            background: isDark ? "rgba(12, 15, 22, 0.48)" : "#ffffff",
+            border: `1px solid ${isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.12)"}`,
             color: colors.text,
             backdropFilter: "blur(14px) saturate(1.08)",
             WebkitBackdropFilter: "blur(14px) saturate(1.08)",

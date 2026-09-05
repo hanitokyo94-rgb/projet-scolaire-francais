@@ -9,14 +9,16 @@ export const PLANS = [
   {
     id: "pro", name: "PRO", nameAr: "PRO",
     monthlyPrice: 7, yearlyPrice: 70,
-    desc: { ar: "شهري", en: "Monthly" }, descYearly: { ar: "سنوي", en: "Yearly" },
+    desc: { ar: "للأفراد والمجتمعات الصغيرة", en: "For individuals & small communities" },
+    descYearly: { ar: "للأفراد والمجتمعات الصغيرة", en: "For individuals & small communities" },
     features: ["100 actions/day", "Full server management", "Image generation", "Ticket system"],
     featuresAr: ["100 إجراء/يوم", "إدارة كاملة للسيرفر", "توليد صور", "نظام تذاكر"],
   },
   {
     id: "max", name: "MAX", nameAr: "MAX",
     monthlyPrice: 14, yearlyPrice: 140,
-    desc: { ar: "شهري", en: "Monthly" }, descYearly: { ar: "سنوي", en: "Yearly" },
+    desc: { ar: "القوة الكاملة بلا حدود", en: "Full power, no limits" },
+    descYearly: { ar: "القوة الكاملة بلا حدود", en: "Full power, no limits" },
     features: ["Unlimited actions", "AI characters", "Advanced vision", "Priority support", "Everything unlocked"],
     featuresAr: ["لا نهائي إجراءات", "شخصيات ذكاء اصطناعي", "تحليل صور متقدم", "أولوية الدعم", "كل شيء مفتوح"],
   },

@@ -115,8 +115,8 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
             key={`members-${timePeriod}`}
             className="relative min-h-[210px] w-[calc(100vw-3rem)] min-w-[calc(100vw-3rem)] snap-start overflow-hidden rounded-2xl border border-white/25 p-5 text-white md:w-[600px] md:min-w-[600px] md:p-6"
             style={{
-              backgroundImage: "linear-gradient(115deg, rgba(7,7,10,0.94) 4%, rgba(7,7,10,0.56) 56%, rgba(7,7,10,0.08) 100%), url('/assets/overview-hero.jpg')",
-              backgroundSize: "cover",
+              backgroundImage: "linear-gradient(115deg, rgba(7,7,10,0.94) 4%, rgba(7,7,10,0.56) 56%, rgba(7,7,10,0.08) 100%), url('/assets/overview-hero-new.png')",
+              backgroundSize: "100% 100%",
               backgroundPosition: "center",
               borderColor: isDark ? "rgba(255,255,255,0.24)" : "rgba(0,0,0,0.16)",
             }}
@@ -186,15 +186,15 @@ export default function ServerWelcome({ serverData, lang }: ServerOverviewProps)
               <AreaChart data={rangeData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorActivity" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#9ca3af" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#9ca3af" stopOpacity={0} />
+                    <stop offset="5%" stopColor={isDark ? "#9ca3af" : "#4b5563"} stopOpacity={0.2} />
+                    <stop offset="95%" stopColor={isDark ? "#9ca3af" : "#4b5563"} stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke={gridColor} strokeDasharray="3 3" />
                 <XAxis dataKey="date" tick={{ fill: tickColor, fontSize: 11 }} tickFormatter={(d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fill: tickColor, fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ backgroundColor: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: '8px', fontSize: '12px' }} itemStyle={{ color: '#9ca3af' }} />
-                <Area type="monotone" dataKey="agent_uses" stroke="#9ca3af" strokeWidth={2} fillOpacity={1} fill="url(#colorActivity)" />
+                <Tooltip contentStyle={{ backgroundColor: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: '8px', fontSize: '12px' }} itemStyle={{ color: isDark ? "#9ca3af" : "#374151" }} />
+                <Area type="monotone" dataKey="agent_uses" stroke={isDark ? "#9ca3af" : "#4b5563"} strokeWidth={2} fillOpacity={1} fill="url(#colorActivity)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

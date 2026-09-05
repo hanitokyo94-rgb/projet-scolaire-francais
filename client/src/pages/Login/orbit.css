@@ -658,8 +658,7 @@
 
 /* ── Responsive breakpoints ── */
 @media (max-width: 900px), (max-aspect-ratio: 4 / 5) {
-  .orbit-nav,
-  .orbit-pill {
+  .orbit-nav {
     display: none;
   }
   .orbit-mobile-burger,
@@ -667,26 +666,89 @@
   .orbit-mobile-sheet {
     display: flex;
   }
+
+  /* Burger pinned to the edge; the login/user pill sits to its left so both
+     stay reachable without opening the sheet. */
+  .orbit-mobile-burger {
+    right: 4vw;
+    width: 40px;
+    height: 40px;
+  }
+
+  .orbit-user-wrapper {
+    right: calc(4vw + 40px + 10px);
+  }
+
+  .orbit-pill {
+    height: 40px;
+    font-size: 13px;
+    padding: 0 16px;
+  }
+
+  .orbit-user-pill {
+    height: 40px;
+    padding: 4px 10px 4px 5px;
+  }
+
+  .orbit-user-name {
+    display: none;
+  }
+
+  .orbit-brand-mark {
+    left: 4vw;
+    width: 38px;
+    height: 38px;
+  }
 }
 
 @media (max-aspect-ratio: 4 / 5) {
   .orbit-flower {
-    height: min(55dvh, 110vw);
-    top: 25dvh;
+    height: min(52dvh, 104vw);
+    top: 27dvh;
+    left: 50vw;
   }
   .orbit-word {
-    font-size: min(27.5vw, 18dvh);
+    top: 9dvh;
+    font-size: min(26vw, 17dvh);
+  }
+  /* Stack the corner copy: side-by-side lines collide on a narrow screen. */
+  .orbit-support-copy {
+    font-size: clamp(11px, 3vw, 15px);
+    line-height: 1.4;
   }
   .orbit-support-copy--left,
   .orbit-support-copy--right {
     position: absolute;
-    bottom: 3dvh;
-    font-size: clamp(12px, 3.2vw, 16px);
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 5vw;
+    transform: none;
+    text-align: center;
+  }
+  .orbit-support-copy--left {
+    bottom: 11dvh;
   }
   .orbit-support-copy--right {
-    left: auto;
-    right: 4vw;
-    text-align: right;
+    bottom: 3dvh;
+  }
+}
+
+/* Landscape phones only — the max-width keeps short desktop windows out, so a
+   PC never picks this up. The flower and wordmark are sized off dvh and
+   overflow badly at this height. */
+@media (max-height: 520px) and (max-width: 900px) and (orientation: landscape) {
+  .orbit-word {
+    top: 8dvh;
+    font-size: min(14vw, 30dvh);
+  }
+  .orbit-flower {
+    height: min(62dvh, 42vw);
+    top: 34dvh;
+  }
+  .orbit-support-copy {
+    display: none;
   }
 }
 

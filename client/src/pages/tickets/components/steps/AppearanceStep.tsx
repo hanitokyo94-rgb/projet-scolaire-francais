@@ -95,7 +95,7 @@ const TICKET_TEMPLATES: TicketTemplate[] = [
 export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepProps) {
   const { isDark, colors } = useAppTheme();
   const { isAr, _ } = useTranslation();
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
 
   const TYPES = [
     { id: "embed", icon: <Layout className="w-5 h-5" />, label: "Container V2" },
@@ -106,7 +106,7 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
   return (
     <>
       <SectionCard title={_("اسم اللوحة", "Panel Name")} description={_("الاسم الذي يظهر في القائمة", "Name shown in the list")}>
-        <Input value={config.name} disabled={readOnly} onChange={(e) => setConfig((c) => ({ ...c, name: e.target.value }))} className={`h-12 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`} />
+        <Input value={config.name} disabled={readOnly} onChange={(e) => setConfig((c) => ({ ...c, name: e.target.value }))} className={`h-12 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`} />
       </SectionCard>
 
       <SectionCard title={_("نوع الرسالة", "Message Type")} description={_("كيف تظهر رسالة اللوحة", "How the panel message appears")}>
@@ -152,7 +152,7 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
       {config.type === "image" && (
         <SectionCard title={_("رابط الصورة", "Image URL")}>
           <div className="flex gap-2">
-            <Input value={config.imageUrl || ""} disabled={readOnly} onChange={(e) => setConfig((c) => ({ ...c, imageUrl: e.target.value }))} className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`} />
+            <Input value={config.imageUrl || ""} disabled={readOnly} onChange={(e) => setConfig((c) => ({ ...c, imageUrl: e.target.value }))} className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`} />
             <ImageUploader guildId={guildId} isInline value={config.imageUrl || ""} onChange={(url) => setConfig((c) => ({ ...c, imageUrl: url }))} category="tickets" className="h-11 w-11" />
           </div>
         </SectionCard>

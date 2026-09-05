@@ -154,7 +154,6 @@ export default function Protection() {
     return (
       <div
         className="min-h-screen flex items-center justify-center p-6"
-        style={{ background: colors.bg }}
       >
         {" "}
         <motion.div

@@ -188,7 +188,7 @@ export default function RollbackServer() {
   };
   if (initialLoading) {
     return (
-      <div className="min-h-screen" style={{ background: colors.bg }}>
+      <div className="min-h-screen">
         {" "}
         <div className="px-4 md:px-6 lg:px-8 py-6">
           <SkeletonListPage />
@@ -199,7 +199,7 @@ export default function RollbackServer() {
   return (
     <div
       className="min-h-screen font-sans selection:bg-white/10"
-      style={{ background: colors.bg, color: colors.text }}
+      style={{ color: colors.text }}
       dir={isAr ? "rtl" : "ltr"}
     >
       {" "}

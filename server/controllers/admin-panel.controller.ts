@@ -21,7 +21,7 @@ export class AdminPanelController {
       username: u?.username,
       globalName: u?.globalName,
       avatar: u?.avatar,
-      isAdmin: true,
+      isAdmin: isGlobalAdmin(callerDiscordId(req)),
     });
   }
 

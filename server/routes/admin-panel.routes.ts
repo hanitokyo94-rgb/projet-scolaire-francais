@@ -23,10 +23,11 @@ import { adminPanelController } from "../controllers/admin-panel.controller.js";
 
 export function registerAdminPanelRoutes(app: Express): void {
   // ── GET /api/admin/me ────────────────────────────────────────────────────
+  // No requireGlobalAdmin here — the controller itself checks isGlobalAdmin
+  // so the client always gets a proper { isAdmin: boolean } response.
   app.get(
     "/api/admin/me",
     requireAuth as any,
-    requireGlobalAdmin as any,
     adminPanelController.getMe
   );
 

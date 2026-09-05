@@ -87,7 +87,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         <h1 
           className={`text-3xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`}
           style={{ 
-            color: "#E8EAED",
+            color: colors.text,
             fontFamily: "'Playfair Display', serif",
             textShadow: "2px 2px 4px rgba(0,0,0,0.3), 0 0 20px rgba(138,180,248,0.2)",
             letterSpacing: "0.02em",
@@ -104,7 +104,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           <h1 
             className={`text-3xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`}
             style={{ 
-              color: "#E8EAED",
+              color: colors.text,
               fontFamily: "'Playfair Display', serif",
               textShadow: "2px 2px 4px rgba(0,0,0,0.3), 0 0 20px rgba(138,180,248,0.2)",
               letterSpacing: "0.02em",
@@ -122,8 +122,8 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           style={{
             background: isDark 
               ? "rgba(255,255,255,0.03)" 
-              : "rgba(255,255,255,0.6)",
-            border: "1px solid rgba(255,255,255,0.18)",
+              : "#ffffff",
+            border: isDark ? "1px solid rgba(255,255,255,0.18)" : "1px solid rgba(0,0,0,0.12)",
             backdropFilter: "blur(40px)",
             WebkitBackdropFilter: "blur(40px)",
             boxShadow: "inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 1px rgba(0,0,0,0.05)",
@@ -132,10 +132,10 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         >
           <div className="relative flex items-start justify-between">
             <div className="space-y-2">
-              <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: "#9AA0A6" }}>
+              <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>
                 {t.balance}
               </p>
-              <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: "#E8EAED" }}>
+              <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.text }}>
                 {accountBalance === null
                   ? <span className="inline-block w-24 h-10 rounded-xl animate-pulse" style={{ background: "rgba(255,255,255,0.1)" }} />
                   : `$${accountBalance.toLocaleString()}`
@@ -156,7 +156,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           {/* Mini Chart */}
           <div className="mt-4 h-8 relative">
             <svg width="100%" height="100%" viewBox="0 0 200 32" className="opacity-30">
-              <polyline points="10,24 40,18 70,20 100,10 130,14 160,8 190,16" fill="none" stroke="#9AA0A6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <polyline points="10,24 40,18 70,20 100,10 130,14 160,8 190,16" fill="none" stroke={isDark ? "#9AA0A6" : "#c0c0c0"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </div>
         </div>
@@ -167,7 +167,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           style={{
             background: isDark 
               ? "rgba(255,255,255,0.03)" 
-              : "rgba(255,255,255,0.6)",
+              : "#ffffff",
             border: "1px solid rgba(255,255,255,0.18)",
             backdropFilter: "blur(40px)",
             WebkitBackdropFilter: "blur(40px)",
@@ -177,13 +177,13 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         >
           <div className="relative flex items-start justify-between">
             <div className="space-y-2">
-              <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: "#9AA0A6" }}>
+              <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>
                 {t.requests}
               </p>
-              <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: "#E8EAED" }}>
+              <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.text }}>
                 {requestsData.today.toLocaleString()}
               </p>
-              <p className={`text-xs ${isAr ? 'text-right' : 'text-left'}`} style={{ color: "#9AA0A6" }}>
+              <p className={`text-xs ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>
                 {requestsData.percentUsed}% of {requestsData.limit.toLocaleString()}
               </p>
             </div>
@@ -217,7 +217,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         style={{
           background: isDark 
             ? "rgba(255,255,255,0.03)" 
-            : "rgba(255,255,255,0.6)",
+            : "#ffffff",
           border: "1px solid rgba(255,255,255,0.18)",
           backdropFilter: "blur(40px)",
           WebkitBackdropFilter: "blur(40px)",

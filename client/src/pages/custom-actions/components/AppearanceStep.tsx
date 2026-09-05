@@ -67,7 +67,7 @@ export function AppearanceStep({
       <div className="rounded-2xl p-5" style={cardStyle}>
         <h3 className="text-sm font-medium">{isAr ? "اسم اللوحة" : "Panel name"}</h3>
         <p className="mt-1 text-xs" style={{ color: colors.sub }}>{isAr ? "مرجع داخلي للأكشن" : "Internal reference for this action"}</p>
-        <Input value={config.name || ""} onChange={(event) => setConfig({ ...config, name: event.target.value })} className={`mt-4 h-12 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`} />
+        <Input value={config.name || ""} onChange={(event) => setConfig({ ...config, name: event.target.value })} className={`mt-4 h-12 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`} />
       </div>
 
       <div className="rounded-2xl p-5" style={cardStyle}>

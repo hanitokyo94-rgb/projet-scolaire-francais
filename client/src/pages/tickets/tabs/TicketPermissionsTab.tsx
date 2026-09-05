@@ -61,7 +61,7 @@ export function TicketPermissionsTab() {
         >
           {" "}
           <SelectTrigger
-            className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}
+            className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
           >
             {" "}
             <SelectValue
@@ -168,7 +168,7 @@ export function TicketPermissionsTab() {
         >
           {" "}
           <SelectTrigger
-            className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}
+            className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
           >
             {" "}
             <SelectValue

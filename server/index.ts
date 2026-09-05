@@ -1,4 +1,8 @@
-// ── OTel tracing MUST be first ────────────────────────────────────────────────
+// ── Load .env FIRST — before any other import that reads env vars ──────
+import dotenv from "dotenv";
+dotenv.config();
+
+// ── OTel tracing MUST be first ──────────────────────────────────────────
 import { initTracing } from "../shared/observability/tracing.js";
 initTracing().catch(() => { /* graceful no-op */ });
 
@@ -169,6 +173,8 @@ const httpServer = createServer(app);
 })();
 
 // ── Security headers (helmet) ─────────────────────────────────────────────────
+const IS_PROD = process.env.NODE_ENV === "production";
+
 (async () => {
   try {
     const helmet = (await import("helmet")).default;
@@ -178,20 +184,39 @@ const httpServer = createServer(app);
         contentSecurityPolicy: {
           directives: {
             defaultSrc: ["'self'"],
-            scriptSrc: ["'self'", "https://cdn.jsdelivr.net", "https://cdn.discordapp.com", "https://www.paypal.com", "https://www.paypalobjects.com"],
+            scriptSrc: [
+              "'self'",
+              "https://cdn.jsdelivr.net",
+              "https://cdn.discordapp.com",
+              "https://www.paypal.com",
+              "https://www.paypalobjects.com",
+              // Vite dev injects inline module scripts (react-refresh preamble,
+              // runtime-error overlay) and react-refresh evaluates generated code.
+              ...(IS_PROD ? [] : ["'unsafe-inline'", "'unsafe-eval'"]),
+            ],
             styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net"],
             fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdn.jsdelivr.net"],
             imgSrc: ["'self'", "data:", "https://cdn.discordapp.com", "https://www.paypalobjects.com", "https://d8j0ntlcm91z4.cloudfront.net", "https://images.higgs.ai", cdnBase].filter(Boolean),
             mediaSrc: ["'self'", "https://cdn.jiro.build", cdnBase].filter(Boolean),
-            connectSrc: ["'self'", "https://www.paypal.com", "https://www.sandbox.paypal.com"],
+            connectSrc: [
+              "'self'",
+              "https://www.paypal.com",
+              "https://www.sandbox.paypal.com",
+              // Vite HMR websocket over plain http origins.
+              ...(IS_PROD ? [] : ["ws:", "wss:"]),
+            ],
             frameSrc: ["https://www.paypal.com", "https://www.sandbox.paypal.com"],
             frameAncestors: ["'none'"],
+            // Never force https upgrades off a plain-http dev origin: the dev
+            // server has no TLS listener, so upgraded requests fail outright.
+            upgradeInsecureRequests: IS_PROD ? [] : null,
           },
         },
-        hsts: { maxAge: 31536000, includeSubDomains: true },
+        hsts: IS_PROD ? { maxAge: 31536000, includeSubDomains: true } : false,
+        originAgentCluster: IS_PROD,
       })
     );
-    getLogger().info("helmet_applied");
+    getLogger().info({ prod: IS_PROD }, "helmet_applied");
   } catch { /* helmet not installed — skip */ }
 })();
 
@@ -201,9 +226,6 @@ import cors from "cors";
 const ALLOWED_ORIGINS = [
   process.env.DASHBOARD_URL,
   process.env.CORS_ORIGIN,
-  // Allow localhost in dev
-  process.env.NODE_ENV !== "production" ? "http://localhost:5173" : undefined,
-  process.env.NODE_ENV !== "production" ? "http://localhost:1096" : undefined,
 ].filter(Boolean) as string[];
 
 app.use(
@@ -211,7 +233,11 @@ app.use(
     origin(origin, callback) {
       // Allow requests with no origin (mobile apps, curl, server-to-server)
       if (!origin) { callback(null, true); return; }
-      if (ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(origin)) {
+      // In dev the app is reached over whatever host the developer typed
+      // (localhost, LAN IP, tunnel). Rejecting the origin here makes the cors
+      // middleware throw, which the error handler turns into a 500 on every
+      // module script and preloaded font — a blank page.
+      if (!IS_PROD || ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(origin)) {
         callback(null, true);
       } else {
         callback(new Error(`CORS: origin ${origin} not allowed`));
@@ -247,20 +273,25 @@ app.use(correlationMiddleware);
 app.use(maintenanceMiddleware);
 app.use(metricsMiddleware);
 app.use((_req, res, next) => {
-  res.setHeader(
-    "Content-Security-Policy",
-    [
-      "default-src 'self'",
-      "script-src 'self' https://cdn.jsdelivr.net https://cdn.discordapp.com",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
-      "img-src 'self' data: https: blob:",
-      "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
-      "connect-src 'self' https://discord.com wss://gateway.discord.gg",
-      "frame-src 'none'",
-      "object-src 'none'",
-      "upgrade-insecure-requests",
-    ].join("; "),
-  );
+  // CSP is owned by the helmet block above. Re-setting it here would clobber
+  // helmet's dev-aware directives and reinstate upgrade-insecure-requests,
+  // which breaks the plain-http dev origin (no TLS listener on this port).
+  if (IS_PROD) {
+    res.setHeader(
+      "Content-Security-Policy",
+      [
+        "default-src 'self'",
+        "script-src 'self' https://cdn.jsdelivr.net https://cdn.discordapp.com",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+        "img-src 'self' data: https: blob:",
+        "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
+        "connect-src 'self' https://discord.com wss://gateway.discord.gg",
+        "frame-src 'none'",
+        "object-src 'none'",
+        "upgrade-insecure-requests",
+      ].join("; "),
+    );
+  }
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("X-XSS-Protection", "0");
@@ -528,7 +559,7 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
 
   const distPublicPath = path.join(process.cwd(), "dist", "public");
   const hasBuild = fs.existsSync(distPublicPath);
-  if (process.env.NODE_ENV === "production" || hasBuild) {
+  if (process.env.NODE_ENV === "production") {
     serveStatic(app);
   } else {
     const { setupVite } = await import("./lib/vite.js");

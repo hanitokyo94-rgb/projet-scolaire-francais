@@ -6,8 +6,8 @@
 @tailwind utilities;
 
 :root {
-  --background: 0 0% 98%;
-  --foreground: 0 0% 12%;
+  --background: 0 0% 100%;
+  --foreground: 0 0% 9%;
 
   --card: 0 0% 100%;
   --card-foreground: 0 0% 12%;
@@ -169,22 +169,17 @@
   }
 }
 
+/* Scrollbars hidden everywhere (pages, sidebar, modals) — scrolling still works,
+   the visual bar is just removed. */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 0;
+  height: 0;
+  display: none;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted));
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground));
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 @layer utilities {

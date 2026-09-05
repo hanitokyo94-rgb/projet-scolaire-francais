@@ -42,7 +42,7 @@ export function ButtonsStep({
     border: `1px solid ${colors.border}`,
   };
   const subColor = { color: colors.sub };
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
   return (
     <div className="space-y-4">
       {" "}
@@ -427,7 +427,7 @@ export function ButtonsStep({
                       >
                         {" "}
                         <SelectTrigger
-                          className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}
+                          className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
                         >
                           {" "}
                           <SelectValue

@@ -28,7 +28,7 @@ export function SelectOption({
   onDelete,
 }: any) {
   const subColor = { color: colors.sub };
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
   return (
     <div
       className="rounded-xl overflow-hidden"
@@ -228,7 +228,7 @@ export function SelectOption({
               >
                 {" "}
                 <SelectTrigger
-                  className={`h-8 rounded-lg text-[10px] ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}
+                  className={`h-8 rounded-lg text-[10px] ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
                 >
                   {" "}
                   <SelectValue

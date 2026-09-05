@@ -64,7 +64,7 @@ export default function TicketPanel({
 
   const cardStyle = { background: colors.card, border: `1px solid ${colors.border}` };
   const subColor = { color: colors.sub };
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
 
   const defaultConfig = () => ({
     name: `Ticket Panel #${panelsCount + 1}`,
@@ -347,7 +347,7 @@ export default function TicketPanel({
                       <h3 className="font-medium text-sm">{isAr ? "اسم اللوحة" : "Panel Name"}</h3>
                       <p className="text-xs" style={subColor}>{isAr ? "الاسم الذي يظهر في القائمة" : "Name shown in the list"}</p>
                     </div>
-                    <Input value={config.name} onChange={(e) => setConfig({ ...config, name: e.target.value })} className={`h-12 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`} />
+                    <Input value={config.name} onChange={(e) => setConfig({ ...config, name: e.target.value })} className={`h-12 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`} />
                   </div>
 
                   {/* Message Type */}
@@ -402,7 +402,7 @@ export default function TicketPanel({
                     <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
                       <h3 className={`font-medium text-sm ${isAr ? "text-right" : "text-left"}`}>{isAr ? "رابط الصورة" : "Image URL"}</h3>
                       <div className="flex gap-2">
-                        <Input value={config.imageUrl || ""} onChange={(e) => setConfig({ ...config, imageUrl: e.target.value })} className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`} />
+                        <Input value={config.imageUrl || ""} onChange={(e) => setConfig({ ...config, imageUrl: e.target.value })} className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`} />
                         <ImageUploader
                               guildId={guildId}
                           isInline
@@ -702,7 +702,7 @@ export default function TicketPanel({
                                 <div className="space-y-1.5">
                                   <Label className="text-[10px]" style={subColor}>{isAr ? "رتبة الدعم" : "Support Role"}</Label>
                                   <Select value={opt.role || ""} onValueChange={(v) => updateOption(i, 'role', v)}>
-                                    <SelectTrigger className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}>
+                                    <SelectTrigger className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}>
                                       <SelectValue placeholder={isAr ? "اختر" : "Select"} />
                                     </SelectTrigger>
                                     <SelectContent style={{ background: colors.card, border: `1px solid ${colors.border}`, color: colors.text }}>
@@ -771,7 +771,7 @@ export default function TicketPanel({
                               <div className="space-y-1.5">
                                 <Label className="text-[10px]" style={subColor}>{isAr ? "الفئة (Category)" : "Category"}</Label>
                                 <Select value={opt.category || ""} onValueChange={(v) => updateOption(i, 'category', v)}>
-                                  <SelectTrigger className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}>
+                                  <SelectTrigger className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}>
                                     <SelectValue placeholder={isAr ? "اختر فئة" : "Select category"} />
                                   </SelectTrigger>
                                   <SelectContent style={{ background: colors.card, border: `1px solid ${colors.border}`, color: colors.text }}>
@@ -1050,7 +1050,7 @@ export default function TicketPanel({
                       </div>
                     </div>
                     <Select onValueChange={(v) => { if (!config.claimRoles?.includes(v)) setConfig({ ...config, claimRoles: [...(config.claimRoles || []), v] }); }}>
-                      <SelectTrigger className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}>
+                      <SelectTrigger className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}>
                         <SelectValue placeholder={isAr ? "أضف رتبة..." : "Add a role..."} />
                       </SelectTrigger>
                       <SelectContent style={{ background: colors.card, border: `1px solid ${colors.border}`, color: colors.text }}>
@@ -1090,7 +1090,7 @@ export default function TicketPanel({
                       </div>
                     </div>
                     <Select onValueChange={(v) => { const cur = config.mentionRoles || []; if (!cur.includes(v)) setConfig({ ...config, mentionRoles: [...cur, v] }); }}>
-                      <SelectTrigger className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}>
+                      <SelectTrigger className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}>
                         <SelectValue placeholder={isAr ? "أضف رتبة..." : "Add a role..."} />
                       </SelectTrigger>
                       <SelectContent style={{ background: colors.card, border: `1px solid ${colors.border}`, color: colors.text }}>
@@ -1181,7 +1181,7 @@ export default function TicketPanel({
                                 <div className="space-y-1.5">
                                   <Label className="text-[10px]" style={subColor}>{isAr ? "الرتبة المعطاة" : "Role to Give"}</Label>
                                   <Select value={reward.roleId || ""} onValueChange={(v) => updateReward(ri, 'roleId', v)}>
-                                    <SelectTrigger className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}>
+                                    <SelectTrigger className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}>
                                       <SelectValue placeholder={isAr ? "اختر رتبة" : "Select role"} />
                                     </SelectTrigger>
                                     <SelectContent style={{ background: colors.card, border: `1px solid ${colors.border}`, color: colors.text }}>
@@ -1323,7 +1323,7 @@ export default function TicketPanel({
                       </div>
                     </div>
                     <Select value={config.feedbackChannel || ""} onValueChange={(v) => setConfig({ ...config, feedbackChannel: v })}>
-                      <SelectTrigger className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}>
+                      <SelectTrigger className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}>
                         <SelectValue placeholder={isAr ? "اختر قناة الفيدباك" : "Select feedback channel"} />
                       </SelectTrigger>
                       <SelectContent style={{ background: colors.card, border: `1px solid ${colors.border}`, color: colors.text }}>
@@ -1412,7 +1412,7 @@ export default function TicketPanel({
                       </div>
                     </div>
                     <Select value={config.targetChannel} onValueChange={(v) => setConfig({ ...config, targetChannel: v })}>
-                      <SelectTrigger className={`h-12 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}>
+                      <SelectTrigger className={`h-12 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}>
                         <SelectValue placeholder={isAr ? "اختر قناة" : "Select channel"} />
                       </SelectTrigger>
                       <SelectContent style={{ background: colors.card, border: `1px solid ${colors.border}`, color: colors.text }}>
@@ -1459,7 +1459,7 @@ export default function TicketPanel({
                       </div>
                     </div>
                     <Select value={config.logChannel || "__none__"} onValueChange={(v) => setConfig({ ...config, logChannel: v === "__none__" ? "" : v })}>
-                      <SelectTrigger className={`h-12 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}>
+                      <SelectTrigger className={`h-12 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}>
                         <SelectValue placeholder={isAr ? "اختر قناة (اختياري)" : "Select channel (optional)"} />
                       </SelectTrigger>
                       <SelectContent style={{ background: colors.card, border: `1px solid ${colors.border}`, color: colors.text }}>

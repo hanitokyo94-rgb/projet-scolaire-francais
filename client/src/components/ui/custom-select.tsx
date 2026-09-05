@@ -97,7 +97,7 @@ export function CustomSelect({
     }
     if (!open) setQuery("");
   }, [open, searchable]);
-  const surfaceHoverBg = isDark ? "rgba(0,0,0,0.2)" : "#f5f5f5";
+  const surfaceHoverBg = isDark ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.05)";
   const surfaceBg = isDark ? "#1c1c1c" : "#ffffff";
   const optionHoverBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
   const brand = isDark ? "#d1d1d6" : "#5f6066";

@@ -41,7 +41,7 @@ export function TicketOptionItem({
     removeQuestion,
   } = useTicketConfig();
   const subColor = { color: colors.sub };
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
   return (
     <div
       className="rounded-2xl overflow-hidden"
@@ -141,7 +141,7 @@ export function TicketOptionItem({
               >
                 {" "}
                 <SelectTrigger
-                  className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}
+                  className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
                 >
                   {" "}
                   <SelectValue placeholder={isAr ? "اختر" : "Select"} />{" "}
@@ -263,7 +263,7 @@ export function TicketOptionItem({
             >
               {" "}
               <SelectTrigger
-                className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}
+                className={`h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
               >
                 {" "}
                 <SelectValue

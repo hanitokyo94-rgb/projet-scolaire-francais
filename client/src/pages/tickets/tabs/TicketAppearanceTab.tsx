@@ -25,7 +25,7 @@ export function TicketAppearanceTab() {
     border: `1px solid ${colors.border}`,
   };
   const subColor = { color: colors.sub };
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-background border-background"}`;
   return (
     <>
       {" "}
@@ -47,7 +47,7 @@ export function TicketAppearanceTab() {
         <Input
           value={config.name}
           onChange={(e) => setConfig({ ...config, name: e.target.value })}
-          className={`h-12 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}
+          className={`h-12 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
         />{" "}
       </div>{" "}
       {/* Message Type */}{" "}
@@ -170,7 +170,7 @@ export function TicketAppearanceTab() {
               onChange={(e) =>
                 setConfig({ ...config, imageUrl: e.target.value })
               }
-              className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}
+              className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
             />{" "}
               <ImageUploader
                 isInline

@@ -35,7 +35,7 @@ export function TicketFeaturesTab() {
     border: `1px solid ${colors.border}`,
   };
   const subColor = { color: colors.sub };
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
   const defaultOpts = DEFAULT_FEATURE_OPTS;
   return (
     <div className="space-y-3">
@@ -312,7 +312,7 @@ export function TicketFeaturesTab() {
         >
           {" "}
           <SelectTrigger
-            className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`}
+            className={`h-11 rounded-xl text-sm ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
           >
             {" "}
             <SelectValue

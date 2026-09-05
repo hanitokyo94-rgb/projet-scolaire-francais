@@ -13,7 +13,7 @@ import type { StepProps } from "./types";
 export function FeaturesStep({ config, setConfig, channels, guildId, readOnly }: StepProps) {
   const { isDark, colors } = useAppTheme();
   const { isAr, _ } = useTranslation();
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
 
   const FEATURES = [
     { id: "transcript", icon: <MessageSquare className="w-[18px] h-[18px]" />, title: _("السجلات", "Transcripts"), desc: _("حفظ سجل المحادثات عند الإغلاق", "Save message logs on close") },

@@ -105,7 +105,7 @@ export function AssistantSettings() {
                 {" "}
                 <Plus className="w-3.5 h-3.5" /> New Chat{" "}
               </button>{" "}
-              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-card-border/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50">
+              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto">
                 {" "}
                 {sessions.length === 0 ? (
                   <p className="text-xs text-muted-foreground text-center py-6">
@@ -218,7 +218,7 @@ export function AssistantSettings() {
                   <X className="w-4 h-4 text-muted-foreground" />{" "}
                 </button>{" "}
               </div>{" "}
-              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-card-border/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500/50">
+              <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto">
                 {" "}
                 {guildPickerGuilds.map((g: any) => (
                   <GuildCard

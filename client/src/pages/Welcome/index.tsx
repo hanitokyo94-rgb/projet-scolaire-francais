@@ -204,7 +204,7 @@ export default function WelcomePage() {
                   rows={2}
                   disabled={readOnly}
                   className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none resize-none transition-all focus:ring-2 focus:ring-ring/20"
-                  style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#f5f5f5", border: `1px solid ${colors.border}`, color: colors.text }}
+                  style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
                   placeholder={_("أهلاً {user} في {server}!", "Welcome {user} to {server}!", "Bienvenue {user} sur {server}!")}
                 />
               </div>

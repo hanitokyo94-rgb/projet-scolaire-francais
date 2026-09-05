@@ -10,9 +10,6 @@ import Credits from "../subscriptions";
 import Settings from "../Settings";
 import ProModal, { isProModalSkipped } from "../pro-page";
 
-const LIGHT = "#F5F5F5";
-const DARK = "#1A1A1A";
-
 export default function DashboardPage() {
   const { guildId } = useParams<{ guildId?: string }>();
   const [location] = useLocation();
@@ -20,23 +17,6 @@ export default function DashboardPage() {
   const [agentData, setAgentData] = useState<any>(null);
   const [serverData, setServerData] = useState<any>(null);
   const [showProModal, setShowProModal] = useState(false);
-  const [pageBg, setPageBg] = useState(() => {
-    const saved = localStorage.getItem("app-theme");
-    return saved === null || saved === "dark" ? "#111111" : LIGHT;
-  });
-  const [pageText, setPageText] = useState(() => {
-    const saved = localStorage.getItem("app-theme");
-    return saved === null || saved === "dark" ? "#F5F5F5" : DARK;
-  });
-
-  useEffect(() => {
-    const handler = (e: any) => {
-      if (e.detail?.theme === "dark") { setPageBg("#111111"); setPageText("#F5F5F5"); }
-      else { setPageBg(LIGHT); setPageText(DARK); }
-    };
-    window.addEventListener("app-theme-change", handler as EventListener);
-    return () => window.removeEventListener("app-theme-change", handler as EventListener);
-  }, []);
 
   useEffect(() => {
     const session = getSession();
@@ -80,9 +60,8 @@ export default function DashboardPage() {
         <ProModal lang={lang} onClose={() => setShowProModal(false)} />
       )}
       <div
-        className="flex flex-col gap-8 p-6 md:p-12 min-h-screen w-full transition-colors duration-700"
+        className="flex flex-col gap-8 p-6 md:p-12 min-h-screen w-full"
         dir={lang === "ar" ? "rtl" : "ltr"}
-        style={{ background: pageBg, color: pageText }}
       >
         <div className="space-y-12">
           {isSettingsPage ? (

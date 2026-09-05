@@ -124,6 +124,13 @@ export default function ServerSetup() {
   });
   const allTiers = tiersQuery.data || [];
 
+  const tierIcons: Record<string, string> = {
+    lite: "/tiers/tier-lite.png",
+    standard: "/tiers/tier-standard.png",
+    pro: "/tiers/tier-pro.png",
+    ultra: "/tiers/tier-ultra.png",
+  };
+
   const plansQuery = useQuery<any>({
     queryKey: ["/api/billing/plans"],
     queryFn: async () => {
@@ -256,7 +263,7 @@ export default function ServerSetup() {
             className="flex rounded-xl overflow-hidden"
             style={{
               border: `1px solid ${colors.border}`,
-              background: isDark ? "rgba(255,255,255,0.02)" : "#F5F5F5",
+              background: isDark ? "rgba(255,255,255,0.02)" : "#ffffff",
             }}
           >
             {" "}
@@ -385,7 +392,16 @@ export default function ServerSetup() {
               </SelectItem>
               {availableTiers.map((t: any) => (
                 <SelectItem key={t.tier} value={t.tier}>
-                  {t.label || t.tier.toUpperCase()} {isAr ? `(مضاعف الاستهلاك ×${t.multiplier})` : `(Multiplier ×${t.multiplier})`}
+                  <span className="flex items-center gap-2">
+                    {tierIcons[t.tier] && (
+                      <img
+                        src={tierIcons[t.tier]}
+                        alt=""
+                        className="w-5 h-5 object-contain"
+                      />
+                    )}
+                    {t.label || t.tier.toUpperCase()} {isAr ? `(مضاعف الاستهلاك ×${t.multiplier})` : `(Multiplier ×${t.multiplier})`}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>

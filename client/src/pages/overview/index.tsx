@@ -82,13 +82,13 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
   const chartLineColor = isDark ? "#ffffff" : ORANGE;
   const chartLineColor2 = "#10b981";
   const gridColor = isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.05)";
-  const tickColor = isDark ? "rgba(255,255,255,0.3)" : "#888888";
+  const tickColor = isDark ? "rgba(255,255,255,0.3)" : "#4b5563";
   const tooltipBg = isDark ? "#000" : "#fff";
   const tooltipBorder = isDark ? "rgba(255,255,255,0.1)" : colors.border;
   const tooltipColor = isDark ? "#fff" : colors.text;
 
   return (
-    <div className="space-y-12 pb-20">
+    <div className="space-y-12" style={{ background: 'transparent' }}>
       {isDiscordMode && (
         <section className="space-y-4" aria-label={lang === "ar" ? "إحصاءات السيرفر" : "Server analytics"}>
           <div className={`flex items-end justify-between gap-4 ${lang === "ar" ? "text-right" : "text-left"}`}>
@@ -142,8 +142,8 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
             <article
               className="relative min-w-[min(86vw,560px)] snap-start overflow-hidden rounded-[28px] p-6 text-white shadow-[0_18px_60px_rgba(0,0,0,0.24)] md:p-7"
               style={{
-                backgroundImage: "linear-gradient(115deg, rgba(7,7,10,0.94) 4%, rgba(7,7,10,0.56) 56%, rgba(7,7,10,0.08) 100%), url('/assets/overview-hero.jpg')",
-                backgroundSize: "cover",
+                backgroundImage: "linear-gradient(115deg, rgba(7,7,10,0.94) 4%, rgba(7,7,10,0.56) 56%, rgba(7,7,10,0.08) 100%), url('/assets/overview-hero-new.png')",
+                backgroundSize: "100% 100%",
                 backgroundPosition: "center",
               }}
             >
@@ -213,11 +213,11 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
         <div className="glass-card p-6 rounded-3xl space-y-6">
           <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-4 ${lang === "ar" ? "text-right" : "text-left"}`}>
             <div>
-              <h3 className="text-lg font-bold flex items-center gap-2" style={{ color: isDark ? "#E8EAED" : "#202124" }}>
+              <h3 className="text-lg font-bold flex items-center gap-2" style={{ color: colors.text }}>
                 <Sparkles className="w-5 h-5 text-orange-500" />
                 {lang === "ar" ? "🚀 مرشد الإعداد السريع لسيرفرك" : "🚀 Quick Server Onboarding Wizard"}
               </h3>
-              <p className="text-xs mt-1" style={{ color: isDark ? "#9AA0A6" : "#5F6368" }}>
+              <p className="text-xs mt-1" style={{ color: colors.sub }}>
                 {lang === "ar"
                   ? "أهلاً بك! دعنا نساعدك في تهيئة البوت وتشغيله في سيرفرك بخطوات بسيطة."
                   : "Welcome! Let's get the bot fully configured and running in your server."}
@@ -304,13 +304,13 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
                       type="button"
                       onClick={() => setLocation(step.url)}
                       className="font-bold text-sm text-left hover:underline flex items-center gap-1.5 cursor-pointer group-hover:text-orange-400 transition-colors"
-                      style={{ color: isDark ? "#E8EAED" : "#202124", textAlign: lang === "ar" ? "right" : "left" }}
+                      style={{ color: colors.text, textAlign: lang === "ar" ? "right" : "left" }}
                     >
                       <StepIcon className="w-4 h-4 text-orange-500/80" />
                       <span>{lang === "ar" ? step.titleAr : step.titleEn}</span>
                       {lang === "ar" ? <ArrowLeft className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1" /> : <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1" />}
                     </button>
-                    <p className="text-[11px] leading-relaxed" style={{ color: isDark ? "#9AA0A6" : "#5F6368" }}>
+                    <p className="text-[11px] leading-relaxed" style={{ color: colors.sub }}>
                       {lang === "ar" ? step.descAr : step.descEn}
                     </p>
                   </div>

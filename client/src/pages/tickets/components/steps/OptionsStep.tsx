@@ -57,7 +57,7 @@ export function OptionsStep({
   const { isDark, colors } = useAppTheme();
   const { isAr, t } = useTranslation();
   const [expanded, setExpanded] = useState<number | null>(null);
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-gray-50 border-gray-200"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
   const updateOption = (i: number, field: string, value: unknown) =>
     setConfig((c) => ({
       ...c,

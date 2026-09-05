@@ -43,6 +43,7 @@ export async function setupVite(server: Server, app: Express) {
       const clientTemplate = path.resolve(
         __dirname,
         "..",
+        "..",
         "client",
         "index.html",
       );
