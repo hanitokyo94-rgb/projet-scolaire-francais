@@ -13,6 +13,9 @@ export function registerAiAgentRoutes(app: Express) {
   app.delete("/api/ai/conversations/:id", requireAuth, aiAgentController.deleteConversation.bind(aiAgentController));
   
   app.post("/api/ai/agent", requireAuth, agentLimiter, aiAgentController.handleAgentRequest.bind(aiAgentController));
-  
+
   app.get("/api/ai/models", requireAuth, aiAgentController.getModels.bind(aiAgentController));
+
+  app.get("/api/ai/checkpoints/:id", requireAuth, aiAgentController.listCheckpoints.bind(aiAgentController));
+  app.post("/api/ai/checkpoints/:id/:checkpointId/restore", requireAuth, aiAgentController.restoreCheckpoint.bind(aiAgentController));
 }

@@ -1,11 +1,12 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { User } from "lucide-react";
 import { useChat } from "./chat-context";
 import { StreamdownRenderer } from "../streamdown-renderer";
 import droxLogo from "../../pages/drox.png";
-import { userAvatarUrl } from "./chat-utils";
+import { userAvatarUrl, getToken } from "./chat-utils";
 import { ChainOfThought, ThinkingDots } from "./ChainOfThought";
+import { Checkpoint, CheckpointIcon, CheckpointTrigger } from "../ai-elements/checkpoint";
 
 export function ChatMessagesList({
   setInput,
@@ -14,9 +15,32 @@ export function ChatMessagesList({
   setInput: React.Dispatch<React.SetStateAction<string>>;
   inputRef: React.RefObject<HTMLInputElement>;
 }) {
-  const { messages, current, isGenerating, thinkingRound } = useChat();
+  const { messages, current, isGenerating, thinkingRound, currentId } = useChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const userAvatar = userAvatarUrl();
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [restoredIds, setRestoredIds] = useState<Set<string>>(new Set());
+
+  const restoreCheckpoint = async (checkpointId: string, msgId: string) => {
+    if (!currentId || restoringId) return;
+    setRestoringId(checkpointId);
+    try {
+      const token = getToken();
+      const res = await fetch(`/api/ai/checkpoints/${currentId}/${checkpointId}/restore`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        setRestoredIds((prev) => new Set(prev).add(checkpointId));
+      }
+    } catch {
+      // keep silent — the chat stays usable either way
+    } finally {
+      setRestoringId(null);
+    }
+  };
+
+  const isAr = typeof window !== "undefined" && localStorage.getItem("ui-lang") === "ar";
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, thinkingRound, isGenerating]);
@@ -115,6 +139,23 @@ export function ChatMessagesList({
               )}{" "}
             </div>{" "}
           </div>{" "}
+          {/* Checkpoint marker — shown when this assistant message triggered a settings snapshot */}
+          {msg.role === "assistant" && msg.checkpointId && (
+            <Checkpoint className="mt-1 mb-0.5">
+              <CheckpointIcon />
+              <CheckpointTrigger
+                onClick={() => restoreCheckpoint(msg.checkpointId!, msg.id)}
+                disabled={restoringId === msg.checkpointId}
+                tooltip={isAr ? "استعادة إعدادات السيرفر لهذه النقطة" : "Restore server settings to this checkpoint"}
+              >
+                {restoringId === msg.checkpointId
+                  ? isAr ? "جارٍ الاستعادة..." : "Restoring..."
+                  : restoredIds.has(msg.checkpointId)
+                    ? isAr ? "تمت الاستعادة ✓" : "Restored ✓"
+                    : isAr ? "استعادة النقطة" : "Restore checkpoint"}
+              </CheckpointTrigger>
+            </Checkpoint>
+          )}
         </div>
       ))}{" "}
       <div ref={messagesEndRef} />{" "}

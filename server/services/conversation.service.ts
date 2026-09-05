@@ -101,12 +101,13 @@ export class ConversationService {
     await repos.aiConversationRepo.addMessage(conversationId, userMsg);
   }
 
-  public async addAssistantMessageAndUpdateMetadata(conversationId: string, reply: string, steps: any[], message: string): Promise<string | undefined> {
+  public async addAssistantMessageAndUpdateMetadata(conversationId: string, reply: string, steps: any[], message: string, checkpointId?: string): Promise<string | undefined> {
     const assistantMsg = {
       id: `assistant_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       role: "assistant",
       content: reply,
       steps,
+      ...(checkpointId ? { checkpointId, checkpointAt: new Date().toISOString() } : {}),
       createdAt: new Date(),
     };
     await repos.aiConversationRepo.addMessage(conversationId, assistantMsg);

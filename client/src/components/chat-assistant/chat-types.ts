@@ -11,6 +11,8 @@ export interface Message {
   content: string;
   steps: StepEvent[];
   error?: string;
+  checkpointId?: string;
+  checkpointAt?: string;
 }
 
 export interface ChatSession {
@@ -24,8 +26,10 @@ export interface ChatSession {
   messages: Message[];
 }
 
+import { StreamEvent } from "./chat-types";
+
 export interface StreamEvent {
-  type: "thinking" | "step" | "tool_result" | "token" | "summary" | "round_done" | "error" | "done" | "question_flow";
+  type: "thinking" | "step" | "tool_result" | "token" | "summary" | "round_done" | "error" | "done" | "question_flow" | "checkpoint";
   content?: string;
   fn?: string;
   round?: number;
@@ -33,4 +37,7 @@ export interface StreamEvent {
   success?: boolean;
   error?: string;
   data?: any;
+  checkpointId?: string;
+  timestamp?: string;
+  messageCount?: number;
 }

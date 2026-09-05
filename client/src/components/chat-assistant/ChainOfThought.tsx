@@ -102,14 +102,14 @@ export function ChainOfThought({
     <BaseChainOfThought
       open={isOpen}
       onOpenChange={handleOpenChange}
-      className={className || "mb-3 border-[#3C4043]/70 bg-[#1A1B1E]/60"}
+      className={className || "mb-3 border-card-border/60 bg-card/50"}
     >
       <ChainOfThoughtHeader
         icon={Brain}
         className="text-[11px] py-2 px-3 hover:bg-white/[0.04]"
       >
         <div className="flex items-center justify-between w-full pr-2">
-          <span className="font-medium text-[#9AA0A6]">
+          <span className="font-medium text-muted-foreground">
             {isThinking && stepList.length === 0 ? currentThinkingLabel : headerTitle}
           </span>
           {total > 0 && (
@@ -123,7 +123,7 @@ export function ChainOfThought({
       <ChainOfThoughtContent className="px-3 pb-3 pt-1 space-y-2">
         {/* Thinking row if active and no steps yet */}
         {isThinking && stepList.length === 0 && (
-          <div className="flex items-center gap-2 text-xs text-[#9AA0A6] italic py-1">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground italic py-1">
             <ThinkingDots />
             <span>{currentThinkingLabel}</span>
           </div>
@@ -150,7 +150,7 @@ export function ChainOfThought({
 
         {/* Trailing thinking pulse if still running after some steps */}
         {isThinking && stepList.length > 0 && (
-          <div className="flex items-center gap-2 text-[11px] text-[#9AA0A6] italic pt-1 pl-1">
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground italic pt-1 pl-1">
             <Loader2 className="w-3 h-3 animate-spin text-primary shrink-0" />
             <span>{currentThinkingLabel}</span>
           </div>
@@ -167,7 +167,7 @@ export function ThinkingDots() {
       {[0, 1, 2].map((i) => (
         <motion.span
           key={i}
-          className="w-[4px] h-[4px] rounded-full bg-[#8AB4F8]"
+          className="w-[4px] h-[4px] rounded-full bg-primary"
           animate={{ opacity: [0.2, 0.9, 0.2], scale: [0.8, 1.15, 0.8] }}
           transition={{
             duration: 1.1,

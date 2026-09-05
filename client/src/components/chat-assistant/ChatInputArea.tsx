@@ -223,7 +223,7 @@ export function ChatInputArea({
   };
 
   return (
-    <div className="px-4 py-3 border-t border-[#3C4043] shrink-0">
+    <div className="px-4 py-3 border-t border-card-border/40 shrink-0">
       <AIPromptInput
         onSubmit={handleAISubmit}
         placeholder={guildId ? "Ask AI to manage your server..." : "Select a server first..."}
@@ -232,7 +232,7 @@ export function ChatInputArea({
       
       {/* Footer */}
       <div className="flex items-center justify-between mt-3 px-1">
-        <div className="flex items-center gap-1.5 text-[11px] text-[#9AA0A6]">
+        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
           {userAvatar ? (
             <img src={userAvatar} alt="" className="w-4 h-4 rounded-full" />
           ) : (
@@ -241,7 +241,7 @@ export function ChatInputArea({
           <span>{sessionUser?.username || "Dorx AI"}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-[#9AA0A6]/50">
+          <span className="text-[11px] text-muted-foreground/50">
             Type # @ for mentions
           </span>
           <button
@@ -255,7 +255,7 @@ export function ChatInputArea({
                 setGuildPickerGuilds(cached);
               }
             }}
-            className="text-[11px] text-[#8AB4F8] hover:text-[#AECBFA] transition-colors"
+            className="text-[11px] text-primary hover:opacity-80 transition-colors"
           >
             Switch server
           </button>

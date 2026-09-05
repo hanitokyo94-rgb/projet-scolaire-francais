@@ -5,6 +5,8 @@ import { getDiscordToken, getSessionUser, fetchUserGuilds } from "../lib/auth.js
 import { getEnv } from "../../shared/config/env.js";
 import { aiAgentService } from "../services/ai-agent.service.js";
 import { conversationService } from "../services/conversation.service.js";
+import { checkpointService } from "../services/checkpoint.service.js";
+import { auditGuildAction } from "../lib/audit.js";
 
 const agentLimiter = { windowMs: 60_000, maxRequests: 20, keyPrefix: "ai-agent" }; // imported properly later if needed, assuming handled in route.
 
@@ -159,6 +161,47 @@ export class AiAgentController extends BaseController {
   public getModels(_req: Request, res: Response) {
     const env = getEnv();
     res.json({ models: [{ id: env.AI_MODEL, name: "GPT-5.4 Nano", provider: "KTAI" }], defaultModel: env.AI_MODEL });
+  }
+
+  public async listCheckpoints(req: Request, res: Response) {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "Unauthorized" });
+    const token = auth.split(" ")[1];
+    const user = await getSessionUser(token);
+    if (!user) return res.status(401).json({ error: "Unauthorized" });
+
+    const { id } = req.params;
+    try {
+      const conv = await conversationService.getConversation(id, user.discordId);
+      if (!conv) return res.status(404).json({ error: "Conversation not found" });
+      res.json(await checkpointService.listCheckpoints(id));
+    } catch (e: any) {
+      if (e.message === "Forbidden") return res.status(403).json({ error: "Forbidden" });
+      res.status(500).json({ error: e.message });
+    }
+  }
+
+  public async restoreCheckpoint(req: Request, res: Response) {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "Unauthorized" });
+    const token = auth.split(" ")[1];
+    const user = await getSessionUser(token);
+    if (!user) return res.status(401).json({ error: "Unauthorized" });
+
+    const { id, checkpointId } = req.params;
+    try {
+      const conv = await conversationService.getConversation(id, user.discordId);
+      if (!conv) return res.status(404).json({ error: "Conversation not found" });
+      const restored = await checkpointService.restoreCheckpoint(id, checkpointId);
+      if (!restored) return res.status(404).json({ error: "Checkpoint not found" });
+      try {
+        await auditGuildAction(req, conv.guildId, "AI checkpoint restored", { conversationId: id, checkpointId });
+      } catch {}
+      res.json({ success: true, message: "Server settings restored to checkpoint" });
+    } catch (e: any) {
+      if (e.message === "Forbidden") return res.status(403).json({ error: "Forbidden" });
+      res.status(500).json({ error: e.message });
+    }
   }
 }
 

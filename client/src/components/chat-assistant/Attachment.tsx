@@ -94,7 +94,7 @@ export function Attachment({
     >
       {isImage && previewUrl ? (
         // Image Preview
-        <div className={`relative overflow-hidden rounded-xl border border-[#3C4043] bg-[#303134] ${variant === "grid" ? "aspect-square" : ""}`}>
+        <div className={`relative overflow-hidden rounded-xl border border-card-border/50 bg-card ${variant === "grid" ? "aspect-square" : ""}`}>
           <img 
             src={previewUrl} 
             alt={label}
@@ -113,13 +113,13 @@ export function Attachment({
         </div>
       ) : (
         // File Card
-        <div className={`flex items-center gap-3 p-3 rounded-xl border border-[#3C4043] bg-[#303134] hover:bg-[#3C4043] transition-colors ${variant === "inline" ? "w-auto" : "w-full"}`}>
-          <div className="w-10 h-10 rounded-lg bg-[#8AB4F8]/10 flex items-center justify-center text-[#8AB4F8]">
+        <div className={`flex items-center gap-3 p-3 rounded-xl border border-card-border/50 bg-card hover:bg-muted/60 transition-colors ${variant === "inline" ? "w-auto" : "w-full"}`}>
+          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
             <CategoryIcon category={category} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm text-white truncate">{label}</p>
-            {fileSize && <p className="text-xs text-[#9AA0A6]">{fileSize}</p>}
+            {fileSize && <p className="text-xs text-muted-foreground">{fileSize}</p>}
           </div>
         </div>
       )}
@@ -274,8 +274,8 @@ export function AttachmentUploader({
         onClick={() => inputRef.current?.click()}
         className={`p-2 rounded-full transition-all ${
           isDragging 
-            ? "bg-[#8AB4F8] text-white scale-110" 
-            : "bg-[#303134] text-[#9AA0A6] hover:bg-[#3C4043] hover:text-[#E8EAED]"
+            ? "bg-primary text-primary-foreground scale-110" 
+            : "bg-card text-muted-foreground hover:bg-muted/70 hover:text-foreground"
         }`}
       >
         <Paperclip className="w-4 h-4" />

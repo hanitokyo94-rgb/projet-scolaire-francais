@@ -64,7 +64,7 @@ function AttachmentPreviewItem({ attachment, onRemove }: { attachment: Attachmen
       className="relative group"
     >
       {isImage && attachment.url ? (
-        <div className="w-20 h-20 rounded-xl overflow-hidden border border-[#3C4043] bg-[#303134]">
+        <div className="w-20 h-20 rounded-xl overflow-hidden border border-card-border/50 bg-card">
           <img 
             src={attachment.url} 
             alt={attachment.name}
@@ -78,19 +78,19 @@ function AttachmentPreviewItem({ attachment, onRemove }: { attachment: Attachmen
           </button>
         </div>
       ) : (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[#3C4043] bg-[#303134] hover:bg-[#3C4043] transition-colors">
-          <div className="w-8 h-8 rounded-lg bg-[#8AB4F8]/10 flex items-center justify-center text-[#8AB4F8]">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-card-border/50 bg-card hover:bg-muted/60 transition-colors">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
             <CategoryIcon category={category} size={14} />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs text-white truncate max-w-[100px]">{attachment.name}</p>
-            <p className="text-[10px] text-[#9AA0A6]">{formatFileSize(attachment.size)}</p>
+            <p className="text-xs text-foreground truncate max-w-[100px]">{attachment.name}</p>
+            <p className="text-[10px] text-muted-foreground">{formatFileSize(attachment.size)}</p>
           </div>
           <button
             onClick={onRemove}
-            className="p-1 rounded-full hover:bg-[#8AB4F8]/20 transition-colors"
+            className="p-1 rounded-full hover:bg-primary/20 transition-colors"
           >
-            <X size={12} className="text-[#9AA0A6]" />
+            <X size={12} className="text-muted-foreground" />
           </button>
         </div>
       )}
@@ -119,11 +119,11 @@ function ModelSelector({
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#303134] border border-[#3C4043] hover:bg-[#3C4043] transition-colors text-xs text-[#E8EAED]"
+        className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-card-border/50 hover:bg-muted/60 transition-colors text-xs text-foreground"
       >
-        <Sparkles size={12} className="text-[#8AB4F8]" />
+        <Sparkles size={12} className="text-primary" />
         <span>{selected?.name || "Select Model"}</span>
-        <ChevronDown size={12} className={`text-[#9AA0A6] transition-transform ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown size={12} className={`text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
       <AnimatePresence>
@@ -135,10 +135,10 @@ function ModelSelector({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="absolute bottom-full left-0 mb-2 w-64 bg-[#202124] border border-[#3C4043] rounded-2xl shadow-2xl overflow-hidden z-[500]"
+              className="absolute bottom-full left-0 mb-2 w-64 bg-popover border border-card-border/50 rounded-2xl shadow-2xl overflow-hidden z-[500]"
             >
-              <div className="p-2 border-b border-[#3C4043]">
-                <p className="text-[10px] font-medium text-[#9AA0A6] uppercase tracking-wider px-2">
+              <div className="p-2 border-b border-card-border/40">
+                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-2">
                   Select Model
                 </p>
               </div>
@@ -152,14 +152,14 @@ function ModelSelector({
                     }}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
                       value === model.id 
-                        ? "bg-[#8AB4F8]/10 text-[#8AB4F8]" 
-                        : "text-[#E8EAED] hover:bg-[#3C4043]"
+                        ? "bg-primary/10 text-primary" 
+                        : "text-foreground hover:bg-muted/60"
                     }`}
                   >
-                    <Sparkles size={14} className={value === model.id ? "text-[#8AB4F8]" : "text-[#9AA0A6]"} />
+                    <Sparkles size={14} className={value === model.id ? "text-primary" : "text-muted-foreground"} />
                     <div className="text-left">
                       <p className="text-sm font-medium">{model.name}</p>
-                      <p className="text-[10px] text-[#9AA0A6]">{model.provider}</p>
+                      <p className="text-[10px] text-muted-foreground">{model.provider}</p>
                     </div>
                   </button>
                 ))}
@@ -180,7 +180,7 @@ function ActionMenu({ onAddFile, onAddImage }: { onAddFile: () => void; onAddIma
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 rounded-full hover:bg-[#3C4043] transition-colors text-[#9AA0A6] hover:text-[#E8EAED]"
+        className="p-2 rounded-full hover:bg-muted/60 transition-colors text-muted-foreground hover:text-foreground"
       >
         <MoreHorizontal size={18} />
       </button>
@@ -194,7 +194,7 @@ function ActionMenu({ onAddFile, onAddImage }: { onAddFile: () => void; onAddIma
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="absolute bottom-full left-0 mb-2 w-48 bg-[#202124] border border-[#3C4043] rounded-2xl shadow-2xl overflow-hidden z-[500]"
+              className="absolute bottom-full left-0 mb-2 w-48 bg-popover border border-card-border/50 rounded-2xl shadow-2xl overflow-hidden z-[500]"
             >
               <div className="p-1">
                 <button
@@ -202,7 +202,7 @@ function ActionMenu({ onAddFile, onAddImage }: { onAddFile: () => void; onAddIma
                     onAddFile();
                     setIsOpen(false);
                   }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#E8EAED] hover:bg-[#3C4043] transition-colors"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-foreground hover:bg-muted/60 transition-colors"
                 >
                   <Paperclip size={14} />
                   <span className="text-sm">Add File</span>
@@ -212,7 +212,7 @@ function ActionMenu({ onAddFile, onAddImage }: { onAddFile: () => void; onAddIma
                     onAddImage();
                     setIsOpen(false);
                   }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#E8EAED] hover:bg-[#3C4043] transition-colors"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-foreground hover:bg-muted/60 transition-colors"
                 >
                   <Image size={14} />
                   <span className="text-sm">Add Image</span>
@@ -310,10 +310,10 @@ export function AIPromptInput({
 
       {/* Input Container - Minimal */}
       <div className="relative">
-        <div className={`flex items-end gap-2 bg-[#2A2A2A] border rounded-2xl px-3 py-2.5 transition-all duration-200 ${
+        <div className={`flex items-end gap-2 bg-card border rounded-2xl px-3 py-2.5 transition-all duration-200 ${
           isFocused 
-            ? "border-[#4A4A4A]" 
-            : "border-[#3A3A3A]"
+            ? "border-card-border" 
+            : "border-card-border/50"
         }`}>
           {/* Textarea */}
           <textarea
@@ -326,7 +326,7 @@ export function AIPromptInput({
             placeholder={placeholder}
             rows={1}
             disabled={disabled}
-            className="flex-1 bg-transparent text-sm text-[#E8EAED] placeholder-[#6A6A6A] resize-none outline-none min-h-[20px] max-h-[100px] disabled:opacity-50"
+            className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/70 resize-none outline-none min-h-[20px] max-h-[100px] disabled:opacity-50"
             style={{ lineHeight: "1.4" }}
           />
 
@@ -334,7 +334,7 @@ export function AIPromptInput({
           <div className="flex items-center gap-0.5 shrink-0">
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="p-1.5 rounded-lg hover:bg-[#3A3A3A] transition-colors text-[#6A6A6A] hover:text-[#9AA0A6]"
+              className="p-1.5 rounded-lg hover:bg-muted/60 transition-colors text-muted-foreground/70 hover:text-muted-foreground"
               disabled={disabled}
             >
               <Paperclip size={16} />
@@ -342,7 +342,7 @@ export function AIPromptInput({
             <button
               onClick={handleSubmit}
               disabled={(!value.trim() && attachments.length === 0) || disabled}
-              className="p-1.5 rounded-lg bg-[#3A3A3A] text-[#9AA0A6] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#4A4A4A] transition-all"
+              className="p-1.5 rounded-lg bg-muted text-muted-foreground disabled:opacity-30 disabled:cursor-not-allowed hover:bg-primary hover:text-primary-foreground transition-all"
             >
               <Send size={16} />
             </button>

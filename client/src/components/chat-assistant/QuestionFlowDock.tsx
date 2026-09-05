@@ -133,24 +133,24 @@ export function QuestionFlowDock({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.98 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="mx-3 mb-2 rounded-2xl border border-[#3C4043] bg-[#202124] shadow-2xl overflow-hidden text-[#E8EAED] z-20"
+      className="mx-3 mb-2 rounded-2xl border border-card-border/50 bg-card shadow-2xl overflow-hidden text-foreground z-20"
       dir={isArabic ? "rtl" : "ltr"}
     >
       {/* ── Header ── */}
       <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
         <div className="min-w-0 pr-2">
-          <h3 className="text-sm font-semibold text-white tracking-wide truncate">
+          <h3 className="text-sm font-semibold text-foreground tracking-wide truncate">
             {currentStep.title}
           </h3>
           {currentStep.description && (
-            <p className="text-xs text-[#9AA0A6] mt-0.5 truncate">
+            <p className="text-xs text-muted-foreground mt-0.5 truncate">
               {currentStep.description}
             </p>
           )}
         </div>
         <button
           onClick={onDismiss}
-          className="p-1 rounded-lg text-[#9AA0A6] hover:text-white hover:bg-white/10 transition-colors shrink-0"
+          className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors shrink-0"
           title={isArabic ? "إغلاق" : "Close"}
         >
           <X className="w-4 h-4" />
@@ -165,10 +165,10 @@ export function QuestionFlowDock({
               key={i}
               className={`h-1 rounded-full transition-all duration-300 ${
                 i === currentStepIdx
-                  ? "w-6 bg-[#8AB4F8]"
+                  ? "w-6 bg-primary"
                   : i < currentStepIdx
-                  ? "w-2 bg-[#8AB4F8]/50"
-                  : "w-2 bg-[#3C4043]"
+                  ? "w-2 bg-primary/50"
+                  : "w-2 bg-muted"
               }`}
             />
           ))}
@@ -186,16 +186,16 @@ export function QuestionFlowDock({
               onMouseEnter={() => setSelectedIndex(idx)}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border text-left transition-all ${
                 isSelected
-                  ? "border-[#8AB4F8] bg-[#8AB4F8]/10 text-white shadow-sm shadow-[#8AB4F8]/10"
-                  : "border-[#3C4043]/50 bg-white/[0.02] hover:bg-white/[0.05] hover:border-[#5F6368] text-[#E8EAED]"
+                  ? "border-primary bg-primary/10 text-foreground shadow-sm"
+                  : "border-card-border/40 bg-muted/20 hover:bg-muted/50 hover:border-card-border text-foreground"
               }`}
             >
               {/* Number Pill */}
               <span
                 className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-medium font-mono shrink-0 transition-colors ${
                   isSelected
-                    ? "bg-[#8AB4F8] text-[#202124] font-semibold"
-                    : "bg-white/10 text-[#9AA0A6]"
+                    ? "bg-primary text-primary-foreground font-semibold"
+                    : "bg-muted text-muted-foreground"
                 }`}
               >
                 {idx + 1}
@@ -207,7 +207,7 @@ export function QuestionFlowDock({
                   {opt.label}
                 </div>
                 {opt.description && (
-                  <div className="text-[11px] text-[#9AA0A6] leading-tight truncate">
+                  <div className="text-[11px] text-muted-foreground leading-tight truncate">
                     {opt.description}
                   </div>
                 )}
@@ -227,24 +227,24 @@ export function QuestionFlowDock({
                 onChange={(e) => setCustomText(e.target.value)}
                 placeholder={isArabic ? "اكتب إجابتك هنا..." : "Type your answer here..."}
                 autoFocus
-                className="flex-1 px-3 py-1.5 rounded-xl bg-black/30 border border-[#8AB4F8] text-xs text-white placeholder-[#5F6368] focus:outline-none"
+                className="flex-1 px-3 py-1.5 rounded-xl bg-muted/40 border border-primary text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!customText.trim()}
-                className="px-3 py-1.5 rounded-xl bg-[#8AB4F8] text-[#202124] text-xs font-medium hover:bg-[#AECBFA] disabled:opacity-40 transition-colors"
+                className="px-3 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-medium hover:opacity-80 disabled:opacity-40 transition-colors"
               >
                 {isArabic ? "إرسال" : "Submit"}
               </button>
             </form>
           ) : (
-            <div className="flex items-center justify-between px-2 py-1.5 text-xs text-[#9AA0A6]">
+            <div className="flex items-center justify-between px-2 py-1.5 text-xs text-muted-foreground">
               <button
                 onClick={() => {
                   setIsEditingCustom(true);
                   setTimeout(() => customInputRef.current?.focus(), 50);
                 }}
-                className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer"
+                className="flex items-center gap-2 hover:text-foreground transition-colors cursor-pointer"
               >
                 <PenLine className="w-3.5 h-3.5" />
                 <span>{isArabic ? "شيء آخر..." : "Something else"}</span>
@@ -252,7 +252,7 @@ export function QuestionFlowDock({
 
               <button
                 onClick={onDismiss}
-                className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] hover:text-white transition-colors text-[11px]"
+                className="px-2.5 py-1 rounded-lg bg-muted/40 hover:bg-muted/70 hover:text-foreground transition-colors text-[11px]"
               >
                 {isArabic ? "تخطي" : "Skip"}
               </button>
@@ -262,7 +262,7 @@ export function QuestionFlowDock({
       </div>
 
       {/* ── Footer Navigation Hints ── */}
-      <div className="px-4 py-2 bg-black/20 border-t border-[#3C4043]/40 flex items-center justify-between text-[11px] text-[#9AA0A6]">
+      <div className="px-4 py-2 bg-muted/30 border-t border-card-border/30 flex items-center justify-between text-[11px] text-muted-foreground">
         <div className="flex items-center gap-1.5">
           <span>↑ ↓ {isArabic ? "للتنقل" : "to navigate"}</span>
           <span>·</span>

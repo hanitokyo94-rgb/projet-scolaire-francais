@@ -59,7 +59,7 @@ export function useChatStream({
       const res = await fetch("/api/ai/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message: sentInput, guildId: gId, guildName: currentGuild?.name || "", stream: true, conversationId: resolvedActiveId }),
+        body: JSON.stringify({ message: textToSend, guildId: gId, guildName: currentGuild?.name || "", stream: true, conversationId: resolvedActiveId }),
       });
 
       if (!res.ok) throw new Error(res.status === 401 ? "Session expired" : `Error ${res.status}`);
@@ -84,8 +84,23 @@ export function useChatStream({
             if (ev.type === "done") continue;
             if (ev.type === "error") throw new Error(ev.content || "AI error");
             if (ev.type === "thinking") setThinkingRound(ev.round ?? null);
-            if (ev.type === "question_flow" && ev.data) {
-              setActiveQuestionFlow?.(ev.data);
+            if (ev.type === "checkpoint" && ev.checkpointId) {
+              const cp = {
+                id: ev.checkpointId,
+                timestamp: ev.timestamp ?? new Date().toISOString(),
+                messageCount: ev.messageCount ?? 0,
+              };
+              setSessions((prev) =>
+                prev.map((s) => {
+                  if (s.id !== resolvedActiveId) return s;
+                  const msgs = [...s.messages];
+                  const idx = msgs.findIndex((m) => m.role === "assistant");
+                  if (idx !== -1) {
+                    msgs[idx] = { ...msgs[idx], checkpointId: cp.id, checkpointAt: cp.timestamp };
+                  }
+                  return { ...s, messages: msgs };
+                })
+              );
             }
             if (ev.type === "title_update" && ev.title) {
               setSessions((prev) =>
@@ -127,10 +142,17 @@ export function useChatStream({
                     }
                   }
                   if (idx !== -1) {
-                    const steps = msgs[idx].steps.map((step) =>
-                      step.fn === ev.fn ? { ...step, status: (ev.success ? "done" : "error") as "done" | "error", error: ev.error, label: ev.content || step.label } : step
-                    );
-                    msgs[idx] = { ...msgs[idx], steps };
+                    const updated: Message = {
+                      ...msgs[idx],
+                      steps: msgs[idx].steps.map((step) =>
+                        step.fn === ev.fn ? { ...step, status: (ev.success ? "done" : "error") as "done" | "error", error: ev.error, label: ev.content || step.label } : step
+                      ),
+                    };
+                    if (ev.checkpointId) {
+                      updated.checkpointId = ev.checkpointId;
+                      updated.checkpointAt = ev.timestamp;
+                    }
+                    msgs[idx] = updated;
                   }
                   return { ...s, messages: msgs };
                 })

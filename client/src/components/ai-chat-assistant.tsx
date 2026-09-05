@@ -125,9 +125,9 @@ function AiChatAssistantContent({
               initial={{ width: "auto" }}
               animate={{ width: "auto" }}
               onClick={toggleOpen}
-              className="cursor-pointer flex items-center gap-2 bg-[#2A2A2A] rounded-full px-4 py-2.5 border border-[#3A3A3A] hover:border-[#4A4A4A] transition-all"
+              className="cursor-pointer flex items-center gap-2 bg-card rounded-full px-4 py-2.5 border border-card-border/60 hover:border-card-border transition-all"
             >
-              <Sparkles className="w-4 h-4 text-[#9AA0A6] shrink-0" />
+              <Sparkles className="w-4 h-4 text-muted-foreground shrink-0" />
               <AnimatePresence mode="wait">
                 <motion.span
                   key={flipIdx}
@@ -135,7 +135,7 @@ function AiChatAssistantContent({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.15 }}
-                  className="text-xs text-[#9AA0A6] whitespace-nowrap"
+                  className="text-xs text-muted-foreground whitespace-nowrap"
                 >
                   {flipTexts[flipIdx]}
                 </motion.span>
@@ -149,9 +149,9 @@ function AiChatAssistantContent({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
               onClick={toggleOpen}
-              className="w-11 h-11 rounded-full bg-[#2A2A2A] border border-[#3A3A3A] flex items-center justify-center hover:border-[#4A4A4A] transition-all"
+              className="w-11 h-11 rounded-full bg-card border border-card-border/60 flex items-center justify-center hover:border-card-border transition-all"
             >
-              <Sparkles className="w-5 h-5 text-[#9AA0A6]" />
+              <Sparkles className="w-5 h-5 text-muted-foreground" />
             </motion.button>
           )}
         </motion.div>
@@ -179,18 +179,18 @@ function AiChatAssistantContent({
                   ? { duration: 0 }
                   : { type: "spring", damping: 28, stiffness: 260 }
               }
-              className="fixed top-0 right-0 h-full max-w-full flex flex-col overflow-hidden z-[250] pointer-events-auto bg-[#202124]"
+              className="fixed top-0 right-0 h-full max-w-full flex flex-col overflow-hidden z-[250] pointer-events-auto bg-background text-foreground border-l border-card-border/40"
             >
               {/* Header */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-[#3C4043] shrink-0">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-card-border/40 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <button
                     onClick={() => setSessionsOpen(true)}
-                    className="p-1.5 rounded-full hover:bg-[#3C4043] transition-colors shrink-0 relative"
+                    className="p-1.5 rounded-full hover:bg-muted/60 transition-colors shrink-0 relative"
                   >
-                    <PanelLeft className="w-5 h-5 text-[#9AA0A6]" />
+                    <PanelLeft className="w-5 h-5 text-muted-foreground" />
                     {sessions.length > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#8AB4F8]" />
+                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-primary" />
                     )}
                   </button>
                   <img
@@ -199,12 +199,12 @@ function AiChatAssistantContent({
                     className="w-8 h-8 rounded-lg shrink-0"
                   />
                   <div className="min-w-0">
-                    <h2 className="text-sm font-medium text-white truncate">
+                    <h2 className="text-sm font-medium text-foreground truncate">
                       Dorx AI Assistant
                     </h2>
                     <button
                       onClick={() => setSessionsOpen(true)}
-                      className="text-[11px] text-[#8AB4F8] hover:text-[#AECBFA] transition-colors text-left"
+                      className="text-[11px] text-primary hover:opacity-80 transition-colors text-left"
                     >
                       {sessions.length} conversation{sessions.length !== 1 ? "s" : ""}
                     </button>
@@ -212,9 +212,9 @@ function AiChatAssistantContent({
                 </div>
                 <button
                   onClick={toggleOpen}
-                  className="w-8 h-8 rounded-full hover:bg-[#3C4043] flex items-center justify-center transition-colors"
+                  className="w-8 h-8 rounded-full hover:bg-muted/60 flex items-center justify-center transition-colors"
                 >
-                  <X className="w-5 h-5 text-[#9AA0A6]" />
+                  <X className="w-5 h-5 text-muted-foreground" />
                 </button>
               </div>
               {/* Messages List */}
@@ -225,12 +225,12 @@ function AiChatAssistantContent({
                 messages.length === 0 && (
                   <div className="px-4 pb-3">
                     <div
-                      className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[#303134] border border-[#5F6368] text-sm text-[#E8EAED] cursor-pointer hover:bg-[#3C4043] transition-colors"
+                      className="flex items-center gap-2 px-4 py-3 rounded-xl bg-card border border-card-border/40 text-sm text-foreground cursor-pointer hover:border-card-border transition-colors"
                       onClick={() => setShowGuildPicker(false)}
                     >
-                      <Server className="w-4 h-4 text-[#9AA0A6]" />
+                      <Server className="w-4 h-4 text-muted-foreground" />
                       <span className="flex-1">Select a server to manage:</span>
-                      <span className="text-[11px] text-[#8AB4F8] font-medium">Choose</span>
+                      <span className="text-[11px] text-primary font-medium">Choose</span>
                     </div>
                   </div>
                 )}

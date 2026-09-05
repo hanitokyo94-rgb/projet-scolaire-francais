@@ -1,5 +1,6 @@
 import { getEnv } from "../../shared/config/env.js";
 import { conversationService } from "./conversation.service.js";
+import { checkpointService } from "./checkpoint.service.js";
 import { ALL_TOOLS, makeToolsDef, buildSystemPrompt, renderReply } from "./ai-tools.service.js";
 
 export class AiAgentService {
@@ -38,6 +39,11 @@ export class AiAgentService {
     const MAX_ROUNDS = 6;
     let reply = "";
     let toolCount = 0;
+    // Settings checkpoint taken right before the first mutating tool call of
+    // this request — one per AI message, letting the user roll the guild back
+    // to how it was before this exchange changed anything.
+    let checkpointCreated = false;
+    let lastCheckpointId: string | undefined;
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
       if (round > 0) {
@@ -179,6 +185,22 @@ export class AiAgentService {
         let result: any;
         try {
           const isOwnerTool = fnName.startsWith("owner_");
+          const isMutating = !fnName.startsWith("get_") && fnName !== "ask_user" && fnName !== "ask_question";
+          const willRun = !(isOwnerTool && !isUserOwner);
+
+          if (isMutating && willRun && conversationId && !checkpointCreated) {
+            checkpointCreated = true;
+            const cp = await checkpointService.createCheckpoint(
+              conversationId,
+              guildId,
+              finalHistory.length + 2
+            );
+            if (cp) {
+              lastCheckpointId = cp.id;
+              yield { type: "checkpoint", checkpointId: cp.id, timestamp: cp.timestamp, messageCount: cp.messageCount };
+            }
+          }
+
           if (isOwnerTool && !isUserOwner) {
             result = { success: false, error: "Forbidden: Bot owner only" };
           } else {
@@ -235,7 +257,8 @@ export class AiAgentService {
         conversationId,
         reply,
         steps,
-        message
+        message,
+        checkpointCreated ? lastCheckpointId : undefined
       );
       if (newTitle) {
         yield { type: "title_update", title: newTitle };
