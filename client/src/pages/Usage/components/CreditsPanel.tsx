@@ -3,16 +3,11 @@ import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { useToast } from "@/hooks/use-toast";
-import { useBillingApi } from "@/pages/Billing/hooks/useBillingApi";
+import { useBillingApi } from "@/hooks/useBillingApi";
 import {
-  Coins,
-  Wallet,
   Plus,
   Gift,
-  X as XIcon,
   Sparkles,
-  Zap,
-  CreditCard,
   Check,
   ArrowUpRight,
   ArrowDownRight,
@@ -20,6 +15,7 @@ import {
   Tag,
   Loader2,
 } from "lucide-react";
+import { PayPalTopUpCheckout } from "@/components/billing/PayPalTopUpCheckout";
 
 type ModalView = "menu" | "topup" | "redeem" | "history";
 
@@ -108,15 +104,28 @@ export function CreditsPanel() {
     }
   };
 
-  const handleTopUp = async () => {
-    if (!selectedPackage || !guildId) return;
-    // Real flow goes through PayPal — for the modal we route to the billing top-up tab
-    // by emitting a custom event the Billing page listens to, or just open PayPal checkout
-    // via the same mechanism TopUpTab uses. We redirect to /dashboard/:guildId/billing?tab=topup.
-    window.location.hash = `#/dashboard/${guildId}/billing?tab=topup&pkg=${selectedPackage.id}${
-      appliedDiscount ? `&code=${encodeURIComponent(appliedDiscount.code)}` : ""
-    }`;
-    closeModal();
+  const handleCapture = async (orderId: string) => {
+    if (!selectedPkg || !guildId) return;
+    try {
+      const result = await billingApi.captureTopup.mutateAsync({
+        orderId,
+        packageId: selectedPkg,
+        discountCode: appliedDiscount?.code,
+      });
+      toast({
+        title: _("تم الشحن بنجاح", "Top-Up successful"),
+        description: isAr
+          ? `تمت إضافة $${result.credited} إلى رصيدك`
+          : `$${result.credited} added to your balance`,
+      });
+      setTimeout(() => closeModal(), 900);
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: _("فشل الشحن", "Top-Up failed"),
+        description: err.message || _("حدث خطأ", "An error occurred"),
+      });
+    }
   };
 
   const handleRedeem = async () => {
@@ -166,20 +175,9 @@ export function CreditsPanel() {
       <div className="space-y-4">
         {/* Balance card with action icons */}
         <div
-          className={`flex items-center gap-4 ${isAr ? "flex-row-reverse" : "flex-row"}`}
+          className={`flex flex-wrap items-center gap-3 ${isAr ? "flex-row-reverse" : "flex-row"}`}
         >
-          <div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
-            style={{
-              background: isDark
-                ? "linear-gradient(135deg, rgba(249,115,22,0.18), rgba(249,115,22,0.08))"
-                : "linear-gradient(135deg, rgba(249,115,22,0.14), rgba(249,115,22,0.06))",
-              color: "#f97316",
-            }}
-          >
-            <Wallet className="w-7 h-7" />
-          </div>
-          <div className={`flex-1 min-w-0 ${isAr ? "text-right" : "text-left"}`}>
+          <div className={`flex-1 min-w-[150px] ${isAr ? "text-right" : "text-left"}`}>
             <p className="text-[11px] uppercase tracking-wider font-semibold" style={{ color: colors.sub }}>
               {_("رصيدك الحالي", "Current balance")}
             </p>
@@ -343,8 +341,8 @@ export function CreditsPanel() {
                     className="text-[11px] text-center pt-3 px-4 leading-relaxed"
                     style={{ color: colors.sub, opacity: 0.8 }}
                   >
-                    {_("للإدارة الكاملة (نقل البيانات، حذف، تغيير الخطة) توجه لصفحة Billing.",
-                       "For full management (data transfer, deletion, plan changes) visit the Billing page.")}
+                    {_("لإدارة الاشتراك والتجديد التلقائي ونقل البيانات توجه إلى الإعدادات ← Billing.",
+                       "To manage subscription, auto-renewal and data transfer, open Settings → Billing.")}
                   </p>
                 </div>
               )}
@@ -392,7 +390,42 @@ export function CreditsPanel() {
                   )}
 
                   {selectedPackage && (
-                    <>
+                    <div className="space-y-2.5">
+                      {/* Order summary */}
+                      <div
+                        className="rounded-2xl px-4 py-3 flex items-center justify-between gap-3"
+                        style={{
+                          background: isDark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.6)",
+                          border: `0.5px solid ${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)"}`,
+                        }}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-medium" style={{ color: colors.text }}>
+                            {_("تأكيد الشراء", "Confirm purchase")}
+                          </p>
+                          <p className="text-[11px] mt-0.5 truncate" style={{ color: colors.sub }}>
+                            {isAr
+                              ? `${Number(selectedPackage.amountUsd) + Number(selectedPackage.bonusUsd || 0)} رصيد`
+                              : `${Number(selectedPackage.amountUsd) + Number(selectedPackage.bonusUsd || 0)} credits`}
+                            {Number(selectedPackage.bonusUsd || 0) > 0 &&
+                              (isAr
+                                ? ` (+$${selectedPackage.bonusUsd} مكافأة)`
+                                : ` (+$${selectedPackage.bonusUsd} bonus)`)}
+                          </p>
+                        </div>
+                        <div className={`shrink-0 ${isAr ? "text-left" : "text-right"}`}>
+                          <p className="text-xl font-bold tabular-nums leading-none" style={{ color: colors.text }}>
+                            ${appliedDiscount ? appliedDiscount.finalAmount.toFixed(2) : selectedPackage.amountUsd}
+                          </p>
+                          {appliedDiscount && (
+                            <p className="text-[11px] line-through mt-1" style={{ color: colors.sub }}>
+                              ${selectedPackage.amountUsd}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Discount code */}
                       <div
                         className="rounded-2xl px-3.5 py-2.5"
                         style={{
@@ -445,23 +478,33 @@ export function CreditsPanel() {
                         )}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={handleTopUp}
-                        disabled={!selectedPackage}
-                        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-[15px] font-semibold active:scale-[0.98] transition-transform disabled:opacity-40"
-                        style={{
-                          background: isDark ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.92)",
-                          color: isDark ? "#000" : "#fff",
-                        }}
-                        data-testid="button-confirm-topup"
-                      >
-                        <CreditCard className="w-4 h-4" />
-                        {appliedDiscount
-                          ? `${_("ادفع", "Pay")} $${appliedDiscount.finalAmount.toFixed(2)}`
-                          : `${_("ادفع", "Pay")} $${selectedPackage?.amountUsd}`}
-                      </button>
-                    </>
+                      {/* Real PayPal checkout */}
+                      {paypalConfig?.clientId ? (
+                        <div dir="ltr" className="pt-1 pb-2">
+                          <PayPalTopUpCheckout
+                            amount={String(
+                              appliedDiscount ? appliedDiscount.finalAmount : selectedPackage.amountUsd
+                            )}
+                            packageId={selectedPkg!}
+                            guildId={guildId!}
+                            clientId={paypalConfig.clientId}
+                            discountCode={appliedDiscount?.code}
+                            onApprove={handleCapture}
+                            onError={(err) => {
+                              toast({
+                                variant: "destructive",
+                                title: _("خطأ في الدفع", "Payment error"),
+                                description: String(err?.message || err),
+                              });
+                            }}
+                          />
+                        </div>
+                      ) : (
+                        <p className="text-center text-[13px] py-4" style={{ color: colors.sub }}>
+                          {_("PayPal غير متاح حالياً", "PayPal is not available")}
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
@@ -553,17 +596,6 @@ export function CreditsPanel() {
                           </div>
                         );
                       })}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          window.location.hash = `#/dashboard/${guildId}/billing?tab=history`;
-                          closeModal();
-                        }}
-                        className="w-full text-[13px] font-normal py-3"
-                        style={{ color: colors.sub }}
-                      >
-                        {_("عرض الكل في Billing", "View all in Billing")} →
-                      </button>
                     </>
                   )}
                 </div>
@@ -584,7 +616,8 @@ function MenuItem({
   sub: string;
   onClick: () => void;
 }) {
-  const { isDark, colors, isAr } = useAppTheme();
+  const { isDark, colors } = useAppTheme();
+  const { isAr } = useTranslation();
   return (
     <button
       type="button"

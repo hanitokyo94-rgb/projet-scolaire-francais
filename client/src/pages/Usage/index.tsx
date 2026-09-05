@@ -21,7 +21,7 @@ import { CreditsPanel } from "./components/CreditsPanel";
 
 export default function UsagePage() {
   const { isDark, colors } = useAppTheme();
-  const { guildId } = useParams();
+  const { guildId } = useParams<{ guildId: string }>();
   const [usageData, setUsageData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [period, setPeriod] = useState("1m");

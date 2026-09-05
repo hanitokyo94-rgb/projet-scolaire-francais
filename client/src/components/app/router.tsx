@@ -38,7 +38,6 @@ const AuthCallback = lazy(() => import("@/pages/AuthCallback"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 const AdminPanelPage = lazy(() => import("@/pages/AdminPanel"));
 const PermissionsPage = lazy(() => import("@/pages/Permissions"));
-const BillingPage = lazy(() => import("@/pages/Billing"));
 const SandboxPage = lazy(() => import("@/pages/_sandbox"));
 export function AppRouter() {
   return (
@@ -153,10 +152,6 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/permissions">
           {" "}
           <GuildProtectedRoute component={PermissionsPage} />{" "}
-        </Route>{" "}
-        <Route path="/dashboard/:guildId/billing">
-          {" "}
-          <GuildProtectedRoute component={BillingPage} />{" "}
         </Route>{" "}
         <Route path="/dashboard/:guildId/applications">
           {" "}

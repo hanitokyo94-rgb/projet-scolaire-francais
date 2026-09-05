@@ -1,5 +1,5 @@
 import {
-  IconDashboard, IconSetup, IconBotProfile, IconCharacterAI, IconImageLibrary, IconUsage, IconBilling,
+  IconDashboard, IconSetup, IconBotProfile, IconCharacterAI, IconImageLibrary, IconUsage,
   IconLogs, IconServerLogs, IconProtection, IconRollback, IconPermissions,
   IconLevels, IconWelcome, IconAutoRole, IconAutoSystems, IconCustomizeMsg,
   IconTickets, IconTempVoice, IconScheduler, IconCustomActions, IconApplications,
@@ -18,7 +18,6 @@ export function useNavigationConfig(lang: string, guildId: string | null, isAdmi
         { title: lang === "ar" ? "شخصية الذكاء" : "AI Character", url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI, requiredPerm: "manage_character" },
         { title: lang === "ar" ? "مكتبة الصور" : "Image Library", url: `/dashboard/${guildId}/image-library`, icon: IconImageLibrary, requiredPerm: "view_overview" },
         { title: lang === "ar" ? "الاستخدام" : "Usage", url: `/dashboard/${guildId}/usage`, icon: IconUsage, requiredPerm: "view_usage" },
-        { title: lang === "ar" ? "الفواتير والاشتراك" : "Billing", url: `/dashboard/${guildId}/billing`, icon: IconBilling, requiredPerm: "view_overview" },
       ],
     },
     {

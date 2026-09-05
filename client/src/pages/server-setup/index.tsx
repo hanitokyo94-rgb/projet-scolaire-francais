@@ -14,6 +14,8 @@ import {
   CheckCircle2,
   Settings as SettingsIcon,
   Cpu,
+  ArrowRightLeft,
+  Trash2,
 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -38,6 +40,9 @@ import {
   TagMultiSelect,
 } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
+import { DataTransferModal } from "@/components/billing/DataTransferModal";
+import { DataDeletionModal } from "@/components/billing/DataDeletionModal";
+import { useBillingApi } from "@/hooks/useBillingApi";
 import type { SelectOption } from "@/components/ui/custom-select";
 import { LanguageSelect } from "./components/LanguageSelect";
 import {
@@ -66,6 +71,10 @@ export default function ServerSetup() {
   const [showProModal, setShowProModal] = useState(false);
   const [proModalPlan, setProModalPlan] = useState<"PRO" | "MAX">("PRO");
   const [isSaving, setIsSaving] = useState(false);
+  const [isTransferOpen, setIsTransferOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const billingApi = useBillingApi(guildId);
+  const { data: balance } = billingApi.useBalance();
   // `/settings/get` returns a map keyed by guildId; slice out this guild's entry.
   const normalize = useCallback(
     (raw: ServerSetupConfig) =>
@@ -591,6 +600,74 @@ export default function ServerSetup() {
           )}{" "}
         </div>{" "}
       </SectionCard>{" "}
+      {/* Server Data: transfer + deletion */}
+      <SectionCard className="relative overflow-hidden">
+        <div
+          className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
+            isAr ? "sm:flex-row-reverse" : ""
+          }`}
+        >
+          <div className={`flex items-center gap-3.5 ${isAr ? "flex-row-reverse" : ""}`}>
+            <div
+              className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+              style={{ background: `${BRAND_ORANGE}15` }}
+            >
+              <ArrowRightLeft className="w-6 h-6" style={{ color: BRAND_ORANGE }} />
+            </div>
+            <div className={isAr ? "text-right" : "text-left"}>
+              <h4 className="text-sm font-bold" style={{ color: colors.text }}>
+                {isAr ? "نقل بيانات السيرفر" : "Server Data Transfer"}
+              </h4>
+              <p className="text-xs mt-0.5" style={{ color: colors.sub }}>
+                {isAr
+                  ? "نقل الرصيد والاشتراك وإعدادات البوت بالكامل إلى سيرفر ديسكورد آخر (مرة كل 14 يومًا)."
+                  : "Move AI balance, subscription, and configuration to another Discord server (once every 14 days)."}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsTransferOpen(true)}
+            className="px-4 py-2.5 rounded-xl text-xs font-bold text-white transition-all hover:opacity-90 flex items-center gap-2 shrink-0 shadow-sm"
+            style={{ background: BRAND_ORANGE }}
+          >
+            <ArrowRightLeft className="w-3.5 h-3.5" />
+            <span>{isAr ? "نقل البيانات" : "Transfer Data"}</span>
+          </button>
+        </div>
+      </SectionCard>
+
+      <SectionCard className="relative overflow-hidden border border-rose-500/20 bg-rose-500/[0.02]">
+        <div
+          className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
+            isAr ? "sm:flex-row-reverse" : ""
+          }`}
+        >
+          <div className={`flex items-center gap-3.5 ${isAr ? "flex-row-reverse" : ""}`}>
+            <div className="w-12 h-12 rounded-xl bg-rose-500/10 flex items-center justify-center shrink-0">
+              <Trash2 className="w-6 h-6 text-rose-500" />
+            </div>
+            <div className={isAr ? "text-right" : "text-left"}>
+              <h4 className="text-sm font-bold text-rose-400">
+                {isAr ? "حذف بيانات السيرفر نهائيًا" : "Permanent Server Data Deletion"}
+              </h4>
+              <p className="text-xs mt-0.5" style={{ color: colors.sub }}>
+                {isAr
+                  ? "مسح كافة السجلات والرصيد والاشتراكات ومحادثات الـ AI نهائيًا وفق معاي GDPR."
+                  : "Permanently purge all records, balances, subscriptions, and AI memory per GDPR guidelines."}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsDeleteOpen(true)}
+            className="px-4 py-2.5 rounded-xl text-xs font-bold text-rose-300 border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-all flex items-center gap-2 shrink-0 shadow-sm"
+          >
+            <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+            <span>{isAr ? "حذف البيانات" : "Delete Data"}</span>
+          </button>
+        </div>
+      </SectionCard>
+
       {!readOnly && (
         <SaveBar
           dirty={dirty}
@@ -598,6 +675,22 @@ export default function ServerSetup() {
           onSave={handleSave}
           onReset={reset}
         />
+      )}{" "}
+      {guildId && (
+        <>
+          <DataTransferModal
+            isOpen={isTransferOpen}
+            onClose={() => setIsTransferOpen(false)}
+            guildId={guildId}
+            currentBalance={balance?.balance || 0}
+            currentPlan={subscription?.planCode || subscription?.plan || "Free"}
+          />
+          <DataDeletionModal
+            isOpen={isDeleteOpen}
+            onClose={() => setIsDeleteOpen(false)}
+            guildId={guildId}
+          />
+        </>
       )}{" "}
       {showProModal && (
         <UpgradeRequiredModal

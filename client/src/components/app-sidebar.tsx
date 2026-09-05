@@ -1480,7 +1480,6 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
         { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile, requiredPerm: "manage_botprofile" },
         { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI, requiredPerm: "manage_character" },
         { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },
-        { title: lang === "ar" ? "الفواتير والاشتراك" : "Billing",   url: `/dashboard/${guildId}/billing`,     icon: IconBilling, requiredPerm: "view_overview" },
       ],
     },
     {

@@ -21,6 +21,7 @@ export function registerSubscriptionRoutes(app: Express): void {
   app.get("/api/subscriptions/:guildId", requireAuth, requireGuildAccess, SubscriptionController.getSubscription);
   app.get("/api/subscriptions", requireAuth, SubscriptionController.listSubscriptions);
   app.get("/api/mybilling", requireAuth, SubscriptionController.getMyBilling);
+  app.post("/api/subscriptions/:guildId/auto-renew", requireAuth, requireGuildAccess, SubscriptionController.setAutoRenew);
   app.delete("/api/subscriptions/:guildId", requireAuth, requireGuildAccess, SubscriptionController.deleteSubscription);
 
   // ── PayPal ────────────────────────────────────────────────────────────────

@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { repos } from "../../shared/repos/registry.js";
 import { SubscriptionService } from "../services/subscription.service.js";
 import { fetchGuildOwnerId } from "../lib/dashboard-permissions.js";
+import { cancelPaypalSubscription, isPaypalConfigured } from "../lib/paypal.js";
 import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
 
 export class SubscriptionController {
@@ -179,6 +180,37 @@ export class SubscriptionController {
       }));
       res.json({ subscriptions: enriched });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
+  }
+
+  static async setAutoRenew(req: Request, res: Response) {
+    try {
+      const { guildId } = req.params;
+      const enabled = Boolean(req.body?.enabled);
+      const sub = (await repos.subscriptionRepo.getByGuildId(guildId)) as Record<string, any> | null;
+      if (!sub || sub.status !== "active") return res.status(404).json({ error: "no_active_subscription" });
+
+      if (!enabled) {
+        if (sub.provider === "paypal" && sub.paypalSubscriptionId && isPaypalConfigured()) {
+          try {
+            await cancelPaypalSubscription(sub.paypalSubscriptionId, "User disabled auto-renew");
+          } catch (err) {
+            console.error("[AutoRenew] PayPal cancel failed:", err);
+          }
+        }
+        await repos.subscriptionRepo.save({ ...sub, cancelAtPeriodEnd: true });
+        return res.json({ success: true, autoRenew: false, expiresAt: sub.expiresAt });
+      }
+
+      // A cancelled PayPal agreement cannot be resumed remotely — resubscribe instead.
+      if (sub.provider === "paypal" && sub.paypalSubscriptionId) {
+        return res.status(409).json({ error: "needs_resubscribe", expiresAt: sub.expiresAt });
+      }
+      await repos.subscriptionRepo.save({ ...sub, cancelAtPeriodEnd: false });
+      return res.json({ success: true, autoRenew: true, expiresAt: sub.expiresAt });
+    } catch (error: any) {
+      console.error("[AutoRenew] error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
   }
 
   static async deleteSubscription(req: Request, res: Response) {

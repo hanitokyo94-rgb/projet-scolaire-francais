@@ -14,6 +14,7 @@ import {
   Dropdown,
 } from "./SharedComponents";
 import { ProfileTab, NotificationTab, AccountTab } from "./TabComponents";
+import { BillingTab } from "./BillingTab";
 function applyTheme(theme: "light" | "dark") {
   if (theme === "dark")
     document.documentElement.setAttribute("data-app-theme", "dark");
@@ -95,7 +96,7 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
     setContentWidth(val);
     applyContentWidth(val);
   };
-  const tabs = ["Profile", "Appearance", "Notification", "Account"];
+  const tabs = ["Profile", "Appearance", "Notification", "Account", "Billing"];
   const swatches = [
     { key: "black", value: "#000000" },
     { key: "blue", value: "#007AFF" },
@@ -472,6 +473,7 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
         {activeTab === "Account" && (
           <AccountTab isDark={isDark} session={session} />
         )}{" "}
+        {activeTab === "Billing" && <BillingTab isDark={isDark} />}{" "}
         <div className="h-32" />{" "}
       </div>{" "}
     </div>

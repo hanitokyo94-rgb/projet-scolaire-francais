@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
-import { useBillingApi } from "../hooks/useBillingApi";
+import { useBillingApi } from "@/hooks/useBillingApi";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 

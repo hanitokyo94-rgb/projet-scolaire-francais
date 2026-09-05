@@ -8,7 +8,7 @@ import type {
   TopupPackage,
   DiscountValidationResult,
   UsageAnalytics,
-} from "../types";
+} from "./billing-types";
 
 export function useBillingApi(guildId?: string) {
   const qc = useQueryClient();

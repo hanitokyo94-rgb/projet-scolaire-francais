@@ -230,5 +230,121 @@
       "allowedRoleIds": []
     },
     "updatedAt": "2026-08-04T04:14:43.689Z"
+  },
+  "1357411467850289485": {
+    "enabled": true,
+    "joinToCreateChannelId": "",
+    "categoryId": "",
+    "panelChannelId": "1357412889652101273",
+    "panelMessageId": "",
+    "panelPostedChannelId": "",
+    "defaults": {
+      "userLimit": 0,
+      "locked": false,
+      "bitrate": 64000,
+      "nameTemplate": "روم {user}"
+    },
+    "embed": {
+      "title": "🎤 الرومات الصوتية المؤقتة",
+      "description": "ادخل القناة الصوتية لإنشاء روم خاص بك، ثم تحكم به من اللوحة بالأسفل.",
+      "color": "#5865F2",
+      "thumbnail": "",
+      "banner": "",
+      "footer": "",
+      "authorName": "",
+      "authorIconUrl": "",
+      "authorUrl": "",
+      "titleUrl": "",
+      "fields": [],
+      "showTimestamp": false,
+      "isComponentsV2": true
+    },
+    "buttons": {
+      "lock": {
+        "enabled": true,
+        "label": "قفل",
+        "emoji": "🔒",
+        "showText": true
+      },
+      "unlock": {
+        "enabled": true,
+        "label": "فتح",
+        "emoji": "🔓",
+        "showText": true
+      },
+      "limit": {
+        "enabled": true,
+        "label": "الحد الأقصى",
+        "emoji": "👥",
+        "showText": true
+      },
+      "rename": {
+        "enabled": true,
+        "label": "تغيير الاسم",
+        "emoji": "✏️",
+        "showText": true
+      },
+      "transfer": {
+        "enabled": true,
+        "label": "نقل الملكية",
+        "emoji": "👑",
+        "showText": true
+      },
+      "invite": {
+        "enabled": true,
+        "label": "دعوة",
+        "emoji": "➕",
+        "showText": true
+      },
+      "kick": {
+        "enabled": true,
+        "label": "طرد",
+        "emoji": "➖",
+        "showText": true
+      },
+      "delete": {
+        "enabled": true,
+        "label": "حذف الروم",
+        "emoji": "🗑️",
+        "showText": true
+      },
+      "music_play": {
+        "enabled": false,
+        "label": "تشغيل",
+        "emoji": "🎵"
+      },
+      "music_pause": {
+        "enabled": false,
+        "label": "إيقاف",
+        "emoji": "⏸️"
+      },
+      "music_skip": {
+        "enabled": false,
+        "label": "تخطي",
+        "emoji": "⏭️"
+      },
+      "vol_up": {
+        "enabled": false,
+        "label": "رفع الصوت",
+        "emoji": "🔈"
+      },
+      "vol_down": {
+        "enabled": false,
+        "label": "خفض الصوت",
+        "emoji": "🔉"
+      }
+    },
+    "messages": {
+      "created": "✅ تم إنشاء رومك الخاص!",
+      "deleted": "🗑️ تم حذف الروم.",
+      "noPermission": "❌ لا تملك صلاحية للقيام بهذا الإجراء.",
+      "transferred": "👑 تم نقل ملكية الروم.",
+      "limitChanged": "👥 تم تحديث الحد الأقصى للأعضاء."
+    },
+    "permissions": {
+      "mode": "everyone",
+      "allowedRoleIds": []
+    },
+    "updatedAt": "2026-09-05T19:39:02.550Z"
   }
 }
