@@ -8,262 +8,123 @@ import {
   formatDate,
   getActionIcon,
   getAvatarUrl,
-} from "./log-utils.tsx";
-import { humanizeValue, labelForKey, type Lang } from "./labels";
+} from "./log-utils";
+import { narrateChange, narrateGroup, labelForKey } from "./labels";
 
-const MAX_ARRAY_PREVIEW = 4;
-const MAX_VALUE_CHARS = 80;
+type Lang = "en" | "ar";
 
-function truncate(s: string, max = MAX_VALUE_CHARS): string {
-  if (s.length <= max) return s;
-  return s.slice(0, max) + "…";
+interface Narration {
+  key: string;
+  label: string;
+  sentences: string[];
+  changed: boolean;
+  tone: "added" | "removed" | "unchanged" | "modified";
 }
 
-function DiffField({
-  keyName,
-  before,
-  after,
-  lang,
-}: {
-  keyName: string;
-  before: any;
-  after: any;
-  lang: Lang;
-}) {
+function toneFor(before: any, after: any): Narration["tone"] {
+  const hasB = before !== undefined && before !== null;
+  const hasA = after !== undefined && after !== null;
+  if (!hasB && hasA) return "added";
+  if (hasB && !hasA) return "removed";
+  if (JSON.stringify(before) === JSON.stringify(after)) return "unchanged";
+  return "modified";
+}
+
+function NarrationCard({ n }: { n: Narration }) {
   const { isDark, colors } = useAppTheme();
-  const hasBefore = before !== undefined && before !== null;
-  const hasAfter = after !== undefined && after !== null;
-  const changed = JSON.stringify(before) !== JSON.stringify(after);
-  const label = labelForKey(keyName, lang);
-
-  // Array diff
-  if (Array.isArray(after) || Array.isArray(before)) {
-    const beforeArr: any[] = Array.isArray(before) ? before : [];
-    const afterArr: any[] = Array.isArray(after) ? after : [];
-    const beforeSet = new Set(beforeArr.map((v) => JSON.stringify(v)));
-    const afterSet = new Set(afterArr.map((v) => JSON.stringify(v)));
-    const added = afterArr.filter((v) => !beforeSet.has(JSON.stringify(v)));
-    const removed = beforeArr.filter((v) => !afterSet.has(JSON.stringify(v)));
-
-    return (
-      <div className="space-y-1">
-        <div
-          className="text-[10px] font-semibold uppercase tracking-wider truncate"
-          style={{ color: colors.sub }}
-        >
-          {label}
-        </div>
-        {added.length === 0 && removed.length === 0 ? (
-          <div
-            className="flex items-start gap-1.5 text-[11px] leading-snug"
-            dir={lang === "ar" ? "rtl" : "ltr"}
-          >
-            <span
-              className="w-2 h-2 mt-1.5 shrink-0 inline-block rounded-full"
-              style={{ background: colors.sub, opacity: 0.5 }}
-            />
-            <span className="font-mono break-all" style={{ color: colors.text }}>
-              {lang === "ar" ? "بدون تغيير" : "No change"}
-            </span>
-          </div>
-        ) : (
-          <>
-            {added.slice(0, MAX_ARRAY_PREVIEW).map((v, i) => (
-              <div
-                key={`a${i}`}
-                className="flex items-start gap-1.5 text-[11px] leading-snug"
-              >
-                <Plus
-                  className="w-3 h-3 mt-0.5 shrink-0"
-                  style={{ color: isDark ? "#86efac" : "#047857" }}
-                />
-                <span
-                  className="font-mono break-all"
-                  style={{ color: isDark ? "#86efac" : "#047857" }}
-                >
-                  {truncate(humanizeValue(v, lang))}
-                </span>
-              </div>
-            ))}
-            {removed.slice(0, MAX_ARRAY_PREVIEW).map((v, i) => (
-              <div
-                key={`r${i}`}
-                className="flex items-start gap-1.5 text-[11px] leading-snug"
-              >
-                <Minus
-                  className="w-3 h-3 mt-0.5 shrink-0"
-                  style={{ color: isDark ? "#fca5a5" : "#b91c1c" }}
-                />
-                <span
-                  className="font-mono break-all"
-                  style={{
-                    color: isDark ? "#fca5a5" : "#b91c1c",
-                    textDecoration: "line-through",
-                    opacity: 0.85,
-                  }}
-                >
-                  {truncate(humanizeValue(v, lang))}
-                </span>
-              </div>
-            ))}
-            {added.length > MAX_ARRAY_PREVIEW && (
-              <div className="text-[10px]" style={{ color: colors.sub }}>
-                {lang === "ar"
-                  ? `+${added.length - MAX_ARRAY_PREVIEW} المزيد`
-                  : `+${added.length - MAX_ARRAY_PREVIEW} more`}
-              </div>
-            )}
-            {removed.length > MAX_ARRAY_PREVIEW && (
-              <div className="text-[10px]" style={{ color: colors.sub }}>
-                {lang === "ar"
-                  ? `−${removed.length - MAX_ARRAY_PREVIEW} المزيد`
-                  : `−${removed.length - MAX_ARRAY_PREVIEW} more`}
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    );
-  }
-
-  // Object diff — flatten and recurse one level deep
-  if (
-    typeof after === "object" &&
-    after !== null &&
-    !Array.isArray(after) &&
-    typeof before === "object" &&
-    before !== null &&
-    !Array.isArray(before)
-  ) {
-    const allKeys = Array.from(
-      new Set([...Object.keys(before), ...Object.keys(after)])
-    );
-    return (
-      <div className="space-y-1.5">
-        <div
-          className="text-[10px] font-semibold uppercase tracking-wider truncate"
-          style={{ color: colors.sub }}
-        >
-          {label}
-        </div>
-        <div
-          className="rounded-lg p-2 space-y-1"
-          style={{
-            background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.02)",
-            border: `1px solid ${colors.border}`,
-          }}
-        >
-          {allKeys.map((k) => (
-            <DiffField
-              key={k}
-              keyName={`${keyName}.${k}`}
-              before={before[k]}
-              after={after[k]}
-              lang={lang}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // Scalar diff (changed with both)
-  if (changed && hasBefore && hasAfter) {
-    return (
-      <div className="space-y-1">
-        <div
-          className="text-[10px] font-semibold uppercase tracking-wider truncate"
-          style={{ color: colors.sub }}
-        >
-          {label}
-        </div>
-        <div className="flex items-start gap-1.5 text-[11px] leading-snug">
-          <Minus
-            className="w-3 h-3 mt-0.5 shrink-0"
-            style={{ color: isDark ? "#fca5a5" : "#b91c1c" }}
-          />
-          <span
-            className="font-mono break-all"
-            style={{
-              color: isDark ? "#fca5a5" : "#b91c1c",
-              textDecoration: "line-through",
-              opacity: 0.85,
-            }}
-          >
-            {truncate(humanizeValue(before, lang))}
-          </span>
-        </div>
-        <div className="flex items-start gap-1.5 text-[11px] leading-snug">
-          <Plus
-            className="w-3 h-3 mt-0.5 shrink-0"
-            style={{ color: isDark ? "#86efac" : "#047857" }}
-          />
-          <span
-            className="font-mono break-all"
-            style={{ color: isDark ? "#86efac" : "#047857" }}
-          >
-            {truncate(humanizeValue(after, lang))}
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  // No change OR no before — single line
+  const iconColor = n.tone === "added"
+    ? (isDark ? "#86efac" : "#047857")
+    : n.tone === "removed"
+    ? (isDark ? "#fca5a5" : "#b91c1c")
+    : colors.sub;
+  const Icon = n.tone === "added" ? Plus : n.tone === "removed" ? Minus : null;
   return (
-    <div className="space-y-1">
-      <div
-        className="text-[10px] font-semibold uppercase tracking-wider truncate"
-        style={{ color: colors.sub }}
-      >
-        {label}
-      </div>
-      <div className="flex items-start gap-1.5 text-[11px] leading-snug">
-        {changed ? (
-          <Plus
-            className="w-3 h-3 mt-0.5 shrink-0"
-            style={{ color: isDark ? "#86efac" : "#047857" }}
-          />
+    <div className="space-y-0.5 py-1">
+      <div className="flex items-center gap-1.5">
+        {Icon ? (
+          <Icon className="w-3 h-3 shrink-0" style={{ color: iconColor }} />
         ) : (
           <span
-            className="w-2 h-2 mt-1.5 shrink-0 inline-block rounded-full"
+            className="w-1.5 h-1.5 shrink-0 inline-block rounded-full"
             style={{ background: colors.sub, opacity: 0.5 }}
           />
         )}
         <span
-          className="font-mono break-all"
-          style={{
-            color: changed ? (isDark ? "#86efac" : "#047857") : colors.text,
-          }}
+          className="text-[10px] font-semibold uppercase tracking-wider truncate"
+          style={{ color: colors.sub }}
         >
-          {truncate(humanizeValue(hasAfter ? after : before, lang))}
+          {n.label}
         </span>
       </div>
+      {n.sentences.map((s, i) => (
+        <p
+          key={i}
+          className="text-[12px] leading-snug"
+          style={{
+            color: n.tone === "unchanged" ? colors.sub : colors.text,
+            textDecoration: n.tone === "removed" ? "line-through" : "none",
+            opacity: n.tone === "unchanged" ? 0.65 : 1,
+          }}
+        >
+          {s}
+        </p>
+      ))}
     </div>
   );
 }
 
 function LogDetailBody({ log }: { log: AuditLogEntry }) {
   const { isDark, colors } = useAppTheme();
-  const { isAr, lang } = useTranslation();
+  const { isAr } = useTranslation();
   const userLang: Lang = isAr ? "ar" : "en";
 
-  const fields = useMemo(() => {
+  const narrations = useMemo<Narration[]>(() => {
     const detail =
       log.detail && typeof log.detail === "object" ? log.detail : { value: log.detail };
     const before =
       log.before && typeof log.before === "object" ? log.before : null;
     const keys = Array.from(
       new Set([...Object.keys(detail), ...(before ? Object.keys(before) : [])])
-    );
-    return keys
-      .filter((k) => k !== "success" && k !== "ip" && k !== "userAgent")
-      .map((k) => ({
+    ).filter((k) => k !== "success" && k !== "ip" && k !== "userAgent");
+    const out: Narration[] = [];
+    for (const k of keys) {
+      const b = before ? before[k] : undefined;
+      const a = detail[k];
+      const tone = toneFor(b, a);
+      // Hide fields that didn't actually change
+      if (tone === "unchanged") continue;
+      // If this is a whole-config object, prefer a single-sentence summary
+      // instead of expanding every nested key.
+      if (
+        a !== null &&
+        typeof a === "object" &&
+        !Array.isArray(a) &&
+        (b === null || typeof b !== "object" || Array.isArray(b))
+      ) {
+        const groupSentences = narrateGroup(k, b, a, userLang);
+        if (groupSentences && groupSentences.length) {
+          out.push({
+            key: k,
+            label: labelForKey(k, userLang),
+            sentences: groupSentences,
+            changed: true,
+            tone: "modified",
+          });
+          continue;
+        }
+      }
+      const sentences = narrateChange(k, b, a, userLang);
+      if (!sentences || sentences.length === 0) continue;
+      out.push({
         key: k,
-        before: before ? before[k] : undefined,
-        after: detail[k],
-      }));
-  }, [log]);
+        label: labelForKey(k, userLang),
+        sentences,
+        changed: tone !== "unchanged",
+        tone,
+      });
+    }
+    return out;
+  }, [log, userLang]);
 
   const copyJson = async () => {
     try {
@@ -277,11 +138,8 @@ function LogDetailBody({ log }: { log: AuditLogEntry }) {
 
   return (
     <div className="space-y-2.5">
-      <div
-        className={`flex items-center gap-2 ${
-          isAr ? "flex-row-reverse" : "flex-row"
-        }`}
-      >
+      {/* Header: action + close */}
+      <div className={`flex items-center gap-2 ${isAr ? "flex-row-reverse" : "flex-row"}`}>
         <span className="shrink-0">{getActionIcon(log.action)}</span>
         <span
           className="text-[12px] font-semibold truncate flex-1"
@@ -292,10 +150,7 @@ function LogDetailBody({ log }: { log: AuditLogEntry }) {
         </span>
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            copyJson();
-          }}
+          onClick={(e) => { e.stopPropagation(); copyJson(); }}
           className="shrink-0 rounded-md p-1 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
           style={{ color: colors.sub }}
           aria-label="Copy"
@@ -318,9 +173,8 @@ function LogDetailBody({ log }: { log: AuditLogEntry }) {
         </button>
       </div>
 
-      <div
-        className={`flex items-center gap-2 ${isAr ? "flex-row-reverse" : "flex-row"}`}
-      >
+      {/* User + time */}
+      <div className={`flex items-center gap-2 ${isAr ? "flex-row-reverse" : "flex-row"}`}>
         <img
           src={getAvatarUrl(log)}
           alt={log.actorUsername}
@@ -338,15 +192,14 @@ function LogDetailBody({ log }: { log: AuditLogEntry }) {
         >
           {log.actorUsername}
         </span>
-        <span className="text-[10px]" style={{ color: colors.sub, opacity: 0.6 }}>
-          ·
-        </span>
+        <span className="text-[10px]" style={{ color: colors.sub, opacity: 0.6 }}>·</span>
         <span className="text-[10px] truncate" style={{ color: colors.sub }}>
           {formatDate(log.timestamp, isAr)}
         </span>
       </div>
 
-      {fields.length === 0 ? (
+      {/* Sentences */}
+      {narrations.length === 0 ? (
         <div
           className="text-[11px] text-center py-2"
           style={{ color: colors.sub }}
@@ -354,15 +207,9 @@ function LogDetailBody({ log }: { log: AuditLogEntry }) {
           {isAr ? "لا توجد تفاصيل" : "No details"}
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {fields.map((f) => (
-            <DiffField
-              key={f.key}
-              keyName={f.key}
-              before={f.before}
-              after={f.after}
-              lang={userLang}
-            />
+        <div className="space-y-2">
+          {narrations.map((n) => (
+            <NarrationCard key={n.key} n={n} />
           ))}
         </div>
       )}

@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
+export type Lang = "en" | "ar";
+
 export interface AuditLogEntry {
   _id: string;
   guildId: string;
