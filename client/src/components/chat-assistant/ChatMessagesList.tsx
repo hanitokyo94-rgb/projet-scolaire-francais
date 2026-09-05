@@ -1,40 +1,12 @@
 import { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { User, Check, X, HelpCircle } from "lucide-react";
+import { User } from "lucide-react";
 import { useChat } from "./chat-context";
 import { StreamdownRenderer } from "../streamdown-renderer";
 import droxLogo from "../../pages/drox.png";
-import { STEP_ICONS, userAvatarUrl } from "./chat-utils";
-export function StepIcon({
-  fn,
-  className,
-}: {
-  fn: string;
-  className?: string;
-}) {
-  const Icon = STEP_ICONS[fn] || HelpCircle;
-  return <Icon className={`w-3 h-3 ${className || ""}`} />;
-}
-export function ThinkingDots() {
-  return (
-    <span className="inline-flex items-center gap-[3px]">
-      {" "}
-      {[0, 1, 2].map((i) => (
-        <motion.span
-          key={i}
-          className="w-[5px] h-[5px] rounded-full bg-muted-foreground"
-          animate={{ opacity: [0.2, 0.8, 0.2] }}
-          transition={{
-            duration: 1.2,
-            repeat: Infinity,
-            delay: i * 0.2,
-            ease: "easeInOut",
-          }}
-        />
-      ))}{" "}
-    </span>
-  );
-}
+import { userAvatarUrl } from "./chat-utils";
+import { ChainOfThought, ThinkingDots } from "./ChainOfThought";
+
 export function ChatMessagesList({
   setInput,
   inputRef,
@@ -107,87 +79,25 @@ export function ChatMessagesList({
                 </div>
               ) : (
                 <>
-                  {" "}
-                  {/* Collapsible steps */}{" "}
-                  {msg.steps.length > 0 && (
-                    <details
-                      className="mb-3 group"
-                      open={msg.steps.some((s) => s.status === "running")}
-                    >
-                      {" "}
-                      <summary className="text-[11px] text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors list-none flex items-center gap-1.5 mb-1.5">
-                        {" "}
-                        <motion.span
-                          animate={{ rotate: 180 }}
-                          className="inline-block text-[10px] group-open:rotate-0 group-open:duration-200"
-                        >
-                          ▸
-                        </motion.span>{" "}
-                        Steps (
-                        {msg.steps.filter((s) => s.status === "done").length}/
-                        {msg.steps.length}){" "}
-                      </summary>{" "}
-                      <div className="space-y-1.5">
-                        {" "}
-                        {msg.steps.map((step, i) => (
-                          <motion.div
-                            key={step.fn + i}
-                            initial={{ opacity: 0, x: -8 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{
-                              duration: 0.2,
-                              ease: [0.25, 0.46, 0.45, 0.94],
-                            }}
-                            className="flex items-center gap-2.5 text-xs"
-                          >
-                            {" "}
-                            {step.status === "running" ? (
-                              <motion.div
-                                animate={{ rotate: 360 }}
-                                transition={{
-                                  duration: 1,
-                                  repeat: Infinity,
-                                  ease: "linear",
-                                }}
-                                className="w-4 h-4 rounded-full border-2 border-orange-500/30 border-t-orange-500 shrink-0 flex items-center justify-center"
-                              />
-                            ) : step.status === "done" ? (
-                              <div className="w-4 h-4 rounded-full bg-emerald-500/15 flex items-center justify-center shrink-0">
-                                {" "}
-                                <Check className="w-2.5 h-2.5 text-emerald-400" />{" "}
-                              </div>
-                            ) : step.status === "error" ? (
-                              <div className="w-4 h-4 rounded-full bg-red-500/15 flex items-center justify-center shrink-0">
-                                {" "}
-                                <X className="w-2.5 h-2.5 text-red-400" />{" "}
-                              </div>
-                            ) : (
-                              <div className="w-4 h-4 rounded-full border border-card-border/30 shrink-0" />
-                            )}{" "}
-                            <StepIcon
-                              fn={step.fn}
-                              className={`shrink-0 ${step.status === "error" ? "text-red-400" : step.status === "done" ? "text-emerald-400" : "text-muted-foreground"}`}
-                            />{" "}
-                            <span
-                              className={`truncate ${step.status === "error" ? "text-red-400" : step.status === "done" ? "text-emerald-400" : "text-muted-foreground"}`}
-                            >
-                              {step.label}
-                            </span>{" "}
-                          </motion.div>
-                        ))}{" "}
-                      </div>{" "}
-                    </details>
+                  {/* ── Chain-of-Thought panel ── */}
+                  {(msg.steps.length > 0 ||
+                    (isGenerating &&
+                      msg === current?.messages[current.messages.length - 1])) && (
+                    <ChainOfThought
+                      steps={msg.steps}
+                      isThinking={
+                        isGenerating &&
+                        msg === current?.messages[current.messages.length - 1]
+                      }
+                      thinkingLabel={
+                        typeof window !== "undefined" &&
+                        localStorage.getItem("ui-lang") === "ar"
+                          ? "يفكر..."
+                          : "Thinking..."
+                      }
+                    />
                   )}{" "}
-                  {/* Thinking */}{" "}
-                  {isGenerating &&
-                    thinkingRound !== null &&
-                    msg === current?.messages[current.messages.length - 1] && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-                        {" "}
-                        <ThinkingDots /> <span>Thinking</span>{" "}
-                      </div>
-                    )}{" "}
-                  {/* Content / Error */}{" "}
+                  {/* ── Content / Error ── */}
                   {msg.error ? (
                     <div className="text-sm leading-relaxed text-red-400 bg-red-500/8 border border-red-500/20 rounded-2xl px-4 py-2.5">
                       {msg.error}
