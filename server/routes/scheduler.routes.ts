@@ -92,9 +92,10 @@ export function registerSchedulerRoutes(app: Express): void {
         const idx = tasks.findIndex((item) => item.id === id);
         if (idx < 0) return res.status(404).json({ error: "Task not found" });
 
+        const oldTask = { ...tasks[idx] };
         tasks[idx] = normalizeTask({ ...tasks[idx], ...req.body });
         await saveTasks(guildId, tasks);
-        await auditGuildAction(req, guildId, "Patched scheduled task", { id, ...req.body });
+        await auditGuildAction(req, guildId, "Patched scheduled task", { id, ...req.body }, oldTask);
         res.json({ success: true, task: tasks[idx] });
       } catch (error: any) {
         res.status(500).json({ error: error.message });

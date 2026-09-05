@@ -4,7 +4,8 @@ export async function auditGuildAction(
   req: any,
   guildId: string,
   action: string,
-  detail?: any
+  detail?: any,
+  before?: any
 ): Promise<void> {
   try {
     const user = req.user;
@@ -24,7 +25,8 @@ export async function auditGuildAction(
       ip: req.ip || req.headers["x-forwarded-for"] || req.socket.remoteAddress,
       userAgent: req.headers["user-agent"],
       success: true,
-      detail: detail || null
+      detail: detail || null,
+      before: before === undefined ? null : before
     });
   } catch (err) {
     console.error("[Audit] Failed to log guild action:", err);

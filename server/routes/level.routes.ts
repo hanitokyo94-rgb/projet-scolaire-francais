@@ -25,7 +25,7 @@ export function registerLevelRoutes(app: Express): void {
       const existing = (await repos.guildSettingsRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
       const updated = { ...(existing ?? {}), levelSetup: body };
       await repos.guildSettingsRepo.save(guildId, updated);
-      await auditGuildAction(req, guildId, "Updated leveling module", body);
+      await auditGuildAction(req, guildId, "Updated leveling module", body, existing?.levelSetup ?? null);
       res.json({ success: true });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
@@ -67,6 +67,7 @@ export function registerCustomActionRoutes(app: Express): void {
 
       const newId = config.id || Date.now().toString();
       config.id = newId;
+      const oldAction = idx > -1 ? actions[idx] : null;
       if (idx > -1) {
         actions[idx] = { ...actions[idx], name: config.name || newId, config };
       } else {
@@ -78,7 +79,7 @@ export function registerCustomActionRoutes(app: Express): void {
       const botProcess = (global as any).botProcess;
       if (botProcess) botProcess.send({ type: "CUSTOM_ACTION_UPDATE", guildId, panelId: newId });
 
-      await auditGuildAction(req, guildId, idx > -1 ? "Updated custom action" : "Created custom action", config);
+      await auditGuildAction(req, guildId, idx > -1 ? "Updated custom action" : "Created custom action", config, oldAction ? ((oldAction as any).config ?? oldAction) : null);
       res.json({ success: true, config });
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });

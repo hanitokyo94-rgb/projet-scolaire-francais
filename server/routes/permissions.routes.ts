@@ -147,7 +147,7 @@ export function registerPermissionRoutes(app: Express): void {
         }
 
         const role = await dashboardPermissionsRepo.updateRole(id, update);
-        await auditGuildAction(req, guildId, "Updated dashboard role", { id, ...update });
+        await auditGuildAction(req, guildId, "Updated dashboard role", { id, ...update }, existing);
         res.json(role);
       } catch (error: any) {
         res.status(500).json({ error: error.message });

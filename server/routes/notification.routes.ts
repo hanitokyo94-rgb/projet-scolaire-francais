@@ -101,7 +101,7 @@ export function registerNotificationRoutes(app: Express): void {
       const updated = { ...existing, ...req.body, id: entryId, platform, guildId };
       await repos.streamingSubscriptionRepo.remove(entryId);
       await repos.streamingSubscriptionRepo.save(updated);
-      await auditGuildAction(req, guildId, `Updated stream notification (${platform})`, updated);
+      await auditGuildAction(req, guildId, `Updated stream notification (${platform})`, updated, existing);
       res.json(updated);
     } catch (err: any) { res.status(500).json({ error: err.message }); }
   });
