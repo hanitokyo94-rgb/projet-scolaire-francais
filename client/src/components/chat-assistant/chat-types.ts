@@ -25,11 +25,12 @@ export interface ChatSession {
 }
 
 export interface StreamEvent {
-  type: "thinking" | "step" | "tool_result" | "token" | "summary" | "round_done" | "error" | "done";
+  type: "thinking" | "step" | "tool_result" | "token" | "summary" | "round_done" | "error" | "done" | "question_flow";
   content?: string;
   fn?: string;
   round?: number;
   toolCount?: number;
   success?: boolean;
   error?: string;
+  data?: any;
 }

@@ -215,6 +215,15 @@ export class AiAgentService {
           : `❌ ${stepLabel}`;
         yield { type: "tool_result", fn: fnName, content: label, success: result.success, error: result.error };
 
+        if (fnName === "ask_user" || fnName === "ask_question") {
+          yield {
+            type: "question_flow",
+            fn: fnName,
+            data: result.data !== undefined ? result.data : args,
+            round,
+          };
+        }
+
         msgs.push({ tool_call_id: call.id, role: "tool", name: fnName, content: JSON.stringify(result) });
       }
 

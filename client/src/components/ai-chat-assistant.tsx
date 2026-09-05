@@ -6,6 +6,7 @@ import { ChatProvider, useChat } from "./chat-assistant/chat-context";
 import { ChatMessagesList } from "./chat-assistant/ChatMessagesList";
 import { ChatInputArea } from "./chat-assistant/ChatInputArea";
 import { AssistantSettings } from "./chat-assistant/AssistantSettings";
+import { QuestionFlowDock } from "./chat-assistant/QuestionFlowDock";
 interface AiChatAssistantProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
@@ -30,6 +31,9 @@ function AiChatAssistantContent({
     guildPickerGuilds,
     messages,
     setInput,
+    activeQuestionFlow,
+    setActiveQuestionFlow,
+    handleSend,
   } = useChat();
   const [flipIdx, setFlipIdx] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -230,6 +234,22 @@ function AiChatAssistantContent({
                     </div>
                   </div>
                 )}
+              {/* Question Flow Dock - Interactive Question Card */}
+              <AnimatePresence>
+                {activeQuestionFlow && (
+                  <div className="shrink-0">
+                    <QuestionFlowDock
+                      {...activeQuestionFlow}
+                      onSelect={(answer) => {
+                        handleSend(answer);
+                        setActiveQuestionFlow(null);
+                      }}
+                      onDismiss={() => setActiveQuestionFlow(null)}
+                    />
+                  </div>
+                )}
+              </AnimatePresence>
+
               {/* Input Area */}
               <ChatInputArea inputRef={inputRef} />
             </motion.div>

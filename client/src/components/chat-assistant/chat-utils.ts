@@ -20,6 +20,7 @@ export const STEP_ICONS: Record<string, any> = {
   save_notifications_tiktok: Bell, save_notifications_kick: Bell,
   save_giveaway: Gift, save_warns: Shield, save_invites: ArrowUpRight,
   save_playlists: Music, save_custom_actions: Zap, save_role_backup: RefreshCw,
+  ask_user: HelpCircle, ask_question: HelpCircle,
 };
 
 export function renderMarkdown(text: string): string {

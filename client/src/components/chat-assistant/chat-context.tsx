@@ -29,11 +29,13 @@ interface ChatContextValue {
   setGuildPickerGuilds: React.Dispatch<React.SetStateAction<any[]>>;
   sessionsOpen: boolean;
   setSessionsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  handleSend: () => Promise<void>;
+  handleSend: (customText?: string) => Promise<void>;
   newSession: () => Promise<void>;
   guildId: string | null;
   current: ChatSession | null;
   messages: Message[];
+  activeQuestionFlow: any;
+  setActiveQuestionFlow: React.Dispatch<React.SetStateAction<any>>;
 }
 const ChatContext = createContext<ChatContextValue | undefined>(undefined);
 export function ChatProvider({ children }: { children: ReactNode }) {
@@ -41,6 +43,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [thinkingRound, setThinkingRound] = useState<number | null>(null);
+  const [activeQuestionFlow, setActiveQuestionFlow] = useState<any>(null);
   const [showGuildPicker, setShowGuildPicker] = useState(false);
   const [guildPickerGuilds, setGuildPickerGuilds] = useState<any[]>([]);
   const [sessionsOpen, setSessionsOpen] = useState(false);
@@ -170,6 +173,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     ensureSession,
     setIsGenerating,
     setThinkingRound,
+    setActiveQuestionFlow,
   });
   return (
     <ChatContext.Provider
@@ -188,11 +192,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setGuildPickerGuilds,
         sessionsOpen,
         setSessionsOpen,
-        handleSend: () => handleSend(isGenerating),
+        handleSend: (customText?: string) => handleSend(isGenerating, customText),
         newSession,
         guildId,
         current,
         messages,
+        activeQuestionFlow,
+        setActiveQuestionFlow,
       }}
     >
       {" "}

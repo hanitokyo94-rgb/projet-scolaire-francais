@@ -9,6 +9,7 @@ export function useChatStream({
   ensureSession,
   setIsGenerating,
   setThinkingRound,
+  setActiveQuestionFlow,
 }: {
   sessions: ChatSession[];
   setSessions: React.Dispatch<React.SetStateAction<ChatSession[]>>;
@@ -16,16 +17,20 @@ export function useChatStream({
   ensureSession: () => Promise<string | null>;
   setIsGenerating: (val: boolean) => void;
   setThinkingRound: (val: number | null) => void;
+  setActiveQuestionFlow?: (val: any) => void;
 }) {
   const [input, setInput] = useState("");
 
-  const handleSend = useCallback(async (isGeneratingState: boolean) => {
-    if (!input.trim() || isGeneratingState) return;
+  const handleSend = useCallback(async (isGeneratingState: boolean, customText?: string) => {
+    const textToSend = typeof customText === "string" ? customText : input;
+    if (!textToSend.trim() || isGeneratingState) return;
     const resolvedActiveId = await ensureSession();
     if (!resolvedActiveId) return;
 
-    const sentInput = input;
-    setInput("");
+    if (customText === undefined) {
+      setInput("");
+    }
+    setActiveQuestionFlow?.(null);
     setIsGenerating(true);
     setThinkingRound(null);
 
@@ -35,7 +40,7 @@ export function useChatStream({
     const cachedGuilds = JSON.parse(localStorage.getItem(`guilds_cache_${token}`) || "[]");
     const currentGuild = cachedGuilds.find((g: any) => g.id === gId);
 
-    const userMsg: Message = { id: newMsgId("user"), role: "user", content: sentInput, steps: [] };
+    const userMsg: Message = { id: newMsgId("user"), role: "user", content: textToSend, steps: [] };
     const tempMsg: Message = { id: newMsgId("assistant"), role: "assistant", content: "", steps: [] };
 
     setSessions((prev) =>
@@ -79,6 +84,9 @@ export function useChatStream({
             if (ev.type === "done") continue;
             if (ev.type === "error") throw new Error(ev.content || "AI error");
             if (ev.type === "thinking") setThinkingRound(ev.round ?? null);
+            if (ev.type === "question_flow" && ev.data) {
+              setActiveQuestionFlow?.(ev.data);
+            }
             if (ev.type === "title_update" && ev.title) {
               setSessions((prev) =>
                 prev.map((s) => (s.id === resolvedActiveId ? { ...s, title: ev.title } : s))
@@ -204,7 +212,7 @@ export function useChatStream({
       setIsGenerating(false);
       setThinkingRound(null);
     }
-  }, [input, ensureSession, setSessions, setIsGenerating, setThinkingRound]);
+  }, [input, ensureSession, setSessions, setIsGenerating, setThinkingRound, setActiveQuestionFlow]);
 
   return {
     input,

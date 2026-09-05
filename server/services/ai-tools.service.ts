@@ -744,6 +744,9 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
       return { success: true, data: { userId, balance: user.balance } };
     } catch (e: any) { return { success: false, error: e.message }; }
   },
+
+  ask_user: async (_d: string, _g: string, data: any) => ({ success: true, data }),
+  ask_question: async (_d: string, _g: string, data: any) => ({ success: true, data }),
 };
 
 function buildSystemPrompt(guildId?: string, guildName?: string, isUserOwner: boolean = false): string {
@@ -1362,6 +1365,7 @@ save_custom_actions • save_role_backup
 11. **تاريخ الشات** في الـ history — ارجع له إذا المستخدم يقول "رجعت" أو "كمل" أو "زبطنا قبل كذا"
 12. **كن استباقي** — إذا شفت إعداد غريب أو محتمل يسبب مشكلة، حذر المستخدم واقترح تحسين
 13. **أبلغ عن كل خطوة** — المستخدم يحب يعرف شو سويت بالضبط
+14. **أداة سؤال واقتراح الخيارات (ask_user):** عندما يسألك المستخدم أو يطلب منك اختباره أو سؤاله (مثل: "اسألني سؤال كا اختبار"، "اقترح علي مواضيع"، أو عند الحاجة لاستيضاح خيارات أو تفضيلات من المستخدم)، استدعِ فوراً أداة \`ask_user\` وزودها بـ \`title\` و \`options\` جذابة واضحة (كل خيار له id و label) ليتم عرض بطاقة QuestionFlow التفاعلية المخصصة له.
 
 ${ownerPrompt}`;
 }
@@ -1422,11 +1426,12 @@ const TOOL_NAMES: [string, string][] = [
   ["save_playlists", "حفظ البلاي لست"],
   ["save_custom_actions", "حفظ الأكشنات المخصصة"],
   ["save_role_backup", "حفظ النسخ الاحتياطي للرتب"],
+  ["ask_user", "سؤال المستخدم واقتراح خيارات تفاعلية بنظام Question Flow لاختيار موضوع أو إعداد أو توجيه أو الإجابة على استفسار"],
 ];
 
 function makeToolsDef(isUserOwner: boolean = false) {
   const needsData = (s: string) => s.startsWith("save_") || s.startsWith("owner_");
-  const noGuild = (s: string) => s === "get_guilds" || s === "owner_get_subs" || s === "owner_get_codes" || s === "get_me" || s === "owner_create_code" || s === "owner_get_balance" || s === "owner_add_balance" || s === "owner_remove_balance" || s === "owner_set_balance";
+  const noGuild = (s: string) => s === "get_guilds" || s === "owner_get_subs" || s === "owner_get_codes" || s === "get_me" || s === "owner_create_code" || s === "owner_get_balance" || s === "owner_add_balance" || s === "owner_remove_balance" || s === "owner_set_balance" || s === "ask_user" || s === "ask_question";
 
   const tools = [...TOOL_NAMES];
   if (isUserOwner) {
@@ -1449,7 +1454,54 @@ function makeToolsDef(isUserOwner: boolean = false) {
   return tools.map(([name, desc]) => {
     const props: Record<string, any> = {};
 
-    if (name === "owner_create_code") {
+    if (name === "ask_user" || name === "ask_question") {
+      props.title = {
+        type: "string",
+        description: "عنوان السؤال الرئيسي الموجه للمستخدم (مثال: 'تحب نتكلم في ايه دلوقتي؟' أو 'اختر لغة البرمجة')",
+      };
+      props.description = {
+        type: "string",
+        description: "وصف توضيحي إضافي للسؤال (اختياري)",
+      };
+      props.options = {
+        type: "array",
+        description: "قائمة الخيارات المتاحة للمستخدم ليختار منها",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string", description: "معرف الخيار" },
+            label: { type: "string", description: "نص الخيار" },
+            description: { type: "string", description: "وصف إضافي للخيار (اختياري)" },
+          },
+          required: ["id", "label"],
+        },
+      };
+      props.steps = {
+        type: "array",
+        description: "قائمة خطوات متعددة إذا كان تدفق أسئلة (QuestionFlow)",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            title: { type: "string" },
+            description: { type: "string" },
+            options: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  id: { type: "string" },
+                  label: { type: "string" },
+                  description: { type: "string" },
+                },
+                required: ["id", "label"],
+              },
+            },
+          },
+          required: ["id", "title", "options"],
+        },
+      };
+    } else if (name === "owner_create_code") {
       props.plan = { type: "string", description: "Plan: pro or max" };
       props.days = { type: "number", description: "Duration in days (e.g. 30, 90, 365)" };
     } else if (name === "owner_change_plan") {
