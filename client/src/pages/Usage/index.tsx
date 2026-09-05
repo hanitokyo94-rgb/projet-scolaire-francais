@@ -12,13 +12,12 @@ import {
   Download,
   ChevronDown,
   Coins,
-  Zap,
   TrendingUp,
-  Wallet,
 } from "lucide-react";
 import { PERIOD_OPTS, GROUP_OPTS, classifyActivity } from "./constants";
 import { CapabilitiesTab } from "./components/CapabilitiesTab";
 import { LogsTab } from "./components/LogsTab";
+import { CreditsPanel } from "./components/CreditsPanel";
 
 export default function UsagePage() {
   const { isDark, colors } = useAppTheme();
@@ -149,135 +148,97 @@ export default function UsagePage() {
   return (
     <PageShell maxWidth="4xl">
       <div className="space-y-5">
-        {/* Balance hero */}
-        <div
-          className="rounded-2xl p-5 sm:p-6"
-          style={{
-            background: panelBg,
-            border: `1px solid ${border}`,
-          }}
-          data-testid="balance-hero"
-        >
-          <div className={`flex items-start gap-4 ${isAr ? "flex-row-reverse" : "flex-row"}`}>
-            <div
-              className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
-              style={{
-                background: isMax
-                  ? "linear-gradient(135deg, rgba(124,58,237,0.20), rgba(79,70,229,0.20))"
-                  : isPro
-                  ? "rgba(249,115,22,0.12)"
-                  : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
-                color: isMax ? "#a78bfa" : isPro ? BRAND_ORANGE : subText,
-              }}
-            >
-              {isMax ? <Zap className="w-6 h-6" /> : <Wallet className="w-6 h-6" />}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className={`flex items-center gap-2 ${isAr ? "flex-row-reverse" : "flex-row"}`}>
-                <p className="text-xs uppercase tracking-wider font-semibold" style={{ color: subText }}>
-                  {_("رصيدك المتبقي اليوم", "Daily credits remaining")}
-                </p>
-                {isMax && (
-                  <span
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
-                    style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}
-                  >
-                    ∞ MAX
-                  </span>
-                )}
-                {isPro && !isMax && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold text-white bg-orange-500">
-                    PRO
-                  </span>
-                )}
-              </div>
-              <div className={`flex items-baseline gap-2 mt-1 ${isAr ? "flex-row-reverse" : "flex-row"}`}>
-                <p
-                  className="text-4xl sm:text-5xl font-bold tracking-tight tabular-nums"
-                  style={
-                    isMax
-                      ? {
-                          background: "linear-gradient(135deg, #a78bfa, #818cf8)",
-                          WebkitBackgroundClip: "text",
-                          WebkitTextFillColor: "transparent",
-                        } as any
-                      : {}
-                  }
-                  data-testid="balance-remaining"
-                >
-                  {isMax ? "∞" : (dailyLimit.remaining ?? 0).toLocaleString()}
-                </p>
-                {!isMax && (
-                  <p className="text-sm" style={{ color: subText }}>
-                    / {dailyLimit.limit} {_("إجراء", "actions")}
-                  </p>
-                )}
-              </div>
-              {!isMax && (
-                <div className="mt-3 space-y-1.5">
-                  <div
-                    className="h-1.5 rounded-full overflow-hidden"
-                    style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)" }}
-                  >
-                    <div
-                      className="h-full rounded-full transition-all"
-                      style={{
-                        width: `${limitPct}%`,
-                        background: dailyLimit.isReached
-                          ? "#ef4444"
-                          : limitPct > 80
-                          ? "#f59e0b"
-                          : BRAND_ORANGE,
-                      }}
-                    />
-                  </div>
-                  <p className="text-[11px]" style={{ color: subText }}>
-                    {dailyLimit.used} {_("مستخدم", "used")} ·{" "}
-                    {_("يتجدد خلال", "resets in")} {dailyLimit.resetTimeLabel}
-                  </p>
-                </div>
+        {/* Balance hero — live from Billing API */}
+        <CreditsPanel />
+
+        {/* Daily limit progress (existing) */}
+        {!isMax && (
+          <div
+            className="rounded-2xl p-4 sm:p-5"
+            style={{
+              background: panelBg,
+              border: `1px solid ${border}`,
+            }}
+            data-testid="daily-limit"
+          >
+            <div className={`flex items-center gap-2 mb-2 ${isAr ? "flex-row-reverse" : "flex-row"}`}>
+              <p className="text-[11px] uppercase tracking-wider font-semibold" style={{ color: subText }}>
+                {_("حد الاستخدام اليومي", "Daily usage limit")}
+              </p>
+              {isPro && !isMax && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold text-white bg-orange-500">
+                  PRO
+                </span>
               )}
             </div>
+            <div
+              className={`flex items-baseline gap-2 ${isAr ? "flex-row-reverse" : "flex-row"}`}
+            >
+              <p className="text-2xl font-bold tabular-nums" style={{ color: colors.text }}>
+                {dailyLimit.remaining} / {dailyLimit.limit}
+              </p>
+              <p className="text-[11px]" style={{ color: subText }}>
+                {_("إجراء متبقي اليوم", "actions remaining today")}
+              </p>
+            </div>
+            <div
+              className="mt-2 h-1.5 rounded-full overflow-hidden"
+              style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)" }}
+            >
+              <div
+                className="h-full rounded-full transition-all"
+                style={{
+                  width: `${limitPct}%`,
+                  background: dailyLimit.isReached
+                    ? "#ef4444"
+                    : limitPct > 80
+                    ? "#f59e0b"
+                    : BRAND_ORANGE,
+                }}
+              />
+            </div>
+            <p className="text-[11px] mt-1.5" style={{ color: subText }}>
+              {dailyLimit.used} {_("مستخدم", "used")} ·{" "}
+              {_("يتجدد خلال", "resets in")} {dailyLimit.resetTimeLabel}
+            </p>
           </div>
-        </div>
+        )}
 
-        {/* Quick stats row */}
-        <div
-          className="grid grid-cols-2 sm:grid-cols-4 gap-px rounded-2xl overflow-hidden"
-          style={{ background: border, border: `1px solid ${border}` }}
-        >
+        {/* Quick stats — open table, no frame, big cells */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 py-4">
           <StatCell
-            icon={<TrendingUp className="w-3.5 h-3.5" />}
+            icon={<TrendingUp className="w-5 h-5" />}
             label={_("اليوم", "Today")}
             value={todayActions}
             sub={_("إجراء", "actions")}
             colors={colors}
           />
           <StatCell
-            icon={<Calendar className="w-3.5 h-3.5" />}
+            icon={<Calendar className="w-5 h-5" />}
             label={_("هذا الشهر", "This month")}
             value={monthlyActions}
             sub={_("إجراء", "actions")}
             colors={colors}
           />
           <StatCell
-            icon={<Coins className="w-3.5 h-3.5" />}
+            icon={<Coins className="w-5 h-5" />}
             label={_("الإجمالي", "All time")}
             value={totalActions}
             sub={_("إجراء", "actions")}
             colors={colors}
           />
           <StatCell
-            icon={<BarChart3 className="w-3.5 h-3.5" />}
+            icon={<BarChart3 className="w-5 h-5" />}
             label={_("الأعضاء", "Members")}
             value={(serverStats.joins || 0) - (serverStats.leaves || 0)}
             sub={`${_("دخول", "in")} ${serverStats.joins || 0} · ${_("خروج", "out")} ${serverStats.leaves || 0}`}
             colors={colors}
-            isLast
           />
         </div>
+        <div
+          className="h-px"
+          style={{ background: colors.border, opacity: 0.5 }}
+        />
 
         {/* Chart card with controls */}
         <div
@@ -491,27 +452,23 @@ function StatCell({
   value,
   sub,
   colors,
-  isLast,
 }: {
   icon: React.ReactNode;
   label: string;
   value: number;
   sub: string;
   colors: any;
-  isLast?: boolean;
 }) {
   return (
-    <div
-      className="p-4"
-      style={{ background: colors.card }}
-      data-testid="stat-cell"
-    >
-      <div className="flex items-center gap-1.5" style={{ color: colors.sub }}>
+    <div className="space-y-1.5" data-testid="stat-cell">
+      <div className="flex items-center gap-2" style={{ color: colors.sub }}>
         {icon}
-        <p className="text-[10px] uppercase tracking-wider font-semibold">{label}</p>
+        <p className="text-[11px] uppercase tracking-wider font-semibold">{label}</p>
       </div>
-      <p className="text-xl font-semibold tabular-nums mt-1.5">{value.toLocaleString()}</p>
-      <p className="text-[10px] mt-0.5" style={{ color: colors.sub }}>
+      <p className="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums" style={{ color: colors.text }}>
+        {value.toLocaleString()}
+      </p>
+      <p className="text-[11px]" style={{ color: colors.sub }}>
         {sub}
       </p>
     </div>
