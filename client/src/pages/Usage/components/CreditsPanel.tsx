@@ -65,6 +65,11 @@ export function CreditsPanel() {
     }, 200);
   };
 
+  const handleTopUp = () => {
+    setView("topup");
+    setModalOpen(true);
+  };
+
   const handleApplyDiscount = async () => {
     if (!selectedPackage) return;
     const c = discountInput.trim();
