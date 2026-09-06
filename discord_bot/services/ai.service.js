@@ -4,12 +4,75 @@ const Redis = require('ioredis');
 const { config, MODEL, MODEL_TIMEOUT } = require('../config');
 const { cleanAIResponse, trackUsage } = require('./usage.service');
 
-const redisUrl = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
-const redis = new Redis(redisUrl);
+function createAiRedis() {
+  const rawUrl = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
+  let isTls = false;
+  let host = '';
+  let effectiveUrl = rawUrl;
 
-redis.on('error', (err) => {
-  console.error('[AI Service Redis] Error:', err.message);
-});
+  try {
+    const parsed = new URL(rawUrl);
+    host = parsed.hostname;
+    const isUpstash = host.toLowerCase().includes('upstash.io');
+    const isRedisCloud =
+      host.toLowerCase().includes('redislabs.com') ||
+      host.toLowerCase().includes('redis.cache.windows.net');
+    const querySsl =
+      parsed.searchParams.get('ssl') === 'true' ||
+      parsed.searchParams.get('tls') === 'true';
+    const envTls =
+      process.env.REDIS_TLS === 'true' || process.env.REDIS_USE_TLS === 'true';
+    const isPort6380 = parsed.port === '6380';
+
+    if (
+      parsed.protocol === 'rediss:' ||
+      isUpstash ||
+      isRedisCloud ||
+      querySsl ||
+      envTls ||
+      isPort6380
+    ) {
+      isTls = true;
+      if (parsed.protocol === 'redis:') {
+        effectiveUrl = 'rediss://' + rawUrl.slice('redis://'.length);
+      }
+    }
+  } catch (e) {
+    if (
+      rawUrl.startsWith('rediss://') ||
+      rawUrl.includes('upstash.io') ||
+      process.env.REDIS_TLS === 'true'
+    ) {
+      isTls = true;
+    }
+  }
+
+  const options = {
+    enableAutoPipelining: true,
+    enableReadyCheck: false,
+    maxRetriesPerRequest: null,
+    retryStrategy: (times) => Math.min(times * 150, 5000),
+    keepAlive: 10000,
+    family: 0,
+    lazyConnect: true,
+  };
+
+  if (isTls) {
+    const rejectUnauthorized = process.env.REDIS_REJECT_UNAUTHORIZED === 'true';
+    options.tls = {
+      rejectUnauthorized,
+      ...(host ? { servername: host } : {}),
+    };
+  }
+
+  const client = new Redis(effectiveUrl, options);
+  client.on('error', (err) => {
+    console.error('[AI Service Redis] Error:', err.message);
+  });
+  return client;
+}
+
+const redis = createAiRedis();
 
 const LANGUAGE_INSTRUCTIONS = {
   'ar': 'يجب أن ترد دائماً باللغة العربية الفصحى.',

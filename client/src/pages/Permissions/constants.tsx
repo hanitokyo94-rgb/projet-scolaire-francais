@@ -21,6 +21,7 @@ import {
   FileSpreadsheet,
   Bell,
 } from "lucide-react";
+
 export const SCOPE_LABELS: Record<string, { ar: string; en: string }> = {
   manage_permissions: { ar: "إدارة الصلاحيات", en: "Manage Permissions" },
   manage_protection: { ar: "الحماية", en: "Protection" },
@@ -43,12 +44,28 @@ export const SCOPE_LABELS: Record<string, { ar: string; en: string }> = {
   view_usage: { ar: "عرض الاستخدام", en: "View Usage" },
   view_overview: { ar: "عرض النظرة العامة", en: "View Overview" },
 };
+
+export const ALL_SCOPES = Object.keys(SCOPE_LABELS);
+
 export const LEVELS = [
   { value: "co-admin", ar: "مساعد أونر", en: "Co-Admin" },
   { value: "moderator", ar: "مشرف", en: "Moderator" },
   { value: "viewer", ar: "مشاهد", en: "Viewer" },
   { value: "custom", ar: "مخصص", en: "Custom" },
 ];
+
+export const PRESET_ROLE_COLORS = [
+  "#f97316", // Orange
+  "#3b82f6", // Blue
+  "#8b5cf6", // Purple
+  "#10b981", // Emerald
+  "#ec4899", // Pink
+  "#eab308", // Amber
+  "#06b6d4", // Cyan
+  "#ef4444", // Red
+  "#64748b", // Slate
+];
+
 export const SCOPE_GROUPS = [
   {
     title: { ar: "عام", en: "GENERAL" },
@@ -95,6 +112,7 @@ export const SCOPE_GROUPS = [
     ],
   },
 ];
+
 export function getScopeIcon(name: string, className?: string) {
   const props = { className: className || "w-4 h-4 shrink-0" };
   const icons: Record<string, JSX.Element> = {

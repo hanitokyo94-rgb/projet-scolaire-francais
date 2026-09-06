@@ -7,6 +7,7 @@ import { aiAgentService } from "../services/ai-agent.service.js";
 import { conversationService } from "../services/conversation.service.js";
 import { checkpointService } from "../services/checkpoint.service.js";
 import { auditGuildAction } from "../lib/audit.js";
+import { getActiveModelsList } from "../lib/ai-model-resolver.js";
 
 const agentLimiter = { windowMs: 60_000, maxRequests: 20, keyPrefix: "ai-agent" }; // imported properly later if needed, assuming handled in route.
 
@@ -96,8 +97,10 @@ export class AiAgentController extends BaseController {
     const discordToken = await getDiscordToken(token);
     if (!discordToken) return res.status(401).json({ error: "No Discord token" });
 
-    const { message, guildId, guildName, conversationId, history = [], stream } = req.body;
+    const { message, guildId, guildName, conversationId, history = [], stream, model, preferredModelId } = req.body;
     if (!message?.trim()) return res.status(400).json({ error: "Message is required" });
+
+    const targetModel = preferredModelId || model;
 
     const ownerIds = (process.env.BOT_OWNER_ID || "").split(",").map((id) => id.trim()).filter(Boolean);
     const isUserOwner = user.discordId && ownerIds.length ? ownerIds.includes(user.discordId) : false;
@@ -131,7 +134,7 @@ export class AiAgentController extends BaseController {
       });
 
       try {
-        const generator = aiAgentService.multiRound(message, guildId, guildName, isUserOwner, discordToken, conversationId, history);
+        const generator = aiAgentService.multiRound(message, guildId, guildName, isUserOwner, discordToken, conversationId, history, targetModel);
         for await (const chunk of generator) {
           if (chunk.reply) {
             res.write(`data: ${JSON.stringify({ type: "summary", content: chunk.reply, done: true })}\n\n`);
@@ -146,7 +149,7 @@ export class AiAgentController extends BaseController {
       res.end();
     } else {
       try {
-        const generator = aiAgentService.multiRound(message, guildId, guildName, isUserOwner, discordToken, conversationId, history);
+        const generator = aiAgentService.multiRound(message, guildId, guildName, isUserOwner, discordToken, conversationId, history, targetModel);
         let finalReply = "";
         for await (const chunk of generator) {
           if (chunk.reply) finalReply = chunk.reply;
@@ -158,9 +161,31 @@ export class AiAgentController extends BaseController {
     }
   }
 
-  public getModels(_req: Request, res: Response) {
-    const env = getEnv();
-    res.json({ models: [{ id: env.AI_MODEL, name: "GPT-5.4 Nano", provider: "KTAI" }], defaultModel: env.AI_MODEL });
+  public async getModels(_req: Request, res: Response) {
+    try {
+      const models = await getActiveModelsList();
+      const env = getEnv();
+      const defaultModel = env.AI_MODEL || models[0]?.modelId || "openai/gpt-5.4-nano";
+      res.json({
+        models: models.map((m) => ({
+          id: m.modelId,
+          name: m.displayName || m.modelId,
+          provider: m.apiUrl?.includes("openrouter") ? "OpenRouter" : "KTAI",
+          status: m.status,
+          avgResponseMs: m.avgResponseMs,
+          uptimePercent: m.uptimePercent,
+          role: m.role,
+          capabilities: m.capabilities || [],
+        })),
+        defaultModel,
+      });
+    } catch (e: any) {
+      const env = getEnv();
+      res.json({
+        models: [{ id: env.AI_MODEL, name: "Default AI", provider: "KTAI", status: "Online", avgResponseMs: 100 }],
+        defaultModel: env.AI_MODEL,
+      });
+    }
   }
 
   public async listCheckpoints(req: Request, res: Response) {

@@ -33,6 +33,7 @@ import {
   Users,
   Pencil,
   Smile,
+  Loader2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
@@ -107,6 +108,10 @@ export default function TempVoicePage() {
 
   // Modals state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isCreatingChannel, setIsCreatingChannel] = useState(false);
+  const [isDeletingChannel, setIsDeletingChannel] = useState(false);
+  const [categoryMode, setCategoryMode] = useState<"existing" | "new">("new");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [newChannelName, setNewChannelName] = useState("Join To Create");
   const [newCategoryName, setNewCategoryName] = useState("TempVoice Category");
 
@@ -134,7 +139,7 @@ export default function TempVoicePage() {
   });
 
   const { dirty: changed, commit: commitDirty } = useDirtyState(s, initial);
-  const { channels, loading: guildDataLoading } = useGuildData(guildId);
+  const { channels, loading: guildDataLoading, reload: reloadGuildData } = useGuildData(guildId);
 
   const voiceChannels = useMemo(
     () => channels.filter((c) => Number(c.type) === 2),
@@ -263,21 +268,90 @@ export default function TempVoicePage() {
   };
 
   // Create Channel Modal Handler
-  const handleCreateChannelSubmit = () => {
-    const categoryMatch = categories.find(
-      (c) => c.name.toLowerCase() === newCategoryName.toLowerCase()
-    );
-    upd((d) => ({
-      ...d,
-      enabled: true,
-      categoryId: categoryMatch ? categoryMatch.id : d.categoryId,
-    }));
-    setIsCreateModalOpen(false);
-    toast({
-      title: isAr
-        ? "تم إنشاء الروم المؤقت بنجاح"
-        : "Temporary Voice Channel created successfully",
-    });
+  const handleCreateChannelSubmit = async () => {
+    if (!guildId || readOnly) return;
+    if (!newChannelName.trim()) {
+      toast({
+        variant: "destructive",
+        title: isAr ? "يرجى كتابة اسم القناة" : "Please provide a channel name",
+      });
+      return;
+    }
+    if (categoryMode === "existing" && !selectedCategoryId) {
+      toast({
+        variant: "destructive",
+        title: isAr ? "يرجى اختيار القسم" : "Please select a category",
+      });
+      return;
+    }
+    if (categoryMode === "new" && !newCategoryName.trim()) {
+      toast({
+        variant: "destructive",
+        title: isAr ? "يرجى كتابة اسم القسم" : "Please provide a category name",
+      });
+      return;
+    }
+
+    setIsCreatingChannel(true);
+    try {
+      const res = await api.post("/tempvoice/create-channel", {
+        guildId,
+        channelName: newChannelName.trim(),
+        categoryId: categoryMode === "existing" ? selectedCategoryId : undefined,
+        categoryName: categoryMode === "new" ? newCategoryName.trim() : undefined,
+      });
+
+      if (res.data?.config) {
+        setS(res.data.config);
+        commitConfig(res.data.config);
+        commitDirty(res.data.config);
+      }
+      await reloadGuildData();
+      setIsCreateModalOpen(false);
+      toast({
+        title: isAr
+          ? "✅ تم إنشاء وتفعيل الروم المؤقت في ديسكورد بنجاح"
+          : "✅ Temporary Voice Channel created and configured in Discord",
+      });
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: isAr ? "فشل إنشاء القناة" : "Failed to create channel",
+        description:
+          err.response?.data?.error || err.message || (isAr ? "حدث خطأ غير متوقع" : "An unexpected error occurred"),
+      });
+    } finally {
+      setIsCreatingChannel(false);
+    }
+  };
+
+  // Delete Channel Handler
+  const handleDeleteChannel = async () => {
+    if (!guildId || readOnly) return;
+    setIsDeletingChannel(true);
+    try {
+      const res = await api.post("/tempvoice/delete-channel", {
+        guildId,
+        deleteFromDiscord: true,
+      });
+      if (res.data?.config) {
+        setS(res.data.config);
+        commitConfig(res.data.config);
+        commitDirty(res.data.config);
+      }
+      await reloadGuildData();
+      toast({
+        title: isAr ? "تم حذف وتفكيك الروم المؤقت" : "Temporary voice channel removed",
+      });
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: isAr ? "خطأ في حذف الروم" : "Failed to remove channel",
+        description: err.response?.data?.error || err.message,
+      });
+    } finally {
+      setIsDeletingChannel(false);
+    }
   };
 
   // Send Panel Handler
@@ -411,10 +485,16 @@ export default function TempVoicePage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => upd((d) => ({ ...d, joinToCreateChannelId: "" }))}
+                          disabled={isDeletingChannel || readOnly}
+                          onClick={handleDeleteChannel}
                           className="text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg h-8 w-8"
+                          title={isAr ? "حذف الروم المؤقت" : "Delete temporary voice channel"}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          {isDeletingChannel ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-4 h-4" />
+                          )}
                         </Button>
                       </td>
                     </tr>
@@ -567,56 +647,137 @@ export default function TempVoicePage() {
       )}
 
       {/* ================= MODAL 1: Create Temp Voice Channel ================= */}
-      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+      <Dialog
+        open={isCreateModalOpen}
+        onOpenChange={(op) => !isCreatingChannel && setIsCreateModalOpen(op)}
+      >
         <DialogContent className="bg-popover border-border text-popover-foreground w-[calc(100vw-2rem)] max-w-md p-4 sm:p-6 rounded-2xl">
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-xl font-bold text-foreground">
-              Create Temp Voice Channel
+              {isAr ? "إنشاء روم صوتي مؤقت" : "Create Temp Voice Channel"}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Configure a new temporary voice channel for your server
+              {isAr
+                ? "إنشاء قناة صوتية في ديسكورد لتوليد غرف صوتية مؤقتة تلقائياً عند دخولها"
+                : "Configure a new Join-to-Create temporary voice channel for your server"}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 my-2">
+            {/* Channel Name */}
             <div>
               <label className="text-xs font-semibold text-muted-foreground block mb-1.5">
-                Channel Name
+                {isAr ? "اسم القناة الصوتية" : "Channel Name"}
               </label>
               <Input
                 value={newChannelName}
                 onChange={(e) => setNewChannelName(e.target.value)}
+                placeholder={isAr ? "➕ انقر للإنشاء" : "➕ Join To Create"}
+                disabled={isCreatingChannel}
                 className="bg-input border-border text-foreground text-sm focus:border-foreground rounded-xl w-full"
               />
             </div>
 
+            {/* Category Mode: New or Existing */}
             <div>
               <label className="text-xs font-semibold text-muted-foreground block mb-1.5">
-                Category Name
+                {isAr ? "القسم (Category)" : "Category"}
               </label>
-              <Input
-                value={newCategoryName}
-                onChange={(e) => setNewCategoryName(e.target.value)}
-                className="bg-input border-border text-foreground text-sm focus:border-foreground rounded-xl w-full"
-              />
+              <div className="flex rounded-xl p-1 bg-secondary border border-border gap-1 mb-2.5">
+                <button
+                  type="button"
+                  disabled={isCreatingChannel}
+                  onClick={() => setCategoryMode("new")}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    categoryMode === "new"
+                      ? "bg-card text-foreground shadow-sm font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {isAr ? "إنشاء قسم جديد" : "New Category"}
+                </button>
+                <button
+                  type="button"
+                  disabled={isCreatingChannel}
+                  onClick={() => {
+                    setCategoryMode("existing");
+                    if (!selectedCategoryId && categories.length > 0) {
+                      setSelectedCategoryId(categories[0].id);
+                    }
+                  }}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    categoryMode === "existing"
+                      ? "bg-card text-foreground shadow-sm font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {isAr ? "اختيار قسم موجود" : "Existing Category"}
+                </button>
+              </div>
+
+              {categoryMode === "new" ? (
+                <Input
+                  value={newCategoryName}
+                  onChange={(e) => setNewCategoryName(e.target.value)}
+                  placeholder={isAr ? "🔊 الرومات المؤقتة" : "🔊 TempVoice Category"}
+                  disabled={isCreatingChannel}
+                  className="bg-input border-border text-foreground text-sm focus:border-foreground rounded-xl w-full"
+                />
+              ) : (
+                <div className="space-y-1">
+                  {categories.length > 0 ? (
+                    <select
+                      value={selectedCategoryId}
+                      onChange={(e) => setSelectedCategoryId(e.target.value)}
+                      disabled={isCreatingChannel}
+                      className="w-full h-10 px-3 rounded-xl border border-border bg-input text-foreground text-sm outline-none cursor-pointer"
+                    >
+                      {categories.map((cat) => (
+                        <option
+                          key={cat.id}
+                          value={cat.id}
+                          className="bg-popover text-popover-foreground"
+                        >
+                          📁 {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-xs text-muted-foreground py-1">
+                      {isAr
+                        ? "لا توجد أقسام في السيرفر، يرجى استخدام خيار 'إنشاء قسم جديد'."
+                        : "No categories found in server, please select 'New Category'."}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Discord UI Preview Box */}
             <div>
               <label className="text-xs font-semibold text-muted-foreground block mb-1.5">
-                Discord Preview
+                {isAr ? "معاينة المظهر في ديسكورد" : "Discord Preview"}
               </label>
               <div className="bg-muted border border-border rounded-xl p-3 sm:p-4 space-y-2">
                 <div className="flex items-center gap-1 text-[11px] font-bold text-muted-foreground uppercase tracking-wide">
-                  <span>{newCategoryName || "TempVoice Category"}</span>
+                  <span>
+                    {categoryMode === "new"
+                      ? newCategoryName || (isAr ? "الرومات المؤقتة" : "TempVoice Category")
+                      : categories.find((c) => c.id === selectedCategoryId)?.name ||
+                        (isAr ? "قسم مختار" : "Selected Category")}
+                  </span>
                   <ChevronDown className="w-3 h-3" />
                 </div>
                 <div className="flex items-center gap-2 text-xs font-semibold text-secondary-foreground bg-secondary/50 p-2 rounded-lg">
                   <Volume2 className="w-4 h-4 text-muted-foreground" />
-                  <span>{newChannelName || "Join To Create"}</span>
+                  <span>
+                    {newChannelName || (isAr ? "انقر للإنشاء" : "Join To Create")}
+                  </span>
                 </div>
                 <p className="text-[10px] italic text-muted-foreground pt-1">
-                  This is how it will appear in Discord
+                  {isAr
+                    ? "هكذا ستظهر القناة في قائمة قنوات ديسكورد"
+                    : "This is how it will appear in Discord"}
                 </p>
               </div>
             </div>
@@ -625,16 +786,24 @@ export default function TempVoicePage() {
           <DialogFooter className="flex items-center justify-end gap-3 pt-2">
             <Button
               variant="ghost"
+              disabled={isCreatingChannel}
               onClick={() => setIsCreateModalOpen(false)}
               className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl"
             >
-              Cancel
+              {isAr ? "إلغاء" : "Cancel"}
             </Button>
             <Button
               onClick={handleCreateChannelSubmit}
-              className="bg-foreground text-background font-medium rounded-xl px-4 sm:px-5"
+              disabled={
+                isCreatingChannel ||
+                !newChannelName.trim() ||
+                (categoryMode === "new" && !newCategoryName.trim()) ||
+                (categoryMode === "existing" && !selectedCategoryId)
+              }
+              className="bg-foreground text-background font-medium rounded-xl px-4 sm:px-5 flex items-center gap-2"
             >
-              Create Channel
+              {isCreatingChannel && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isAr ? "إنشاء القناة في ديسكورد" : "Create Channel"}
             </Button>
           </DialogFooter>
         </DialogContent>

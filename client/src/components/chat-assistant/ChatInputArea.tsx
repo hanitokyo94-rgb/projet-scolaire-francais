@@ -217,9 +217,9 @@ export function ChatInputArea({
   const userAvatar = userAvatarUrl();
   const sessionUser = getSessionUser();
 
-  const handleAISubmit = (message: string) => {
+  const handleAISubmit = (message: string, _attachments?: any[], selectedModel?: string) => {
     setInput(message);
-    setTimeout(() => handleSend(), 100);
+    setTimeout(() => handleSend(message, selectedModel), 100);
   };
 
   return (

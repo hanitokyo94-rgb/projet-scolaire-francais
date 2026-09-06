@@ -22,6 +22,8 @@ const envSchema = z.object({
   REDIS_SENTINELS: z.string().optional(),
   REDIS_MASTER_NAME: z.string().default("dorx-master"),
   REDIS_PASSWORD: z.string().optional(),
+  REDIS_TLS: z.string().optional(),
+  REDIS_REJECT_UNAUTHORIZED: z.string().optional(),
 
   BULL_REDIS_URL: z.string().optional(),
 

@@ -21,7 +21,7 @@ export function useChatStream({
 }) {
   const [input, setInput] = useState("");
 
-  const handleSend = useCallback(async (isGeneratingState: boolean, customText?: string) => {
+  const handleSend = useCallback(async (isGeneratingState: boolean, customText?: string, preferredModelId?: string) => {
     const textToSend = typeof customText === "string" ? customText : input;
     if (!textToSend.trim() || isGeneratingState) return;
     const resolvedActiveId = await ensureSession();
@@ -59,7 +59,14 @@ export function useChatStream({
       const res = await fetch("/api/ai/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message: textToSend, guildId: gId, guildName: currentGuild?.name || "", stream: true, conversationId: resolvedActiveId }),
+        body: JSON.stringify({
+          message: textToSend,
+          guildId: gId,
+          guildName: currentGuild?.name || "",
+          stream: true,
+          conversationId: resolvedActiveId,
+          preferredModelId,
+        }),
       });
 
       if (!res.ok) throw new Error(res.status === 401 ? "Session expired" : `Error ${res.status}`);

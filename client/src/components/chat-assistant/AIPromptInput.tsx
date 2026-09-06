@@ -2,8 +2,10 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Send, Paperclip, Sparkles, Mic, Globe, ChevronDown, 
-  MoreHorizontal, Image, X, FileIcon, ImageIcon, VideoIcon, MusicIcon
+  MoreHorizontal, Image, X, FileIcon, ImageIcon, VideoIcon, MusicIcon,
+  CheckCircle2, AlertCircle, Clock
 } from "lucide-react";
+import { getToken } from "./chat-utils";
 
 // Types
 interface Attachment {
@@ -15,7 +17,7 @@ interface Attachment {
 }
 
 interface AIPromptInputProps {
-  onSubmit: (message: string, attachments?: Attachment[]) => void;
+  onSubmit: (message: string, attachments?: Attachment[], model?: string) => void;
   placeholder?: string;
   disabled?: boolean;
   className?: string;
@@ -98,6 +100,14 @@ function AttachmentPreviewItem({ attachment, onRemove }: { attachment: Attachmen
   );
 }
 
+interface ModelOption {
+  id: string;
+  name: string;
+  provider: string;
+  status?: "Online" | "Degraded" | "Offline";
+  avgResponseMs?: number;
+}
+
 // Model Selector Component
 function ModelSelector({ 
   value, 
@@ -107,13 +117,30 @@ function ModelSelector({
   onChange: (value: string) => void 
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const models = [
-    { id: "gpt-4o", name: "GPT-4o", provider: "OpenAI" },
-    { id: "claude-opus-4", name: "Claude 4 Opus", provider: "Anthropic" },
-    { id: "gemini-2.0-flash", name: "Gemini 2.0 Flash", provider: "Google" },
-  ];
+  const [models, setModels] = useState<ModelOption[]>([
+    { id: "auto", name: "Auto (100% Availability)", provider: "Smart Failover", status: "Online" },
+  ]);
 
-  const selected = models.find(m => m.id === value);
+  useEffect(() => {
+    const token = getToken();
+    if (!token) return;
+
+    fetch("/api/ai/models", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.models && Array.isArray(data.models) && data.models.length > 0) {
+          setModels([
+            { id: "auto", name: "Auto (100% Availability)", provider: "Smart Failover", status: "Online" },
+            ...data.models,
+          ]);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const selected = models.find(m => m.id === value) || models[0];
 
   return (
     <div className="relative">
@@ -122,7 +149,10 @@ function ModelSelector({
         className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-card-border/50 hover:bg-muted/60 transition-colors text-xs text-foreground"
       >
         <Sparkles size={12} className="text-primary" />
-        <span>{selected?.name || "Select Model"}</span>
+        <span className="truncate max-w-[140px]">{selected?.name || "Auto (100% Available)"}</span>
+        {selected?.status === "Online" && (
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+        )}
         <ChevronDown size={12} className={`text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
@@ -135,14 +165,15 @@ function ModelSelector({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="absolute bottom-full left-0 mb-2 w-64 bg-popover border border-card-border/50 rounded-2xl shadow-2xl overflow-hidden z-[500]"
+              className="absolute bottom-full left-0 mb-2 w-72 bg-popover border border-card-border/50 rounded-2xl shadow-2xl overflow-hidden z-[500]"
             >
-              <div className="p-2 border-b border-card-border/40">
+              <div className="p-2 border-b border-card-border/40 flex items-center justify-between">
                 <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-2">
-                  Select Model
+                  Select AI Model
                 </p>
+                <span className="text-[10px] text-emerald-400 font-medium px-2">100% Failover Active</span>
               </div>
-              <div className="p-1 max-h-60 overflow-y-auto">
+              <div className="p-1 max-h-64 overflow-y-auto divide-y divide-card-border/20">
                 {models.map(model => (
                   <button
                     key={model.id}
@@ -156,10 +187,43 @@ function ModelSelector({
                         : "text-foreground hover:bg-muted/60"
                     }`}
                   >
-                    <Sparkles size={14} className={value === model.id ? "text-primary" : "text-muted-foreground"} />
-                    <div className="text-left">
-                      <p className="text-sm font-medium">{model.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{model.provider}</p>
+                    <div className="relative">
+                      <Sparkles size={14} className={value === model.id ? "text-primary" : "text-muted-foreground"} />
+                      {model.status && (
+                        <span
+                          className={`absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 rounded-full ${
+                            model.status === "Online"
+                              ? "bg-emerald-500"
+                              : model.status === "Degraded"
+                              ? "bg-amber-500"
+                              : "bg-rose-500"
+                          }`}
+                        />
+                      )}
+                    </div>
+                    <div className="text-left flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <p className="text-xs font-medium truncate">{model.name}</p>
+                        {model.avgResponseMs ? (
+                          <span className="text-[9px] text-muted-foreground font-mono">
+                            {model.avgResponseMs}ms
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <p className="text-[10px] text-muted-foreground">{model.provider}</p>
+                        {model.status && (
+                          <span className={`text-[9px] px-1 py-0.2 rounded font-medium ${
+                            model.status === "Online"
+                              ? "text-emerald-400 bg-emerald-500/10"
+                              : model.status === "Degraded"
+                              ? "text-amber-400 bg-amber-500/10"
+                              : "text-rose-400 bg-rose-500/10"
+                          }`}>
+                            {model.status}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </button>
                 ))}
@@ -235,14 +299,18 @@ export function AIPromptInput({
 }: AIPromptInputProps) {
   const [value, setValue] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
-  const [model, setModel] = useState("gpt-4o");
+  const [model, setModel] = useState("auto");
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = () => {
     if ((value.trim() || attachments.length > 0) && !disabled) {
-      onSubmit(value.trim(), attachments.length > 0 ? attachments : undefined);
+      onSubmit(
+        value.trim(),
+        attachments.length > 0 ? attachments : undefined,
+        model === "auto" ? undefined : model
+      );
       setValue("");
       setAttachments([]);
     }

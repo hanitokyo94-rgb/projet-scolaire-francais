@@ -2,6 +2,12 @@ import { getEnv } from "../../shared/config/env.js";
 import { conversationService } from "./conversation.service.js";
 import { checkpointService } from "./checkpoint.service.js";
 import { ALL_TOOLS, makeToolsDef, buildSystemPrompt, renderReply } from "./ai-tools.service.js";
+import {
+  getActiveModelsList,
+  sortModelsByHealthAndSpeed,
+  getEmergencyFallbackCandidates,
+  type ResolvedModel,
+} from "../lib/ai-model-resolver.js";
 
 export class AiAgentService {
   public async *multiRound(
@@ -11,11 +17,10 @@ export class AiAgentService {
     isUserOwner: boolean,
     discordToken: string,
     conversationId?: string,
-    history: any[] = []
+    history: any[] = [],
+    preferredModelId?: string
   ): AsyncGenerator<any, void, unknown> {
     const env = getEnv();
-    const apiKey = env.AI_API_KEY || env.KTAI_API_KEY || process.env.OPENROUTER_API_KEY;
-    if (!apiKey) throw new Error("AI API key not configured");
 
     let finalHistory = history;
     if (conversationId) {
@@ -45,32 +50,80 @@ export class AiAgentService {
     let checkpointCreated = false;
     let lastCheckpointId: string | undefined;
 
+    // Resolve active models pool from Redis/DB with health monitoring & latency prioritization
+    const activeModels = await getActiveModelsList();
+    const sortedModels = sortModelsByHealthAndSpeed(activeModels, preferredModelId);
+    const emergencyCandidates = getEmergencyFallbackCandidates();
+
+    // Deduplicate candidate models
+    const seenModelKeys = new Set<string>();
+    const candidateModels: ResolvedModel[] = [];
+
+    for (const m of [...sortedModels, ...emergencyCandidates]) {
+      const key = `${m.apiUrl.replace(/\/$/, "")}:${m.modelId}`;
+      if (!seenModelKeys.has(key)) {
+        seenModelKeys.add(key);
+        candidateModels.push(m);
+      }
+    }
+
+    let workingModelIndex = 0;
+
     for (let round = 0; round < MAX_ROUNDS; round++) {
       if (round > 0) {
         yield { type: "thinking", round };
         await new Promise(r => setTimeout(r, SLEEP_MS));
       }
 
-      const response = await fetch(`${env.AI_BASE_URL}/chat/completions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model: env.AI_MODEL,
-          messages: msgs,
-          tools: toolsDef,
-          tool_choice: "auto",
-          max_tokens: 4096,
-          temperature: 0.7,
-          stream: true, // We always stream under the hood
-        }),
-      });
-
-      if (!response.ok) { yield { reply: `AI API error: ${response.status}` }; return; }
-
       let contentAccumulator = "";
       let toolCalls: any[] = [];
+      let roundSucceeded = false;
+      let lastModelError: any = null;
 
-      if (response.body) {
+      for (let modelIdx = workingModelIndex; modelIdx < candidateModels.length; modelIdx++) {
+        const candidate = candidateModels[modelIdx];
+        const apiUrl = `${candidate.apiUrl.replace(/\/$/, "")}/chat/completions`;
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+        };
+        if (candidate.apiKey) {
+          headers["Authorization"] = `Bearer ${candidate.apiKey}`;
+        }
+
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 40000);
+
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              model: candidate.modelId,
+              messages: msgs,
+              tools: toolsDef,
+              tool_choice: "auto",
+              max_tokens: 4096,
+              temperature: 0.7,
+              stream: true,
+            }),
+            signal: controller.signal,
+          });
+
+          clearTimeout(timeoutId);
+
+          if (!response.ok) {
+            const errText = await response.text().catch(() => "");
+            console.warn(
+              `[AiAgent Fallback] Model ${candidate.modelId} (${candidate.apiUrl}) returned HTTP ${response.status}: ${errText.slice(0, 150)}. Trying next candidate...`
+            );
+            lastModelError = new Error(`HTTP ${response.status}: ${errText.slice(0, 100)}`);
+            continue;
+          }
+
+          if (!response.body) {
+            console.warn(`[AiAgent Fallback] Model ${candidate.modelId} returned empty response body. Trying next candidate...`);
+            continue;
+          }
         const decoder = new TextDecoder();
         let buffer = "";
 
@@ -145,15 +198,37 @@ export class AiAgentService {
         }
         toolCalls = toolCalls.filter(Boolean);
         reply = contentAccumulator;
+        workingModelIndex = modelIdx;
+        roundSucceeded = true;
+        break;
+      } catch (modelErr: any) {
+        if (contentAccumulator.length > 0 || toolCalls.length > 0) {
+          // If content was already streamed to the client, preserve it
+          reply = contentAccumulator;
+          toolCalls = toolCalls.filter(Boolean);
+          workingModelIndex = modelIdx;
+          roundSucceeded = true;
+          break;
+        }
+        console.warn(`[AiAgent Fallback] Model ${candidate.modelId} threw:`, modelErr.message);
+        lastModelError = modelErr;
+        continue;
       }
+    }
 
-      const assistantMsg: any = { role: "assistant" };
-      if (reply) assistantMsg.content = reply;
-      if (toolCalls.length > 0) assistantMsg.tool_calls = toolCalls;
+    if (!roundSucceeded) {
+      console.error("[AiAgent] All candidate AI models and fallbacks failed.");
+      yield { reply: `عذراً، تعذر الاتصال بنماذج الذكاء الاصطناعي حالياً. يرجى المحاولة بعد قليل (${lastModelError?.message || "Service Unavailable"}).` };
+      return;
+    }
 
-      if (toolCalls.length === 0) break;
+    const assistantMsg: any = { role: "assistant" };
+    if (reply) assistantMsg.content = reply;
+    if (toolCalls.length > 0) assistantMsg.tool_calls = toolCalls;
 
-      msgs.push(assistantMsg);
+    if (toolCalls.length === 0) break;
+
+    msgs.push(assistantMsg);
 
       for (const call of toolCalls) {
         toolCount++;

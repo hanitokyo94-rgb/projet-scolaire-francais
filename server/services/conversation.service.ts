@@ -1,5 +1,10 @@
 import { repos } from "../../shared/repos/registry.js";
 import { getEnv } from "../../shared/config/env.js";
+import {
+  getActiveModelsList,
+  sortModelsByHealthAndSpeed,
+  getEmergencyFallbackCandidates,
+} from "../lib/ai-model-resolver.js";
 
 export class ConversationService {
   public async getConversations(userId: string, guildId: string) {
@@ -121,28 +126,50 @@ export class ConversationService {
 
       if (conv.title === "New Chat") {
         try {
-          const env = getEnv();
-          const apiKey = env.AI_API_KEY || env.KTAI_API_KEY || process.env.OPENROUTER_API_KEY;
           const titlePrompt = `Based on the following user message to an AI assistant, write a concise, professional title for the chat conversation. The title MUST be in the same language as the user's message (Arabic if the message is in Arabic, English if the message is in English). The title should be extremely short (2 to 5 words max). Do not include quotes, markdown formatting, or any extra text. Just return the clean title.\n\nUser Message: "${message}"`;
           
-          const titleRes = await fetch(`${env.AI_BASE_URL}/chat/completions`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-            body: JSON.stringify({
-              model: env.AI_MODEL,
-              messages: [{ role: "user", content: titlePrompt }],
-              max_tokens: 30,
-              temperature: 0.5,
-            }),
-          });
-          
-          if (titleRes.ok) {
-            const titleData = await titleRes.json();
-            const rawTitle = titleData.choices?.[0]?.message?.content;
-            if (rawTitle) {
-              const cleanTitle = rawTitle.replace(/["']/g, "").trim();
-              conv.title = cleanTitle;
-              returnedTitle = cleanTitle;
+          const activeModels = await getActiveModelsList();
+          const sortedModels = sortModelsByHealthAndSpeed(activeModels);
+          const emergencyCandidates = getEmergencyFallbackCandidates();
+          const candidates = [...sortedModels, ...emergencyCandidates];
+
+          for (const model of candidates) {
+            try {
+              const apiUrl = `${model.apiUrl.replace(/\/$/, "")}/chat/completions`;
+              const headers: Record<string, string> = { "Content-Type": "application/json" };
+              if (model.apiKey) headers["Authorization"] = `Bearer ${model.apiKey}`;
+
+              const controller = new AbortController();
+              const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+              const titleRes = await fetch(apiUrl, {
+                method: "POST",
+                headers,
+                body: JSON.stringify({
+                  model: model.modelId,
+                  messages: [{ role: "user", content: titlePrompt }],
+                  max_tokens: 30,
+                  temperature: 0.5,
+                }),
+                signal: controller.signal,
+              });
+
+              clearTimeout(timeoutId);
+
+              if (titleRes.ok) {
+                const titleData = await titleRes.json();
+                const rawTitle = titleData.choices?.[0]?.message?.content;
+                if (rawTitle) {
+                  const cleanTitle = rawTitle.replace(/["']/g, "").trim();
+                  if (cleanTitle) {
+                    conv.title = cleanTitle;
+                    returnedTitle = cleanTitle;
+                    break;
+                  }
+                }
+              }
+            } catch {
+              // Try next model
             }
           }
         } catch (e) {

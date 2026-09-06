@@ -29,7 +29,7 @@ interface ChatContextValue {
   setGuildPickerGuilds: React.Dispatch<React.SetStateAction<any[]>>;
   sessionsOpen: boolean;
   setSessionsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  handleSend: (customText?: string) => Promise<void>;
+  handleSend: (customText?: string, preferredModelId?: string) => Promise<void>;
   newSession: () => Promise<void>;
   guildId: string | null;
   current: ChatSession | null;
@@ -192,7 +192,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setGuildPickerGuilds,
         sessionsOpen,
         setSessionsOpen,
-        handleSend: (customText?: string) => handleSend(isGenerating, customText),
+        handleSend: (customText?: string, preferredModelId?: string) => handleSend(isGenerating, customText, preferredModelId),
         newSession,
         guildId,
         current,

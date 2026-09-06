@@ -1,6 +1,6 @@
 {
   "1478551599830794353": {
-    "enabled": false,
+    "enabled": true,
     "joinToCreateChannelId": "",
     "categoryId": "",
     "panelChannelId": "",
@@ -113,7 +113,7 @@
       "mode": "everyone",
       "allowedRoleIds": []
     },
-    "updatedAt": "2026-07-31T00:49:30.005Z"
+    "updatedAt": "2026-09-06T23:03:27.131Z"
   },
   "1466762351922380853": {
     "enabled": true,
