@@ -123,7 +123,7 @@ export function registerAuthRoutes(app: Express): void {
     return res.json({ valid: false, message: "Session not found" });
   });
 
-  // Discord OAuth callback
+  // Discord OAuth callback - GET (redirect flow for direct Discord OAuth)
   app.get("/api/auth/discord/callback", async (req: Request, res: Response) => {
     const { code } = req.query;
     if (!code || typeof code !== "string") {
@@ -190,6 +190,145 @@ export function registerAuthRoutes(app: Express): void {
       res.redirect(`${req.protocol}://${req.get("host")}/?session=${sessionData}`);
     } catch (error) {
       console.error("Discord auth error:", error);
+      res.status(500).json({ message: "Authentication failed" });
+    }
+  });
+
+  // Discord OAuth callback - POST (for SPA client-side flow)
+  app.post("/api/auth/discord/callback", async (req: Request, res: Response) => {
+    const { code } = req.body;
+    if (!code || typeof code !== "string") {
+      return res.status(400).json({ message: "Missing code parameter" });
+    }
+
+    try {
+      const clientId = process.env.DISCORD_CLIENT_ID;
+      const clientSecret = process.env.DISCORD_CLIENT_SECRET;
+      const proto = (req.headers["x-forwarded-proto"] as string)?.split(",")[0]?.trim() || req.protocol;
+      const redirectUri =
+        process.env.DISCORD_REDIRECT_URI ||
+        `${proto}://${req.get("host")}/api/auth/discord/callback`;
+
+      if (!clientId || !clientSecret) {
+        return res.status(500).json({ message: "Discord credentials not configured" });
+      }
+
+      const tokenResponse = await fetch(`${DISCORD_API_URL}/oauth2/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          code,
+          grant_type: "authorization_code",
+          redirect_uri: redirectUri,
+          scope: "identify email guilds",
+        }),
+      });
+
+      if (!tokenResponse.ok) {
+        const errorData = await tokenResponse.json().catch(() => ({}));
+        console.error("Discord token exchange error:", {
+          status: tokenResponse.status, statusText: tokenResponse.statusText,
+          error: errorData, redirectUri, clientId,
+        });
+        return res.status(400).json({ message: "Failed to exchange code", error: errorData });
+      }
+
+      const tokenData = await tokenResponse.json();
+      const accessToken = tokenData.access_token;
+      if (!accessToken) return res.status(400).json({ message: "No access token from Discord" });
+
+      const userResponse = await fetch(`${DISCORD_API_URL}/users/@me`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!userResponse.ok) return res.status(400).json({ message: "Failed to get user info" });
+
+      const discordUser = await userResponse.json();
+      const user = await createUser(
+        discordUser.id, discordUser.username, discordUser.email,
+        discordUser.avatar, discordUser.banner, accessToken, tokenData.refresh_token,
+        discordUser.global_name || discordUser.display_name
+      );
+
+      const sessionToken = generateSessionToken();
+
+      // Register the session in Redis: sessionToken → { discordId, accessToken }
+      await storeSession(sessionToken, user.discordId, accessToken);
+
+      return res.status(200).json({ 
+        user: sanitizeUser(user),
+        token: sessionToken 
+      });
+    } catch (error) {
+      console.error("Discord auth error:", error);
+      res.status(500).json({ message: "Authentication failed" });
+    }
+  });
+
+  // Dedicated exchange endpoint for SPA — avoids conflict with GET redirect handler
+  app.post("/api/auth/discord/exchange", async (req: Request, res: Response) => {
+    const { code } = req.body;
+    if (!code || typeof code !== "string") {
+      return res.status(400).json({ message: "Missing code parameter" });
+    }
+
+    try {
+      const clientId = process.env.DISCORD_CLIENT_ID;
+      const clientSecret = process.env.DISCORD_CLIENT_SECRET;
+      const redirectUri = process.env.DISCORD_REDIRECT_URI;
+
+      if (!clientId || !clientSecret) {
+        return res.status(500).json({ message: "Discord credentials not configured" });
+      }
+
+      const tokenResponse = await fetch(`${DISCORD_API_URL}/oauth2/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          code,
+          grant_type: "authorization_code",
+          redirect_uri: redirectUri || `${req.protocol}://${req.get("host")}/auth/callback`,
+          scope: "identify email guilds",
+        }),
+      });
+
+      if (!tokenResponse.ok) {
+        const errorData = await tokenResponse.json().catch(() => ({}));
+        console.error("Discord token exchange error:", {
+          status: tokenResponse.status, statusText: tokenResponse.statusText,
+          error: errorData, redirectUri, clientId,
+        });
+        return res.status(400).json({ message: "Failed to exchange code", error: errorData });
+      }
+
+      const tokenData = await tokenResponse.json();
+      const accessToken = tokenData.access_token;
+      if (!accessToken) return res.status(400).json({ message: "No access token from Discord" });
+
+      const userResponse = await fetch(`${DISCORD_API_URL}/users/@me`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!userResponse.ok) return res.status(400).json({ message: "Failed to get user info" });
+
+      const discordUser = await userResponse.json();
+      const user = await createUser(
+        discordUser.id, discordUser.username, discordUser.email,
+        discordUser.avatar, discordUser.banner, accessToken, tokenData.refresh_token,
+        discordUser.global_name || discordUser.display_name
+      );
+
+      const sessionToken = generateSessionToken();
+      await storeSession(sessionToken, user.discordId, accessToken);
+
+      return res.status(200).json({
+        user: sanitizeUser(user),
+        token: sessionToken
+      });
+    } catch (error) {
+      console.error("Discord exchange error:", error);
       res.status(500).json({ message: "Authentication failed" });
     }
   });

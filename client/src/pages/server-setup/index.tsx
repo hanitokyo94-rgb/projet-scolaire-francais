@@ -237,24 +237,16 @@ export default function ServerSetup() {
   return (
     <PageShell>
       {" "}
-      <PageHeader
-        title={tLocal.title}
-        description={tLocal.desc}
-        icon={<SettingsIcon className="w-5 h-5" />}
-      />{" "}
+    <PageHeader
+      title={tLocal.title}
+      description={tLocal.desc}
+    />{" "}
       {readOnly && <ReadOnlyBanner />}{" "}
       <SectionCard>
         {" "}
         <SettingRow
           label="Agent AI Chat"
           hint={t("enable_or_disable_ai")}
-          icon={
-            <Zap
-              className="w-[18px] h-[18px]"
-              style={{ color: cfg.enabled ? BRAND_ORANGE : colors.sub }}
-            />
-          }
-          iconColor={cfg.enabled ? BRAND_ORANGE : colors.sub}
         >
           {" "}
           <Switch
@@ -266,7 +258,10 @@ export default function ServerSetup() {
       </SectionCard>{" "}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {" "}
-        <SectionCard title={tLocal.plan} description={tLocal.planDesc}>
+        <SectionCard
+          title={tLocal.plan}
+          description={tLocal.planDesc}
+        >
           {" "}
           <div
             className="flex rounded-xl overflow-hidden"
@@ -358,8 +353,6 @@ export default function ServerSetup() {
         <SectionCard
           title={tLocal.lang}
           description={tLocal.langDesc}
-          icon={<Globe className="w-[18px] h-[18px]" />}
-          iconColor={colors.sub}
         >
           {" "}
           <LanguageSelect
@@ -374,9 +367,7 @@ export default function ServerSetup() {
       <SectionCard
         title={tLocal.tier}
         description={tLocal.tierDesc}
-        icon={<Cpu className="w-[18px] h-[18px]" />}
-        iconColor={BRAND_ORANGE}
-      >
+        >
         <div className="space-y-3">
           <Select
             value={cfg.preferredTier || "auto"}
@@ -426,9 +417,7 @@ export default function ServerSetup() {
       <SectionCard
         title={tLocal.response}
         description={tLocal.responseDesc}
-        icon={<MessageSquare className="w-[18px] h-[18px]" />}
-        iconColor={colors.sub}
-      >
+        >
         {" "}
         <div className="space-y-4">
           {" "}
@@ -601,34 +590,28 @@ export default function ServerSetup() {
         </div>{" "}
       </SectionCard>{" "}
       {/* Server Data: transfer + deletion */}
-      <SectionCard className="relative overflow-hidden">
+      <SectionCard
+        className="relative overflow-hidden"
+      >
         <div
           className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
             isAr ? "sm:flex-row-reverse" : ""
           }`}
         >
-          <div className={`flex items-center gap-3.5 ${isAr ? "flex-row-reverse" : ""}`}>
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: `${BRAND_ORANGE}15` }}
-            >
-              <ArrowRightLeft className="w-6 h-6" style={{ color: BRAND_ORANGE }} />
-            </div>
-            <div className={isAr ? "text-right" : "text-left"}>
-              <h4 className="text-sm font-bold" style={{ color: colors.text }}>
-                {isAr ? "نقل بيانات السيرفر" : "Server Data Transfer"}
-              </h4>
-              <p className="text-xs mt-0.5" style={{ color: colors.sub }}>
-                {isAr
-                  ? "نقل الرصيد والاشتراك وإعدادات البوت بالكامل إلى سيرفر ديسكورد آخر (مرة كل 14 يومًا)."
-                  : "Move AI balance, subscription, and configuration to another Discord server (once every 14 days)."}
-              </p>
-            </div>
+          <div className={isAr ? "text-right" : "text-left"}>
+            <h4 className="text-sm font-bold" style={{ color: colors.text }}>
+              {isAr ? "نقل بيانات السيرفر" : "Server Data Transfer"}
+            </h4>
+            <p className="text-xs mt-0.5" style={{ color: colors.sub }}>
+              {isAr
+                ? "نقل الرصيد والاشتراك وإعدادات البوت بالكامل إلى سيرفر ديسكورد آخر (مرة كل 14 يومًا)."
+                : "Move AI balance, subscription, and configuration to another Discord server (once every 14 days)."}
+            </p>
           </div>
           <button
             onClick={() => setIsTransferOpen(true)}
             className="px-4 py-2.5 rounded-xl text-xs font-bold text-white transition-all hover:opacity-90 flex items-center gap-2 shrink-0 shadow-sm"
-            style={{ background: BRAND_ORANGE }}
+            style={{ background: colors.primary }}
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
             <span>{isAr ? "نقل البيانات" : "Transfer Data"}</span>
@@ -636,33 +619,35 @@ export default function ServerSetup() {
         </div>
       </SectionCard>
 
-      <SectionCard className="relative overflow-hidden border border-rose-500/20 bg-rose-500/[0.02]">
+      <SectionCard
+        className="relative overflow-hidden"
+      >
         <div
           className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
             isAr ? "sm:flex-row-reverse" : ""
           }`}
         >
-          <div className={`flex items-center gap-3.5 ${isAr ? "flex-row-reverse" : ""}`}>
-            <div className="w-12 h-12 rounded-xl bg-rose-500/10 flex items-center justify-center shrink-0">
-              <Trash2 className="w-6 h-6 text-rose-500" />
-            </div>
-            <div className={isAr ? "text-right" : "text-left"}>
-              <h4 className="text-sm font-bold text-rose-400">
-                {isAr ? "حذف بيانات السيرفر نهائيًا" : "Permanent Server Data Deletion"}
-              </h4>
-              <p className="text-xs mt-0.5" style={{ color: colors.sub }}>
-                {isAr
-                  ? "مسح كافة السجلات والرصيد والاشتراكات ومحادثات الـ AI نهائيًا وفق معاي GDPR."
-                  : "Permanently purge all records, balances, subscriptions, and AI memory per GDPR guidelines."}
-              </p>
-            </div>
+          <div className={isAr ? "text-right" : "text-left"}>
+            <h4 className="text-sm font-bold" style={{ color: colors.text }}>
+              {isAr ? "حذف بيانات السيرفر نهائيًا" : "Permanent Server Data Deletion"}
+            </h4>
+            <p className="text-xs mt-0.5" style={{ color: colors.sub }}>
+              {isAr
+                ? "مسح كافة السجلات والرصيد والاشتراكات ومحادثات الـ AI نهائيًا وفق معاي GDPR."
+                : "Permanently purge all records, balances, subscriptions, and AI memory per GDPR guidelines."}
+            </p>
           </div>
           <button
             type="button"
             onClick={() => setIsDeleteOpen(true)}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold text-rose-300 border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-all flex items-center gap-2 shrink-0 shadow-sm"
+            className="px-4 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 shrink-0 shadow-sm"
+            style={{ 
+              background: "transparent",
+              borderColor: colors.border,
+              color: colors.text 
+            }}
           >
-            <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+            <Trash2 className="w-3.5 h-3.5" style={{ color: "#ef4444" }} />
             <span>{isAr ? "حذف البيانات" : "Delete Data"}</span>
           </button>
         </div>

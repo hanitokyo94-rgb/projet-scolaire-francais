@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../db/postgres/client.js";
 import { guilds } from "../db/postgres/schema/guilds.js";
 import { dashboardPermissionsRepo } from "../db/postgres/repos/pg-dashboard-permissions.repo.js";
-import { getDiscordToken, fetchUserGuilds } from "./auth.js";
+import { refreshDiscordToken } from "./auth.js";
 import { isGlobalAdmin } from "../middleware/require-admin.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
@@ -79,8 +79,21 @@ async function fetchMemberRoleIds(guildId: string, discordUserId: string): Promi
 // their OAuth guild list (cheap, already used elsewhere).
 async function fetchIsDiscordAdmin(sessionToken: string | undefined, guildId: string): Promise<boolean> {
   if (!sessionToken) return false;
-  const discordToken = await getDiscordToken(sessionToken);
+
+  let discordToken = await getDiscordToken(sessionToken);
   if (!discordToken) return false;
+
+  // If token is expired (example: 60 days old), refresh it
+  if (Date.now() > 60 * 24 * 60 * 60 * 1000) { // 60 days in ms
+    const newToken = await refreshDiscordToken(extractDiscordId({ discordId: 'temp' }), discordToken); // dummy id
+    if (newToken) {
+      await storeSession(sessionToken, extractDiscordId({ discordId: 'temp' }), newToken);
+      discordToken = newToken;
+    } else {
+      return false;
+    }
+  }
+
   try {
     const list = await fetchUserGuilds(discordToken);
     return list.some((g) => g.id === guildId && (BigInt(g.permissions) & BigInt(0x8)) === BigInt(0x8));

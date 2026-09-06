@@ -4,6 +4,7 @@ import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
 export default defineConfig({
+  base: "/",
   plugins: [
     react(),
     runtimeErrorOverlay(),
@@ -36,7 +37,7 @@ export default defineConfig({
   },
   server: {
     // Allow local development and temporary Manus preview subdomains.
-    allowedHosts: ["localhost", "127.0.0.1", ".manus.computer"],
+    allowedHosts: ["localhost", "127.0.0.1", ".manus.computer", "213.199.41.169"],
     fs: {
       strict: true,
       deny: ["**/.*"],

@@ -23,7 +23,7 @@ export default function AuthCallback() {
     // Exchange the code for a token via backend API
     const exchangeCode = async () => {
       try {
-        const response = await fetch("/api/auth/discord/callback", {
+        const response = await fetch("/api/auth/discord/exchange", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ code }),

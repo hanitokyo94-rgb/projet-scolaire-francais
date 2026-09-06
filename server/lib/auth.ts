@@ -118,9 +118,26 @@ export async function storeDiscordToken(sessionToken: string, accessToken: strin
   }
 }
 
-export async function getDiscordToken(sessionToken: string): Promise<string | undefined> {
-  const session = await redisGetSession(sessionToken);
-  return session?.accessToken;
+export async function refreshDiscordToken(discordId: string, oldToken: string): Promise<string | undefined> {
+  try {
+    const res = await fetch('https://discord.com/api/oauth2/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: process.env.DISCORD_CLIENT_ID!,
+        client_secret: process.env.DISCORD_CLIENT_SECRET!,
+        grant_type: 'refresh_token',
+        refresh_token: oldToken,
+      }),
+    });
+
+    if (!res.ok) return undefined;
+
+    const data = await res.json();
+    return data.access_token;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function clearSession(sessionToken: string): Promise<void> {

@@ -56,7 +56,21 @@ export async function setupVite(server: Server, app: Express) {
       res.status(200).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
-      next(e);
+      console.error("[Vite] transform error:", e);
+      // Fallback: serve raw index.html to avoid blank page
+      const fallbackPath = path.resolve(
+        __dirname,
+        "..",
+        "..",
+        "client",
+        "index.html",
+      );
+      if (fs.existsSync(fallbackPath)) {
+        const fallback = await fs.promises.readFile(fallbackPath, "utf-8");
+        res.status(200).set({ "Content-Type": "text/html" }).end(fallback);
+      } else {
+        next(e);
+      }
     }
   });
 }

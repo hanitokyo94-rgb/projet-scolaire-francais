@@ -39,6 +39,8 @@ bot:
 ingress:
   host: api.dorx.app
   dashboardHost: dashboard.dorx.app
+  tls:
+    enabled: false
 
 externalSecrets:
   provider: doppler

@@ -16,8 +16,8 @@ export function EnableCard({
   disabled,
   children,
 }: {
-  icon: ReactNode;
-  iconColor: string;
+  icon?: ReactNode;
+  iconColor?: string;
   title: string;
   description: string;
   enabled: boolean;
