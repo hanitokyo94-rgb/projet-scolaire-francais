@@ -23,3 +23,10 @@ client/dist_check/
 
 .agents
 .VSCodeCounter
+
+# Server runtime logs (never commit — grows unbounded, exceeds GitHub 100MB limit)
+*.log
+logs/
+
+# Editor/format scratch backups
+*.backup
