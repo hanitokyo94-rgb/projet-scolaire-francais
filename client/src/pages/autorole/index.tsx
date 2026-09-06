@@ -12,7 +12,6 @@ import {
   Plus,
   Trash2,
   Pencil,
-  Shield,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { SectionCard } from "@/components/ui/section-card";
@@ -117,7 +116,6 @@ export default function AutoRolePage() {
       <PageHeader
         title={t("auto_role")}
         description={t("roles_granted_automatically_on")}
-        icon={<Shield className="w-5 h-5" />}
       />{" "}
       {readOnly && <ReadOnlyBanner />}{" "}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -125,8 +123,6 @@ export default function AutoRolePage() {
         <SectionCard
           title={t("human_roles")}
           description={t("added_automatically_to_every")}
-          icon={<Users className="w-[18px] h-[18px]" />}
-          iconColor="#4ade80"
           accent={cfg.humanRoles.length > 0}
         >
           {" "}
@@ -141,8 +137,6 @@ export default function AutoRolePage() {
         <SectionCard
           title={t("bot_roles")}
           description={t("added_automatically_to_every_1")}
-          icon={<Bot className="w-[18px] h-[18px]" />}
-          iconColor="#5865f2"
         >
           {" "}
           <RolePicker
@@ -159,13 +153,6 @@ export default function AutoRolePage() {
         <SettingRow
           label={t("restore_roles")}
           hint={t("members_rejoining_get_their")}
-          icon={
-            <RotateCcw
-              className="w-[18px] h-[18px]"
-              style={{ color: cfg.restoreRoles ? "#22c55e" : colors.sub }}
-            />
-          }
-          iconColor={cfg.restoreRoles ? "#22c55e" : colors.sub}
         >
           {" "}
           <Switch
@@ -178,8 +165,6 @@ export default function AutoRolePage() {
       <SectionCard
         title={t("invitebased_roles")}
         description={t("assign_roles_based_on")}
-        icon={<Link2 className="w-[18px] h-[18px]" />}
-        iconColor="#f59e0b"
         accent={cfg.inviteRoles.length > 0}
         actions={
           !readOnly && (

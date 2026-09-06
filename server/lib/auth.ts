@@ -221,6 +221,11 @@ export async function getSessionUser(sessionToken: string): Promise<User | undef
   return undefined;
 }
 
+export async function getDiscordToken(sessionToken: string): Promise<string | undefined> {
+  const session = await redisGetSession(sessionToken);
+  return session?.accessToken;
+}
+
 export async function updateUserToken(discordId: string, discordToken: string): Promise<User | undefined> {
   const user = (await repos.userRepo.getByDiscordId(discordId)) as User | null;
   if (user) {

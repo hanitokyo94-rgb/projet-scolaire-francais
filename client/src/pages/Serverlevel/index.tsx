@@ -106,7 +106,6 @@ export default function Serverlevel() {
     <PageShell>
       {" "}
       <PageHeader
-        icon={<Trophy className="w-5 h-5" />}
         title={t("level_system")}
         description={t("xp_reward_roles_messages")}
       />{" "}
@@ -154,13 +153,6 @@ export default function Serverlevel() {
                           : lang === "fr" && item.id === "multipliers"
                             ? "Multiplicateurs"
                             : item.labelEn,
-            icon:
-              item.id === "main" ? <Settings2 className="h-4 w-4" />
-              : item.id === "xp" ? <Sparkles className="h-4 w-4" />
-              : item.id === "rewards" ? <Trophy className="h-4 w-4" />
-              : item.id === "messages" ? <MessageSquare className="h-4 w-4" />
-              : item.id === "exclusions" ? <ShieldAlert className="h-4 w-4" />
-              : <Gauge className="h-4 w-4" />,
           }))}
           active={tab}
           onChange={setTab}

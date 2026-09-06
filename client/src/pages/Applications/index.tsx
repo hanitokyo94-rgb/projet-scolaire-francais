@@ -379,9 +379,9 @@ export default function ApplicationsPage() {
 
   // ── Render ──
   const tabs: SubTab[] = [
-    { key: "panels", label: t("panels"), icon: <LayoutPanelLeft className="w-3.5 h-3.5" /> },
-    { key: "submissions", label: t("app_submissions"), icon: <Inbox className="w-3.5 h-3.5" /> },
-    { key: "analytics", label: t("app_analytics"), icon: <BarChart3 className="w-3.5 h-3.5" /> },
+    { key: "panels", label: t("panels") },
+    { key: "submissions", label: t("app_submissions") },
+    { key: "analytics", label: t("app_analytics") },
   ];
 
   const description =
@@ -401,7 +401,6 @@ export default function ApplicationsPage() {
       <PageHeader
         title={t("applications_system")}
         description={description}
-        icon={<ClipboardList className="w-5 h-5" />}
       />
 
       {readOnly && <ReadOnlyBanner />}

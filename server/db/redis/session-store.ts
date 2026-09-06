@@ -39,40 +39,57 @@ function fallbackGet(token: string): SessionRecord | undefined {
 
 export async function setSession(token: string, record: SessionRecord): Promise<void> {
   fallbackSet(token, record);
-  try {
-    const db = getDb();
-    
-    // Find the user's UUID in the Postgres users table using their discordId
-    const rows = await db.select().from(users).where(eq(users.discordId, record.discordId)).limit(1);
-    const user = rows[0];
-    if (!user) {
-      log.error(`User not found for discordId: ${record.discordId} when storing session.`);
-      return;
-    }
+  
+  // Retry logic for user lookup (handles timing issues with DB commits)
+  const maxRetries = 3;
+  const retryDelayMs = 100;
+  
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const db = getDb();
+      
+      // Find the user's UUID in the Postgres users table using their discordId
+      const rows = await db.select().from(users).where(eq(users.discordId, record.discordId)).limit(1);
+      const user = rows[0];
+      if (!user) {
+        if (attempt < maxRetries) {
+          log.warn(`User not found for discordId: ${record.discordId}, retrying (${attempt}/${maxRetries})...`);
+          await new Promise(resolve => setTimeout(resolve, retryDelayMs * attempt));
+          continue;
+        }
+        log.error(`User not found for discordId: ${record.discordId} after ${maxRetries} attempts when storing session.`);
+        dbOk = false;
+        return;
+      }
 
-    const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
-    
-    await db
-      .insert(sessions)
-      .values({
-        id: token,
-        userId: user.id,
-        accessToken: record.accessToken || null,
-        expiresAt,
-      } as any)
-      .onConflictDoUpdate({
-        target: sessions.id,
-        set: {
+      const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
+      
+      await db
+        .insert(sessions)
+        .values({
+          id: token,
           userId: user.id,
           accessToken: record.accessToken || null,
           expiresAt,
-        } as any,
-      });
+        } as any)
+        .onConflictDoUpdate({
+          target: sessions.id,
+          set: {
+            userId: user.id,
+            accessToken: record.accessToken || null,
+            expiresAt,
+          } as any,
+        });
 
-    dbOk = true;
-  } catch (err: any) {
-    dbOk = false;
-    log.warn({ err: err?.message }, "session_store_postgres_failover_memory");
+      dbOk = true;
+      return;
+    } catch (err: any) {
+      dbOk = false;
+      log.warn({ err: err?.message }, "session_store_postgres_failover_memory");
+      if (attempt < maxRetries) {
+        await new Promise(resolve => setTimeout(resolve, retryDelayMs * attempt));
+      }
+    }
   }
 }
 

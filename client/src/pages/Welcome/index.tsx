@@ -101,7 +101,6 @@ export default function WelcomePage() {
       <PageHeader
         title={_("رسائل الأعضاء", "Member Messages", "Messages des Membres")}
         description={_("الترحيب والمغادرة والصور والداعمين", "Welcome, goodbye, images and boosts", "Bienvenue, au revoir, images et boosts")}
-        icon={<Sparkles className="w-5 h-5" />}
       />
 
       {readOnly && <ReadOnlyBanner />}

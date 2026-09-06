@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { motion, AnimatePresence } from "framer-motion";
-import { Zap, PlusCircle, ChevronLeft } from "lucide-react";
+import { PlusCircle, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { PageShell, PageHeader, UpgradeRequiredModal } from "@/components/dashboard";
@@ -56,7 +56,6 @@ export default function CustomActions() {
         <PageHeader
           title={t("custom_actions")}
           description={`${panels.length}/20 ${t("panels_buttons_selects_reactions")}`}
-          icon={<Zap className="w-5 h-5" />}
           actions={
             !readOnly ? (
               <Button

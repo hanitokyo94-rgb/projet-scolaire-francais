@@ -1,4 +1,4 @@
-import { Zap, Shield } from "lucide-react";
+import { Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -216,7 +216,6 @@ export default function Protection() {
     <PageShell>
       {" "}
       <PageHeader
-        icon={<Shield className="w-5 h-5" />}
         title={tLocal.title}
         description={tLocal.desc}
       />{" "}

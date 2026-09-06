@@ -1,5 +1,5 @@
 import { useParams } from "wouter";
-import { Clock, Plus, Calendar } from "lucide-react";
+import { Plus, Calendar } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useTranslation } from "@/hooks/use-translation";
@@ -39,7 +39,6 @@ export default function SchedulerPage() {
     <PageShell>
       {" "}
       <PageHeader
-        icon={<Clock className="w-5 h-5" />}
         title={t("task_scheduler")}
         description={t("tasks_that_run_automatically")}
         actions={

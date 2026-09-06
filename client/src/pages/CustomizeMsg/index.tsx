@@ -247,7 +247,6 @@ export default function CustomizeMsgPage() {
     <PageShell maxWidth="5xl">
       {" "}
       <PageHeader
-        icon={<Sparkles className="w-5 h-5" />}
         title={_("تخصيص رسائل النظام", "Customize System Messages")}
         description={_(
           "تحكم في رسائل ومظهر إيمبيدات البوت بالكامل لتناسب هوية سيرفرك.",

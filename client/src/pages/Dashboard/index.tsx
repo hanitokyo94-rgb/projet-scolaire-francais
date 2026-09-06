@@ -33,7 +33,10 @@ export default function DashboardPage() {
     const fetchData = async () => {
       try {
         const session = getSession();
-        if (!session?.token) return;
+        if (!session?.token) {
+          window.location.href = "/login";
+          return;
+        }
 
         const agentRes = await api.get('/agent-overview');
         setAgentData(agentRes.data);

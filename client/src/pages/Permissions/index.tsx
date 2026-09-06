@@ -162,7 +162,6 @@ export default function PermissionsPage() {
   return (
     <PageShell maxWidth="3xl">
       <PageHeader
-        icon={<Shield className="w-5 h-5" />}
         title={isAr ? "إدارة الصلاحيات" : "Permissions"}
         description={isAr
           ? "تحكّم في وصول الأعضاء لأقسام لوحة التحكم عبر أدوار مخصصة."

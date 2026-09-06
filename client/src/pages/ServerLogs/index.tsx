@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams } from "wouter";
-import { Shield } from "lucide-react";
+
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";
@@ -121,7 +121,6 @@ export default function ServerLogs() {
   return (
     <PageShell>
       <PageHeader
-        icon={<Shield className="w-5 h-5" />}
         title={t.title}
         description={t.desc}
         actions={

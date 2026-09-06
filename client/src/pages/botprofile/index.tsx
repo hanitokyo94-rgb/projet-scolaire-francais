@@ -117,7 +117,6 @@ export default function BotProfile() {
     <PageShell>
       {" "}
       <PageHeader
-        icon={<Bot className="w-5 h-5" />}
         title={t("bot_profile")}
         description={t("customize_how_the_bot")}
       />{" "}

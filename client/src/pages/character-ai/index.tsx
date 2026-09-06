@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bot } from "lucide-react";
+
 import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { UpgradeRequiredModal } from "@/components/dashboard";
@@ -73,7 +73,6 @@ export default function CharacterAI() {
     <PageShell>
       {" "}
       <PageHeader
-        icon={<Bot className="w-5 h-5" />}
         title={isAr ? "شخصية الذكاء الاصطناعي" : "AI Character"}
         description={
           isAr

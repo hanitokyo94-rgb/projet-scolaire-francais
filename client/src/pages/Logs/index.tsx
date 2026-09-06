@@ -245,7 +245,6 @@ export default function LogsPage() {
   return (
     <PageShell>
       <PageHeader
-        icon={<FileText className="w-5 h-5" />}
         title={t("dashboard_action_log")}
         description={t("a_complete_list_of")}
         actions={

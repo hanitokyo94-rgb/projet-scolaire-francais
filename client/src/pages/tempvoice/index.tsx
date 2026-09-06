@@ -332,7 +332,6 @@ export default function TempVoicePage() {
     <PageShell>
       {/* Top Page Header */}
       <PageHeader
-        icon={<Mic className="w-5 h-5 text-muted-foreground" />}
         title="Temp Voice"
         description="Configure temporary voice channels for your server"
         actions={

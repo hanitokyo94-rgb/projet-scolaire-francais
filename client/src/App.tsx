@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -5,7 +6,8 @@ import { NavigationProvider } from "./hooks/use-navigation";
 import { AppContent } from "./components/app/app-content";
 import { queryClient } from "./lib/queryClient";
 import { setSession } from "@/lib/auth";
-(function handleOAuthSession() {
+
+(function restoreOAuthSession() {
   try {
     const params = new URLSearchParams(window.location.search);
     const sessionParam = params.get("session");
@@ -13,10 +15,30 @@ import { setSession } from "@/lib/auth";
       const session = JSON.parse(decodeURIComponent(sessionParam));
       setSession(session);
       window.dispatchEvent(new CustomEvent("login_success"));
-      window.location.replace("/dashboard");
+      window.dispatchEvent(new CustomEvent("session_ready"));
+      const url = new URL(window.location.href);
+      url.searchParams.delete("session");
+      window.history.replaceState({}, "", url.pathname);
     }
   } catch (err) {
-    console.error("Failed to parse session:", err);
+    console.error("Failed to restore OAuth session:", err);
+  }
+})();
+(function restoreExistingSession() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const hasSessionParam = params.has("session");
+    if (!hasSessionParam) {
+      const raw = localStorage.getItem("auth_session");
+      if (raw) {
+        const session = JSON.parse(raw);
+        setSession(session);
+        window.dispatchEvent(new CustomEvent("login_success"));
+        window.dispatchEvent(new CustomEvent("session_ready"));
+      }
+    }
+  } catch (err) {
+    console.error("Failed to restore existing session:", err);
   }
 })();
 (function handleInitialTheme() {
@@ -45,10 +67,16 @@ import { setSession } from "@/lib/auth";
   }
 })();
 export default function App() {
-  const hasSessionParam = new URLSearchParams(window.location.search).has(
-    "session",
-  );
-  if (hasSessionParam) return null;
+  const [isReady, setIsReady] = useState(true);
+
+  useEffect(() => {
+    setIsReady(true);
+  }, []);
+
+  if (!isReady) {
+    return null;
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       {" "}

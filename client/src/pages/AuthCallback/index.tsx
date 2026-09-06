@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
+import { setSession } from "@/lib/auth";
 
 export default function AuthCallback() {
   const [, setLocation] = useLocation();
@@ -9,6 +10,20 @@ export default function AuthCallback() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
     const errorParam = params.get("error");
+    const sessionParam = params.get("session");
+
+    // If we have a session param, the GET handler already processed everything
+    // Just redirect to dashboard without re-exchanging the code
+    if (sessionParam) {
+      try {
+        const session = JSON.parse(decodeURIComponent(sessionParam));
+        setSession(session);
+        setLocation("/dashboard");
+      } catch {
+        setError("Failed to process session");
+      }
+      return;
+    }
 
     if (errorParam) {
       setError(params.get("error_description") || "Authentication failed");
@@ -37,10 +52,7 @@ export default function AuthCallback() {
         const session = await response.json();
 
         // Store session
-        localStorage.setItem("auth_session", JSON.stringify(session));
-
-        // Dispatch success event
-        window.dispatchEvent(new CustomEvent("login_success"));
+        setSession(session);
 
         // Redirect to dashboard
         setLocation("/dashboard");

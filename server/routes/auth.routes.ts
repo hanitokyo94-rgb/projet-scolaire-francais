@@ -190,7 +190,7 @@ export function registerAuthRoutes(app: Express): void {
       res.redirect(`${req.protocol}://${req.get("host")}/?session=${sessionData}`);
     } catch (error) {
       console.error("Discord auth error:", error);
-      res.status(500).json({ message: "Authentication failed" });
+      return res.status(500).json({ message: "Authentication failed" });
     }
   });
 
@@ -262,7 +262,7 @@ export function registerAuthRoutes(app: Express): void {
       });
     } catch (error) {
       console.error("Discord auth error:", error);
-      res.status(500).json({ message: "Authentication failed" });
+      return res.status(500).json({ message: "Authentication failed" });
     }
   });
 
@@ -290,7 +290,7 @@ export function registerAuthRoutes(app: Express): void {
           client_secret: clientSecret,
           code,
           grant_type: "authorization_code",
-          redirect_uri: redirectUri || `${req.protocol}://${req.get("host")}/auth/callback`,
+          redirect_uri: redirectUri || `${req.protocol}://${req.get("host")}/api/auth/discord/callback`,
           scope: "identify email guilds",
         }),
       });
@@ -329,7 +329,7 @@ export function registerAuthRoutes(app: Express): void {
       });
     } catch (error) {
       console.error("Discord exchange error:", error);
-      res.status(500).json({ message: "Authentication failed" });
+      return res.status(500).json({ message: "Authentication failed" });
     }
   });
 }
