@@ -44,7 +44,7 @@ function TrendChart({ stats }: { stats: ApplicationsStats }) {
     >
       <div className="flex items-start gap-3">
         <span
-          className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-secondary"
+          className="flex items-center justify-center shrink-0"
           style={{ color: BRAND }}
         >
           <TrendingUp className="w-4 h-4" />
@@ -178,7 +178,7 @@ function PerPanelTable({ rows }: { rows: PanelStatBreakdown[] }) {
     <div className="space-y-3">
       <div className="flex items-start gap-3">
         <span
-          className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-secondary"
+          className="flex items-center justify-center shrink-0"
           style={{ color: BRAND }}
         >
           <LayoutPanelLeft className="w-4 h-4" />

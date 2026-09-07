@@ -7,10 +7,7 @@ export function OpCostsSection({ costs, api }: { costs: any[]; api: any }) {
       {" "}
       <div className="flex items-center gap-3 mb-4">
         {" "}
-        <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-          {" "}
-          <DollarSign size={18} className="text-emerald-400" />{" "}
-        </div>{" "}
+        <DollarSign size={18} className="text-emerald-400 shrink-0" />{" "}
         <div>
           {" "}
           <h3 className="text-base font-bold text-[var(--ap-text)]">

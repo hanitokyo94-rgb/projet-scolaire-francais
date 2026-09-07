@@ -27,17 +27,13 @@ export function PageHeader({
       >
         {" "}
         {icon && (
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-            style={{
-              background: "hsl(var(--brand) / 0.12)",
-              color: "hsl(var(--brand))",
-            }}
+          <span
+            className="flex items-center justify-center shrink-0"
+            style={{ color: "hsl(var(--brand))" }}
           >
-            {" "}
-            {icon}{" "}
-          </div>
-        )}{" "}
+            {icon}
+          </span>
+        )}
         <div>
           {" "}
           <h1

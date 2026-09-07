@@ -27,17 +27,8 @@ export function TicketPermissionsTab() {
           className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{
-              background: isDark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(0,0,0,0.05)",
-            }}
-          >
-            {" "}
-            <Lock className="w-4 h-4" style={subColor} />{" "}
-          </div>{" "}
+          {" "}
+            <Lock className="w-4 h-4" style={subColor} />{" "}{" "}
           <div className={isAr ? "text-right" : "text-left"}>
             {" "}
             <h3 className="font-medium text-sm">
@@ -136,17 +127,8 @@ export function TicketPermissionsTab() {
           className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{
-              background: isDark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(0,0,0,0.05)",
-            }}
-          >
-            {" "}
-            <Radio className="w-4 h-4" style={subColor} />{" "}
-          </div>{" "}
+          {" "}
+            <Radio className="w-4 h-4" style={subColor} />{" "}{" "}
           <div className={isAr ? "text-right" : "text-left"}>
             {" "}
             <h3 className="font-medium text-sm">

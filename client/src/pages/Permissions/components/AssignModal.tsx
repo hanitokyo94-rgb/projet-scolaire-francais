@@ -104,12 +104,7 @@ export function AssignModal({
         }`}
         style={{ borderColor: colors.border }}
       >
-        <div
-          className="p-2 rounded-xl shrink-0"
-          style={{ background: "rgba(249,115,22,0.12)" }}
-        >
-          <Users className="w-4 h-4 text-orange-500" />
-        </div>
+        <Users className="w-4 h-4 text-orange-500 shrink-0" />
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-semibold" style={{ color: colors.text }}>
             {isAr ? "تعيين جديد" : "New Assignment"}

@@ -62,17 +62,8 @@ export function GlobalWelcomeEmbed() {
                 : "One design sent for all options when ticket opens"}
             </p>{" "}
           </div>{" "}
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{
-              background: isDark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(0,0,0,0.05)",
-            }}
-          >
-            {" "}
-            <Sparkles className="w-4 h-4" style={subColor} />{" "}
-          </div>{" "}
+          {" "}
+            <Sparkles className="w-4 h-4" style={subColor} />{" "}{" "}
         </div>{" "}
       </div>{" "}
       {showGlobalWelcome && (

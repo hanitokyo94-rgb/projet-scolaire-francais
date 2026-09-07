@@ -44,18 +44,13 @@ export function Collapsible({
           className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-            style={{
-              background: isDark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(0,0,0,0.05)",
-              color: colors.sub,
-            }}
+          <span
+            className="flex items-center justify-center shrink-0"
+            style={{ color: colors.sub }}
           >
             {" "}
             {icon}{" "}
-          </div>{" "}
+          </span>{" "}
           <div className={isAr ? "text-right" : "text-left"}>
             {" "}
             <p className="text-sm font-medium" style={{ color: colors.text }}>

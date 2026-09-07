@@ -31,17 +31,9 @@ export function XpSlider({
   return (
     <div className="p-5 rounded-2xl space-y-4" style={cardStyle}>
       {" "}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {" "}
-        <div
-          className="p-2 rounded-xl"
-          style={{
-            background: isDark ? "rgba(232,56,13,0.1)" : "rgba(232,56,13,0.08)",
-          }}
-        >
-          {" "}
-          <Icon className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
-        </div>{" "}
+        <Icon className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
         <span className="font-medium text-sm">{label}</span>{" "}
       </div>{" "}
       <div className="grid grid-cols-3 gap-3">

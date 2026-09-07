@@ -520,9 +520,7 @@ export default function TicketPanel({
                   <div className="p-5 rounded-2xl transition-all" style={cardStyle}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: config.disabled ? "rgba(239,68,68,0.12)" : (isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)") }}>
-                          <PowerOff className="w-4 h-4" style={{ color: config.disabled ? "#ef4444" : colors.sub }} />
-                        </div>
+                        <PowerOff className="w-4 h-4 shrink-0" style={{ color: config.disabled ? "#ef4444" : colors.sub }} />
                         <div>
                           <p className="text-sm font-medium" style={{ color: colors.text }}>{isAr ? "تعطيل اللوحة" : "Disable Panel"}</p>
                           <p className="text-[10px]" style={subColor}>{isAr ? "منع فتح تذاكر جديدة مؤقتاً" : "Temporarily block new tickets"}</p>
@@ -545,9 +543,7 @@ export default function TicketPanel({
                   <div className="rounded-2xl overflow-hidden transition-all" style={cardStyle}>
                     <div className="p-5 flex items-center justify-between cursor-pointer" onClick={() => setShowSupportHours(!showSupportHours)}>
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                          <Clock className="w-4 h-4" style={subColor} />
-                        </div>
+                        <Clock className="w-4 h-4" style={subColor} />
                         <div>
                           <p className="text-sm font-medium" style={{ color: colors.text }}>{isAr ? "ساعات الدعم" : "Support Hours"}</p>
                           <p className="text-[10px]" style={subColor}>{isAr ? "قيّد الأوقات التي يمكن فيها فتح تذاكر" : "Restrict when tickets can be opened"}</p>
@@ -869,9 +865,7 @@ export default function TicketPanel({
                           <p className="font-medium text-sm">{isAr ? "رسالة الترحيب (Container V2)" : "Welcome Container V2 (Global)"}</p>
                           <p className="text-[10px]" style={subColor}>{isAr ? "تصميم واحد يُرسل لجميع الخيارات عند فتح التذكرة" : "One design sent for all options when ticket opens"}</p>
                         </div>
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                          <Sparkles className="w-4 h-4" style={subColor} />
-                        </div>
+                        <Sparkles className="w-4 h-4" style={subColor} />
                       </div>
                     </div>
 
@@ -958,9 +952,7 @@ export default function TicketPanel({
                           <p className="font-medium text-sm">{isAr ? "أزرار التذكرة" : "Ticket Buttons"}</p>
                           <p className="text-[10px]" style={subColor}>{isAr ? "تخصيص أزرار الاستلام والإلغاء والإغلاق داخل التذكرة" : "Customize claim, unclaim & close buttons"}</p>
                         </div>
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                          <SlidersHorizontal className="w-4 h-4" style={subColor} />
-                        </div>
+                        <SlidersHorizontal className="w-4 h-4" style={subColor} />
                       </div>
                     </div>
 
@@ -1041,9 +1033,7 @@ export default function TicketPanel({
                   {/* Claim Roles */}
                   <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
                     <div className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                        <Lock className="w-4 h-4" style={subColor} />
-                      </div>
+                      <Lock className="w-4 h-4" style={subColor} />
                       <div className={isAr ? "text-right" : "text-left"}>
                         <h3 className="font-medium text-sm">{isAr ? "رتب الاستلام" : "Claim Roles"}</h3>
                         <p className="text-xs" style={subColor}>{isAr ? "فقط هذه الرتب تقدر تستلم التذكرة" : "Only these roles can claim tickets"}</p>
@@ -1081,9 +1071,7 @@ export default function TicketPanel({
                   {/* Admin Mention Roles */}
                   <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
                     <div className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                        <Radio className="w-4 h-4" style={subColor} />
-                      </div>
+                      <Radio className="w-4 h-4" style={subColor} />
                       <div className={isAr ? "text-right" : "text-left"}>
                         <h3 className="font-medium text-sm">{isAr ? "تنبيه الإدارة عند الفتح" : "Notify Roles on Open"}</h3>
                         <p className="text-xs" style={subColor}>{isAr ? "ينشن هذه الرتب عند فتح تذكرة" : "Mentions these roles when a ticket is opened"}</p>
@@ -1131,9 +1119,7 @@ export default function TicketPanel({
                           <h3 className="font-medium text-sm">{isAr ? "نظام النقاط" : "Points System"}</h3>
                           <p className="text-xs" style={subColor}>{isAr ? "احسب نقاط فريق الدعم تلقائياً" : "Track support staff points automatically"}</p>
                         </div>
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                          <Trophy className="w-4 h-4" style={subColor} />
-                        </div>
+                        <Trophy className="w-4 h-4" style={subColor} />
                       </div>
                     </div>
 
@@ -1218,9 +1204,7 @@ export default function TicketPanel({
                           <h4 className="font-medium text-sm">{f.title}</h4>
                           <p className="text-xs" style={subColor}>{f.desc}</p>
                         </div>
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                          <span style={subColor}>{f.icon}</span>
-                        </div>
+                        <span style={subColor}>{f.icon}</span>
                       </div>
                     </div>
                   ))}
@@ -1234,9 +1218,7 @@ export default function TicketPanel({
                           <p className="font-medium text-sm">{isAr ? "قائمة الميزات" : "Features Menu"}</p>
                           <p className="text-[10px]" style={subColor}>{isAr ? "تخصيص اسم وخيارات قائمة الميزات داخل التذكرة" : "Customize the features select menu inside ticket"}</p>
                         </div>
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                          <List className="w-4 h-4" style={subColor} />
-                        </div>
+                        <List className="w-4 h-4" style={subColor} />
                       </div>
                     </div>
 
@@ -1314,9 +1296,7 @@ export default function TicketPanel({
                   {/* Feedback Channel */}
                   <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
                     <div className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                        <Star className="w-4 h-4" style={subColor} />
-                      </div>
+                      <Star className="w-4 h-4" style={subColor} />
                       <div className={isAr ? "text-right" : "text-left"}>
                         <h3 className="font-medium text-sm">{isAr ? "قناة الفيدباك" : "Feedback Channel"}</h3>
                         <p className="text-xs" style={subColor}>{isAr ? "ترسل تقييمات الدعم لهذه القناة مع النجوم ومنشن" : "Ratings are sent here with stars & mentions"}</p>
@@ -1347,18 +1327,14 @@ export default function TicketPanel({
                         <h4 className="font-medium text-sm">{isAr ? "مودال الفيدباك" : "Feedback Modal"}</h4>
                         <p className="text-xs" style={subColor}>{isAr ? "يفتح نافذة كتابة تعليق بعد اختيار النجوم" : "Opens a text field after selecting stars"}</p>
                       </div>
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                        <MessageSquare className="w-4 h-4" style={subColor} />
-                      </div>
+                      <MessageSquare className="w-4 h-4" style={subColor} />
                     </div>
                   </div>
 
                   {/* Rating Reactions */}
                   <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
                     <div className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-                        <Star className="w-4 h-4" style={subColor} />
-                      </div>
+                      <Star className="w-4 h-4" style={subColor} />
                       <div className={isAr ? "text-right" : "text-left"}>
                         <h3 className="font-medium text-sm">{isAr ? "رياكشن التقييم" : "Rating Reactions"}</h3>
                         <p className="text-xs" style={subColor}>{isAr ? "إيموجي يُضاف كرياكشن على رسالة الفيدباك لكل تقييم" : "Emoji added as reaction on each rating message"}</p>
@@ -1403,9 +1379,7 @@ export default function TicketPanel({
                 <div className="space-y-4">
                   <div className="p-6 rounded-2xl space-y-5" style={cardStyle}>
                     <div className="flex items-center justify-between">
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)" }}>
-                        <Zap className="w-5 h-5" style={subColor} />
-                      </div>
+                      <Zap className="w-5 h-5" style={subColor} />
                       <div className={isAr ? "text-right" : "text-left"}>
                         <h3 className="font-medium text-sm">{isAr ? "قناة الإرسال" : "Target Channel"}</h3>
                         <p className="text-xs" style={subColor}>{isAr ? "القناة التي سترسل إليها اللوحة" : "Channel where the panel will be sent"}</p>
@@ -1450,9 +1424,7 @@ export default function TicketPanel({
                   {/* Log Channel Card */}
                   <div className="p-6 rounded-2xl space-y-5" style={cardStyle}>
                     <div className="flex items-center justify-between">
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)" }}>
-                        <FileText className="w-5 h-5" style={subColor} />
-                      </div>
+                      <FileText className="w-5 h-5" style={subColor} />
                       <div className={isAr ? "text-right" : "text-left"}>
                         <h3 className="font-medium text-sm">{isAr ? "قناة السجلات (لوغ)" : "Log Channel"}</h3>
                         <p className="text-xs" style={subColor}>{isAr ? "إرسال أحداث التذاكر والترانسكريبت لهذه القناة" : "Send ticket events & transcripts to this channel"}</p>

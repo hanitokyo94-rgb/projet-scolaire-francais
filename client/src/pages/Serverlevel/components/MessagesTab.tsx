@@ -55,20 +55,10 @@ export function MessagesTab({ settings, setNotif, channels, cardStyle }: any) {
         >
           {" "}
           <div
-            className={`flex items-center gap-3 ${lang === "ar" ? "flex-row-reverse text-right" : ""}`}
+            className={`flex items-center gap-2.5 ${lang === "ar" ? "flex-row-reverse text-right" : ""}`}
           >
             {" "}
-            <div
-              className="p-2 rounded-xl"
-              style={{
-                background: isDark
-                  ? "rgba(232,56,13,0.1)"
-                  : "rgba(232,56,13,0.08)",
-              }}
-            >
-              {" "}
-              <Bell className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
-            </div>{" "}
+            <Bell className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
             <div>
               {" "}
               <p className="text-sm font-medium">

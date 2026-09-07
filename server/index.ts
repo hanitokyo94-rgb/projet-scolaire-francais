@@ -175,6 +175,10 @@ const httpServer = createServer(app);
 // ── Security headers (helmet) ─────────────────────────────────────────────────
 const IS_PROD = process.env.NODE_ENV === "production";
 
+const isHttpsRequest = (req: Request) =>
+  req.secure ||
+  (req.headers["x-forwarded-proto"] ?? "").toString().split(",")[0].trim() === "https";
+
 (async () => {
   try {
     const helmet = (await import("helmet")).default;
@@ -207,15 +211,28 @@ const IS_PROD = process.env.NODE_ENV === "production";
             ],
             frameSrc: ["https://www.paypal.com", "https://www.sandbox.paypal.com"],
             frameAncestors: ["'none'"],
-            // Never force https upgrades off a plain-http dev origin: the dev
-            // server has no TLS listener, so upgraded requests fail outright.
-            upgradeInsecureRequests: IS_PROD ? [] : null,
+            upgradeInsecureRequests: null,
           },
         },
-        hsts: IS_PROD ? { maxAge: 31536000, includeSubDomains: true } : false,
+        // HSTS and CSP upgrade-insecure-requests are layered on by the
+        // middleware below, only for requests that actually arrive over TLS.
+        hsts: false,
         originAgentCluster: IS_PROD,
       })
     );
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      // Over plain HTTP with no TLS listener on the port, upgrade-insecure-requests
+      // rewrites every asset URL to https:// and the page dies with
+      // ERR_SSL_PROTOCOL_ERROR, and HSTS is meaningless. Only harden real TLS
+      // traffic (direct https or behind a proxy that sets x-forwarded-proto).
+      if (!isHttpsRequest(req)) { next(); return; }
+      res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+      const csp = res.getHeader("Content-Security-Policy");
+      if (typeof csp === "string") {
+        res.setHeader("Content-Security-Policy", `${csp}; upgrade-insecure-requests`);
+      }
+      next();
+    });
     getLogger().info({ prod: IS_PROD }, "helmet_applied");
   } catch { /* helmet not installed — skip */ }
 })();
@@ -272,26 +289,10 @@ app.use(express.urlencoded({ extended: false, limit: "20mb" }));
 app.use(correlationMiddleware);
 app.use(maintenanceMiddleware);
 app.use(metricsMiddleware);
-app.use((_req, res, next) => {
+app.use((_req: Request, res: Response, next: NextFunction) => {
   // CSP is owned by the helmet block above. Re-setting it here would clobber
   // helmet's dev-aware directives and reinstate upgrade-insecure-requests,
   // which breaks the plain-http dev origin (no TLS listener on this port).
-  if (IS_PROD) {
-    res.setHeader(
-      "Content-Security-Policy",
-      [
-        "default-src 'self'",
-        "script-src 'self' https://cdn.jsdelivr.net https://cdn.discordapp.com",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
-        "img-src 'self' data: https: blob:",
-        "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
-        "connect-src 'self' https://discord.com wss://gateway.discord.gg",
-        "frame-src 'none'",
-        "object-src 'none'",
-        "upgrade-insecure-requests",
-      ].join("; "),
-    );
-  }
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("X-XSS-Protection", "0");

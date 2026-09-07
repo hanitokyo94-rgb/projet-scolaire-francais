@@ -24,17 +24,8 @@ export function TicketDestinationTab() {
         {" "}
         <div className="flex items-center justify-between">
           {" "}
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center"
-            style={{
-              background: isDark
-                ? "rgba(255,255,255,0.05)"
-                : "rgba(0,0,0,0.05)",
-            }}
-          >
-            {" "}
-            <Zap className="w-5 h-5" style={subColor} />{" "}
-          </div>{" "}
+          {" "}
+            <Zap className="w-5 h-5" style={subColor} />{" "}{" "}
           <div className={isAr ? "text-right" : "text-left"}>
             {" "}
             <h3 className="font-medium text-sm">
@@ -165,17 +156,8 @@ export function TicketDestinationTab() {
         {" "}
         <div className="flex items-center justify-between">
           {" "}
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center"
-            style={{
-              background: isDark
-                ? "rgba(255,255,255,0.05)"
-                : "rgba(0,0,0,0.05)",
-            }}
-          >
-            {" "}
-            <FileText className="w-5 h-5" style={subColor} />{" "}
-          </div>{" "}
+          {" "}
+            <FileText className="w-5 h-5" style={subColor} />{" "}{" "}
           <div className={isAr ? "text-right" : "text-left"}>
             {" "}
             <h3 className="font-medium text-sm">

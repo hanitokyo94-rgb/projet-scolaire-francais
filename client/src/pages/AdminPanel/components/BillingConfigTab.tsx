@@ -118,13 +118,10 @@ export function BillingConfigTab() {
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div
-              className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
-                isEnforced ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"
-              }`}
-            >
-              <ShieldAlert size={22} />
-            </div>
+            <ShieldAlert
+              size={22}
+              className={`shrink-0 ${isEnforced ? "text-emerald-400" : "text-amber-400"}`}
+            />
             <div>
               <div className="flex items-center gap-2">
                 <h4 className="text-base font-bold text-[var(--ap-text)]">

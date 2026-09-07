@@ -56,18 +56,10 @@ export function NotifBlock({
     >
       {" "}
       <div
-        className={`flex items-center gap-3 ${lang === "ar" ? "flex-row-reverse" : ""}`}
+        className={`flex items-center gap-2.5 ${lang === "ar" ? "flex-row-reverse" : ""}`}
       >
         {" "}
-        <div
-          className="p-2 rounded-xl"
-          style={{
-            background: isDark ? "rgba(232,56,13,0.1)" : "rgba(232,56,13,0.08)",
-          }}
-        >
-          {" "}
-          <Icon className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
-        </div>{" "}
+        <Icon className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
         <span className="font-medium text-sm">{title}</span>{" "}
       </div>{" "}
       {!noChannel && channelKey && (

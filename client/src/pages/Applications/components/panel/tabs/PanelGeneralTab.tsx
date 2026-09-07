@@ -76,9 +76,7 @@ export function PanelGeneralTab({
       <div className="rounded-2xl border border-[#26282e] bg-[#16171a] p-6 shadow-lg min-w-0">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center bg-white/[0.06]">
-              <MessageSquare className="w-4 h-4" style={{ color: BRAND }} />
-            </div>
+            <MessageSquare className="w-4 h-4 shrink-0" style={{ color: BRAND }} />
             <div className="min-w-0">
               <h2 className="text-base font-semibold text-white tracking-tight">
                 {t("app_panel_message")}

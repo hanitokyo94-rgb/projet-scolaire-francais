@@ -71,9 +71,7 @@ export function OverviewTab({
       {/* Welcome & Highlights banner */}
       <div className="p-6 rounded-2xl border bg-gradient-to-r from-[var(--ap-text)]/10 via-[var(--ap-text)]/5 to-transparent border-[var(--ap-text)]/20">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--ap-text)]/20 flex items-center justify-center text-[var(--ap-text)]">
-            <Sparkles size={20} />
-          </div>
+          <Sparkles size={20} className="shrink-0 text-[var(--ap-text)]" />
           <div>
             <h2 className="text-lg font-bold text-[var(--ap-text)]">
               نظرة عامة على النظام (System Status Overview)

@@ -47,21 +47,16 @@ export function SectionCard({
           >
             {" "}
             {icon && (
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                style={{
-                  background: isDark ? "rgba(255,255,255,0.06)" : "#ebebeb",
-                  color: iconColor,
-                }}
+              <span
+                className="flex items-center justify-center shrink-0 -ml-1.5"
+                style={{ color: iconColor }}
               >
-                {" "}
-                {icon}{" "}
-              </div>
-            )}{" "}
+                {icon}
+              </span>
+            )}
             {(title || description) && (
               <div
                 className={isAr ? "text-right" : "text-left"}
-                style={{ marginTop: icon ? 2 : 0 }}
               >
                 {" "}
                 {title && (

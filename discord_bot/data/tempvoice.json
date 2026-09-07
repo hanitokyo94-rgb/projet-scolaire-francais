@@ -117,8 +117,8 @@
   },
   "1466762351922380853": {
     "enabled": true,
-    "joinToCreateChannelId": "",
-    "categoryId": "",
+    "joinToCreateChannelId": "1546328123048591451",
+    "categoryId": "1510451920689434695",
     "panelChannelId": "",
     "panelMessageId": "",
     "panelPostedChannelId": "",
@@ -229,7 +229,7 @@
       "mode": "everyone",
       "allowedRoleIds": []
     },
-    "updatedAt": "2026-08-04T04:14:43.689Z"
+    "updatedAt": "2026-09-07T01:15:54.045Z"
   },
   "1357411467850289485": {
     "enabled": true,

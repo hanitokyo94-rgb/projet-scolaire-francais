@@ -404,22 +404,10 @@ export function TicketAppearanceTab() {
           {" "}
           <div className="flex items-center gap-3">
             {" "}
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{
-                background: config.disabled
-                  ? "rgba(239,68,68,0.12)"
-                  : isDark
-                    ? "rgba(255,255,255,0.06)"
-                    : "rgba(0,0,0,0.05)",
-              }}
-            >
-              {" "}
-              <PowerOff
-                className="w-4 h-4"
-                style={{ color: config.disabled ? "#ef4444" : colors.sub }}
-              />{" "}
-            </div>{" "}
+            <PowerOff
+              className="w-4 h-4 shrink-0"
+              style={{ color: config.disabled ? "#ef4444" : colors.sub }}
+            />{" "}
             <div>
               {" "}
               <p className="text-sm font-medium" style={{ color: colors.text }}>
@@ -468,17 +456,7 @@ export function TicketAppearanceTab() {
           {" "}
           <div className="flex items-center gap-3">
             {" "}
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{
-                background: isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
-              }}
-            >
-              {" "}
-              <Clock className="w-4 h-4" style={subColor} />{" "}
-            </div>{" "}
+            <Clock className="w-4 h-4 shrink-0" style={subColor} />{" "}
             <div>
               {" "}
               <p className="text-sm font-medium" style={{ color: colors.text }}>

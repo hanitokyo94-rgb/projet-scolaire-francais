@@ -290,15 +290,12 @@ export function ChannelsTab({ config, setConfig, channels, readOnly, t, isAr }: 
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div
-                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
-                    style={{
-                      background: "rgba(255,255,255,0.06)",
-                      color: catMeta.color,
-                    }}
+                  <span
+                    className="flex items-center justify-center shrink-0 mt-0.5"
+                    style={{ color: catMeta.color }}
                   >
                     <IconComp className="w-4 h-4" />
-                  </div>
+                  </span>
                   <div>
                     <h4 className="font-semibold text-sm" style={{ color: colors.text }}>
                       {label}

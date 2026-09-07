@@ -39,17 +39,7 @@ export function PointsStep({ config, setConfig, roles, readOnly }: StepProps) {
               {t("track_support_staff_points")}
             </p>{" "}
           </div>{" "}
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{
-              background: isDark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(0,0,0,0.05)",
-            }}
-          >
-            {" "}
-            <Trophy className="w-4 h-4" style={{ color: colors.sub }} />{" "}
-          </div>{" "}
+          <Trophy className="w-4 h-4" style={{ color: colors.sub }} />{" "}
         </div>{" "}
       </div>{" "}
       {ps.enabled && (

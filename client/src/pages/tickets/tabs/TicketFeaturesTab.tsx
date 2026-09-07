@@ -102,17 +102,8 @@ export function TicketFeaturesTab() {
                 {f.desc}
               </p>{" "}
             </div>{" "}
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{
-                background: isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
-              }}
-            >
-              {" "}
-              <span style={subColor}>{f.icon}</span>{" "}
-            </div>{" "}
+            {" "}
+              <span style={subColor}>{f.icon}</span>{" "}{" "}
           </div>{" "}
         </div>
       ))}{" "}
@@ -143,17 +134,8 @@ export function TicketFeaturesTab() {
                   : "Customize the features select menu inside ticket"}
               </p>{" "}
             </div>{" "}
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{
-                background: isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
-              }}
-            >
-              {" "}
-              <List className="w-4 h-4" style={subColor} />{" "}
-            </div>{" "}
+            {" "}
+              <List className="w-4 h-4" style={subColor} />{" "}{" "}
           </div>{" "}
         </div>{" "}
         {showFeaturesMenu && (
@@ -283,17 +265,8 @@ export function TicketFeaturesTab() {
           className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{
-              background: isDark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(0,0,0,0.05)",
-            }}
-          >
-            {" "}
-            <Star className="w-4 h-4" style={subColor} />{" "}
-          </div>{" "}
+          {" "}
+            <Star className="w-4 h-4" style={subColor} />{" "}{" "}
           <div className={isAr ? "text-right" : "text-left"}>
             {" "}
             <h3 className="font-medium text-sm">
@@ -376,17 +349,8 @@ export function TicketFeaturesTab() {
                 : "Opens a text field after selecting stars"}
             </p>{" "}
           </div>{" "}
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{
-              background: isDark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(0,0,0,0.05)",
-            }}
-          >
-            {" "}
-            <MessageSquare className="w-4 h-4" style={subColor} />{" "}
-          </div>{" "}
+          {" "}
+            <MessageSquare className="w-4 h-4" style={subColor} />{" "}{" "}
         </div>{" "}
       </div>{" "}
       {/* Rating Reactions */}{" "}
@@ -396,17 +360,8 @@ export function TicketFeaturesTab() {
           className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{
-              background: isDark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(0,0,0,0.05)",
-            }}
-          >
-            {" "}
-            <Star className="w-4 h-4" style={subColor} />{" "}
-          </div>{" "}
+          {" "}
+            <Star className="w-4 h-4" style={subColor} />{" "}{" "}
           <div className={isAr ? "text-right" : "text-left"}>
             {" "}
             <h3 className="font-medium text-sm">

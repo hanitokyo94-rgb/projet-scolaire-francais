@@ -46,7 +46,7 @@ export default function TicketOverview({ lang, colors, stats, loadingStats, onBa
                 { icon: <BarChart3 className="w-5 h-5" />, label: _("اللوحات", "Panels", "Panels"), value: stats?.panelCount ?? 0 },
               ].map((item, i) => (
                 <div key={i} className="min-w-[min(78vw,280px)] snap-start p-5 rounded-2xl border space-y-3" style={{ background: colors.card, borderColor: colors.border }}>
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${lang === "ar" ? "mr-auto" : ""}`} style={{ background: colors.background, color: colors.text }}>
+                  <div className={`flex items-center justify-center ${lang === "ar" ? "mr-auto" : ""}`} style={{ color: colors.text }}>
                     {item.icon}
                   </div>
                   <div className={lang === "ar" ? "text-right" : "text-left"}>

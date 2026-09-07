@@ -181,12 +181,7 @@ export default function PermissionsPage() {
             border: `1px solid ${colors.border}`,
           }}
         >
-          <div
-            className="p-2 rounded-xl shrink-0 mt-0.5"
-            style={{ background: "rgba(249,115,22,0.12)" }}
-          >
-            <Crown className="w-4 h-4 text-orange-500" />
-          </div>
+          <Crown className="w-4 h-4 text-orange-500 shrink-0 mt-0.5" />
           <div className="space-y-1 text-right">
             <h4 className="font-semibold text-xs" style={{ color: colors.text }}>
               {isAr ? "صلاحيات الوصول التلقائية" : "Default Administrator Access"}

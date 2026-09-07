@@ -55,9 +55,7 @@ export default function TicketList({
             panels.map((panel) => (
               <div key={panel.id} className={`p-5 rounded-2xl flex items-center justify-between transition-all ${lang === "ar" ? "flex-row-reverse" : ""}`} style={cardStyle}>
                 <div className={`flex items-center gap-3 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: colors.border }}>
-                    <Ticket className="w-4 h-4" style={subColor} />
-                  </div>
+                  <Ticket className="w-4 h-4 shrink-0" style={subColor} />
                   <div className={lang === "ar" ? "text-right" : "text-left"}>
                     <h3 className="font-medium text-sm">{panel.name || "Untitled"}</h3>
                     <p className="text-[10px]" style={subColor}>{panel.options?.length || 0} {_("خيارات", "options", "options")}</p>

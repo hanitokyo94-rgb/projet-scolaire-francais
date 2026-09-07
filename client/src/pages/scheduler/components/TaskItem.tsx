@@ -77,19 +77,11 @@ export function TaskItem({
         {" "}
         <div className="flex items-center gap-3 p-4">
           {" "}
-          <div
-            className="p-2 rounded-xl shrink-0"
-            style={{
-              background: task.kind === "agent" ? "#6d28d915" : `${O}12`,
-            }}
-          >
-            {" "}
-            {task.kind === "agent" ? (
-              <Bot className="w-4 h-4" style={{ color: "#7c3aed" }} />
-            ) : (
-              <Zap className="w-4 h-4" style={{ color: O }} />
-            )}{" "}
-          </div>{" "}
+          {task.kind === "agent" ? (
+            <Bot className="w-4 h-4 shrink-0" style={{ color: "#7c3aed" }} />
+          ) : (
+            <Zap className="w-4 h-4 shrink-0" style={{ color: O }} />
+          )}{" "}
           <div className="min-w-0 flex-1">
             {" "}
             <div className="flex items-center gap-2 flex-wrap">

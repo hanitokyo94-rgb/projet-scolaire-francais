@@ -168,9 +168,9 @@ export default function NotificationPage({ platform }: { platform: string }) {
         {readOnly && <ReadOnlyBanner />}
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${info.color}18` }}>
+          <span className="flex items-center justify-center shrink-0" style={{ color: info.color }}>
             {info.icon}
-          </div>
+          </span>
           <div className="flex-1">
             <h1 className="text-xl font-bold" style={{ color: textColor }}>
               {_(`إشعارات ${info.arName}`, `${info.name} Notifications`)}

@@ -52,7 +52,7 @@ export function PanelsTab({
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="flex items-start gap-3">
           <span
-            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-secondary"
+            className="flex items-center justify-center shrink-0"
             style={{ color: BRAND }}
           >
             <LayoutPanelLeft className="w-4 h-4" />

@@ -33,8 +33,8 @@ export function StatTile({ icon, label, value, color: _color, sub }: StatTilePro
       style={{ background: colors.card, borderColor: colors.border }}
     >
       <div
-        className={`w-9 h-9 rounded-xl flex items-center justify-center ${isAr ? "ms-auto" : ""}`}
-        style={{ background: tint, color: accent }}
+        className={`flex items-center justify-center ${isAr ? "ms-auto" : ""}`}
+        style={{ color: accent }}
       >
         {icon}
       </div>
