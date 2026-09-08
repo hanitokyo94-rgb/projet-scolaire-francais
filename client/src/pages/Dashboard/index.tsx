@@ -60,9 +60,7 @@ export default function DashboardPage() {
   return (
     <>
       {showProModal && (
-        <div className="px-6 pt-6 md:px-12 md:pt-12">
-          <ProModal lang={lang} onClose={() => setShowProModal(false)} />
-        </div>
+        <ProModal lang={lang} onClose={() => setShowProModal(false)} />
       )}
       <div
         className="flex flex-col gap-8 p-6 md:p-12 min-h-screen w-full"

@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { useParams } from "wouter";
+import { useParams, useLocation } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { UpgradeRequiredModal } from "@/components/dashboard";
+import { openUpgradeGate } from "@/components/dashboard/UpgradeGateOverlay";
 import { ORANGE } from "./constants";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useTranslation } from "@/hooks/use-translation";
@@ -19,11 +19,11 @@ export default function CharacterAI() {
   const { isDark, colors } = useAppTheme();
   const { isAr } = useTranslation();
   const { guildId } = useParams<{ guildId: string }>();
+  const [, navigate] = useLocation();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_character");
   const {
-    showProModal,
-    setShowProModal,
+    loadingSub,
     accessChecked,
     models,
     channels,
@@ -50,6 +50,17 @@ export default function CharacterAI() {
     handleSave,
     reset,
   } = useCharacterData(guildId, readOnly, isAr);
+  // MAX gate — the page NEVER opens for non-MAX users: bounce back to the
+  // overview and float the "Please upgrade" frame above the current screen.
+  useEffect(() => {
+    if (accessChecked && !isMaxSub && guildId) {
+      openUpgradeGate({
+        plan: "MAX",
+        feature: isAr ? "شخصية الذكاء الاصطناعي" : "AI Character",
+      });
+      navigate(`/dashboard/${guildId}/overview`);
+    }
+  }, [accessChecked, isMaxSub, guildId, isAr, navigate]);
   const [activeTab, setActiveTab] = useState<
     "overview" | "personality" | "model" | "features" | "channels"
   >("overview");
@@ -69,6 +80,8 @@ export default function CharacterAI() {
     { id: "features", label: isAr ? "الميزات" : "Features" },
     { id: "channels", label: isAr ? "القنوات" : "Channels" },
   ] as const;
+  if (loadingSub) return <PageShell loading />;
+  if (!isMaxSub) return null; // gated — effect already bounced back with the upgrade frame
   return (
     <PageShell>
       {" "}
@@ -83,14 +96,6 @@ export default function CharacterAI() {
       <div className="space-y-4">
         {" "}
         {readOnly && <ReadOnlyBanner />}{" "}
-        {/* Inline upgrade frame (no screen-covering backdrop) — page stays browsable */}{" "}
-        {showProModal && accessChecked && !isMaxSub && (
-          <UpgradeRequiredModal
-            plan="MAX"
-            feature={isAr ? "شخصية الذكاء الاصطناعي" : "AI Character"}
-            onClose={() => setShowProModal(false)}
-          />
-        )}{" "}
 
         {isLoading && (
           <div className="py-20 flex justify-center">

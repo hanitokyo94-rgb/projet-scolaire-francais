@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo } from "react";
 import { Bot } from "@/components/ui/glass-icons";
-import { useParams } from "wouter";
+import { useParams, useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { doneLoading } from "@/components/ui/skeleton";
-import { UpgradeRequiredModal } from "@/components/dashboard";
+import { openUpgradeGate } from "@/components/dashboard/UpgradeGateOverlay";
 import { api } from "@/lib/api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
@@ -17,13 +17,12 @@ export default function BotProfile() {
   const { isDark, colors } = useAppTheme();
   const { isAr, t } = useTranslation();
   const { guildId } = useParams<{ guildId: string }>();
+  const [, navigate] = useLocation();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_botprofile");
   const { toast } = useToast();
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(true);
-  const [showProModal, setShowProModal] = useState(false);
-  const [accessChecked, setAccessChecked] = useState(false);
   const [botName, setBotName] = useState("Drox");
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarBase64, setAvatarBase64] = useState<string | null>(null);
@@ -54,19 +53,25 @@ export default function BotProfile() {
         setSubscription(null);
       } finally {
         setLoadingSub(false);
-        setAccessChecked(true);
       }
     };
     fetchSubscription();
   }, [guildId]);
+  // MAX gate — the page NEVER opens for non-MAX users: bounce back to the
+  // overview and float the "Please upgrade" frame above the current screen.
+  const accessChecked = !loadingSub;
   useEffect(() => {
-    if (accessChecked && !isMaxSub) {
-      setShowProModal(true);
+    if (accessChecked && !isMaxSub && guildId) {
+      openUpgradeGate({
+        plan: "MAX",
+        feature: isAr ? "تخصيص ملف البوت" : "Bot Profile customization",
+      });
+      navigate(`/dashboard/${guildId}/overview`);
     }
-  }, [accessChecked, isMaxSub]);
+  }, [accessChecked, isMaxSub, guildId, isAr, navigate]);
   useEffect(() => {
     const fetchProfile = async () => {
-      if (!guildId) {
+      if (!guildId || !isMaxSub) {
         doneLoading(setIsLoading, Date.now());
         return;
       }
@@ -84,16 +89,9 @@ export default function BotProfile() {
       }
     };
     if (!loadingSub) fetchProfile();
-  }, [guildId, loadingSub]);
+  }, [guildId, isMaxSub, loadingSub]);
   const handleSave = async () => {
-    if (!guildId) return;
-    if (!isMaxSub) {
-      // Non-MAX: the page is browsable, but applying changes needs MAX —
-      // re-show the inline upgrade frame and point the user at it.
-      setShowProModal(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
+    if (!guildId || !isMaxSub) return;
     setIsSaving(true);
     try {
       const res = await api.post(`/botprofile/${guildId}`, {
@@ -119,6 +117,8 @@ export default function BotProfile() {
       setIsSaving(false);
     }
   };
+  if (loadingSub) return <PageShell loading />;
+  if (!isMaxSub) return null; // gated — effect already bounced back with the upgrade frame
   if (isLoading) return <PageShell loading />;
   return (
     <PageShell>
@@ -127,16 +127,9 @@ export default function BotProfile() {
         title={t("bot_profile")}
         description={t("customize_how_the_bot")}
       />{" "}
-      {readOnly && <ReadOnlyBanner />} {/* Access gate */}{" "}
-      {showProModal && accessChecked && !isMaxSub && (
-        <UpgradeRequiredModal
-          plan="MAX"
-          feature={isAr ? "تخصيص ملف البوت" : "Bot Profile customization"}
-          onClose={() => setShowProModal(false)}
-        />
-      )}
-      {/* Content — browsable for everyone; saving is MAX-gated (server-enforced too) */}{" "}
-      {!isLoading && (
+      {readOnly && <ReadOnlyBanner />}{" "}
+      {/* Content (shown only for MAX) - P4: Settings in 2-col grid */}{" "}
+      {isMaxSub && (
         <>
           {" "}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -197,7 +190,7 @@ export default function BotProfile() {
           </div>{" "}
         </>
       )}{" "}
-      {!readOnly && (
+      {isMaxSub && !readOnly && (
         <SaveBar dirty={dirty} onSave={handleSave} saving={isSaving} />
       )}{" "}
 

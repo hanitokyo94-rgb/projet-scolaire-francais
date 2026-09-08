@@ -9,6 +9,7 @@ import { PageErrorBoundary } from "./page-error-boundary";
 import { AppRouter } from "./router";
 import { TourManager } from "@/components/TourDemo";
 import AiChatAssistant from "@/components/ai-chat-assistant";
+import { UpgradeGateOverlay } from "@/components/dashboard/UpgradeGateOverlay";
 import { LayoutPanelLeft, LayoutDashboard } from "@/components/ui/glass-icons";
 export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = false }: { onToggleSidebar: () => void; scrollingDown?: boolean; sidebarOpen?: boolean }) {
   const [location] = useLocation();
@@ -368,6 +369,7 @@ export function AppContent() {
         </main>{" "}
       </div>{" "}
       <TourManager />{" "}
+      <UpgradeGateOverlay />{" "}
       <AiChatAssistant
         isOpen={aiChatOpen}
         onOpenChange={setAiChatOpen}

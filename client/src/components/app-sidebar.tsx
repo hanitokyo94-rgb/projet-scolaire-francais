@@ -1,7 +1,8 @@
 import { useLocation, useSearch, Link } from "wouter";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getSession, clearSession } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -12,6 +13,8 @@ import { usePermissions } from "@/hooks/use-permissions";
 
 import { TreeNavigation } from "./sidebar/TreeNavigation";
 import { buildNavData, filterNavByPermissions, ORANGE, IconLogout } from "./sidebar/navData";
+import { openUpgradeGate } from "./dashboard/UpgradeGateOverlay";
+import type { NavEntry } from "./sidebar/navData";
 
 // Icon system, nav data builders and the tree renderer were moved to ./sidebar/*
 
@@ -598,6 +601,28 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
 
   const { isFullAccess, canView, canManage, isLoading: permsLoading } = usePermissions(guildId || undefined);
 
+  // ── MAX subscription (for gating sidebar entries like Bot Profile / AI Character) ──
+  const subQuery = useQuery<any>({
+    queryKey: [`/api/subscriptions/${guildId}`],
+    enabled: !!guildId,
+    staleTime: 5 * 60_000,
+  });
+  const sub = subQuery.data?.subscription;
+  const sidebarIsMax = !!sub && sub.status === "active" && sub.plan === "max_monthly";
+
+  // Blocked MAX entries NEVER navigate — the upgrade frame floats above the
+  // current screen instead. Only blocks when the subscription is CONFIRMED
+  // non-MAX; while unknown, the click passes through (the gated page itself
+  // bounces back with the same frame as a fallback).
+  const isEntryBlocked = useCallback(
+    (entry: NavEntry) => entry.requiresMax === true && subQuery.isSuccess && !sidebarIsMax,
+    [subQuery.isSuccess, sidebarIsMax],
+  );
+  const onBlockedEntryClick = useCallback(
+    (entry: NavEntry) => openUpgradeGate({ plan: "MAX", feature: entry.title }),
+    [],
+  );
+
   const selectedGuild = guildId ? guilds.find(g => g.id === guildId) : undefined;
 
   // isDiscordMode = true only when a valid guild is in the URL
@@ -745,6 +770,8 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
               location={location}
               search={search}
               onClose={onCloseSidebar}
+              isEntryBlocked={isEntryBlocked}
+              onBlockedEntryClick={onBlockedEntryClick}
             />
         </div>
       </nav>

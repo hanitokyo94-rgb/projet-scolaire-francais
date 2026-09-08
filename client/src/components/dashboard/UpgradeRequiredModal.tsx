@@ -11,12 +11,13 @@ interface UpgradeRequiredModalProps {
 }
 
 /**
- * Inline "Please upgrade" frame (NOT a modal).
+ * Blocking "Please upgrade" frame.
  *
- * Deliberately renders in the page flow with NO fixed backdrop and NO
- * screen-covering blur — the section stays fully visible and usable
- * underneath; this frame simply sits at the top of the content telling
- * the user a MAX plan is required to apply changes.
+ * Renders centered over the screen as a FIXED overlay with a fully
+ * transparent wrapper — NO scrim background and NO backdrop blur covering
+ * the dashboard. Only the frame itself floats above the page (it keeps its
+ * own internal glass background); the gated page renders NO settings
+ * content underneath, so nothing is accessible without the plan.
  */
 export function UpgradeRequiredModal({
   plan = "PRO",
@@ -35,35 +36,34 @@ export function UpgradeRequiredModal({
   };
 
   return (
-    <div
-      className="relative w-full"
-      role="alert"
-      aria-labelledby="upgrade-required-title"
-      aria-describedby="upgrade-required-description"
-      dir={isAr ? "rtl" : "ltr"}
-    >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div
-        className="relative w-full overflow-hidden rounded-[22px] border"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="upgrade-required-title"
+        aria-describedby="upgrade-required-description"
+        className="relative w-full max-w-[430px] overflow-hidden rounded-[28px] border"
         style={{
-          borderColor: isDark ? "rgba(255,255,255,0.30)" : "rgba(20,24,32,0.20)",
+          borderColor: isDark ? "rgba(255,255,255,0.42)" : "rgba(20,24,32,0.24)",
           backgroundImage: "url('/upgrade-glass-background.webp')",
           backgroundPosition: "center",
           backgroundSize: "cover",
           boxShadow: isDark
-            ? "0 10px 34px rgba(0,0,0,0.30)"
-            : "0 10px 34px rgba(30,34,40,0.12)",
-          backdropFilter: "blur(16px) saturate(1.1)",
-          WebkitBackdropFilter: "blur(16px) saturate(1.1)",
+            ? "0 24px 80px rgba(0,0,0,0.46)"
+            : "0 24px 80px rgba(30,34,40,0.18)",
+          backdropFilter: "blur(18px) saturate(1.12)",
+          WebkitBackdropFilter: "blur(18px) saturate(1.12)",
         }}
+        dir={isAr ? "rtl" : "ltr"}
       >
         <div
-          className="relative overflow-hidden rounded-[21px] px-6 py-6"
+          className="relative overflow-hidden rounded-[27px] px-6 py-7 sm:px-8 sm:py-9"
           style={{
-            background: isDark ? "rgba(12, 15, 22, 0.52)" : "rgba(255,255,255,0.94)",
-            border: `1px solid ${isDark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.10)"}`,
+            background: isDark ? "rgba(12, 15, 22, 0.48)" : "#ffffff",
+            border: `1px solid ${isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.12)"}`,
             color: colors.text,
-            backdropFilter: "blur(14px) saturate(1.06)",
-            WebkitBackdropFilter: "blur(14px) saturate(1.06)",
+            backdropFilter: "blur(14px) saturate(1.08)",
+            WebkitBackdropFilter: "blur(14px) saturate(1.08)",
           }}
         >
           <div
@@ -74,8 +74,8 @@ export function UpgradeRequiredModal({
               mixBlendMode: isDark ? "screen" : "normal",
             }}
           />
-          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-            <div className="flex-1 space-y-1.5">
+          <div className="relative space-y-6">
+            <div className="space-y-2">
               <p
                 className="text-[11px] font-semibold uppercase tracking-[0.18em]"
                 style={{ color: colors.sub }}
@@ -84,39 +84,60 @@ export function UpgradeRequiredModal({
               </p>
               <h2
                 id="upgrade-required-title"
-                className="text-lg font-semibold tracking-tight sm:text-xl"
+                className="text-2xl font-semibold tracking-tight sm:text-[28px]"
                 style={{ color: colors.text }}
               >
                 {isAr ? `يرجى الترقية إلى خطة ${planLabel}` : `Please upgrade to ${planLabel}`}
               </h2>
               <p id="upgrade-required-description" className="text-sm leading-6" style={{ color: colors.sub }}>
                 {isAr
-                  ? `تصفّح الصفحة بحرّية — تطبيق التغييرات يحتاج اشتراك ${planLabel} لـ${featureLabel}.`
-                  : `Browse freely — applying changes to ${featureLabel} requires an active ${planLabel} plan.`}
+                  ? `تحتاج ${featureLabel} إلى اشتراك ${planLabel} لفتحها ومتابعة الاستخدام.`
+                  : `${featureLabel} requires an active ${planLabel} plan to continue.`}
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-row gap-2.5">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-row-reverse">
               <button
                 type="button"
                 onClick={goToMembership}
-                className="h-11 flex-1 whitespace-nowrap rounded-2xl px-5 text-sm font-semibold transition-none sm:flex-none"
-                style={{
-                  background: isDark ? "#f5f5f5" : "#171717",
-                  color: isDark ? "#171717" : "#ffffff",
-                }}
+                className="h-12 flex-1 rounded-2xl px-5 text-sm font-bold transition-none"
+                style={
+                  isDark
+                    ? {
+                        background: "#F5F5F5",
+                        color: "#111113",
+                        border: "1px solid rgba(255,255,255,0.70)",
+                        boxShadow:
+                          "inset 0 1.5px 0 rgba(255,255,255,0.95), 0 12px 28px rgba(0,0,0,0.42)",
+                      }
+                    : {
+                        background: "#171717",
+                        color: "#FFFFFF",
+                        border: "1px solid rgba(0,0,0,0.12)",
+                        boxShadow:
+                          "inset 0 1.5px 0 rgba(255,255,255,0.14), 0 12px 28px rgba(23,23,23,0.24)",
+                      }
+                }
               >
                 {isAr ? "الترقية الآن" : "Upgrade now"}
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="h-11 whitespace-nowrap rounded-2xl border px-4 text-sm font-medium transition-none"
-                style={{
-                  borderColor: colors.border,
-                  color: colors.text,
-                  background: isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.22)",
-                }}
+                className="h-12 rounded-2xl border px-5 text-sm font-semibold transition-none sm:min-w-[112px]"
+                style={
+                  isDark
+                    ? {
+                        background: "rgba(255,255,255,0.10)",
+                        borderColor: "rgba(255,255,255,0.28)",
+                        color: "#F3F4F6",
+                      }
+                    : {
+                        background: "rgba(17,24,39,0.04)",
+                        borderColor: "rgba(17,24,39,0.18)",
+                        color: "#111827",
+                      }
+                }
               >
                 {isAr ? "لاحقًا" : "Not now"}
               </button>

@@ -35,6 +35,10 @@ interface TreeNavigationProps {
   location: string;
   search: string;
   onClose?: () => void;
+  /** Returns true when clicking this entry must NOT navigate (e.g. MAX-gated). */
+  isEntryBlocked?: (entry: NavEntry) => boolean;
+  /** Called instead of navigating when `isEntryBlocked` returns true. */
+  onBlockedEntryClick?: (entry: NavEntry) => void;
 }
 
 /** True when any descendant of `entries` matches the current location. */
@@ -62,6 +66,8 @@ interface RenderCtx {
   location: string;
   search: string;
   onClose?: () => void;
+  isEntryBlocked?: (entry: NavEntry) => boolean;
+  onBlockedEntryClick?: (entry: NavEntry) => void;
 }
 
 // Renders one nav entry as a TreeViewItem. IMPORTANT: the TreeViewItem must
@@ -93,7 +99,16 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
           icon={renderedIcon}
           href={entry.url}
           active={leafActive}
-          onClick={ctx.onClose}
+          onClick={(event) => {
+            // MAX-gated entry: the page NEVER opens — block the navigation
+            // and float the upgrade frame above the current screen instead.
+            if (ctx.isEntryBlocked?.(entry)) {
+              event.preventDefault();
+              ctx.onBlockedEntryClick?.(entry);
+              return;
+            }
+            ctx.onClose?.();
+          }}
         >
           {label}
         </TreeViewItemRow>
@@ -123,10 +138,12 @@ export function TreeNavigation({
   location,
   search,
   onClose,
+  isEntryBlocked,
+  onBlockedEntryClick,
 }: TreeNavigationProps) {
   const ctx = useMemo<RenderCtx>(
-    () => ({ location, search, onClose }),
-    [location, search, onClose],
+    () => ({ location, search, onClose, isEntryBlocked, onBlockedEntryClick }),
+    [location, search, onClose, isEntryBlocked, onBlockedEntryClick],
   );
 
   return (
