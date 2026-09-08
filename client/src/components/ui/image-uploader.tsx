@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Trash2, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { ImagePlus, Upload } from "@/components/ui/glass-icons";
 import { api, getApiErrorMessage } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";

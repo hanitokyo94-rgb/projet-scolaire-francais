@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, ChevronRight } from "lucide-react";
+import { Plus, ChevronRight } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { List } from "@/components/ui/glass-icons";
 import { CustomActionConfig } from "../types";
 import { mkSelect, mkOption } from "../constants";

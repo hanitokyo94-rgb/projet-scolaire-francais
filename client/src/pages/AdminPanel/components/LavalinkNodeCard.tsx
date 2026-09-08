@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Music, RefreshCw, Wifi } from "@/components/ui/glass-icons";
 interface PingResult {
   latency?: number;
@@ -32,7 +32,7 @@ export function LavalinkNodeCard({
       {" "}
       <div className="flex items-start gap-3">
         {" "}
-        <div className="p-2.5 bg-orange-500/10 text-[#E8380D] rounded-xl mt-0.5">
+        <div className="p-2.5 text-[#E8380D] mt-0.5">
           {" "}
           <Music size={18} />{" "}
         </div>{" "}

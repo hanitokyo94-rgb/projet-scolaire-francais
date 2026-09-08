@@ -26,7 +26,7 @@ export function ConfirmDialog({
         {" "}
         <div className="flex items-center gap-3 text-rose-400">
           {" "}
-          <div className="p-2 bg-rose-500/10 rounded-lg">
+          <div className="p-2">
             {" "}
             <AlertTriangle size={20} />{" "}
           </div>{" "}

@@ -136,7 +136,7 @@ export function DataTransferModal({
 
         {transferSuccess ? (
           <div className="py-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-400 mx-auto flex items-center justify-center">
+            <div className="w-14 h-14 text-emerald-400 mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div>

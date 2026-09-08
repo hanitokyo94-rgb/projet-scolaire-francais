@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2 } from "lucide-react";
+import { PlusCircle } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { BarChart3, Settings, Ticket } from "@/components/ui/glass-icons";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 

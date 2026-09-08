@@ -60,9 +60,10 @@ function isSectionActive(url: string, location: string, search: string): boolean
 }
 
 // IconLogout — glass logout glyph for the sidebar footer
-// Nucleo glass glyph ("swap": leaving/switching arrows) — same frosted-glass
+// Nucleo glass glyph — custom "logout" (door + exit arrow, hand-designed in
+// glassCustom.tsx to match the frosted-glass set) — same frosted-glass
 // shading as every other dashboard icon.
-const IconLogout = nuc("swap");
+const IconLogout = nuc("logout");
 
 /* ── Streaming platform marks — real brand designs, iOS app-icon style ──
    Each mark is an iOS squircle (rounded square + top gloss + hairline rim
@@ -152,7 +153,7 @@ const IconUsage = nuc("gauge");                 // Usage
 const IconBilling = nuc("circle-coin");         // Admin Pricing
 const IconProtection = nuc("crosshairs");       // Protection / AI Providers
 const IconRollback = nuc("tree");               // Rollback
-const IconTickets = nuc("suitcase");            // Tickets / Discount Codes
+const IconTickets = nuc("ticket");            // Tickets / Discount Codes
 const IconTempVoice = nuc("headphones");        // Temp Voice / Lavalink Nodes
 const IconScheduler = nuc("calendar");          // Task Scheduler
 const IconLevels = nuc("star");                 // Leveling / Plans

@@ -1,4 +1,5 @@
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Clock, Gamepad2, Handshake, ImageIcon, Layout, LifeBuoy, PowerOff, ShieldCheck, ShoppingBag, Type, UserPlus } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";

@@ -72,7 +72,7 @@ export function AppearanceStep({
 
       <div className="rounded-2xl p-5" style={cardStyle}>
         <div className="mb-4 flex items-start gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><Layout className="h-4 w-4" /></span>
+          <span className="flex h-9 w-9 items-center justify-center text-primary"><Layout className="h-4 w-4" /></span>
           <div>
             <h3 className="text-sm font-medium">{isAr ? "نوع الرسالة" : "Message type"}</h3>
             <p className="mt-1 text-xs" style={{ color: colors.sub }}>{isAr ? "Custom Action يستخدم Components V2 فعلياً" : "Custom Action uses real Components V2"}</p>

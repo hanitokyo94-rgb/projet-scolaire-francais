@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Save, Zap } from "@/components/ui/glass-icons";
 export function TopUpPackagesSection({
   packages,

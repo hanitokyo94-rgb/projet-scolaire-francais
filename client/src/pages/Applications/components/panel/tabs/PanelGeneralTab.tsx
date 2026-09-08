@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { AlertCircle, Hash, MessageSquare, Send, Settings2 } from "@/components/ui/glass-icons";
 import { SectionCard } from "@/components/dashboard";
 import { CustomSelect } from "@/components/ui/custom-select";

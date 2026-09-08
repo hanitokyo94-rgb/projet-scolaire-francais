@@ -78,7 +78,7 @@ function AttachmentPreviewItem({ attachment, onRemove }: { attachment: Attachmen
         </div>
       ) : (
         <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-card-border/50 bg-card hover:bg-muted/60 transition-colors">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+          <div className="w-8 h-8 flex items-center justify-center text-primary">
             <CategoryIcon category={category} size={14} />
           </div>
           <div className="flex-1 min-w-0">

@@ -12,7 +12,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { FileJson, History, Layout, RotateCcw, ShieldCheck, Smile, UserCheck } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
 import { SkeletonListPage, doneLoading } from "@/components/ui/skeleton";

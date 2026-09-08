@@ -1,6 +1,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Plus, Trash2, ArrowUpRight } from "lucide-react";
+import { X, Plus, ArrowUpRight } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Server } from "@/components/ui/glass-icons";
 import { useLocation } from "wouter";
 import { useChat } from "./chat-context";
@@ -22,7 +23,7 @@ export function GuildCard({
       {icon ? (
         <img src={icon} alt="" className="w-8 h-8 rounded-full shrink-0" />
       ) : (
-        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500/20 to-purple-500/20 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 flex items-center justify-center shrink-0">
           <Server className="w-4 h-4 text-orange-500" />
         </div>
       )}{" "}

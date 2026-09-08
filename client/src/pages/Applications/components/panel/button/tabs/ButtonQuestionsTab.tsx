@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { FileText, Info, Lock, Sparkles } from "@/components/ui/glass-icons";
 import { SectionCard } from "@/components/dashboard";
 import { CustomSelect } from "@/components/ui/custom-select";

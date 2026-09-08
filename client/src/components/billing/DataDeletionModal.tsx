@@ -5,7 +5,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Trash2, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { AlertTriangle, Coins, Database, MessageSquare, Settings, ShieldAlert } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
@@ -81,7 +82,7 @@ export function DataDeletionModal({
       >
         <DialogHeader className={isAr ? "text-right" : "text-left"}>
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 flex items-center justify-center shrink-0">
               <Trash2 className="w-5 h-5 text-rose-500" />
             </div>
             <div>

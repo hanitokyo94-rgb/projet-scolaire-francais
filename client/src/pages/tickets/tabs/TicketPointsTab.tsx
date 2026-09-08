@@ -12,7 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Award, Trophy } from "@/components/ui/glass-icons";
 export function TicketPointsTab() {
   const { isDark, colors } = useAppTheme();

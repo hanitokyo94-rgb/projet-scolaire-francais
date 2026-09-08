@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { X, Plus, Trash2, ArrowUp, ArrowDown, Check } from "lucide-react";
+import { X, Plus, ArrowUp, ArrowDown, Check } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Activity, AlertCircle, CheckCircle2, Cpu, Edit2, Save, TrendingUp, XCircle } from "@/components/ui/glass-icons";
 import { useToast } from "@/hooks/use-toast";
 
@@ -81,7 +82,7 @@ export function ModelTiersSection({
   return (
     <div className="ap-card p-5">
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
+        <div className="w-10 h-10 flex items-center justify-center">
           <TrendingUp size={18} className="text-purple-400" />
         </div>
         <div>

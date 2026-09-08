@@ -1,5 +1,6 @@
 import React from "react";
-import { Plus, GripVertical, Trash2 } from "lucide-react";
+import { Plus, GripVertical } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { AutoTextarea } from "./AutoTextarea";
 import { CharCounter } from "./CharCounter";

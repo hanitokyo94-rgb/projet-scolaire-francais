@@ -15,6 +15,9 @@
 // chevrons/arrows, X (close), Plus/Minus steppers, Check ticks, drag grips,
 // window controls, Sun/Moon theme pair — stroke micro-affordances that must
 // stay thin line glyphs.
+// Custom glyphs (logout/trash/ticket/shield/crown/mic/globe) are hand-designed
+// in client/src/components/sidebar/glassCustom.tsx and merged into the Nucleo
+// lookup by nucleoIcons.tsx.
 import React from "react";
 import { NucleoIcon } from "@/components/sidebar/nucleoIcons";
 
@@ -75,7 +78,7 @@ export const Compass = make("location");
 export const Copy = make("copies");
 export const Cpu = make("cube");
 export const CreditCard = make("credit-cards");
-export const Crown = make("star-sparkle");
+export const Crown = make("crown");
 export const Database = make("box-archive");
 export const DollarSign = make("money-bill");
 export const Download = make("cloud-download");
@@ -97,7 +100,7 @@ export const Gamepad2 = make("ufo");
 export const Gauge = make("gauge");
 export const Ghost = make("ufo");
 export const Gift = make("shopping");
-export const Globe = make("sitemap");
+export const Globe = make("globe");
 export const Hand = make("thumbs-up");
 export const Handshake = make("thumbs-up");
 export const Hash = make("grid");
@@ -126,12 +129,12 @@ export const ListFilter = make("slider");
 export const ListOrdered = make("tasks");
 export const Lock = make("lock");
 export const LogIn = make("connect");
-export const LogOut = make("swap");
+export const LogOut = make("logout");
 export const Mail = make("msgs");
 export const MailMinus = make("msgs");
 export const MessageCircle = make("msgs");
 export const MessageSquare = make("msgs");
-export const Mic = make("headphones");
+export const Mic = make("mic");
 export const MousePointerClick = make("button");
 export const Music = make("headphones");
 export const MusicIcon = make("headphones");
@@ -155,7 +158,7 @@ export const Server = make("cube");
 export const Settings = make("gear");
 export const Settings2 = make("slider");
 export const SettingsIcon = make("gear");
-export const Shield = make("lock");
+export const Shield = make("shield");
 export const ShieldAlert = make("triangle-warning");
 export const ShieldCheck = make("clipboard-check");
 export const ShieldOff = make("lock");
@@ -167,8 +170,9 @@ export const Sparkles = make("sparkle");
 export const Star = make("star");
 export const Tag = make("pin");
 export const Terminal = make("code-editor");
-export const Ticket = make("suitcase");
+export const Ticket = make("ticket");
 export const Timer = make("progress-bar");
+export const Trash2 = make("trash");
 export const TrendingUp = make("circle-chart-line");
 export const Trophy = make("award");
 export const Type = make("pen");

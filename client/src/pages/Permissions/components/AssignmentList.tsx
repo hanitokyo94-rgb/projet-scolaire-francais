@@ -1,4 +1,5 @@
-import { Trash2, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Shield, Users } from "@/components/ui/glass-icons";
 import { AppColors } from "@/lib/use-app-theme";
 import { Assignment, Role } from "../types";

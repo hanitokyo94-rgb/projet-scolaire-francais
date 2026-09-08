@@ -1,4 +1,5 @@
-import { Trash2, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Compass, FileText, MessageSquare, RefreshCw, Settings, Shield, Sparkles, User, Users } from "@/components/ui/glass-icons";
 import type { ReactNode } from "react";
 

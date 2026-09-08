@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { History, Percent } from "@/components/ui/glass-icons";
 interface DiscountCodeRowProps {
   code: any;
@@ -19,7 +19,7 @@ export function DiscountCodeRow({
         {" "}
         <div className="flex items-start gap-3 flex-1">
           {" "}
-          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 flex items-center justify-center shrink-0">
             {" "}
             <Percent size={18} className="text-emerald-400" />{" "}
           </div>{" "}

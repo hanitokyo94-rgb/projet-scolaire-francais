@@ -1,5 +1,6 @@
 import React from "react";
-import { Plus, Trash2, AlignLeft, AlignJustify } from "lucide-react";
+import { Plus, AlignLeft, AlignJustify } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { MessageSquare } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { Switch } from "@/components/ui/switch";

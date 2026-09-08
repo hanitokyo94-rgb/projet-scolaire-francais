@@ -1,5 +1,5 @@
 import React from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Eye, EyeOff, Globe, Key } from "@/components/ui/glass-icons";
 export function ProviderCard({
   prov,
@@ -23,7 +23,7 @@ export function ProviderCard({
         {" "}
         <div className="flex items-start gap-3">
           {" "}
-          <div className="p-2.5 bg-orange-500/10 text-[#E8380D] rounded-xl mt-0.5">
+          <div className="p-2.5 text-[#E8380D] mt-0.5">
             {" "}
             <Globe size={18} />{" "}
           </div>{" "}

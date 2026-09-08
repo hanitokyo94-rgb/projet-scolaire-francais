@@ -157,7 +157,7 @@ export function BillingConfigTab() {
         {/* Tax & Financials */}
         <div className="ap-card p-5 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+            <div className="w-9 h-9 flex items-center justify-center text-emerald-400">
               <DollarSign size={18} />
             </div>
             <div>
@@ -223,7 +223,7 @@ export function BillingConfigTab() {
         {/* Free Trial Settings */}
         <div className="ap-card p-5 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400">
+            <div className="w-9 h-9 flex items-center justify-center text-purple-400">
               <Clock size={18} />
             </div>
             <div>
@@ -296,7 +296,7 @@ export function BillingConfigTab() {
         {/* Thresholds & Operational Limits */}
         <div className="ap-card p-5 space-y-4 md:col-span-2">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
+            <div className="w-9 h-9 flex items-center justify-center text-amber-400">
               <Settings size={18} />
             </div>
             <div>

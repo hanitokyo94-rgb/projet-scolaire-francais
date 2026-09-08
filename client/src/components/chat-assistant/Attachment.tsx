@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback } from "react";
-import { X, MoreHorizontal, Trash2 } from "lucide-react";
+import { X, MoreHorizontal } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Download, ExternalLink, Eye, FileIcon, FileText, ImageIcon, LinkIcon, MusicIcon, Paperclip, Upload, VideoIcon, ZoomIn } from "@/components/ui/glass-icons";
 
 // Utility functions
@@ -111,7 +112,7 @@ export function Attachment({
       ) : (
         // File Card
         <div className={`flex items-center gap-3 p-3 rounded-xl border border-card-border/50 bg-card hover:bg-muted/60 transition-colors ${variant === "inline" ? "w-auto" : "w-full"}`}>
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+          <div className="w-10 h-10 flex items-center justify-center text-primary">
             <CategoryIcon category={category} />
           </div>
           <div className="flex-1 min-w-0">

@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Trash2, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Eye, EyeOff } from "@/components/ui/glass-icons";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { Switch } from "@/components/ui/switch";

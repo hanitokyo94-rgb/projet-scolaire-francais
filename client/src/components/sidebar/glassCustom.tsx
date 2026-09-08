@@ -1,0 +1,344 @@
+// glassCustom.tsx — hand-designed frosted-glass glyphs that complete the Nucleo
+// set (nucleoapp.com/svg-glass-icons) for concepts the pack doesn't ship:
+// logout (door + exit arrow), trash, ticket, shield, crown, mic, globe.
+//
+// Built with the exact Nucleo glass recipe so they blend in seamlessly:
+//   - "origin" body filled with the translucent glass gradient (#E3E3E5/.6 → #BBBBC0/.6)
+//   - a blurred "clone" of the body clipped to itself (the frosted inner glow)
+//   - crisp rim highlight (white → transparent) drawn as a .75 stroke
+//   - dark anchor parts (#575757 → #151515) for solid machine-cut details
+// All ids are prefixed per glyph (ncg-<name>-*) so they never collide with the
+// generated set. 24×24 grid, renders at 18px in the sidebar — keep shapes chunky.
+import React from "react";
+
+const GLASS_BODY_0 = (id: string, y1: number, y2: number) => (
+  <linearGradient id={id} x1="12" y1={y1} x2="12" y2={y2} gradientUnits="userSpaceOnUse">
+    <stop stopColor="#E3E3E5" stopOpacity=".6" />
+    <stop offset="1" stopColor="#BBBBC0" stopOpacity=".6" />
+  </linearGradient>
+);
+
+const DARK_ANCHOR = (id: string, y1: number, y2: number) => (
+  <linearGradient id={id} x1="12" y1={y1} x2="12" y2={y2} gradientUnits="userSpaceOnUse">
+    <stop stopColor="#575757" />
+    <stop offset="1" stopColor="#151515" />
+  </linearGradient>
+);
+
+const RIM = (id: string, y1: number, y2: number) => (
+  <linearGradient id={id} x1="12" y1={y1} x2="12" y2={y2} gradientUnits="userSpaceOnUse">
+    <stop stopColor="#fff" />
+    <stop offset="1" stopColor="#fff" stopOpacity="0" />
+  </linearGradient>
+);
+
+const BLUR_FILTER = (id: string) => (
+  <filter
+    id={id}
+    x="-100%"
+    y="-100%"
+    width="400%"
+    height="400%"
+    filterUnits="objectBoundingBox"
+    primitiveUnits="userSpaceOnUse"
+  >
+    <feGaussianBlur stdDeviation="2" x="0%" y="0%" width="100%" height="100%" in="SourceGraphic" edgeMode="none" />
+  </filter>
+);
+
+export const CUSTOM_GLASS_ICONS: Record<string, React.ReactNode> = {
+  /* ── logout ─ door panel + chunky exit arrow ─────────────────────────── */
+  logout: (
+    <>
+      <g fill="none">
+        {/* door frame (thick bracket, opening to the right) — glass body */}
+        <path
+          d="M11 21H6.5A3.5 3.5 0 0 1 3 17.5v-11A3.5 3.5 0 0 1 6.5 3H11a1.1 1.1 0 0 1 0 2.2H6.5A1.3 1.3 0 0 0 5.2 6.5v11a1.3 1.3 0 0 0 1.3 1.3H11A1.1 1.1 0 0 1 11 21Z"
+          fill="url(#ncg-logout-0)"
+          data-glass="origin"
+        />
+        <path
+          d="M11 21H6.5A3.5 3.5 0 0 1 3 17.5v-11A3.5 3.5 0 0 1 6.5 3H11a1.1 1.1 0 0 1 0 2.2H6.5A1.3 1.3 0 0 0 5.2 6.5v11a1.3 1.3 0 0 0 1.3 1.3H11A1.1 1.1 0 0 1 11 21Z"
+          fill="url(#ncg-logout-0)"
+          data-glass="clone"
+          filter="url(#ncg-logout-f)"
+          clipPath="url(#ncg-logout-c1)"
+        />
+        <path
+          d="M11 21H6.5A3.5 3.5 0 0 1 3 17.5v-11A3.5 3.5 0 0 1 6.5 3H11a1.1 1.1 0 0 1 0 2.2H6.5A1.3 1.3 0 0 0 5.2 6.5v11a1.3 1.3 0 0 0 1.3 1.3H11A1.1 1.1 0 0 1 11 21Z"
+          stroke="url(#ncg-logout-r)"
+          strokeWidth=".75"
+          data-glass="edge"
+        />
+        {/* exit arrow — dark anchor, rounded joins */}
+        <path
+          d="M12.55 10.9h4.95V8.1c0-.62.73-.95 1.2-.55l4.4 3.9a.73.73 0 0 1 0 1.1l-4.4 3.9c-.47.4-1.2.07-1.2-.55v-2.8h-4.95a1.1 1.1 0 0 1 0-2.2Z"
+          fill="url(#ncg-logout-1)"
+          data-glass="blur"
+          stroke="url(#ncg-logout-1)"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+        <defs>
+          {GLASS_BODY_0("ncg-logout-0", 3, 21)}
+          {DARK_ANCHOR("ncg-logout-1", 7, 17)}
+          {RIM("ncg-logout-r", 3, 12)}
+          {BLUR_FILTER("ncg-logout-f")}
+          <clipPath id="ncg-logout-c1">
+            <path d="M11 21H6.5A3.5 3.5 0 0 1 3 17.5v-11A3.5 3.5 0 0 1 6.5 3H11a1.1 1.1 0 0 1 0 2.2H6.5A1.3 1.3 0 0 0 5.2 6.5v11a1.3 1.3 0 0 0 1.3 1.3H11A1.1 1.1 0 0 1 11 21Z" />
+          </clipPath>
+        </defs>
+      </g>
+    </>
+  ),
+
+  /* ── trash ─ classic can, dark lid, frosted body, inner ribs ─────────── */
+  trash: (
+    <>
+      <g fill="none">
+        {/* can body — glass */}
+        <path
+          d="M6.4 8.3h11.2l-.72 10.1a2.6 2.6 0 0 1-2.59 2.4H9.71a2.6 2.6 0 0 1-2.59-2.4L6.4 8.3Z"
+          fill="url(#ncg-trash-0)"
+          data-glass="origin"
+        />
+        <path
+          d="M6.4 8.3h11.2l-.72 10.1a2.6 2.6 0 0 1-2.59 2.4H9.71a2.6 2.6 0 0 1-2.59-2.4L6.4 8.3Z"
+          fill="url(#ncg-trash-0)"
+          data-glass="clone"
+          filter="url(#ncg-trash-f)"
+          clipPath="url(#ncg-trash-c1)"
+        />
+        <path
+          d="M6.4 8.3h11.2l-.72 10.1a2.6 2.6 0 0 1-2.59 2.4H9.71a2.6 2.6 0 0 1-2.59-2.4L6.4 8.3Z"
+          stroke="url(#ncg-trash-r)"
+          strokeWidth=".75"
+          data-glass="edge"
+        />
+        {/* inner ribs — dark translucent */}
+        <path
+          d="M10.15 11v6.6M13.85 11v6.6"
+          stroke="url(#ncg-trash-1)"
+          strokeWidth="1.15"
+          strokeLinecap="round"
+          opacity=".55"
+        />
+        {/* lid — dark anchor */}
+        <path
+          d="M4.7 5.1h14.6a.95.95 0 0 1 0 1.9H4.7a.95.95 0 0 1 0-1.9Z"
+          fill="url(#ncg-trash-1)"
+          stroke="url(#ncg-trash-r)"
+          strokeWidth=".5"
+        />
+        {/* handle — dark anchor */}
+        <path
+          d="M9.9 2.6h4.2a1 1 0 0 1 1 1v.6h-6.2v-.6a1 1 0 0 1 1-1Z"
+          fill="url(#ncg-trash-1)"
+        />
+        <defs>
+          {GLASS_BODY_0("ncg-trash-0", 8, 21)}
+          {DARK_ANCHOR("ncg-trash-1", 2, 8)}
+          {RIM("ncg-trash-r", 5, 12)}
+          {BLUR_FILTER("ncg-trash-f")}
+          <clipPath id="ncg-trash-c1">
+            <path d="M6.4 8.3h11.2l-.72 10.1a2.6 2.6 0 0 1-2.59 2.4H9.71a2.6 2.6 0 0 1-2.59-2.4L6.4 8.3Z" />
+          </clipPath>
+        </defs>
+      </g>
+    </>
+  ),
+
+  /* ── ticket ─ support ticket with side notches + perforation ─────────── */
+  ticket: (
+    <>
+      <g fill="none">
+        <path
+          d="M2.9 8A2.5 2.5 0 0 1 5.4 5.5h13.2A2.5 2.5 0 0 1 21.1 8v2.1a1.9 1.9 0 0 0 0 3.8V16a2.5 2.5 0 0 1-2.5 2.5H5.4A2.5 2.5 0 0 1 2.9 16v-2.1a1.9 1.9 0 0 0 0-3.8V8Z"
+          fill="url(#ncg-ticket-0)"
+          data-glass="origin"
+        />
+        <path
+          d="M2.9 8A2.5 2.5 0 0 1 5.4 5.5h13.2A2.5 2.5 0 0 1 21.1 8v2.1a1.9 1.9 0 0 0 0 3.8V16a2.5 2.5 0 0 1-2.5 2.5H5.4A2.5 2.5 0 0 1 2.9 16v-2.1a1.9 1.9 0 0 0 0-3.8V8Z"
+          fill="url(#ncg-ticket-0)"
+          data-glass="clone"
+          filter="url(#ncg-ticket-f)"
+          clipPath="url(#ncg-ticket-c1)"
+        />
+        <path
+          d="M2.9 8A2.5 2.5 0 0 1 5.4 5.5h13.2A2.5 2.5 0 0 1 21.1 8v2.1a1.9 1.9 0 0 0 0 3.8V16a2.5 2.5 0 0 1-2.5 2.5H5.4A2.5 2.5 0 0 1 2.9 16v-2.1a1.9 1.9 0 0 0 0-3.8V8Z"
+          stroke="url(#ncg-ticket-r)"
+          strokeWidth=".75"
+          data-glass="edge"
+        />
+        {/* perforation — dark dashed */}
+        <path
+          d="M15.6 7.4v9.2"
+          stroke="url(#ncg-ticket-1)"
+          strokeWidth="1.15"
+          strokeLinecap="round"
+          strokeDasharray="1.7 1.9"
+          opacity=".7"
+        />
+        <defs>
+          {GLASS_BODY_0("ncg-ticket-0", 5.5, 18.5)}
+          {DARK_ANCHOR("ncg-ticket-1", 7, 17)}
+          {RIM("ncg-ticket-r", 5.5, 12)}
+          {BLUR_FILTER("ncg-ticket-f")}
+          <clipPath id="ncg-ticket-c1">
+            <path d="M2.9 8A2.5 2.5 0 0 1 5.4 5.5h13.2A2.5 2.5 0 0 1 21.1 8v2.1a1.9 1.9 0 0 0 0 3.8V16a2.5 2.5 0 0 1-2.5 2.5H5.4A2.5 2.5 0 0 1 2.9 16v-2.1a1.9 1.9 0 0 0 0-3.8V8Z" />
+          </clipPath>
+        </defs>
+      </g>
+    </>
+  ),
+
+  /* ── shield ─ protection, frosted body + bright rim ──────────────────── */
+  shield: (
+    <>
+      <g fill="none">
+        <path
+          d="M20 12.5c0 4.9-3.44 7.4-7.56 8.85a1.3 1.3 0 0 1-.88 0C7.44 19.9 4 17.4 4 12.5V6.3a1.3 1.3 0 0 1 1.3-1.3c2 0 4.42-1.24 6.13-2.72a.9.9 0 0 1 1.14 0C14.28 3.76 16.7 5 18.7 5A1.3 1.3 0 0 1 20 6.3v6.2Z"
+          fill="url(#ncg-shield-0)"
+          data-glass="origin"
+        />
+        <path
+          d="M20 12.5c0 4.9-3.44 7.4-7.56 8.85a1.3 1.3 0 0 1-.88 0C7.44 19.9 4 17.4 4 12.5V6.3a1.3 1.3 0 0 1 1.3-1.3c2 0 4.42-1.24 6.13-2.72a.9.9 0 0 1 1.14 0C14.28 3.76 16.7 5 18.7 5A1.3 1.3 0 0 1 20 6.3v6.2Z"
+          fill="url(#ncg-shield-0)"
+          data-glass="clone"
+          filter="url(#ncg-shield-f)"
+          clipPath="url(#ncg-shield-c1)"
+        />
+        <path
+          d="M20 12.5c0 4.9-3.44 7.4-7.56 8.85a1.3 1.3 0 0 1-.88 0C7.44 19.9 4 17.4 4 12.5V6.3a1.3 1.3 0 0 1 1.3-1.3c2 0 4.42-1.24 6.13-2.72a.9.9 0 0 1 1.14 0C14.28 3.76 16.7 5 18.7 5A1.3 1.3 0 0 1 20 6.3v6.2Z"
+          stroke="url(#ncg-shield-r)"
+          strokeWidth=".8"
+          data-glass="edge"
+        />
+        {/* inner sheen */}
+        <path d="M7.1 7.4c1.6-.24 3.2-.86 4.4-1.66" stroke="url(#ncg-shield-r)" strokeWidth="1" strokeLinecap="round" opacity=".8" />
+        <defs>
+          {GLASS_BODY_0("ncg-shield-0", 2.2, 21.6)}
+          {RIM("ncg-shield-r", 2.2, 14)}
+          {BLUR_FILTER("ncg-shield-f")}
+          <clipPath id="ncg-shield-c1">
+            <path d="M20 12.5c0 4.9-3.44 7.4-7.56 8.85a1.3 1.3 0 0 1-.88 0C7.44 19.9 4 17.4 4 12.5V6.3a1.3 1.3 0 0 1 1.3-1.3c2 0 4.42-1.24 6.13-2.72a.9.9 0 0 1 1.14 0C14.28 3.76 16.7 5 18.7 5A1.3 1.3 0 0 1 20 6.3v6.2Z" />
+          </clipPath>
+        </defs>
+      </g>
+    </>
+  ),
+
+  /* ── crown ─ premium/VIP, three peaks + dark base bar ────────────────── */
+  crown: (
+    <>
+      <g fill="none">
+        <path
+          d="M3.9 15.9 2.75 9.06c-.13-.78.76-1.3 1.4-.83L8 11.2l3.28-5.86a.84.84 0 0 1 1.47 0L16 11.2l3.86-2.97c.63-.47 1.53.05 1.4.83L20.1 15.9a1.4 1.4 0 0 1-1.38 1.17H5.28A1.4 1.4 0 0 1 3.9 15.9Z"
+          fill="url(#ncg-crown-0)"
+          data-glass="origin"
+        />
+        <path
+          d="M3.9 15.9 2.75 9.06c-.13-.78.76-1.3 1.4-.83L8 11.2l3.28-5.86a.84.84 0 0 1 1.47 0L16 11.2l3.86-2.97c.63-.47 1.53.05 1.4.83L20.1 15.9a1.4 1.4 0 0 1-1.38 1.17H5.28A1.4 1.4 0 0 1 3.9 15.9Z"
+          fill="url(#ncg-crown-0)"
+          data-glass="clone"
+          filter="url(#ncg-crown-f)"
+          clipPath="url(#ncg-crown-c1)"
+        />
+        <path
+          d="M3.9 15.9 2.75 9.06c-.13-.78.76-1.3 1.4-.83L8 11.2l3.28-5.86a.84.84 0 0 1 1.47 0L16 11.2l3.86-2.97c.63-.47 1.53.05 1.4.83L20.1 15.9a1.4 1.4 0 0 1-1.38 1.17H5.28A1.4 1.4 0 0 1 3.9 15.9Z"
+          stroke="url(#ncg-crown-r)"
+          strokeWidth=".75"
+          data-glass="edge"
+        />
+        {/* base bar — dark anchor */}
+        <path
+          d="M5.4 18.9h13.2a.95.95 0 0 1 0 1.9H5.4a.95.95 0 0 1 0-1.9Z"
+          fill="url(#ncg-crown-1)"
+          stroke="url(#ncg-crown-r)"
+          strokeWidth=".5"
+        />
+        {/* peak dots */}
+        <circle cx="12" cy="3.3" r="1.05" fill="url(#ncg-crown-1)" />
+        <defs>
+          {GLASS_BODY_0("ncg-crown-0", 5, 17.1)}
+          {DARK_ANCHOR("ncg-crown-1", 2, 21)}
+          {RIM("ncg-crown-r", 5, 12)}
+          {BLUR_FILTER("ncg-crown-f")}
+          <clipPath id="ncg-crown-c1">
+            <path d="M3.9 15.9 2.75 9.06c-.13-.78.76-1.3 1.4-.83L8 11.2l3.28-5.86a.84.84 0 0 1 1.47 0L16 11.2l3.86-2.97c.63-.47 1.53.05 1.4.83L20.1 15.9a1.4 1.4 0 0 1-1.38 1.17H5.28A1.4 1.4 0 0 1 3.9 15.9Z" />
+          </clipPath>
+        </defs>
+      </g>
+    </>
+  ),
+
+  /* ── mic ─ frosted capsule + dark cradle arc + stem ──────────────────── */
+  mic: (
+    <>
+      <g fill="none">
+        {/* capsule */}
+        <path
+          d="M9.15 5.4a2.85 2.85 0 0 1 5.7 0v5.2a2.85 2.85 0 0 1-5.7 0V5.4Z"
+          fill="url(#ncg-mic-0)"
+          data-glass="origin"
+        />
+        <path
+          d="M9.15 5.4a2.85 2.85 0 0 1 5.7 0v5.2a2.85 2.85 0 0 1-5.7 0V5.4Z"
+          fill="url(#ncg-mic-0)"
+          data-glass="clone"
+          filter="url(#ncg-mic-f)"
+          clipPath="url(#ncg-mic-c1)"
+        />
+        <path
+          d="M9.15 5.4a2.85 2.85 0 0 1 5.7 0v5.2a2.85 2.85 0 0 1-5.7 0V5.4Z"
+          stroke="url(#ncg-mic-r)"
+          strokeWidth=".75"
+          data-glass="edge"
+        />
+        {/* cradle arc + stem — dark anchor */}
+        <path
+          d="M5.3 10.9v.7a6.7 6.7 0 0 0 13.4 0v-.7"
+          stroke="url(#ncg-mic-1)"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+        />
+        <path d="M12 18.6v2.6" stroke="url(#ncg-mic-1)" strokeWidth="1.9" strokeLinecap="round" />
+        <defs>
+          {GLASS_BODY_0("ncg-mic-0", 2.5, 13.5)}
+          {DARK_ANCHOR("ncg-mic-1", 10, 21.2)}
+          {RIM("ncg-mic-r", 2.5, 10)}
+          {BLUR_FILTER("ncg-mic-f")}
+          <clipPath id="ncg-mic-c1">
+            <path d="M9.15 5.4a2.85 2.85 0 0 1 5.7 0v5.2a2.85 2.85 0 0 1-5.7 0V5.4Z" />
+          </clipPath>
+        </defs>
+      </g>
+    </>
+  ),
+
+  /* ── globe ─ website/global, frosted sphere + dark meridians ─────────── */
+  globe: (
+    <>
+      <g fill="none">
+        <circle cx="12" cy="12" r="9.1" fill="url(#ncg-globe-0)" data-glass="origin" />
+        <circle cx="12" cy="12" r="9.1" fill="url(#ncg-globe-0)" data-glass="clone" filter="url(#ncg-globe-f)" />
+        <circle cx="12" cy="12" r="9.1" stroke="url(#ncg-globe-r)" strokeWidth=".8" data-glass="edge" />
+        {/* meridians — dark anchor */}
+        <path d="M2.9 12h18.2" stroke="url(#ncg-globe-1)" strokeWidth="1.5" strokeLinecap="round" opacity=".85" />
+        <path
+          d="M12 2.9c2.44 2.26 3.95 5.5 3.95 9.1s-1.5 6.84-3.95 9.1C9.55 18.84 8.05 15.6 8.05 12S9.55 5.16 12 2.9Z"
+          stroke="url(#ncg-globe-1)"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+          opacity=".85"
+        />
+        <defs>
+          {GLASS_BODY_0("ncg-globe-0", 2.9, 21.1)}
+          {DARK_ANCHOR("ncg-globe-1", 3, 21)}
+          {RIM("ncg-globe-r", 2.9, 12)}
+          {BLUR_FILTER("ncg-globe-f")}
+        </defs>
+      </g>
+    </>
+  ),
+};

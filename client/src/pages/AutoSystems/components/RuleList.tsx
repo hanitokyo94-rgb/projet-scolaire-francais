@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Layout } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { Switch } from "@/components/ui/switch";

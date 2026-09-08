@@ -1,4 +1,5 @@
-import { Trash2, GripVertical, Plus } from "lucide-react";
+import { GripVertical, Plus } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { EmbedField } from "./types";
 export function EmbedFields({
   fields,

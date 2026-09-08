@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/ui/image-uploader";
-import { Trash2, Plus, ChevronDown } from "lucide-react";
+import { Plus, ChevronDown } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { Clock, ImageIcon, Layout, PowerOff, Type } from "@/components/ui/glass-icons";
 export function TicketAppearanceTab() {
   const { isDark, colors } = useAppTheme();

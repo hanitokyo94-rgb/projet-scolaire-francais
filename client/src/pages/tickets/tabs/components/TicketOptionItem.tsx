@@ -13,7 +13,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
-import { Trash2, ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
+import { Trash2 } from "@/components/ui/glass-icons";
 import { MessageSquare } from "@/components/ui/glass-icons";
 import { ModalOpenEditor } from "@/components/modal-open-editor/ModalOpenEditor";
 interface TicketOptionItemProps {
