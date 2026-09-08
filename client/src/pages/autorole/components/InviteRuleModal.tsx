@@ -3,7 +3,8 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Link2 } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Link2 } from "@/components/ui/glass-icons";
 import { RolePicker } from "./RolePicker";
 import { O, type InviteRule, type Role } from "../constants";
 function Modal({

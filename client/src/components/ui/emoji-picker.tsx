@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Smile } from "lucide-react";
+import { Smile } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { Dialog, DialogContent } from "./dialog";
 import { EmojiPickerContent } from "./emoji-picker-content"; // Inline Trigger Popover Mode

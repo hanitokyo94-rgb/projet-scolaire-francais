@@ -12,17 +12,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  History,
-  RotateCcw,
-  Plus,
-  Trash2,
-  ShieldCheck,
-  FileJson,
-  Layout,
-  UserCheck,
-  Smile,
-} from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { FileJson, History, Layout, RotateCcw, ShieldCheck, Smile, UserCheck } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
 import { SkeletonListPage, doneLoading } from "@/components/ui/skeleton";
 import { getT, type RestoreOptions } from "./constants";

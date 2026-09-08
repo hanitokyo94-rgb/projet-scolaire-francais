@@ -1,14 +1,5 @@
-import {
-  Server,
-  Edit2,
-  Check,
-  BarChart3,
-  Loader2,
-  ShieldAlert,
-  Sparkles,
-  Image,
-  Compass,
-} from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
+import { BarChart3, Compass, Edit2, Image, Server, ShieldAlert, Sparkles } from "@/components/ui/glass-icons";
 export function GuildRow({
   g,
   editingId,

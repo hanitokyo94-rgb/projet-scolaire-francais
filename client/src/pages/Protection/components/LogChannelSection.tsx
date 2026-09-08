@@ -6,7 +6,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { AppColors } from "@/lib/use-app-theme";
-import { FileText, X } from "lucide-react";
+import { X } from "lucide-react";
+import { FileText } from "@/components/ui/glass-icons";
 import { BRAND_ORANGE } from "@/lib/brand";
 export function LogChannelSection({
   settings,

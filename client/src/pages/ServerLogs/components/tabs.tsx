@@ -1,29 +1,6 @@
 import type { ReactNode } from "react";
-import {
-  Hash,
-  Users,
-  ListFilter,
-  AlertTriangle,
-  Play,
-  HeartPulse,
-  FileDown,
-  FileUp,
-  Ban,
-  Loader2,
-  Radio,
-  Bot,
-  LayoutTemplate,
-  SlidersHorizontal,
-  Clock,
-  Globe,
-  MessageSquare,
-  Mic,
-  ShieldAlert,
-  Server,
-  CheckCheck,
-  XCircle,
-  X,
-} from "lucide-react";
+import { Loader2, CheckCheck, X } from "lucide-react";
+import { AlertTriangle, Ban, Bot, Clock, FileDown, FileUp, Globe, Hash, HeartPulse, LayoutTemplate, ListFilter, MessageSquare, Mic, Play, Radio, Server, ShieldAlert, SlidersHorizontal, Users, XCircle } from "@/components/ui/glass-icons";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";

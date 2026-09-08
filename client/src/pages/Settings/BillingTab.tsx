@@ -1,15 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  CreditCard,
-  ChevronRight,
-  Loader2,
-  Crown,
-  Infinity as InfinityIcon,
-  Sparkles,
-  Receipt,
-  Calendar,
-} from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
+import { Calendar, CreditCard, Crown, InfinityIcon, Receipt, Sparkles } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
 import { toast } from "@/hooks/use-toast";
 import { usePlans } from "@/hooks/usePlans";

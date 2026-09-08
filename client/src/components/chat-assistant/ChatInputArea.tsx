@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from "react";
-import { Send, Bot, Hash, AtSign, Smile, Sparkles } from "lucide-react";
+import { AtSign, Bot, Hash, Send, Smile, Sparkles } from "@/components/ui/glass-icons";
 import { useChat } from "./chat-context";
 import { getToken, getSessionUser, userAvatarUrl } from "./chat-utils";
 import { AIPromptInput } from "./AIPromptInput";

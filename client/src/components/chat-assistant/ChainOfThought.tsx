@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Brain, HelpCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Brain, HelpCircle } from "@/components/ui/glass-icons";
 import type { StepEvent } from "./chat-types";
 import { STEP_ICONS } from "./chat-utils";
 import {

@@ -1,4 +1,4 @@
-import { Settings2, MessageSquare, Image as ImageIcon, Zap } from "lucide-react";
+import { ImageIcon, MessageSquare, Settings2, Zap } from "@/components/ui/glass-icons";
 
 export const O = "#8E8E93";
 export const RED = "#ED4245";

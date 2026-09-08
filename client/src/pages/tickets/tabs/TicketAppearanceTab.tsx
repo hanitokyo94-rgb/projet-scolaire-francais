@@ -6,16 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/ui/image-uploader";
-import {
-  Layout,
-  Image as ImageIcon,
-  Type,
-  Trash2,
-  Plus,
-  PowerOff,
-  Clock,
-  ChevronDown,
-} from "lucide-react";
+import { Trash2, Plus, ChevronDown } from "lucide-react";
+import { Clock, ImageIcon, Layout, PowerOff, Type } from "@/components/ui/glass-icons";
 export function TicketAppearanceTab() {
   const { isDark, colors } = useAppTheme();
   const { config, setConfig, isAr, guildId, updateEmbed } = useTicketConfig();

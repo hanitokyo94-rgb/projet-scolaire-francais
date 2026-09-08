@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
-import { MessageSquare, Palette } from "lucide-react";
+import { MessageSquare, Palette } from "@/components/ui/glass-icons";
 import { O } from "../constants";
 export function Card({
   children,

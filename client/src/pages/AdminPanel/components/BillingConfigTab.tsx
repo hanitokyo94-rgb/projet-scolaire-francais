@@ -1,16 +1,6 @@
 import { useState, useEffect } from "react";
-import {
-  Settings,
-  DollarSign,
-  Clock,
-  Globe,
-  ShieldAlert,
-  Save,
-  RotateCcw,
-  CheckCircle2,
-  AlertTriangle,
-  Loader2,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, DollarSign, Globe, RotateCcw, Save, Settings, ShieldAlert } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../hooks/useAdminApi";
 import { useToast } from "@/hooks/use-toast";
 

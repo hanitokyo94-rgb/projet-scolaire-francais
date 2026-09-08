@@ -1,4 +1,5 @@
-import { Plus, Lock } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Lock } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { BUTTON_STYLE_HEX } from "../../../constants";
 import type { PanelButton } from "../types";

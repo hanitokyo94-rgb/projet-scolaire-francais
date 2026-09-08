@@ -5,18 +5,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Loader2,
-  Globe,
-  MessageSquare,
-  Zap,
-  ShieldOff,
-  CheckCircle2,
-  Settings as SettingsIcon,
-  Cpu,
-  ArrowRightLeft,
-  Trash2,
-} from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
+import { ArrowRightLeft, CheckCircle2, Cpu, Globe, MessageSquare, SettingsIcon, ShieldOff, Zap } from "@/components/ui/glass-icons";
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";

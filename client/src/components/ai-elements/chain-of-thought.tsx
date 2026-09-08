@@ -2,7 +2,8 @@
 
 import React, { createContext, useContext, useState } from "react";
 import * as CollapsiblePrimitive from "@radix-ui/react-collapsible";
-import { ChevronDown, Brain, Check, Loader2, CircleDot, LucideIcon } from "lucide-react";
+import { ChevronDown, Check, Loader2, CircleDot, LucideIcon } from "lucide-react";
+import { Brain } from "@/components/ui/glass-icons";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 

@@ -5,9 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getSession, clearSession } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
-import {
-  ChevronDown, Check, SlidersHorizontal,
-} from "lucide-react";
+import { ChevronDown, Check } from "lucide-react";
+import { SlidersHorizontal } from "@/components/ui/glass-icons";
 import SettingsPage from "@/pages/Settings";
 import { usePermissions } from "@/hooks/use-permissions";
 

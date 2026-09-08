@@ -1,12 +1,6 @@
 import { useState } from "react";
-import {
-  Settings2,
-  FileText,
-  Users,
-  Workflow,
-  MessageSquare,
-  ArrowLeft,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { FileText, MessageSquare, Settings2, Users, Workflow } from "@/components/ui/glass-icons";
 import { SubTabs, type SubTab } from "@/components/dashboard";
 import { useTranslation } from "@/hooks/use-translation";
 import { ButtonGeneralTab } from "./tabs/ButtonGeneralTab";

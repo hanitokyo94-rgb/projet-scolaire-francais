@@ -3,7 +3,7 @@ import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { Switch } from "@/components/ui/switch";
-import { Trophy, Sparkles, MessageSquare, ShieldAlert, Gauge, Settings2 } from "lucide-react";
+import { Gauge, MessageSquare, Settings2, ShieldAlert, Sparkles, Trophy } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
 import {
   TABS,

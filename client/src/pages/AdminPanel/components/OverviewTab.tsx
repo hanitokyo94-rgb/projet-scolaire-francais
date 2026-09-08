@@ -1,17 +1,5 @@
 import React from "react";
-import {
-  Server,
-  Users,
-  Ban,
-  Activity,
-  ShieldAlert,
-  Cpu,
-  Sparkles,
-  FileText,
-  CheckCircle,
-  AlertTriangle,
-  XCircle,
-} from "lucide-react";
+import { Activity, AlertTriangle, Ban, CheckCircle, Cpu, FileText, Server, ShieldAlert, Sparkles, Users, XCircle } from "@/components/ui/glass-icons";
 import type { AdminLog, UserBan, RichGuild, AIModel, BotUser } from "../types";
 
 interface Props {

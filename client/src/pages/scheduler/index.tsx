@@ -1,5 +1,6 @@
 import { useParams } from "wouter";
-import { Plus, Calendar } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Calendar } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useTranslation } from "@/hooks/use-translation";

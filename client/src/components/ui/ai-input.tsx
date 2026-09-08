@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Send, Paperclip, Sparkles } from "lucide-react";
+import { Paperclip, Send, Sparkles } from "@/components/ui/glass-icons";
 
 interface AIInputProps {
   onSubmit?: (value: string) => void;

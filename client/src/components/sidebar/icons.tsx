@@ -1,4 +1,4 @@
-import { Image as ImageIcon } from "lucide-react";
+import { ImageIcon, LogOut as GlassLogout } from "@/components/ui/glass-icons";
 import { YOUTUBE, TIKTOK, TWITCH, KICK } from "./theme";
 
 // Hex equivalent of CSS --brand (hsl 215 100% 50%) — used in SVG fills where alpha
@@ -324,22 +324,8 @@ export const IconHome = ({ active }: { active?: boolean }) => (
     />{" "}
   </svg>
 );
-export const IconLogout = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className="w-[18px] h-[18px]"
-    stroke="currentColor"
-    strokeWidth={1.7}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    {" "}
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />{" "}
-    <polyline points="16 17 21 12 16 7" />{" "}
-    <line x1="21" y1="12" x2="9" y2="12" />{" "}
-  </svg>
-);
+// Glass logout glyph (Nucleo "swap" — leaving/switching arrows).
+export const IconLogout = GlassLogout;
 export const IconAutoRole = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
     {" "}

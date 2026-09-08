@@ -12,7 +12,8 @@ import {
   EmptyState,
   ErrorState,
 } from "@/components/dashboard";
-import { FileText, Clock, Maximize2, Minimize2 } from "lucide-react";
+import { Maximize2, Minimize2 } from "lucide-react";
+import { Clock, FileText } from "@/components/ui/glass-icons";
 import {
   AuditLogEntry,
   formatDate,

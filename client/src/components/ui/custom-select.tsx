@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { ChevronDown, Search, Check } from "lucide-react";
+import { ChevronDown, Check } from "lucide-react";
+import { Search } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation"; // Unified portal combobox. Replaces the 6 near-identical CustomSelect copies
 // (AutoSystems, ServerLogs, Applications, scheduler, tempvoice, Welcome).

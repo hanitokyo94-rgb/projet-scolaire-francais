@@ -1,5 +1,5 @@
 import React from "react";
-import { Palette } from "lucide-react";
+import { Palette } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import {
   Popover,

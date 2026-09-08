@@ -1,4 +1,4 @@
-import { Users, Ban } from "lucide-react";
+import { Ban, Users } from "@/components/ui/glass-icons";
 import { SectionCard, SettingRow } from "@/components/dashboard";
 import { Switch } from "@/components/ui/switch";
 import { useTranslation } from "@/hooks/use-translation";

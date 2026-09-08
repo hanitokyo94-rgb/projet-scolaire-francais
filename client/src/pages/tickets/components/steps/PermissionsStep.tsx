@@ -1,4 +1,4 @@
-import { Lock, Radio } from "lucide-react";
+import { Lock, Radio } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { SectionCard } from "@/components/ui/section-card";
 import { RoleChipSelect } from "../primitives";

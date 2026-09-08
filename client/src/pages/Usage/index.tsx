@@ -6,14 +6,8 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { PageShell, LoadingState } from "@/components/dashboard";
 import { BRAND_ORANGE } from "@/lib/brand";
-import {
-  BarChart3,
-  Calendar,
-  Download,
-  ChevronDown,
-  Coins,
-  TrendingUp,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { BarChart3, Calendar, Coins, Download, TrendingUp } from "@/components/ui/glass-icons";
 import { PERIOD_OPTS, GROUP_OPTS, classifyActivity } from "./constants";
 import { CapabilitiesTab } from "./components/CapabilitiesTab";
 import { LogsTab } from "./components/LogsTab";

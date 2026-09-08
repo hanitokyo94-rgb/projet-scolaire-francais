@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, RotateCcw } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { RotateCcw } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 interface SaveBarProps {

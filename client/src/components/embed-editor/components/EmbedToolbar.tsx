@@ -5,7 +5,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Braces } from "lucide-react";
+import { Braces } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { PlaceholderPopover } from "./PlaceholderPopover";
 import { EmbedPlaceholder } from "../types";

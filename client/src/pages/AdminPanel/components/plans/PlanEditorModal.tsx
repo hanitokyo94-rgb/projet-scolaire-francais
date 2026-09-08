@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Save, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Save } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../../hooks/useAdminApi";
 import { Plan } from "./types";
 interface PlanEditorModalProps {

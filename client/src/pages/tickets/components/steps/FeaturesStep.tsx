@@ -1,4 +1,4 @@
-import { MessageSquare, Shield, Radio, Lock, List, Star } from "lucide-react";
+import { List, Lock, MessageSquare, Radio, Shield, Star } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { Input } from "@/components/ui/input";

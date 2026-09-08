@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Smile, Type, Image as ImageIcon } from "lucide-react";
+import { ImageIcon, Smile, Type } from "@/components/ui/glass-icons";
 import { O, type WS, type DK } from "../../constants";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { Adjuster, Inp } from "./shared"; // Conversions for pixel adjusting

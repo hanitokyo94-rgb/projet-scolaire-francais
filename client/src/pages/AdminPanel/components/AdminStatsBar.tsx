@@ -1,5 +1,5 @@
 import React from "react";
-import { FileText, Ban, Server, Users } from "lucide-react";
+import { Ban, FileText, Server, Users } from "@/components/ui/glass-icons";
 import type { AdminLog, UserBan, GuildConfig } from "../types";
 interface Props {
   logs: AdminLog[];

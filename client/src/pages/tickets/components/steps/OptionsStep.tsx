@@ -1,12 +1,6 @@
 import { useState } from "react";
-import {
-  Plus,
-  Trash2,
-  ChevronRight,
-  MessageSquare,
-  Sparkles,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Plus, Trash2, ChevronRight } from "lucide-react";
+import { MessageSquare, SlidersHorizontal, Sparkles } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { Input } from "@/components/ui/input";

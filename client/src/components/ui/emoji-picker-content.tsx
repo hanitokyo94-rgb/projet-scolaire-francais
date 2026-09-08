@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Search, Loader2, ChevronDown } from "lucide-react";
+import { Loader2, ChevronDown } from "lucide-react";
+import { Search } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { EMOJI_CATEGORIES } from "./emoji-data";

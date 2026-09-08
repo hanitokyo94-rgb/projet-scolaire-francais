@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Lock } from "lucide-react";
+import { Lock } from "@/components/ui/glass-icons";
 interface AccessGateProps {
   isAr: boolean;
   colors: any;

@@ -1,4 +1,5 @@
-import { Save, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Save } from "@/components/ui/glass-icons";
 interface DiscountCodeModalProps {
   editingCode: any;
   setEditingCode: (code: any) => void;

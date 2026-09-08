@@ -1,15 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useParams, Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Menu,
-  X,
-  ChevronRight,
-  ChevronLeft,
-  ArrowRight,
-  ArrowLeft,
-  Search,
-} from "lucide-react";
+import { Menu, X, ChevronRight, ChevronLeft, ArrowRight, ArrowLeft } from "lucide-react";
+import { Search } from "@/components/ui/glass-icons";
 import droxLogo from "../drox.png";
 import { ORANGE, DARK, BG, GRAY_CARD, NAV, ALL_SECTIONS } from "./constants";
 import { CONTENT } from "./content";

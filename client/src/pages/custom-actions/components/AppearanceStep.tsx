@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input";
-import { Layout, Type } from "lucide-react";
+import { Layout, Type } from "@/components/ui/glass-icons";
 import { ContainerV2Editor } from "@/components/embed-editor/ContainerV2Editor";
 import type { EmbedData } from "@/components/embed-editor/EmbedEditor";
 import { CustomActionConfig } from "../types";

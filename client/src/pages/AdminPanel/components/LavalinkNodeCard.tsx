@@ -1,4 +1,5 @@
-import { Music, Wifi, Trash2, RefreshCw } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { Music, RefreshCw, Wifi } from "@/components/ui/glass-icons";
 interface PingResult {
   latency?: number;
   version?: string;

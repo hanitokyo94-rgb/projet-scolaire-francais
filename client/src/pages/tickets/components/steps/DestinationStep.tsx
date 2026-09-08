@@ -1,4 +1,4 @@
-import { Zap, FileText } from "lucide-react";
+import { FileText, Zap } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { SectionCard } from "@/components/ui/section-card";

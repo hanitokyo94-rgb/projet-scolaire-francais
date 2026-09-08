@@ -1,4 +1,5 @@
-import { X, Upload } from "lucide-react";
+import { X } from "lucide-react";
+import { Upload } from "@/components/ui/glass-icons";
 export function UploadBox({
   image,
   label,

@@ -1,15 +1,6 @@
 import { useState } from "react";
-import {
-  Clock,
-  X,
-  Zap,
-  Bot,
-  Hash,
-  MessageSquare,
-  Play,
-  Loader2,
-  Save,
-} from "lucide-react";
+import { X, Loader2 } from "lucide-react";
+import { Bot, Clock, Hash, MessageSquare, Play, Save, Zap } from "@/components/ui/glass-icons";
 import { Switch } from "@/components/ui/switch";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Card, Hdr, Inp, TA } from "../../Welcome/components/UI";

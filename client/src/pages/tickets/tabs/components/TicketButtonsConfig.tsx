@@ -4,7 +4,8 @@ import { useTicketConfig } from "../../context/TicketConfigContext";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
-import { ChevronRight, SlidersHorizontal } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { SlidersHorizontal } from "@/components/ui/glass-icons";
 export function TicketButtonsConfig() {
   const { isDark, colors } = useAppTheme();
   const { config, setConfig, isAr, guildId } = useTicketConfig();

@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Zap, Hash, FileText } from "lucide-react";
+import { FileText, Hash, Zap } from "@/components/ui/glass-icons";
 export function TicketDestinationTab() {
   const { isDark, colors } = useAppTheme();
   const { config, setConfig, isAr, channels } = useTicketConfig();

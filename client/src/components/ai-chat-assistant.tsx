@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { PanelLeft, X, Server, Sparkles } from "lucide-react";
+import { PanelLeft, X } from "lucide-react";
+import { Server, Sparkles } from "@/components/ui/glass-icons";
 import droxLogo from "../pages/drox.png";
 import { ChatProvider, useChat } from "./chat-assistant/chat-context";
 import { ChatMessagesList } from "./chat-assistant/ChatMessagesList";

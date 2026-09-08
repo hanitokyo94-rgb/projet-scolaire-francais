@@ -8,7 +8,8 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
-import { Inbox, Clock, Check, Percent, TrendingUp, LayoutPanelLeft } from "lucide-react";
+import { Check } from "lucide-react";
+import { Clock, Inbox, LayoutPanelLeft, Percent, TrendingUp } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { EmptyState, ErrorState, LoadingState } from "@/components/dashboard";

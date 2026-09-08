@@ -1,4 +1,5 @@
-﻿import { Bot, Check, Send, Terminal, Ticket } from "lucide-react";
+﻿import { Check } from "lucide-react";
+import { Bot, Send, Terminal, Ticket } from "@/components/ui/glass-icons";
 import { ORANGE } from "../constants";
 export function BotPreviewPlaceholder({
   label,

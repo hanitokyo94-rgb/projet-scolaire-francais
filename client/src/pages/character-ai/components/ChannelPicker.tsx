@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { AppColors } from "@/lib/use-app-theme";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Hash, Check, X } from "lucide-react";
+import { ChevronDown, Check, X } from "lucide-react";
+import { Hash } from "@/components/ui/glass-icons";
 import { ORANGE } from "../constants";
 export default function ChannelPicker({
   channels,

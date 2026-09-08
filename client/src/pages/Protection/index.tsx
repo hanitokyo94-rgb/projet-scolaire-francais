@@ -1,4 +1,4 @@
-import { Zap } from "lucide-react";
+import { Zap, Shield } from "@/components/ui/glass-icons";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";

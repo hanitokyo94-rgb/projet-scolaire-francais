@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Zap, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { Zap } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 export default function ActionList({

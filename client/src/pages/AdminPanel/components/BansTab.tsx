@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Ban, Trash2, CheckCircle, XCircle } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { Ban, CheckCircle, XCircle } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../hooks/useAdminApi";
 export function BansTab() {
   const api = useAdminApi();

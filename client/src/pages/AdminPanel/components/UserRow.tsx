@@ -1,5 +1,6 @@
 import React from "react";
-import { Clock, Ban, ShieldCheck, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { Ban, Clock, ShieldCheck } from "@/components/ui/glass-icons";
 export function UserRow({ u, setSelectedUser, setModType }: any) {
   const isBanned = u.banStatus?.isBanned;
   const isTimeout = isBanned && u.banStatus?.expiresAt;

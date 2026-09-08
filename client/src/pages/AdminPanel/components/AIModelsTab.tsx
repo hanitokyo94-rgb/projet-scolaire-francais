@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { ToggleLeft, ToggleRight, RefreshCw, Award } from "lucide-react";
+import { ToggleLeft, ToggleRight } from "lucide-react";
+import { Award, RefreshCw } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../hooks/useAdminApi";
 import { ModelStatusDot } from "./shared/ModelStatusDot";
 import { UptimeBar } from "./shared/UptimeBar";

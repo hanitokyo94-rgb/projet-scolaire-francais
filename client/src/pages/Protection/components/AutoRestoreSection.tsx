@@ -7,7 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { RotateCcw, Check } from "lucide-react";
+import { Check } from "lucide-react";
+import { RotateCcw } from "@/components/ui/glass-icons";
 import { BRAND_ORANGE } from "@/lib/brand";
 export function AutoRestoreSection({
   settings,

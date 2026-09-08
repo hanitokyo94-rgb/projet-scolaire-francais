@@ -1,12 +1,5 @@
 import React from "react";
-import {
-  Ban,
-  Settings,
-  RefreshCw,
-  Activity,
-  Clock,
-  ShieldAlert,
-} from "lucide-react";
+import { Activity, Ban, Clock, RefreshCw, Settings, ShieldAlert } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../hooks/useAdminApi";
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();

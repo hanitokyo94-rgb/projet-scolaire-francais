@@ -1,10 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Send, Paperclip, Sparkles, Mic, Globe, ChevronDown, 
-  MoreHorizontal, Image, X, FileIcon, ImageIcon, VideoIcon, MusicIcon,
-  CheckCircle2, AlertCircle, Clock
-} from "lucide-react";
+import { ChevronDown, MoreHorizontal, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, FileIcon, Globe, Image, ImageIcon, Mic, MusicIcon, Paperclip, Send, Sparkles, VideoIcon } from "@/components/ui/glass-icons";
 import { getToken } from "./chat-utils";
 
 // Types

@@ -1,26 +1,4 @@
-import {
-  LayoutDashboard,
-  Plug,
-  Bot,
-  BarChart3,
-  Lock,
-  Sparkles,
-  FileText,
-  List,
-  Shield,
-  Cpu,
-  RotateCcw,
-  UserPlus,
-  Star,
-  UserCheck,
-  MessageSquare,
-  Ticket,
-  Mic,
-  Clock,
-  Code,
-  FileSpreadsheet,
-  Bell,
-} from "lucide-react";
+import { BarChart3, Bell, Bot, Clock, Code, Cpu, FileSpreadsheet, FileText, LayoutDashboard, List, Lock, MessageSquare, Mic, Plug, RotateCcw, Shield, Sparkles, Star, Ticket, UserCheck, UserPlus } from "@/components/ui/glass-icons";
 
 export const SCOPE_LABELS: Record<string, { ar: string; en: string }> = {
   manage_permissions: { ar: "إدارة الصلاحيات", en: "Manage Permissions" },

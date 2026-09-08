@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Ticket, Copy, Check, Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
+import { Copy, Ticket } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../hooks/useAdminApi";
 const PLAN_OPTIONS = [
   { code: "monthly", name: "PRO" },

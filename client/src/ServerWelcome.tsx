@@ -1,4 +1,5 @@
-import { History, Users, LogIn, LogOut, MessageSquare, Hand, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Hand, History, LogIn, LogOut, MessageSquare, Users } from "@/components/ui/glass-icons";
 import { useEffect, useState } from "react";
 import { ResponsiveContainer, AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { useAppTheme } from "@/lib/use-app-theme";

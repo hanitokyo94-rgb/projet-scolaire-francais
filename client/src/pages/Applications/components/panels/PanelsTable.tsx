@@ -1,4 +1,5 @@
-import { Hash, FileText, Copy, Trash2, ChevronRight, Inbox } from "lucide-react";
+import { Trash2, ChevronRight } from "lucide-react";
+import { Copy, FileText, Hash, Inbox } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { DataTable, type Column } from "../shared/DataTable";
 import { EmptyState } from "@/components/dashboard";

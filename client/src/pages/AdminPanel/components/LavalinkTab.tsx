@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Plus, RefreshCw } from "lucide-react";
+import { Plus } from "lucide-react";
+import { RefreshCw } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../hooks/useAdminApi";
 import { ConfirmDialog } from "./shared/ConfirmDialog";
 import { LavalinkNodeCard } from "./LavalinkNodeCard";

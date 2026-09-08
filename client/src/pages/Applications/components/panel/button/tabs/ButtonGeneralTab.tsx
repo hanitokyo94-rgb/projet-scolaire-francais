@@ -1,4 +1,4 @@
-import { MousePointerClick, ShieldCheck, Timer, Hash } from "lucide-react";
+import { Hash, MousePointerClick, ShieldCheck, Timer } from "@/components/ui/glass-icons";
 import { SectionCard, SettingRow } from "@/components/dashboard";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { EmojiPicker } from "@/components/ui/emoji-picker";

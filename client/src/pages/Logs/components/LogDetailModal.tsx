@@ -2,7 +2,8 @@ import { useMemo, useEffect, useState } from "react";
 import { Popover, PopoverContent, PopoverAnchor } from "@/components/ui/popover";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
-import { Copy, Plus, Minus, X as XIcon } from "lucide-react";
+import { Plus, Minus, X as XIcon } from "lucide-react";
+import { Copy } from "@/components/ui/glass-icons";
 import {
   AuditLogEntry,
   formatDate,

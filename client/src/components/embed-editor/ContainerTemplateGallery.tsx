@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ArrowUpLeft, Sparkles } from "lucide-react";
+import { ArrowUpLeft } from "lucide-react";
+import { Sparkles } from "@/components/ui/glass-icons";
 
 export interface ContainerTemplateCard {
   id: string;

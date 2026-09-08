@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Bot } from "lucide-react";
+import { Bot } from "@/components/ui/glass-icons";
 import { useParams } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";

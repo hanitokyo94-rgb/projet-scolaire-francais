@@ -1,16 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLogin } from "./hooks/useLogin";
 import { isAuthenticated, getSession, clearSession } from "@/lib/auth";
-import {
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Users,
-  MessageSquare,
-  BookOpen,
-  LayoutDashboard,
-  LogOut,
-} from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { BookOpen, ExternalLink, LayoutDashboard, LogOut, MessageSquare, Users } from "@/components/ui/glass-icons";
 import "./orbit.css";
 
 const FRONT_LILY = "/images/lily-front.png";

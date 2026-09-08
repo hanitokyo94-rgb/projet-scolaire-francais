@@ -1,5 +1,6 @@
 import React from "react";
-import { Globe, Trash2, Key, Eye, EyeOff } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { Eye, EyeOff, Globe, Key } from "@/components/ui/glass-icons";
 export function ProviderCard({
   prov,
   testResult,

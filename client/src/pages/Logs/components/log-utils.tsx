@@ -1,16 +1,5 @@
-import {
-  Shield,
-  Settings,
-  User,
-  Users,
-  Compass,
-  Trash2,
-  PlusCircle,
-  RefreshCw,
-  MessageSquare,
-  Sparkles,
-  FileText,
-} from "lucide-react";
+import { Trash2, PlusCircle } from "lucide-react";
+import { Compass, FileText, MessageSquare, RefreshCw, Settings, Shield, Sparkles, User, Users } from "@/components/ui/glass-icons";
 import type { ReactNode } from "react";
 
 export type Lang = "en" | "ar";

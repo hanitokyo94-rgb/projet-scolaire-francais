@@ -1,13 +1,6 @@
 import { MiniSparkline } from "../constants";
-import {
-  ChevronRight,
-  ArrowLeft,
-  MessageSquare,
-  Image,
-  Zap,
-  Users,
-  UserMinus,
-} from "lucide-react";
+import { ChevronRight, ArrowLeft } from "lucide-react";
+import { Image, MessageSquare, UserMinus, Users, Zap } from "@/components/ui/glass-icons";
 interface Props {
   isAr: boolean;
   categoryCounts: {

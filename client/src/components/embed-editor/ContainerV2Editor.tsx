@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
-import { Braces, ChevronDown, Eye, EyeOff, GripVertical, Image as ImageIcon } from "lucide-react";
+import { ChevronDown, GripVertical } from "lucide-react";
+import { Braces, Eye, EyeOff, ImageIcon } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import {
   Popover,

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Image as ImageIcon } from "lucide-react";
+import { ImageIcon } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import {
   Popover,

@@ -1,4 +1,4 @@
-import { Send, UserCheck, UserX } from "lucide-react";
+import { Send, UserCheck, UserX } from "@/components/ui/glass-icons";
 import { SectionCard } from "@/components/dashboard";
 import { useTranslation } from "@/hooks/use-translation";
 import { ActionList } from "../ActionList";

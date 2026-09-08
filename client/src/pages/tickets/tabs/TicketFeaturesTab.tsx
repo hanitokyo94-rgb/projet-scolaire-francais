@@ -12,16 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmojiPickerModal, EmojiPicker } from "@/components/ui/emoji-picker";
-import {
-  MessageSquare,
-  Shield,
-  Radio,
-  Lock,
-  ChevronRight,
-  List,
-  Star,
-  Hash,
-} from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { Hash, List, Lock, MessageSquare, Radio, Shield, Star } from "@/components/ui/glass-icons";
 import { DEFAULT_FEATURE_OPTS } from "../constants";
 export function TicketFeaturesTab() {
   const { isDark, colors } = useAppTheme();

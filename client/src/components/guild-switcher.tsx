@@ -11,7 +11,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { ChevronDown, Users, Terminal } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { Terminal, Users } from "@/components/ui/glass-icons";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 

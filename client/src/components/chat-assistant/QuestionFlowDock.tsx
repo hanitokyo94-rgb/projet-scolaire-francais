@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, PenLine, ChevronRight, ChevronLeft } from "lucide-react";
+import { X, ChevronRight, ChevronLeft } from "lucide-react";
+import { PenLine } from "@/components/ui/glass-icons";
 import type { QuestionFlowStepDefinition } from "../tool-ui/question-flow/schema";
 
 export interface QuestionFlowDockProps {

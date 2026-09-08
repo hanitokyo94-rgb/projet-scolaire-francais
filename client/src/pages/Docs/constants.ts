@@ -1,4 +1,4 @@
-import { Bot, Zap, Shield, Settings, Star, Users, Hash, Volume2, MessageSquare, Gift, BarChart2, RefreshCw, Ticket, UserCheck, Globe, CheckCircle, Crown, Sparkles, FileCode } from "lucide-react";
+import { BarChart2, Bot, CheckCircle, Crown, FileCode, Gift, Globe, Hash, MessageSquare, RefreshCw, Settings, Shield, Sparkles, Star, Ticket, UserCheck, Users, Volume2, Zap } from "@/components/ui/glass-icons";
 
 export const ORANGE = "#fd86db";
 export const BG = "#161616";

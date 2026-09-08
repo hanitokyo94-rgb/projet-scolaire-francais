@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Hash, Users, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Hash, Users } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

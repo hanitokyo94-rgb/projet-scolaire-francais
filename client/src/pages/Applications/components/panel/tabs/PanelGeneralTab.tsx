@@ -1,5 +1,6 @@
 import { useCallback } from "react";
-import { Settings2, Send, Trash2, MessageSquare, Hash, AlertCircle } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { AlertCircle, Hash, MessageSquare, Send, Settings2 } from "@/components/ui/glass-icons";
 import { SectionCard } from "@/components/dashboard";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { EmbedEditor, type EmbedData } from "@/components/embed-editor/EmbedEditor";

@@ -1,4 +1,4 @@
-import { MessageSquare, Mic, Heart } from "lucide-react";
+import { Heart, MessageSquare, Mic } from "@/components/ui/glass-icons";
 import { XpSlider } from "./XpSlider";
 import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Loader2, Users, AtSign } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { AtSign, Search, Users } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
 interface StreamerResult {
   id: string;

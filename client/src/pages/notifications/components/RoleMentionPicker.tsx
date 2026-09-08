@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Hash, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Hash } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
 interface Role {
   id: string;

@@ -5,14 +5,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Plus, Trash2, Image as ImageIcon, Layout, Hash,
-  ImagePlus, Loader2,
-  Zap, Sparkles, ChevronLeft, ChevronRight, Type, Star,
-  MessageSquare, Trophy, Shield, Award, Radio, Lock,
-  SlidersHorizontal, List, Clock, PowerOff, ChevronDown,
-  FileText
-} from "lucide-react";
+import { Plus, Trash2, Loader2, ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
+import { Award, Clock, FileText, Hash, ImageIcon, ImagePlus, Layout, List, Lock, MessageSquare, PowerOff, Radio, Shield, SlidersHorizontal, Sparkles, Star, Trophy, Type, Zap } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { SmartTextarea } from "@/components/ui/smart-textarea";

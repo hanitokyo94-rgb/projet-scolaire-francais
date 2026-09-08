@@ -1,5 +1,5 @@
 import React from "react";
-import { Link2, Image as ImageIcon } from "lucide-react";
+import { ImageIcon, Link2 } from "@/components/ui/glass-icons";
 import {
   Popover,
   PopoverContent,

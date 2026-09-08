@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { User } from "lucide-react";
+import { User } from "@/components/ui/glass-icons";
 import { useChat } from "./chat-context";
 import { StreamdownRenderer } from "../streamdown-renderer";
 import droxLogo from "../../pages/drox.png";

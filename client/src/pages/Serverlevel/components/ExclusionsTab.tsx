@@ -1,4 +1,4 @@
-import { Users, Hash, Volume2 } from "lucide-react";
+import { Hash, Users, Volume2 } from "@/components/ui/glass-icons";
 import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";

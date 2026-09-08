@@ -1,14 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
-import {
-  Send,
-  Loader2,
-  Sparkles,
-  Trophy,
-  ShieldCheck,
-  ListOrdered,
-  BellRing,
-  Ticket,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { BellRing, ListOrdered, Send, ShieldCheck, Sparkles, Ticket, Trophy } from "@/components/ui/glass-icons";
 import { useParams } from "wouter";
 import { api, getApiErrorMessage } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";

@@ -1,15 +1,6 @@
 import { useEffect, useState } from "react";
-import {
-  Inbox,
-  Clock,
-  Check,
-  X,
-  Download,
-  Search,
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
-} from "lucide-react";
+import { Check, X, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { Clock, Download, Inbox, Search } from "@/components/ui/glass-icons";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";
 import { useDragScroll } from "@/hooks/use-drag-scroll";

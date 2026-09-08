@@ -1,40 +1,8 @@
 import { useMemo, useState } from "react";
 import { useParams } from "wouter";
 import { api } from "@/lib/api";
-import {
-  Mic,
-  Hash,
-  FolderTree,
-  RefreshCw,
-  Plus,
-  Trash2,
-  Send,
-  RotateCcw,
-  Volume2,
-  ChevronDown,
-  Lock,
-  Eye,
-  MessageSquare,
-  Globe,
-  Signal,
-  MessageCircle,
-  AlertOctagon,
-  Ghost,
-  Unlock,
-  UserPlus,
-  UserMinus,
-  Mail,
-  MailMinus,
-  Footprints,
-  UserX,
-  Ban,
-  CheckCircle,
-  Crown,
-  Users,
-  Pencil,
-  Smile,
-  Loader2,
-} from "lucide-react";
+import { Plus, Trash2, ChevronDown, Loader2 } from "lucide-react";
+import { AlertOctagon, Ban, CheckCircle, Crown, Eye, FolderTree, Footprints, Ghost, Globe, Hash, Lock, Mail, MailMinus, MessageCircle, MessageSquare, Mic, Pencil, RefreshCw, RotateCcw, Send, Signal, Smile, Unlock, UserMinus, UserPlus, UserX, Users, Volume2 } from "@/components/ui/glass-icons";
 import { useToast } from "@/hooks/use-toast";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { Switch } from "@/components/ui/switch";

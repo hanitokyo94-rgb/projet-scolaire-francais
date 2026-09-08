@@ -1,5 +1,5 @@
 import React from "react";
-import { Ban, Clock, ShieldCheck } from "lucide-react";
+import { Ban, Clock, ShieldCheck } from "@/components/ui/glass-icons";
 export function UserModModal({
   selectedUser,
   modType,

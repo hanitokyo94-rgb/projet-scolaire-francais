@@ -1,8 +1,5 @@
-import {
-  Server, Hash, Users, Smile, Settings, MessageSquare, BookOpen, Shield,
-  User, Bot, Bell, Gift, ArrowUpRight, Music, Crown, Zap, RefreshCw, Activity,
-  Palette, HelpCircle
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { Activity, Bell, BookOpen, Bot, Crown, Gift, Hash, HelpCircle, MessageSquare, Music, Palette, RefreshCw, Server, Settings, Shield, Smile, User, Users, Zap } from "@/components/ui/glass-icons";
 
 export const STEP_ICONS: Record<string, any> = {
   get_guilds: Server, get_channels: Hash, get_roles: Users, get_emojis: Smile,

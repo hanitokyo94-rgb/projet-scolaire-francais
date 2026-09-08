@@ -1,6 +1,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Plus, Trash2, Server, ArrowUpRight } from "lucide-react";
+import { X, Plus, Trash2, ArrowUpRight } from "lucide-react";
+import { Server } from "@/components/ui/glass-icons";
 import { useLocation } from "wouter";
 import { useChat } from "./chat-context";
 import { guildIconUrl, getToken } from "./chat-utils";

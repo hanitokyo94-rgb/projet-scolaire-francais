@@ -1,14 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Bot,
-  Zap,
-  Trash2,
-  Pencil,
-  CheckCircle2,
-  XCircle,
-  ChevronDown,
-  History,
-} from "lucide-react";
+import { Trash2, ChevronDown } from "lucide-react";
+import { Bot, CheckCircle2, History, Pencil, XCircle, Zap } from "@/components/ui/glass-icons";
 import { Switch } from "@/components/ui/switch";
 import { Card } from "../../Welcome/components/UI";
 import { BRAND_ORANGE } from "@/lib/brand";

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Settings, Save, AlertCircle } from "lucide-react";
+import { AlertCircle, Save, Settings } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../hooks/useAdminApi";
 export function BotConfigTab() {
   const api = useAdminApi();

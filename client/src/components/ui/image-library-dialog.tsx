@@ -1,5 +1,6 @@
 import React from "react";
-import { Loader2, Trash2, Image as ImageIcon } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
+import { ImageIcon } from "@/components/ui/glass-icons";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./dialog";
 export function ImageLibraryDialog({
   isLibraryOpen,

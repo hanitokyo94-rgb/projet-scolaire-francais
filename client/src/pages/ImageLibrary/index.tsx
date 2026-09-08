@@ -6,15 +6,8 @@ import { useTranslation } from "@/hooks/use-translation";
 import { api } from "@/lib/api";
 import { PageShell, PageHeader } from "@/components/dashboard";
 import { ImageUploader } from "@/components/ui/image-uploader";
-import {
-  Copy,
-  Trash2,
-  Calendar,
-  Tag,
-  ExternalLink,
-  Loader2,
-  Image as ImageIcon,
-} from "lucide-react";
+import { Trash2, Loader2 } from "lucide-react";
+import { Calendar, Copy, ExternalLink, ImageIcon, Tag } from "@/components/ui/glass-icons";
 import { Button } from "@/components/ui/button";
 export default function ImageLibrary() {
   const { colors, isDark } = useAppTheme();

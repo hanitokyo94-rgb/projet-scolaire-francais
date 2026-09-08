@@ -5,17 +5,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  ArrowRightLeft,
-  AlertTriangle,
-  Clock,
-  CheckCircle2,
-  Loader2,
-  Coins,
-  Crown,
-  Settings,
-  ShieldAlert,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, CheckCircle2, Clock, Coins, Crown, Settings, ShieldAlert } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { useBillingApi } from "@/hooks/useBillingApi";

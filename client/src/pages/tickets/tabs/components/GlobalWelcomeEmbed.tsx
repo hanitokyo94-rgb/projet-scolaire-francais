@@ -5,7 +5,8 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { SmartTextarea } from "@/components/ui/smart-textarea";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { Sparkles } from "@/components/ui/glass-icons";
 const TICKET_PLACEHOLDERS = [
   {
     value: "{user}",

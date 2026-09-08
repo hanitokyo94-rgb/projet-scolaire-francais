@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Layout, UserCheck, RotateCcw } from "lucide-react";
+import { Layout, RotateCcw, UserCheck } from "@/components/ui/glass-icons";
 import {
   getRoleColor,
   type RestoreOptions,

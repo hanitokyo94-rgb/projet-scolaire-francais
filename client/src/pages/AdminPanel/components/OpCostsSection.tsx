@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { DollarSign, Save, X, Edit2 } from "lucide-react";
+import { X } from "lucide-react";
+import { DollarSign, Edit2, Save } from "@/components/ui/glass-icons";
 export function OpCostsSection({ costs, api }: { costs: any[]; api: any }) {
   const [editingCost, setEditingCost] = useState<string | null>(null);
   return (

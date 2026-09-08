@@ -1,19 +1,6 @@
 ﻿import { motion } from "framer-motion";
-import {
-  Bot,
-  LayoutDashboard,
-  Settings,
-  Sparkles,
-  Activity,
-  Tag,
-  Bell,
-  MessageSquare,
-  CheckSquare,
-  ArrowLeft,
-  Users,
-  HelpCircle,
-  ArrowRight,
-} from "lucide-react";
+import { CheckSquare, ArrowLeft, ArrowRight } from "lucide-react";
+import { Activity, Bell, Bot, HelpCircle, LayoutDashboard, MessageSquare, Settings, Sparkles, Tag, Users } from "@/components/ui/glass-icons";
 import { ORANGE } from "../constants";
 const dashContainerVariants = {
   hidden: { opacity: 0, y: 40 },

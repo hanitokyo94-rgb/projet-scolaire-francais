@@ -1,15 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Plus,
-  Trash2,
-  UserPlus,
-  UserMinus,
-  Mail,
-  ScrollText,
-  Ban,
-  type LucideIcon,
-} from "lucide-react";
+import { Plus, Trash2, type LucideIcon } from "lucide-react";
+import { Ban, Mail, ScrollText, UserMinus, UserPlus } from "@/components/ui/glass-icons";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { SmartTextarea } from "@/components/ui/smart-textarea";
 import { useTranslation } from "@/hooks/use-translation";

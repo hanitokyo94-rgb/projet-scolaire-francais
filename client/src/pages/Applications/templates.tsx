@@ -1,12 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  ShieldCheck,
-  Gamepad2,
-  UserCog,
-  CalendarCheck,
-  Handshake,
-  BadgeCheck,
-} from "lucide-react";
+import { BadgeCheck, CalendarCheck, Gamepad2, Handshake, ShieldCheck, UserCog } from "@/components/ui/glass-icons";
 import {
   newPanel,
   newButton,

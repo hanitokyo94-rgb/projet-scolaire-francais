@@ -1,4 +1,5 @@
-import { Clock, Check, X } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { Clock } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import type { SubmissionStatus } from "../../types";
 import { STATUS_COLORS } from "../../styles";

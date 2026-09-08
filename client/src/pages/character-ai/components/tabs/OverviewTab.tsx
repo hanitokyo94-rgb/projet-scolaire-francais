@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { MessageSquare, Zap, Camera, BarChart2 } from "lucide-react";
+import { BarChart2, Camera, MessageSquare, Zap } from "@/components/ui/glass-icons";
 import {
   BarChart,
   Bar,

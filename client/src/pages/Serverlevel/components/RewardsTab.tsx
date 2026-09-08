@@ -1,4 +1,5 @@
-import { Trophy, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { Trophy } from "@/components/ui/glass-icons";
 import {
   Select,
   SelectContent,

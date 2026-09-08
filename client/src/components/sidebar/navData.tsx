@@ -59,16 +59,10 @@ function isSectionActive(url: string, location: string, search: string): boolean
   return tabOf(search) === urlTab;
 }
 
-// IconLogout — fixed red glyph for the sidebar footer
-const IconLogout = () => {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="#EF4444" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
-      <polyline points="16 17 21 12 16 7" stroke="#EF4444" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
-      <line x1="21" y1="12" x2="9" y2="12" stroke="#EF4444" strokeWidth="1.7" strokeLinecap="round"/>
-    </svg>
-  );
-};
+// IconLogout — glass logout glyph for the sidebar footer
+// Nucleo glass glyph ("swap": leaving/switching arrows) — same frosted-glass
+// shading as every other dashboard icon.
+const IconLogout = nuc("swap");
 
 /* ── Streaming platform marks — real brand designs, iOS app-icon style ──
    Each mark is an iOS squircle (rounded square + top gloss + hairline rim
@@ -272,11 +266,11 @@ export function buildNavData(opts: BuildNavDataOpts): {
             // and it starts expanded (the user collapses it if wanted).
             treeLines: true,
             children: [
-              { title: lang === "ar" ? "الترحيب" : "Welcome",   url: `/dashboard/${guildId}/welcome`,               icon: IconWelcomeMember,  requiredPerm: "manage_welcome" },
-              { title: lang === "ar" ? "الصورة" : "Image",       url: `/dashboard/${guildId}/welcome?tab=image`,    icon: IconWelcomeImage, requiredPerm: "manage_welcome" },
-              { title: lang === "ar" ? "المغادرة" : "Goodbye",   url: `/dashboard/${guildId}/welcome?tab=goodbye`,  icon: IconWelcomeGoodbye,    requiredPerm: "manage_welcome" },
-              { title: "Greet",                                   url: `/dashboard/${guildId}/welcome?tab=greet`,    icon: IconWelcomeGreet,      requiredPerm: "manage_welcome" },
-              { title: "Boost",                                   url: `/dashboard/${guildId}/welcome?tab=boost`,    icon: IconWelcomeBoost,       requiredPerm: "manage_welcome" },
+              { title: lang === "ar" ? "الترحيب" : "Welcome",   url: `/dashboard/${guildId}/welcome`,               icon: IconWelcomeMember,  section: true, requiredPerm: "manage_welcome" },
+              { title: lang === "ar" ? "الصورة" : "Image",       url: `/dashboard/${guildId}/welcome?tab=image`,    icon: IconWelcomeImage, section: true, requiredPerm: "manage_welcome" },
+              { title: lang === "ar" ? "المغادرة" : "Goodbye",   url: `/dashboard/${guildId}/welcome?tab=goodbye`,  icon: IconWelcomeGoodbye,    section: true, requiredPerm: "manage_welcome" },
+              { title: "Greet",                                   url: `/dashboard/${guildId}/welcome?tab=greet`,    icon: IconWelcomeGreet,      section: true, requiredPerm: "manage_welcome" },
+              { title: "Boost",                                   url: `/dashboard/${guildId}/welcome?tab=boost`,    icon: IconWelcomeBoost,       section: true, requiredPerm: "manage_welcome" },
             ],
           },
           { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole, requiredPerm: "manage_autorole" },

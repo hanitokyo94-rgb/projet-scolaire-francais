@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Link2, LayoutDashboard, MousePointerClick } from "lucide-react";
+import { LayoutDashboard, Link2, MousePointerClick } from "@/components/ui/glass-icons";
 
 interface Step {
   number: string;

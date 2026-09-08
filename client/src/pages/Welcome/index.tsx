@@ -9,9 +9,8 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { useTabParam } from "@/hooks/useTabParam";
 import { api } from "@/lib/api";
-import {
-  UserPlus, Image as ImageIcon, LogOut, Bell, Zap, Hash, Clock, Smile, X, Sparkles,
-} from "lucide-react";
+import { X } from "lucide-react";
+import { Bell, Clock, Hash, ImageIcon, LogOut, Smile, Sparkles, UserPlus, Zap } from "@/components/ui/glass-icons";
 import { PageShell, PageHeader, SectionCard, SettingRow, SubTabs, SaveBar } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";

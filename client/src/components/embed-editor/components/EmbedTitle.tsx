@@ -1,5 +1,5 @@
 import React from "react";
-import { Link2 } from "lucide-react";
+import { Link2 } from "@/components/ui/glass-icons";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { CharCounter } from "./CharCounter";
 import { insertAtCursor } from "../utils";

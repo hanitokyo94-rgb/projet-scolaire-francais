@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Hash } from "lucide-react";
+import { Hash } from "@/components/ui/glass-icons";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { SmartTextarea } from "@/components/ui/smart-textarea";
 import { EmbedEditor, type EmbedData } from "@/components/embed-editor/EmbedEditor";

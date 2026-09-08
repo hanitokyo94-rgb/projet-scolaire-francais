@@ -1,4 +1,5 @@
-import { MessageSquare, Vote, Clock, Scissors } from "lucide-react";
+import { Scissors } from "lucide-react";
+import { Clock, MessageSquare, Vote } from "@/components/ui/glass-icons";
 import { SectionCard, SettingRow } from "@/components/dashboard";
 import { Switch } from "@/components/ui/switch";
 import { useTranslation } from "@/hooks/use-translation";

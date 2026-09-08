@@ -1,4 +1,5 @@
-import { History, Percent, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { History, Percent } from "@/components/ui/glass-icons";
 interface DiscountCodeRowProps {
   code: any;
   onViewRedemptions: (code: string) => void;

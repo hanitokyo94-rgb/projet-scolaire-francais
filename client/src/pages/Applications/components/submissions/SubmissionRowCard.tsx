@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, User, Info } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { Info, User } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { StatusBadge } from "../shared/StatusBadge";

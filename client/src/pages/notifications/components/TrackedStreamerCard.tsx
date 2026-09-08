@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
-import { Users, Trash2, ChevronDown, Hash } from "lucide-react";
+import { Trash2, ChevronDown } from "lucide-react";
+import { Hash, Users } from "@/components/ui/glass-icons";
 import RoleMentionPicker from "./RoleMentionPicker";
 import MessageEditor from "./MessageEditor";
 import type { MessageConfig } from "./MessageEditor";

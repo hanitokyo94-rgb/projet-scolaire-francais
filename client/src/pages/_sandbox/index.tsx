@@ -1,16 +1,6 @@
 import { useState } from "react";
-import {
-  Users,
-  Bot,
-  Shield,
-  Bell,
-  Plus,
-  Sun,
-  Moon,
-  Languages,
-  Hash,
-  Smile,
-} from "lucide-react";
+import { Plus, Sun, Moon } from "lucide-react";
+import { Bell, Bot, Hash, Languages, Shield, Smile, Users } from "@/components/ui/glass-icons";
 import { SectionCard } from "@/components/ui/section-card";
 import {
   PageShell,

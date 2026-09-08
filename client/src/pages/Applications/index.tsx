@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useParams, useLocation, useSearch } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ClipboardList, LayoutPanelLeft, Inbox, BarChart3 } from "lucide-react";
+import { BarChart3, ClipboardList, Inbox, LayoutPanelLeft } from "@/components/ui/glass-icons";
 import { api, getApiErrorCode, getApiErrorMessage } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";

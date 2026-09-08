@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Ticket, BarChart3, PlusCircle, Trash2, Settings } from "lucide-react";
+import { PlusCircle, Trash2 } from "lucide-react";
+import { BarChart3, Settings, Ticket } from "@/components/ui/glass-icons";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 
 interface TicketListProps {

@@ -5,16 +5,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Trash2,
-  AlertTriangle,
-  Loader2,
-  ShieldAlert,
-  Database,
-  Coins,
-  Settings,
-  MessageSquare,
-} from "lucide-react";
+import { Trash2, Loader2 } from "lucide-react";
+import { AlertTriangle, Coins, Database, MessageSquare, Settings, ShieldAlert } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { useBillingApi } from "@/hooks/useBillingApi";

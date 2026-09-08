@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { X, Loader2, Shield, Plus, Check } from "lucide-react";
+import { X, Loader2, Plus, Check } from "lucide-react";
+import { Shield } from "@/components/ui/glass-icons";
 import { useToast } from "@/hooks/use-toast";
 import { api, getApiErrorCode } from "@/lib/api";
 import { ModalShell } from "./ModalShell";

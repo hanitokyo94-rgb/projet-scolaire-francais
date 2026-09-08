@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { LayoutPanelLeft, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { LayoutPanelLeft } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { PanelsTable } from "../components/panels/PanelsTable";
 import { QuickStart } from "../components/panels/QuickStart";

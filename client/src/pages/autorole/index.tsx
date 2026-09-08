@@ -4,15 +4,8 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";
 import { usePermissions } from "@/hooks/use-permissions";
-import {
-  Users,
-  Bot,
-  Link2,
-  RotateCcw,
-  Plus,
-  Trash2,
-  Pencil,
-} from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { Bot, Link2, Pencil, RotateCcw, Users } from "@/components/ui/glass-icons";
 import { Switch } from "@/components/ui/switch";
 import { SectionCard } from "@/components/ui/section-card";
 import {

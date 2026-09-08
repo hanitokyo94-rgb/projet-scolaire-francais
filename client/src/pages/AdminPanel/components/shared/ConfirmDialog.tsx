@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "@/components/ui/glass-icons";
 interface Props {
   isOpen: boolean;
   title: string;

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams } from "wouter";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useGuildData } from "@/hooks/useGuildData";

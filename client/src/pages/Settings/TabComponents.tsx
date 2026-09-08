@@ -1,17 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-  User,
-  AtSign,
-  Tag,
-  Calendar,
-  Mail,
-  Bell,
-  CreditCard,
-  Shield,
-  Server,
-  Volume2,
-  LogOut,
-} from "lucide-react";
+import { AtSign, Bell, Calendar, CreditCard, LogOut, Mail, Server, Shield, Tag, User, Volume2 } from "@/components/ui/glass-icons";
 import { getSession, clearSession } from "@/lib/auth";
 import {
   cl,

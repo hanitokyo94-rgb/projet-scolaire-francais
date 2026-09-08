@@ -1,4 +1,5 @@
-import { Smile, Trash2, Plus } from "lucide-react";
+import { Trash2, Plus } from "lucide-react";
+import { Smile } from "@/components/ui/glass-icons";
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
 import { MessageButton } from "./types";

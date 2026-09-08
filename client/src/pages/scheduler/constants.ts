@@ -1,4 +1,5 @@
-import { CheckCircle2, AlertTriangle, XCircle, MinusCircle } from "lucide-react";
+import { MinusCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, XCircle } from "@/components/ui/glass-icons";
 import type { RunStatus } from "./types";
 
 export const COMMON_ACTIONS = [

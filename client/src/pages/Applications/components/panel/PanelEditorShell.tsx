@@ -1,4 +1,5 @@
-import { Settings2, MousePointerClick, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { MousePointerClick, Settings2 } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { SubTabs, type SubTab } from "@/components/dashboard";
 import { Breadcrumb } from "../shared/Breadcrumb";

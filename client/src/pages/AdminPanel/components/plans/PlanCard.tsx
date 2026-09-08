@@ -1,4 +1,4 @@
-import { Sparkles, Infinity as InfinityIcon, Crown } from "lucide-react";
+import { Crown, InfinityIcon, Sparkles } from "@/components/ui/glass-icons";
 import { Plan } from "./types";
 interface PlanCardProps {
   plan: Plan;

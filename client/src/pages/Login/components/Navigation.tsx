@@ -1,20 +1,7 @@
 import { useState, ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Plus,
-  Minus,
-  Bot,
-  Ticket,
-  BarChart2,
-  UserPlus,
-  MessageSquare,
-  Shield,
-  BookOpen,
-  FileCode,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Minus } from "lucide-react";
+import { BarChart2, BookOpen, Bot, FileCode, MessageSquare, Shield, Star, Ticket, UserPlus } from "@/components/ui/glass-icons";
 import { ORANGE, DARK } from "../constants";
 function MenuSection({
   title,

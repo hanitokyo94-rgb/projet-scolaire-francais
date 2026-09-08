@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
-import { Tag, Check, X, Loader2 } from "lucide-react";
+import { Check, X, Loader2 } from "lucide-react";
+import { Tag } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
 import { PLANS } from "../constants";
 

@@ -1,13 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  MousePointerClick,
-  Plus,
-  Trash2,
-  ChevronUp,
-  ChevronDown,
-  Settings2,
-  Lock,
-} from "lucide-react";
+import { Plus, Trash2, ChevronUp, ChevronDown } from "lucide-react";
+import { Lock, MousePointerClick, Settings2 } from "@/components/ui/glass-icons";
 import { SectionCard } from "@/components/dashboard";
 import { Switch } from "@/components/ui/switch";
 import { useTranslation } from "@/hooks/use-translation";

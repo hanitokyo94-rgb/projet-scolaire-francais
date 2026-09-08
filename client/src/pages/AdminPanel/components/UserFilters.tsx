@@ -1,5 +1,5 @@
 import React from "react";
-import { Search } from "lucide-react";
+import { Search } from "@/components/ui/glass-icons";
 export function UserFilters({
   searchTerm,
   setSearchTerm,

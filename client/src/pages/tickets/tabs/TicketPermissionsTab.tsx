@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Lock, Radio, Shield } from "lucide-react";
+import { Lock, Radio, Shield } from "@/components/ui/glass-icons";
 export function TicketPermissionsTab() {
   const { isDark, colors } = useAppTheme();
   const { config, setConfig, isAr, roles } = useTicketConfig();

@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { useLocation, useParams } from "wouter";
 import OverviewServer from "../overviewserver";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { Sparkles, Shield, Trophy, Users, CheckCircle, Circle, ArrowRight, ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { Circle, ArrowRight, ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { CheckCircle, Shield, Sparkles, Trophy, Users } from "@/components/ui/glass-icons";
 import { useDragScroll } from "@/hooks/use-drag-scroll";
 
 interface OverviewProps {

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Plus, Eye, EyeOff } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Eye, EyeOff } from "@/components/ui/glass-icons";
 interface LavalinkAddFormProps {
   onSubmit: (data: {
     name: string;

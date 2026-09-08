@@ -1,20 +1,6 @@
 import { useState } from "react";
-import {
-  TrendingUp,
-  Save,
-  X,
-  Edit2,
-  Plus,
-  Trash2,
-  Cpu,
-  ArrowUp,
-  ArrowDown,
-  Check,
-  Activity,
-  CheckCircle2,
-  AlertCircle,
-  XCircle,
-} from "lucide-react";
+import { X, Plus, Trash2, ArrowUp, ArrowDown, Check } from "lucide-react";
+import { Activity, AlertCircle, CheckCircle2, Cpu, Edit2, Save, TrendingUp, XCircle } from "@/components/ui/glass-icons";
 import { useToast } from "@/hooks/use-toast";
 
 export function ModelTiersSection({

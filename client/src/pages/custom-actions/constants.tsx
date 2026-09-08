@@ -1,4 +1,5 @@
-import { MessageSquare, UserPlus, UserMinus, ToggleLeft } from "lucide-react";
+import { ToggleLeft } from "lucide-react";
+import { MessageSquare, UserMinus, UserPlus } from "@/components/ui/glass-icons";
 import { createComponentsV2Message } from "@shared/config/components-v2";
 
 export const STEPS = [

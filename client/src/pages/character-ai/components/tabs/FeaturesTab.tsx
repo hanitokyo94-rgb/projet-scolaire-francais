@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Image, FileText, Mic } from "lucide-react";
+import { FileText, Image, Mic } from "@/components/ui/glass-icons";
 import FeatureToggle from "../FeatureToggle";
 import { ORANGE } from "../../constants";
 interface FeaturesTabProps {

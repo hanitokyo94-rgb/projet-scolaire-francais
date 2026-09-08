@@ -4,17 +4,8 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { useToast } from "@/hooks/use-toast";
 import { useBillingApi } from "@/hooks/useBillingApi";
-import {
-  Plus,
-  Gift,
-  Sparkles,
-  Check,
-  ArrowUpRight,
-  ArrowDownRight,
-  RefreshCw,
-  Tag,
-  Loader2,
-} from "lucide-react";
+import { Plus, Check, ArrowUpRight, ArrowDownRight, Loader2 } from "lucide-react";
+import { Gift, RefreshCw, Sparkles, Tag } from "@/components/ui/glass-icons";
 import { PayPalTopUpCheckout } from "@/components/billing/PayPalTopUpCheckout";
 
 type ModalView = "menu" | "topup" | "redeem" | "history";

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Plus, ShieldCheck } from "lucide-react";
+import { Plus } from "lucide-react";
+import { ShieldCheck } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../hooks/useAdminApi";
 import { ConfirmDialog } from "./shared/ConfirmDialog";
 import { ProviderCard } from "./ProviderCard";

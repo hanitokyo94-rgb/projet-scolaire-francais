@@ -1,4 +1,4 @@
-import { MessageSquare, Mic, Heart, Bell } from "lucide-react";
+import { Bell, Heart, MessageSquare, Mic } from "@/components/ui/glass-icons";
 import { motion } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
 import { NotifBlock } from "./NotifBlock";

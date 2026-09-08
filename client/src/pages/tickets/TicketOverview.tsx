@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, Ticket, BarChart3, Trophy } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
+import { BarChart3, Ticket, Trophy } from "@/components/ui/glass-icons";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { SkeletonStats } from "@/components/ui/skeleton";
 import { useDragScroll } from "@/hooks/use-drag-scroll";

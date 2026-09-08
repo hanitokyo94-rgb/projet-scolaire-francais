@@ -1,9 +1,6 @@
 import React, { useState, useRef, useCallback } from "react";
-import { 
-  X, FileIcon, ImageIcon, VideoIcon, MusicIcon, 
-  Paperclip, Upload, FileText, LinkIcon, MoreHorizontal,
-  Download, ExternalLink, Trash2, Eye, ZoomIn
-} from "lucide-react";
+import { X, MoreHorizontal, Trash2 } from "lucide-react";
+import { Download, ExternalLink, Eye, FileIcon, FileText, ImageIcon, LinkIcon, MusicIcon, Paperclip, Upload, VideoIcon, ZoomIn } from "@/components/ui/glass-icons";
 
 // Utility functions
 export function getMediaCategory(data: any): "image" | "video" | "audio" | "document" | "source" | "unknown" {

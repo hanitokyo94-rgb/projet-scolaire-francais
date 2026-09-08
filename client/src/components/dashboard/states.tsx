@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Loader2, AlertCircle, Inbox } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { AlertCircle, Inbox } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { SkeletonConfig } from "@/components/ui/skeleton"; // Quiet loading placeholder — wraps the shared SkeletonConfig so pages don't

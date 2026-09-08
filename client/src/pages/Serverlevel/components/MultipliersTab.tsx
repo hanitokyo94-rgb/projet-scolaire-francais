@@ -1,4 +1,5 @@
-import { Users, Hash, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { Hash, Users } from "@/components/ui/glass-icons";
 import {
   Select,
   SelectContent,
