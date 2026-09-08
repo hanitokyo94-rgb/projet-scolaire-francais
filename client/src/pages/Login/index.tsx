@@ -385,7 +385,7 @@ export default function LoginPage() {
                     <BookOpen size={13} opacity={0.6} />
                   </a>
                   <a
-                    href="https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot"
+                    href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"
                     target="_blank"
                     rel="noreferrer"
                     className="orbit-dropdown-item"
@@ -469,7 +469,7 @@ export default function LoginPage() {
                     <MessageSquare size={13} opacity={0.6} />
                   </a>
                   <a
-                    href="https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot"
+                    href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"
                     target="_blank"
                     rel="noreferrer"
                     className="orbit-dropdown-item"
@@ -695,7 +695,7 @@ export default function LoginPage() {
               Pricing
             </a>
             <a
-              href="https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot"
+              href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"
               target="_blank"
               rel="noreferrer"
             >

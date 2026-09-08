@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams } from "wouter";
+import { useEffect, useRef, useState } from "react";
+import { useParams, useLocation, useSearch } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";
@@ -19,7 +19,23 @@ export default function TicketSettings() {
   const readOnly = !canManage("manage_tickets");
   const { lang, isAr, t } = useTranslation();
   const { toast } = useToast();
-  const [view, setView] = useState<"list" | "edit" | "overview">("list");
+  // ── Routing: `?tab=overview` deep-links into the stats overview (used by
+  // the sidebar's Tickets tree group). Other views are internal state. ──
+  const search = useSearch();
+  const [, navigate] = useLocation();
+  const [view, setView] = useState<"list" | "edit" | "overview">(() => {
+    const tab = new URLSearchParams(search).get("tab");
+    return tab === "overview" ? "overview" : "list";
+  });
+  // Follow sidebar navigation only when the query string itself changes, so
+  // in-page back navigation is never fought by a stale param.
+  const searchRef = useRef(search);
+  useEffect(() => {
+    if (searchRef.current === search) return;
+    searchRef.current = search;
+    const tab = new URLSearchParams(search).get("tab");
+    setView((v) => (v === "edit" ? "edit" : tab === "overview" ? "overview" : "list"));
+  }, [search]);
   const [baselineConfig, setBaselineConfig] = useState<any | null>(null);
   const [upgradeRequest, setUpgradeRequest] = useState<{ plan: "PRO" | "MAX"; feature: string } | null>(null);
   const panelsQuery = useQuery<any[]>({
@@ -99,7 +115,10 @@ export default function TicketSettings() {
           colors={colors}
           stats={statsQuery.data}
           loadingStats={statsQuery.isFetching}
-          onBack={() => setView("list")}
+          onBack={() => {
+            setView("list");
+            navigate(`/dashboard/${guildId}/tickets`);
+          }}
         />
         {upgradeRequest && <UpgradeRequiredModal plan={upgradeRequest.plan} feature={upgradeRequest.feature} onClose={() => setUpgradeRequest(null)} />}
       </>
@@ -120,7 +139,10 @@ export default function TicketSettings() {
           onNewPanel={openNew}
           onEditPanel={openEdit}
           onDeletePanel={deletePanel}
-          onViewOverview={() => setView("overview")}
+          onViewOverview={() => {
+            setView("overview");
+            navigate(`/dashboard/${guildId}/tickets?tab=overview`);
+          }}
           readOnly={readOnly}
         />
         {upgradeRequest && (

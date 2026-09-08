@@ -136,7 +136,7 @@ export default function ImagePreview({
                 width: img.avatarSize,
                 height: img.avatarSize,
                 borderRadius: isCircle ? "50%" : "20%",
-                background: `linear-gradient(135deg, ${O}, #ff8c42)`,
+                background: `linear-gradient(135deg, ${O}, #b6b6bc)`,
                 fontSize: img.avatarSize * 0.42,
                 color: "white",
                 transition: "border-radius 0.3s, width 0.2s, height 0.2s",
@@ -565,7 +565,7 @@ function Adjuster({
         step={step}
         value={safe}
         onChange={e => onChange(clamp(parseFloat(e.target.value)))}
-        className="w-full h-1.5 rounded-full cursor-pointer accent-orange-500"
+        className="w-full h-1.5 rounded-full cursor-pointer accent-gray-500"
       />
     </div>
   );
@@ -574,7 +574,7 @@ function Adjuster({
 function Inp({ ...props }: any) {
   return (
     <input
-      className="w-full h-10 rounded-xl px-3.5 text-sm outline-none transition-all focus:ring-2 focus:ring-orange-500/20 border"
+      className="w-full h-10 rounded-xl px-3.5 text-sm outline-none transition-all focus:ring-2 focus:ring-gray-500/20 border"
       style={{ background: "hsl(var(--background))", borderColor: "hsl(var(--card-border))" }}
       {...props}
     />

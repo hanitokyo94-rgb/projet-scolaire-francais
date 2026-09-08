@@ -224,7 +224,7 @@ export default function NotFound() {
   const Arrow = isAr ? ChevronLeft : ChevronRight;
   const handleAddBot = () => {
     if (guildId) {
-      const clientId = import.meta.env.VITE_DISCORD_CLIENT_ID;
+      const clientId = import.meta.env.VITE_DISCORD_CLIENT_ID || "1268503538523181101";
       const redirectUri = encodeURIComponent(
         window.location.origin + "/api/auth/discord/callback",
       );

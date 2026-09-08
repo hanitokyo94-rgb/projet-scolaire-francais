@@ -67,7 +67,7 @@ export const AddBotContent = () => (
         </p>{" "}
       </div>{" "}
       <a
-        href="https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot"
+        href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"
         target="_blank"
         rel="noopener noreferrer"
         className="flex-shrink-0 px-6 py-3 rounded-full font-bold text-sm transition-all hover:opacity-90"

@@ -24,14 +24,7 @@ export function SettingRow({
   const labelBlock = (
     <div className={`flex items-start gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
       {" "}
-      {icon && (
-        <span
-          className="flex items-center justify-center shrink-0 -ml-1.5"
-          style={{ color: iconColor }}
-        >
-          {icon}
-        </span>
-      )}
+      {null}
       <div className={isAr ? "text-right" : "text-left"}>
         {" "}
         <p className="font-semibold text-sm" style={{ color: colors.text }}>

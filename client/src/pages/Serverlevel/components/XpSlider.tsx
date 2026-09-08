@@ -33,7 +33,7 @@ export function XpSlider({
       {" "}
       <div className="flex items-center gap-2.5">
         {" "}
-        <Icon className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
+        {null}{" "}
         <span className="font-medium text-sm">{label}</span>{" "}
       </div>{" "}
       <div className="grid grid-cols-3 gap-3">

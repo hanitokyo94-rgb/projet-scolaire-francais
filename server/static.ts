@@ -29,6 +29,13 @@ export function serveStatic(app: Express) {
         return;
       }
 
+      // HTML shell must never be cached: it references content-hashed bundles,
+      // and a stale index.html pins users to old bundles (e.g. old client_id).
+      if (fileName.endsWith(".html")) {
+        res.setHeader("Cache-Control", "no-store");
+        return;
+      }
+
       // Aggressive caching for video files, audio, fonts, and hashed production assets
       if (
         fileName.endsWith(".mp4") ||
@@ -51,6 +58,7 @@ export function serveStatic(app: Express) {
 
   // fall through to index.html if the file doesn't exist
   app.use("*", (_req, res) => {
+    res.set("Cache-Control", "no-store");
     res.sendFile(path.resolve(distPath, "index.html"));
   });
 }

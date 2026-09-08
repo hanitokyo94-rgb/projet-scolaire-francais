@@ -1,0 +1,317 @@
+/* tree-navigation.css — Tree-view sidebar styles.
+ *
+ * Geometry contract (classic branching silhouette  ├─ ├─ ╰─):
+ *   .tree-children > .tree-item::before = the vertical trunk segment that
+ *     passes through THIS node. Built per node (not one continuous rail):
+ *     it always terminates at the last sibling — never dangles past it —
+ *     and correctly continues alongside the nested subtrees of middle
+ *     siblings. The group's own overflow clips the segment flush at the
+ *     top, so each level's trunk starts exactly under its parent row.
+ *   .tree-row::before = the horizontal branch into the row (the "─" of
+ *     ├─). For the LAST sibling the branch becomes a rounded ELBOW
+ *     (vertical → curve → horizontal): the trunk visibly turns INTO the
+ *     last branch instead of running past it.
+ *   .tree-row.tree-active = gray glass edges only (inset ring) — no accent
+ *     color; the active node's own branch + trunk segment brighten a step.
+ *
+ * All horizontal placement uses CSS logical properties (inline-start), so the
+ * whole tree mirrors automatically under dir="rtl" — no duplicated rules.
+ */
+
+/* ── Theme tokens ─────────────────────────────────────────────── */
+.tree-nav {
+  /* light theme defaults */
+  --tree-row-h: 34px;
+  --tree-indent: 20px;   /* children container offset = parent icon center */
+  --tree-rail-gap: 12px; /* gap between rail and row start = connector length */
+  --tree-line: rgba(17, 24, 39, 0.18);
+  --tree-line-strong: rgba(17, 24, 39, 0.34);
+  --tree-elbow: 9px;      /* radius of the ╰─ turn on the last branch */
+  --tree-hover: rgba(255, 255, 255, 0.55);   /* glass hover veil */
+  --tree-text: hsl(0 0% 10%);
+  --tree-muted: hsl(0 0% 42%);
+  --tree-active-text: hsl(0 0% 8%);
+  --tree-active-bg: rgba(255, 255, 255, 0.42);
+  --tree-active-edge: rgba(17, 24, 39, 0.28); /* the gray edge */
+  --tree-active-icon: hsl(0 0% 8%);
+  --tree-glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --tree-radius: 10px;
+}
+html[data-app-theme="dark"] .tree-nav {
+  /* neutral professional dark — matches the dashboard page background */
+  --tree-line: rgba(255, 255, 255, 0.15);
+  --tree-line-strong: rgba(255, 255, 255, 0.30);
+  --tree-hover: rgba(255, 255, 255, 0.05);
+  --tree-text: hsl(0 0% 93%);
+  --tree-muted: hsl(0 0% 62%);
+  --tree-active-text: hsl(0 0% 98%);
+  --tree-active-bg: rgba(255, 255, 255, 0.05);
+  --tree-active-edge: rgba(255, 255, 255, 0.30); /* the gray edge */
+  --tree-active-icon: hsl(0 0% 98%);
+  --tree-glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* ── Structure resets ─────────────────────────────────────────── */
+.tree-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tree-category {
+  margin-bottom: 14px;
+}
+
+/* ── Category header (accordion trigger) ──────────────────────── */
+.tree-category-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--tree-muted);
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.tree-category-btn:hover {
+  color: var(--tree-text);
+  background: var(--tree-hover);
+}
+.tree-category-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tree-category-title {
+  flex: 1 1 auto;
+  text-align: start;
+}
+
+/* ── Rows (shared by parents & leaves) ────────────────────────── */
+.tree-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: var(--tree-row-h);
+  padding-inline-start: 8px;
+  padding-inline-end: 10px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--tree-radius);
+  color: var(--tree-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: start;
+  text-decoration: none;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.tree-row:not(.tree-active):not(.tree-parent-active):hover {
+  background: var(--tree-hover);
+}
+.tree-row:focus-visible,
+.tree-category-btn:focus-visible {
+  outline: 2px solid var(--tree-active-edge);
+  outline-offset: 2px;
+}
+
+.tree-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tree-muted);
+  transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.tree-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Active state: gray glass edges ONLY — no accent color ────── */
+.tree-row.tree-active {
+  background: var(--tree-active-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--tree-active-edge), /* the gray edge */
+    var(--tree-glass-sheen);                 /* subtle glass top-light */
+  color: var(--tree-active-text);
+  font-weight: 600;
+}
+.tree-row.tree-active .tree-icon {
+  color: var(--tree-active-icon);
+  transform: scale(1.08); /* the icon "lifts" instead of a colored highlight */
+}
+.tree-row.tree-active::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 58%;
+  border-radius: 3px;
+  background: var(--tree-active-edge); /* gray edge bar, not colored */
+  pointer-events: none;
+}
+/* Parent of an active subtree: quiet brightening, still no color. */
+.tree-parent-active {
+  color: var(--tree-text);
+}
+.tree-parent-active .tree-label {
+  font-weight: 600;
+}
+.tree-parent-active .tree-icon {
+  color: var(--tree-text);
+}
+
+/* ── Chevron: down when open, sideways when closed ────────────── */
+.tree-chevron {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  color: var(--tree-muted);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[aria-expanded="true"] > .tree-chevron,
+.tree-category-btn[aria-expanded="true"] .tree-chevron {
+  transform: rotate(0deg);
+}
+[aria-expanded="false"] > .tree-chevron,
+.tree-category-btn[aria-expanded="false"] .tree-chevron {
+  transform: rotate(-90deg);
+}
+[dir="rtl"] [aria-expanded="false"] > .tree-chevron,
+[dir="rtl"] .tree-category-btn[aria-expanded="false"] .tree-chevron {
+  transform: rotate(90deg);
+}
+
+/* ── Collapse animation (no layout jitter) ────────────────────── */
+.tree-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tree-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.tree-collapse > * {
+  overflow: hidden;
+  min-height: 0;
+}
+/* Keep collapsed content out of the tab order only after the close
+   animation finishes (delayed visibility switch). */
+.tree-collapse[data-open="false"] > * {
+  visibility: hidden;
+  transition: visibility 0s 0.26s;
+}
+
+/* ── Tree lines ───────────────────────────────────────────────── */
+/* NOTE: `.tree-nav ul` above resets margin/padding at (0,1,1) — this rule
+   repeats the `ul` element and lives under `.tree-nav` too, so (0,2,1) wins
+   and the tree indent actually applies at every level. The padding-inline
+   ALSO keeps the branch artwork inside the group's overflow clip box. */
+.tree-nav ul.tree-children {
+  position: relative;
+  margin-inline-start: var(--tree-indent);
+  padding-inline-start: var(--tree-rail-gap);
+}
+.tree-children > .tree-item {
+  position: relative;
+}
+/* Trunk segment through this node. The -3px overhangs bridge the 2px
+   sibling margins; the group's overflow clips the top flush, so the
+   trunk starts exactly under the parent row and terminates at the last
+   sibling — no dangling rail below the final branch. */
+.tree-children > .tree-item::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--tree-rail-gap));
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--tree-line);
+  pointer-events: none;
+}
+.tree-children > .tree-item:last-child::before {
+  content: none; /* the elbow below terminates the trunk here */
+}
+/* Horizontal branch into each direct child row (the "─" of ├─). */
+.tree-children > .tree-item > .tree-row::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--tree-rail-gap));
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--tree-rail-gap);
+  height: 1px;
+  border-radius: 1px;
+  background: var(--tree-line);
+  pointer-events: none;
+}
+/* Last child: the trunk turns INTO the branch — rounded elbow (╰─). */
+.tree-children > .tree-item:last-child > .tree-row::before {
+  top: 0;
+  transform: none;
+  height: 50%;
+  background: none;
+  border-inline-start: 1px solid var(--tree-line);
+  border-bottom: 1px solid var(--tree-line);
+  border-end-start-radius: var(--tree-elbow);
+}
+/* Active branches keep their lines, just a touch brighter. */
+.tree-children > .tree-item > .tree-row.tree-active::before,
+.tree-children > .tree-item > .tree-row.tree-parent-active::before {
+  background: var(--tree-line-strong);
+}
+/* Elbow variant: brighten the strokes (it draws with borders). */
+.tree-children > .tree-item:last-child > .tree-row.tree-active::before,
+.tree-children > .tree-item:last-child > .tree-row.tree-parent-active::before {
+  background: none;
+  border-color: var(--tree-line-strong);
+}
+/* The trunk passing beside the active row lights up as well. */
+.tree-children > .tree-item:has(> .tree-row.tree-active)::before,
+.tree-children > .tree-item:has(> .tree-row.tree-parent-active)::before {
+  background: var(--tree-line-strong);
+}
+
+/* Breathing room between sibling nodes without breaking the rail. */
+.tree-item + .tree-item {
+  margin-top: 2px;
+}
+
+/* ── Small screens: tighten indent, keep lines legible ────────── */
+@media (max-width: 380px) {
+  .tree-nav {
+    --tree-indent: 16px;
+    --tree-rail-gap: 10px;
+  }
+}
+
+/* Respect reduced-motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  .tree-collapse,
+  .tree-chevron,
+  .tree-icon,
+  .tree-row {
+    transition: none !important;
+  }
+}

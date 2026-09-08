@@ -177,7 +177,7 @@ export default function PricingSectionStacked() {
       navigate('/dashboard');
     } else {
       window.location.href =
-        'https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot';
+        'https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot';
     }
   };
 
@@ -237,7 +237,7 @@ export default function PricingSectionStacked() {
                     <BookOpen className="h-3.5 w-3.5 opacity-60" />
                   </a>
                   <a
-                    href="https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot"
+                    href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white"

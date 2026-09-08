@@ -149,6 +149,9 @@ process.on("unhandledRejection", (reason: unknown) => {
 });
 
 const app = express();
+// Behind the preview gateway (one proxy hop): honor X-Forwarded-* so that
+// req.protocol = https, req.ips work, and OAuth redirects stay https.
+app.set("trust proxy", 1);
 const httpServer = createServer(app);
 
 // ── Sentry (error tracking) ───────────────────────────────────────────────────
@@ -185,6 +188,8 @@ const isHttpsRequest = (req: Request) =>
     const cdnBase = process.env.CDN_BASE_URL ?? "";
     app.use(
       helmet({
+        // Allow the preview gateway to embed the app when preview mode is on.
+        frameguard: process.env.PREVIEW_MODE === "1" ? false : undefined,
         contentSecurityPolicy: {
           directives: {
             defaultSrc: ["'self'"],
@@ -210,7 +215,8 @@ const isHttpsRequest = (req: Request) =>
               ...(IS_PROD ? [] : ["ws:", "wss:"]),
             ],
             frameSrc: ["https://www.paypal.com", "https://www.sandbox.paypal.com"],
-            frameAncestors: ["'none'"],
+            // Preview environments embed the app cross-origin; allow it when explicitly enabled.
+            frameAncestors: process.env.PREVIEW_MODE === "1" ? ["'self'", "https://*.space-z.ai"] : ["'none'"],
             upgradeInsecureRequests: null,
           },
         },
@@ -294,7 +300,9 @@ app.use((_req: Request, res: Response, next: NextFunction) => {
   // helmet's dev-aware directives and reinstate upgrade-insecure-requests,
   // which breaks the plain-http dev origin (no TLS listener on this port).
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
+  if (process.env.PREVIEW_MODE !== "1") {
+    res.setHeader("X-Frame-Options", "DENY");
+  }
   res.setHeader("X-XSS-Protection", "0");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   next();

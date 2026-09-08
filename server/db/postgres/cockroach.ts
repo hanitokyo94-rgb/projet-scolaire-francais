@@ -12,7 +12,7 @@ export function getCockroachPool(): pg.Pool {
 
   _pool = new pg.Pool({
     connectionString: url,
-    max: parseInt(env.PG_POOL_SIZE, 10) || 20,
+    max: parseInt(env.PG_POOL_SIZE, 10) || 3,
     statement_timeout: 30000,
     // CockroachDB-specific: retry serialisation failures
     retry: {

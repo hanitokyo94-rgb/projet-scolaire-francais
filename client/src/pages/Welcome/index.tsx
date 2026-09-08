@@ -274,7 +274,7 @@ export default function WelcomePage() {
                             patchBoost({ reactions: [...s.boostMsg.reactions, emoji] });
                           }
                         }}
-                        triggerClassName="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all hover:opacity-80 active:scale-95 border border-dashed border-orange-500/50 bg-orange-500/10 text-orange-400"
+                        triggerClassName="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all hover:opacity-80 active:scale-95 border border-dashed border-gray-500/50 bg-gray-500/10 text-gray-400"
                         placeholderText={_("أضف إيموجي", "Add Emoji", "Ajouter un émoji")}
                       />
                     )}

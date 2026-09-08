@@ -12,5 +12,5 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: parseInt(process.env.PG_POOL_SIZE || "3", 10), idleTimeoutMillis: 20000 });
 export const db = drizzle(pool, { schema });

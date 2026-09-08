@@ -4,7 +4,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useSidebarTheme, ORANGE } from "./theme";
 
 const BOT_INVITE_URL = (guildId: string) =>
-  `https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot&guild_id=${guildId}`;
+  `https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot&guild_id=${guildId}`;
 
 export function ServerSelector({
   guilds,

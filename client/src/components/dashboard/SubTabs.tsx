@@ -50,7 +50,7 @@ export function SubTabs({ tabs, active, onChange }: SubTabsProps) {
               />
             )}
             <span className="relative z-10 flex items-center gap-2">
-              {tab.icon} {tab.label}
+              {null} {tab.label}
             </span>
           </button>
         );

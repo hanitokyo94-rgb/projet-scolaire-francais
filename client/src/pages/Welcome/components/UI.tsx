@@ -46,13 +46,7 @@ export function Hdr({
       {" "}
       <div className="flex items-center gap-2.5">
         {" "}
-        <div
-          className="p-1.5 rounded-lg shrink-0"
-          style={{ background: `${O}12` }}
-        >
-          {" "}
-          <Icon className="w-3.5 h-3.5" style={{ color: O }} />{" "}
-        </div>{" "}
+        {null}
         <h3 className="text-sm font-semibold">{title}</h3>{" "}
       </div>{" "}
       {right}{" "}
@@ -84,13 +78,7 @@ export function TRow({
         className={`flex items-center gap-3 min-w-0 ${isArProp ? "flex-row-reverse" : ""}`}
       >
         {" "}
-        <div
-          className="p-1.5 rounded-lg shrink-0"
-          style={{ background: `${O}10` }}
-        >
-          {" "}
-          <Icon className="w-3.5 h-3.5" style={{ color: O }} />{" "}
-        </div>{" "}
+        {null}
         <div className="min-w-0">
           {" "}
           <div className="text-sm font-medium truncate">{label}</div>{" "}

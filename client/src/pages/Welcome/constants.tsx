@@ -1,6 +1,6 @@
 import { Settings2, MessageSquare, Image as ImageIcon, Zap } from "lucide-react";
 
-export const O = "#E8380D";
+export const O = "#8E8E93";
 export const RED = "#ED4245";
 export const GREEN = "#57F287";
 export const BP = "#FF73FA";

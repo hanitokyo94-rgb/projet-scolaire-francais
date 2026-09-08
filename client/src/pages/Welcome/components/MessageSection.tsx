@@ -12,7 +12,7 @@ import type { Msg } from "../constants";
 const msgToEmbed = (msg: Partial<Msg>): EmbedData => ({
   title: msg.embedTitle || "",
   description: msg.embedDescription || "",
-  color: msg.embedColor || "#E8380D",
+  color: msg.embedColor || "#8E8E93",
   thumbnailUrl: (msg as { embedThumbnail?: string }).embedThumbnail || "",
   footerText: (msg as { embedFooter?: string }).embedFooter || "",
   fields: [],
@@ -22,7 +22,7 @@ const applyEmbedToMsg = <T extends Msg>(msg: T, emb: EmbedData): T => ({
   ...msg,
   embedTitle: emb.title || "",
   embedDescription: emb.description || "",
-  embedColor: emb.color || "#E8380D",
+  embedColor: emb.color || "#8E8E93",
   embedThumbnail: emb.thumbnailUrl || "",
   embedFooter: emb.footerText || "",
 });

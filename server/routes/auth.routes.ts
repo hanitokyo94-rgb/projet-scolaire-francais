@@ -187,7 +187,13 @@ export function registerAuthRoutes(app: Express): void {
 
       const sessionObject = { user, token: sessionToken };
       const sessionData = encodeURIComponent(JSON.stringify(sessionObject));
-      res.redirect(`${req.protocol}://${req.get("host")}/?session=${sessionData}`);
+      // Deterministic https origin: derive from DISCORD_REDIRECT_URI (set in .env),
+      // else honor X-Forwarded-Proto (trust proxy), else req.protocol. Prevents
+      // http:// redirects that browsers block as mixed content behind the gateway.
+      const siteOrigin = process.env.DISCORD_REDIRECT_URI
+        ? new URL(process.env.DISCORD_REDIRECT_URI).origin
+        : `${req.protocol}://${req.get("host")}`;
+      res.redirect(`${siteOrigin}/?session=${sessionData}`);
     } catch (error) {
       console.error("Discord auth error:", error);
       return res.status(500).json({ message: "Authentication failed" });

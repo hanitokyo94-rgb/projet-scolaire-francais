@@ -67,7 +67,7 @@ export function Adjuster({
         step={step}
         value={safe}
         onChange={(e) => onChange(clamp(parseFloat(e.target.value)))}
-        className="w-full h-1.5 rounded-full cursor-pointer accent-orange-500"
+        className="w-full h-1.5 rounded-full cursor-pointer accent-gray-500"
       />{" "}
     </div>
   );
@@ -75,7 +75,7 @@ export function Adjuster({
 export function Inp({ ...props }: any) {
   return (
     <input
-      className="w-full h-10 rounded-xl px-3.5 text-sm outline-none transition-all focus:ring-2 focus:ring-orange-500/20 border"
+      className="w-full h-10 rounded-xl px-3.5 text-sm outline-none transition-all focus:ring-2 focus:ring-gray-500/20 border"
       style={{
         background: "hsl(var(--background))",
         borderColor: "hsl(var(--card-border))",

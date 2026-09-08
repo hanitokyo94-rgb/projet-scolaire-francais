@@ -26,14 +26,7 @@ export function PageHeader({
         className={`flex items-start gap-3 ${isAr ? "flex-row-reverse" : ""}`}
       >
         {" "}
-        {icon && (
-          <span
-            className="flex items-center justify-center shrink-0"
-            style={{ color: "hsl(var(--brand))" }}
-          >
-            {icon}
-          </span>
-        )}
+        {null}
         <div>
           {" "}
           <h1

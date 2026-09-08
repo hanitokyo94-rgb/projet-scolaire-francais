@@ -164,7 +164,7 @@ export default function FullScreenMenu({
             desc="أضف Drox مباشرةً إلى Discord"
             onClick={() =>
               window.open(
-                "https://discord.com/oauth2/authorize?client_id=1317358560669208607&permissions=8&integration_type=0&scope=bot",
+                "https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot",
                 "_blank",
               )
             }
