@@ -50,7 +50,7 @@ export function useCharacterData(guildId: string | undefined, readOnly: boolean,
   useEffect(() => { if (accessChecked && !isMaxSub) setShowProModal(true); }, [accessChecked, isMaxSub]);
 
   useEffect(() => {
-    if (!isMaxSub || !guildId) return;
+    if (!guildId) return;
     setIsLoading(true);
 
     Promise.all([
@@ -83,10 +83,16 @@ export function useCharacterData(guildId: string | undefined, readOnly: boolean,
       setStats(s);
       setChannels((chRes.data || []).filter((ch: any) => Number(ch.type) === 0 || Number(ch.type) === 5 || ch.type === "text"));
     }).catch(() => {}).finally(() => setIsLoading(false));
-  }, [guildId, isMaxSub]);
+  }, [guildId]);
 
   const handleSave = async () => {
-    if (!guildId || !isMaxSub || readOnly) return;
+    if (!guildId || readOnly) return;
+    if (!isMaxSub) {
+      // Non-MAX: page is browsable, applying needs MAX — re-show the frame.
+      setShowProModal(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     setIsSaving(true);
     try {
       await api.post(`/character/${guildId}`, current);

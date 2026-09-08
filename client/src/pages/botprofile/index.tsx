@@ -66,7 +66,7 @@ export default function BotProfile() {
   }, [accessChecked, isMaxSub]);
   useEffect(() => {
     const fetchProfile = async () => {
-      if (!guildId || !isMaxSub) {
+      if (!guildId) {
         doneLoading(setIsLoading, Date.now());
         return;
       }
@@ -84,9 +84,16 @@ export default function BotProfile() {
       }
     };
     if (!loadingSub) fetchProfile();
-  }, [guildId, isMaxSub, loadingSub]);
+  }, [guildId, loadingSub]);
   const handleSave = async () => {
-    if (!guildId || !isMaxSub) return;
+    if (!guildId) return;
+    if (!isMaxSub) {
+      // Non-MAX: the page is browsable, but applying changes needs MAX —
+      // re-show the inline upgrade frame and point the user at it.
+      setShowProModal(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     setIsSaving(true);
     try {
       const res = await api.post(`/botprofile/${guildId}`, {
@@ -112,7 +119,7 @@ export default function BotProfile() {
       setIsSaving(false);
     }
   };
-  if (isMaxSub && isLoading) return <PageShell loading />;
+  if (isLoading) return <PageShell loading />;
   return (
     <PageShell>
       {" "}
@@ -128,8 +135,8 @@ export default function BotProfile() {
           onClose={() => setShowProModal(false)}
         />
       )}
-      {/* Content (shown only for MAX) - P4: Settings in 2-col grid */}{" "}
-      {isMaxSub && (
+      {/* Content — browsable for everyone; saving is MAX-gated (server-enforced too) */}{" "}
+      {!isLoading && (
         <>
           {" "}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -190,7 +197,7 @@ export default function BotProfile() {
           </div>{" "}
         </>
       )}{" "}
-      {isMaxSub && !readOnly && (
+      {!readOnly && (
         <SaveBar dirty={dirty} onSave={handleSave} saving={isSaving} />
       )}{" "}
 

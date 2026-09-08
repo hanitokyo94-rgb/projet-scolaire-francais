@@ -83,8 +83,16 @@ export default function CharacterAI() {
       <div className="space-y-4">
         {" "}
         {readOnly && <ReadOnlyBanner />}{" "}
+        {/* Inline upgrade frame (no screen-covering backdrop) — page stays browsable */}{" "}
+        {showProModal && accessChecked && !isMaxSub && (
+          <UpgradeRequiredModal
+            plan="MAX"
+            feature={isAr ? "شخصية الذكاء الاصطناعي" : "AI Character"}
+            onClose={() => setShowProModal(false)}
+          />
+        )}{" "}
 
-        {isMaxSub && isLoading && (
+        {isLoading && (
           <div className="py-20 flex justify-center">
             {" "}
             <div
@@ -95,7 +103,7 @@ export default function CharacterAI() {
             />{" "}
           </div>
         )}{" "}
-        {isMaxSub && !isLoading && (
+        {!isLoading && (
           <motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -214,19 +222,12 @@ export default function CharacterAI() {
           </motion.div>
         )}{" "}
       </div>{" "}
-      {isMaxSub && !isLoading && !readOnly && (
+      {!isLoading && !readOnly && (
         <SaveBar
           dirty={dirty}
           saving={isSaving}
           onSave={handleSave}
           onReset={reset}
-        />
-      )}{" "}
-      {showProModal && accessChecked && !isMaxSub && (
-        <UpgradeRequiredModal
-          plan="MAX"
-          feature={isAr ? "شخصية الذكاء الاصطناعي" : "AI Character"}
-          onClose={() => setShowProModal(false)}
         />
       )}{" "}
     </PageShell>
