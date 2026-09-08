@@ -418,69 +418,38 @@ body:has(.dashboard-ui) [data-radix-popper-content-wrapper] * {
 }
 
 
-/* ── Dashboard header: iOS frosted nav band ────────────────────────────
-   The whole top strip is one premium frosted surface (blur + saturation,
-   hairline bottom edge, faint inner top highlight) with a very subtle
-   dual aurora glow in the top corners so the app reads as one polished
-   sheet of glass instead of a bare black gap. */
+/* ── Dashboard header ─────────────────────────────────────────────────
+   Intentionally empty: no fill, glass, border or shadow — the header is
+   fully transparent so content beneath it remains fully visible. Only
+   its marked controls get a small iOS glass surface while scrolling. */
 .dashboard-header {
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.045);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.55);
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-bottom: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
-/* Aurora accents — logical (inline) corners so RTL mirrors naturally. */
-.dashboard-header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(34% 150% at 2.5% 0%, rgba(124, 108, 255, 0.09), transparent 68%),
-    radial-gradient(34% 150% at 97.5% 0%, rgba(80, 150, 255, 0.08), transparent 68%);
-}
-
-[data-app-theme="dark"] .dashboard-header {
-  background: rgba(21, 21, 25, 0.58);
-  border-bottom-color: rgba(255, 255, 255, 0.055);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.05);
-}
-
-/* Marked controls: quiet frosted capsules that always sit on the band. */
 .dashboard-header-glass {
-  background: rgba(0, 0, 0, 0.045);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
-}
-
-.dashboard-header-glass:hover {
-  background: rgba(0, 0, 0, 0.08);
-}
-
-.dashboard-header-glass:active {
-  transform: scale(0.94);
-}
-
-[data-app-theme="dark"] .dashboard-header-glass {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.07);
-}
-
-[data-app-theme="dark"] .dashboard-header-glass:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: none;
 }
 
 .dashboard-header-scrolling-down .dashboard-header-glass {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.09);
   backdrop-filter: blur(18px) saturate(1.35);
   -webkit-backdrop-filter: blur(18px) saturate(1.35);
   box-shadow: none;
 }
 
 [data-app-theme="dark"] .dashboard-header-scrolling-down .dashboard-header-glass {
-  background: rgba(255, 255, 255, 0.095);
+  background: rgba(255, 255, 255, 0.075);
   box-shadow: none;
 }
 
