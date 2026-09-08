@@ -44,10 +44,13 @@ export default function TrackedStreamerCard({
   readOnly = false,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const [avatarBroken, setAvatarBroken] = useState(false);
   const textColor = isDark ? "#EBEBF0" : "#3A3A3C";
   const mutedColor = isDark ? "#8E8E93" : "#8E8E93";
   const cardBg = isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)";
   const borderColor = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  const showAvatarImg = !!entry.streamerAvatar && !avatarBroken;
+  const initial = (entry.streamerName || "?").trim().charAt(0).toUpperCase();
   const formatCount = (n: number) => {
     if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + "M";
     if (n >= 1_000) return (n / 1_000).toFixed(1) + "K";
@@ -57,18 +60,37 @@ export default function TrackedStreamerCard({
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl overflow-hidden transition-all"
-      style={{ background: cardBg, border: `1px solid ${borderColor}` }}
+      className="rounded-3xl overflow-hidden transition-all duration-200"
+      style={{
+        background: cardBg,
+        border: `1px solid ${borderColor}`,
+        boxShadow: isDark ? "0 1px 2px rgba(0,0,0,0.2)" : "0 1px 3px rgba(0,0,0,0.04)",
+      }}
     >
       {" "}
       {/* Header */}{" "}
-      <div className="flex items-center gap-3 px-4 py-3">
+      <div className="flex items-center gap-3 px-4 py-3.5">
         {" "}
-        <img
-          src={entry.streamerAvatar}
-          alt=""
-          className="w-10 h-10 rounded-xl object-cover"
-        />{" "}
+        <div
+          className="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-[15px] font-bold select-none"
+          style={{
+            border: `1px solid ${borderColor}`,
+            color: brandColor,
+            background: `${brandColor}16`,
+            boxShadow: `0 2px 10px ${brandColor}22`,
+          }}
+        >
+          {showAvatarImg ? (
+            <img
+              src={entry.streamerAvatar}
+              alt=""
+              className="w-full h-full rounded-2xl object-cover"
+              onError={() => setAvatarBroken(true)}
+            />
+          ) : (
+            initial
+          )}
+        </div>{" "}
         <div className="flex-1 min-w-0">
           {" "}
           <p
@@ -78,11 +100,11 @@ export default function TrackedStreamerCard({
             {" "}
             {entry.streamerName}{" "}
           </p>{" "}
-          <p className="text-xs truncate" style={{ color: mutedColor }}>
+          <p className="text-xs truncate mt-0.5" style={{ color: mutedColor }}>
             {" "}
-            @{entry.streamerHandle}{" "}
+            <span dir="ltr">@{entry.streamerHandle}</span>{" "}
             {entry.followerCount > 0 && (
-              <span className="ml-2 inline-flex items-center gap-1">
+              <span className="ms-2 inline-flex items-center gap-1">
                 {" "}
                 <Users className="w-3 h-3" />{" "}
                 {formatCount(entry.followerCount)}{" "}
@@ -90,7 +112,7 @@ export default function TrackedStreamerCard({
             )}{" "}
           </p>{" "}
         </div>{" "}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           {" "}
           <Switch
             checked={entry.enabled}
@@ -100,7 +122,8 @@ export default function TrackedStreamerCard({
           {!readOnly && (
             <button
               onClick={() => onDelete(entry.id)}
-              className="p-1.5 rounded-lg hover:bg-red-500/10 transition-colors"
+              className="p-1.5 rounded-full hover:bg-red-500/10 transition-colors"
+              aria-label={lang === "ar" ? "حذف" : "Delete"}
             >
               {" "}
               <Trash2 className="w-4 h-4 text-red-400" />{" "}
@@ -108,11 +131,12 @@ export default function TrackedStreamerCard({
           )}{" "}
           <button
             onClick={() => setExpanded((o) => !o)}
-            className="p-1.5 rounded-lg hover:bg-black/10 transition-colors"
+            className="p-1.5 rounded-full hover:bg-black/10 transition-colors"
+            aria-label={lang === "ar" ? "توسيع" : "Expand"}
           >
             {" "}
             <ChevronDown
-              className="w-4 h-4 transition-transform"
+              className="w-4 h-4 transition-transform duration-200"
               style={{
                 transform: expanded ? "rotate(180deg)" : "rotate(0deg)",
                 color: mutedColor,
@@ -136,14 +160,14 @@ export default function TrackedStreamerCard({
             {/* Discord channel */}{" "}
             <div className="space-y-1.5">
               {" "}
-              <p className="font-semibold text-sm" style={{ color: textColor }}>
+              <p className="font-semibold text-[13px]" style={{ color: textColor }}>
                 {" "}
                 {lang === "ar" ? "قناة الإشعارات" : "Notification Channel"}{" "}
               </p>{" "}
               <div className="relative">
                 {" "}
                 <Hash
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
+                  className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
                   style={{ color: mutedColor }}
                 />{" "}
                 <select
@@ -155,10 +179,10 @@ export default function TrackedStreamerCard({
                       discordChannelName: ch?.name || null,
                     });
                   }}
-                  className="w-full h-10 rounded-xl px-10 text-sm appearance-none cursor-pointer"
+                  className="w-full h-10 rounded-xl ps-10 pe-3 text-sm appearance-none cursor-pointer outline-none transition-all duration-150"
                   style={{
                     background: isDark
-                      ? "rgba(255,255,255,0.06)"
+                      ? "rgba(255,255,255,0.055)"
                       : "rgba(0,0,0,0.04)",
                     border: `1px solid ${borderColor}`,
                     color: textColor,

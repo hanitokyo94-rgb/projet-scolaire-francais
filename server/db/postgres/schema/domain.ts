@@ -139,6 +139,9 @@ export const streamingSubscriptions = pgTable("streaming_subscriptions", {
   mentionRoles: text("mention_roles").array(),
   customEmbed: jsonb("custom_embed"),
   active: boolean("active").default(true),
+  // Full dashboard entry blob (streamerName, avatar, followerCount, message…)
+  // so the UI round-trips losslessly on the cloud backend.
+  entry: jsonb("entry"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 }, (item) => ({
   uniq: uniqueIndex().on(item.guildId, item.platform, item.channelExternalId),

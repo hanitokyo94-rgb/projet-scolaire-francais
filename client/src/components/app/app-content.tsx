@@ -9,6 +9,7 @@ import { PageErrorBoundary } from "./page-error-boundary";
 import { AppRouter } from "./router";
 import { TourManager } from "@/components/TourDemo";
 import AiChatAssistant from "@/components/ai-chat-assistant";
+import { LayoutPanelLeft, LayoutDashboard } from "@/components/ui/glass-icons";
 export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = false }: { onToggleSidebar: () => void; scrollingDown?: boolean; sidebarOpen?: boolean }) {
   const [location] = useLocation();
   const { isDark } = useAppTheme();
@@ -121,16 +122,6 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
     <header
       aria-hidden={sidebarOpen}
       className={`dashboard-header absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-3 overflow-hidden px-5 pointer-events-none transition-opacity duration-150 ${scrollingDown ? "dashboard-header-scrolling-down" : ""} ${sidebarOpen ? "invisible opacity-0 md:visible md:opacity-100" : "visible opacity-100"}`}
-      style={{
-        background: "transparent",
-        backgroundImage: "none",
-        border: "none",
-        borderBottom: "none",
-        outline: "none",
-        boxShadow: "none",
-        backdropFilter: "none",
-        WebkitBackdropFilter: "none",
-      }}
     >
       {" "}
       <button
@@ -140,19 +131,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
         style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
       >
         {" "}
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          className="w-4 h-4"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {" "}
-          <rect x="3" y="3" width="18" height="18" rx="2" />{" "}
-          <path d="M9 3v18" />{" "}
-        </svg>{" "}
+        <LayoutPanelLeft className="w-4 h-4" />{" "}
       </button>{" "}
       <div className="dashboard-header-identity dashboard-header-identity-glass pointer-events-auto flex min-w-0 max-w-[min(72vw,560px)] items-center gap-1.5 overflow-hidden">
         {" "}
@@ -243,20 +222,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
           style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
           title={isAr ? "أقسام لوحة الأدمن" : "Admin sections"}
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            className="w-4 h-4"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-            <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          </svg>
+          <LayoutDashboard className="w-4 h-4" />
           <span className="hidden sm:inline">{isAr ? "الأقسام" : "Sections"}</span>
         </button>
       )}{" "}

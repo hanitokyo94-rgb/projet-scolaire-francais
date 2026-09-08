@@ -14,7 +14,9 @@ export function TourManager() {
   const hasShownIdleRef = useRef(false);
   const savedTheme = localStorage.getItem("app-theme");
   const isDark = savedTheme === null ? true : savedTheme === "dark";
-  const [tourDone, setTourDone] = useState(false);
+  // null = still loading preferences; only start the tour once the server
+  // confirms the user has NOT finished it (prevents the flash-of-tour race).
+  const [tourDone, setTourDone] = useState<boolean | null>(null);
   const session = getSession();
   useEffect(() => {
     const fetchPref = async () => {
@@ -42,7 +44,7 @@ export function TourManager() {
     location === "/settings" ||
     location === "/notifications";
   useEffect(() => {
-    if (!isDashboard || tourDone === true) return;
+    if (!isDashboard || tourDone !== false) return;
     const t = setTimeout(() => setShowTour(true), 2000);
     return () => clearTimeout(t);
   }, [isDashboard, tourDone]);

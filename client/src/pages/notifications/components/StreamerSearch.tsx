@@ -110,7 +110,7 @@ export default function StreamerSearch({
         <div className="relative">
           {" "}
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
+            className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
             style={{ color: mutedColor }}
           />{" "}
           <input
@@ -122,7 +122,7 @@ export default function StreamerSearch({
                 ? "ابحث بقناة أو الصق رابط..."
                 : "Search channel or paste link..."
             }
-            className="w-full h-10 rounded-xl pl-10 pr-4 text-sm outline-none"
+            className="w-full h-11 rounded-2xl ps-10 pe-4 text-sm outline-none transition-all duration-200"
             style={{
               background: inputBg,
               border: `1px solid ${borderColor}`,
@@ -131,7 +131,7 @@ export default function StreamerSearch({
           />{" "}
           {isSearching && (
             <Loader2
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin"
+              className="absolute end-3.5 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin"
               style={{ color: mutedColor }}
             />
           )}{" "}
@@ -150,7 +150,7 @@ export default function StreamerSearch({
             <div className="relative flex-1">
               {" "}
               <AtSign
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
+                className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
                 style={{ color: mutedColor }}
               />{" "}
               <input
@@ -162,7 +162,7 @@ export default function StreamerSearch({
                     ? "اسم القناة (بدون @)"
                     : "Channel name (without @)"
                 }
-                className="w-full h-10 rounded-xl pl-10 pr-4 text-sm outline-none"
+                className="w-full h-10 rounded-xl ps-10 pe-4 text-sm outline-none"
                 style={{
                   background: inputBg,
                   border: `1px solid ${borderColor}`,
@@ -172,7 +172,7 @@ export default function StreamerSearch({
             </div>{" "}
             <button
               onClick={submitManual}
-              className="h-10 px-4 rounded-xl text-white text-sm font-semibold"
+              className="h-10 px-4 rounded-xl text-white text-sm font-semibold transition-all active:scale-95"
               style={{ background: "#53FC18" }}
             >
               {" "}
@@ -202,14 +202,17 @@ export default function StreamerSearch({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 right-0 mt-1.5 rounded-2xl overflow-hidden z-50 shadow-xl"
+            className="absolute left-0 right-0 mt-1.5 rounded-2xl overflow-hidden z-50 shadow-2xl"
             style={{
-              background: isDark ? "#1C1C1C" : "#FFFFFF",
+              background: isDark ? "#1C1C1E" : "#FFFFFF",
               border: `1px solid ${borderColor}`,
+              boxShadow: isDark
+                ? "0 16px 48px rgba(0,0,0,0.5)"
+                : "0 16px 48px rgba(0,0,0,0.12)",
             }}
           >
             {" "}
-            {results.map((item) => (
+            {results.map((item, i) => (
               <button
                 key={item.id}
                 onClick={() => {
@@ -220,18 +223,37 @@ export default function StreamerSearch({
                   setError(null);
                 }}
                 className="w-full flex items-center gap-3 px-4 py-3 transition-all duration-150 hover:bg-black/5"
-                style={{ color: textColor }}
+                style={{
+                  color: textColor,
+                  borderTopWidth: i > 0 ? 1 : 0,
+                  borderTopStyle: "solid",
+                  borderTopColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)",
+                }}
               >
                 {" "}
-                <img
-                  src={item.avatar}
-                  alt=""
-                  className="w-10 h-10 rounded-xl object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = "none";
-                  }}
-                />{" "}
-                <div className="flex-1 text-left min-w-0">
+                {item.avatar ? (
+                  <img
+                    src={item.avatar}
+                    alt=""
+                    className="w-10 h-10 rounded-xl object-cover shrink-0"
+                    style={{ border: `1px solid ${borderColor}` }}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = "none";
+                    }}
+                  />
+                ) : (
+                  <div
+                    className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-sm font-bold"
+                    style={{
+                      border: `1px solid ${borderColor}`,
+                      color: mutedColor,
+                      background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
+                    }}
+                  >
+                    {(item.name || "?").trim().charAt(0).toUpperCase()}
+                  </div>
+                )}{" "}
+                <div className="flex-1 text-start min-w-0">
                   {" "}
                   <p className="text-sm font-semibold truncate">
                     {item.name}
