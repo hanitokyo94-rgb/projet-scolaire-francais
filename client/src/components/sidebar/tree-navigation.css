@@ -1,7 +1,12 @@
 /* tree-navigation.css — Tree-view sidebar styles.
  *
+ * Tree lines are OPT-IN: only groups rendered with the extra `tree-lined`
+ * class draw the branching silhouette (├─ ├─ ╰─). Currently that is exactly
+ * four groups — Welcome Settings, Tickets, APPLICATIONS, NOTIFICATIONS.
+ * Every other group gets `tree-plain` (same indent, no lines).
+ *
  * Geometry contract (classic branching silhouette  ├─ ├─ ╰─):
- *   .tree-children > .tree-item::before = the vertical trunk segment that
+ *   .tree-lined > .tree-item::before = the vertical trunk segment that
  *     passes through THIS node. Built per node (not one continuous rail):
  *     it always terminates at the last sibling — never dangles past it —
  *     and correctly continues alongside the nested subtrees of middle
@@ -13,6 +18,8 @@
  *     last branch instead of running past it.
  *   .tree-row.tree-active = gray glass edges only (inset ring) — no accent
  *     color; the active node's own branch + trunk segment brighten a step.
+ *   Group header rows (categories + nested parents) never take an active
+ *     state — the highlight belongs to the inner leaf options only.
  *
  * All horizontal placement uses CSS logical properties (inline-start), so the
  * whole tree mirrors automatically under dir="rtl" — no duplicated rules.
@@ -118,7 +125,7 @@ html[data-app-theme="dark"] .tree-nav {
   text-decoration: none;
   transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
-.tree-row:not(.tree-active):not(.tree-parent-active):hover {
+.tree-row:not(.tree-active):hover {
   background: var(--tree-hover);
 }
 .tree-row:focus-visible,
@@ -171,16 +178,9 @@ html[data-app-theme="dark"] .tree-nav {
   background: var(--tree-active-edge); /* gray edge bar, not colored */
   pointer-events: none;
 }
-/* Parent of an active subtree: quiet brightening, still no color. */
-.tree-parent-active {
-  color: var(--tree-text);
-}
-.tree-parent-active .tree-label {
-  font-weight: 600;
-}
-.tree-parent-active .tree-icon {
-  color: var(--tree-text);
-}
+/* Parent of an active subtree: intentionally NO active state — group
+   headers (categories and nested parents) stay neutral; the highlight
+   belongs to the inner leaf options only. */
 
 /* ── Chevron: down when open, sideways when closed ────────────── */
 .tree-chevron {
@@ -227,20 +227,22 @@ html[data-app-theme="dark"] .tree-nav {
 /* NOTE: `.tree-nav ul` above resets margin/padding at (0,1,1) — this rule
    repeats the `ul` element and lives under `.tree-nav` too, so (0,2,1) wins
    and the tree indent actually applies at every level. The padding-inline
-   ALSO keeps the branch artwork inside the group's overflow clip box. */
+   ALSO keeps the branch artwork inside the group's overflow clip box.
+   Both variants (tree-lined / tree-plain) share this indent; only
+   `tree-lined` additionally draws the branch artwork below. */
 .tree-nav ul.tree-children {
   position: relative;
   margin-inline-start: var(--tree-indent);
   padding-inline-start: var(--tree-rail-gap);
 }
-.tree-children > .tree-item {
+.tree-lined > .tree-item {
   position: relative;
 }
 /* Trunk segment through this node. The -3px overhangs bridge the 2px
    sibling margins; the group's overflow clips the top flush, so the
    trunk starts exactly under the parent row and terminates at the last
    sibling — no dangling rail below the final branch. */
-.tree-children > .tree-item::before {
+.tree-lined > .tree-item::before {
   content: "";
   position: absolute;
   inset-inline-start: calc(-1 * var(--tree-rail-gap));
@@ -250,11 +252,11 @@ html[data-app-theme="dark"] .tree-nav {
   background: var(--tree-line);
   pointer-events: none;
 }
-.tree-children > .tree-item:last-child::before {
+.tree-lined > .tree-item:last-child::before {
   content: none; /* the elbow below terminates the trunk here */
 }
 /* Horizontal branch into each direct child row (the "─" of ├─). */
-.tree-children > .tree-item > .tree-row::before {
+.tree-lined > .tree-item > .tree-row::before {
   content: "";
   position: absolute;
   inset-inline-start: calc(-1 * var(--tree-rail-gap));
@@ -267,7 +269,7 @@ html[data-app-theme="dark"] .tree-nav {
   pointer-events: none;
 }
 /* Last child: the trunk turns INTO the branch — rounded elbow (╰─). */
-.tree-children > .tree-item:last-child > .tree-row::before {
+.tree-lined > .tree-item:last-child > .tree-row::before {
   top: 0;
   transform: none;
   height: 50%;
@@ -277,19 +279,16 @@ html[data-app-theme="dark"] .tree-nav {
   border-end-start-radius: var(--tree-elbow);
 }
 /* Active branches keep their lines, just a touch brighter. */
-.tree-children > .tree-item > .tree-row.tree-active::before,
-.tree-children > .tree-item > .tree-row.tree-parent-active::before {
+.tree-lined > .tree-item > .tree-row.tree-active::before {
   background: var(--tree-line-strong);
 }
 /* Elbow variant: brighten the strokes (it draws with borders). */
-.tree-children > .tree-item:last-child > .tree-row.tree-active::before,
-.tree-children > .tree-item:last-child > .tree-row.tree-parent-active::before {
+.tree-lined > .tree-item:last-child > .tree-row.tree-active::before {
   background: none;
   border-color: var(--tree-line-strong);
 }
 /* The trunk passing beside the active row lights up as well. */
-.tree-children > .tree-item:has(> .tree-row.tree-active)::before,
-.tree-children > .tree-item:has(> .tree-row.tree-parent-active)::before {
+.tree-lined > .tree-item:has(> .tree-row.tree-active)::before {
   background: var(--tree-line-strong);
 }
 

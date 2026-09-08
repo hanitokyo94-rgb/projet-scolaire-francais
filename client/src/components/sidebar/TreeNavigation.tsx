@@ -9,6 +9,12 @@
 // rows and RTL mirroring live in sidebar/tree-navigation.css. Categories may
 // opt out of the default expanded state via `defaultOpen: false` — they then
 // open automatically whenever one of their children becomes active.
+//
+// Tree lines (├─ ├─ ╰─ roots) are OPT-IN via `treeLines: true` — only four
+// groups are rooted: Welcome Settings, Tickets, APPLICATIONS, NOTIFICATIONS.
+// Every other group renders plain (indent, no lines). Rooted groups always
+// start expanded; the user may collapse them (a stale hint never re-opens).
+// Group headers never take an active state — only inner leaf rows do.
 import { useMemo } from "react";
 import { TreeView, TreeViewItem, TreeViewItemRow } from "@/components/ui/tree-view";
 import { isLeafActive, isSectionActive, type NavEntry, type NavIcon } from "./navData";
@@ -20,6 +26,8 @@ export interface TreeNavCategory {
   items: NavEntry[];
   /** Categories start expanded unless they opt out (closed until opened). */
   defaultOpen?: boolean;
+  /** Draws the branching roots (├─ ├─ ╰─) under this category header. */
+  treeLines?: boolean;
 }
 
 interface TreeNavigationProps {
@@ -42,6 +50,12 @@ function subtreeActive(
         ? isSectionActive(e.url, location, search)
         : isLeafActive(e.url, location),
   );
+}
+
+/** Group class for a nested <ul>: "tree-lined" draws the branch roots, the
+    plain variant keeps the indent without any lines. */
+function groupClass(treeLines?: boolean): string {
+  return treeLines ? "tree-children tree-lined" : "tree-children tree-plain";
 }
 
 interface RenderCtx {
@@ -80,9 +94,17 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
       </TreeViewItem>
     );
   }
+  // Group header rows NEVER take an active state — only their inner leaf
+  // options do. Rooted groups start expanded (user may collapse them).
   return (
-    <TreeViewItem key={id} id={id} textValue={entry.title} defaultExpanded={childActive}>
-      <TreeViewItemRow icon={renderedIcon} active={childActive}>
+    <TreeViewItem
+      key={id}
+      id={id}
+      textValue={entry.title}
+      defaultExpanded={childActive || Boolean(entry.treeLines)}
+      groupClassName={groupClass(entry.treeLines)}
+    >
+      <TreeViewItemRow icon={renderedIcon}>
         {entry.title}
       </TreeViewItemRow>
       {children.map((child) => renderNavItem(child, ctx))}
@@ -106,8 +128,9 @@ export function TreeNavigation({
       <TreeView className="tree-top" aria-label="Drox dashboard navigation">
         {categories.map((cat) => {
           const catActive = subtreeActive(cat.items, location, search);
+          // Category headers never light up — icons render in idle state.
           const renderedCatIcon =
-            typeof cat.icon === "function" ? cat.icon({ active: catActive }) : cat.icon;
+            typeof cat.icon === "function" ? cat.icon({ active: false }) : cat.icon;
           const catId = `cat:${cat.category}`;
           return (
             <TreeViewItem
@@ -115,7 +138,7 @@ export function TreeNavigation({
               id={catId}
               textValue={cat.category}
               className="tree-category"
-              groupClassName="tree-children"
+              groupClassName={groupClass(cat.treeLines)}
               defaultExpanded={(cat.defaultOpen ?? true) || catActive}
             >
               <TreeViewItemRow variant="category" icon={renderedCatIcon}>

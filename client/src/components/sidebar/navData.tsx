@@ -22,6 +22,13 @@ interface NavEntry {
    * which would otherwise highlight the default entry on every sub-page.
    */
   section?: boolean;
+  /**
+   * Draws the classic branching roots (├─ ├─ ╰─) under this nested group.
+   * Groups without the flag render as a plain list (indent, no lines).
+   * Only the four rooted groups use it: Welcome Settings, Tickets,
+   * APPLICATIONS and NOTIFICATIONS. Such groups also start expanded.
+   */
+  treeLines?: boolean;
   children?: NavEntry[];
 }
 // Brand color as CSS variable — use in inline styles (div backgrounds, borders, text)
@@ -200,6 +207,9 @@ export interface NavCategory {
   icon?: NavIcon;
   /** Categories start expanded unless they opt out (tree-view groups). */
   defaultOpen?: boolean;
+  /** Draws the branching roots (├─ ├─ ╰─) under this category header.
+   *  Only the four rooted groups use it; other categories render plain. */
+  treeLines?: boolean;
   items: NavEntry[];
 }
 
@@ -258,6 +268,9 @@ export function buildNavData(opts: BuildNavDataOpts): {
             url: `/dashboard/${guildId}/welcome`,
             icon: IconWelcome,
             requiredPerm: "manage_welcome",
+            // Rooted group (├─ ├─ ╰─): one of the four tree-lined groups,
+            // and it starts expanded (the user collapses it if wanted).
+            treeLines: true,
             children: [
               { title: lang === "ar" ? "الترحيب" : "Welcome",   url: `/dashboard/${guildId}/welcome`,               icon: IconWelcomeMember,  requiredPerm: "manage_welcome" },
               { title: lang === "ar" ? "الصورة" : "Image",       url: `/dashboard/${guildId}/welcome?tab=image`,    icon: IconWelcomeImage, requiredPerm: "manage_welcome" },
@@ -280,8 +293,10 @@ export function buildNavData(opts: BuildNavDataOpts): {
             url: `/dashboard/${guildId}/tickets`,
             icon: IconTickets,
             requiredPerm: "manage_tickets",
-            // Tree-view group: Overview = stats deep-link, Setup = panel
-            // management (the page's default list view).
+            // Rooted group (├─ ├─ ╰─): one of the four tree-lined groups.
+            // Overview = stats deep-link, Setup = panel management (the
+            // page's default list view).
+            treeLines: true,
             children: [
               { title: lang === "ar" ? "نظرة عامة" : "Overview", url: `/dashboard/${guildId}/tickets?tab=overview`, icon: nuc("square-chart-line"), section: true, requiredPerm: "manage_tickets" },
               { title: lang === "ar" ? "الإعداد" : "Setup",       url: `/dashboard/${guildId}/tickets`,               icon: nuc("gear"), section: true, requiredPerm: "manage_tickets" },
@@ -298,9 +313,10 @@ export function buildNavData(opts: BuildNavDataOpts): {
       {
         category: lang === "ar" ? "التقديمات" : "APPLICATIONS",
         icon: IconCategoryApplications,
-        // Tree-view group: starts closed, opens like a folder (auto-opens
-        // whenever one of its three sub-pages is active).
-        defaultOpen: false,
+        // Rooted group (├─ ├─ ╰─): starts expanded — the user collapses it
+        // if wanted. Auto-opens whenever one of its sub-pages is active.
+        defaultOpen: true,
+        treeLines: true,
         items: [
           { title: lang === "ar" ? "اللوحات" : "Panels",           url: `/dashboard/${guildId}/applications`,                   icon: IconAppPanels,      section: true, requiredPerm: "manage_applications" },
           { title: lang === "ar" ? "الطلبات" : "Submissions",      url: `/dashboard/${guildId}/applications?tab=submissions`,   icon: IconAppSubmissions, section: true, requiredPerm: "manage_applications" },
@@ -311,8 +327,10 @@ export function buildNavData(opts: BuildNavDataOpts): {
       {
         category: lang === "ar" ? "الإشعارات" : "NOTIFICATIONS",
         icon: IconCategoryNotifications,
-        // Tree-view group: starts closed, opens like a folder.
-        defaultOpen: false,
+        // Rooted group (├─ ├─ ╰─): starts expanded — the user collapses it
+        // if wanted. Auto-opens whenever one of its sub-pages is active.
+        defaultOpen: true,
+        treeLines: true,
         items: [
           { title: "YouTube",   url: `/dashboard/${guildId}/youtube`,   icon: IconYouTube, requiredPerm: "manage_notifications" },
           { title: "TikTok",    url: `/dashboard/${guildId}/tiktok`,    icon: IconTikTok, requiredPerm: "manage_notifications" },
