@@ -1,8 +1,16 @@
+import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 
 export type UpgradePlan = "PRO" | "MAX";
+
+/**
+ * Fired while ANY "Please upgrade" frame is mounted so the shell can lock
+ * the sidebar for as long as the frame is visible (open: true on mount,
+ * open: false on unmount — covers gate overlay + inline page usages).
+ */
+export const UPGRADE_FRAME_VISIBILITY_EVENT = "drox-upgrade-frame-visibility";
 
 interface UpgradeRequiredModalProps {
   plan?: UpgradePlan;
@@ -29,6 +37,18 @@ export function UpgradeRequiredModal({
   const [, navigate] = useLocation();
   const planLabel = plan === "MAX" ? "MAX" : "PRO";
   const featureLabel = feature || (isAr ? "هذه الميزة" : "this feature");
+
+  // Sidebar lock: announce open on mount / closed on unmount.
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent(UPGRADE_FRAME_VISIBILITY_EVENT, { detail: { open: true } }),
+    );
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent(UPGRADE_FRAME_VISIBILITY_EVENT, { detail: { open: false } }),
+      );
+    };
+  }, []);
 
   const goToMembership = () => {
     onClose();

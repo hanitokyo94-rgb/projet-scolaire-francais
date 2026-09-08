@@ -10,6 +10,7 @@ import { AppRouter } from "./router";
 import { TourManager } from "@/components/TourDemo";
 import AiChatAssistant from "@/components/ai-chat-assistant";
 import { UpgradeGateOverlay } from "@/components/dashboard/UpgradeGateOverlay";
+import { UPGRADE_FRAME_VISIBILITY_EVENT } from "@/components/dashboard/UpgradeRequiredModal";
 import { LayoutPanelLeft, LayoutDashboard } from "@/components/ui/glass-icons";
 export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = false }: { onToggleSidebar: () => void; scrollingDown?: boolean; sidebarOpen?: boolean }) {
   const [location] = useLocation();
@@ -314,6 +315,25 @@ export function AppContent() {
     return () =>
       window.removeEventListener("tour-sidebar", handler as EventListener);
   }, []);
+  // "Please upgrade" frame locks the sidebar while it is on screen:
+  // mobile drawer force-closes + desktop sidebar collapses until dismissal.
+  const [sidebarLockedByUpgrade, setSidebarLockedByUpgrade] = useState(false);
+  useEffect(() => {
+    const handler = (e: any) => {
+      const open = !!e.detail?.open;
+      setSidebarLockedByUpgrade(open);
+      if (open) setSidebarOpen(false);
+    };
+    window.addEventListener(
+      UPGRADE_FRAME_VISIBILITY_EVENT,
+      handler as EventListener,
+    );
+    return () =>
+      window.removeEventListener(
+        UPGRADE_FRAME_VISIBILITY_EVENT,
+        handler as EventListener,
+      );
+  }, []);
   const isLoginPage = location === "/" || location === "/home";
   const isPricingPage = location === "/pricing";
   const isAuthPage = location.startsWith("/api/auth");
@@ -330,7 +350,13 @@ export function AppContent() {
         />
       )}{" "}
       <div
-        className={`fixed md:relative top-0 left-0 h-full md:shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${sidebarOpen ? "translate-x-0 w-64 z-[9995] md:z-20 shadow-[4px_0_32px_rgba(0,0,0,0.12)]" : "-translate-x-full md:translate-x-0 w-0 md:w-64 shadow-none md:shadow-[4px_0_32px_rgba(0,0,0,0.12)] md:z-20"}`}
+        className={`fixed md:relative top-0 left-0 h-full md:shrink-0 overflow-hidden transition-all duration-300 ease-in-out ${
+          sidebarLockedByUpgrade
+            ? "-translate-x-full md:translate-x-0 w-0 md:w-0 shadow-none md:z-20"
+            : sidebarOpen
+              ? "translate-x-0 w-64 z-[9995] md:z-20 shadow-[4px_0_32px_rgba(0,0,0,0.12)]"
+              : "-translate-x-full md:translate-x-0 w-0 md:w-64 shadow-none md:shadow-[4px_0_32px_rgba(0,0,0,0.12)] md:z-20"
+        }`}
       >
         {" "}
         <div className="w-64 h-full shrink-0" style={{ width: "16rem" }}>
@@ -346,7 +372,7 @@ export function AppContent() {
           background: colors.bg,
         }}
       >
-        <Header onToggleSidebar={() => setSidebarOpen((o) => !o)} scrollingDown={headerScrollingDown} sidebarOpen={sidebarOpen} />
+        <Header onToggleSidebar={() => { if (!sidebarLockedByUpgrade) setSidebarOpen((o) => !o); }} scrollingDown={headerScrollingDown} sidebarOpen={sidebarOpen} />
         <main
           className="flex-1 overflow-auto pt-20 md:pt-24"
           style={{ background: colors.bg }}
