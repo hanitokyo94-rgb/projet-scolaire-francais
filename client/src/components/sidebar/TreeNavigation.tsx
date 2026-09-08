@@ -79,6 +79,12 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
   const renderedIcon =
     typeof entry.icon === "function" ? entry.icon({ active: childActive }) : entry.icon;
   const id = `item:${entry.title}:${entry.url}`;
+  const label = (
+    <>
+      {entry.title}
+      {entry.badge ? <span className="tree-badge-glass">{entry.badge}</span> : null}
+    </>
+  );
 
   if (!hasChildren) {
     return (
@@ -89,7 +95,7 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
           active={leafActive}
           onClick={ctx.onClose}
         >
-          {entry.title}
+          {label}
         </TreeViewItemRow>
       </TreeViewItem>
     );
@@ -105,7 +111,7 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
       groupClassName={groupClass(entry.treeLines)}
     >
       <TreeViewItemRow icon={renderedIcon}>
-        {entry.title}
+        {label}
       </TreeViewItemRow>
       {children.map((child) => renderNavItem(child, ctx))}
     </TreeViewItem>

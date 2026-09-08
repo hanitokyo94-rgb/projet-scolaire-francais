@@ -41,6 +41,10 @@
   --tree-active-bg: rgba(255, 255, 255, 0.42);
   --tree-active-edge: rgba(17, 24, 39, 0.28); /* the gray edge */
   --tree-active-icon: hsl(0 0% 8%);
+  /* MAX glass badge (purple) — light theme */
+  --badge-max-bg: rgba(139, 92, 246, 0.13);
+  --badge-max-border: rgba(124, 58, 237, 0.34);
+  --badge-max-text: #7C3AED;
   --tree-glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.65);
   --tree-radius: 10px;
 }
@@ -56,6 +60,10 @@ html[data-app-theme="dark"] .tree-nav {
   --tree-active-edge: rgba(255, 255, 255, 0.30); /* the gray edge */
   --tree-active-icon: hsl(0 0% 98%);
   --tree-glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  /* MAX glass badge (purple) — dark theme */
+  --badge-max-bg: rgba(139, 92, 246, 0.20);
+  --badge-max-border: rgba(167, 139, 250, 0.40);
+  --badge-max-text: #DCCBFF;
 }
 
 /* ── Structure resets ─────────────────────────────────────────── */
@@ -151,6 +159,40 @@ html[data-app-theme="dark"] .tree-nav {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ── MAX badge: purple glass rounded-rect after a row's label ───
+   Frosted purple chip (blur + hairline border + top sheen) that
+   reads as glass in both themes. Inline after the title so it
+   follows the label naturally in RTL and LTR alike. */
+.tree-badge-glass {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 7px;
+  padding: 1px 6px;
+  border-radius: 6px;                 /* rectangle with rounded corners */
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.55;
+  color: var(--badge-max-text);
+  background: var(--badge-max-bg);
+  border: 1px solid var(--badge-max-border);
+  backdrop-filter: blur(8px) saturate(1.4);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.28),
+    0 1px 6px rgba(139, 92, 246, 0.16);
+  transform: translateY(-0.5px);
+  vertical-align: middle;
+}
+
+.tree-row.tree-active .tree-badge-glass {
+  background: var(--badge-max-bg);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.28),
+    0 1px 8px rgba(139, 92, 246, 0.30);
 }
 
 /* ── Active state: gray glass edges ONLY — no accent color ────── */
