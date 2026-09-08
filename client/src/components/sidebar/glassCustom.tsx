@@ -341,4 +341,33 @@ export const CUSTOM_GLASS_ICONS: Record<string, React.ReactNode> = {
       </g>
     </>
   ),
+
+  /* ── handwave ─ waving hand, the welcome gesture: frosted 4-finger palm
+     + side thumb + two dark wave arcs radiating from the wrist ──────────── */
+  handwave: (() => {
+    const BODY =
+      "M8.8 21L15.2 21A2.3 2.3 0 0 0 17.5 18.7L17.5 7.5A1.3 1.3 0 0 0 14.9 7.5L14.9 10.4A0.25 0.25 0 0 0 14.7 10.4L14.7 5.4A1.3 1.3 0 0 0 12.1 5.4L12.1 10.4A0.25 0.25 0 0 0 11.9 10.4L11.9 4.4A1.3 1.3 0 0 0 9.3 4.4L9.3 10.4A0.25 0.25 0 0 0 9.1 10.4L9.1 5.8A1.3 1.3 0 0 0 6.5 5.8L6.5 11.4C6.5 12.6 5.7 13 4.8 13A1.55 1.55 0 0 0 4.8 16.1C5.6 16.1 6.5 15.8 6.5 17L6.5 18.7A2.3 2.3 0 0 0 8.8 21Z";
+    return (
+      <>
+        <g fill="none">
+          {/* hand silhouette — glass body */}
+          <path d={BODY} fill="url(#ncg-handwave-0)" data-glass="origin" />
+          <path d={BODY} fill="url(#ncg-handwave-0)" data-glass="clone" filter="url(#ncg-handwave-f)" clipPath="url(#ncg-handwave-c1)" />
+          <path d={BODY} stroke="url(#ncg-handwave-r)" strokeWidth=".75" data-glass="edge" />
+          {/* wave motion arcs — dark anchor */}
+          <path d="M2.7 16.5a6.6 6.6 0 0 0 2.2 3.2" stroke="url(#ncg-handwave-1)" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M0.9 15.1a9.6 9.6 0 0 0 3.2 4.5" stroke="url(#ncg-handwave-1)" strokeWidth="1.6" strokeLinecap="round" />
+          <defs>
+            {GLASS_BODY_0("ncg-handwave-0", 3.1, 21)}
+            {DARK_ANCHOR("ncg-handwave-1", 14, 21)}
+            {RIM("ncg-handwave-r", 3.1, 12)}
+            {BLUR_FILTER("ncg-handwave-f")}
+            <clipPath id="ncg-handwave-c1">
+              <path d={BODY} />
+            </clipPath>
+          </defs>
+        </g>
+      </>
+    );
+  })(),
 };
