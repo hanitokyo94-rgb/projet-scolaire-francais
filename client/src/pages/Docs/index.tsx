@@ -11,10 +11,12 @@ import {
   ArrowLeft,
   Sun,
   Moon,
-  Search,
-  ThumbsUp,
-  ThumbsDown,
-} from "lucide-react";
+} from "lucide-react"; // micro-affordances + Sun/Moon pair (dashboard precedent)
+import {
+  Search as GlassSearch,
+  CheckCircle,
+  XCircle,
+} from "@/components/ui/glass-icons";
 import droxLogo from "../drox.png";
 import {
   DARK,
@@ -318,7 +320,7 @@ export default function DocsPage() {
               minWidth: 200,
             }}
           >
-            <Search className="w-3.5 h-3.5" />
+            <GlassSearch className="w-3.5 h-3.5" />
             <span className="flex-1 text-start">
               {isAr ? "ابحث في المستندات..." : "Search docs..."}
             </span>
@@ -335,7 +337,7 @@ export default function DocsPage() {
             className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center"
             style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
           >
-            <Search className="w-4 h-4" />
+            <GlassSearch className="w-4 h-4" />
           </button>
           {/* theme toggle */}
           <button
@@ -357,7 +359,7 @@ export default function DocsPage() {
           <Link href="/">
             <button
               className="hidden sm:flex items-center gap-1.5 px-4 h-9 rounded-lg text-sm font-semibold transition-all hover:opacity-90"
-              style={{ background: "var(--docs-accent)", color: "#FFFFFF" }}
+              style={{ background: "var(--docs-accent)", color: "var(--docs-accent-contrast)" }}
             >
               {isAr ? "ابدأ مجاناً" : "Get started"} <ForwardIcon className="w-3.5 h-3.5" />
             </button>
@@ -497,7 +499,7 @@ export default function DocsPage() {
                     className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
                     style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
                   >
-                    <ThumbsUp className="w-3.5 h-3.5" />
+                    <CheckCircle className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setHelpful("no")}
@@ -505,7 +507,7 @@ export default function DocsPage() {
                     className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
                     style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
                   >
-                    <ThumbsDown className="w-3.5 h-3.5" />
+                    <XCircle className="w-4 h-4" />
                   </button>
                 </>
               ) : (

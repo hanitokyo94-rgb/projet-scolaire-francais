@@ -4,55 +4,78 @@ import {
   FirstSetupContent,
 } from "./sections/GettingStarted";
 import {
-  AgentOverviewContent,
-  ChannelsContent,
-  RolesContent,
-  MembersContent,
-  MessagesContent,
-  MusicContent,
-  LevelsContent,
-} from "./sections/AgentFeatures";
+  AiCreditsContent,
+  ModelsContent,
+  UsageContent,
+} from "./sections/AICredits";
+import {
+  PlansContent,
+  LimitsContent,
+  MembershipContent,
+  ActivateContent,
+} from "./sections/PlansLimits";
 import {
   ServerSetupContent,
   ProtectionContent,
   WelcomeContent,
   TicketsContent,
+  ApplicationsContent,
   AutoroleContent,
-  LevelsPageContent,
+  LevelsContent,
+} from "./sections/ServerManagement";
+import {
+  AutoSystemsContent,
+  CustomizeMsgContent,
+  TempVoiceContent,
+  SchedulerContent,
+  CustomActionsContent,
+  NotificationsContent,
+  PermissionsContent,
+  LogsContent,
   RollbackContent,
-} from "./sections/ServerFeatures";
+  MaxFeaturesContent,
+} from "./sections/ServerManagement2";
 import {
-  CodexOverviewContent,
-  CodexBuildContent,
-} from "./sections/CodexFeatures";
-import {
-  PlansContent,
+  FaqContent,
   PrivacyContent,
   TermsContent,
-  ActivateProContent,
-} from "./sections/LegalAndPlans";
+} from "./sections/FaqLegal";
+
 export const CONTENT: Record<string, JSX.Element> = {
+  // البداية
   intro: <IntroContent />,
   "add-bot": <AddBotContent />,
   "first-setup": <FirstSetupContent />,
-  "agent-overview": <AgentOverviewContent />,
-  channels: <ChannelsContent />,
-  roles: <RolesContent />,
-  members: <MembersContent />,
-  messages: <MessagesContent />,
-  music: <MusicContent />,
-  levels: <LevelsContent />,
+  // الذكاء والرصيد
+  "ai-credits": <AiCreditsContent />,
+  models: <ModelsContent />,
+  usage: <UsageContent />,
+  // الباقات والفوترة
+  plans: <PlansContent />,
+  limits: <LimitsContent />,
+  membership: <MembershipContent />,
+  activate: <ActivateContent />,
+  // إدارة السيرفر
   "server-setup": <ServerSetupContent />,
   protection: <ProtectionContent />,
   welcome: <WelcomeContent />,
   tickets: <TicketsContent />,
+  applications: <ApplicationsContent />,
   autorole: <AutoroleContent />,
-  levelspage: <LevelsPageContent />,
+  levels: <LevelsContent />,
+  autosystems: <AutoSystemsContent />,
+  "customize-msg": <CustomizeMsgContent />,
+  tempvoice: <TempVoiceContent />,
+  scheduler: <SchedulerContent />,
+  "custom-actions": <CustomActionsContent />,
+  notifications: <NotificationsContent />,
+  permissions: <PermissionsContent />,
+  logs: <LogsContent />,
   rollback: <RollbackContent />,
-  "codex-overview": <CodexOverviewContent />,
-  "codex-build": <CodexBuildContent />,
-  plans: <PlansContent />,
+  "max-features": <MaxFeaturesContent />,
+  // المساعدة
+  faq: <FaqContent />,
+  // القانونية
   privacy: <PrivacyContent />,
   terms: <TermsContent />,
-  "activate-pro": <ActivateProContent />,
 };

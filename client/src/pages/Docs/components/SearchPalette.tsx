@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, CornerDownLeft } from "lucide-react";
+import { CornerDownLeft } from "lucide-react"; // keyboard affordance
+import { Search } from "@/components/ui/glass-icons";
 import { NAV } from "../constants";
 
 interface PaletteProps {
@@ -95,8 +96,8 @@ export function SearchPalette({ open, onClose, onSelect, isAr, isDark }: Palette
 
   let runningIdx = -1;
   const surfaceStyle: React.CSSProperties = isDark
-    ? { background: "rgba(17,19,26,0.97)", borderColor: "rgba(255,255,255,0.1)" }
-    : { background: "rgba(255,255,255,0.98)", borderColor: "#E9EAEE" };
+    ? { background: "rgba(19,19,21,0.97)", borderColor: "rgba(255,255,255,0.1)" }
+    : { background: "rgba(255,255,255,0.98)", borderColor: "#E4E4E7" };
 
   return (
     <AnimatePresence>

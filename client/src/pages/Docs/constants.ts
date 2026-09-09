@@ -1,12 +1,19 @@
 import React from "react";
-import { BarChart2, Bot, CheckCircle, Crown, FileCode, Gift, Globe, Hash, MessageSquare, RefreshCw, Settings, Shield, Sparkles, Star, Ticket, UserCheck, Users, Volume2, Zap } from "@/components/ui/glass-icons";
+import {
+  Sparkles, Bot, Settings, Coins, Brain, BarChart3, Star, Lock, CreditCard,
+  BadgeCheck, Settings2, ShieldCheck, Gift, Ticket, ClipboardList, UserCheck,
+  Trophy, Workflow, PenLine, Mic, Timer, MousePointerClick, Radio, Key,
+  ScrollText, RotateCcw, Crown, HelpCircle, Shield, FileText,
+} from "@/components/ui/glass-icons";
 
 /* ── Theme tokens ────────────────────────────────────────────────
-   Mintlify-style two-theme docs. The exported "colors" are CSS custom
-   property references — the docs root (<DocsPage>) writes the concrete
-   values for the active theme onto its container, so every consumer
-   (sections included) reacts to light/dark with zero prop drilling.
-   Keep the same export names: sections import them for inline styles. */
+   Mintlify-style two-theme docs with a strictly ACHROMATIC identity:
+   dark mode is pure black / white / neutral gray (user requirement),
+   light mode is paper white / ink black. The accent exists only to
+   drive emphasis via brightness — never via hue. Sections import the
+   exported aliases for inline styles; the docs root writes the real
+   values as CSS custom properties, so light/dark reacts with zero
+   prop drilling. */
 export const ORANGE = "var(--docs-accent)";
 export const BG = "var(--docs-bg)";
 export const DARK = "var(--docs-text)";
@@ -21,7 +28,10 @@ export interface DocsPalette {
   border: string;
   card: string;
   hover: string;
+  /** Emphasis foreground (headings, active items). Neutral in both themes. */
   accent: string;
+  /** Readable color to place ON TOP of the accent (button label). */
+  accentContrast: string;
   accentSoft: string;
   headerBg: string;
   codeBg: string;
@@ -31,32 +41,34 @@ export interface DocsPalette {
 
 export const DOCS_LIGHT: DocsPalette = {
   bg: "#FFFFFF",
-  text: "#1B1D22",
-  sub: "#6D7280",
-  border: "#E9EAEE",
-  card: "#F7F8FA",
+  text: "#18181B",
+  sub: "#71717A",
+  border: "#E4E4E7",
+  card: "#FAFAFA",
   hover: "rgba(0,0,0,0.045)",
-  accent: "#DB2777",
-  accentSoft: "rgba(219,39,119,0.09)",
+  accent: "#18181B",
+  accentContrast: "#FFFFFF",
+  accentSoft: "rgba(0,0,0,0.05)",
   headerBg: "rgba(255,255,255,0.86)",
-  codeBg: "#0D1117",
-  codeHeader: "#161B22",
-  codeText: "#D5D9DE",
+  codeBg: "#111113",
+  codeHeader: "#1C1C1F",
+  codeText: "#D4D4D8",
 };
 
 export const DOCS_DARK: DocsPalette = {
-  bg: "#0B0D12",
-  text: "#E9EAEE",
-  sub: "#9BA1AB",
-  border: "rgba(255,255,255,0.08)",
-  card: "#12151C",
+  bg: "#0A0A0B",
+  text: "#F4F4F5",
+  sub: "#A1A1AA",
+  border: "rgba(255,255,255,0.09)",
+  card: "#131315",
   hover: "rgba(255,255,255,0.05)",
-  accent: "#FD86DB",
-  accentSoft: "rgba(253,134,219,0.12)",
-  headerBg: "rgba(11,13,18,0.82)",
-  codeBg: "#0D1117",
-  codeHeader: "#161B22",
-  codeText: "#D5D9DE",
+  accent: "#FAFAFA",
+  accentContrast: "#0A0A0B",
+  accentSoft: "rgba(255,255,255,0.08)",
+  headerBg: "rgba(10,10,11,0.82)",
+  codeBg: "#0D0D0F",
+  codeHeader: "#17171A",
+  codeText: "#D4D4D8",
 };
 
 export function paletteVars(p: DocsPalette): React.CSSProperties {
@@ -68,6 +80,7 @@ export function paletteVars(p: DocsPalette): React.CSSProperties {
     "--docs-card": p.card,
     "--docs-hover": p.hover,
     "--docs-accent": p.accent,
+    "--docs-accent-contrast": p.accentContrast,
     "--docs-accent-soft": p.accentSoft,
     "--docs-header-bg": p.headerBg,
     "--docs-code-bg": p.codeBg,
@@ -88,6 +101,10 @@ export interface DocCategory {
   sections: DocSection[];
 }
 
+/* ── Docs map — mirrors the REAL dashboard 1:1 ───────────────────
+   Every sidebar group/feature of the Drox dashboard has a page here.
+   No Drox Codex (removed by user request). All icons are the same
+   Nucleo frosted-glass set the dashboard uses. */
 export const NAV: DocCategory[] = [
   {
     label: "البداية",
@@ -98,48 +115,55 @@ export const NAV: DocCategory[] = [
     ],
   },
   {
-    label: "Drox Agent",
+    label: "الذكاء والرصيد",
     sections: [
-      { id: "agent-overview", title: "نظرة عامة", icon: Zap, color: ORANGE },
-      { id: "channels", title: "القنوات والفئات", icon: Hash },
-      { id: "roles", title: "الأدوار والصلاحيات", icon: Crown },
-      { id: "members", title: "إدارة الأعضاء", icon: Users },
-      { id: "messages", title: "الرسائل والإيمبدات", icon: MessageSquare },
-      { id: "music", title: "الموسيقى والصوت", icon: Volume2 },
-      { id: "levels", title: "نظام المستويات", icon: BarChart2 },
+      { id: "ai-credits", title: "نظام الرصيد والاستهلاك", icon: Coins },
+      { id: "models", title: "مودالات الذكاء", icon: Brain },
+      { id: "usage", title: "صفحة الاستخدام", icon: BarChart3 },
     ],
   },
   {
-    label: "لوحة التحكم",
+    label: "الباقات والفوترة",
     sections: [
-      { id: "server-setup", title: "إعدادات السيرفر", icon: Settings },
-      { id: "protection", title: "نظام الحماية", icon: Shield, color: "#E53E3E" },
-      { id: "welcome", title: "رسائل الترحيب", icon: Gift },
+      { id: "plans", title: "الباقات والأسعار", icon: Star },
+      { id: "limits", title: "نظام الحدود والأقفال", icon: Lock },
+      { id: "membership", title: "العضوية والفوترة", icon: CreditCard },
+      { id: "activate", title: "التفعيل وأكواد الرصيد", icon: BadgeCheck },
+    ],
+  },
+  {
+    label: "إدارة السيرفر",
+    sections: [
+      { id: "server-setup", title: "إعدادات السيرفر", icon: Settings2 },
+      { id: "protection", title: "نظام الحماية", icon: ShieldCheck },
+      { id: "welcome", title: "الترحيب والمغادرة", icon: Gift },
       { id: "tickets", title: "نظام التذاكر", icon: Ticket },
-      { id: "autorole", title: "الأدوار التلقائية", icon: UserCheck },
-      { id: "levelspage", title: "إعدادات المستويات", icon: BarChart2 },
-      { id: "rollback", title: "استرجاع السيرفر", icon: RefreshCw, color: "#8B5CF6" },
+      { id: "applications", title: "نظام الطلبات", icon: ClipboardList },
+      { id: "autorole", title: "الرتب التلقائية", icon: UserCheck },
+      { id: "levels", title: "نظام المستويات", icon: Trophy },
+      { id: "autosystems", title: "الأنظمة التلقائية", icon: Workflow },
+      { id: "customize-msg", title: "تخصيص الرسائل", icon: PenLine },
+      { id: "tempvoice", title: "الرومات الصوتية المؤقتة", icon: Mic },
+      { id: "scheduler", title: "جدولة المهام", icon: Timer },
+      { id: "custom-actions", title: "الإجراءات المخصصة", icon: MousePointerClick },
+      { id: "notifications", title: "إشعارات المنصات", icon: Radio },
+      { id: "permissions", title: "إدارة الصلاحيات", icon: Key },
+      { id: "logs", title: "سجلات السيرفر", icon: ScrollText },
+      { id: "rollback", title: "النسخ الاحتياطي والاسترجاع", icon: RotateCcw },
+      { id: "max-features", title: "مزايا MAX الحصرية", icon: Crown },
     ],
   },
   {
-    label: "Drox Codex",
+    label: "المساعدة",
     sections: [
-      { id: "codex-overview", title: "ما هو Drox Codex؟", icon: Globe, color: ORANGE },
-      { id: "codex-build", title: "بناء المشاريع", icon: Zap },
-    ],
-  },
-  {
-    label: "الاشتراكات",
-    sections: [
-      { id: "plans", title: "الخطط والأسعار", icon: Star, color: "#F59E0B" },
-      { id: "activate-pro", title: "تفعيل PRO", icon: CheckCircle },
+      { id: "faq", title: "الأسئلة الشائعة", icon: HelpCircle },
     ],
   },
   {
     label: "القانونية",
     sections: [
-      { id: "privacy", title: "سياسة الخصوصية", icon: Shield, color: "#6366F1" },
-      { id: "terms", title: "شروط الاستخدام", icon: FileCode, color: "#6366F1" },
+      { id: "privacy", title: "سياسة الخصوصية", icon: Shield },
+      { id: "terms", title: "شروط الاستخدام", icon: FileText },
     ],
   },
 ];
