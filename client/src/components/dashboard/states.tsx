@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { AlertCircle, Inbox } from "@/components/ui/glass-icons";
+import { IconStack } from "@/components/reui/icon-stack";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
+import { resolveSectionIcon } from "./section-icon";
 import { SkeletonConfig } from "@/components/ui/skeleton"; // Quiet loading placeholder — wraps the shared SkeletonConfig so pages don't
 // reach for a bare spinner.
 export function LoadingState() {
@@ -22,18 +24,26 @@ export function EmptyState({
 }: EmptyStateProps) {
   const { colors } = useAppTheme();
   const { t } = useTranslation();
+  // Empty frames carry the reui isometric icon stack ("3D object") with the
+  // current section's sidebar glyph mounted on the top plate; a page may
+  // still override the glyph via the icon prop.
+  const SectionIcon = icon
+    ? null
+    : resolveSectionIcon(window.location.pathname, window.location.search);
   return (
     <div
       className="text-center py-12 rounded-2xl"
       style={{ border: `1px dashed ${colors.border}` }}
     >
       {" "}
-      <div
-        className="flex justify-center mb-3 opacity-30"
-        style={{ color: colors.sub }}
-      >
+      <div className="flex justify-center mb-4">
         {" "}
-        {icon ?? <Inbox className="w-8 h-8" />}{" "}
+        <IconStack
+          className="h-[92px] w-[82px]"
+          style={{ color: colors.text }}
+        >
+          {icon ?? (SectionIcon ? <SectionIcon active={false} /> : <Inbox size={20} />)}
+        </IconStack>{" "}
       </div>{" "}
       <p className="text-sm font-medium" style={{ color: colors.text }}>
         {" "}

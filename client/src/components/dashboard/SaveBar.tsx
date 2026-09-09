@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { RotateCcw } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
@@ -10,9 +10,10 @@ interface SaveBarProps {
   onReset?: () => void;
   saving?: boolean;
 }
-// Floating iOS-style save affordance — no pill background, no border, no
-// labels: [discard icon]  (section glass icon)  Save (text). The section icon
-// in the middle tells you WHICH section has unsaved changes.
+// Floating iOS-style save affordance — all-icon, zero text, no pill chrome:
+// [discard icon]  (section glass icon)  [save check icon]. The section icon
+// in the middle tells you WHICH section has unsaved changes. In dark mode
+// the blur lens leans a touch toward white so the trio stays readable.
 export function SaveBar({
   dirty,
   onSave,
@@ -40,9 +41,12 @@ export function SaveBar({
           <div
             className="pointer-events-auto flex items-center gap-1.5 rounded-full px-2 py-1.5"
             style={{
-              background: "transparent",
-              backdropFilter: "blur(10px) saturate(1.25)",
-              WebkitBackdropFilter: "blur(10px) saturate(1.25)",
+              background: isDark ? "rgba(255,255,255,0.08)" : "transparent",
+              border: isDark
+                ? "1px solid rgba(255,255,255,0.14)"
+                : "1px solid transparent",
+              backdropFilter: "blur(12px) saturate(1.4)",
+              WebkitBackdropFilter: "blur(12px) saturate(1.4)",
             }}
           >
             {" "}
@@ -72,18 +76,16 @@ export function SaveBar({
               type="button"
               onClick={onSave}
               disabled={saving}
-              className="rounded-full px-2.5 py-2 text-[15px] font-semibold active:opacity-50 disabled:opacity-50"
+              aria-label={t("save")}
+              title={t("save")}
+              className="flex h-9 w-9 items-center justify-center rounded-full active:opacity-50 disabled:opacity-50"
               style={{ color: "hsl(var(--brand))" }}
             >
               {" "}
               {saving ? (
-                <span className="flex items-center gap-1.5">
-                  {" "}
-                  <Loader2 className="h-4 w-4 animate-spin" />{" "}
-                  {t("saving")}{" "}
-                </span>
+                <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
-                t("save")
+                <Check className="h-5 w-5" strokeWidth={3} />
               )}{" "}
             </button>{" "}
           </div>{" "}

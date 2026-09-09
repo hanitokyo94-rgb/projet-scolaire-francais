@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { BarChart3, Settings, Ticket } from "@/components/ui/glass-icons";
+import { IconStack } from "@/components/reui/icon-stack";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 
 interface TicketListProps {
@@ -49,8 +50,12 @@ export default function TicketList({
         </div>
         <div className="space-y-3">
           {panels.length === 0 ? (
-            <div className="text-center py-24 rounded-3xl" style={{ border: `1px solid ${colors.border}` }}>
-              <Ticket className="w-10 h-10 mx-auto mb-3" style={subColor} />
+            <div className="text-center py-16 rounded-3xl" style={{ border: `1px solid ${colors.border}` }}>
+              <div className="flex justify-center mb-3">
+                <IconStack className="h-[92px] w-[82px]" style={{ color: colors.text }}>
+                  <Ticket size={20} />
+                </IconStack>
+              </div>
               <p className="text-sm" style={subColor}>{_("لم يتم إنشاء لوحات بعد.", "No panels created yet.", "Aucun panel créé pour le moment.")}</p>
             </div>
           ) : (

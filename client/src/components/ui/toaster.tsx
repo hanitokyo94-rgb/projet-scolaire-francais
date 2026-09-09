@@ -9,11 +9,13 @@ import {
 } from "@/components/ui/toast"
 import { useAppTheme } from "@/lib/use-app-theme"
 import { resolveSectionIcon } from "@/components/dashboard/section-icon"
+import { IconStack } from "@/components/reui/icon-stack"
 
 type ToastVariant = "default" | "success" | "warning" | "destructive"
 
-// iOS system palette per status; the chip carries the tint so the section
-// glass glyph stays untouched on top of it.
+// iOS system palette per status; it tints BOTH the 3D icon stack (stroke +
+// shadow via currentColor) and, softly, the status dot so the banner reads
+// at a glance.
 function statusTint(variant: ToastVariant, isDark: boolean) {
   const base =
     variant === "destructive"
@@ -31,6 +33,7 @@ function statusTint(variant: ToastVariant, isDark: boolean) {
           : null; // default → brand accent (resolved below)
   if (!base) return null;
   return {
+    color: base,
     chipBg: `${base}26`, // 15% alpha fill
     chipBorder: `${base}59`, // 35% alpha hairline
   };
@@ -41,13 +44,14 @@ export function Toaster() {
   const { colors, isDark } = useAppTheme()
   const isAr = (localStorage.getItem("ui-lang") || "en") === "ar"
 
-  // iOS "regular" glass material for the banner body.
+  // iOS "regular" glass material for the banner body. Dark leans a touch
+  // toward white so the glass plate stays visible on near-black pages.
   const card = isDark
     ? {
-        background: "rgba(28,28,32,0.66)",
-        border: "1px solid rgba(255,255,255,0.12)",
+        background: "rgba(58,58,66,0.72)",
+        border: "1px solid rgba(255,255,255,0.16)",
         boxShadow:
-          "0 16px 48px rgba(0,0,0,0.42), 0 2px 8px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06)",
+          "0 16px 48px rgba(0,0,0,0.42), 0 2px 8px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12)",
         color: "#F5F5F7",
         backdropFilter: "blur(28px) saturate(1.7)",
         WebkitBackdropFilter: "blur(28px) saturate(1.7)",
@@ -63,9 +67,14 @@ export function Toaster() {
       };
 
   const brandChip = {
+    color: "hsl(var(--brand))",
     chipBg: "hsl(var(--brand) / 0.15)",
     chipBorder: "hsl(var(--brand) / 0.32)",
   };
+
+  // Solid color of the banner body — feeds the isometric plates so the top
+  // layer occludes the lower ones exactly like on the page background.
+  const stackFill = isDark ? "rgba(58,58,66,1)" : "rgba(255,255,255,1)";
 
   return (
     <ToastProvider swipeDirection="up" duration={4200}>
@@ -93,13 +102,14 @@ export function Toaster() {
             {...props}
           >
             {SectionIcon && (
-              <div
+              <IconStack
                 aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px]"
-                style={{ background: tint.chipBg, border: `1px solid ${tint.chipBorder}` }}
+                className="h-11 w-10"
+                fill={stackFill}
+                style={{ color: tint.color }}
               >
                 <SectionIcon active={false} />
-              </div>
+              </IconStack>
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-0.5" style={{ color: colors.text }}>
               {title && <ToastTitle>{title}</ToastTitle>}
