@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { motion, AnimatePresence } from "framer-motion";
@@ -10,6 +10,14 @@ import { useTranslation } from "@/hooks/use-translation";
 import { defaultConfig, STEPS } from "./constants";
 import ActionList from "./ActionList";
 import { useCustomActions } from "./hooks/useCustomActions";
+
+// Directional step slide (mirrored in RTL): the content travels toward the
+// step you clicked — forward glides in from the leading edge, back reverses.
+const stepVariants = {
+  enter: (d: number) => ({ opacity: 0, x: 26 * d }),
+  center: { opacity: 1, x: 0 },
+  exit: (d: number) => ({ opacity: 0, x: -26 * d }),
+};
 import { AppearanceStep } from "./components/AppearanceStep";
 import { ButtonsStep } from "./components/ButtonsStep";
 import { SelectsStep } from "./components/SelectsStep";
@@ -48,6 +56,15 @@ export default function CustomActions() {
     upgradeRequired,
     setUpgradeRequired,
   } = useCustomActions();
+  // Direction of the last step change, derived during render so every
+  // setStep path (stepper click, programmatic reset to step 1) animates.
+  const stepDirRef = useRef(1);
+  const prevStepRef = useRef(step);
+  if (prevStepRef.current !== step) {
+    stepDirRef.current = step > prevStepRef.current ? 1 : -1;
+    prevStepRef.current = step;
+  }
+  const stepDir = stepDirRef.current * (isAr ? -1 : 1);
   if (isLoading) return <PageShell loading />;
   if (view === "list") {
     return (
@@ -173,28 +190,48 @@ export default function CustomActions() {
             <button
               key={s.id}
               onClick={() => setStep(s.id)}
-              className="flex-1 py-2 text-[10px] font-semibold rounded-xl transition-all"
-              style={
-                step === s.id
-                  ? { background: colors.text, color: colors.bg }
-                  : step > s.id
-                    ? { color: "#4ade80" }
-                    : { color: colors.sub }
-              }
+              className="relative flex-1 py-2 text-[10px] font-semibold rounded-xl"
             >
-              {" "}
-              {isAr ? s.label : s.labelEn}{" "}
+              {step === s.id && (
+                <motion.span
+                  layoutId="ca-step-pill"
+                  className="absolute inset-0 rounded-xl"
+                  style={{
+                    background: colors.text,
+                    boxShadow: isDark
+                      ? "0 2px 10px rgba(0,0,0,0.35)"
+                      : "0 2px 10px rgba(0,0,0,0.12)",
+                  }}
+                  transition={{ type: "spring", stiffness: 480, damping: 42 }}
+                />
+              )}
+              <span
+                className="relative z-10 transition-colors duration-200"
+                style={{
+                  color:
+                    step === s.id
+                      ? colors.bg
+                      : step > s.id
+                        ? colors.text
+                        : colors.sub,
+                }}
+              >
+                {" "}
+                {isAr ? s.label : s.labelEn}{" "}
+              </span>
             </button>
           ))}{" "}
         </div>{" "}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" custom={stepDir}>
           {" "}
           <motion.div
             key={step}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18 }}
+            custom={stepDir}
+            variants={stepVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
             className="space-y-4"
           >
             {" "}

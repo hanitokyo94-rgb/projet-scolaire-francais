@@ -16,6 +16,7 @@ import { Plus } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { FileJson, History, Layout, RotateCcw, ShieldCheck, Smile, UserCheck } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
+import { EmptyState } from "@/components/dashboard";
 import { SkeletonListPage, doneLoading } from "@/components/ui/skeleton";
 import { getT, type RestoreOptions } from "./constants";
 import { RestoreDialog } from "./components/RestoreDialog";
@@ -310,19 +311,9 @@ export default function RollbackServer() {
         <div className="space-y-3">
           {" "}
           {backups.length === 0 ? (
-            <div
-              className="text-center py-24 rounded-3xl"
-              style={{ border: `1px solid ${colors.border}` }}
-            >
-              {" "}
-              <History
-                className="w-10 h-10 mx-auto mb-3"
-                style={{ color: colors.border }}
-              />{" "}
-              <p className="text-sm" style={{ color: colors.sub }}>
-                {t.noBackups}
-              </p>{" "}
-            </div>
+            // Shared empty frame: reui isometric 3D stack with the rollback
+            // tree glyph (auto-resolved from the path).
+            <EmptyState title={t.noBackups} />
           ) : (
             backups.map((backup) => (
               <div

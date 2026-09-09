@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
@@ -24,6 +24,16 @@ const STEPS = [
   { id: 4, label: "النقاط",      labelEn: "Points" },
   { id: 5, label: "المميزات",    labelEn: "Features" },
 ];
+
+// Directional step slide: the content travels toward the step you clicked —
+// forward → new step glides in from the leading edge, back → reverses.
+// The sign is mirrored in RTL so the motion always matches the visual order
+// of the steps bar (step 1 sits rightmost in Arabic).
+const stepVariants = {
+  enter: (d: number) => ({ opacity: 0, x: 26 * d }),
+  center: { opacity: 1, x: 0 },
+  exit: (d: number) => ({ opacity: 0, x: -26 * d }),
+};
 
 const TICKET_PLACEHOLDERS = [
   { value: "{user}", descAr: "منشن العضو فاتح التذكرة", descEn: "Mentions the ticket creator" },
@@ -124,6 +134,15 @@ export default function TicketPanel({
 
   const [config, setConfig] = useState<any>(initConfig);
   const [step, setStep] = useState(initialStep);
+  // Direction of the last step change, derived during render so EVERY
+  // setStep path (stepper click, footer prev/next, programmatic) animates.
+  const stepDirRef = useRef(1);
+  const prevStepRef = useRef(initialStep);
+  if (prevStepRef.current !== step) {
+    stepDirRef.current = step > prevStepRef.current ? 1 : -1;
+    prevStepRef.current = step;
+  }
+  const stepDir = stepDirRef.current * (isAr ? -1 : 1);
   const [isSaving, setIsSaving] = useState(false);
   const [draftRestored, setDraftRestored] = useState(isDraftRestore);
   const [autoSaveLabel, setAutoSaveLabel] = useState<string | null>(null);
@@ -310,28 +329,48 @@ export default function TicketPanel({
         </div>
         <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto space-y-10">
 
-          {/* Step Tabs */}
+          {/* Step Tabs — monochrome segmented bar with a sliding pill that
+              glides toward whichever step you click */}
           <div className="flex gap-1 p-1 rounded-2xl" style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.04)", border: `1px solid ${colors.border}` }}>
             {STEPS.map(s => (
               <button
                 key={s.id}
                 onClick={() => setStep(s.id)}
-                className="flex-1 py-2 text-[10px] font-semibold rounded-xl transition-all"
-                style={step === s.id
-                  ? { background: colors.text, color: colors.bg }
-                  : step > s.id
-                  ? { color: "#4ade80" }
-                  : { color: colors.sub }
-                }
+                className="relative flex-1 py-2 text-[10px] font-semibold rounded-xl"
               >
-                {isAr ? s.label : s.labelEn}
+                {step === s.id && (
+                  <motion.span
+                    layoutId="ticket-step-pill"
+                    className="absolute inset-0 rounded-xl"
+                    style={{
+                      background: colors.text,
+                      boxShadow: isDark ? "0 2px 10px rgba(0,0,0,0.35)" : "0 2px 10px rgba(0,0,0,0.12)",
+                    }}
+                    transition={{ type: "spring", stiffness: 480, damping: 42 }}
+                  />
+                )}
+                <span
+                  className="relative z-10 transition-colors duration-200"
+                  style={{ color: step === s.id ? colors.bg : step > s.id ? colors.text : colors.sub }}
+                >
+                  {isAr ? s.label : s.labelEn}
+                </span>
               </button>
             ))}
           </div>
 
-          {/* Steps Content */}
-          <AnimatePresence mode="wait">
-            <motion.div key={step} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }} className="space-y-4">
+          {/* Steps Content — slides toward the direction of travel */}
+          <AnimatePresence mode="wait" custom={stepDir}>
+            <motion.div
+              key={step}
+              custom={stepDir}
+              variants={stepVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+              className="space-y-4"
+            >
 
               {/* ── STEP 1: Appearance ── */}
               {step === 1 && (

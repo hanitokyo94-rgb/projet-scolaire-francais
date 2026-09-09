@@ -1,13 +1,11 @@
 import { useParams } from "wouter";
 import { Plus } from "lucide-react";
-import { Calendar } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useTranslation } from "@/hooks/use-translation";
 import { useGuildData } from "@/hooks/useGuildData";
-import { PageShell, PageHeader } from "@/components/dashboard";
+import { PageShell, PageHeader, EmptyState } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
-import { Card } from "../Welcome/components/UI";
 import { useScheduler } from "./hooks/useScheduler";
 import { TaskEditor } from "./components/TaskEditor";
 import { TaskItem } from "./components/TaskItem";
@@ -60,23 +58,12 @@ export default function SchedulerPage() {
         {" "}
         {/* Task list */}{" "}
         {tasks.length === 0 ? (
-          <Card>
-            {" "}
-            <div className="py-14 text-center">
-              {" "}
-              <Calendar
-                className="w-10 h-10 mx-auto mb-3 opacity-30"
-                style={{ color: colors.sub }}
-              />{" "}
-              <p className="text-sm font-medium">
-                {t("no_scheduled_tasks_yet")}
-              </p>{" "}
-              <p className="text-xs mt-1" style={{ color: colors.sub }}>
-                {" "}
-                {t("create_one_or_ask")}{" "}
-              </p>{" "}
-            </div>{" "}
-          </Card>
+          // Shared empty frame: reui isometric 3D stack with the scheduler
+          // calendar glyph (auto-resolved from the path).
+          <EmptyState
+            title={t("no_scheduled_tasks_yet")}
+            description={t("create_one_or_ask")}
+          />
         ) : (
           <div className="space-y-3">
             {" "}

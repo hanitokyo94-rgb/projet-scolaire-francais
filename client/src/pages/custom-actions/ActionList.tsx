@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { Zap } from "@/components/ui/glass-icons";
+import { EmptyState } from "@/components/dashboard";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 export default function ActionList({
@@ -25,20 +26,13 @@ export default function ActionList({
   };
   const subColor = { color: colors.sub };
   if (panels.length === 0) {
+    // Shared empty frame: reui isometric 3D stack carrying the Custom Actions
+    // sidebar glyph (auto-resolved from the current path).
     return (
-      <div
-        className="text-center py-24 rounded-3xl"
-        style={{ border: `1px solid ${colors.border}` }}
-      >
-        {" "}
-        <Zap className="w-10 h-10 mx-auto mb-3" style={subColor} />{" "}
-        <p className="text-sm" style={subColor}>
-          {t("no_actions_yet")}
-        </p>{" "}
-        <p className="text-xs mt-1" style={subColor}>
-          {t("create_your_first_custom")}
-        </p>{" "}
-      </div>
+      <EmptyState
+        title={t("no_actions_yet")}
+        description={t("create_your_first_custom")}
+      />
     );
   }
   return (
