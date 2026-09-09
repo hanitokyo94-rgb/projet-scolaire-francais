@@ -46,7 +46,7 @@ export const PlansContent = () => (
           className="grid grid-cols-3 px-4 py-3 text-sm"
           style={{
             borderTop: `1px solid ${GRAY_CARD}`,
-            background: i % 2 === 0 ? "white" : `${BG}`,
+            background: i % 2 === 0 ? "var(--docs-card)" : `${BG}`,
           }}
         >
           {" "}
@@ -274,7 +274,7 @@ export const ActivateProContent = () => (
             <p className="font-bold text-sm mb-0.5" style={{ color: DARK }}>
               {step.title}
             </p>{" "}
-            <p className="text-xs" style={{ color: `${DARK}80` }}>
+            <p className="text-xs" style={{ color: "var(--docs-sub)" }}>
               {step.desc}
             </p>{" "}
           </div>{" "}

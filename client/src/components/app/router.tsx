@@ -33,7 +33,7 @@ const TwitchNotification = lazy(() => import("@/pages/notifications/twitch"));
 const KickNotification = lazy(() => import("@/pages/notifications/kick"));
 const LoginPage = lazy(() => import("@/pages/Login"));
 const PricingPage = lazy(() => import("@/pages/Pricing"));
-// const DocsPage = lazy(() => import("@/pages/Docs"));
+const DocsPage = lazy(() => import("@/pages/Docs"));
 const AuthCallback = lazy(() => import("@/pages/AuthCallback"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 const AdminPanelPage = lazy(() => import("@/pages/AdminPanel"));
@@ -48,6 +48,14 @@ export function AppRouter() {
         <Route path="/" component={LoginPage} />{" "}
         <Route path="/home" component={LoginPage} />{" "}
         <Route path="/pricing" component={PricingPage} />{" "}
+        <Route path="/docs">
+          {" "}
+          <DocsPage />{" "}
+        </Route>{" "}
+        <Route path="/docs/:docId">
+          {" "}
+          <DocsPage />{" "}
+        </Route>{" "}
         <Route path="/api/auth/discord/callback" component={AuthCallback} />{" "}
         <Route path="/dashboard">
           {" "}

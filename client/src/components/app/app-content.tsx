@@ -337,7 +337,10 @@ export function AppContent() {
   const isLoginPage = location === "/" || location === "/home";
   const isPricingPage = location === "/pricing";
   const isAuthPage = location.startsWith("/api/auth");
-  if (isLoginPage || isPricingPage || isAuthPage) {
+  // Docs is a standalone Mintlify-style page with its own navbar/sidebar —
+  // it must NOT mount inside the dashboard shell (own window scrolling).
+  const isDocsPage = location === "/docs" || location.startsWith("/docs/");
+  if (isLoginPage || isPricingPage || isAuthPage || isDocsPage) {
     return <AppRouter />;
   }
   return (

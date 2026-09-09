@@ -1,396 +1,607 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation, useParams, Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ChevronRight, ChevronLeft, ArrowRight, ArrowLeft } from "lucide-react";
-import { Search } from "@/components/ui/glass-icons";
+import {
+  Menu,
+  X,
+  ChevronRight,
+  ChevronLeft,
+  ChevronDown,
+  ArrowRight,
+  ArrowLeft,
+  Sun,
+  Moon,
+  Search,
+  ThumbsUp,
+  ThumbsDown,
+} from "lucide-react";
 import droxLogo from "../drox.png";
-import { ORANGE, DARK, BG, GRAY_CARD, NAV, ALL_SECTIONS } from "./constants";
+import {
+  DARK,
+  BG,
+  NAV,
+  ALL_SECTIONS,
+  DOCS_LIGHT,
+  DOCS_DARK,
+  paletteVars,
+} from "./constants";
 import { CONTENT } from "./content";
-import { Para } from "./components/UI";
+import { DocsUIProvider } from "./components/UI";
+import { SearchPalette } from "./components/SearchPalette";
+
+/* ── Drox Docs — Mintlify-style rebuild ──────────────────────────────
+   Top navbar with ⌘K palette + theme toggle · collapsible sidebar groups ·
+   centered prose column · right "On this page" TOC with scroll-spy ·
+   helpfulness row · prev/next cards · light + dark · RTL aware. */
+
+interface TocItem {
+  id: string;
+  text: string;
+}
+
 export default function DocsPage() {
   const params = useParams<{ docId?: string }>();
   const [, navigate] = useLocation();
   const [activeId, setActiveId] = useState(params.docId || "intro");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [search, setSearch] = useState("");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
+  const [toc, setToc] = useState<TocItem[]>([]);
+  const [activeTocId, setActiveTocId] = useState<string | null>(null);
+  const [helpful, setHelpful] = useState<"yes" | "no" | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [lang, setLang] = useState(
-    () => localStorage.getItem("ui-lang") || "en",
-  );
+
+  const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
   const isAr = lang === "ar";
+  const [isDark, setIsDark] = useState(
+    () => localStorage.getItem("app-theme") !== "light",
+  );
   const ForwardIcon = isAr ? ArrowLeft : ArrowRight;
   const ChevronFwd = isAr ? ChevronLeft : ChevronRight;
   const ChevronBack = isAr ? ChevronRight : ChevronLeft;
+
+  /* Language + theme sync (docs is a standalone page outside the shell). */
   useEffect(() => {
-    const handler = () => {
-      const currentLang = localStorage.getItem("ui-lang") || "en";
-      setLang(currentLang);
+    const langHandler = () =>
+      setLang(localStorage.getItem("ui-lang") || "en");
+    const themeHandler = (e: Event) =>
+      setIsDark((e as CustomEvent).detail?.theme !== "light");
+    window.addEventListener("lang-change", langHandler);
+    window.addEventListener("app-theme-change", themeHandler);
+    return () => {
+      window.removeEventListener("lang-change", langHandler);
+      window.removeEventListener("app-theme-change", themeHandler);
     };
-    window.addEventListener("lang-change", handler);
-    return () => window.removeEventListener("lang-change", handler);
   }, []);
+
+  const toggleTheme = () => {
+    const next = isDark ? "light" : "dark";
+    localStorage.setItem("app-theme", next);
+    if (next === "dark")
+      document.documentElement.setAttribute("data-app-theme", "dark");
+    else document.documentElement.removeAttribute("data-app-theme");
+    window.dispatchEvent(
+      new CustomEvent("app-theme-change", { detail: { theme: next } }),
+    );
+    setIsDark(next === "dark");
+  };
+
+  /* ⌘K / Ctrl+K opens the palette. */
+  useEffect(() => {
+    const fn = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", fn);
+    return () => window.removeEventListener("keydown", fn);
+  }, []);
+
   useEffect(() => {
     if (params.docId) setActiveId(params.docId);
   }, [params.docId]);
+
+  /* Unknown slug → bounce to the intro page. */
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", fn, { passive: true });
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
+    if (!ALL_SECTIONS.some((s) => s.id === activeId)) {
+      setActiveId("intro");
+      navigate("/docs/intro", { replace: true });
+    }
+  }, [activeId, navigate]);
+
   const activeSection = ALL_SECTIONS.find((s) => s.id === activeId);
-  const activeCategory = NAV.find((c) =>
-    c.sections.some((s) => s.id === activeId),
-  );
-  const filteredNav = search
-    ? NAV.map((cat) => ({
-        ...cat,
-        sections: cat.sections.filter((s) => s.title.includes(search)),
-      })).filter((cat) => cat.sections.length > 0)
-    : NAV;
+  const activeCategory = NAV.find((c) => c.sections.some((s) => s.id === activeId));
+
+  /* Auto-expand the group that owns the active page. */
+  useEffect(() => {
+    if (activeCategory && closedGroups[activeCategory.label]) {
+      setClosedGroups((g) => ({ ...g, [activeCategory.label]: false }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId]);
+
   function goTo(id: string) {
     setActiveId(id);
     navigate(`/docs/${id}`);
     setMobileMenuOpen(false);
-    contentRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    setHelpful(null);
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }
-  const currentContent = CONTENT[activeId];
+
+  /* Build the right-hand TOC from the rendered h2 markers. The content
+     swap runs inside AnimatePresence mode="wait" (~250ms exit), so wait
+     for the new subtree before querying. */
+  useEffect(() => {
+    setToc([]);
+    setActiveTocId(null);
+    const t = window.setTimeout(() => {
+      const headings = contentRef.current?.querySelectorAll<HTMLElement>(
+        "h2[data-doc-toc]",
+      );
+      if (!headings) return;
+      setToc(
+        [...headings].map((h) => ({ id: h.id, text: h.textContent || "" })),
+      );
+    }, 340);
+    return () => window.clearTimeout(t);
+  }, [activeId]);
+
+  /* Scroll-spy: the last heading above the top offset wins. */
+  useEffect(() => {
+    if (toc.length === 0) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        let current: string | null = null;
+        for (const h of toc) {
+          const el = document.getElementById(h.id);
+          if (el && el.getBoundingClientRect().top <= 128) current = h.id;
+        }
+        // At (or near) max scroll the last heading can never cross the top
+        // threshold — light it up anyway, like Mintlify does.
+        const doc = document.documentElement;
+        if (
+          window.innerHeight + window.scrollY >=
+          doc.scrollHeight - 4
+        ) {
+          current = toc[toc.length - 1].id;
+        }
+        setActiveTocId(current);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [toc]);
+
+  const scrollToHeading = useCallback((id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  const palette = isDark ? DOCS_DARK : DOCS_LIGHT;
+
+  const SidebarBody = (
+    <div className="space-y-5">
+      {NAV.map((cat) => {
+        const collapsed = !!closedGroups[cat.label];
+        return (
+          <div key={cat.label}>
+            <button
+              onClick={() =>
+                setClosedGroups((g) => ({ ...g, [cat.label]: !g[cat.label] }))
+              }
+              className="w-full flex items-center justify-between px-2 mb-1.5 group"
+            >
+              <span
+                className="text-[11px] font-bold uppercase tracking-widest"
+                style={{ color: "var(--docs-sub)" }}
+              >
+                {cat.label}
+              </span>
+              <ChevronDown
+                className="w-3.5 h-3.5 transition-transform duration-200"
+                style={{
+                  color: "var(--docs-sub)",
+                  transform: collapsed ? "rotate(-90deg)" : "rotate(0deg)",
+                }}
+              />
+            </button>
+            <AnimatePresence initial={false}>
+              {!collapsed && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="space-y-0.5 pb-1">
+                    {cat.sections.map((section) => {
+                      const Icon = section.icon;
+                      const isActive = activeId === section.id;
+                      return (
+                        <button
+                          key={section.id}
+                          onClick={() => goTo(section.id)}
+                          className="w-full flex items-center gap-2.5 px-3 py-[7px] rounded-lg text-[13.5px] transition-colors duration-150"
+                          style={{
+                            background: isActive ? "var(--docs-accent-soft)" : "transparent",
+                            color: isActive ? "var(--docs-accent)" : "var(--docs-sub)",
+                            fontWeight: isActive ? 600 : 400,
+                          }}
+                          onMouseEnter={(e) => {
+                            if (!isActive) e.currentTarget.style.background = "var(--docs-hover)";
+                          }}
+                          onMouseLeave={(e) => {
+                            if (!isActive) e.currentTarget.style.background = "transparent";
+                          }}
+                        >
+                          <Icon
+                            className="w-4 h-4 flex-shrink-0"
+                            style={{ color: isActive ? "var(--docs-accent)" : "var(--docs-sub)" }}
+                          />
+                          <span className="truncate">{section.title}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const idx = ALL_SECTIONS.findIndex((s) => s.id === activeId);
+  const prev = idx > 0 ? ALL_SECTIONS[idx - 1] : null;
+  const next = idx >= 0 && idx < ALL_SECTIONS.length - 1 ? ALL_SECTIONS[idx + 1] : null;
+
   return (
     <div
       dir={isAr ? "rtl" : "ltr"}
       style={{
+        ...paletteVars(palette),
         background: BG,
         color: DARK,
         fontFamily: "system-ui, -apple-system, sans-serif",
       }}
       className="min-h-screen flex flex-col"
     >
-      {" "}
       {/* ── Navbar ── */}
       <header
-        className="sticky top-0 z-50 transition-all duration-300"
+        className="sticky top-0 z-50"
         style={{
-          background: scrolled ? "rgba(22,22,22,0.92)" : BG,
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          borderBottom: "1px solid rgba(255,255,255,0.08)",
+          background: "var(--docs-header-bg)",
+          backdropFilter: "blur(18px) saturate(1.4)",
+          WebkitBackdropFilter: "blur(18px) saturate(1.4)",
+          borderBottom: "1px solid var(--docs-border)",
         }}
       >
-        <div className="max-w-7xl mx-auto px-5 h-14 flex items-center gap-4">
+        <div className="max-w-[1440px] mx-auto px-5 h-16 flex items-center gap-3">
           <Link href="/">
             <div className="flex items-center gap-2.5 cursor-pointer">
-              <svg width="24" height="24" viewBox="0 0 66 62" fill="none">
-                <line x1="33" y1="1" x2="33" y2="61" stroke="#ffffff" strokeWidth="5" strokeLinecap="square" />
-                <line x1="3" y1="31" x2="63" y2="31" stroke="#ffffff" strokeWidth="5" strokeLinecap="square" />
-                <line x1="11.8" y1="9.8" x2="54.2" y2="52.2" stroke="#ffffff" strokeWidth="5" strokeLinecap="square" />
-                <line x1="54.2" y1="9.8" x2="11.8" y2="52.2" stroke="#ffffff" strokeWidth="5" strokeLinecap="square" />
-              </svg>
+              <img
+                src={droxLogo}
+                alt="Drox"
+                className="w-7 h-7 rounded-lg object-cover"
+              />
               <span
-                className="font-bold text-base tracking-tight hidden sm:block"
+                className="font-bold text-[15px] tracking-tight"
                 style={{ color: DARK }}
               >
-                ORBIT
+                Drox
+              </span>
+              <span
+                className="text-xs font-semibold px-2 py-0.5 rounded-md border"
+                style={{ color: "var(--docs-sub)", borderColor: "var(--docs-border)" }}
+              >
+                Docs
               </span>
             </div>
           </Link>
-          <div
-            className="w-px h-4 mx-1"
-            style={{ background: "rgba(255,255,255,0.15)" }}
-          />
-          <span
-            className="font-semibold text-sm"
-            style={{ color: "rgba(255,255,255,0.6)" }}
-          >
-            Docs
-          </span>
           <div className="flex-1" />
-          <Link href="/pricing">
-            <span className="text-sm cursor-pointer hover:text-white transition-colors" style={{ color: "rgba(255,255,255,0.6)" }}>
-              الأسعار / Pricing
-            </span>
-          </Link>
-          <div
-            className="hidden md:flex items-center gap-2 rounded-full px-3 py-1.5"
+          {/* ⌘K search pill */}
+          <button
+            onClick={() => setPaletteOpen(true)}
+            className="hidden md:flex items-center gap-2.5 rounded-lg px-3 h-9 text-sm transition-colors hover:border-[var(--docs-accent)]"
             style={{
-              background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.1)",
+              border: "1px solid var(--docs-border)",
+              color: "var(--docs-sub)",
+              background: "var(--docs-card)",
+              minWidth: 200,
             }}
           >
-            <Search
-              className="w-3.5 h-3.5"
-              style={{ color: "rgba(255,255,255,0.4)" }}
-            />
-            <input
-              placeholder={isAr ? "ابحث في المستندات..." : "Search docs..."}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="bg-transparent text-sm outline-none w-44"
-              style={{ color: DARK }}
-            />
-          </div>
+            <Search className="w-3.5 h-3.5" />
+            <span className="flex-1 text-start">
+              {isAr ? "ابحث في المستندات..." : "Search docs..."}
+            </span>
+            <kbd
+              className="text-[10px] px-1.5 py-0.5 rounded-md border font-sans"
+              style={{ borderColor: "var(--docs-border)" }}
+            >
+              ⌘K
+            </kbd>
+          </button>
+          <button
+            onClick={() => setPaletteOpen(true)}
+            aria-label="Search"
+            className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center"
+            style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
+          >
+            <Search className="w-4 h-4" />
+          </button>
+          {/* theme toggle */}
+          <button
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
+            style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+          <Link href="/pricing">
+            <span
+              className="hidden sm:block text-sm cursor-pointer transition-colors hover:opacity-100 px-2"
+              style={{ color: "var(--docs-sub)", opacity: 0.9 }}
+            >
+              {isAr ? "الأسعار" : "Pricing"}
+            </span>
+          </Link>
           <Link href="/">
             <button
-              className="hidden sm:flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-all hover:opacity-90"
-              style={{ background: "#ffffff", color: "#161616" }}
+              className="hidden sm:flex items-center gap-1.5 px-4 h-9 rounded-lg text-sm font-semibold transition-all hover:opacity-90"
+              style={{ background: "var(--docs-accent)", color: "#FFFFFF" }}
             >
-              ابدأ مجاناً <ForwardIcon className="w-3.5 h-3.5" />
+              {isAr ? "ابدأ مجاناً" : "Get started"} <ForwardIcon className="w-3.5 h-3.5" />
             </button>
           </Link>
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center"
+            className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center"
             style={{
-              background: mobileMenuOpen ? "#ffffff" : "rgba(255,255,255,0.08)",
-              color: mobileMenuOpen ? "#161616" : "#ffffff",
+              border: "1px solid var(--docs-border)",
+              color: "var(--docs-text)",
             }}
           >
-            {mobileMenuOpen ? (
-              <X className="w-4 h-4" />
-            ) : (
-              <Menu className="w-4 h-4" />
-            )}
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </header>
-      <div className="flex flex-1 max-w-7xl mx-auto w-full">
-        {/* ── Sidebar Desktop ── */}
+
+      <div className="flex flex-1 max-w-[1440px] mx-auto w-full">
+        {/* ── Sidebar (desktop) ── */}
         <aside
-          className="hidden lg:block w-64 flex-shrink-0 sticky top-14 h-[calc(100vh-56px)] overflow-y-auto py-8 px-4"
-          style={{
-            borderRight: isAr ? "none" : "1px solid rgba(255,255,255,0.08)",
-            borderLeft: isAr ? "1px solid rgba(255,255,255,0.08)" : "none",
-          }}
+          className="hidden lg:block w-[248px] flex-shrink-0 sticky top-16 h-[calc(100vh-64px)] overflow-y-auto py-8 px-4"
+          style={{ borderInlineEnd: "1px solid var(--docs-border)" }}
         >
-          {" "}
-          <div className="space-y-6">
-            {" "}
-            {filteredNav.map((cat) => (
-              <div key={cat.label}>
-                {" "}
-                <p
-                  className="text-[10px] font-bold uppercase tracking-widest mb-2 px-2"
-                  style={{ color: `${DARK}40` }}
-                >
-                  {" "}
-                  {cat.label}{" "}
-                </p>{" "}
-                <div className="space-y-0.5">
-                  {" "}
-                  {cat.sections.map((section) => {
-                    const Icon = section.icon;
-                    const isActive = activeId === section.id;
-                    return (
-                      <button
-                        key={section.id}
-                        onClick={() => goTo(section.id)}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-all ${isAr ? "text-right" : "text-left"}`}
-                        style={{
-                          background: isActive
-                            ? "linear-gradient(135deg, rgba(253, 134, 219, 0.16) 0%, rgba(255, 197, 220, 0.06) 100%)"
-                            : "transparent",
-                          color: isActive ? "#ffffff" : "rgba(255, 255, 255, 0.65)",
-                          border: isActive
-                            ? "1px solid rgba(253, 134, 219, 0.35)"
-                            : "1px solid transparent",
-                          fontWeight: isActive ? 600 : 400,
-                        }}
-                      >
-                        <Icon
-                          className="w-3.5 h-3.5 flex-shrink-0"
-                          style={{
-                            color: isActive
-                              ? "#fd86db"
-                              : section.color || "rgba(255, 255, 255, 0.4)",
-                          }}
-                        />
-                        {section.title}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
+          {SidebarBody}
         </aside>
-        {/* ── Mobile Menu ── */}
+
+        {/* ── Mobile drawer ── */}
         <AnimatePresence>
           {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 top-14 z-40 lg:hidden overflow-y-auto py-6 px-4"
-              style={{ background: "#161616" }}
-            >
-              <div
-                className="mb-4 flex items-center gap-2 rounded-full px-3 py-2"
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="fixed inset-0 z-[60] lg:hidden"
+                style={{ background: "rgba(0,0,0,0.44)" }}
+                onClick={() => setMobileMenuOpen(false)}
+              />
+              <motion.div
+                initial={{ x: isAr ? 300 : -300 }}
+                animate={{ x: 0 }}
+                exit={{ x: isAr ? 300 : -300 }}
+                transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+                className="fixed inset-y-0 start-0 z-[61] lg:hidden w-[288px] overflow-y-auto py-6 px-4"
                 style={{
-                  background: "rgba(255, 255, 255, 0.05)",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
+                  background: "var(--docs-bg)",
+                  borderInlineEnd: "1px solid var(--docs-border)",
                 }}
               >
-                <Search
-                  className="w-3.5 h-3.5"
-                  style={{ color: "rgba(255, 255, 255, 0.4)" }}
-                />
-                <input
-                  placeholder={isAr ? "ابحث..." : "Search..."}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="bg-transparent text-sm outline-none flex-1"
-                  style={{ color: DARK }}
-                />
-              </div>
-              {filteredNav.map((cat) => (
-                <div key={cat.label} className="mb-5">
-                  <p
-                    className="text-[10px] font-bold uppercase tracking-widest mb-2 px-2"
-                    style={{ color: "rgba(255, 255, 255, 0.4)" }}
+                <div className="flex items-center justify-between mb-5 px-2">
+                  <img src={droxLogo} alt="Drox" className="w-7 h-7 rounded-lg object-cover" />
+                  <button
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center"
+                    style={{ border: "1px solid var(--docs-border)", color: "var(--docs-text)" }}
                   >
-                    {cat.label}
-                  </p>
-                  {cat.sections.map((section) => {
-                    const Icon = section.icon;
-                    const isActive = activeId === section.id;
-                    return (
-                      <button
-                        key={section.id}
-                        onClick={() => goTo(section.id)}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm mb-1 transition-all"
-                        style={{
-                          background: isActive
-                            ? "linear-gradient(135deg, rgba(253, 134, 219, 0.2) 0%, rgba(255, 197, 220, 0.08) 100%)"
-                            : "rgba(255, 255, 255, 0.03)",
-                          color: isActive ? "#ffffff" : "rgba(255, 255, 255, 0.75)",
-                          border: isActive
-                            ? "1px solid rgba(253, 134, 219, 0.35)"
-                            : "1px solid rgba(255, 255, 255, 0.05)",
-                          fontWeight: isActive ? 600 : 400,
-                        }}
-                      >
-                        <Icon
-                          className="w-4 h-4 flex-shrink-0"
-                          style={{
-                            color: isActive
-                              ? "#fd86db"
-                              : section.color || "rgba(255, 255, 255, 0.4)",
-                          }}
-                        />
-                        {section.title}
-                      </button>
-                    );
-                  })}
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-              ))}
-            </motion.div>
-          )}{" "}
-        </AnimatePresence>{" "}
-        {/* ── Content ── */}{" "}
-        <main
-          ref={contentRef}
-          className="flex-1 min-w-0 py-10 px-6 lg:px-12 max-w-3xl"
-        >
-          {" "}
-          {/* Breadcrumb */}{" "}
-          <div
-            className="flex items-center gap-1.5 text-xs mb-8"
-            style={{ color: `${DARK}50` }}
-          >
-            {" "}
-            <Link href="/docs" onClick={() => goTo("intro")}>
-              {" "}
-              <span className="hover:opacity-100 cursor-pointer transition-opacity">
-                Docs
-              </span>{" "}
-            </Link>{" "}
-            <ChevronFwd className="w-3 h-3" />{" "}
-            <span style={{ color: `${DARK}60` }}>{activeCategory?.label}</span>{" "}
-            <ChevronFwd className="w-3 h-3" />{" "}
-            <span style={{ color: DARK, fontWeight: 600 }}>
-              {activeSection?.title}
-            </span>{" "}
-          </div>{" "}
-          {/* Page header */}
-          <div
-            className="mb-10 pb-8"
-            style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.08)" }}
-          >
-            <div className="flex items-center gap-3 mb-3">
-              {activeSection && (
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: `${activeSection.color || ORANGE}20` }}
-                >
-                  <activeSection.icon
-                    className="w-5 h-5"
-                    style={{ color: activeSection.color || ORANGE }}
-                  />
-                </div>
-              )}
+                {SidebarBody}
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+
+        {/* ── Content ── */}
+        <main className="flex-1 min-w-0 flex justify-center">
+          <div className="w-full max-w-[768px] px-6 lg:px-10 py-10">
+            {/* Breadcrumb */}
+            <div
+              className="flex items-center gap-1.5 text-xs mb-7 flex-wrap"
+              style={{ color: "var(--docs-sub)" }}
+            >
+              <Link href="/docs" onClick={() => goTo("intro")}>
+                <span className="cursor-pointer transition-colors hover:text-[var(--docs-accent)]">
+                  {isAr ? "المستندات" : "Docs"}
+                </span>
+              </Link>
+              <ChevronFwd className="w-3 h-3" />
+              <span>{activeCategory?.label}</span>
+              <ChevronFwd className="w-3 h-3" />
+              <span style={{ color: "var(--docs-text)", fontWeight: 600 }}>
+                {activeSection?.title}
+              </span>
+            </div>
+
+            {/* Page header */}
+            <div
+              className="mb-9 pb-7"
+              style={{ borderBottom: "1px solid var(--docs-border)" }}
+            >
               <h1
-                className="text-3xl font-bold"
-                style={{ letterSpacing: "-0.5px", color: DARK }}
+                className="text-[30px] font-bold leading-tight"
+                style={{ letterSpacing: "-0.6px", color: DARK }}
               >
                 {activeSection?.title}
               </h1>
             </div>
-          </div>
-          {/* Content */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeId}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25 }}
+
+            {/* Content */}
+            <div ref={contentRef}>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeId}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                >
+                  <DocsUIProvider isAr={isAr} isDark={isDark}>
+                    {CONTENT[activeId] || (
+                      <p className="text-sm" style={{ color: "var(--docs-sub)" }}>
+                        {isAr
+                          ? "هذا المستند قيد الإعداد. تحقق مرة أخرى قريباً."
+                          : "This page is being prepared. Check back soon."}
+                      </p>
+                    )}
+                  </DocsUIProvider>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Feedback */}
+            <div
+              className="flex items-center gap-3 mt-14 pt-6 flex-wrap"
+              style={{ borderTop: "1px solid var(--docs-border)" }}
             >
-              {currentContent || (
-                <Para>هذا المستند قيد الإعداد. تحقق مرة أخرى قريباً.</Para>
-              )}
-            </motion.div>
-          </AnimatePresence>
-          {/* Navigation between sections */}
-          <div
-            className="flex justify-between gap-4 mt-16 pt-8"
-            style={{ borderTop: "1px solid rgba(255, 255, 255, 0.08)" }}
-          >
-            {(() => {
-              const idx = ALL_SECTIONS.findIndex((s) => s.id === activeId);
-              const prev = ALL_SECTIONS[idx - 1];
-              const next = ALL_SECTIONS[idx + 1];
-              return (
+              {helpful === null ? (
                 <>
-                  {prev ? (
-                    <button
-                      onClick={() => goTo(prev.id)}
-                      className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-medium transition-all hover:opacity-90"
-                      style={{
-                        background: "rgba(255, 255, 255, 0.05)",
-                        border: "1px solid rgba(255, 255, 255, 0.1)",
-                        color: "#ffffff",
-                      }}
-                    >
-                      <ChevronBack className="w-4 h-4" /> {prev.title}
-                    </button>
-                  ) : (
-                    <div />
-                  )}
-                  {next && (
-                    <button
-                      onClick={() => goTo(next.id)}
-                      className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold transition-all hover:opacity-90"
-                      style={{ background: "#ffffff", color: "#161616" }}
-                    >
-                      {next.title} <ChevronFwd className="w-4 h-4" />
-                    </button>
-                  )}
+                  <span className="text-[13px]" style={{ color: "var(--docs-sub)" }}>
+                    {isAr ? "هل كانت هذه الصفحة مفيدة؟" : "Was this page helpful?"}
+                  </span>
+                  <button
+                    onClick={() => setHelpful("yes")}
+                    aria-label={isAr ? "نعم" : "Yes"}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
+                    style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
+                  >
+                    <ThumbsUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setHelpful("no")}
+                    aria-label={isAr ? "لا" : "No"}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
+                    style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
+                  >
+                    <ThumbsDown className="w-3.5 h-3.5" />
+                  </button>
                 </>
-              );
-            })()}
-          </div>{" "}
-        </main>{" "}
-      </div>{" "}
+              ) : (
+                <span className="text-[13px]" style={{ color: "var(--docs-accent)", fontWeight: 600 }}>
+                  {isAr ? "شكراً لردّك!" : "Thanks for your feedback!"}
+                </span>
+              )}
+            </div>
+
+            {/* Prev / Next */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+              {prev ? (
+                <button
+                  onClick={() => goTo(prev.id)}
+                  className="group rounded-xl p-4 text-start border transition-colors duration-200 hover:border-[var(--docs-accent)]"
+                  style={{ background: "var(--docs-card)", borderColor: "var(--docs-border)" }}
+                >
+                  <span
+                    className="flex items-center gap-1 text-[11px] mb-1"
+                    style={{ color: "var(--docs-sub)" }}
+                  >
+                    <ChevronBack className="w-3 h-3" />
+                    {isAr ? "السابق" : "Previous"}
+                  </span>
+                  <span className="block text-sm font-semibold" style={{ color: DARK }}>
+                    {prev.title}
+                  </span>
+                </button>
+              ) : (
+                <div />
+              )}
+              {next && (
+                <button
+                  onClick={() => goTo(next.id)}
+                  className="group rounded-xl p-4 text-end border transition-colors duration-200 hover:border-[var(--docs-accent)]"
+                  style={{ background: "var(--docs-card)", borderColor: "var(--docs-border)" }}
+                >
+                  <span
+                    className="flex items-center gap-1 text-[11px] mb-1 justify-end"
+                    style={{ color: "var(--docs-sub)" }}
+                  >
+                    {isAr ? "التالي" : "Next"}
+                    <ChevronFwd className="w-3 h-3" />
+                  </span>
+                  <span className="block text-sm font-semibold" style={{ color: DARK }}>
+                    {next.title}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        </main>
+
+        {/* ── Right TOC (wide screens) ── */}
+        {toc.length > 0 && (
+          <aside
+            className="hidden 2xl:block w-[236px] flex-shrink-0 sticky top-16 h-[calc(100vh-64px)] overflow-y-auto py-10 pe-6"
+          >
+            <p
+              className="text-[11px] font-bold uppercase tracking-widest mb-3"
+              style={{ color: "var(--docs-sub)" }}
+            >
+              {isAr ? "في هذه الصفحة" : "On this page"}
+            </p>
+            <div className="space-y-0.5" style={{ borderInlineStart: "1px solid var(--docs-border)" }}>
+              {toc.map((h) => {
+                const isActive = activeTocId === h.id;
+                return (
+                  <button
+                    key={h.id}
+                    onClick={() => scrollToHeading(h.id)}
+                    className="block w-full text-start text-[13px] leading-snug py-1.5 ps-3 transition-colors truncate"
+                    style={{
+                      color: isActive ? "var(--docs-accent)" : "var(--docs-sub)",
+                      fontWeight: isActive ? 600 : 400,
+                      borderInlineStart: `1px solid ${isActive ? "var(--docs-accent)" : "transparent"}`,
+                      marginTop: -1,
+                    }}
+                  >
+                    {h.text}
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        )}
+      </div>
+
+      {/* ⌘K palette */}
+      <SearchPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onSelect={goTo}
+        isAr={isAr}
+        isDark={isDark}
+      />
     </div>
   );
 }
