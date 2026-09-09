@@ -413,5 +413,7 @@ export function filterNavByPermissions(
 }
 
 export { BRAND, ORANGE, IconLogout };
+// Brand platform marks are re-used by the toast/SaveBar section-icon resolver.
+export { IconYouTube, IconTikTok, IconTwitch, IconKick };
 export { isLeafActive, isSectionActive, tabOf };
 export type { NavEntry };

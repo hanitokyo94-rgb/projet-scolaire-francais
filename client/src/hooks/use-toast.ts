@@ -16,6 +16,11 @@ type ToasterToast = ToastProps & {
   title?: React.ReactNode
   description?: React.ReactNode
   action?: ToastActionElement
+  /**
+   * Location captured the moment toast() fired — the iOS toast resolves the
+   * section glass icon from it ("icon of the section it was saved from").
+   */
+  sectionPath?: { pathname: string; search: string }
 }
 
 const actionTypes = {
@@ -157,6 +162,10 @@ function toast({ ...props }: Toast) {
     toast: {
       ...props,
       id,
+      sectionPath: {
+        pathname: window.location.pathname,
+        search: window.location.search,
+      },
       open: true,
       onOpenChange: (open) => {
         if (!open) dismiss()
