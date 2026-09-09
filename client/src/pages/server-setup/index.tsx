@@ -5,10 +5,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { ArrowRightLeft, CheckCircle2, Cpu, Globe, MessageSquare, SettingsIcon, ShieldOff, Zap } from "@/components/ui/glass-icons";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { UpgradeRequiredModal } from "@/components/dashboard";
@@ -146,7 +146,16 @@ export default function ServerSetup() {
   const currentPlanObj = allPlans.find((p: any) => p.code?.toLowerCase() === currentPlanCode);
   const allowedTierKeys: string[] = currentPlanObj?.features?.allowedModelTiers ||
     (currentPlanCode === "max" ? ["lite", "standard", "pro", "ultra"] : currentPlanCode === "pro" ? ["lite", "standard", "pro"] : ["lite"]);
-  const availableTiers = allTiers.filter((t: any) => allowedTierKeys.includes(t.tier));
+  const tierUnlocked = (tier: string) => allowedTierKeys.includes(tier);
+  // A tier the plan no longer supports (e.g. after a downgrade) cannot stay
+  // selected — fall back to Automatic once plans/tiers have loaded.
+  useEffect(() => {
+    if (tiersQuery.isPending || plansQuery.isPending) return;
+    if (cfg.preferredTier && cfg.preferredTier !== "auto" && !tierUnlocked(cfg.preferredTier)) {
+      patch({ preferredTier: "auto" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tiersQuery.isPending, plansQuery.isPending, currentPlanCode, cfg.preferredTier]);
   const persist = useCallback(
     async (c: ServerSetupConfig) => {
       if (!guildId) return;
@@ -381,20 +390,35 @@ export default function ServerSetup() {
               <SelectItem value="auto">
                 {tLocal.autoTier}
               </SelectItem>
-              {availableTiers.map((t: any) => (
-                <SelectItem key={t.tier} value={t.tier}>
-                  <span className="flex items-center gap-2">
-                    {tierIcons[t.tier] && (
-                      <img
-                        src={tierIcons[t.tier]}
-                        alt=""
-                        className="w-5 h-5 object-contain"
-                      />
-                    )}
-                    {t.label || t.tier.toUpperCase()} {isAr ? `(مضاعف الاستهلاك ×${t.multiplier})` : `(Multiplier ×${t.multiplier})`}
-                  </span>
-                </SelectItem>
-              ))}
+              {allTiers.map((t: any) => {
+                const unlocked = tierUnlocked(t.tier);
+                // Locks are monochrome and quiet: a small lock glyph plus the
+                // minimum plan that unlocks the tier (ultra needs MAX).
+                const requiredPlan = t.tier === "ultra" ? "MAX" : "PRO";
+                return (
+                  <SelectItem key={t.tier} value={t.tier} disabled={!unlocked}>
+                    <span className={`flex items-center gap-2 ${unlocked ? "" : "opacity-60"}`}>
+                      {tierIcons[t.tier] && (
+                        <img
+                          src={tierIcons[t.tier]}
+                          alt=""
+                          className="w-5 h-5 object-contain"
+                        />
+                      )}
+                      {t.label || t.tier.toUpperCase()} {isAr ? `(مضاعف الاستهلاك ×${t.multiplier})` : `(Multiplier ×${t.multiplier})`}
+                      {!unlocked && (
+                        <span
+                          className="inline-flex items-center gap-1 text-[11px] font-medium"
+                          style={{ color: colors.sub }}
+                        >
+                          <Lock className="w-3 h-3" />
+                          {requiredPlan}
+                        </span>
+                      )}
+                    </span>
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
 
