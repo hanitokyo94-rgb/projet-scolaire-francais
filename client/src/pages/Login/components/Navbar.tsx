@@ -40,15 +40,14 @@ export const Navbar = ({
           <a
             href="/"
             aria-label="Drox — الصفحة الرئيسية"
-            className="flex items-center gap-2 rounded-full px-1 py-1 text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="flex items-center rounded-full px-1 py-1 text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
             <img
               src={flytLogo}
               alt="Drox"
-              className="h-10 w-10 object-contain"
+              className="h-11 w-11 object-contain"
               referrerPolicy="no-referrer"
             />
-            <span className="hidden text-base font-bold tracking-tight sm:block">drox</span>
           </a>
 
           <div className="hidden items-center gap-6 md:flex">
@@ -66,7 +65,7 @@ export const Navbar = ({
 
           <div className="hidden items-center gap-2 md:flex">
             {isAuthenticated() ? (
-              <UserMenu navigate={navigate} align="end" />
+              <UserMenu navigate={navigate} />
             ) : (
               <>
                 <button

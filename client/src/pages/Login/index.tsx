@@ -495,7 +495,7 @@ export default function LoginPage() {
         {/* ── User avatar → glass menu (Dashboard/Pricing/Language/Theme) or Login Pill ── */}
         <div className="orbit-user-wrapper">
           {isAuthenticated() && user ? (
-            <UserMenu navigate={navigate} align="end" />
+            <UserMenu navigate={navigate} />
           ) : (
             <button
               className="orbit-pill"

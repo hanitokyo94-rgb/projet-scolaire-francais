@@ -383,7 +383,7 @@ export default function BlogPage() {
 
           <div>
             {isAuthenticated() ? (
-              <UserMenu navigate={(p) => navigate(p)} align="end" />
+              <UserMenu navigate={(p) => navigate(p)} />
             ) : (
               <a
                 href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"

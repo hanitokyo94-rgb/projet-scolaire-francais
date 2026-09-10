@@ -34,7 +34,6 @@ const plans = [
     ],
     cta: 'Start Free Trial',
     popular: false,
-    color: 'bg-white/[0.02] border-white/10 hover:border-white/20',
   },
   {
     name: 'Free',
@@ -53,7 +52,6 @@ const plans = [
     ],
     cta: 'Get Started Free',
     popular: false,
-    color: 'bg-white/[0.02] border-white/10 hover:border-white/20',
   },
   {
     name: 'Pro',
@@ -72,7 +70,6 @@ const plans = [
     ],
     cta: 'Upgrade to Pro',
     popular: true,
-    color: 'bg-gradient-to-b from-[#fd86db]/10 to-transparent border-[#fd86db]/50 shadow-[0_0_35px_rgba(253,134,219,0.15)] hover:border-[#fd86db]/80',
   },
   {
     name: 'Max',
@@ -91,7 +88,6 @@ const plans = [
     ],
     cta: 'Get Max',
     popular: false,
-    color: 'bg-white/[0.02] border-white/10 hover:border-white/20',
   },
   {
     name: 'Enterprise',
@@ -108,7 +104,6 @@ const plans = [
     ],
     cta: 'Contact Sales',
     popular: false,
-    color: 'bg-white/[0.02] border-white/10 hover:border-white/20',
   },
 ];
 
@@ -171,9 +166,9 @@ export default function PricingSectionStacked() {
   };
 
   return (
-    <div className="min-h-screen bg-[#161616] text-white selection:bg-[#fd86db] selection:text-[#161616]">
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
       {/* ── Top Navigation Bar ── */}
-      <header className="sticky top-0 z-50 bg-[#161616]/75 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-card-border/60 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <a
             href="/"
@@ -181,10 +176,13 @@ export default function PricingSectionStacked() {
               e.preventDefault();
               navigate('/');
             }}
-            className="flex items-center gap-3 transition-opacity hover:opacity-85"
+            className="flex items-center transition-opacity hover:opacity-85"
           >
-            <img src={droxBrandLogo} alt="Drox" className="h-10 w-10 object-contain" />
-            <span className="font-serif text-xl tracking-wider text-white">DROX</span>
+            <img
+              src={droxBrandLogo}
+              alt="Drox"
+              className="h-11 w-11 object-contain"
+            />
           </a>
 
           <nav className="hidden items-center gap-8 md:flex">
@@ -194,7 +192,7 @@ export default function PricingSectionStacked() {
                 e.preventDefault();
                 navigate('/');
               }}
-              className="text-sm text-white/60 transition-colors hover:text-white"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               Home
             </a>
@@ -202,7 +200,7 @@ export default function PricingSectionStacked() {
             <div className="relative" ref={resourcesDropdownRef}>
               <button
                 onClick={() => setResourcesDropdownOpen(!resourcesDropdownOpen)}
-                className="flex items-center gap-1 text-sm text-white/60 transition-colors hover:text-white"
+                className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 <span>Resources</span>
                 <ChevronDownIcon
@@ -214,7 +212,7 @@ export default function PricingSectionStacked() {
               </button>
 
               {resourcesDropdownOpen && (
-                <div className="absolute left-0 top-full mt-3 w-48 rounded-xl border border-white/12 bg-[#121216]/95 p-1.5 shadow-2xl backdrop-blur-xl">
+                <div className="absolute left-0 top-full mt-3 w-48 rounded-xl border border-popover-border bg-popover/95 p-1.5 shadow-xl backdrop-blur-xl">
                   <a
                     href="/blog"
                     onClick={(e) => {
@@ -222,7 +220,7 @@ export default function PricingSectionStacked() {
                       setResourcesDropdownOpen(false);
                       navigate('/blog');
                     }}
-                    className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-popover-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-popover-foreground"
                   >
                     <span>Blog</span>
                     <Newspaper className="h-3.5 w-3.5 opacity-60" />
@@ -231,7 +229,7 @@ export default function PricingSectionStacked() {
                     href="https://discord.gg"
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-popover-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-popover-foreground"
                     onClick={() => setResourcesDropdownOpen(false)}
                   >
                     <span>Docs</span>
@@ -241,7 +239,7 @@ export default function PricingSectionStacked() {
                     href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-popover-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-popover-foreground"
                     onClick={() => setResourcesDropdownOpen(false)}
                   >
                     <span>Add Bot</span>
@@ -251,14 +249,14 @@ export default function PricingSectionStacked() {
                     href="https://discord.gg"
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-popover-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-popover-foreground"
                     onClick={() => setResourcesDropdownOpen(false)}
                   >
                     <span>Team</span>
                     <Users className="h-3.5 w-3.5 opacity-60" />
                   </a>
                   <button
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs text-popover-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-popover-foreground"
                     onClick={() => {
                       setResourcesDropdownOpen(false);
                       if (isAuthenticated()) {
@@ -282,11 +280,11 @@ export default function PricingSectionStacked() {
 
           <div>
             {isAuthenticated() && user ? (
-              <UserMenu navigate={(p) => navigate(p)} align="end" />
+              <UserMenu navigate={(p) => navigate(p)} />
             ) : (
               <Button
                 onClick={() => handleCta('nav')}
-                className="rounded-full bg-white px-5 text-sm font-semibold text-[#161616] transition-all hover:bg-white/90 hover:scale-105"
+                className="rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-all hover:scale-105 hover:bg-primary/90"
               >
                 Login with Discord
               </Button>
@@ -322,8 +320,8 @@ export default function PricingSectionStacked() {
                 className={cn(
                   'relative flex flex-col rounded-2xl border bg-card p-7 shadow-sm transition-all duration-200 hover:-translate-y-1',
                   plan.popular
-                    ? 'border-primary/50 ring-1 ring-primary/20'
-                    : 'border-card-border hover:border-primary/30'
+                    ? 'border-primary/60 shadow-primary/10 ring-1 ring-primary/25'
+                    : 'border-card-border hover:border-primary/40'
                 )}
               >
                 {plan.popular && (
@@ -339,7 +337,7 @@ export default function PricingSectionStacked() {
                   </p>
                 </div>
 
-                <div className="mb-6 flex items-baseline gap-1 border-b border-border pb-6">
+                <div className="mb-6 flex items-baseline gap-1 border-b border-card-border pb-6">
                   <span className="font-mono text-4xl font-bold text-card-foreground">{plan.price}</span>
                   {plan.period && <span className="text-sm text-muted-foreground">{plan.period}</span>}
                 </div>
@@ -359,7 +357,7 @@ export default function PricingSectionStacked() {
                     'group w-full rounded-full py-5 text-sm font-semibold transition-all',
                     plan.popular
                       ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                      : 'border border-border bg-transparent text-foreground hover:bg-muted'
+                      : 'border border-card-border bg-transparent text-foreground hover:bg-muted'
                   )}
                 >
                   <span>{plan.cta}</span>
@@ -370,7 +368,7 @@ export default function PricingSectionStacked() {
           </div>
 
           {/* ── AI Credits Top-Up Section ── */}
-          <div className="mx-auto mt-20 max-w-5xl rounded-2xl border border-border bg-card p-8 md:p-10">
+          <div className="mx-auto mt-20 max-w-5xl rounded-2xl border border-card-border bg-card p-8 md:p-10">
             <div className="text-center">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
                 <ZapIcon className="h-4 w-4" />
@@ -392,7 +390,7 @@ export default function PricingSectionStacked() {
                     'flex flex-col justify-between rounded-xl border p-5 text-center transition-all',
                     pack.popular
                       ? 'border-primary/40 bg-primary/5'
-                      : 'border-border bg-background hover:border-primary/30'
+                      : 'border-card-border bg-background hover:border-primary/30'
                   )}
                 >
                   <div>
@@ -402,7 +400,7 @@ export default function PricingSectionStacked() {
                   </div>
                   <Button
                     onClick={() => handleCta('topup')}
-                    className="mt-6 w-full rounded-full border border-border bg-transparent text-xs font-semibold text-foreground hover:bg-muted"
+                    className="mt-6 w-full rounded-full border border-card-border bg-transparent text-xs font-semibold text-foreground hover:bg-muted"
                   >
                     Purchase Credits
                   </Button>
@@ -423,7 +421,7 @@ export default function PricingSectionStacked() {
                   <div
                     key={idx}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="cursor-pointer rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/30"
+                    className="cursor-pointer rounded-xl border border-card-border bg-card p-5 transition-colors hover:border-primary/30"
                   >
                     <div className="flex items-center justify-between gap-4 font-medium text-card-foreground">
                       <span>{faq.q}</span>
