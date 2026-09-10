@@ -513,3 +513,15 @@ textarea.ap-input {
    app's own theme tokens (bg-background / popover / muted) — no forced
    dark scope. The AiPromptInput portal menus ([data-ai-portal] wrappers
    rendered at document.body) inherit the same tokens naturally. */
+
+/* ── Agent chat: bare composer frame ──────────────────────────────────
+   The AiPromptInput frame floats above the transcript layer with NO
+   background / border / shadow. framer-motion writes box-shadow inline,
+   so !important is required to keep the frame clean in every state. */
+.agent-composer-bare [data-slot="ai-prompt-input"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

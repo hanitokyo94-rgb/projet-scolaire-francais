@@ -56,6 +56,19 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
   const agentChatTitle = agentChatId
     ? getAgentChat(agentChatId)?.title ?? null
     : null;
+  // The agent-chat page scrolls inside its own transcript container, not
+  // <main>, so it reports its up/down state through a window event. The
+  // header glass then behaves exactly like every other dashboard page:
+  // fully transparent at rest, soft glass while scrolling down.
+  const [agentScrollingDown, setAgentScrollingDown] = useState(false);
+  useEffect(() => {
+    const handler = (e: Event) =>
+      setAgentScrollingDown(!!(e as CustomEvent).detail?.down);
+    window.addEventListener("agent-chat-scroll", handler as EventListener);
+    return () =>
+      window.removeEventListener("agent-chat-scroll", handler as EventListener);
+  }, []);
+  const headerGlassDown = isAgentChat ? agentScrollingDown : scrollingDown;
   const handleAgentDelete = () => {
     if (!agentChatId) return;
     deleteAgentChat(agentChatId);
@@ -145,7 +158,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
   return (
     <header
       aria-hidden={sidebarOpen}
-      className={`dashboard-header absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-3 overflow-hidden px-5 pointer-events-none transition-opacity duration-150 ${scrollingDown ? "dashboard-header-scrolling-down" : ""} ${sidebarOpen ? "invisible opacity-0 md:visible md:opacity-100" : "visible opacity-100"}`}
+      className={`dashboard-header absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-3 overflow-hidden px-5 pointer-events-none transition-opacity duration-150 ${headerGlassDown ? "dashboard-header-scrolling-down" : ""} ${sidebarOpen ? "invisible opacity-0 md:visible md:opacity-100" : "visible opacity-100"}`}
     >
       {" "}
       <button
@@ -468,17 +481,21 @@ export function AppContent() {
       </div>{" "}
       <TourManager />{" "}
       <UpgradeGateOverlay />{" "}
-      <AiChatAssistant
-        isOpen={aiChatOpen}
-        onOpenChange={setAiChatOpen}
-        width={aiChatWidth}
-        onWidthChange={(w) => {
-          setAiChatWidth(w);
-          localStorage.setItem("ai_chat_width", w.toString());
-        }}
-        isDragging={isAiChatDragging}
-        onDraggingChange={setIsAiChatDragging}
-      />{" "}
+      {/* The floating "Dorx AI Assistant / Ask AI" widget must NOT appear
+          inside the admin panel — the admin area has its own agent chat. */}
+      {!location.startsWith("/admin") && (
+        <AiChatAssistant
+          isOpen={aiChatOpen}
+          onOpenChange={setAiChatOpen}
+          width={aiChatWidth}
+          onWidthChange={(w) => {
+            setAiChatWidth(w);
+            localStorage.setItem("ai_chat_width", w.toString());
+          }}
+          isDragging={isAiChatDragging}
+          onDraggingChange={setIsAiChatDragging}
+        />
+      )}{" "}
     </div>
   );
 }
