@@ -47,6 +47,7 @@ import {
   SlidersHorizontal,
   PenLine,
   X,
+  Brain,
   type LucideIcon,
 } from "lucide-react";
 import droxBrandLogo from "@/pages/drox.png";
@@ -553,6 +554,8 @@ function AgentTurnBubble({ turn, onPick }: { turn: AgentTurn; onPick: (command: 
         draggable={false}
       />
       <div className="min-w-0 w-full space-y-3">
+        {turn.reasoning?.trim() && <PersistedReasoning text={turn.reasoning.trim()} />}
+
         {turn.steps.length > 0 && <AgentSteps steps={turn.steps} />}
 
         {changes.length > 0 && (
@@ -600,9 +603,18 @@ function AgentTurnBubble({ turn, onPick }: { turn: AgentTurn; onPick: (command: 
    a fresh one. */
 type LiveItem =
   | { kind: "text"; text: string; open: boolean }
+  | { kind: "reasoning"; text: string; open: boolean; startedAt: number; endedAt?: number }
   | { kind: "step"; idx: number; step: AgentStep & { prompt?: string } }
   | { kind: "change"; change: AgentChange }
   | { kind: "editor"; editor: LiveEditor };
+
+/** Live reasoning payload (the fields the thinking box needs). */
+type ThinkingState = {
+  text: string;
+  open: boolean;
+  startedAt: number;
+  endedAt?: number;
+};
 
 type LiveTurn = {
   thinking: boolean;
@@ -698,6 +710,105 @@ function LiveEditorCard({ editor }: { editor: LiveEditor }) {
   );
 }
 
+/**
+ * AgentThinkingBlock — the agent's visible chain-of-thought, ChatGPT-style.
+ * While the model is thinking the block is expanded and the reasoning text
+ * streams in word-by-word with a blinking caret under a shimmering "يفكر
+ * الآن…" header; as soon as the real answer starts it collapses to a one-
+ * line "فكّر لمدة N ثانية" chip the admin can click to re-read the thought.
+ */
+function AgentThinkingBlock({ state }: { state: ThinkingState }) {
+  const [expanded, setExpanded] = useState(state.open);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+
+  // Follow the stream while thinking; collapse to the summary chip once the
+  // answer starts (open flips false), exactly like ChatGPT.
+  useEffect(() => {
+    setExpanded(state.open);
+  }, [state.open]);
+
+  useEffect(() => {
+    if (expanded && state.open && bodyRef.current) {
+      bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+    }
+  }, [state.text, expanded, state.open]);
+
+  const secs = Math.max(1, Math.round(((state.endedAt ?? Date.now()) - state.startedAt) / 1000));
+
+  return (
+    <div className="overflow-hidden rounded-xl bg-muted/30">
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="flex w-full items-center gap-2 px-3 py-2 text-start"
+        aria-expanded={expanded}
+      >
+        <Brain className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        {state.open ? (
+          <TextShimmer as="span" className="text-[11.5px] font-light tracking-tight" duration={2}>
+            يفكر الآن...
+          </TextShimmer>
+        ) : (
+          <span className="text-[11.5px] text-muted-foreground">فكّر لمدة {secs} ثانية</span>
+        )}
+        <ChevronDown
+          className={`ms-auto h-3.5 w-3.5 shrink-0 text-muted-foreground/70 transition-transform ${expanded ? "rotate-180" : ""}`}
+        />
+      </button>
+      {expanded && (
+        <div
+          ref={bodyRef}
+          dir="auto"
+          className="agent-chat-clip max-h-56 overflow-y-auto border-t border-border/40 px-3.5 py-2.5 text-[12.5px] leading-6 text-muted-foreground"
+        >
+          {state.text.trim() ? (
+            <div className="relative">
+              {renderReply(state.text)}
+              {state.open && (
+                <span
+                  aria-hidden
+                  className="ms-0.5 inline-block h-3.5 w-[2px] translate-y-[2px] animate-pulse rounded-full bg-muted-foreground/70"
+                />
+              )}
+            </div>
+          ) : (
+            <span className="text-[12px] text-muted-foreground/60">يخطط الخطوات…</span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Persisted chain-of-thought on saved turns — collapsed by default. */
+function PersistedReasoning({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-xl bg-muted/30">
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="flex w-full items-center gap-2 px-3 py-2 text-start"
+        aria-expanded={expanded}
+      >
+        <Brain className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        <span className="text-[11.5px] text-muted-foreground">سلسلة التفكير</span>
+        <ChevronDown
+          className={`ms-auto h-3.5 w-3.5 shrink-0 text-muted-foreground/70 transition-transform ${expanded ? "rotate-180" : ""}`}
+        />
+      </button>
+      {expanded && (
+        <div
+          dir="auto"
+          className="agent-chat-clip max-h-64 overflow-y-auto border-t border-border/40 px-3.5 py-2.5 text-[12.5px] leading-6 text-muted-foreground"
+        >
+          {renderReply(text)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function LiveAgentTurn({
   live,
   onPick,
@@ -735,6 +846,10 @@ function LiveAgentTurn({
         {groups.map((g, gi) => {
           const head = g[0];
           if (!head) return null;
+
+          if (head.kind === "reasoning") {
+            return <AgentThinkingBlock key={gi} state={head} />;
+          }
 
           if (head.kind === "step") {
             return (
@@ -809,7 +924,10 @@ function LiveAgentTurn({
           </div>
         )}
 
-        {live.thinking && !(last?.kind === "text" && last.open) && (
+        {live.thinking &&
+          !(
+            (last?.kind === "text" && last.open) || (last?.kind === "reasoning" && last.open)
+          ) && (
           <TextShimmer
             as="span"
             className="text-[14px] font-light tracking-tight"
@@ -884,6 +1002,7 @@ export function AdminAgentTab() {
     const lastIt = live.items[live.items.length - 1];
     if (!lastIt) return live.thinking ? 1 : 0;
     if (lastIt.kind === "text") return 10000 + lastIt.text.length;
+    if (lastIt.kind === "reasoning") return 15000 + lastIt.text.length;
     if (lastIt.kind === "step") return 20000 + (lastIt.step.status === "running" ? 1 : 0);
     return 30000;
   })();
@@ -944,60 +1063,102 @@ export function AdminAgentTab() {
 
       const ac = new AbortController();
       abortRef.current = ac;
-      const res = await fetch("/api/admin/agent/stream", {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ command, history }),
-        signal: ac.signal,
-      });
-      if (!res.ok || !res.body) {
-        let msg = `HTTP ${res.status}`;
-        try {
-          const j = await res.json();
-          msg = j.error || j.message || msg;
-        } catch {}
-        throw new Error(msg);
-      }
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
       let finished = false;
 
       const persistAgentTurn = (turn: Extract<AgentTurn, { role: "agent" }>) => {
         if (id) appendAgentTurn(id, turn);
       };
 
-      while (true) {
-        const { done, value: chunk } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(chunk, { stream: true });
-        const parts = buffer.split("\n\n");
-        buffer = parts.pop() ?? "";
+      /* ── Transport: job + cursor polling (proxy-safe live streaming) ──
+         The preview gateway buffers SSE/chunked responses end-to-end (a
+         stream arrives as ONE final burst after completion), so streaming
+         over HTTP never feels live here. Instead the agent runs as a
+         server-side JOB and the client pulls new events every 350ms with
+         plain JSON GETs — which flow through any proxy — so tokens render
+         in rapid bursts, live to the eye (ChatGPT-style chunking). */
+      const jobRes = await fetch("/api/admin/agent/jobs", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ command, history }),
+        signal: ac.signal,
+      });
+      if (!jobRes.ok) {
+        let msg = `HTTP ${jobRes.status}`;
+        try {
+          const j = await jobRes.json();
+          msg = j.error || j.message || msg;
+        } catch {}
+        throw new Error(msg);
+      }
+      const jobStart = await jobRes.json();
+      const jobId = String(jobStart?.jobId ?? "");
 
-        for (const part of parts) {
-          const line = part.trim();
-          if (!line.startsWith("data:")) continue;
-          let evt: any;
-          try {
-            evt = JSON.parse(line.slice(5).trim());
-          } catch {
-            continue;
-          }
-
+      // Pull the job's event buffer until it finishes; every new event runs
+      // through the same live handlers (thinking → reasoning → steps →
+      // changes → reply tokens).
+      let cursor = 0;
+      let jobDone = false;
+      while (!jobDone) {
+        await new Promise((r) => setTimeout(r, 350));
+        const evRes = await fetch(
+          `/api/admin/agent/jobs/${encodeURIComponent(jobId)}/events?cursor=${cursor}`,
+          { headers: authHeaders(), signal: ac.signal },
+        );
+        if (!evRes.ok) break; // job lost (e.g. server restart) → persist what was shown
+        const data = await evRes.json();
+        for (const evt of data.events ?? []) {
+          cursor++;
           if (evt.type === "thinking") {
-            // New model round → close the open text block (it STAYS visible
-            // above what comes next, ChatGPT-style) and go back to thinking.
+            // New model round → close the open text/reasoning blocks (they
+            // STAY visible above what comes next, ChatGPT-style) and go back
+            // to thinking.
             apply((s) => ({
               ...s,
               thinking: true,
-              items: s.items.map((it) => (it.kind === "text" && it.open ? { ...it, open: false } : it)),
+              items: s.items.map((it) =>
+                (it.kind === "text" || it.kind === "reasoning") && it.open
+                  ? {
+                      ...it,
+                      open: false,
+                      ...(it.kind === "reasoning" ? { endedAt: Date.now() } : {}),
+                    }
+                  : it,
+              ),
             }));
-          } else if (evt.type === "reply_delta") {
-            // Token-by-token: append into the currently open text block, or
-            // open a fresh one after a tool round / thinking phase.
+          } else if (evt.type === "reasoning_delta") {
+            // The agent's chain-of-thought, streamed word-by-word into the
+            // live thinking block (like ChatGPT's "Thinking…" pane).
             apply((s) => {
               const items = [...s.items];
+              const lastIt = items[items.length - 1];
+              const delta = String(evt.delta ?? "");
+              if (lastIt && lastIt.kind === "reasoning" && lastIt.open) {
+                items[items.length - 1] = { ...lastIt, text: lastIt.text + delta };
+                return { ...s, thinking: false, items };
+              }
+              items.push({ kind: "reasoning", text: delta, open: true, startedAt: Date.now() });
+              return { ...s, thinking: false, items };
+            });
+          } else if (evt.type === "reasoning_done") {
+            // Model finished thinking → collapse the block (re-openable).
+            apply((s) => ({
+              ...s,
+              items: s.items.map((it) =>
+                it.kind === "reasoning" && it.open
+                  ? { ...it, open: false, endedAt: Date.now() }
+                  : it,
+              ),
+            }));
+          } else if (evt.type === "reply_delta") {
+            // Token-by-token: close any open thinking block, then append into
+            // the currently open text block, or open a fresh one after a tool
+            // round / thinking phase.
+            apply((s) => {
+              const items = s.items.map((it) =>
+                it.kind === "reasoning" && it.open
+                  ? { ...it, open: false, endedAt: Date.now() }
+                  : it,
+              );
               const lastIt = items[items.length - 1];
               const delta = String(evt.delta ?? "");
               if (lastIt && lastIt.kind === "text" && lastIt.open) {
@@ -1020,7 +1181,15 @@ export function AdminAgentTab() {
               ...s,
               thinking: false,
               items: [
-                ...s.items.map((it) => (it.kind === "text" && it.open ? { ...it, open: false } : it)),
+                ...s.items.map((it) =>
+                  (it.kind === "text" || it.kind === "reasoning") && it.open
+                    ? {
+                        ...it,
+                        open: false,
+                        ...(it.kind === "reasoning" ? { endedAt: Date.now() } : {}),
+                      }
+                    : it,
+                ),
                 { kind: "step" as const, idx: Number(evt.index ?? s.items.filter((i) => i.kind === "step").length), step },
               ],
             }));
@@ -1088,9 +1257,15 @@ export function AdminAgentTab() {
             finished = true;
             const r = evt.result ?? {};
             // Persist exactly what the admin watched: every streamed text
-            // block (including notes written before tool calls) joined.
+            // block (including notes written before tool calls) joined, plus
+            // the visible chain-of-thought for later review.
             const liveText = snapshot.items
               .flatMap((it) => (it.kind === "text" ? [it.text] : []))
+              .join("\n\n")
+              .trim();
+            const liveReasoning = snapshot.items
+              .flatMap((it) => (it.kind === "reasoning" ? [it.text.trim()] : []))
+              .filter(Boolean)
               .join("\n\n")
               .trim();
             persistAgentTurn({
@@ -1103,6 +1278,7 @@ export function AdminAgentTab() {
                 error: st.error ? String(st.error) : undefined,
               })),
               changes: Array.isArray(r.changes) ? r.changes : [],
+              ...(liveReasoning ? { reasoning: liveReasoning } : {}),
               error: r.ok ? undefined : r.error || "فشل التنفيذ",
               at: Date.now(),
             });
@@ -1111,6 +1287,11 @@ export function AdminAgentTab() {
             timersRef.current.push(window.setTimeout(() => setStatus("idle"), 900));
           } else if (evt.type === "error") {
             finished = true;
+            const liveReasoning = snapshot.items
+              .flatMap((it) => (it.kind === "reasoning" ? [it.text.trim()] : []))
+              .filter(Boolean)
+              .join("\n\n")
+              .trim();
             persistAgentTurn({
               role: "agent",
               text: String(evt.error ?? "فشل التنفيذ"),
@@ -1121,6 +1302,7 @@ export function AdminAgentTab() {
                   status: st.status === "running" ? ("done" as const) : st.status,
                 })),
               changes: snapshot.items.flatMap((it) => (it.kind === "change" ? [it.change] : [])),
+              ...(liveReasoning ? { reasoning: liveReasoning } : {}),
               error: String(evt.error ?? "فشل التنفيذ"),
               at: Date.now(),
             });
@@ -1128,13 +1310,20 @@ export function AdminAgentTab() {
             setStatus("idle");
           }
         }
+
+        if (data.done) jobDone = true;
       }
 
       if (!finished) {
-        // Stream ended without done/error (connection drop) — persist what
-        // was already shown instead of losing it.
+        // The job ended without a done/error event (job lost / server
+        // restart / polling aborted) — persist what was already shown.
         const liveText = snapshot.items
           .flatMap((it) => (it.kind === "text" ? [it.text] : []))
+          .join("\n\n")
+          .trim();
+        const liveReasoning = snapshot.items
+          .flatMap((it) => (it.kind === "reasoning" ? [it.text.trim()] : []))
+          .filter(Boolean)
           .join("\n\n")
           .trim();
         persistAgentTurn({
@@ -1147,6 +1336,7 @@ export function AdminAgentTab() {
               status: st.status === "running" ? ("done" as const) : st.status,
             })),
           changes: snapshot.items.flatMap((it) => (it.kind === "change" ? [it.change] : [])),
+          ...(liveReasoning ? { reasoning: liveReasoning } : {}),
           error: liveText ? undefined : "انقطع البث",
           at: Date.now(),
         });

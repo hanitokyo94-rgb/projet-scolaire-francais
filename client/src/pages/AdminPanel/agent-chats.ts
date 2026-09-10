@@ -91,6 +91,8 @@ export type AgentTurn =
       text: string;
       steps: AgentStep[];
       changes?: AgentChange[];
+      /** The agent's visible chain-of-thought (streamed live, kept for review). */
+      reasoning?: string;
       error?: string;
       at: number;
     };

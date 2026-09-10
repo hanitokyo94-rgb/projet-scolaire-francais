@@ -98,6 +98,7 @@ const SYSTEM_PROMPT = `أنت "وكيل دروكس الإداري" — وكيل 
 9. أكواد الاشتراك والتفعيل: اكتب الكود المُنشأ في ردّك بشكل بارز (بلون الكود monospace) ولا تختصره أبداً؛ المستخدم ينسخه. عند تفعيل اشتراك لسيرفر ذكر تاريخ الانتهاء.
 10. أسعار الأكواد: برو 7$ شهرياً، ماكس 14$ شهرياً — الكود السنوي يُحسب تلقائياً (365 يوماً). لا تخترع أسعاراً أخرى.
 11. تعديل مستند أو مقال موجود: اقرأه أولاً بـ get_doc_article أو list_blog_posts قبل التحديث حتى لا تدمر المحتوى السابق؛ أضف بلوكات التجميل بأدوات add_doc_* بدل إعادة كتابة كل المحتوى.
+12. سلسلة التفكير (مهم جداً): ابدأ كل رد بوسم <think> واكتب داخله باختصار بالعربية (سطر إلى ثلاثة أسطر) ما فهمتَه من الطلب وما الأدوات التي ستنفذها وبأي ترتيب وأي غموض تحتاج توضيحه، ثم أغلق الوسم بـ </think> قبل كتابة الرد النهائي أو استدعاء أي أداة. لا تكتب داخل التفكير أي مفاتيح أو أسرار أو أكواد حساسة، واكتب التفكير بالعربية دائماً.
 
 توليد الصور:
 - إذا طلب المستخدم إنشاء أو تعديل مقال أو مستند ولم يذكر أي صورة، اسأله قبل التنفيذ (بدون أدوات) بسؤال قصير واضح: هل تريد توليد صورة للموضوع (بنر أعلى المقال، خلفية، أو صورة شرح داخل المحتوى)؟ واقترح عليه وصفاً مختصراً للصورة مناسباً للموضوع واطلب موافقته أو وصفه الخاص.
@@ -1388,6 +1389,8 @@ type Step = {
 /** One live progress event streamed to the chat while the agent works. */
 export type AdminAgentStreamEvent =
   | { type: "thinking"; model: string; round: number }
+  | { type: "reasoning_delta"; delta: string }
+  | { type: "reasoning_done"; durationMs?: number }
   | { type: "reply_delta"; delta: string }
   | { type: "step_started"; index: number; fn: string; text: string; prompt?: string }
   | { type: "step_done"; index: number; status: "done" | "error"; text?: string; error?: string }
@@ -3137,6 +3140,8 @@ export interface AdminAgentResult {
   steps: Step[];
   changes?: AdminAgentChange[];
   model?: string;
+  /** The agent's visible chain-of-thought (one block per model round). */
+  reasoning?: string;
   error?: string;
 }
 
@@ -4153,16 +4158,142 @@ async function callModel(
 }
 
 /**
+ * Incremental <think> splitter used while streaming model output: anything
+ * the model writes between <think> and </think> — even when the tags arrive
+ * split across SSE chunk boundaries — is routed to the reasoning callback,
+ * the rest to the normal text callback. A small tail buffer is held back so
+ * a partially received tag never leaks into the visible reply.
+ */
+function makeThinkSplitter(onText: (t: string) => void, onThink: (t: string) => void) {
+  let buf = "";
+  let inThink = false;
+  const OPEN_RE = /<think(?=[\s>]|$)/i;
+  const CLOSE_RE = /<\/think(?=[\s>]|$)/i;
+
+  // If the tail of the buffer could be the beginning of a tag, hold it back
+  // until the next chunk resolves it (case-insensitive).
+  const partialTailLen = (): number => {
+    const maxHold = Math.min(buf.length, "</think".length + 1);
+    for (let hold = maxHold; hold > 0; hold--) {
+      const tail = buf.slice(buf.length - hold).toLowerCase();
+      if ("<think".startsWith(tail) || "</think".startsWith(tail)) return hold;
+    }
+    return 0;
+  };
+
+  const process = (final: boolean) => {
+    while (true) {
+      if (inThink) {
+        const m = CLOSE_RE.exec(buf);
+        if (!m) {
+          if (final) {
+            if (buf) onThink(buf);
+            buf = "";
+            return;
+          }
+          const hold = partialTailLen();
+          if (hold > 0) {
+            onThink(buf.slice(0, buf.length - hold));
+            buf = buf.slice(buf.length - hold);
+          } else {
+            onThink(buf);
+            buf = "";
+          }
+          return;
+        }
+        onThink(buf.slice(0, m.index));
+        // Keep the tag itself in the buffer (text before it is consumed) so
+        // waiting for ">" never re-emits the prefix on the next chunk.
+        buf = buf.slice(m.index);
+        const gt = buf.indexOf(">");
+        if (gt === -1) {
+          // The "</think" tag is in view but its ">" has not arrived yet —
+          // keep the buffer and wait for the next chunk.
+          if (final) {
+            buf = "";
+            inThink = false;
+            return;
+          }
+          return;
+        }
+        buf = buf.slice(gt + 1);
+        inThink = false;
+      } else {
+        const m = OPEN_RE.exec(buf);
+        if (!m) {
+          if (final) {
+            if (buf) onText(buf);
+            buf = "";
+            return;
+          }
+          const hold = partialTailLen();
+          if (hold > 0) {
+            onText(buf.slice(0, buf.length - hold));
+            buf = buf.slice(buf.length - hold);
+          } else {
+            onText(buf);
+            buf = "";
+          }
+          return;
+        }
+        onText(buf.slice(0, m.index));
+        // Same as above: hold the tag, wait for its ">".
+        buf = buf.slice(m.index);
+        const gt = buf.indexOf(">");
+        if (gt === -1) {
+          if (final) {
+            buf = "";
+            inThink = true;
+            return;
+          }
+          return;
+        }
+        buf = buf.slice(gt + 1);
+        inThink = true;
+      }
+    }
+  };
+
+  return {
+    feed(chunk: string) {
+      buf += chunk;
+      process(false);
+    },
+    end() {
+      process(true);
+      buf = "";
+    },
+  };
+}
+
+/** Removes <think>…</think> blocks from a complete model reply. */
+function stripThinkBlocks(text: string): string {
+  return text
+    .replace(/<think[\s\S]*?<\/think\s*>/gi, "")
+    .replace(/<\/?think[^>]*>/gi, "")
+    .trim();
+}
+
+/**
  * Streaming variant of callModel: opens the model request with stream:true
- * and calls onDelta for every content token as it arrives, so the chat can
- * show the agent writing its answer live. Tool calls are accumulated from
- * the delta chunks (OpenAI-style index-based tool_call deltas).
+ * and calls onDelta for every visible content token as it arrives, so the
+ * chat can show the agent writing its answer live. Thinking is streamed too:
+ * native reasoning tokens (delta.reasoning_content / reasoning / thinking)
+ * AND <think>…</think> blocks inside the content are routed to onReasoning
+ * word-by-word. Tool calls are accumulated from the delta chunks (OpenAI-
+ * style index-based tool_call deltas). The returned `content` excludes the
+ * think blocks; `reasoning` holds the full visible chain-of-thought.
  */
 async function callModelStreaming(
   candidate: ResolvedModel,
   messages: unknown[],
   onDelta: (delta: string) => void,
-): Promise<{ content: string; toolCalls: { id: string; name: string; args: string }[] }> {
+  onReasoning?: (delta: string) => void,
+): Promise<{
+  content: string;
+  toolCalls: { id: string; name: string; args: string }[];
+  reasoning: string;
+}> {
   const apiUrl = `${candidate.apiUrl.replace(/\/$/, "")}/chat/completions`;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (candidate.apiKey) headers.Authorization = `Bearer ${candidate.apiKey}`;
@@ -4195,7 +4326,22 @@ async function callModelStreaming(
     const decoder = new TextDecoder();
     let buffer = "";
     let content = "";
+    let reasoning = "";
     const toolAcc = new Map<number, { id: string; name: string; args: string }>();
+
+    const pushReasoning = (t: string) => {
+      if (!t) return;
+      reasoning += t;
+      onReasoning?.(t);
+    };
+    const splitter = makeThinkSplitter(
+      (t) => {
+        if (!t) return;
+        content += t;
+        onDelta(t);
+      },
+      pushReasoning,
+    );
 
     while (true) {
       const { done, value } = await reader.read();
@@ -4211,9 +4357,14 @@ async function callModelStreaming(
         try {
           const json = JSON.parse(data);
           const delta = json.choices?.[0]?.delta ?? {};
+          // Native reasoning tokens (DeepSeek/GLM: reasoning_content,
+          // OpenRouter: reasoning, others: thinking).
+          const nativeReasoning = delta.reasoning_content ?? delta.reasoning ?? delta.thinking;
+          if (typeof nativeReasoning === "string" && nativeReasoning) {
+            pushReasoning(nativeReasoning);
+          }
           if (typeof delta.content === "string" && delta.content) {
-            content += delta.content;
-            onDelta(delta.content);
+            splitter.feed(delta.content);
           }
           if (Array.isArray(delta.tool_calls)) {
             for (const tc of delta.tool_calls) {
@@ -4230,6 +4381,7 @@ async function callModelStreaming(
         }
       }
     }
+    splitter.end();
 
     const toolCalls = Array.from(toolAcc.values())
       .filter((tc) => tc.name)
@@ -4238,7 +4390,7 @@ async function callModelStreaming(
         name: tc.name,
         args: tc.args || "{}",
       }));
-    return { content, toolCalls };
+    return { content, toolCalls, reasoning: reasoning.trim() };
   } finally {
     clearTimeout(timeoutId);
   }
@@ -4278,7 +4430,8 @@ export class AdminAgentService {
       for (const candidate of candidates) {
         try {
           const { content, toolCalls } = await callModel(candidate, messages);
-          reply = content;
+          // The reply shown to the user must never contain <think> blocks.
+          reply = stripThinkBlocks(content);
           succeeded = true;
 
           if (toolCalls.length === 0) {
@@ -4287,7 +4440,7 @@ export class AdminAgentService {
 
           messages.push({
             role: "assistant",
-            content: content || null,
+            content: stripThinkBlocks(content) || null,
             tool_calls: toolCalls.map((tc) => ({
               id: tc.id,
               type: "function",
@@ -4378,6 +4531,7 @@ export class AdminAgentService {
 
     const steps: Step[] = [];
     const changes: AdminAgentChange[] = [];
+    const reasonings: string[] = [];
     const MAX_ROUNDS = 6;
     let reply = "";
     let lastError = "";
@@ -4389,14 +4543,34 @@ export class AdminAgentService {
       for (const candidate of candidates) {
         if (stopped()) return { ok: false, reply: "", steps, changes, error: "أُلغي البث" };
         try {
-          // New model round → the client clears the streamed text and shows
+          // New model round → the client closes the previous blocks and shows
           // the thinking state until the first token arrives.
           emit({ type: "thinking", model: candidate.modelId, round });
           reply = "";
-          const { content, toolCalls } = await callModelStreaming(candidate, messages, (delta) => {
-            reply += delta;
-            emit({ type: "reply_delta", delta });
-          });
+          let roundReasoning = "";
+          let reasoningStartAt = 0;
+          const { content, toolCalls } = await callModelStreaming(
+            candidate,
+            messages,
+            (delta) => {
+              reply += delta;
+              emit({ type: "reply_delta", delta });
+            },
+            (delta) => {
+              // The agent's visible chain-of-thought, streamed word-by-word
+              // the moment the model produces it.
+              if (!reasoningStartAt) reasoningStartAt = Date.now();
+              roundReasoning += delta;
+              emit({ type: "reasoning_delta", delta });
+            },
+          );
+          if (roundReasoning.trim()) {
+            reasonings.push(roundReasoning.trim());
+            emit({
+              type: "reasoning_done",
+              ...(reasoningStartAt ? { durationMs: Date.now() - reasoningStartAt } : {}),
+            });
+          }
           succeeded = true;
 
           if (toolCalls.length === 0) {
@@ -4406,6 +4580,7 @@ export class AdminAgentService {
               steps,
               changes,
               model: candidate.modelId,
+              ...(reasonings.length ? { reasoning: reasonings.join("\n\n") } : {}),
             };
             emit({ type: "done", result });
             return result;
@@ -4413,7 +4588,7 @@ export class AdminAgentService {
 
           messages.push({
             role: "assistant",
-            content: content || null,
+            content: stripThinkBlocks(content) || null,
             tool_calls: toolCalls.map((tc) => ({
               id: tc.id,
               type: "function",
@@ -4485,13 +4660,98 @@ export class AdminAgentService {
       }
     }
 
-    const result: AdminAgentResult = { ok: true, reply: reply || "تم تنفيذ الطلب.", steps, changes };
+    const result: AdminAgentResult = {
+      ok: true,
+      reply: reply || "تم تنفيذ الطلب.",
+      steps,
+      changes,
+      ...(reasonings.length ? { reasoning: reasonings.join("\n\n") } : {}),
+    };
     emit({ type: "done", result });
     return result;
   }
 }
 
 export const adminAgentService = new AdminAgentService();
+
+/* ── Polling job store (proxy-safe live streaming) ───────────────────────
+   The z.ai preview gateway BUFFERS streamed responses end-to-end (verified:
+   SSE arrives as one final burst through it), so the client can't rely on
+   SSE. Instead the agent runs as a server-side JOB: every stream event is
+   appended to an in-memory buffer and the client pulls new events with
+   cursor-based JSON GETs every ~350ms — plain request/response flows through
+   any proxy, and tokens render in rapid bursts (live to the eye). The SSE
+   endpoint stays available for direct/curl usage. */
+type AgentJob = {
+  id: string;
+  events: AdminAgentStreamEvent[];
+  done: boolean;
+  result?: AdminAgentResult;
+  error?: string;
+  lastPollAt: number;
+  createdAt: number;
+};
+
+const agentJobs = new Map<string, AgentJob>();
+const AGENT_JOB_TTL_MS = 30 * 60 * 1000;
+const AGENT_JOB_MAX = 60;
+
+function gcAgentJobs(): void {
+  const now = Date.now();
+  for (const [id, job] of agentJobs) {
+    if (now - job.createdAt > AGENT_JOB_TTL_MS) agentJobs.delete(id);
+  }
+  while (agentJobs.size > AGENT_JOB_MAX) {
+    const oldest = [...agentJobs.values()].sort((a, b) => a.createdAt - b.createdAt)[0];
+    if (!oldest) break;
+    agentJobs.delete(oldest.id);
+  }
+}
+
+/** Starts an agent run as a background job; events accumulate in the buffer. */
+export function createAgentJob(command: string, history: AdminAgentHistoryTurn[]): string {
+  gcAgentJobs();
+  const id = `job_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+  const job: AgentJob = { id, events: [], done: false, lastPollAt: Date.now(), createdAt: Date.now() };
+  agentJobs.set(id, job);
+
+  const push = (evt: AdminAgentStreamEvent) => {
+    job.events.push(evt);
+    if (job.events.length > 5000) job.events.splice(0, job.events.length - 5000);
+    if (evt.type === "done") {
+      job.done = true;
+      job.result = evt.result;
+    }
+    if (evt.type === "error") {
+      job.done = true;
+      job.error = evt.error;
+    }
+  };
+
+  // If the client stops polling (tab closed / navigated away) for >25s the
+  // run cancels itself at the next loop boundary.
+  void adminAgentService
+    .runStreaming(command, history, push, () => Date.now() - job.lastPollAt > 25_000)
+    .catch((err: any) => {
+      if (!job.done) push({ type: "error", error: err?.message || "Agent failed" });
+    });
+
+  return id;
+}
+
+/** New events since `cursor` (cursor = how many events the client has seen). */
+export function getAgentJobEvents(id: string, cursor: number) {
+  const job = agentJobs.get(id);
+  if (!job) return null;
+  job.lastPollAt = Date.now();
+  return {
+    events: job.events.slice(cursor),
+    nextCursor: job.events.length,
+    done: job.done,
+    ...(job.result ? { result: job.result } : {}),
+    ...(job.error ? { error: job.error } : {}),
+  };
+}
 
 // Boot: restore runtime-granted admin-panel users from Postgres so the
 // dynamic admin allowlist survives process restarts (fire-and-forget).

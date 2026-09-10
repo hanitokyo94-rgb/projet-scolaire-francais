@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { requireAuth } from "../middleware/auth.js";
 import { requireGlobalAdmin } from "../middleware/require-admin.js";
-import { adminAgentService } from "../services/admin-agent.service.js";
+import { adminAgentService, createAgentJob, getAgentJobEvents } from "../services/admin-agent.service.js";
 import type { AdminAgentHistoryTurn } from "../services/admin-agent.service.js";
 
 /* Admin Agent — natural-language operator for global admins.
@@ -27,6 +27,43 @@ function parseHistory(raw: unknown): AdminAgentHistoryTurn[] {
 }
 
 export function registerAdminAgentRoutes(app: Express): void {
+  // POLLING transport (proxy-safe live streaming): the preview gateway
+  // buffers streamed responses (SSE/chunked arrive as one final burst), so
+  // the client runs the agent as a JOB and pulls new events with cursor
+  // polling every ~350ms — plain JSON flows through any proxy.
+  app.post(
+    "/api/admin/agent/jobs",
+    requireAuth as any,
+    requireGlobalAdmin as any,
+    (req, res) => {
+      try {
+        const command = (req.body?.command ?? "").toString();
+        if (!command.trim()) {
+          return res.status(400).json({ ok: false, error: "command is required" });
+        }
+        const jobId = createAgentJob(command, parseHistory(req.body?.history));
+        res.json({ ok: true, jobId });
+      } catch (err: any) {
+        console.error("[AdminAgent] job create failed:", err);
+        res.status(500).json({ ok: false, error: err?.message || "Job failed" });
+      }
+    }
+  );
+
+  app.get(
+    "/api/admin/agent/jobs/:id/events",
+    requireAuth as any,
+    requireGlobalAdmin as any,
+    (req, res) => {
+      const cursor = Math.max(0, Number(req.query.cursor ?? 0) || 0);
+      const data = getAgentJobEvents(String(req.params.id), cursor);
+      if (!data) {
+        return res.status(404).json({ ok: false, error: "job not found" });
+      }
+      res.json({ ok: true, ...data });
+    }
+  );
+
   // Device image upload: { name, dataUrl } → saves to the generated-images
   // dir (served from /api/generated-images) and returns the public URL the
   // agent can then attach to blog/docs articles.
