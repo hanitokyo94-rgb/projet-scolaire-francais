@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useLogin } from "./hooks/useLogin";
 import { isAuthenticated, getSession, clearSession } from "@/lib/auth";
 import { ChevronDown } from "lucide-react";
-import { BookOpen, ExternalLink, LayoutDashboard, MessageSquare, Users } from "@/components/ui/glass-icons";
+import { BookOpen, ExternalLink, LayoutDashboard, MessageSquare, PenLine, Users } from "@/components/ui/glass-icons";
 import { UserMenu } from "@/components/brand/UserMenu";
 import "./orbit.css";
 
@@ -359,6 +359,18 @@ export default function LoginPage() {
 
               {resourcesDropdownOpen && (
                 <div className="orbit-more-dropdown">
+                  <a
+                    href="/blog"
+                    className="orbit-dropdown-item"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setResourcesDropdownOpen(false);
+                      navigate("/blog");
+                    }}
+                  >
+                    <span>Blog</span>
+                    <PenLine size={13} opacity={0.6} />
+                  </a>
                   <a
                     href="https://discord.gg"
                     target="_blank"

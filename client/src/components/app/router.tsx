@@ -33,6 +33,7 @@ const TwitchNotification = lazy(() => import("@/pages/notifications/twitch"));
 const KickNotification = lazy(() => import("@/pages/notifications/kick"));
 const LoginPage = lazy(() => import("@/pages/Login"));
 const PricingPage = lazy(() => import("@/pages/Pricing"));
+const BlogPage = lazy(() => import("@/pages/Blog"));
 const DocsPage = lazy(() => import("@/pages/Docs"));
 const AuthCallback = lazy(() => import("@/pages/AuthCallback"));
 const NotFound = lazy(() => import("@/pages/not-found"));
@@ -48,6 +49,7 @@ export function AppRouter() {
         <Route path="/" component={LoginPage} />{" "}
         <Route path="/home" component={LoginPage} />{" "}
         <Route path="/pricing" component={PricingPage} />{" "}
+        <Route path="/blog" component={BlogPage} />{" "}
         <Route path="/docs">
           {" "}
           <DocsPage />{" "}

@@ -15,6 +15,7 @@ const navItems = [
   { label: "المميزات", href: "#features" },
   { label: "الأنظمة", href: "#systems" },
   { label: "الأسعار", href: "#pricing" },
+  { label: "المدونة", href: "/blog" },
   { label: "Docs", href: "/docs" },
 ];
 

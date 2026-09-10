@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Users,
   BookOpen,
+  Newspaper,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isAuthenticated, getSession } from '@/lib/auth';
@@ -213,6 +214,18 @@ export default function PricingSectionStacked() {
 
               {resourcesDropdownOpen && (
                 <div className="absolute left-0 top-full mt-3 w-48 rounded-xl border border-white/12 bg-[#121216]/95 p-1.5 shadow-2xl backdrop-blur-xl">
+                  <a
+                    href="/blog"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setResourcesDropdownOpen(false);
+                      navigate('/blog');
+                    }}
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    <span>Blog</span>
+                    <Newspaper className="h-3.5 w-3.5 opacity-60" />
+                  </a>
                   <a
                     href="https://discord.gg"
                     target="_blank"
