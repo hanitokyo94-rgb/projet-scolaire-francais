@@ -13,11 +13,34 @@ export type AgentStep = {
   label: string;
   status: "done" | "error";
   error?: string;
+  /** Compact sanitized JSON of the tool arguments (from the backend). */
+  args?: string;
+  /** Compact JSON of the tool result (from the backend). */
+  result?: string;
+};
+
+/** Site mutation performed by the agent — mirrors server AdminAgentChange. */
+export type AgentChange = {
+  kind: "blog" | "doc" | "plan" | "topup" | "discount" | "billing";
+  action: "add" | "update" | "delete";
+  id?: string;
+  slug?: string;
+  title: string;
+  viewUrl?: string;
+  payload?: unknown;
+  before?: unknown;
 };
 
 export type AgentTurn =
   | { role: "user"; text: string; at: number }
-  | { role: "agent"; text: string; steps: AgentStep[]; error?: string; at: number };
+  | {
+      role: "agent";
+      text: string;
+      steps: AgentStep[];
+      changes?: AgentChange[];
+      error?: string;
+      at: number;
+    };
 
 export type AgentChat = {
   id: string;

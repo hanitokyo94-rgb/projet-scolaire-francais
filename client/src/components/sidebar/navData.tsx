@@ -363,14 +363,18 @@ export function buildNavData(opts: BuildNavDataOpts): {
 export function buildPersonalCategories(opts: BuildNavDataOpts): NavCategory[] {
   const { lang, isAdminMode, isAdmin, adminCheckDone } = opts;
     const personalCategories = [
-      {
+      // MAIN (Dashboard / Membership) is a personal-space category — in admin
+      // mode the sidebar lists only AGENT ADMIN + ADMIN PANEL, so the admin
+      // panel never mixes the user-facing entries. Switching back happens via
+      // the account switcher at the top of the sidebar.
+      ...(isAdminMode ? [] : [{
         category: lang === "ar" ? "الرئيسية" : "MAIN",
         icon: IconCategoryMain,
         items: [
           { title: lang === "ar" ? "الرئيسية" : "Dashboard",        url: "/dashboard",            icon: IconHome },
           { title: lang === "ar" ? "عضوية السيرفر" : "Membership",  url: "/dashboard/membership", icon: IconMembership },
         ],
-      },
+      }]),
       // Agent Admin gets its own category: a "New chat" entry plus every
       // saved conversation listed by its chat name (newest first). Each chat
       // links to /admin?tab=agent&chat=<id>.

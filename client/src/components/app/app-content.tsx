@@ -12,8 +12,7 @@ import { TourManager } from "@/components/TourDemo";
 import AiChatAssistant from "@/components/ai-chat-assistant";
 import { UpgradeGateOverlay } from "@/components/dashboard/UpgradeGateOverlay";
 import { UPGRADE_FRAME_VISIBILITY_EVENT } from "@/components/dashboard/UpgradeRequiredModal";
-import { LayoutPanelLeft, LayoutDashboard } from "@/components/ui/glass-icons";
-import droxBrandLogo from "@/pages/drox.png";
+import { LayoutPanelLeft } from "@/components/ui/glass-icons";
 import {
   deleteAgentChat,
   getAgentChat,
@@ -207,12 +206,26 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
         ) : isAgentChat ? (
           <>
             {" "}
-            <img
-              src={droxBrandLogo}
-              alt="DROX"
-              draggable={false}
-              className="h-6 w-6 shrink-0"
-            />{" "}
+            <div
+              className="w-6 h-6 rounded-full overflow-hidden shrink-0"
+              style={{ background: isDark ? "#3A3A3C" : "#E5E5EA" }}
+            >
+              {" "}
+              {userAvatar ? (
+                <img
+                  src={userAvatar}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div
+                  className="w-full h-full flex items-center justify-center text-[9px] font-semibold"
+                  style={{ color: isDark ? "#EBEBF0" : "#3A3A3C" }}
+                >
+                  {userInitials}
+                </div>
+              )}{" "}
+            </div>{" "}
             {agentChatTitle ? (
               <span
                 dir="auto"
@@ -280,18 +293,6 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
           style={{ color: "#8E8E93" }}
         >
           <MessageSquarePlus className="h-4 w-4" />
-        </button>
-      )}{" "}
-      {isAdminPage && (
-        <button
-          data-testid="button-admin-nav"
-          onClick={() => window.dispatchEvent(new CustomEvent("admin-nav-toggle"))}
-          className="dashboard-header-glass pointer-events-auto flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12px] font-semibold"
-          style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
-          title={isAr ? "أقسام لوحة الأدمن" : "Admin sections"}
-        >
-          <LayoutDashboard className="w-4 h-4" />
-          <span className="hidden sm:inline">{isAr ? "الأقسام" : "Sections"}</span>
         </button>
       )}{" "}
       {adminsAvatars.length > 0 && (

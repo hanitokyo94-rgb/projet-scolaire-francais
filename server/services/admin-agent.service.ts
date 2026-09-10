@@ -265,7 +265,60 @@ const TOOLS: ToolDef[] = [
   },
 ];
 
-type Step = { fn: string; label: string; status: "done" | "error"; error?: string };
+type Step = {
+  fn: string;
+  label: string;
+  status: "done" | "error";
+  error?: string;
+  /** Compact sanitized JSON of the tool arguments (long strings capped). */
+  args?: string;
+  /** Compact JSON of the tool result (for the chat "reasoning" panel). */
+  result?: string;
+};
+
+/** A user-visible site mutation the agent performed (drives the change cards). */
+export interface AdminAgentChange {
+  kind: "blog" | "doc" | "plan" | "topup" | "discount" | "billing";
+  action: "add" | "update" | "delete";
+  id?: string;
+  slug?: string;
+  title: string;
+  /** Real page on the site where the result of this change is visible. */
+  viewUrl?: string;
+  /** Final stored object (JSON view). */
+  payload?: unknown;
+  /** Previous object for updates (field-level diff view). */
+  before?: unknown;
+}
+
+const MAX_CHANGE_FIELD_CHARS = 6000;
+
+function capPayload(value: unknown): unknown {
+  if (value && typeof value === "object") {
+    const clone: any = Array.isArray(value)
+      ? [...(value as unknown[])]
+      : { ...(value as Record<string, unknown>) };
+    for (const [k, v] of Object.entries(clone)) {
+      if (typeof v === "string" && v.length > MAX_CHANGE_FIELD_CHARS) {
+        clone[k] = `${v.slice(0, MAX_CHANGE_FIELD_CHARS)}…[truncated]`;
+      }
+    }
+    return clone;
+  }
+  return value;
+}
+
+/** Shrink long strings inside tool args so the reasoning panel stays readable. */
+function summarizeArgs(args: unknown): unknown {
+  if (args === null || typeof args !== "object") return args;
+  const out: any = Array.isArray(args) ? [] : {};
+  for (const [k, v] of Object.entries(args as Record<string, unknown>)) {
+    if (typeof v === "string" && v.length > 220) out[k] = `${v.slice(0, 220)}…`;
+    else if (v && typeof v === "object") out[k] = summarizeArgs(v);
+    else out[k] = v;
+  }
+  return out;
+}
 
 function truncate(obj: unknown, max = 2600): string {
   try {
@@ -337,8 +390,135 @@ export interface AdminAgentResult {
   ok: boolean;
   reply: string;
   steps: Step[];
+  changes?: AdminAgentChange[];
   model?: string;
   error?: string;
+}
+
+/**
+ * Runs a tool AND derives the user-facing change record (kind, action, real
+ * view link, stored payload, previous snapshot for updates) so the chat can
+ * render code / preview / JSON / diff cards without guessing.
+ */
+async function runToolWithChange(
+  fnName: string,
+  args: any,
+): Promise<{ result: unknown; change?: AdminAgentChange }> {
+  // Snapshot the previous object before updates so the UI can show a diff.
+  let before: unknown;
+  if (fnName === "update_blog_post" && args?.id !== undefined) {
+    before = (await siteContentService.listBlogPosts()).find(
+      (p) => p.id === String(args.id),
+    );
+  } else if (fnName === "update_doc_article" && args?.slug !== undefined) {
+    before = (await siteContentService.listDocArticles()).find(
+      (a) => a.slug === String(args.slug),
+    );
+  }
+
+  const result = await runTool(fnName, args);
+
+  let change: AdminAgentChange | undefined;
+  switch (fnName) {
+    case "add_blog_post":
+    case "update_blog_post":
+      change = {
+        kind: "blog",
+        action: fnName === "add_blog_post" ? "add" : "update",
+        id: String((result as any)?.id ?? args?.id ?? ""),
+        title: String((result as any)?.title ?? "مقال"),
+        viewUrl: "/blog",
+        payload: capPayload(result),
+        before: before !== undefined ? capPayload(before) : undefined,
+      };
+      break;
+    case "delete_blog_post":
+      change = {
+        kind: "blog",
+        action: "delete",
+        id: String(args?.id ?? ""),
+        title: String(args?.title ?? args?.id ?? "مقال"),
+        viewUrl: "/blog",
+      };
+      break;
+    case "add_doc_article":
+    case "update_doc_article":
+      change = {
+        kind: "doc",
+        action: fnName === "add_doc_article" ? "add" : "update",
+        slug: String((result as any)?.slug ?? args?.slug ?? ""),
+        title: String((result as any)?.title ?? "مستند"),
+        viewUrl: "/docs",
+        payload: capPayload(result),
+        before: before !== undefined ? capPayload(before) : undefined,
+      };
+      break;
+    case "delete_doc_article":
+      change = {
+        kind: "doc",
+        action: "delete",
+        slug: String(args?.slug ?? ""),
+        title: String(args?.title ?? args?.slug ?? "مستند"),
+        viewUrl: "/docs",
+      };
+      break;
+    case "update_plan":
+      change = {
+        kind: "plan",
+        action: "update",
+        id: String(args?.code ?? ""),
+        title: String(args?.code ?? "خطة"),
+        viewUrl: "/pricing",
+        payload: capPayload(result),
+      };
+      break;
+    case "upsert_topup_package":
+      change = {
+        kind: "topup",
+        action: "update",
+        title: String((result as any)?.title ?? args?.title ?? "حزمة شحن"),
+        viewUrl: "/pricing",
+        payload: capPayload(result),
+      };
+      break;
+    case "delete_topup_package":
+      change = {
+        kind: "topup",
+        action: "delete",
+        id: String(args?.id ?? ""),
+        title: String(args?.title ?? args?.id ?? "حزمة شحن"),
+        viewUrl: "/pricing",
+      };
+      break;
+    case "upsert_discount_code":
+      change = {
+        kind: "discount",
+        action: "update",
+        title: String((result as any)?.code ?? args?.code ?? "كود خصم"),
+        viewUrl: "/pricing",
+        payload: capPayload(result),
+      };
+      break;
+    case "delete_discount_code":
+      change = {
+        kind: "discount",
+        action: "delete",
+        id: String(args?.code ?? ""),
+        title: String(args?.code ?? "كود خصم"),
+        viewUrl: "/pricing",
+      };
+      break;
+    case "update_billing_config":
+      change = {
+        kind: "billing",
+        action: "update",
+        title: "تكوين الفوترة",
+        viewUrl: "/pricing",
+        payload: capPayload(result),
+      };
+      break;
+  }
+  return { result, change };
 }
 
 async function callModel(
@@ -409,6 +589,7 @@ export class AdminAgentService {
     ];
 
     const steps: Step[] = [];
+    const changes: AdminAgentChange[] = [];
     const MAX_ROUNDS = 6;
     let reply = "";
     let lastError = "";
@@ -423,7 +604,7 @@ export class AdminAgentService {
           succeeded = true;
 
           if (toolCalls.length === 0) {
-            return { ok: true, reply: reply || "تم.", steps, model: candidate.modelId };
+            return { ok: true, reply: reply || "تم.", steps, changes, model: candidate.modelId };
           }
 
           messages.push({
@@ -444,12 +625,16 @@ export class AdminAgentService {
 
             const step: Step = { fn: call.name, label: call.name.replace(/_/g, " "), status: "done" };
             try {
-              const result = await runTool(call.name, args);
+              const { result, change } = await runToolWithChange(call.name, args);
               step.status = "done";
+              step.args = truncate(summarizeArgs(args), 900);
+              step.result = truncate(result, 900);
+              if (change) changes.push(change);
               messages.push({ tool_call_id: call.id, role: "tool", name: call.name, content: truncate(result) });
             } catch (err: any) {
               step.status = "error";
               step.error = err?.message || "Tool failed";
+              step.args = truncate(summarizeArgs(args), 900);
               messages.push({
                 tool_call_id: call.id,
                 role: "tool",
@@ -471,12 +656,13 @@ export class AdminAgentService {
           ok: false,
           reply: "",
           steps,
+          changes,
           error: `تعذّر الاتصال بنماذج الذكاء الاصطناعي (${lastError}). حاول بعد قليل.`,
         };
       }
     }
 
-    return { ok: true, reply: reply || "تم تنفيذ الطلب.", steps };
+    return { ok: true, reply: reply || "تم تنفيذ الطلب.", steps, changes };
   }
 }
 
