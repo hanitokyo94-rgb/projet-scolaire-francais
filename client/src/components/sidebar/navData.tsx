@@ -182,7 +182,7 @@ const IconCharacterAI = nuc("magic-wand-sparkle"); // AI Character
 const IconCustomActions = nuc("button");        // Custom Actions
 const IconWelcome = nuc("handwave");           // Welcome Settings — waving-hand glass glyph (custom)
 const IconPermissions = nuc("tasks");           // Permissions
-const IconLogs = nuc("file");                   // Admin Audit Logs
+const IconLogs = nuc("file");                   // Dashboard Logs (guild audit) / Admin Audit Logs
 const IconServerLogs = nuc("files");            // Server Logs
 const IconAutoSystems = nuc("toggle");          // Auto Systems
 const IconCustomizeMsg = nuc("pen");            // Customize Messages
@@ -264,6 +264,9 @@ export function buildNavData(opts: BuildNavDataOpts): {
         category: lang === "ar" ? "الأمن والحماية" : "SECURITY",
         icon: IconCategorySecurity,
         items: [
+          // Restored from the old sidebar config: the guild's management audit
+          // log (سجل لوحة التحكم) — who changed what on the dashboard.
+          { title: lang === "ar" ? "سجل لوحة التحكم" : "Dashboard Logs", url: `/dashboard/${guildId}/logs`, icon: IconLogs, requiredPerm: "view_logs" },
           // Single, flat log entry — the page itself provides the tab navigation
           // (General / Channels / Events / Ignores / Presets / Diagnostics).
           { title: lang === "ar" ? "سجلات السيرفر" : "Server Logs", url: `/dashboard/${guildId}/server-logs`, icon: IconServerLogs, requiredPerm: "manage_logs" },
