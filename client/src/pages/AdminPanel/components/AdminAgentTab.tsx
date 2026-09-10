@@ -8,13 +8,14 @@ import { TextShimmer } from "@/components/ui/shimmer-text";
 import { ImageGeneration } from "@/components/ui/image-generation";
 import { Task, TaskTrigger, TaskContent, TaskItem } from "@/components/ai-elements/task";
 import { Image as GeneratedImage } from "@/components/ai-elements/image";
-import { apiFetch } from "../hooks/core";
+import { authHeaders } from "../hooks/core";
 import {
   appendAgentTurn,
   createAgentChat,
   getAgentChat,
   useAgentChatsVersion,
   type AgentChange,
+  type AgentStep,
   type AgentTurn,
 } from "../agent-chats";
 import {
@@ -33,6 +34,10 @@ import {
   KeyRound,
   Copy,
   Check,
+  BarChart3,
+  ScrollText,
+  Ticket,
+  Activity,
   type LucideIcon,
 } from "lucide-react";
 import droxBrandLogo from "@/pages/drox.png";
@@ -71,10 +76,10 @@ const PLACEHOLDERS = [
   "فعّل اشتراك برو لسيرفر (اكتب اسمه أو معرفه)",
   "ابحث عن سيرفر بالاسم واعرض لي أعضاءه",
   "أضف المستخدم بالمعرف 123... كمدير للوحة الإدارة",
+  "أعرض لي إحصائيات المنصة وسجل العمليات الأخير",
+  "ما حالة تذاكر الدعم؟ وافحص صحة النظام",
+  "أعرض لي أكواد الاشتراك المتاحة وألغِ الكود الأول",
 ] as const;
-
-/** Commands that look like image-generation work → animated IG block. */
-const IMAGE_INTENT_RE = /(صور[ةه]|صورة|بنر|خلفي[ةه]|banner|background|image|cover|thumbnail)/i;
 
 function renderInlineMd(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
@@ -83,6 +88,43 @@ function renderInlineMd(text: string): ReactNode[] {
     ) : (
       <span key={i}>{part}</span>
     ),
+  );
+}
+
+/**
+ * Markdown-lite block renderer for agent replies (live + persisted):
+ * "### عنوان" → bold heading line, "* نص" / "- نص" → bullet line,
+ * everything else stays a plain line with inline **bold** support.
+ */
+function renderReply(text: string): ReactNode {
+  const lines = text.split("\n");
+  return (
+    <>
+      {lines.map((raw, i) => {
+        const heading = raw.match(/^\s*#{1,6}\s+(.*)$/);
+        const bullet = raw.match(/^\s*[*-]\s+(.*)$/);
+        if (heading) {
+          return (
+            <span key={i} className="mt-1 block font-semibold text-foreground">
+              {renderInlineMd(heading[1])}
+            </span>
+          );
+        }
+        if (bullet) {
+          return (
+            <span key={i} className="flex items-start gap-2">
+              <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-muted-foreground/60" />
+              <span className="min-w-0 flex-1">{renderInlineMd(bullet[1])}</span>
+            </span>
+          );
+        }
+        return raw.trim() ? (
+          <span key={i} className="block">{renderInlineMd(raw)}</span>
+        ) : (
+          <span key={i} className="block h-2" />
+        );
+      })}
+    </>
   );
 }
 
@@ -99,6 +141,10 @@ const KIND_META: Partial<Record<AgentChange["kind"], { label: string; icon: Luci
   user: { label: "مستخدم ديسكورد", icon: CircleUserRound },
   subscription: { label: "اشتراك", icon: KeyRound },
   admin: { label: "مدير اللوحة", icon: ShieldCheck },
+  stats: { label: "إحصائيات المنصة", icon: BarChart3 },
+  audit: { label: "سجل العمليات", icon: ScrollText },
+  ticket: { label: "تذاكر الدعم", icon: Ticket },
+  health: { label: "صحة النظام", icon: Activity },
 };
 
 const ACTION_META: Record<AgentChange["action"], { label: string; cls: string }> = {
@@ -404,7 +450,7 @@ function AgentImageCard({ change }: { change: AgentChange }) {
 }
 
 /* ── ONE collapsible: "تنفيذات" — the steps that actually happened ─────── */
-function AgentSteps({ steps }: { steps: { fn: string; text?: string; status: string; error?: string }[] }) {
+function AgentSteps({ steps }: { steps: AgentStep[] }) {
   const ok = steps.filter((s) => s.status === "done").length;
   const failed = steps.filter((s) => s.status === "error").length;
   const label = steps.length === 1 ? "تنفيذ واحد" : steps.length === 2 ? "تنفيذان" : `${steps.length} تنفيذات`;
@@ -417,7 +463,7 @@ function AgentSteps({ steps }: { steps: { fn: string; text?: string; status: str
       </TaskTrigger>
       <TaskContent className="space-y-0.5">
         {steps.map((s, j) => (
-          <TaskItem key={j} status={s.status === "done" ? "completed" : "error"}>
+          <TaskItem key={j} status={s.status === "done" ? "completed" : s.status === "error" ? "error" : "pending"}>
             <span dir="auto">{s.status === "error" ? s.error || "فشل التنفيذ" : s.text || s.fn}</span>
           </TaskItem>
         ))}
@@ -475,11 +521,107 @@ function AgentTurnBubble({ turn, onPick }: { turn: AgentTurn; onPick: (command: 
           className={
             turn.error
               ? "whitespace-pre-wrap text-[14px] leading-relaxed text-red-500"
-              : "whitespace-pre-wrap text-[14px] leading-relaxed text-foreground/90"
+              : "text-[14px] leading-relaxed text-foreground/90"
           }
         >
-          {turn.error ? turn.text : renderInlineMd(turn.text)}
+          {turn.error ? turn.text : renderReply(turn.text)}
         </p>
+      </div>
+    </div>
+  );
+}
+
+/* ── LIVE broadcast: the agent's activity streamed as it happens ────────
+   The user watches the agent think, execute every tool (spinner → check)
+   and write its answer token-by-token — like a live broadcast — instead of
+   waiting for one final response. Persisted afterwards as a normal turn. */
+type LiveTurn = {
+  thinking: boolean;
+  text: string;
+  steps: (AgentStep & { prompt?: string })[];
+  changes: AgentChange[];
+};
+
+function LiveAgentTurn({
+  live,
+  onPick,
+}: {
+  live: LiveTurn;
+  onPick: (command: string) => void;
+}) {
+  const hasText = live.text.length > 0;
+  const igStep = live.steps.find((s) => s.status === "running" && s.fn === "generate_image");
+
+  return (
+    <div className="flex w-full justify-start gap-3">
+      {/* bare DROX mark — no chip, no background */}
+      <img
+        src={droxBrandLogo}
+        alt="DROX"
+        className="mt-0.5 h-7 w-7 shrink-0"
+        draggable={false}
+      />
+      <div className="min-w-0 w-full space-y-3">
+        {live.steps.length > 0 && (
+          <div className="space-y-0.5 rounded-xl bg-muted/40 px-3 py-2">
+            {live.steps.map((s, j) => (
+              <TaskItem
+                key={j}
+                status={s.status === "done" ? "completed" : s.status === "error" ? "error" : "pending"}
+              >
+                <span dir="auto" className={s.status === "running" ? "text-foreground/90" : undefined}>
+                  {s.status === "error" ? s.error || "فشل التنفيذ" : s.text || s.fn}
+                </span>
+              </TaskItem>
+            ))}
+          </div>
+        )}
+
+        {live.changes.length > 0 && (
+          <div className="space-y-2">
+            {live.changes.map((c, j) =>
+              c.kind === "image" ? (
+                <AgentImageCard key={j} change={c} />
+              ) : c.kind === "candidates" ? (
+                <AgentCandidatesCard key={j} change={c} onPick={onPick} />
+              ) : c.viewUrl ? (
+                <AgentPreviewCard key={j} change={c} />
+              ) : c.kind === "guild" || c.kind === "user" ? (
+                <AgentEntityCard key={j} change={c} />
+              ) : (
+                <AgentChangesCard key={j} change={c} />
+              ),
+            )}
+          </div>
+        )}
+
+        {igStep ? (
+          <div className="min-w-0 pt-1">
+            <ImageGeneration
+              prompt={igStep.prompt || igStep.text || "the user's image request"}
+              resolution="1024 × 1024"
+            />
+          </div>
+        ) : hasText ? (
+          <p
+            dir="auto"
+            className="text-[14px] leading-relaxed text-foreground/90"
+          >
+            {renderReply(live.text)}
+            <span
+              aria-hidden
+              className="ms-0.5 inline-block h-4 w-[2px] translate-y-[3px] animate-pulse rounded-full bg-foreground/70"
+            />
+          </p>
+        ) : live.thinking ? (
+          <TextShimmer
+            as="span"
+            className="text-[14px] font-light tracking-tight"
+            duration={2}
+          >
+            الوكيل يفكر...
+          </TextShimmer>
+        ) : null}
       </div>
     </div>
   );
@@ -500,29 +642,29 @@ export function AdminAgentTab() {
   const [value, setValue] = useState("");
   const [status, setStatus] = useState<AiPromptSendStatus>("idle");
   const busy = status === "loading";
-  const [busyImage, setBusyImage] = useState(false);
-  const busyPromptRef = useRef("");
+  const [live, setLive] = useState<LiveTurn | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
     const timers = timersRef.current;
+    const ac = abortRef;
     return () => {
       for (const id of timers) window.clearTimeout(id);
+      ac.current?.abort();
     };
   }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [turns.length, busy]);
+  }, [turns.length, live?.steps.length, live?.text, live?.changes.length]);
 
   async function send(cmd?: string) {
     const command = (cmd ?? value).trim();
     if (!command || busy) return;
     setValue("");
     setStatus("loading");
-    busyPromptRef.current = command;
-    setBusyImage(IMAGE_INTENT_RE.test(command));
 
     let id = chatId;
     try {
@@ -539,34 +681,160 @@ export function AdminAgentTab() {
         .slice(-11, -1)
         .map((t) => ({ role: t.role, text: t.text }));
 
-      const res = await apiFetch("/api/admin/agent/command", {
-        method: "POST",
-        body: JSON.stringify({ command, history }),
-      });
+      // ── LIVE: stream the agent's activity over SSE ──
+      // A local mutable snapshot mirrors the React state so the error /
+      // disconnect paths can persist what was already shown.
+      const snapshot: LiveTurn = { thinking: true, text: "", steps: [], changes: [] };
+      const apply = (fn: (s: LiveTurn) => LiveTurn) => {
+        Object.assign(snapshot, fn(snapshot));
+        setLive({ ...snapshot });
+      };
+      setLive({ ...snapshot });
 
-      appendAgentTurn(id, {
-        role: "agent",
-        text: res.reply || res.error || "تم.",
-        steps: res.steps || [],
-        changes: res.changes || [],
-        error: res.ok ? undefined : res.error || "فشل التنفيذ",
-        at: Date.now(),
+      const ac = new AbortController();
+      abortRef.current = ac;
+      const res = await fetch("/api/admin/agent/stream", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ command, history }),
+        signal: ac.signal,
       });
-      setStatus("success");
-      setBusyImage(false);
-      timersRef.current.push(window.setTimeout(() => setStatus("idle"), 900));
-    } catch (e: any) {
-      if (id) {
-        appendAgentTurn(id, {
+      if (!res.ok || !res.body) {
+        let msg = `HTTP ${res.status}`;
+        try {
+          const j = await res.json();
+          msg = j.error || j.message || msg;
+        } catch {}
+        throw new Error(msg);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let finished = false;
+
+      const persistAgentTurn = (turn: Extract<AgentTurn, { role: "agent" }>) => {
+        if (id) appendAgentTurn(id, turn);
+      };
+
+      while (true) {
+        const { done, value: chunk } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(chunk, { stream: true });
+        const parts = buffer.split("\n\n");
+        buffer = parts.pop() ?? "";
+
+        for (const part of parts) {
+          const line = part.trim();
+          if (!line.startsWith("data:")) continue;
+          let evt: any;
+          try {
+            evt = JSON.parse(line.slice(5).trim());
+          } catch {
+            continue;
+          }
+
+          if (evt.type === "thinking") {
+            // New model round → clear the streamed text, back to thinking.
+            apply((s) => ({ ...s, thinking: true, text: "" }));
+          } else if (evt.type === "reply_delta") {
+            apply((s) => ({ ...s, thinking: false, text: s.text + String(evt.delta ?? "") }));
+          } else if (evt.type === "step_started") {
+            const step = {
+              fn: String(evt.fn ?? ""),
+              text: String(evt.text ?? evt.fn ?? ""),
+              status: "running" as const,
+              ...(evt.prompt ? { prompt: String(evt.prompt) } : {}),
+            };
+            apply((s) => ({ ...s, thinking: false, steps: [...s.steps, step] }));
+          } else if (evt.type === "step_done") {
+            const idx = Number(evt.index);
+            apply((s) => ({
+              ...s,
+              steps: s.steps.map((st, i) =>
+                i === idx
+                  ? {
+                      ...st,
+                      status: evt.status === "error" ? ("error" as const) : ("done" as const),
+                      text: typeof evt.text === "string" && evt.text ? evt.text : st.text,
+                      error: evt.error ? String(evt.error) : undefined,
+                    }
+                  : st,
+              ),
+            }));
+          } else if (evt.type === "change") {
+            if (evt.change) apply((s) => ({ ...s, changes: [...s.changes, evt.change] }));
+          } else if (evt.type === "done") {
+            finished = true;
+            const r = evt.result ?? {};
+            persistAgentTurn({
+              role: "agent",
+              text: r.reply || r.error || "تم.",
+              steps: (Array.isArray(r.steps) ? r.steps : []).map((st: any) => ({
+                fn: String(st.fn ?? ""),
+                text: String(st.text ?? ""),
+                status: st.status === "error" ? ("error" as const) : ("done" as const),
+                error: st.error ? String(st.error) : undefined,
+              })),
+              changes: Array.isArray(r.changes) ? r.changes : [],
+              error: r.ok ? undefined : r.error || "فشل التنفيذ",
+              at: Date.now(),
+            });
+            setLive(null);
+            setStatus("success");
+            timersRef.current.push(window.setTimeout(() => setStatus("idle"), 900));
+          } else if (evt.type === "error") {
+            finished = true;
+            persistAgentTurn({
+              role: "agent",
+              text: String(evt.error ?? "فشل التنفيذ"),
+              steps: snapshot.steps.map((st) => ({
+                ...st,
+                status: st.status === "running" ? ("done" as const) : st.status,
+              })),
+              changes: snapshot.changes,
+              error: String(evt.error ?? "فشل التنفيذ"),
+              at: Date.now(),
+            });
+            setLive(null);
+            setStatus("idle");
+          }
+        }
+      }
+
+      if (!finished) {
+        // Stream ended without done/error (connection drop) — persist what
+        // was already shown instead of losing it.
+        persistAgentTurn({
           role: "agent",
-          text: e?.message || "Request failed",
-          steps: [],
-          error: e?.message || "request failed",
+          text: snapshot.text || "انقطع البث قبل اكتمال التنفيذ.",
+          steps: snapshot.steps.map((st) => ({
+            ...st,
+            status: st.status === "running" ? ("done" as const) : st.status,
+          })),
+          changes: snapshot.changes,
+          error: snapshot.text ? undefined : "انقطع البث",
           at: Date.now(),
         });
+        setLive(null);
+        setStatus("idle");
       }
-      setStatus("idle");
-      setBusyImage(false);
+    } catch (e: any) {
+      if (e?.name !== "AbortError") {
+        if (id) {
+          appendAgentTurn(id, {
+            role: "agent",
+            text: e?.message || "Request failed",
+            steps: [],
+            error: e?.message || "request failed",
+            at: Date.now(),
+          });
+        }
+        setStatus("idle");
+      }
+      setLive(null);
+    } finally {
+      abortRef.current = null;
     }
   }
 
@@ -617,7 +885,8 @@ export function AdminAgentTab() {
                 <AgentTurnBubble key={i} turn={turn} onPick={send} />
               ))}
 
-              {busy && (
+              {busy && live && <LiveAgentTurn live={live} onPick={send} />}
+              {busy && !live && (
                 <div className="flex justify-start gap-3">
                   <img
                     src={droxBrandLogo}
@@ -625,22 +894,13 @@ export function AdminAgentTab() {
                     className="mt-0.5 h-7 w-7 shrink-0"
                     draggable={false}
                   />
-                  {busyImage ? (
-                    <div className="min-w-0 pt-1">
-                      <ImageGeneration
-                        prompt={busyPromptRef.current || "the user's image request"}
-                        resolution="1024 × 1024"
-                      />
-                    </div>
-                  ) : (
-                    <TextShimmer
-                      as="span"
-                      className="text-[14px] font-light tracking-tight"
-                      duration={2}
-                    >
-                      الوكيل يفكر...
-                    </TextShimmer>
-                  )}
+                  <TextShimmer
+                    as="span"
+                    className="pt-1 text-[14px] font-light tracking-tight"
+                    duration={2}
+                  >
+                    الوكيل يفكر...
+                  </TextShimmer>
                 </div>
               )}
               <div ref={bottomRef} />

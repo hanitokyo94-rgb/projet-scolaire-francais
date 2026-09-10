@@ -15,6 +15,9 @@ import {
   getEnvAdminIds,
 } from "../middleware/require-admin.js";
 import { fetchGuildOwnerId } from "../lib/dashboard-permissions.js";
+import { connectMongo } from "../db/mongo/client.js";
+import { getPgPool } from "../db/postgres/client.js";
+import { getRedis } from "../db/redis/client.js";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -42,7 +45,11 @@ const SYSTEM_PROMPT = `أنت "وكيل دروكس الإداري" — وكيل 
 - أكواد الاشتراك: create_subscription_code — ينشئ كود برو أو ماكس لمدة شهر أو سنة (يعيد الكود صريحاً في الرد).
 - اشتراكات السيرفرات: activate_guild_subscription (تفعيل اشتراك لسيرفر بمعرفه أو اسمه)، cancel_guild_subscription، list_subscriptions (الاشتراكات النشطة).
 - لوحة الإدارة: add_admin_panel_user / remove_admin_panel_user / list_admin_users — إدارة من يدخل لوحة الإدارة.
-- رسائل خاصة: send_dm_to_user — يرسل DM من البوت لمستخدم (اكتب المتن الذي طلبه المستخدم حرفياً تقريباً).
+- رسائل خاصة: send_dm_to_user — يرسل DM من البوت لمستخدم (اكتب المتن الذي طلبه المستخدم حرفياً تقريباً)، و send_dm_to_guild_owner — يرسل DM لمالك سيرفر تلقائياً.
+- إحصائيات وصحة النظام: get_site_stats (مستخدمو المنصة، سيرفرات البوت، الاشتراكات، الأكواد) و get_system_health (قواعد البيانات، التشغيل، الذاكرة).
+- أكواد الاشتراك (قراءة/إدارة): list_subscription_codes (عرض الأكواد وحالتها) و delete_subscription_code (إلغاء كود لم يُستخدم).
+- سجل العمليات: list_audit_logs — آخر ما حدث في النظام (سجل التدقيق) بكل سيرفر أو لسيرفر محدد.
+- مستخدمو المنصة المسجلون: get_platform_user — بحث بالـ ID أو الاسم (حتى اسم تقريبي) ويعيد الخطة والرصيد والانضمام، و list_support_tickets — تذاكر الدعم وحالاتها.
 
 قواعد صارمة:
 1. نفّذ الطلب فوراً بأدواتك دون أسئلة زائدة، إلا إذا كان فيه غموض حرج يمنع التنفيذ الصحيح.
@@ -483,15 +490,128 @@ const TOOLS: ToolDef[] = [
       },
     },
   },
+
+  /* ── More admin skills (stats / codes / audit / tickets / health) ───── */
+  {
+    type: "function",
+    function: {
+      name: "get_site_stats",
+      description: "لوحة إحصائيات المنصة: عدد المستخدمين المسجلين، سيرفرات البوت وإجمالي الأعضاء، الاشتراكات النشطة (برو/ماكس)، أكواد الاشتراك (مستخدمة/متاحة)، مدة تشغيل النظام.",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_subscription_codes",
+      description: "اعرض أكواد الاشتراك المنشأة (الكود، الخطة، السعر، مستخدم أم متاح، تاريخ الإنشاء). استخدم used=false لأكواد لم تُستخدم بعد.",
+      parameters: {
+        type: "object",
+        properties: {
+          used: { type: "boolean", description: "true للمستخدمة فقط، false للمتاحة فقط، فارغ للكل" },
+          limit: { type: "number", description: "أقصى عدد يُعرض (افتراضي 15)" },
+        },
+        required: [],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "delete_subscription_code",
+      description: "احذف كود اشتراك لم يُستخدم بعد (يُلغى نهائياً). لا يعمل على أكواد مستخدمة.",
+      parameters: {
+        type: "object",
+        properties: { code: { type: "string", description: "الكود مثل AB2-XY9Z-QW3" } },
+        required: ["code"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_audit_logs",
+      description: "اعرض آخر عمليات النظام المسجلة (سجل التدقيق): من فعل ماذا وأين ومتى.",
+      parameters: {
+        type: "object",
+        properties: {
+          guildId: { type: "string", description: "اختياري: حصر السجل بسيرفر معين" },
+          limit: { type: "number", description: "أقصى عدد سطور (افتراضي 20، بحد أقصى 50)" },
+        },
+        required: [],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_platform_user",
+      description: "ابحث عن مستخدم مسجل في منصة دروكس (لوحة المستخدمين) بالـ ID أو اسم المستخدم — حتى اسم تقريبي. يعيد خطته ورصيده وتاريخ انضمامه وصورته.",
+      parameters: {
+        type: "object",
+        properties: { query: { type: "string", description: "ID ديسكورد أو اسم مستخدم (أو جزء منه)" } },
+        required: ["query"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_support_tickets",
+      description: "اعرض تذاكر الدعم: الحالة (مفتوحة/مغلقة)، الموضوع، السيرفر، آخر تحديث.",
+      parameters: {
+        type: "object",
+        properties: {
+          guildId: { type: "string", description: "اختياري: حصر التذاكر بسيرفر معين" },
+          limit: { type: "number", description: "أقصى عدد يُعرض (افتراضي 15)" },
+        },
+        required: [],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_system_health",
+      description: "افحص صحة النظام: قواعد البيانات (Postgres/Redis/Mongo)، مدة التشغيل، استهلاك الذاكرة، إصدار Node.",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "send_dm_to_guild_owner",
+      description: "أرسل رسالة خاصة من البوت إلى مالك سيرفر (يُحدد المالك تلقائياً من معرف السيرفر). استخدمها فقط بطلب صريح من المدير.",
+      parameters: {
+        type: "object",
+        properties: {
+          guildId: { type: "string", description: "ID السيرفر" },
+          message: { type: "string", description: "نص الرسالة" },
+        },
+        required: ["guildId", "message"],
+      },
+    },
+  },
 ];
 
 type Step = {
   fn: string;
   /** Human-readable Arabic sentence describing what actually happened. */
   text: string;
-  status: "done" | "error";
+  status: "running" | "done" | "error";
   error?: string;
 };
+
+/** One live progress event streamed to the chat while the agent works. */
+export type AdminAgentStreamEvent =
+  | { type: "thinking"; model: string; round: number }
+  | { type: "reply_delta"; delta: string }
+  | { type: "step_started"; index: number; fn: string; text: string; prompt?: string }
+  | { type: "step_done"; index: number; status: "done" | "error"; text?: string; error?: string }
+  | { type: "change"; change: AdminAgentChange }
+  | { type: "done"; result: AdminAgentResult }
+  | { type: "error"; error: string };
+export type AdminAgentStreamEmit = (evt: AdminAgentStreamEvent) => void;
 
 /** A user-visible site mutation the agent performed (drives the change cards). */
 export interface AdminAgentChange {
@@ -507,6 +627,10 @@ export interface AdminAgentChange {
     | "user"
     | "subscription"
     | "admin"
+    | "stats"
+    | "audit"
+    | "ticket"
+    | "health"
     | "candidates";
   action: "add" | "update" | "delete" | "info";
   id?: string;
@@ -686,8 +810,41 @@ function describeStep(fn: string, args: any): string {
     case "remove_admin_panel_user": return `تمت إزالة المدير «${t(args?.discordId)}» من لوحة الإدارة`;
     case "list_admin_users": return "تم فتح قائمة مدراء لوحة الإدارة";
     case "send_dm_to_user": return `تم إرسال رسالة خاصة إلى «${t(args?.userId)}»`;
+    case "send_dm_to_guild_owner": return `تم إرسال رسالة خاصة إلى مالك السيرفر «${t(args?.guildId)}»`;
+    case "get_site_stats": return "تم جمع إحصائيات المنصة الحية";
+    case "get_system_health": return "تم فحص صحة النظام وقواعد البيانات";
+    case "list_subscription_codes": return "تم فتح قائمة أكواد الاشتراك للقراءة";
+    case "delete_subscription_code": return `تم إلغاء كود الاشتراك «${t(args?.code)}»`;
+    case "list_audit_logs": return "تم فتح سجل عمليات النظام للقراءة";
+    case "get_platform_user": return `تم البحث عن مستخدم المنصة «${t(args?.query)}» في لوحة المستخدمين`;
+    case "list_support_tickets": return "تم فتح قائمة تذاكر الدعم للقراءة";
     default: return `تم تنفيذ ${fn.replace(/_/g, " ")}`;
   }
+}
+
+/**
+ * Present-tense variant of a describeStep sentence, shown live while the
+ * tool is still executing ("أفتح ملف الخطط…" بدل "تم فتح ملف الخطط…").
+ */
+function toRunningText(fn: string, args: any, doneText: string): string {
+  const running = doneText
+    .replace(/^تم فتح /, "أفتح ")
+    .replace(/^تم تعديل /, "أعدّل ")
+    .replace(/^تم حفظ /, "أحفظ ")
+    .replace(/^تم حذف /, "أحذف ")
+    .replace(/^تم إلغاء /, "ألغي ")
+    .replace(/^تم إنشاء /, "أنشئ ")
+    .replace(/^تم تفعيل /, "أفعّل ")
+    .replace(/^تم إرسال /, "أرسل ")
+    .replace(/^تم جمع /, "أجمع ")
+    .replace(/^تم فحص /, "أفحص ")
+    .replace(/^تم البحث عن /, "أبحث عن ")
+    .replace(/^تمت إزالة /, "أزيل ")
+    .replace(/^تمت إضافة /, "أضيف ")
+    .replace(/^تم توليد /, "أولّد ")
+    .replace(/^تم جلب /, "أجلب ")
+    .replace(/^تم /, "أنفّذ: ");
+  return running === doneText ? `يجري الآن: ${fn.replace(/_/g, " ")}` : running;
 }
 
 const MAX_CHANGE_FIELD_CHARS = 6000;
@@ -1347,6 +1504,190 @@ async function runTool(fnName: string, args: any): Promise<unknown> {
       return { sent: true, userId, username: user?.username ?? null, avatar: user?.avatarUrl ?? null, messageLength: message.length };
     }
 
+    /* ── More admin skills: stats / codes / audit / tickets / health ──── */
+    case "get_site_stats": {
+      const users = (await adminPanelService.getUsers()) as any[];
+      const guilds = await fetchBotGuilds().catch(() => [] as BotGuild[]);
+      const all = await repos.subscriptionRepo.getAll();
+      const subs = (Array.isArray(all) ? all : (all as any)?.subscriptions ?? []) as Record<string, any>[];
+      const active = subs.filter((s) => s?.status === "active");
+      const codes = await repos.redeemCodeRepo.getAll();
+      const codeList = Object.entries(codes ?? {}) as [string, Record<string, any>][];
+      const usedCodes = codeList.filter(([, c]) => c?.used === true).length;
+      const proCount = active.filter((s) => String(s.plan ?? "").toLowerCase().includes("max") === false).length;
+      return {
+        users: { total: Array.isArray(users) ? users.length : 0 },
+        botGuilds: {
+          total: guilds.length,
+          totalMembers: guilds.reduce((acc, g) => acc + (Number(g.memberCount) || 0), 0),
+          top: guilds.slice().sort((a, b) => (Number(b.memberCount) || 0) - (Number(a.memberCount) || 0)).slice(0, 5)
+            .map((g) => ({ id: g.id, name: g.name, memberCount: g.memberCount })),
+        },
+        subscriptions: {
+          active: active.length,
+          pro: proCount,
+          max: active.length - proCount,
+          recent: active.slice(0, 5).map((s) => ({ guildName: s.guildName, plan: s.plan, expiresAt: s.expiresAt })),
+        },
+        subscriptionCodes: { total: codeList.length, used: usedCodes, available: codeList.length - usedCodes },
+        uptimeSeconds: Math.round(process.uptime()),
+      };
+    }
+    case "list_subscription_codes": {
+      const codes = await repos.redeemCodeRepo.getAll();
+      const usedFilter = typeof args?.used === "boolean" ? args.used : null;
+      const limit = Math.min(Number(args?.limit) || 15, 50);
+      const list = (Object.entries(codes ?? {}) as [string, Record<string, any>][]).map(([code, c]) => ({
+        code,
+        plan: c?.plan === "max_monthly" ? "max" : c?.plan === "monthly" ? "pro" : String(c?.plan ?? "pro"),
+        durationDays: Number(c?.durationDays ?? 30),
+        price: c?.price ?? null,
+        used: c?.used === true,
+        usedBy: c?.usedBy ?? null,
+        usedAt: c?.usedAt ?? null,
+        createdAt: c?.createdAt ?? null,
+      }));
+      const filtered = (usedFilter === null ? list : list.filter((c) => c.used === usedFilter))
+        .sort((a, b) => String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")));
+      return {
+        count: filtered.length,
+        available: list.filter((c) => !c.used).length,
+        codes: filtered.slice(0, limit),
+        truncated: filtered.length > limit ? `وأيضاً ${filtered.length - limit} أكواد أخرى` : undefined,
+      };
+    }
+    case "delete_subscription_code": {
+      const code = String(args?.code ?? "").trim().toUpperCase();
+      if (!code) throw new Error("الكود مطلوب");
+      const existing = (await repos.redeemCodeRepo.getByCode(code)) as Record<string, any> | null;
+      if (!existing) throw new Error("لم أجد كود اشتراك بهذا الاسم — تحقق من الكود أو اعرض الأكواد بـ list_subscription_codes");
+      if (existing.used === true) throw new Error("هذا الكود مستخدم بالفعل ولا يمكن حذفه — استخدم list_subscription_codes لعرض الأكواد المتاحة");
+      await repos.redeemCodeRepo.save(code, { ...existing, revoked: true, revokedAt: new Date().toISOString(), revokedBy: "admin-agent" });
+      return { deleted: true, code, plan: existing.plan, price: existing.price ?? null };
+    }
+    case "list_audit_logs": {
+      const guildId = String(args?.guildId ?? "").trim();
+      const limit = Math.min(Number(args?.limit) || 20, 50);
+      const mongoose = await connectMongo();
+      const filter: Record<string, unknown> = {};
+      if (guildId && isSnowflake(guildId)) filter["guildId"] = guildId;
+      const entries = await mongoose.connection.db
+        .collection("audit_logs")
+        .find(filter)
+        .sort({ timestamp: -1 })
+        .limit(limit)
+        .toArray();
+      return {
+        count: entries.length,
+        guildId: guildId || undefined,
+        entries: entries.map((e) => ({
+          action: e.action ?? e.type ?? "unknown",
+          actorId: e.actorId ?? e.userId ?? e.actor ?? null,
+          guildId: e.guildId ?? null,
+          target: e.target ?? e.targetId ?? null,
+          timestamp: e.timestamp ?? null,
+          details: typeof e.details === "string" ? e.details.slice(0, 200) : e.details ?? null,
+        })),
+      };
+    }
+    case "get_platform_user": {
+      const query = String(args?.query ?? "").trim();
+      if (!query) throw new Error("get_platform_user: query is required");
+      const users = (await adminPanelService.getUsers()) as any[];
+      let matches: any[] = [];
+      if (/^\d{15,21}$/.test(query)) {
+        matches = users.filter((u) => String(u.discordId ?? u.discord_id ?? u.id ?? "") === query);
+      } else {
+        const ranked = rankMatches(users, (u) => String(u.username ?? u.globalName ?? u.name ?? ""), query, 6);
+        const byId = users.filter((u) => String(u.discordId ?? u.discord_id ?? u.id ?? "") === query);
+        matches = byId.length ? byId : ranked;
+      }
+      if (matches.length === 0) {
+        return { found: false, message: "لم أجد مستخدماً مسجلاً في المنصة بهذا الاسم أو المعرف." };
+      }
+      if (matches.length > 1) {
+        return {
+          found: false,
+          needsChoice: true,
+          message: "وجدت أكثر من مستخدم منصة مشابه — اعرضهم على المدير ليحدد.",
+          candidates: matches.slice(0, 6).map((u) => ({
+            id: String(u.discordId ?? u.discord_id ?? u.id ?? ""),
+            name: String(u.username ?? u.globalName ?? u.name ?? ""),
+            plan: u.plan ?? u.planCode ?? null,
+          })),
+        };
+      }
+      const u = matches[0];
+      return {
+        found: true,
+        user: {
+          discordId: String(u.discordId ?? u.discord_id ?? u.id ?? ""),
+          username: u.username ?? u.globalName ?? u.name ?? null,
+          plan: u.plan ?? u.planCode ?? null,
+          credits: u.credits ?? u.balance ?? null,
+          email: u.email ? String(u.email).replace(/(.{2}).+(@.+)/, "$1***$2") : null,
+          createdAt: u.createdAt ?? null,
+        },
+      };
+    }
+    case "list_support_tickets": {
+      const all = await repos.ticketRepo.getAll();
+      const guildId = String(args?.guildId ?? "").trim();
+      const limit = Math.min(Number(args?.limit) || 15, 50);
+      let rows: Record<string, any>[] = [];
+      for (const [, guildTickets] of Object.entries(all ?? {})) {
+        const arr = Array.isArray(guildTickets) ? guildTickets : [];
+        for (const t of arr) rows.push(t as Record<string, any>);
+      }
+      if (guildId && isSnowflake(guildId)) rows = rows.filter((t) => String(t.guildId ?? "") === guildId);
+      rows.sort((a, b) => String(b.updatedAt ?? b.createdAt ?? "").localeCompare(String(a.updatedAt ?? a.createdAt ?? "")));
+      const statusOf = (t: Record<string, any>) => String(t.status ?? t.state ?? "open").toLowerCase();
+      return {
+        total: rows.length,
+        open: rows.filter((t) => !["closed", "resolved"].includes(statusOf(t))).length,
+        closed: rows.filter((t) => ["closed", "resolved"].includes(statusOf(t))).length,
+        tickets: rows.slice(0, limit).map((t) => ({
+          id: String(t.id ?? t.ticketId ?? ""),
+          subject: t.subject ?? t.topic ?? t.title ?? null,
+          guildId: t.guildId ?? null,
+          status: statusOf(t),
+          userId: t.userId ?? t.creatorId ?? null,
+          createdAt: t.createdAt ?? null,
+          updatedAt: t.updatedAt ?? null,
+        })),
+      };
+    }
+    case "get_system_health": {
+      const checks = await Promise.allSettled([
+        getPgPool().query("SELECT 1"),
+        getRedis().ping(),
+        connectMongo().then((m) => m.connection.db.admin().ping()),
+      ]);
+      const mem = process.memoryUsage();
+      return {
+        ok: checks.every((c) => c.status === "fulfilled"),
+        services: ["postgres", "redis", "mongo"].map((name, i) => ({
+          name,
+          ok: checks[i].status === "fulfilled",
+        })),
+        uptimeSeconds: Math.round(process.uptime()),
+        memory: { rssMb: Math.round(mem.rss / 1048576), heapMb: Math.round(mem.heapUsed / 1048576) },
+        node: process.version,
+      };
+    }
+    case "send_dm_to_guild_owner": {
+      const guildId = String(args?.guildId ?? "").trim();
+      const message = String(args?.message ?? "").trim();
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح — استخدم find_guild أولاً إذا أعطى المستخدم اسماً");
+      if (!message) throw new Error("نص الرسالة مطلوب");
+      const ownerId = await fetchGuildOwnerId(guildId);
+      if (!ownerId) throw new Error("تعذّر تحديد مالك السيرفر — تأكد أن البوت داخل السيرفر");
+      const ok = await SubscriptionService.sendDiscordDM(ownerId, message);
+      if (!ok) throw new Error("فشل إرسال الرسالة لصاحب السيرفر — قد يكون أغلق الرسائل الخاصة من البوتات");
+      const user = await fetchDiscordUser(ownerId);
+      return { sent: true, guildId, ownerId, username: user?.username ?? null, avatar: user?.avatarUrl ?? null, messageLength: message.length };
+    }
+
     default:
       throw new Error(`Unknown tool: ${fnName}`);
   }
@@ -1788,6 +2129,141 @@ async function runToolWithChange(
       };
       break;
     }
+
+    /* ── More admin skills change cards ──────────────────────────────── */
+    case "get_site_stats": {
+      const r = result as any;
+      const up = Number(r?.uptimeSeconds ?? 0);
+      const days = Math.floor(up / 86400);
+      const hours = Math.floor((up % 86400) / 3600);
+      change = {
+        kind: "stats",
+        action: "info",
+        title: "إحصائيات المنصة",
+        lines: [
+          `المستخدمون المسجلون: **${r?.users?.total ?? 0}**`,
+          `سيرفرات البوت: **${r?.botGuilds?.total ?? 0}** — إجمالي الأعضاء ${Number(r?.botGuilds?.totalMembers ?? 0).toLocaleString("en-US")}`,
+          `الاشتراكات النشطة: **${r?.subscriptions?.active ?? 0}** (برو ${r?.subscriptions?.pro ?? 0} · ماكس ${r?.subscriptions?.max ?? 0})`,
+          `أكواد الاشتراك: ${r?.subscriptionCodes?.total ?? 0} (متاح ${r?.subscriptionCodes?.available ?? 0} · مستخدم ${r?.subscriptionCodes?.used ?? 0})`,
+          `مدة التشغيل: ${days > 0 ? `${days} يوم و` : ""}${hours} ساعة`,
+        ],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "get_system_health": {
+      const r = result as any;
+      const svc = (Array.isArray(r?.services) ? r.services : []).map((s: any) => `${s.name}: ${s.ok ? "يعمل ✓" : "متوقف ✗"}`);
+      change = {
+        kind: "health",
+        action: "info",
+        title: r?.ok ? "صحة النظام — كل الخدمات تعمل" : "صحة النظام — هناك مشكلة!",
+        lines: [
+          ...svc,
+          `مدة التشغيل: ${Math.round(Number(r?.uptimeSeconds ?? 0) / 60)} دقيقة · الذاكرة: ${r?.memory?.rssMb ?? "?"}MB`,
+          `Node: ${r?.node ?? "?"}`,
+        ],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "list_subscription_codes": {
+      const r = result as any;
+      const list = Array.isArray(r?.codes) ? r.codes : [];
+      change = {
+        kind: "subscription",
+        action: "info",
+        title: `أكواد الاشتراك (${r?.count ?? 0})`,
+        code: list.length === 1 ? String(list[0]?.code ?? "") : undefined,
+        lines: [
+          ...list.slice(0, 12).map((c: any) => `${c.used ? "مستخدم" : "متاح"} · **${c.code}** · ${c.plan === "max" ? "ماكس" : "برو"} · ${c.durationDays} يوم${c.price ? ` · ${c.price}` : ""}`),
+          ...(r?.truncated ? [String(r.truncated)] : []),
+        ].filter(Boolean),
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "delete_subscription_code": {
+      const r = result as any;
+      change = {
+        kind: "subscription",
+        action: "delete",
+        title: "إلغاء كود اشتراك",
+        lines: [`تم إلغاء الكود **${r?.code}** نهائياً (كان ${r?.plan === "max_monthly" ? "ماكس" : "برو"}${r?.price ? ` بسعر ${r.price}` : ""}).`],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "list_audit_logs": {
+      const r = result as any;
+      const list = Array.isArray(r?.entries) ? r.entries : [];
+      const fmt = (ts: any) => (ts ? new Date(String(ts)).toLocaleString("ar") : "");
+      change = {
+        kind: "audit",
+        action: "info",
+        title: r?.guildId ? "سجل عمليات السيرفر" : "سجل عمليات النظام",
+        lines: list.slice(0, 10).map((e: any) => `**${e.action}**${e.actorId ? ` — بواسطة ${e.actorId}` : ""}${e.guildId ? ` · سيرفر ${e.guildId}` : ""}${e.timestamp ? ` · ${fmt(e.timestamp)}` : ""}`),
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "get_platform_user": {
+      const r = result as any;
+      if (r?.found && r?.user) {
+        change = {
+          kind: "user",
+          action: "info",
+          id: String(r.user.discordId ?? ""),
+          title: String(r.user.username ?? r.user.discordId),
+          username: String(r.user.username ?? ""),
+          lines: [
+            `مستخدم منصة دروكس: **${r.user.username ?? r.user.discordId}**`,
+            `الخطة: ${r.user.plan ?? "مجانية"}${r.user.credits != null ? ` · الرصيد: ${r.user.credits}` : ""}`,
+            r.user.createdAt ? `انضم: ${new Date(String(r.user.createdAt)).toLocaleDateString("ar")}` : "",
+          ].filter(Boolean),
+          payload: capPayload(result),
+        };
+      } else if (Array.isArray(r?.candidates) && r.candidates.length > 0) {
+        change = {
+          kind: "candidates",
+          action: "info",
+          title: "مستخدمون مشابهون — حدّد المطلوب",
+          items: r.candidates.map((c: any) => ({
+            type: "user" as const,
+            id: String(c.id),
+            name: String(c.name),
+            meta: c.plan ? String(c.plan) : undefined,
+          })),
+        };
+      }
+      break;
+    }
+    case "list_support_tickets": {
+      const r = result as any;
+      const list = Array.isArray(r?.tickets) ? r.tickets : [];
+      change = {
+        kind: "ticket",
+        action: "info",
+        title: `تذاكر الدعم (${r?.total ?? 0} — مفتوحة ${r?.open ?? 0})`,
+        lines: list.slice(0, 10).map((t: any) => `${t.status === "closed" || t.status === "resolved" ? "مغلقة" : "مفتوحة"} · **${t.subject || t.id}**${t.guildId ? ` · سيرفر ${t.guildId}` : ""}${t.updatedAt ? ` · ${new Date(String(t.updatedAt)).toLocaleDateString("ar")}` : ""}`),
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "send_dm_to_guild_owner": {
+      const r = result as any;
+      change = {
+        kind: "user",
+        action: "info",
+        id: String(r?.ownerId ?? ""),
+        title: String(r?.username ?? r?.ownerId ?? "مالك السيرفر"),
+        avatarUrl: r?.avatar ?? undefined,
+        username: String(r?.username ?? ""),
+        lines: [`تم إرسال رسالة خاصة إلى مالك السيرفر **${r?.guildId}** (${r?.messageLength ?? 0} حرفاً).`],
+        payload: capPayload(result),
+      };
+      break;
+    }
   }
   return { result, change };
 }
@@ -1838,6 +2314,98 @@ async function callModel(
             .filter((tc: any) => tc.name)
         : [],
     };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+/**
+ * Streaming variant of callModel: opens the model request with stream:true
+ * and calls onDelta for every content token as it arrives, so the chat can
+ * show the agent writing its answer live. Tool calls are accumulated from
+ * the delta chunks (OpenAI-style index-based tool_call deltas).
+ */
+async function callModelStreaming(
+  candidate: ResolvedModel,
+  messages: unknown[],
+  onDelta: (delta: string) => void,
+): Promise<{ content: string; toolCalls: { id: string; name: string; args: string }[] }> {
+  const apiUrl = `${candidate.apiUrl.replace(/\/$/, "")}/chat/completions`;
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (candidate.apiKey) headers.Authorization = `Bearer ${candidate.apiKey}`;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 120000);
+
+  try {
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: candidate.modelId,
+        messages,
+        tools: TOOLS,
+        tool_choice: "auto",
+        max_tokens: 4096,
+        temperature: 0.5,
+        stream: true,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok || !response.body) {
+      const errText = await response.text().catch(() => "");
+      throw new Error(`HTTP ${response.status}: ${errText.slice(0, 160)}`);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let content = "";
+    const toolAcc = new Map<number, { id: string; name: string; args: string }>();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith("data:")) continue;
+        const data = trimmed.slice(5).trim();
+        if (!data || data === "[DONE]") continue;
+        try {
+          const json = JSON.parse(data);
+          const delta = json.choices?.[0]?.delta ?? {};
+          if (typeof delta.content === "string" && delta.content) {
+            content += delta.content;
+            onDelta(delta.content);
+          }
+          if (Array.isArray(delta.tool_calls)) {
+            for (const tc of delta.tool_calls) {
+              const idx = Number(tc.index ?? 0);
+              const acc = toolAcc.get(idx) ?? { id: "", name: "", args: "" };
+              if (tc.id) acc.id = tc.id;
+              if (tc.function?.name) acc.name += tc.function.name;
+              if (tc.function?.arguments) acc.args += tc.function.arguments;
+              toolAcc.set(idx, acc);
+            }
+          }
+        } catch {
+          /* skip malformed SSE chunk */
+        }
+      }
+    }
+
+    const toolCalls = Array.from(toolAcc.values())
+      .filter((tc) => tc.name)
+      .map((tc) => ({
+        id: tc.id || `call_${Math.random().toString(36).slice(2)}`,
+        name: tc.name,
+        args: tc.args || "{}",
+      }));
+    return { content, toolCalls };
   } finally {
     clearTimeout(timeoutId);
   }
@@ -1941,6 +2509,152 @@ export class AdminAgentService {
     }
 
     return { ok: true, reply: reply || "تم تنفيذ الطلب.", steps, changes };
+  }
+
+  /**
+   * Live variant of run(): same agent loop, but every phase is streamed to
+   * the chat the moment it happens — thinking, tokens of the reply being
+   * written, each tool step starting/finishing, each change card — so the
+   * admin watches the agent work in real time instead of waiting for the
+   * final response. `shouldStop` lets the route cancel the loop when the
+   * client disconnects.
+   */
+  async runStreaming(
+    command: string,
+    history: AdminAgentHistoryTurn[],
+    emit: AdminAgentStreamEmit,
+    shouldStop?: () => boolean,
+  ): Promise<AdminAgentResult> {
+    const trimmed = (command || "").trim();
+    if (!trimmed) return { ok: false, reply: "", steps: [], error: "Empty command" };
+
+    const stopped = () => shouldStop?.() === true;
+    const activeModels = await getActiveModelsList();
+    const candidates = sortModelsByHealthAndSpeed(activeModels);
+    if (candidates.length === 0) {
+      return { ok: false, reply: "", steps: [], error: "لا توجد نماذج AI متاحة حالياً" };
+    }
+
+    const messages: any[] = [{ role: "system", content: SYSTEM_PROMPT }];
+    for (const h of (history ?? []).slice(-10)) {
+      const text = String(h?.text ?? "").slice(0, 4000).trim();
+      if (!text) continue;
+      messages.push({ role: h.role === "agent" ? "assistant" : "user", content: text });
+    }
+    messages.push({ role: "user", content: trimmed });
+
+    const steps: Step[] = [];
+    const changes: AdminAgentChange[] = [];
+    const MAX_ROUNDS = 6;
+    let reply = "";
+    let lastError = "";
+
+    for (let round = 0; round < MAX_ROUNDS; round++) {
+      if (stopped()) return { ok: false, reply: "", steps, changes, error: "أُلغي البث" };
+      let succeeded = false;
+
+      for (const candidate of candidates) {
+        if (stopped()) return { ok: false, reply: "", steps, changes, error: "أُلغي البث" };
+        try {
+          // New model round → the client clears the streamed text and shows
+          // the thinking state until the first token arrives.
+          emit({ type: "thinking", model: candidate.modelId, round });
+          reply = "";
+          const { content, toolCalls } = await callModelStreaming(candidate, messages, (delta) => {
+            reply += delta;
+            emit({ type: "reply_delta", delta });
+          });
+          succeeded = true;
+
+          if (toolCalls.length === 0) {
+            const result: AdminAgentResult = {
+              ok: true,
+              reply: reply || "تم.",
+              steps,
+              changes,
+              model: candidate.modelId,
+            };
+            emit({ type: "done", result });
+            return result;
+          }
+
+          messages.push({
+            role: "assistant",
+            content: content || null,
+            tool_calls: toolCalls.map((tc) => ({
+              id: tc.id,
+              type: "function",
+              function: { name: tc.name, arguments: tc.args },
+            })),
+          });
+
+          for (const call of toolCalls) {
+            if (stopped()) return { ok: false, reply: "", steps, changes, error: "أُلغي البث" };
+            let args: any = {};
+            try {
+              args = JSON.parse(call.args || "{}");
+            } catch {}
+
+            const step: Step = {
+              fn: call.name,
+              text: describeStep(call.name, args),
+              status: "running",
+            };
+            steps.push(step);
+            const index = steps.length - 1;
+            emit({
+              type: "step_started",
+              index,
+              fn: call.name,
+              text: toRunningText(call.name, args, step.text),
+              ...(call.name === "generate_image" && args?.prompt
+                ? { prompt: String(args.prompt).slice(0, 200) }
+                : {}),
+            });
+
+            try {
+              const { result, change } = await runToolWithChange(call.name, args);
+              step.status = "done";
+              emit({ type: "step_done", index, status: "done", text: step.text });
+              if (change) {
+                changes.push(change);
+                emit({ type: "change", change });
+              }
+              messages.push({ tool_call_id: call.id, role: "tool", name: call.name, content: truncate(result) });
+            } catch (err: any) {
+              step.status = "error";
+              step.error = err?.message || "Tool failed";
+              emit({ type: "step_done", index, status: "error", error: step.error });
+              messages.push({
+                tool_call_id: call.id,
+                role: "tool",
+                name: call.name,
+                content: JSON.stringify({ success: false, error: step.error }),
+              });
+            }
+          }
+          break; // next round with same working candidate first
+        } catch (err: any) {
+          lastError = err?.message || "model error";
+          continue; // try next candidate model
+        }
+      }
+
+      if (!succeeded) {
+        const result: AdminAgentResult = {
+          ok: false,
+          reply: "",
+          steps,
+          changes,
+          error: `تعذّر الاتصال بنماذج الذكاء الاصطناعي (${lastError}). حاول بعد قليل.`,
+        };
+        return result;
+      }
+    }
+
+    const result: AdminAgentResult = { ok: true, reply: reply || "تم تنفيذ الطلب.", steps, changes };
+    emit({ type: "done", result });
+    return result;
   }
 }
 

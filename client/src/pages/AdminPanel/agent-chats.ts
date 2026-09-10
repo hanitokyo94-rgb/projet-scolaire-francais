@@ -12,7 +12,7 @@ export type AgentStep = {
   fn: string;
   /** Human-readable Arabic sentence describing what actually happened. */
   text: string;
-  status: "done" | "error";
+  status: "running" | "done" | "error";
   error?: string;
 };
 
@@ -41,6 +41,10 @@ export type AgentChange = {
     | "user"
     | "subscription"
     | "admin"
+    | "stats"
+    | "audit"
+    | "ticket"
+    | "health"
     | "candidates";
   action: "add" | "update" | "delete" | "info";
   id?: string;
