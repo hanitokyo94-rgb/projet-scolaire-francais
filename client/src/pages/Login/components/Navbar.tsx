@@ -45,7 +45,7 @@ export const Navbar = ({
             <img
               src={flytLogo}
               alt="Drox"
-              className="h-11 w-11 translate-y-[7px] object-contain"
+              className="h-11 w-11 translate-y-[9px] object-contain"
               referrerPolicy="no-referrer"
             />
           </a>

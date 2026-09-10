@@ -67,7 +67,7 @@
   height: 100%;
   object-fit: contain;
   /* optical nudge: butterfly sits a touch lower to align with nav text */
-  transform: translateY(7px);
+  transform: translateY(9px);
 }
 
 /* ── Primary nav ── */
