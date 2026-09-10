@@ -5,6 +5,7 @@ import { ArrowLeftIcon, ArrowUpRightIcon, CheckIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isAuthenticated } from '@/lib/auth';
 import { UserMenu } from '@/components/brand/UserMenu';
+import droxBrandLogo from '@/pages/drox.png';
 
 /* ────────────────────────────────────────────────────────────────────
    DROX /blog — an achromatic editorial masterpiece.
@@ -360,7 +361,7 @@ export default function BlogPage() {
             onClick={go('/')}
             className="flex items-center gap-3 transition-opacity hover:opacity-85"
           >
-            <img src="/drox.png" alt="Drox" className="h-10 w-10 object-contain" />
+            <img src={droxBrandLogo} alt="Drox" className="h-10 w-10 object-contain" />
             <span className="text-xl font-bold tracking-wider">DROX</span>
           </a>
 
@@ -474,7 +475,7 @@ export default function BlogPage() {
                   <Art kind={featured.art} big />
                 </div>
                 <img
-                  src="/drox.png"
+                  src={droxBrandLogo}
                   alt=""
                   aria-hidden
                   className="pointer-events-none absolute bottom-6 start-6 h-24 w-24 object-contain opacity-20 grayscale"
@@ -650,7 +651,7 @@ export default function BlogPage() {
       <footer className="relative z-10 border-t border-white/[0.07]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 py-10 sm:px-6 md:flex-row">
           <div className="flex items-center gap-3">
-            <img src="/drox.png" alt="Drox" className="h-8 w-8 object-contain" />
+            <img src={droxBrandLogo} alt="Drox" className="h-8 w-8 object-contain" />
             <div>
               <p className="text-sm font-bold tracking-wider">DROX</p>
               <p className="text-[11px] text-white/35">درع مجتمعك الذكي</p>

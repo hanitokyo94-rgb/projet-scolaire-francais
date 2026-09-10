@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { isAuthenticated } from "@/lib/auth";
 import { UserMenu } from "@/components/brand/UserMenu";
-import flytLogo from "/drox.png";
+import flytLogo from "@/pages/drox.png";
 
 type NavbarProps = {
   navigate: (path: string) => void;

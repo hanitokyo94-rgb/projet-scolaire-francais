@@ -16,6 +16,7 @@ import {
 import { cn } from '@/lib/utils';
 import { isAuthenticated, getSession } from '@/lib/auth';
 import { UserMenu } from '@/components/brand/UserMenu';
+import droxBrandLogo from '@/pages/drox.png';
 
 const plans = [
   {
@@ -182,7 +183,7 @@ export default function PricingSectionStacked() {
             }}
             className="flex items-center gap-3 transition-opacity hover:opacity-85"
           >
-            <img src="/drox.png" alt="Drox" className="h-10 w-10 object-contain" />
+            <img src={droxBrandLogo} alt="Drox" className="h-10 w-10 object-contain" />
             <span className="font-serif text-xl tracking-wider text-white">DROX</span>
           </a>
 

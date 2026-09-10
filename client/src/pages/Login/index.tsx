@@ -4,6 +4,7 @@ import { isAuthenticated, getSession, clearSession } from "@/lib/auth";
 import { ChevronDown } from "lucide-react";
 import { BookOpen, ExternalLink, LayoutDashboard, MessageSquare, PenLine, Users } from "@/components/ui/glass-icons";
 import { UserMenu } from "@/components/brand/UserMenu";
+import droxBrandLogo from "@/pages/drox.png";
 import "./orbit.css";
 
 const FRONT_LILY = "/images/lily-front.png";
@@ -315,7 +316,7 @@ export default function LoginPage() {
           title="Drox"
         >
           <img
-            src="/drox.png"
+            src={droxBrandLogo}
             alt="Drox Logo"
             className="orbit-brand-img"
           />
