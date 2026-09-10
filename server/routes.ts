@@ -258,6 +258,20 @@ export async function registerRoutes(
     console.log("Admin AI routes registered");
   } catch (err) { console.error("Failed to load admin AI routes:", err); }
 
+  // Admin Agent (AI site operator) routes
+  try {
+    const { registerAdminAgentRoutes } = await import("./routes/admin-agent.routes.js");
+    registerAdminAgentRoutes(app);
+    console.log("Admin Agent routes registered");
+  } catch (err) { console.error("Failed to load admin agent routes:", err); }
+
+  // Public site content (agent-managed blog posts + docs articles)
+  try {
+    const { registerContentRoutes } = await import("./routes/content.routes.js");
+    registerContentRoutes(app);
+    console.log("Content routes registered");
+  } catch (err) { console.error("Failed to load content routes:", err); }
+
   // Admin Lavalink routes
   try {
     const { registerAdminLavalinkRoutes } = await import("./routes/admin-lavalink.routes.js");

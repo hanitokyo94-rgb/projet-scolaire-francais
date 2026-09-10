@@ -157,6 +157,7 @@ const IconKick = () => (
 
 /* ── Nucleo glass icon mapping (one glyph per sidebar destination) ─── */
 const IconDashboard = nuc("grid-2");            // Overview
+const IconAdminAgent = nuc("magic-wand-sparkle"); // Admin Agent
 const IconSetup = nuc("nut");                   // Server Setup / Model Registry
 const IconUsage = nuc("gauge");                 // Usage
 const IconBilling = nuc("circle-coin");         // Admin Pricing
@@ -366,7 +367,8 @@ export function buildPersonalCategories(opts: BuildNavDataOpts): NavCategory[] {
         category: lang === "ar" ? "لوحة الأدمن" : "ADMIN PANEL",
         icon: IconCategoryAdmin,
         items: [
-          { title: lang === "ar" ? "نظرة عامة" : "Overview",          url: "/admin?tab=overview",       icon: IconDashboard,    section: true },
+          { title: lang === "ar" ? "وكيل الأدمن" : "Admin Agent",   url: "/admin?tab=agent",           icon: IconAdminAgent,   section: true },
+          { title: lang === "ar" ? "الإحصائيات" : "Statistics",     url: "/admin?tab=overview",        icon: IconDashboard,    section: true },
           { title: lang === "ar" ? "حالة النماذج" : "Model Status",  url: "/admin?tab=models",         icon: IconModelStatus,  section: true },
           { title: lang === "ar" ? "سجل النماذج" : "Model Registry", url: "/admin?tab=registry",       icon: IconSetup,        section: true },
           { title: lang === "ar" ? "المزودون" : "AI Providers",      url: "/admin?tab=providers",      icon: IconProtection,   section: true },

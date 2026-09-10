@@ -1,4 +1,4 @@
-import type { MouseEvent as ReactMouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { useLocation } from 'wouter';
 import { cn } from '@/lib/utils';
 import { isAuthenticated } from '@/lib/auth';
@@ -12,7 +12,7 @@ import droxBrandLogo from '@/pages/drox.png';
    ──────────────────────────────────────────────────────────────────── */
 
 type Post = {
-  id: number;
+  id: string;
   title: string;
   excerpt: string;
   date: string;
@@ -23,7 +23,7 @@ type Post = {
 
 const POSTS: Post[] = [
   {
-    id: 1,
+    id: '1',
     featured: true,
     title: 'درع دروكس: كيف يُصدّ الرايد والنوك قبل أن يطرقوا بابك',
     excerpt:
@@ -33,7 +33,7 @@ const POSTS: Post[] = [
     author: 'فريق الحماية',
   },
   {
-    id: 2,
+    id: '2',
     title: 'Lite أم Ultra؟ كيف تختار النموذج المناسب لسيرفرك',
     excerpt:
       'أربعة نماذج، أربع شخصيات مختلفة. دليل عملي قصير يشرح متى تكفي Lite السريعة، ومتى تستحق Ultra استهلاكها الأعلى — بمقارنات واقعية من سيرفرات فعلية.',
@@ -42,7 +42,7 @@ const POSTS: Post[] = [
     author: 'ليان',
   },
   {
-    id: 3,
+    id: '3',
     title: 'اقتصاد الرصيد: خطة شهرية بأقل استهلاك ممكن',
     excerpt:
       'الرصيد الذكي فنٌّ لا رفاهية. نجمع قواعد الاستهلاك الحقيقية، وحيل التوجيه التي تخفض التكلفة، وكيف تجعل كل دولار من رصيدك يعمل أضعاف ما يعمله الآن.',
@@ -51,7 +51,7 @@ const POSTS: Post[] = [
     author: 'عمر',
   },
   {
-    id: 4,
+    id: '4',
     title: 'جديد: لوحة تذاكر أسرع بثلاثة أضعاف',
     excerpt:
       'أعدنا بناء لوحة التذاكر من الصفر: زمن استجابة أقل، تنظيم أذكى للأزرار، وتحكم أدق في الصلاحيات. جولة مصوّرة في كل ما تغيّر في هذا الإصدار.',
@@ -60,7 +60,7 @@ const POSTS: Post[] = [
     author: 'فريق المنتج',
   },
   {
-    id: 5,
+    id: '5',
     title: 'أول ٣٠ ثانية: هندسة رسالة الترحيب المثالية',
     excerpt:
       'الانطباع الأول لا يُعوَّض. قوالب جاهزة، أمثلة من مجتمعات مزدهرة، والأخطاء السبعة التي تطرد العضو الجديد قبل أن يتكلّم.',
@@ -69,7 +69,7 @@ const POSTS: Post[] = [
     author: 'سارة',
   },
   {
-    id: 6,
+    id: '6',
     title: 'من النشاط إلى الولاء: نظام المستويات بعينٍ ذكية',
     excerpt:
       'المستويات ليست أرقاماً؛ إنها قصة عضو داخل مجتمعك. كيف تضبط المكافآت بحيث يصعد النشاط تلقائياً والولاء يتحوّل إلى عادة يومية.',
@@ -78,7 +78,7 @@ const POSTS: Post[] = [
     author: 'عمر',
   },
   {
-    id: 7,
+    id: '7',
     title: 'خلف الكواليس: كيف تدرّبنا الوكلاء على سيرفرك',
     excerpt:
       'من خامات البيانات إلى حدود الأمان: رحلة بناء وكيل دروكس الذي يفهم سياق مجتمعك دون أن يطالبه بخبرة تقنية.',
@@ -106,14 +106,31 @@ function noop(e: ReactMouseEvent) {
 
 export default function BlogPage() {
   const [, navigate] = useLocation();
+  const [posts, setPosts] = useState<Post[]>(POSTS);
+
+  /* Live posts from the agent-managed store; static list stays as fallback. */
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/blog/posts')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => {
+        if (alive && Array.isArray(data?.posts) && data.posts.length > 0) {
+          setPosts(data.posts);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const go = (path: string) => (e: ReactMouseEvent) => {
     e.preventDefault();
     navigate(path);
   };
 
-  const featured = POSTS.find((p) => p.featured)!;
-  const rest = POSTS.filter((p) => !p.featured);
+  const featured = posts.find((p) => p.featured) ?? posts[0];
+  const rest = posts.filter((p) => p !== featured);
 
   const navLink =
     'text-sm text-muted-foreground transition-colors hover:text-foreground';

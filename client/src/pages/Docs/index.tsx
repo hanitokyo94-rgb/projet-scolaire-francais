@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import { useLocation, useParams, Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   Sun,
   Moon,
+  FileText,
 } from "lucide-react"; // micro-affordances + Sun/Moon pair (dashboard precedent)
 import {
   Search as GlassSearch,
@@ -26,6 +27,7 @@ import {
   DOCS_LIGHT,
   DOCS_DARK,
   paletteVars,
+  type DocCategory,
 } from "./constants";
 import { CONTENT } from "./content";
 import { DocsUIProvider } from "./components/UI";
@@ -42,6 +44,88 @@ interface TocItem {
   text: string;
 }
 
+/* Articles the Admin Agent added to /docs (served from /api/docs/articles). */
+interface AgentArticle {
+  slug: string;
+  title: string;
+  content: string;
+  updatedAt: string;
+}
+
+/* Markdown-lite renderer for agent articles: #/## headings, "-" bullets,
+   "1." numbered lists, "---" rules, **bold**, paragraphs. Headings feed the
+   right-hand TOC like native pages. */
+function renderInlineMd(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+      <strong key={i}>{part.slice(2, -2)}</strong>
+    ) : (
+      <span key={i}>{part}</span>
+    ),
+  );
+}
+
+function AgentLinesBlock({ lines }: { lines: string[] }) {
+  const trimmed = lines.map((l) => l.trim()).filter(Boolean);
+  if (trimmed.length === 0) return null;
+  if (trimmed.every((l) => /^[-*]\s+/.test(l))) {
+    return (
+      <ul className="list-disc ps-6 space-y-1.5 text-[14.5px] leading-relaxed" style={{ color: "var(--docs-text)" }}>
+        {trimmed.map((l, j) => (
+          <li key={j}>{renderInlineMd(l.replace(/^[-*]\s*/, ""))}</li>
+        ))}
+      </ul>
+    );
+  }
+  if (trimmed.every((l) => /^\d+[.)]\s*/.test(l))) {
+    return (
+      <ol className="list-decimal ps-6 space-y-1.5 text-[14.5px] leading-relaxed" style={{ color: "var(--docs-text)" }}>
+        {trimmed.map((l, j) => (
+          <li key={j}>{renderInlineMd(l.replace(/^\d+[.)]\s*/, ""))}</li>
+        ))}
+      </ol>
+    );
+  }
+  return (
+    <p className="text-[14.5px] leading-[1.9]" style={{ color: "var(--docs-text)" }}>
+      {renderInlineMd(trimmed.join(" "))}
+    </p>
+  );
+}
+
+function AgentArticleBody({ article }: { article: AgentArticle }) {
+  const blocks = (article.content || "").replace(/\r/g, "").split(/\n{2,}/).filter((b) => b.trim());
+  let h2Count = 0;
+  return (
+    <div className="space-y-4">
+      {blocks.map((block, i) => {
+        const lines = block.split("\n");
+        const first = lines[0].trim();
+        if (/^#{1,6}\s/.test(first)) {
+          const id = `agent-h-${h2Count++}`;
+          return (
+            <div key={i} className={i > 0 ? "pt-3" : undefined}>
+              <h2
+                id={id}
+                data-doc-toc
+                className="text-[21px] font-bold mb-2"
+                style={{ color: "var(--docs-text)", letterSpacing: "-0.3px" }}
+              >
+                {renderInlineMd(first.replace(/^#+\s*/, ""))}
+              </h2>
+              <AgentLinesBlock lines={lines.slice(1)} />
+            </div>
+          );
+        }
+        if (/^(-{3,}|\*{3,})$/.test(first)) {
+          return <hr key={i} style={{ borderColor: "var(--docs-border)" }} />;
+        }
+        return <AgentLinesBlock key={i} lines={lines} />;
+      })}
+    </div>
+  );
+}
+
 export default function DocsPage() {
   const params = useParams<{ docId?: string }>();
   const [, navigate] = useLocation();
@@ -53,6 +137,8 @@ export default function DocsPage() {
   const [activeTocId, setActiveTocId] = useState<string | null>(null);
   const [helpful, setHelpful] = useState<"yes" | "no" | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const [agentArticles, setAgentArticles] = useState<AgentArticle[]>([]);
+  const [articlesLoaded, setArticlesLoaded] = useState(false);
 
   const [lang, setLang] = useState(() => localStorage.getItem("ui-lang") || "en");
   const isAr = lang === "ar";
@@ -105,16 +191,46 @@ export default function DocsPage() {
     if (params.docId) setActiveId(params.docId);
   }, [params.docId]);
 
-  /* Unknown slug → bounce to the intro page. */
+  /* Agent-managed docs articles (Admin Agent → /api/docs/articles). */
   useEffect(() => {
-    if (!ALL_SECTIONS.some((s) => s.id === activeId)) {
+    let alive = true;
+    fetch("/api/docs/articles")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => {
+        if (alive) setAgentArticles(Array.isArray(data?.articles) ? data.articles : []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setArticlesLoaded(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const agentSections = agentArticles.map((a) => ({
+    id: `agent-${a.slug}`,
+    title: a.title,
+    icon: FileText,
+  }));
+  const mergedNav: DocCategory[] =
+    agentSections.length > 0
+      ? [...NAV, { label: isAr ? "مستندات الوكيل" : "Agent Docs", sections: agentSections }]
+      : NAV;
+  const mergedSections = [...ALL_SECTIONS, ...agentSections];
+
+  /* Unknown slug → bounce to the intro page (only once agent articles loaded
+     so deep-links to agent articles don't bounce during fetch). */
+  useEffect(() => {
+    if (articlesLoaded && !mergedSections.some((s) => s.id === activeId)) {
       setActiveId("intro");
       navigate("/docs/intro", { replace: true });
     }
-  }, [activeId, navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId, navigate, articlesLoaded, agentArticles]);
 
-  const activeSection = ALL_SECTIONS.find((s) => s.id === activeId);
-  const activeCategory = NAV.find((c) => c.sections.some((s) => s.id === activeId));
+  const activeSection = mergedSections.find((s) => s.id === activeId);
+  const activeCategory = mergedNav.find((c) => c.sections.some((s) => s.id === activeId));
 
   /* Auto-expand the group that owns the active page. */
   useEffect(() => {
@@ -190,7 +306,7 @@ export default function DocsPage() {
 
   const SidebarBody = (
     <div className="space-y-5">
-      {NAV.map((cat) => {
+      {mergedNav.map((cat) => {
         const collapsed = !!closedGroups[cat.label];
         return (
           <div key={cat.label}>
@@ -262,9 +378,9 @@ export default function DocsPage() {
     </div>
   );
 
-  const idx = ALL_SECTIONS.findIndex((s) => s.id === activeId);
-  const prev = idx > 0 ? ALL_SECTIONS[idx - 1] : null;
-  const next = idx >= 0 && idx < ALL_SECTIONS.length - 1 ? ALL_SECTIONS[idx + 1] : null;
+  const idx = mergedSections.findIndex((s) => s.id === activeId);
+  const prev = idx > 0 ? mergedSections[idx - 1] : null;
+  const next = idx >= 0 && idx < mergedSections.length - 1 ? mergedSections[idx + 1] : null;
 
   return (
     <div
@@ -472,12 +588,25 @@ export default function DocsPage() {
                   transition={{ duration: 0.22 }}
                 >
                   <DocsUIProvider isAr={isAr} isDark={isDark}>
-                    {CONTENT[activeId] || (
-                      <p className="text-sm" style={{ color: "var(--docs-sub)" }}>
-                        {isAr
-                          ? "هذا المستند قيد الإعداد. تحقق مرة أخرى قريباً."
-                          : "This page is being prepared. Check back soon."}
-                      </p>
+                    {activeId.startsWith("agent-") ? (
+                      <AgentArticleBody
+                        article={
+                          agentArticles.find((a) => `agent-${a.slug}` === activeId) ?? {
+                            slug: "",
+                            title: "",
+                            content: "",
+                            updatedAt: "",
+                          }
+                        }
+                      />
+                    ) : (
+                      CONTENT[activeId] || (
+                        <p className="text-sm" style={{ color: "var(--docs-sub)" }}>
+                          {isAr
+                            ? "هذا المستند قيد الإعداد. تحقق مرة أخرى قريباً."
+                            : "This page is being prepared. Check back soon."}
+                        </p>
+                      )
                     )}
                   </DocsUIProvider>
                 </motion.div>

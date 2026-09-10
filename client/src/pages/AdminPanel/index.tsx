@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useAdminApi } from "./hooks/useAdminApi";
+import { AdminAgentTab } from "./components/AdminAgentTab";
 import { OverviewTab } from "./components/OverviewTab";
 import { AIModelsTab } from "./components/AIModelsTab";
 import { ModelRegistryTab } from "./components/ModelRegistryTab";
@@ -19,6 +20,7 @@ import { BillingConfigTab } from "./components/BillingConfigTab";
 import "./admin-panel.css";
 
 const VALID_TABS = [
+  "agent",
   "overview",
   "models",
   "registry",
@@ -42,10 +44,10 @@ export default function AdminPanelPage() {
   const [, navigate] = useLocation();
   const search = useSearch();
   const params = new URLSearchParams(search);
-  const rawTab = params.get("tab") ?? "overview";
+  const rawTab = params.get("tab") ?? "agent";
   const activeTab: TabId = (VALID_TABS as readonly string[]).includes(rawTab)
     ? (rawTab as TabId)
-    : "overview";
+    : "agent";
 
   const api = useAdminApi();
 
@@ -83,6 +85,7 @@ export default function AdminPanelPage() {
 
   return (
     <div className="ap-root" style={{ padding: "1.5rem", maxWidth: "80rem", margin: "0 auto" }}>
+      {activeTab === "agent" && <AdminAgentTab />}
       {activeTab === "overview" && (
         <OverviewTab logs={logs} bans={bans} guilds={guilds} users={users} models={models} />
       )}
