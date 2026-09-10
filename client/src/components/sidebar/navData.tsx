@@ -5,6 +5,7 @@
 // sidebar/TreeNavigation.tsx; permissions filtering is data-driven below.
 import React from "react";
 import { nuc } from "./nucleoIcons";
+import { listAgentChats } from "@/pages/AdminPanel/agent-chats";
 
 // A single sidebar entry. A leaf is a plain link; an entry with `children`
 // renders as a nested collapsible group (each child is itself a NavEntry).
@@ -64,8 +65,14 @@ function isLeafActive(url: string, location: string): boolean {
 function isSectionActive(url: string, location: string, search: string): boolean {
   const [path, urlQs] = url.split("?");
   if (location !== path) return false;
-  const urlTab = urlQs ? new URLSearchParams(urlQs).get("tab") : null;
-  return tabOf(search) === urlTab;
+  const urlParams = new URLSearchParams(urlQs ?? "");
+  const searchParams = new URLSearchParams(search.replace(/^\?/, ""));
+  if ((urlParams.get("tab") ?? null) !== (searchParams.get("tab") ?? null)) return false;
+  // Agent-admin conversation rows carry ?chat=<id>. A row matches only its
+  // own conversation; the generic tab entry ("New chat") stays idle while a
+  // specific conversation is open. Entries without a chat param behave
+  // exactly as before (tab-only match).
+  return (urlParams.get("chat") ?? null) === (searchParams.get("chat") ?? null);
 }
 
 // IconLogout — glass logout glyph for the sidebar footer
@@ -204,6 +211,9 @@ const IconAdminUsers = nuc("users");
 const IconBans = nuc("triangle-warning");
 const IconModelStatus = nuc("circle-chart-line");
 const IconBotConfig = nuc("gear");
+// Agent Admin conversation rows (own sidebar category)
+const IconAgentNewChat = nuc("duplicate-plus");
+const IconAgentChat = nuc("msgs");
 
 /* ── Public data API ───────────────────────────────────────────── */
 
@@ -361,13 +371,29 @@ export function buildPersonalCategories(opts: BuildNavDataOpts): NavCategory[] {
           { title: lang === "ar" ? "عضوية السيرفر" : "Membership",  url: "/dashboard/membership", icon: IconMembership },
         ],
       },
+      // Agent Admin gets its own category: a "New chat" entry plus every
+      // saved conversation listed by its chat name (newest first). Each chat
+      // links to /admin?tab=agent&chat=<id>.
+      ...(isAdminMode && isAdmin && adminCheckDone ? [{
+        category: lang === "ar" ? "وكيل الأدمن" : "AGENT ADMIN",
+        icon: IconAdminAgent,
+        items: [
+          { title: lang === "ar" ? "محادثة جديدة" : "New chat", url: "/admin?tab=agent", icon: IconAgentNewChat, section: true },
+          ...listAgentChats().map((chat) => ({
+            title: chat.title,
+            url: `/admin?tab=agent&chat=${chat.id}`,
+            icon: IconAgentChat,
+            section: true,
+          })),
+        ],
+      }] : []),
       // Admin Panel nav items are only shown when the user has explicitly
       // switched to admin mode via the sidebar's Switch Account dropdown.
       ...(isAdminMode && isAdmin && adminCheckDone ? [{
         category: lang === "ar" ? "لوحة الأدمن" : "ADMIN PANEL",
         icon: IconCategoryAdmin,
         items: [
-          { title: lang === "ar" ? "وكيل الأدمن" : "Admin Agent",   url: "/admin?tab=agent",           icon: IconAdminAgent,   section: true },
+          // (Admin Agent moved to its own AGENT ADMIN category above)
           { title: lang === "ar" ? "الإحصائيات" : "Statistics",     url: "/admin?tab=overview",        icon: IconDashboard,    section: true },
           { title: lang === "ar" ? "حالة النماذج" : "Model Status",  url: "/admin?tab=models",         icon: IconModelStatus,  section: true },
           { title: lang === "ar" ? "سجل النماذج" : "Model Registry", url: "/admin?tab=registry",       icon: IconSetup,        section: true },

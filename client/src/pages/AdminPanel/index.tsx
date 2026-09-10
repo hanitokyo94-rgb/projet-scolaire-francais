@@ -83,8 +83,19 @@ export default function AdminPanelPage() {
 
   if (isError || !me) return null;
 
+  // The agent chat is a full-screen page — it fills the viewport below the
+  // dashboard header (no admin-panel padding / max-width chrome).
+  const isAgentTab = activeTab === "agent";
+
   return (
-    <div className="ap-root" style={{ padding: "1.5rem", maxWidth: "80rem", margin: "0 auto" }}>
+    <div
+      className="ap-root"
+      style={
+        isAgentTab
+          ? { padding: 0, maxWidth: "none" }
+          : { padding: "1.5rem", maxWidth: "80rem", margin: "0 auto" }
+      }
+    >
       {activeTab === "agent" && <AdminAgentTab />}
       {activeTab === "overview" && (
         <OverviewTab logs={logs} bans={bans} guilds={guilds} users={users} models={models} />

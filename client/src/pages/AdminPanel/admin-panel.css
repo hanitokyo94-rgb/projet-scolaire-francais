@@ -507,3 +507,9 @@ textarea.ap-input {
   font-size: 0.6875rem;
   color: var(--ap-muted);
 }
+
+/* ── Admin Agent chat ─────────────────────────────────────────────────
+   Full-screen page under the dashboard header. It intentionally uses the
+   app's own theme tokens (bg-background / popover / muted) — no forced
+   dark scope. The AiPromptInput portal menus ([data-ai-portal] wrappers
+   rendered at document.body) inherit the same tokens naturally. */

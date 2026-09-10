@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { MessageSquarePlus, Trash2 } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { getSession } from "@/lib/auth";
@@ -12,8 +13,15 @@ import AiChatAssistant from "@/components/ai-chat-assistant";
 import { UpgradeGateOverlay } from "@/components/dashboard/UpgradeGateOverlay";
 import { UPGRADE_FRAME_VISIBILITY_EVENT } from "@/components/dashboard/UpgradeRequiredModal";
 import { LayoutPanelLeft, LayoutDashboard } from "@/components/ui/glass-icons";
+import droxBrandLogo from "@/pages/drox.png";
+import {
+  deleteAgentChat,
+  getAgentChat,
+  useAgentChatsVersion,
+} from "@/pages/AdminPanel/agent-chats";
 export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = false }: { onToggleSidebar: () => void; scrollingDown?: boolean; sidebarOpen?: boolean }) {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
+  const search = useSearch();
   const { isDark } = useAppTheme();
   const session = getSession();
   const user = session?.user;
@@ -39,6 +47,21 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
   }, [admins]);
   const isAr = localStorage.getItem("ui-lang") === "ar";
   const isAdminPage = location.startsWith("/admin");
+  // Admin-agent chat page: the header identity becomes the plain DROX mark
+  // + the open conversation's name as simple unframed text (no "Admin"
+  // section label), and the chat actions (new / delete) live here.
+  const agentParams = isAdminPage ? new URLSearchParams(search) : null;
+  const isAgentChat = agentParams?.get("tab") === "agent";
+  const agentChatId = isAgentChat ? agentParams?.get("chat") ?? null : null;
+  useAgentChatsVersion();
+  const agentChatTitle = agentChatId
+    ? getAgentChat(agentChatId)?.title ?? null
+    : null;
+  const handleAgentDelete = () => {
+    if (!agentChatId) return;
+    deleteAgentChat(agentChatId);
+    navigate("/admin?tab=agent");
+  };
   const userAvatar =
     user?.avatar && user?.discordId
       ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
@@ -181,6 +204,25 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
               </span>{" "}
             </div>{" "}
           </>
+        ) : isAgentChat ? (
+          <>
+            {" "}
+            <img
+              src={droxBrandLogo}
+              alt="DROX"
+              draggable={false}
+              className="h-6 w-6 shrink-0"
+            />{" "}
+            {agentChatTitle ? (
+              <span
+                dir="auto"
+                className="min-w-0 truncate text-[13px] font-medium"
+                style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
+              >
+                {agentChatTitle}
+              </span>
+            ) : null}{" "}
+          </>
         ) : (
           <>
             {" "}
@@ -216,6 +258,30 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
         )}{" "}
       </div>{" "}
       <div className="flex-1" />{" "}
+      {isAgentChat && agentChatId && (
+        <button
+          data-testid="button-agent-chat-delete"
+          onClick={handleAgentDelete}
+          title={isAr ? "حذف المحادثة" : "Delete chat"}
+          aria-label={isAr ? "حذف المحادثة" : "Delete chat"}
+          className="dashboard-header-glass pointer-events-auto flex h-8 w-8 items-center justify-center rounded-lg"
+          style={{ color: "#8E8E93" }}
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      )}{" "}
+      {isAgentChat && (
+        <button
+          data-testid="button-agent-chat-new"
+          onClick={() => navigate("/admin?tab=agent")}
+          title={isAr ? "محادثة جديدة" : "New chat"}
+          aria-label={isAr ? "محادثة جديدة" : "New chat"}
+          className="dashboard-header-glass pointer-events-auto flex h-8 w-8 items-center justify-center rounded-lg"
+          style={{ color: "#8E8E93" }}
+        >
+          <MessageSquarePlus className="h-4 w-4" />
+        </button>
+      )}{" "}
       {isAdminPage && (
         <button
           data-testid="button-admin-nav"
