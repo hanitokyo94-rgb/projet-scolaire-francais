@@ -27,6 +27,21 @@ export class AdminLavalinkService {
     return nodeRepo.delete(id);
   }
 
+  static async updateNode(id: string, data: any) {
+    const node = await nodeRepo.getById(id);
+    if (!node) {
+      throw new Error("Node not found");
+    }
+    const update: Record<string, unknown> = {};
+    if (data.name !== undefined) update.name = String(data.name);
+    if (data.host !== undefined) update.host = String(data.host);
+    if (data.port !== undefined) update.port = Number(data.port);
+    if (data.password !== undefined) update.password = String(data.password);
+    if (data.secure !== undefined) update.secure = Boolean(data.secure);
+    if (data.isEnabled !== undefined) update.isEnabled = Boolean(data.isEnabled);
+    return nodeRepo.update(id, update);
+  }
+
   static async pingNode(id: string) {
     const node = await nodeRepo.getById(id);
     if (!node) {

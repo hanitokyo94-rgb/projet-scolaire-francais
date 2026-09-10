@@ -692,3 +692,35 @@ textarea.ap-input {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ── Agent chat text-clipping: nothing may escape the screen ──────────────
+   Long words / URLs / snowflake IDs wrap instead of overflowing horizontally
+   (RTL Arabic paragraphs included). Applied to the agent transcript scroller
+   and every inline editor pane inside it. */
+.agent-chat-clip,
+.agent-chat-clip * {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.agent-chat-clip pre,
+.agent-chat-clip code,
+.agent-chat-clip .font-mono {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-width: 100%;
+}
+
+.agent-chat-clip img {
+  max-width: 100%;
+}
+
+/* Line-clamp helper for the collapsed "previous version" strip. */
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

@@ -45,7 +45,17 @@ export type AgentChange = {
     | "audit"
     | "ticket"
     | "health"
-    | "candidates";
+    | "candidates"
+    | "model"
+    | "provider"
+    | "lavalink"
+    | "botConfig"
+    | "opCost"
+    | "creditCode"
+    | "balance"
+    | "channel"
+    | "role"
+    | "moderation";
   action: "add" | "update" | "delete" | "info";
   id?: string;
   slug?: string;
@@ -68,6 +78,8 @@ export type AgentChange = {
   code?: string;
   /** Candidate list (kind === "candidates"). */
   items?: AgentCandidateItem[];
+  /** Full written content snapshot for doc/blog changes (live-editor review). */
+  content?: string;
   /** Human-readable Arabic lines describing exactly what changed. */
   lines?: string[];
 };

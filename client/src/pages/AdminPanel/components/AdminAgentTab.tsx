@@ -38,6 +38,15 @@ import {
   ScrollText,
   Ticket,
   Activity,
+  Cpu,
+  Music,
+  Coins,
+  Gauge,
+  Hash,
+  Gavel,
+  SlidersHorizontal,
+  PenLine,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import droxBrandLogo from "@/pages/drox.png";
@@ -72,13 +81,13 @@ const PLACEHOLDERS = [
   "Describe what you want to build or paste...",
   "عدّل خطة PRO: السعر الشهري 9$ وميزة أولوية الدعم",
   "ضيف مقال في /blog عن حماية السيرفرات من الرايد",
-  "أنشئ كود اشتراك ماكس لمدة سنة",
-  "فعّل اشتراك برو لسيرفر (اكتب اسمه أو معرفه)",
-  "ابحث عن سيرفر بالاسم واعرض لي أعضاءه",
-  "أضف المستخدم بالمعرف 123... كمدير للوحة الإدارة",
+  "أنشئ كود اشتراك ماكس لمدة سنة وكود رصيد 500",
+  "أضف نموذج AI جديد على مزود OpenRouter واختبره",
+  "حدّث مزود لافالينك وأعد تحميل العُقد على البوت",
+  "ضيف بلوك إحصائيات وسيلكتات لمستند الأسئلة الشائعة",
+  "أعرض لي أرصدة السيرفرات وتكاليف الاستهلاك",
+  "احظر العضو بالمعرف 123... من سيرفر (اكتب اسمه أو معرفه)",
   "أعرض لي إحصائيات المنصة وسجل العمليات الأخير",
-  "ما حالة تذاكر الدعم؟ وافحص صحة النظام",
-  "أعرض لي أكواد الاشتراك المتاحة وألغِ الكود الأول",
 ] as const;
 
 function renderInlineMd(text: string): ReactNode[] {
@@ -145,6 +154,16 @@ const KIND_META: Partial<Record<AgentChange["kind"], { label: string; icon: Luci
   audit: { label: "سجل العمليات", icon: ScrollText },
   ticket: { label: "تذاكر الدعم", icon: Ticket },
   health: { label: "صحة النظام", icon: Activity },
+  model: { label: "نموذج AI", icon: Cpu },
+  provider: { label: "مزود AI", icon: Cpu },
+  lavalink: { label: "لافالينك", icon: Music },
+  botConfig: { label: "إعدادات البوت", icon: SlidersHorizontal },
+  opCost: { label: "تكلفة استهلاك", icon: Gauge },
+  creditCode: { label: "كود رصيد", icon: Coins },
+  balance: { label: "رصيد سيرفر", icon: Wallet },
+  channel: { label: "قناة ديسكورد", icon: Hash },
+  role: { label: "رول ديسكورد", icon: ShieldCheck },
+  moderation: { label: "إجراء إشرافي", icon: Gavel },
 };
 
 const ACTION_META: Record<AgentChange["action"], { label: string; cls: string }> = {
@@ -159,30 +178,56 @@ function AgentPreviewCard({ change }: { change: AgentChange }) {
   const meta = KIND_META[change.kind] ?? KIND_META.billing!;
   const action = ACTION_META[change.action] ?? ACTION_META.update;
   const KindIcon = meta.icon;
+  const [showContent, setShowContent] = useState(false);
+  const content = (change.content ?? "").trim();
 
   return (
-    <a
-      href={change.viewUrl}
-      target="_blank"
-      rel="noreferrer"
-      className="flex w-full items-center gap-2 rounded-xl bg-muted/40 px-3 py-2.5 text-start transition-colors hover:bg-muted/70"
-      title={`فتح المعاينة — ${change.viewUrl}`}
-    >
-      <KindIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-      <span className="shrink-0 text-[11px] text-muted-foreground">{meta.label}</span>
-      <span className={`shrink-0 rounded-full px-1.5 py-px text-[10px] font-medium ${action.cls}`}>
-        {action.label}
-      </span>
-      <span
-        dir="auto"
-        className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground"
-        title={change.title}
+    <div className="overflow-hidden rounded-xl bg-muted/40 transition-colors hover:bg-muted/70">
+      <a
+        href={change.viewUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="flex w-full items-center gap-2 px-3 py-2.5 text-start"
+        title={`فتح المعاينة — ${change.viewUrl}`}
       >
-        {change.title}
-      </span>
-      <span className="shrink-0 text-[10.5px] text-muted-foreground/70">معاينة</span>
-      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
-    </a>
+        <KindIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <span className="shrink-0 text-[11px] text-muted-foreground">{meta.label}</span>
+        <span className={`shrink-0 rounded-full px-1.5 py-px text-[10px] font-medium ${action.cls}`}>
+          {action.label}
+        </span>
+        <span
+          dir="auto"
+          className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground"
+          title={change.title}
+        >
+          {change.title}
+        </span>
+        <span className="shrink-0 text-[10.5px] text-muted-foreground/70">معاينة</span>
+        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
+      </a>
+      {content && (
+        <div className="border-t border-border/40 px-3 py-2">
+          <button
+            type="button"
+            onClick={() => setShowContent((v) => !v)}
+            className="flex w-full items-center gap-1.5 text-start text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+            aria-expanded={showContent}
+          >
+            <PenLine className="h-3.5 w-3.5 shrink-0" />
+            <span className="flex-1">المحتوى المكتوب ({content.length} حرفاً)</span>
+            <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${showContent ? "rotate-180" : ""}`} />
+          </button>
+          {showContent && (
+            <div
+              dir="auto"
+              className="agent-chat-clip mt-2 max-h-64 overflow-y-auto rounded-lg border border-border/40 bg-background/60 px-3 py-2 text-[12.5px] leading-relaxed text-foreground/85"
+            >
+              {renderReply(content)}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -540,7 +585,97 @@ type LiveTurn = {
   text: string;
   steps: (AgentStep & { prompt?: string })[];
   changes: AgentChange[];
+  editor: LiveEditor | null;
 };
+
+type LiveEditor = {
+  key: string;
+  kind: "doc" | "blog";
+  title: string;
+  action: "add" | "update";
+  before?: string;
+  text: string;
+  done: boolean;
+  finalLength: number | null;
+};
+
+/**
+ * Live text-editor pane: the admin literally watches the agent writing the
+ * article/document — content streams in with a blinking caret, the previous
+ * version collapses above when it exists, and a live badge pulses while
+ * typing. Like watching a real editor session, not just a final card.
+ */
+function LiveEditorCard({ editor }: { editor: LiveEditor }) {
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const typed = editor.text;
+
+  useEffect(() => {
+    if (!editor.done && bodyRef.current) {
+      bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+    }
+  }, [typed, editor.done]);
+
+  const kindLabel = editor.kind === "blog" ? "مقال /blog" : "مستند /docs";
+  const fileName = editor.kind === "blog" ? "article.md" : `${editor.title.replace(/\s+/g, "-").slice(0, 28)}.md`;
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-border/50 bg-muted/30">
+      {/* editor title bar */}
+      <div className="flex items-center gap-2 border-b border-border/40 px-3 py-2">
+        <BookOpen className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        <span dir="ltr" className="truncate font-mono text-[10.5px] text-muted-foreground">{fileName}</span>
+        <span className="shrink-0 rounded-full bg-foreground/6 px-1.5 py-px text-[9.5px] text-muted-foreground">{kindLabel}</span>
+        <span className="min-w-0 flex-1 truncate text-start text-[11px] text-foreground/80" dir="auto">{editor.title}</span>
+        {editor.done ? (
+          <span className="flex shrink-0 items-center gap-1 text-[10px] text-emerald-500">
+            <Check className="h-3 w-3" /> حُفظ{editor.finalLength != null ? ` · ${editor.finalLength} حرفاً` : ""}
+          </span>
+        ) : (
+          <span className="flex shrink-0 items-center gap-1.5 text-[10px] font-medium text-amber-500">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-500" />
+            </span>
+            يكتب الآن
+          </span>
+        )}
+      </div>
+
+      {/* previous version (updates) — collapses once new text arrives */}
+      {editor.before && (
+        <div
+          className={`overflow-hidden border-b border-border/30 transition-all duration-500 ${typed ? "max-h-16 opacity-50" : "max-h-40"}`}
+        >
+          <div dir="auto" className="max-h-40 overflow-hidden px-3 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            <span className="mb-1 block text-[9.5px] font-medium text-red-400">النسخة السابقة</span>
+            <span className="line-clamp-3">{editor.before.slice(0, 400)}{editor.before.length > 400 ? "…" : ""}</span>
+          </div>
+        </div>
+      )}
+
+      {/* typing area */}
+      <div
+        ref={bodyRef}
+        dir="auto"
+        className="agent-chat-clip max-h-72 min-h-[76px] overflow-y-auto px-3.5 py-2.5 text-[13px] leading-7 text-foreground/90"
+      >
+        {typed ? (
+          <div className="relative">
+            {renderReply(typed)}
+            {!editor.done && (
+              <span
+                aria-hidden
+                className="ms-0.5 inline-block h-4 w-[2px] translate-y-[3px] animate-pulse rounded-full bg-emerald-500"
+              />
+            )}
+          </div>
+        ) : (
+          <span className="text-[12px] text-muted-foreground/60">يفتح الملف ويبدأ الكتابة…</span>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function LiveAgentTurn({
   live,
@@ -575,6 +710,10 @@ function LiveAgentTurn({
               </TaskItem>
             ))}
           </div>
+        )}
+
+        {live.editor && (
+          <LiveEditorCard editor={live.editor} />
         )}
 
         {live.changes.length > 0 && (
@@ -646,6 +785,27 @@ export function AdminAgentTab() {
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<number[]>([]);
+  const [attachment, setAttachment] = useState<{ name: string; dataUrl: string; previewUrl: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  function onPickFile() {
+    fileInputRef.current?.click();
+  }
+
+  function onFileSelected(ev: React.ChangeEvent<HTMLInputElement>) {
+    const file = ev.target.files?.[0];
+    ev.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return;
+    if (file.size > 8 * 1024 * 1024) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result ?? "");
+      setAttachment({ name: file.name, dataUrl, previewUrl: dataUrl });
+    };
+    reader.readAsDataURL(file);
+  }
 
   useEffect(() => {
     const timers = timersRef.current;
@@ -658,12 +818,31 @@ export function AdminAgentTab() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [turns.length, live?.steps.length, live?.text, live?.changes.length]);
+  }, [turns.length, live?.steps.length, live?.text, live?.changes.length, live?.editor?.text]);
 
   async function send(cmd?: string) {
-    const command = (cmd ?? value).trim();
+    let command = (cmd ?? value).trim();
     if (!command || busy) return;
+    if (attachment) {
+      try {
+        setUploading(true);
+        const res = await fetch("/api/admin/agent/upload", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ name: attachment.name, dataUrl: attachment.dataUrl }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j?.url) throw new Error(j?.error || `فشل رفع الصورة (HTTP ${res.status})`);
+        command = `${command}\n\n[أرفقتُ صورة من جهازي وهي متاحة الآن على الرابط: ${j.url} — إذا كان طلبي يتعلق بصورة في مقال/مستند استخدم هذا الرابط في حقل image أو داخل المحتوى]`;
+      } catch {
+        // Upload failed — continue without the attachment rather than
+        // blocking the command; the agent will reply without the image.
+      } finally {
+        setUploading(false);
+      }
+    }
     setValue("");
+    setAttachment(null);
     setStatus("loading");
 
     let id = chatId;
@@ -684,7 +863,7 @@ export function AdminAgentTab() {
       // ── LIVE: stream the agent's activity over SSE ──
       // A local mutable snapshot mirrors the React state so the error /
       // disconnect paths can persist what was already shown.
-      const snapshot: LiveTurn = { thinking: true, text: "", steps: [], changes: [] };
+      const snapshot: LiveTurn = { thinking: true, text: "", steps: [], changes: [], editor: null };
       const apply = (fn: (s: LiveTurn) => LiveTurn) => {
         Object.assign(snapshot, fn(snapshot));
         setLive({ ...snapshot });
@@ -764,6 +943,32 @@ export function AdminAgentTab() {
             }));
           } else if (evt.type === "change") {
             if (evt.change) apply((s) => ({ ...s, changes: [...s.changes, evt.change] }));
+          } else if (evt.type === "editor_open") {
+            apply((s) => ({
+              ...s,
+              editor: {
+                key: String(evt.key ?? ""),
+                kind: evt.kind === "blog" ? "blog" : "doc",
+                title: String(evt.title ?? "مستند"),
+                action: evt.action === "update" ? "update" : "add",
+                ...(evt.before ? { before: String(evt.before) } : {}),
+                text: "",
+                done: false,
+                finalLength: null,
+              },
+            }));
+          } else if (evt.type === "editor_delta") {
+            apply((s) =>
+              s.editor && s.editor.key === String(evt.key ?? "")
+                ? { ...s, editor: { ...s.editor, text: s.editor.text + String(evt.delta ?? "") } }
+                : s,
+            );
+          } else if (evt.type === "editor_close") {
+            apply((s) =>
+              s.editor && s.editor.key === String(evt.key ?? "")
+                ? { ...s, editor: { ...s.editor, done: true, finalLength: Number(evt.finalLength ?? 0) } }
+                : s,
+            );
           } else if (evt.type === "done") {
             finished = true;
             const r = evt.result ?? {};
@@ -841,17 +1046,48 @@ export function AdminAgentTab() {
   const isEmpty = turns.length === 0;
 
   const composer = (minRows: number, maxRows: number, className?: string) => (
-    <div className="agent-composer-bare">
-      <AiPromptInput
-        value={value}
-        onChange={setValue}
-        onSubmit={(v) => send(v)}
-        status={status}
-        placeholders={PLACEHOLDERS}
-        minRows={minRows}
-        maxRows={maxRows}
-        aria-label="Admin agent prompt"
-        textareaClassName={className}
+    <div className="space-y-2">
+      {attachment && (
+        <div className="flex items-center gap-2 rounded-xl bg-muted/40 px-2.5 py-2">
+          <img
+            src={attachment.previewUrl}
+            alt={attachment.name}
+            className="h-9 w-9 shrink-0 rounded-lg object-cover"
+            draggable={false}
+          />
+          <span className="min-w-0 flex-1 truncate text-[12px] text-foreground/85" dir="ltr">
+            {attachment.name}
+          </span>
+          <button
+            type="button"
+            onClick={() => setAttachment(null)}
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground/8 text-muted-foreground transition-colors hover:bg-foreground/15 hover:text-foreground"
+            title="إزالة الصورة"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+      <div className="agent-composer-bare">
+        <AiPromptInput
+          value={value}
+          onChange={setValue}
+          onSubmit={(v) => send(v)}
+          status={status}
+          placeholders={PLACEHOLDERS}
+          minRows={minRows}
+          maxRows={maxRows}
+          onUploadFile={onPickFile}
+          aria-label="Admin agent prompt"
+          textareaClassName={className}
+        />
+      </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        className="hidden"
+        onChange={onFileSelected}
       />
     </div>
   );
@@ -879,7 +1115,7 @@ export function AdminAgentTab() {
       ) : (
         /* ── Conversation: transcript with the composer floating over it ── */
         <div className="relative min-h-0 flex-1">
-          <div className="absolute inset-0 overflow-y-auto">
+          <div className="agent-chat-clip absolute inset-0 overflow-y-auto">
             <div className="mx-auto max-w-3xl space-y-5 px-4 pb-44 pt-2 sm:px-6">
               {turns.map((turn, i) => (
                 <AgentTurnBubble key={i} turn={turn} onPick={send} />

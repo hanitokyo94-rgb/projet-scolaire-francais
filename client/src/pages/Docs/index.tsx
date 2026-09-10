@@ -51,6 +51,7 @@ interface AgentArticle {
   content: string;
   updatedAt: string;
   image?: string;
+  fontSize?: string;
 }
 
 /* Markdown-lite renderer for agent articles: #/## headings, "-" bullets,
@@ -71,7 +72,7 @@ function AgentLinesBlock({ lines }: { lines: string[] }) {
   if (trimmed.length === 0) return null;
   if (trimmed.every((l) => /^[-*]\s+/.test(l))) {
     return (
-      <ul className="list-disc ps-6 space-y-1.5 text-[14.5px] leading-relaxed" style={{ color: "var(--docs-text)" }}>
+      <ul className="list-disc ps-6 space-y-1.5 leading-relaxed" style={{ color: "var(--docs-text)" }}>
         {trimmed.map((l, j) => (
           <li key={j}>{renderInlineMd(l.replace(/^[-*]\s*/, ""))}</li>
         ))}
@@ -80,7 +81,7 @@ function AgentLinesBlock({ lines }: { lines: string[] }) {
   }
   if (trimmed.every((l) => /^\d+[.)]\s*/.test(l))) {
     return (
-      <ol className="list-decimal ps-6 space-y-1.5 text-[14.5px] leading-relaxed" style={{ color: "var(--docs-text)" }}>
+      <ol className="list-decimal ps-6 space-y-1.5 leading-relaxed" style={{ color: "var(--docs-text)" }}>
         {trimmed.map((l, j) => (
           <li key={j}>{renderInlineMd(l.replace(/^\d+[.)]\s*/, ""))}</li>
         ))}
@@ -88,17 +89,207 @@ function AgentLinesBlock({ lines }: { lines: string[] }) {
     );
   }
   return (
-    <p className="text-[14.5px] leading-[1.9]" style={{ color: "var(--docs-text)" }}>
+    <p className="leading-[1.9]" style={{ color: "var(--docs-text)" }}>
       {renderInlineMd(trimmed.join(" "))}
     </p>
   );
 }
 
+/* ── Rich blocks the Admin Agent can add (stats / select / callout / cards /
+   steps / image) — parsed from ::: fenced blocks and !image lines. ────── */
+
+function AgentStatsBlock({ rows }: { rows: { value: string; label: string }[] }) {
+  if (!rows.length) return null;
+  return (
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" dir="rtl">
+      {rows.map((s, i) => (
+        <div
+          key={i}
+          className="rounded-xl px-3 py-4 text-center"
+          style={{ background: "var(--docs-card, color-mix(in srgb, var(--docs-border) 35%, transparent))", border: "1px solid var(--docs-border)" }}
+        >
+          <div className="text-xl font-extrabold tracking-tight text-emerald-500 sm:text-2xl" dir="auto">{s.value}</div>
+          <div className="mt-1 text-[11.5px] font-medium opacity-75" style={{ color: "var(--docs-text)" }} dir="auto">{s.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AgentSelectBlock({ items }: { items: { title: string; body: string }[] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  if (!items.length) return null;
+  return (
+    <div className="overflow-hidden rounded-xl" style={{ border: "1px solid var(--docs-border)" }}>
+      {items.map((it, i) => {
+        const isOpen = open === i;
+        return (
+          <div key={i} className={i > 0 ? "border-t" : ""} style={{ borderColor: "var(--docs-border)" }}>
+            <button
+              type="button"
+              onClick={() => setOpen(isOpen ? null : i)}
+              className="flex w-full items-center gap-2 px-3.5 py-2.5 text-start transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+              aria-expanded={isOpen}
+            >
+              <ChevronDown
+                className={`h-3.5 w-3.5 shrink-0 opacity-60 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+              />
+              <span className="flex-1 text-[14px] font-semibold" style={{ color: "var(--docs-text)" }} dir="auto">
+                {it.title}
+              </span>
+            </button>
+            {isOpen && (
+              <div className="px-3.5 pb-3 pe-10 text-[13.5px] leading-relaxed opacity-85" style={{ color: "var(--docs-text)" }} dir="auto">
+                {renderInlineMd(it.body)}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const CALLOUT_STYLES: Record<string, { bg: string; border: string; text: string; icon: string }> = {
+  info: { bg: "rgba(56,132,255,0.08)", border: "rgba(56,132,255,0.35)", text: "#4f9cf9", icon: "ℹ" },
+  warn: { bg: "rgba(245,158,11,0.09)", border: "rgba(245,158,11,0.4)", text: "#f59e0b", icon: "⚠" },
+  success: { bg: "rgba(16,185,129,0.09)", border: "rgba(16,185,129,0.4)", text: "#10b981", icon: "✓" },
+  danger: { bg: "rgba(239,68,68,0.08)", border: "rgba(239,68,68,0.4)", text: "#ef4444", icon: "✕" },
+};
+
+function AgentCalloutBlock({ type, text }: { type: string; text: string }) {
+  const s = CALLOUT_STYLES[type] ?? CALLOUT_STYLES.info;
+  return (
+    <div
+      className="flex items-start gap-2.5 rounded-xl px-3.5 py-3"
+      style={{ background: s.bg, border: `1px solid ${s.border}` }}
+      dir="auto"
+    >
+      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold" style={{ background: s.border, color: "#fff" }}>
+        {s.icon}
+      </span>
+      <span className="text-[13.5px] leading-relaxed" style={{ color: "var(--docs-text)" }}>
+        {renderInlineMd(text)}
+      </span>
+    </div>
+  );
+}
+
+function AgentCardsBlock({ cards }: { cards: { title: string; desc: string }[] }) {
+  if (!cards.length) return null;
+  return (
+    <div className="grid gap-2.5 sm:grid-cols-2" dir="rtl">
+      {cards.map((c, i) => (
+        <div
+          key={i}
+          className="rounded-xl px-4 py-3.5"
+          style={{ background: "var(--docs-card, color-mix(in srgb, var(--docs-border) 35%, transparent))", border: "1px solid var(--docs-border)" }}
+        >
+          <div className="text-[14px] font-bold" style={{ color: "var(--docs-text)" }} dir="auto">{c.title}</div>
+          <div className="mt-1 text-[12.5px] leading-relaxed opacity-75" style={{ color: "var(--docs-text)" }} dir="auto">
+            {renderInlineMd(c.desc)}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AgentStepsBlock({ steps }: { steps: string[] }) {
+  if (!steps.length) return null;
+  return (
+    <div className="space-y-0" dir="rtl">
+      {steps.map((st, i) => (
+        <div key={i} className="relative flex gap-3 pb-4 last:pb-0">
+          {i < steps.length - 1 && (
+            <span className="absolute start-[11px] top-6 h-[calc(100%-16px)] w-px" style={{ background: "var(--docs-border)" }} />
+          )}
+          <span className="z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-[11px] font-bold text-sky-500">
+            {i + 1}
+          </span>
+          <span className="pt-0.5 text-[13.5px] leading-relaxed" style={{ color: "var(--docs-text)" }} dir="auto">
+            {renderInlineMd(st)}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AgentImageBlock({ url, caption }: { url: string; caption?: string }) {
+  return (
+    <figure className="m-0">
+      <img
+        src={url}
+        alt={caption || "صورة توضيحية"}
+        className="w-full rounded-xl object-cover"
+        style={{ border: "1px solid var(--docs-border)", maxHeight: 420 }}
+        loading="lazy"
+        dir="auto"
+      />
+      {caption && (
+        <figcaption className="mt-1.5 text-center text-[11.5px] opacity-65" style={{ color: "var(--docs-text)" }} dir="auto">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+/** Parse one `:::tag ... :::` fenced block body into its rich component. */
+function parseAgentRichBlock(block: string, key: number): ReactNode | null {
+  const lines = block.split("\n");
+  const open = (lines[0] ?? "").trim();
+  const m = open.match(/^:::\s*([a-z]+)(?:\s+(\S+))?$/i);
+  if (!m) return null;
+  const tag = m[1].toLowerCase();
+  const arg = m[2]?.toLowerCase();
+  const body = lines.slice(1).filter((l) => !/^\s*:::\s*$/.test(l));
+
+  if (tag === "stats") {
+    const rows = body
+      .map((l) => l.split("|").map((p) => p.trim()))
+      .filter((p) => p[0])
+      .map((p) => ({ value: p[0], label: p[1] ?? "" }));
+    return <AgentStatsBlock key={key} rows={rows} />;
+  }
+  if (tag === "select") {
+    const items: { title: string; body: string }[] = [];
+    let cur: { title: string; body: string } | null = null;
+    for (const l of body) {
+      const q = l.trim().match(/^\?\?\s*(.*)$/);
+      if (q) {
+        if (cur) items.push(cur);
+        cur = { title: q[1], body: "" };
+      } else if (cur && l.trim()) {
+        cur.body = cur.body ? `${cur.body} ${l.trim()}` : l.trim();
+      }
+    }
+    if (cur) items.push(cur);
+    return <AgentSelectBlock key={key} items={items} />;
+  }
+  if (tag === "callout") {
+    return <AgentCalloutBlock key={key} type={arg ?? "info"} text={body.join(" ").trim()} />;
+  }
+  if (tag === "cards") {
+    const cards = body
+      .map((l) => l.split("|").map((p) => p.trim()))
+      .filter((p) => p[0])
+      .map((p) => ({ title: p[0], desc: p[1] ?? "" }));
+    return <AgentCardsBlock key={key} cards={cards} />;
+  }
+  if (tag === "steps") {
+    return <AgentStepsBlock key={key} steps={body.map((l) => l.trim()).filter(Boolean)} />;
+  }
+  return null;
+}
+
 function AgentArticleBody({ article }: { article: AgentArticle }) {
   const blocks = (article.content || "").replace(/\r/g, "").split(/\n{2,}/).filter((b) => b.trim());
   let h2Count = 0;
+  const fontPx = article.fontSize === "sm" ? 13.5 : article.fontSize === "lg" ? 16 : article.fontSize === "xl" ? 18 : 14.5;
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" style={{ fontSize: `${fontPx}px` }}>
       {article.image && (
         <img
           src={article.image}
@@ -111,6 +302,18 @@ function AgentArticleBody({ article }: { article: AgentArticle }) {
       {blocks.map((block, i) => {
         const lines = block.split("\n");
         const first = lines[0].trim();
+        /* Rich fenced blocks: :::stats / :::select / :::callout / :::cards / :::steps */
+        if (/^:::\s*[a-z]+/i.test(first)) {
+          return parseAgentRichBlock(block, i);
+        }
+        /* Inline image: ![caption](url) or !url */
+        const imgMd = first.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (imgMd) {
+          return <AgentImageBlock key={i} url={imgMd[2]} caption={imgMd[1] || undefined} />;
+        }
+        if (/^!\S+$/.test(first) && /^!https?:\/\//.test(first)) {
+          return <AgentImageBlock key={i} url={first.slice(1)} />;
+        }
         if (/^#{1,6}\s/.test(first)) {
           const id = `agent-h-${h2Count++}`;
           return (
@@ -118,7 +321,7 @@ function AgentArticleBody({ article }: { article: AgentArticle }) {
               <h2
                 id={id}
                 data-doc-toc
-                className="text-[21px] font-bold mb-2"
+                className="mb-2 text-[21px] font-bold"
                 style={{ color: "var(--docs-text)", letterSpacing: "-0.3px" }}
               >
                 {renderInlineMd(first.replace(/^#+\s*/, ""))}

@@ -25,18 +25,27 @@ export function registerContentRoutes(app: Express): void {
     }
   });
 
-  /* Generated images (base64 results saved by the admin agent's
-     generate_image tool are written to server/data/generated-images). */
+  /* Generated + uploaded images (base64 results saved by the admin agent's
+     generate_image tool and device uploads are written to
+     server/data/generated-images). */
+  const IMAGE_MIME: Record<string, string> = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+  };
   app.get("/api/generated-images/:file", (req, res) => {
     const file = String(req.params.file || "");
-    if (!/^[a-zA-Z0-9._-]+$/.test(file) || !file.endsWith(".png")) {
+    const ext = path.extname(file).toLowerCase();
+    if (!/^[a-zA-Z0-9._-]+$/.test(file) || !IMAGE_MIME[ext]) {
       return res.status(400).json({ error: "Invalid file name" });
     }
     const fp = path.join(process.cwd(), "server", "data", "generated-images", file);
     if (!fs.existsSync(fp)) {
       return res.status(404).json({ error: "Not found" });
     }
-    res.setHeader("Content-Type", "image/png");
+    res.setHeader("Content-Type", IMAGE_MIME[ext]);
     res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     res.sendFile(fp);
   });

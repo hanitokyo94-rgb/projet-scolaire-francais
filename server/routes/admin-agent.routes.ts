@@ -1,4 +1,6 @@
 import type { Express } from "express";
+import fs from "node:fs";
+import path from "node:path";
 import { requireAuth } from "../middleware/auth.js";
 import { requireGlobalAdmin } from "../middleware/require-admin.js";
 import { adminAgentService } from "../services/admin-agent.service.js";
@@ -25,6 +27,43 @@ function parseHistory(raw: unknown): AdminAgentHistoryTurn[] {
 }
 
 export function registerAdminAgentRoutes(app: Express): void {
+  // Device image upload: { name, dataUrl } → saves to the generated-images
+  // dir (served from /api/generated-images) and returns the public URL the
+  // agent can then attach to blog/docs articles.
+  app.post(
+    "/api/admin/agent/upload",
+    requireAuth as any,
+    requireGlobalAdmin as any,
+    (req, res) => {
+      try {
+        const name = String(req.body?.name ?? "image");
+        const dataUrl = String(req.body?.dataUrl ?? "");
+        const m = /^data:(image\/(png|jpe?g|webp|gif));base64,(.+)$/i.exec(dataUrl);
+        if (!m) {
+          return res.status(400).json({ ok: false, error: "الملف يجب أن يكون صورة (png/jpg/webp/gif) بصيغة dataURL" });
+        }
+        const base64 = m[3];
+        const sizeBytes = Math.floor((base64.length * 3) / 4);
+        if (sizeBytes > 8 * 1024 * 1024) {
+          return res.status(413).json({ ok: false, error: "حجم الصورة يتجاوز 8MB" });
+        }
+        const ext = m[1].toLowerCase() === "image/jpeg" ? "jpg"
+          : m[1].toLowerCase() === "image/webp" ? "webp"
+          : m[1].toLowerCase() === "image/gif" ? "gif"
+          : "png";
+        const dir = path.join(process.cwd(), "server", "data", "generated-images");
+        fs.mkdirSync(dir, { recursive: true });
+        const safeName = name.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 40);
+        const fileName = `up-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}-${safeName || "image"}.${ext}`;
+        fs.writeFileSync(path.join(dir, fileName), Buffer.from(base64, "base64"));
+        res.json({ ok: true, url: `/api/generated-images/${fileName}`, size: sizeBytes });
+      } catch (err: any) {
+        console.error("[AdminAgent] upload failed:", err);
+        res.status(500).json({ ok: false, error: err?.message || "Upload failed" });
+      }
+    }
+  );
+
   // Non-streaming endpoint (kept for compatibility / quick checks).
   app.post(
     "/api/admin/agent/command",

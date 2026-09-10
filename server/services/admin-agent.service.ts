@@ -4,6 +4,8 @@ import {
   type ResolvedModel,
 } from "../lib/ai-model-resolver.js";
 import { AdminBillingService } from "./admin-billing.service.js";
+import { AdminAiService, adminAiService } from "./admin-ai.service.js";
+import { AdminLavalinkService } from "./admin-lavalink.service.js";
 import { adminPanelService } from "./admin-panel.service.js";
 import { siteContentService } from "./site-content.service.js";
 import { SubscriptionService } from "./subscription.service.js";
@@ -51,6 +53,39 @@ const SYSTEM_PROMPT = `أنت "وكيل دروكس الإداري" — وكيل 
 - سجل العمليات: list_audit_logs — آخر ما حدث في النظام (سجل التدقيق) بكل سيرفر أو لسيرفر محدد.
 - مستخدمو المنصة المسجلون: get_platform_user — بحث بالـ ID أو الاسم (حتى اسم تقريبي) ويعيد الخطة والرصيد والانضمام، و list_support_tickets — تذاكر الدعم وحالاتها.
 
+قدرات النماذج والمزودين (لوحة AI):
+- مزودات الذكاء الاصطناعي: list_ai_providers، add_ai_provider (اسم + baseUrl)، update_ai_provider، delete_ai_provider، set_provider_key (حفظ مفتاح API حقيقي لمزود)، test_ai_provider (اختبار اتصال حقيقي).
+- نماذج المحادثة: list_ai_models، add_ai_model (modelId + displayName + providerId)، update_ai_model، delete_ai_model، toggle_ai_model (تفعيل/تعطيل)، set_primary_model (النموذج الأساسي)، test_ai_model (اختبار حقيقي مع زمن الاستجابة).
+- نماذج توليد الصور: list_image_models، add_image_model، delete_image_model، set_default_image_size — هذه القوائم تؤثر فعلياً على أداة generate_image.
+- إعدادات البوت العامة: get_bot_config و set_bot_config (مفاتيح/قيم عامة تُحفظ في قاعدة البيانات).
+
+قدرات الفوترة والرصيد:
+- تكاليف الاستهلاك: get_op_costs و update_op_cost (تكلفة كل عملية)، list_model_tiers و update_model_tier (طبقات النماذج ومعاملاتها).
+- أكواد الرصيد: create_credit_code (كود يمنح رصيداً عند استبداله — حدد المبلغ، أقصى استخدامات، مرة لكل مستخدم/سيرفر)، list_credit_codes، revoke_credit_code.
+- أرصدة السيرفرات: get_guild_balance (رصيد استهلاك سيرفر)، adjust_guild_credit (إضافة/خصم رصيد بمبلغ وسبب)، list_recent_transactions (آخر حركات الرصيد لسيرفر).
+
+قدرات لافالينك (الموسيقى):
+- list_lavalink_nodes، add_lavalink_node (name + host + password + port + secure)، update_lavalink_node، delete_lavalink_node، ping_lavalink_node (اختبار حقيقي مع زمن الاستجابة)، reload_lavalink_nodes (إعادة تحميل العُقد على البوت الحي).
+
+إشراف ديسكورد (عبر توكن البوت):
+- الأدوار: list_guild_roles، create_guild_role (اسم + لون hex)، delete_guild_role.
+- القنوات: list_guild_channels، create_guild_channel (نوع text/voice/forum)، delete_guild_channel، send_guild_message (إرسال رسالة من البوت لقناة بالمعرف).
+- الإشراف: ban_guild_member، unban_guild_member، list_guild_bans، kick_guild_member، set_member_nickname، add_member_role، remove_member_role.
+- بيانات: list_guild_emojis، list_guild_invites.
+
+تجميل المستندات (docs): يمكنك تحسين مستند موجود بأدوات جاهزة تضيف بلوكات غنية:
+- get_doc_article (اقرأ محتوى مستند كاملاً قبل تعديله)، append_doc_section (أضف عنواناً وفقرات لمستند).
+- add_doc_stats (بلوك إحصائيات: أرقام كبيرة + تسميات)، add_doc_select (بلوك أسئلة/سيلكتات قابلة للطي)، add_doc_callout (تنبيه ملوّن info/warn/success/danger)، add_doc_cards (كروت ميزات)، add_doc_steps (خطوات مرقّمة)، add_doc_image (صورة داخل المحتوى مع وصف)، set_doc_font_size (تكبير/تصغير خط المستند: sm/md/lg/xl).
+- يمكنك أيضاً كتابة هذه البلوكات مباشرة داخل محتوى add_doc_article/update_doc_article بهذه الصيغة:
+  :::stats ثم أسطر "الرقم | التسمية" ثم :::  — إحصائيات
+  :::select ثم أسطر "?? سؤال" يليها الجواب ثم ::: — سيلكتات/أسئلة شائعة
+  :::callout warn ثم سطر النص ثم ::: — تنبيه (info/warn/success/danger)
+  :::cards ثم أسطر "عنوان | وصف" ثم ::: — كروت
+  :::steps ثم أسطر الخطوات ثم ::: — خطوات
+  ![وصف](رابط-الصورة) — صورة داخل المحتوى
+
+رفع الصور: إذا أرفق المدير صورة من جهازه فسيصل رابطها في نهاية رسالته بين قوسين [أرفقتُ صورة...] — استخدم هذا الرابط مباشرة في حقل image لأي مقال أو مستند، أو اعرضه.
+
 قواعد صارمة:
 1. نفّذ الطلب فوراً بأدواتك دون أسئلة زائدة، إلا إذا كان فيه غموض حرج يمنع التنفيذ الصحيح.
 2. قبل أي تعديل على خطة أو باقة أو كود، اقرأ القائمة أولاً بـ list_* لتعرف المعرّفات الصحيحة.
@@ -62,6 +97,7 @@ const SYSTEM_PROMPT = `أنت "وكيل دروكس الإداري" — وكيل 
 8. التمييز بين المرشحين (مهم جداً): إذا أعادت أداة بحث (find_guild / find_guild_member / list_bot_guilds) أكثر من مرشح واحد مشابه، لا تخمّن ولا تختر بدلاً عن المستخدم — اذكر في ردّك أن هناك أكثر من نتيجة وأعرض كل مرشح باسمه ومعرفه، واطلب منه تحديد المطلوب. عند ردّه، أكمل التنفيذ بالمعرف المختار مباشرة (سياق المحادثة متاح لك).
 9. أكواد الاشتراك والتفعيل: اكتب الكود المُنشأ في ردّك بشكل بارز (بلون الكود monospace) ولا تختصره أبداً؛ المستخدم ينسخه. عند تفعيل اشتراك لسيرفر ذكر تاريخ الانتهاء.
 10. أسعار الأكواد: برو 7$ شهرياً، ماكس 14$ شهرياً — الكود السنوي يُحسب تلقائياً (365 يوماً). لا تخترع أسعاراً أخرى.
+11. تعديل مستند أو مقال موجود: اقرأه أولاً بـ get_doc_article أو list_blog_posts قبل التحديث حتى لا تدمر المحتوى السابق؛ أضف بلوكات التجميل بأدوات add_doc_* بدل إعادة كتابة كل المحتوى.
 
 توليد الصور:
 - إذا طلب المستخدم إنشاء أو تعديل مقال أو مستند ولم يذكر أي صورة، اسأله قبل التنفيذ (بدون أدوات) بسؤال قصير واضح: هل تريد توليد صورة للموضوع (بنر أعلى المقال، خلفية، أو صورة شرح داخل المحتوى)؟ واقترح عليه وصفاً مختصراً للصورة مناسباً للموضوع واطلب موافقته أو وصفه الخاص.
@@ -592,6 +628,753 @@ const TOOLS: ToolDef[] = [
       },
     },
   },
+
+  /* ── Expanded admin skills: models / providers / lavalink / credits /
+        bot config / guild moderation / docs beautify (>50 new tools) ────── */
+  {
+    type: "function",
+    function: {
+      name: "list_ai_providers",
+      description: "اعرض مزودات الذكاء الاصطناعي المضافة (الاسم، الرابط، المفاتيح مُقنّعة، حالة التفعيل).",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_ai_provider",
+      description: "أضف مزود AI جديداً (بوابة متوافقة مع OpenAI). name و baseUrl مطلوبان.",
+      parameters: {
+        type: "object",
+        properties: {
+          name: { type: "string", description: "اسم المزود مثل OpenRouter" },
+          baseUrl: { type: "string", description: "رابط الـ API مثل https://api.example.com/v1" },
+        },
+        required: ["name", "baseUrl"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "update_ai_provider",
+      description: "حدّث مزود AI (اسم أو baseUrl أو تفعيل) بالمعرف id.",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          name: { type: "string" },
+          baseUrl: { type: "string" },
+          isActive: { type: "boolean" },
+        },
+        required: ["id"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "delete_ai_provider",
+      description: "احذف مزود AI بشرط ألا يرتبط به نماذج.",
+      parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "set_provider_key",
+      description: "احفظ مفتاح API حقيقي لمزود (يُخزّن مشفراً). label مثل default أو backup.",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "معرف المزود" },
+          label: { type: "string", description: "تسمية المفتاح مثل default" },
+          key: { type: "string", description: "المفتاح الفعلي" },
+        },
+        required: ["id", "label", "key"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "test_ai_provider",
+      description: "اختبر اتصال مزود AI حقيقياً وأعد زمن الاستجابة.",
+      parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_ai_models",
+      description: "اعرض نماذج المحادثة المضافة (الاسم، modelId، المزود، الدور، الحالة، الصحة).",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_ai_model",
+      description: "أضف نموذج محادثة جديداً. modelId و displayName مطلوبان. role: primary/fallback/secondary.",
+      parameters: {
+        type: "object",
+        properties: {
+          modelId: { type: "string", description: "معرف النموذج عند المزود مثل gpt-4o-mini" },
+          displayName: { type: "string", description: "الاسم المعروض" },
+          providerId: { type: "string", description: "معرف المزود (من list_ai_providers)" },
+          role: { type: "string", enum: ["primary", "secondary", "fallback"] },
+          priority: { type: "number" },
+          emoji: { type: "string" },
+          capabilities: { type: "array", items: { type: "string" } },
+        },
+        required: ["modelId", "displayName"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "update_ai_model",
+      description: "حدّث نموذجاً بالمعرف id (الاسم، الدور، الأولوية، capabilities...).",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          displayName: { type: "string" },
+          modelId: { type: "string" },
+          providerId: { type: "string" },
+          role: { type: "string", enum: ["primary", "secondary", "fallback"] },
+          priority: { type: "number" },
+          capabilities: { type: "array", items: { type: "string" } },
+        },
+        required: ["id"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "delete_ai_model",
+      description: "احذف نموذجاً (لا يُحذف النموذج الأساسي primary).",
+      parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "toggle_ai_model",
+      description: "فعّل أو عطّل نموذجاً بالمعرف id.",
+      parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "set_primary_model",
+      description: "اجعل نموذجاً هو الأساسي (primary) — يتلقى الطلبات أولاً.",
+      parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "test_ai_model",
+      description: "اختبر نموذجاً حقيقياً (طلب مصغّر) وأعد نجاح الاختبار وزمن الاستجابة.",
+      parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_image_models",
+      description: "اعرض نماذج توليد الصور المستخدمة فعلياً في generate_image وترتيبها والأبعاد الافتراضية.",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_image_model",
+      description: "أضف نموذج توليد صور في مقدمة القائمة (يُجرّب أولاً عند التوليد).",
+      parameters: {
+        type: "object",
+        properties: { modelId: { type: "string", description: "مثل grok-imagine-image أو flux-2-pro" } },
+        required: ["modelId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "delete_image_model",
+      description: "احذف نموذج توليد صور من القائمة.",
+      parameters: { type: "object", properties: { modelId: { type: "string" } }, required: ["modelId"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "set_default_image_size",
+      description: "اضبط الأبعاد الافتراضية لتوليد الصور مثل 1024x1024 أو 1536x1024.",
+      parameters: {
+        type: "object",
+        properties: { size: { type: "string", description: "مثل 1024x1024" } },
+        required: ["size"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_bot_config",
+      description: "اقرأ إعدادات البوت العامة (مفاتيح/قيم محفوظة في قاعدة البيانات).",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "set_bot_config",
+      description: "حدّث إعدادات البوت العامة — مرّر خريطة مفتاح->قيمة. عدّل فقط ما طلبه المستخدم.",
+      parameters: {
+        type: "object",
+        properties: {
+          entries: { type: "object", description: "خريطة مفتاح->قيمة نصية", additionalProperties: { type: "string" } },
+        },
+        required: ["entries"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_op_costs",
+      description: "اعرض تكاليف الاستهلاك لكل عملية (رسائل، أوامر، توليد صور...).",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "update_op_cost",
+      description: "حدّث تكلفة عملية استهلاك بمفتاحها (اقرأ get_op_costs أولاً لمعرفة المفاتيح).",
+      parameters: {
+        type: "object",
+        properties: {
+          key: { type: "string" },
+          updates: { type: "object", description: "الحقول المراد تعديلها مثل cost أو credits" },
+        },
+        required: ["key", "updates"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_model_tiers",
+      description: "اعرض طبقات النماذج (free/pro/max) ومعاملات استهلاك الرصيد.",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "update_model_tier",
+      description: "حدّث طبقة نموذج (tier مثل free أو pro أو max) بحقولها.",
+      parameters: {
+        type: "object",
+        properties: {
+          tier: { type: "string" },
+          updates: { type: "object" },
+        },
+        required: ["tier", "updates"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "create_credit_code",
+      description: "أنشئ كود رصيد يُستبدل من صفحة الشحن ليمنح رصيد استهلاك لسيرفر. يعيد الكود الفعلي.",
+      parameters: {
+        type: "object",
+        properties: {
+          creditAmount: { type: "number", description: "مقدار الرصيد الذي يمنحه الكود" },
+          maxRedemptions: { type: "number", description: "أقصى عدد استخدامات (اتركه فارغاً = بلا حد)" },
+          oncePerUser: { type: "boolean", description: "مرة واحدة لكل مستخدم" },
+          oncePerGuild: { type: "boolean", description: "مرة واحدة لكل سيرفر" },
+          expiresAt: { type: "string", description: "تاريخ انتهاء اختياري ISO" },
+        },
+        required: ["creditAmount"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_credit_codes",
+      description: "اعرض أكواد الرصيد (المبلغ، الاستخدامات، الحالة).",
+      parameters: { type: "object", properties: { limit: { type: "number" } }, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "revoke_credit_code",
+      description: "ألغِ كود رصيد (ينتهي فوراً ولا يمكن استبداله).",
+      parameters: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_guild_balance",
+      description: "اقرأ رصيد الاستهلاك الحالي لسيرفر (استخدم find_guild أولاً إذا أعطى المستخدم اسماً).",
+      parameters: { type: "object", properties: { guildId: { type: "string" } }, required: ["guildId"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "adjust_guild_credit",
+      description: "أضف أو اخصم رصيداً من سيرفر (amount بالسالب للخصم) مع سبب يظهر في السجل.",
+      parameters: {
+        type: "object",
+        properties: {
+          guildId: { type: "string" },
+          amount: { type: "number", description: "موجب للإضافة، سالب للخصم" },
+          reason: { type: "string" },
+        },
+        required: ["guildId", "amount"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_recent_transactions",
+      description: "اعرض آخر حركات رصيد سيرفر (شحن، استهلاك، استرداد...).",
+      parameters: {
+        type: "object",
+        properties: { guildId: { type: "string" }, limit: { type: "number" } },
+        required: ["guildId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_lavalink_nodes",
+      description: "اعرض عُقد لافالينك (الموسيقى) المضافة مع حالتها.",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_lavalink_node",
+      description: "أضف عقدة لافالينك جديدة (name + host + password مطلوبة، port الافتراضي 2333).",
+      parameters: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          host: { type: "string" },
+          port: { type: "number" },
+          password: { type: "string" },
+          secure: { type: "boolean", description: "true إذا كانت العقدة تخدم HTTPS/WSS" },
+        },
+        required: ["name", "host", "password"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "update_lavalink_node",
+      description: "حدّث عقدة لافالينك بالمعرف id (host/port/password/secure/isEnabled).",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          name: { type: "string" },
+          host: { type: "string" },
+          port: { type: "number" },
+          password: { type: "string" },
+          secure: { type: "boolean" },
+          isEnabled: { type: "boolean" },
+        },
+        required: ["id"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "delete_lavalink_node",
+      description: "احذف عقدة لافالينك بالمعرف id.",
+      parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "ping_lavalink_node",
+      description: "اختبر عقدة لافالينك حقيقياً وأعد النجاح وزمن الاستجابة والإصدار.",
+      parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "reload_lavalink_nodes",
+      description: "أعد تحميل عُقد لافالينك على البوت الحي بعد أي تعديل.",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_guild_roles",
+      description: "اعرض أدوار سيرفر (الاسم، اللون، الموقع، صلاحيات).",
+      parameters: { type: "object", properties: { guildId: { type: "string" } }, required: ["guildId"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "create_guild_role",
+      description: "أنشئ رولاً في سيرفر (اسم + لون hex مثل #5865F2).",
+      parameters: {
+        type: "object",
+        properties: {
+          guildId: { type: "string" },
+          name: { type: "string" },
+          color: { type: "string", description: "لون hex مثل #FF5733" },
+          mentionable: { type: "boolean" },
+        },
+        required: ["guildId", "name"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "delete_guild_role",
+      description: "احذف رولاً بالمعرف roleId من سيرفر.",
+      parameters: {
+        type: "object",
+        properties: { guildId: { type: "string" }, roleId: { type: "string" } },
+        required: ["guildId", "roleId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_guild_channels",
+      description: "اعرض قنوات سيرفر (نصية/صوتية/منتديات) مع معرفاتها.",
+      parameters: { type: "object", properties: { guildId: { type: "string" } }, required: ["guildId"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "create_guild_channel",
+      description: "أنشئ قناة في سيرفر. type: text أو voice أو forum (افتراضي text).",
+      parameters: {
+        type: "object",
+        properties: {
+          guildId: { type: "string" },
+          name: { type: "string" },
+          type: { type: "string", enum: ["text", "voice", "forum"] },
+          topic: { type: "string", description: "وصف القناة (للنصية)" },
+        },
+        required: ["guildId", "name"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "delete_guild_channel",
+      description: "احذف قناة بالمعرف channelId.",
+      parameters: {
+        type: "object",
+        properties: { channelId: { type: "string" } },
+        required: ["channelId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "send_guild_message",
+      description: "أرسل رسالة من البوت إلى قناة بالمعرف channelId (استخدم list_guild_channels أولاً).",
+      parameters: {
+        type: "object",
+        properties: {
+          channelId: { type: "string" },
+          content: { type: "string", description: "نص الرسالة" },
+        },
+        required: ["channelId", "content"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "ban_guild_member",
+      description: "احظر عضواً من سيرفر (بالمعرف) مع سبب اختياري.",
+      parameters: {
+        type: "object",
+        properties: {
+          guildId: { type: "string" },
+          userId: { type: "string" },
+          reason: { type: "string" },
+          deleteMessageDays: { type: "number", description: "أيام حذف رسائله 0-7" },
+        },
+        required: ["guildId", "userId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "unban_guild_member",
+      description: "ارفع الحظر عن مستخدم في سيرفر.",
+      parameters: {
+        type: "object",
+        properties: { guildId: { type: "string" }, userId: { type: "string" } },
+        required: ["guildId", "userId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_guild_bans",
+      description: "اعرض قائمة المحظورين في سيرفر.",
+      parameters: { type: "object", properties: { guildId: { type: "string" } }, required: ["guildId"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "kick_guild_member",
+      description: "اطرد عضواً من سيرفر (يمكنه العودة بدعوة).",
+      parameters: {
+        type: "object",
+        properties: { guildId: { type: "string" }, userId: { type: "string" }, reason: { type: "string" } },
+        required: ["guildId", "userId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "set_member_nickname",
+      description: "اضبط كنية عضو في سيرفر (nick فارغاً لإزالتها).",
+      parameters: {
+        type: "object",
+        properties: { guildId: { type: "string" }, userId: { type: "string" }, nick: { type: "string" } },
+        required: ["guildId", "userId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_member_role",
+      description: "أضف رولاً لعضو في سيرفر.",
+      parameters: {
+        type: "object",
+        properties: { guildId: { type: "string" }, userId: { type: "string" }, roleId: { type: "string" } },
+        required: ["guildId", "userId", "roleId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "remove_member_role",
+      description: "أزل رولاً من عضو في سيرفر.",
+      parameters: {
+        type: "object",
+        properties: { guildId: { type: "string" }, userId: { type: "string" }, roleId: { type: "string" } },
+        required: ["guildId", "userId", "roleId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_guild_emojis",
+      description: "اعرض إيموجيات سيرفر المخصصة.",
+      parameters: { type: "object", properties: { guildId: { type: "string" } }, required: ["guildId"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_guild_invites",
+      description: "اعرض روابط الدعوة النشطة في سيرفر.",
+      parameters: { type: "object", properties: { guildId: { type: "string" } }, required: ["guildId"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_doc_article",
+      description: "اقرأ محتوى مستند كاملاً بالـ slug قبل تعديله.",
+      parameters: { type: "object", properties: { slug: { type: "string" } }, required: ["slug"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "append_doc_section",
+      description: "أضف قسماً جديداً لمستند موجود (عنوان + فقرات/نقاط) دون المساس بالباقي.",
+      parameters: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          heading: { type: "string", description: "عنوان القسم" },
+          body: { type: "string", description: "الفقرات، كل سطر فقرة أو نقطة تبدأ بـ -" },
+        },
+        required: ["slug", "heading", "body"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_doc_stats",
+      description: "أضف بلوك إحصائيات لمستند (أرقام كبيرة + تسميات) — يعرض كبطاقات أنيقة.",
+      parameters: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          stats: {
+            type: "array",
+            description: "مثل [{value: \"12K+\", label: \"عضو نشط\"}]",
+            items: {
+              type: "object",
+              properties: { value: { type: "string" }, label: { type: "string" } },
+              required: ["value", "label"],
+            },
+          },
+        },
+        required: ["slug", "stats"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_doc_select",
+      description: "أضف بلوك سيلكتات/أسئلة شائعة قابلة للطي لمستند.",
+      parameters: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          items: {
+            type: "array",
+            description: "أسئلة وأجوبة",
+            items: {
+              type: "object",
+              properties: { title: { type: "string" }, body: { type: "string" } },
+              required: ["title", "body"],
+            },
+          },
+        },
+        required: ["slug", "items"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_doc_callout",
+      description: "أضف تنبيهاً ملوّناً لمستند. type: info/warn/success/danger.",
+      parameters: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          type: { type: "string", enum: ["info", "warn", "success", "danger"] },
+          text: { type: "string" },
+        },
+        required: ["slug", "type", "text"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_doc_cards",
+      description: "أضف بلوك كروت ميزات لمستند (عنوان + وصف لكل كارت).",
+      parameters: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          cards: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { title: { type: "string" }, desc: { type: "string" } },
+              required: ["title", "desc"],
+            },
+          },
+        },
+        required: ["slug", "cards"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_doc_steps",
+      description: "أضف بلوك خطوات مرقّمة لمستند (دليل تنفيذ).",
+      parameters: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          steps: { type: "array", items: { type: "string" } },
+        },
+        required: ["slug", "steps"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_doc_image",
+      description: "أضف صورة داخل محتوى مستند مع وصف (من نتيجة generate_image أو رفع المدير).",
+      parameters: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          url: { type: "string" },
+          caption: { type: "string", description: "وصف الصورة (اختياري)" },
+        },
+        required: ["slug", "url"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "set_doc_font_size",
+      description: "اضبط حجم خط مستند: sm (صغير) أو md (عادي) أو lg (كبير) أو xl (أكبر).",
+      parameters: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          size: { type: "string", enum: ["sm", "md", "lg", "xl"] },
+        },
+        required: ["slug", "size"],
+      },
+    },
+  },
 ];
 
 type Step = {
@@ -609,6 +1392,9 @@ export type AdminAgentStreamEvent =
   | { type: "step_started"; index: number; fn: string; text: string; prompt?: string }
   | { type: "step_done"; index: number; status: "done" | "error"; text?: string; error?: string }
   | { type: "change"; change: AdminAgentChange }
+  | { type: "editor_open"; key: string; kind: "doc" | "blog"; title: string; action: "add" | "update"; before?: string; source: string }
+  | { type: "editor_delta"; key: string; delta: string }
+  | { type: "editor_close"; key: string; finalLength: number }
   | { type: "done"; result: AdminAgentResult }
   | { type: "error"; error: string };
 export type AdminAgentStreamEmit = (evt: AdminAgentStreamEvent) => void;
@@ -631,7 +1417,17 @@ export interface AdminAgentChange {
     | "audit"
     | "ticket"
     | "health"
-    | "candidates";
+    | "candidates"
+    | "model"
+    | "provider"
+    | "lavalink"
+    | "botConfig"
+    | "opCost"
+    | "creditCode"
+    | "balance"
+    | "channel"
+    | "role"
+    | "moderation";
   action: "add" | "update" | "delete" | "info";
   id?: string;
   slug?: string;
@@ -658,6 +1454,8 @@ export interface AdminAgentChange {
   items?: AdminAgentCandidateItem[];
   /** Human-readable Arabic lines describing exactly what changed. */
   lines?: string[];
+  /** Full written content snapshot for doc/blog changes (live-editor review). */
+  content?: string;
   /** Final stored object (kept for the model/UI if ever needed). */
   payload?: unknown;
   /** Previous object for updates (field-level diff source). */
@@ -701,6 +1499,26 @@ const FIELD_LABELS: Record<string, string> = {
   discountPercent: "نسبة الخصم",
   value: "القيمة",
   active: "الحالة",
+  modelId: "معرف النموذج",
+  displayName: "الاسم المعروض",
+  providerId: "المزود",
+  role: "الدور",
+  priority: "الأولوية",
+  baseUrl: "الرابط",
+  host: "المستضيف",
+  port: "المنفذ",
+  secure: "اتصال آمن",
+  password: "كلمة المرور",
+  isEnabled: "مُفعّل",
+  creditAmount: "مقدار الرصيد",
+  maxRedemptions: "أقصى استخدامات",
+  oncePerUser: "مرة لكل مستخدم",
+  oncePerGuild: "مرة لكل سيرفر",
+  fontSize: "حجم الخط",
+  color: "اللون",
+  topic: "الوصف",
+  nick: "الكنية",
+  emoji: "الإيموجي",
 };
 
 function fmtVal(v: unknown): string {
@@ -719,7 +1537,7 @@ function fmtVal(v: unknown): string {
 }
 
 /** Technical fields that never help the human-readable change list. */
-const HIDDEN_CHANGE_KEYS = new Set(["id", "slug", "updatedAt", "updatedAtIso", "sortOrder", "position", "order"]);
+const HIDDEN_CHANGE_KEYS = new Set(["id", "slug", "updatedAt", "updatedAtIso", "sortOrder", "position", "order", "password", "key", "apiKey"]);
 
 /** Build human-readable Arabic change lines from action + payload/before. */
 function describeChangeLines(
@@ -818,6 +1636,67 @@ function describeStep(fn: string, args: any): string {
     case "list_audit_logs": return "تم فتح سجل عمليات النظام للقراءة";
     case "get_platform_user": return `تم البحث عن مستخدم المنصة «${t(args?.query)}» في لوحة المستخدمين`;
     case "list_support_tickets": return "تم فتح قائمة تذاكر الدعم للقراءة";
+    /* ── Expanded skills ── */
+    case "list_ai_providers": return "تم فتح قائمة مزودات الذكاء الاصطناعي للقراءة";
+    case "add_ai_provider": return `تم إنشاء مزود AI «${t(args?.name)}» وحفظه`;
+    case "update_ai_provider": return "تم تعديل مزود AI وحفظ التغييرات";
+    case "delete_ai_provider": return "تم حذف مزود AI";
+    case "set_provider_key": return `تم حفظ مفتاح API للمزود (${t(args?.label ?? "default")}) مشفراً`;
+    case "test_ai_provider": return "تم اختبار اتصال المزود فعلياً";
+    case "list_ai_models": return "تم فتح قائمة نماذج المحادثة للقراءة";
+    case "add_ai_model": return `تم إضافة نموذج «${t(args?.displayName ?? args?.modelId)}» وحفظه`;
+    case "update_ai_model": return "تم تعديل النموذج وحفظ التغييرات";
+    case "delete_ai_model": return "تم حذف النموذج";
+    case "toggle_ai_model": return "تم تحديث حالة تفعيل النموذج";
+    case "set_primary_model": return "تم تعيين النموذج الأساسي";
+    case "test_ai_model": return "تم اختبار النموذج فعلياً وقياس زمن الاستجابة";
+    case "list_image_models": return "تم فتح قائمة نماذج توليد الصور للقراءة";
+    case "add_image_model": return `تم إضافة نموذج صور «${t(args?.modelId)}» إلى مقدمة القائمة`;
+    case "delete_image_model": return "تم حذف نموذج الصور من القائمة";
+    case "set_default_image_size": return `تم ضبط الأبعاد الافتراضية (${t(args?.size ?? "1024x1024")})`;
+    case "get_bot_config": return "تم فتح إعدادات البوت العامة للقراءة";
+    case "set_bot_config": return "تم تحديث إعدادات البوت وحفظها";
+    case "get_op_costs": return "تم فتح تكاليف الاستهلاك للقراءة";
+    case "update_op_cost": return `تم تعديل تكلفة «${t(args?.key)}» وحفظها`;
+    case "list_model_tiers": return "تم فتح طبقات النماذج للقراءة";
+    case "update_model_tier": return `تم تعديل طبقة «${t(args?.tier)}» وحفظها`;
+    case "create_credit_code": return "تم إنشاء كود رصيد جديد وحفظه";
+    case "list_credit_codes": return "تم فتح قائمة أكواد الرصيد للقراءة";
+    case "revoke_credit_code": return `تم إلغاء كود الرصيد «${t(args?.code)}»`;
+    case "get_guild_balance": return "تم فتح ملف رصيد السيرفر للقراءة";
+    case "adjust_guild_credit": return "تم تحديث رصيد السيرفر وحفظ الحركة";
+    case "list_recent_transactions": return "تم فتح سجل حركات الرصيد للقراءة";
+    case "list_lavalink_nodes": return "تم فتح قائمة عُقد لافالينك للقراءة";
+    case "add_lavalink_node": return `تم إضافة عقدة لافالينك «${t(args?.name)}» وحفظها`;
+    case "update_lavalink_node": return "تم تعديل عقدة لافالينك وحفظ التغييرات";
+    case "delete_lavalink_node": return "تم حذف عقدة لافالينك";
+    case "ping_lavalink_node": return "تم اختبار العقدة فعلياً وقياس الاستجابة";
+    case "reload_lavalink_nodes": return "تم إعادة تحميل العُقد على البوت الحي";
+    case "list_guild_roles": return "تم فتح قائمة أدوار السيرفر للقراءة";
+    case "create_guild_role": return `تم إنشاء رول «${t(args?.name)}» في السيرفر`;
+    case "delete_guild_role": return "تم حذف الرول من السيرفر";
+    case "list_guild_channels": return "تم فتح قائمة قنوات السيرفر للقراءة";
+    case "create_guild_channel": return `تم إنشاء قناة «${t(args?.name)}» في السيرفر`;
+    case "delete_guild_channel": return "تم حذف القناة";
+    case "send_guild_message": return "تم إرسال الرسالة إلى القناة";
+    case "ban_guild_member": return "تم حظر العضو من السيرفر";
+    case "unban_guild_member": return "تم رفع الحظر عن المستخدم";
+    case "list_guild_bans": return "تم فتح قائمة المحظورين للقراءة";
+    case "kick_guild_member": return "تم طرد العضو من السيرفر";
+    case "set_member_nickname": return "تم ضبط كنية العضو";
+    case "add_member_role": return "تم إضافة الرول للعضو";
+    case "remove_member_role": return "تم إزالة الرول من العضو";
+    case "list_guild_emojis": return "تم فتح قائمة إيموجيات السيرفر للقراءة";
+    case "list_guild_invites": return "تم فتح روابط الدعوة للقراءة";
+    case "get_doc_article": return "تم فتح المستند للقراءة الكاملة";
+    case "append_doc_section": return `تمت إضافة قسم «${t(args?.heading)}» إلى المستند`;
+    case "add_doc_stats": return "تمت إضافة بلوك إحصائيات للمستند";
+    case "add_doc_select": return "تمت إضافة بلوك سيلكتات للمستند";
+    case "add_doc_callout": return "تمت إضافة تنبيه ملوّن للمستند";
+    case "add_doc_cards": return "تمت إضافة كروت ميزات للمستند";
+    case "add_doc_steps": return "تمت إضافة خطوات مرقّمة للمستند";
+    case "add_doc_image": return "تمت إضافة صورة داخل المستند";
+    case "set_doc_font_size": return `تم ضبط حجم خط المستند (${t(args?.size ?? "md")})`;
     default: return `تم تنفيذ ${fn.replace(/_/g, " ")}`;
   }
 }
@@ -834,15 +1713,22 @@ function toRunningText(fn: string, args: any, doneText: string): string {
     .replace(/^تم حذف /, "أحذف ")
     .replace(/^تم إلغاء /, "ألغي ")
     .replace(/^تم إنشاء /, "أنشئ ")
+    .replace(/^تمت إضافة /, "أضيف ")
     .replace(/^تم تفعيل /, "أفعّل ")
     .replace(/^تم إرسال /, "أرسل ")
     .replace(/^تم جمع /, "أجمع ")
     .replace(/^تم فحص /, "أفحص ")
     .replace(/^تم البحث عن /, "أبحث عن ")
     .replace(/^تمت إزالة /, "أزيل ")
-    .replace(/^تمت إضافة /, "أضيف ")
     .replace(/^تم توليد /, "أولّد ")
     .replace(/^تم جلب /, "أجلب ")
+    .replace(/^تم اختبار /, "أختبر ")
+    .replace(/^تم حظر /, "أحظر ")
+    .replace(/^تم طرد /, "أطرد ")
+    .replace(/^تم ضبط /, "أضبط ")
+    .replace(/^تم إعادة تحميل /, "أعيد تحميل ")
+    .replace(/^تم تحديث /, "أحدّث ")
+    .replace(/^تم رفع /, "أرفع ")
     .replace(/^تم /, "أنفّذ: ");
   return running === doneText ? `يجري الآن: ${fn.replace(/_/g, " ")}` : running;
 }
@@ -887,6 +1773,26 @@ const IMAGE_MODEL_CANDIDATES = [
   "black-forest-labs/flux-2-pro",
 ];
 
+/* Configurable image-model list + default size (managed by the agent's
+   list/add/delete_image_model + set_default_image_size tools). Persisted in
+   Postgres so it survives restarts and REALLY drives generate_image. */
+const IMAGE_MODELS_NS = "agent_image_models";
+
+async function loadImageModelConfig(): Promise<{ models: string[]; defaultSize: string | null }> {
+  try {
+    const doc = await pgJsonDocuments.getOrDefault<{ models?: string[]; defaultSize?: string }>(
+      IMAGE_MODELS_NS,
+      "config",
+      {},
+    );
+    const stored = Array.isArray(doc.models) ? doc.models.filter((m) => typeof m === "string" && m.trim()) : [];
+    const models = stored.length > 0 ? [...stored, ...IMAGE_MODEL_CANDIDATES.filter((m) => !stored.includes(m))] : [...IMAGE_MODEL_CANDIDATES];
+    return { models, defaultSize: typeof doc.defaultSize === "string" ? doc.defaultSize : null };
+  } catch {
+    return { models: [...IMAGE_MODEL_CANDIDATES], defaultSize: null };
+  }
+}
+
 const GENERATED_IMAGES_DIR = path.join(process.cwd(), "server", "data", "generated-images");
 
 async function callImageModel(
@@ -928,7 +1834,12 @@ async function callImageModel(
 async function generateImage(args: any): Promise<{ imageUrl: string; model: string; size: string }> {
   const prompt = String(args?.prompt ?? "").trim();
   if (!prompt) throw new Error("generate_image: prompt is required");
-  const size = /^(\d+)x(\d+)$/.test(String(args?.size ?? "")) ? String(args.size) : "1024x1024";
+  const cfg = await loadImageModelConfig();
+  const size = /^(\d+)x(\d+)$/.test(String(args?.size ?? ""))
+    ? String(args.size)
+    : cfg.defaultSize && /^\d+x\d+$/.test(cfg.defaultSize)
+      ? cfg.defaultSize
+      : "1024x1024";
 
   const models = await getActiveModelsList();
   const gateways = [] as { apiUrl: string; apiKey: string }[];
@@ -942,7 +1853,7 @@ async function generateImage(args: any): Promise<{ imageUrl: string; model: stri
   const errors: string[] = [];
   let attempts = 0;
   outer: for (const gw of gateways.slice(0, 2)) {
-    for (const model of IMAGE_MODEL_CANDIDATES) {
+    for (const model of cfg.models) {
       if (attempts >= 3) break outer;
       attempts++;
       try {
@@ -1154,6 +2065,45 @@ async function hydrateDynamicAdmins(): Promise<void> {
   } catch (err: any) {
     console.warn("[AdminGuard] dynamic admins hydration failed:", err?.message);
   }
+}
+
+/* ── Discord guild-moderation helpers (bot identity) ──────────────────── */
+async function discordGet(pathname: string, failMsg: string): Promise<any> {
+  const res = await fetch(`${DISCORD_API}${pathname}`, { headers: botHeaders() });
+  if (!res.ok) throw new Error(`${failMsg} (HTTP ${res.status})`);
+  return res.json();
+}
+
+async function discordSend(pathname: string, method: string, body: unknown, failMsg: string): Promise<any> {
+  const res = await fetch(`${DISCORD_API}${pathname}`, {
+    method,
+    headers: botHeaders(),
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    let extra = "";
+    try {
+      const j = JSON.parse(errText);
+      extra = j?.message ? ` — ${j.message}` : "";
+    } catch {}
+    throw new Error(`${failMsg} (HTTP ${res.status})${extra}`);
+  }
+  const ct = res.headers.get("content-type") ?? "";
+  return ct.includes("application/json") ? res.json() : { ok: true };
+}
+
+function parseHexColor(input: unknown): number | undefined {
+  const s = String(input ?? "").trim();
+  if (!/^#?[0-9a-fA-F]{6}$/.test(s)) return undefined;
+  return parseInt(s.replace("#", ""), 16);
+}
+
+const CHANNEL_TYPE_MAP: Record<string, number> = { text: 0, voice: 2, forum: 15 };
+
+function maskSecret(v: string): string {
+  if (v.length <= 6) return "•••";
+  return `${v.slice(0, 3)}•••${v.slice(-2)}`;
 }
 
 async function runTool(fnName: string, args: any): Promise<unknown> {
@@ -1688,9 +2638,497 @@ async function runTool(fnName: string, args: any): Promise<unknown> {
       return { sent: true, guildId, ownerId, username: user?.username ?? null, avatar: user?.avatarUrl ?? null, messageLength: message.length };
     }
 
+    /* ── Expanded skills: models / providers / config / credits / lavalink /
+          guild moderation / docs beautify ───────────────────────────────── */
+    case "list_ai_providers":
+      return { count: (await adminAiService.getAllProviders()).length, providers: await adminAiService.getAllProviders() };
+    case "add_ai_provider": {
+      const created = await adminAiService.createProvider({ name: args?.name, baseUrl: args?.baseUrl });
+      return { created: true, provider: created };
+    }
+    case "update_ai_provider": {
+      const updated = await adminAiService.updateProvider(String(args?.id), {
+        name: args?.name,
+        baseUrl: args?.baseUrl,
+        isActive: args?.isActive,
+      });
+      return { updated: true, provider: updated };
+    }
+    case "delete_ai_provider": {
+      const r = await adminAiService.deleteProvider(String(args?.id));
+      return { deleted: true, ...r };
+    }
+    case "set_provider_key": {
+      const r = await adminAiService.saveProviderKey(String(args?.id), { label: String(args?.label ?? "default"), key: String(args?.key ?? "") });
+      return { saved: true, label: r.label, keyMasked: r.key };
+    }
+    case "test_ai_provider": {
+      const r = await adminAiService.testProvider(String(args?.id));
+      return { tested: true, ...r };
+    }
+    case "list_ai_models": {
+      const models = await adminAiService.getAllModels();
+      return {
+        count: models.length,
+        models: models.map((m: any) => ({
+          id: m.id,
+          modelId: m.modelId,
+          displayName: m.displayName,
+          providerId: m.providerId,
+          role: m.role,
+          priority: m.priority,
+          isEnabled: m.isEnabled,
+          status: m.status,
+          uptimePercent: m.uptimePercent,
+          avgResponseMs: m.avgResponseMs,
+        })),
+      };
+    }
+    case "add_ai_model": {
+      const created = await adminAiService.createModel({
+        modelId: args?.modelId,
+        displayName: args?.displayName,
+        providerId: args?.providerId || null,
+        role: args?.role,
+        priority: args?.priority,
+        emoji: args?.emoji,
+        capabilities: args?.capabilities,
+      });
+      return { created: true, model: created };
+    }
+    case "update_ai_model": {
+      const { id, ...updates } = args ?? {};
+      const updated = await adminAiService.updateModel(String(id), updates);
+      return { updated: true, model: updated };
+    }
+    case "delete_ai_model": {
+      const r = await adminAiService.deleteModel(String(args?.id));
+      return { deleted: true, ...r };
+    }
+    case "toggle_ai_model": {
+      const r = await adminAiService.toggleModel(String(args?.id));
+      return { toggled: true, ...r };
+    }
+    case "set_primary_model": {
+      const r = await adminAiService.setPrimaryModel(String(args?.id));
+      return { set: true, ...r };
+    }
+    case "test_ai_model": {
+      const r = await adminAiService.testModel(String(args?.id));
+      return { tested: true, ...r };
+    }
+    case "list_image_models": {
+      const cfg = await loadImageModelConfig();
+      return { count: cfg.models.length, models: cfg.models, defaultSize: cfg.defaultSize ?? "1024x1024" };
+    }
+    case "add_image_model": {
+      const modelId = String(args?.modelId ?? "").trim();
+      if (!modelId) throw new Error("modelId مطلوب");
+      const cfg = await loadImageModelConfig();
+      const storedRaw = await pgJsonDocuments.getOrDefault<{ models?: string[]; defaultSize?: string }>(IMAGE_MODELS_NS, "config", {});
+      const stored = (Array.isArray(storedRaw.models) ? storedRaw.models : []).filter((m) => m !== modelId);
+      await pgJsonDocuments.save(IMAGE_MODELS_NS, "config", { ...storedRaw, models: [modelId, ...stored] });
+      return { added: true, modelId, order: [modelId, ...stored, ...IMAGE_MODEL_CANDIDATES.filter((m) => m !== modelId && !stored.includes(m))] };
+    }
+    case "delete_image_model": {
+      const modelId = String(args?.modelId ?? "").trim();
+      const storedRaw = await pgJsonDocuments.getOrDefault<{ models?: string[]; defaultSize?: string }>(IMAGE_MODELS_NS, "config", {});
+      const stored = (Array.isArray(storedRaw.models) ? storedRaw.models : IMAGE_MODEL_CANDIDATES).filter((m) => m !== modelId);
+      if (!Array.isArray(storedRaw.models) && stored.length === IMAGE_MODEL_CANDIDATES.length - 1) {
+        // Deleting from the built-in list → persist the remaining built-ins so it sticks.
+        await pgJsonDocuments.save(IMAGE_MODELS_NS, "config", { ...storedRaw, models: stored });
+        return { deleted: true, modelId, note: "تم حذفه من القائمة المدمجة وحُفظت القائمة الجديدة." };
+      }
+      if (storedRaw.models?.includes?.(modelId)) {
+        await pgJsonDocuments.save(IMAGE_MODELS_NS, "config", { ...storedRaw, models: stored });
+        return { deleted: true, modelId };
+      }
+      throw new Error("هذا النموذج ليس في قائمة نماذج الصور المخصصة — اعرضها بـ list_image_models");
+    }
+    case "set_default_image_size": {
+      const size = String(args?.size ?? "").trim();
+      if (!/^\d+x\d+$/.test(size)) throw new Error("الأبعاد يجب أن تكون بصيغة 1024x1024");
+      const cfg = await pgJsonDocuments.getOrDefault<Record<string, unknown>>(IMAGE_MODELS_NS, "config", {});
+      await pgJsonDocuments.save(IMAGE_MODELS_NS, "config", { ...cfg, defaultSize: size });
+      return { set: true, defaultSize: size };
+    }
+    case "get_bot_config":
+      return adminAiService.getAllConfig();
+    case "set_bot_config": {
+      const entries = (args?.entries ?? {}) as Record<string, unknown>;
+      const keys = Object.keys(entries);
+      if (keys.length === 0) throw new Error("لا توجد مفاتيح للتحديث");
+      await adminAiService.saveConfig(entries, "admin-agent");
+      return { updated: true, keys, config: await adminAiService.getAllConfig() };
+    }
+    case "get_op_costs":
+      return AdminBillingService.getOpCosts();
+    case "update_op_cost": {
+      const key = String(args?.key ?? "");
+      if (!key) throw new Error("المفتاح key مطلوب — اعرض التكاليف أولاً بـ get_op_costs");
+      const updated = await AdminBillingService.updateOpCost(key, args?.updates ?? {});
+      return { updated: true, opCost: updated };
+    }
+    case "list_model_tiers":
+      return { tiers: await AdminBillingService.getModelTiers() };
+    case "update_model_tier": {
+      const tier = String(args?.tier ?? "");
+      if (!tier) throw new Error("اسم الطبقة tier مطلوب");
+      const updated = await AdminBillingService.updateModelTier(tier, args?.updates ?? {});
+      return { updated: true, tier: updated };
+    }
+    case "create_credit_code": {
+      const creditAmount = Number(args?.creditAmount ?? 0);
+      if (!(creditAmount > 0)) throw new Error("مقدار الرصيد creditAmount يجب أن يكون رقماً أكبر من صفر");
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const rand = (n: number) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      let code = "";
+      let attempts = 0;
+      do {
+        code = `CR-${rand(4)}-${rand(4)}`;
+        attempts++;
+        const existing = await repos.redeemCodeRepo.getByCode(code);
+        if (!existing) break;
+      } while (attempts < 100);
+      if (!code || attempts >= 100) throw new Error("فشل توليد كود فريد — حاول مرة أخرى");
+      const payload: Record<string, unknown> = {
+        creditAmount,
+        oncePerUser: args?.oncePerUser === true,
+        oncePerGuild: args?.oncePerGuild === true,
+        createdBy: "admin-agent",
+        createdAt: new Date().toISOString(),
+      };
+      const maxRedemptions = Number(args?.maxRedemptions);
+      if (Number.isFinite(maxRedemptions) && maxRedemptions > 0) payload.maxRedemptions = Math.floor(maxRedemptions);
+      if (args?.expiresAt && !Number.isNaN(Date.parse(String(args.expiresAt)))) payload.expiresAt = String(args.expiresAt);
+      await repos.redeemCodeRepo.save(code, { type: "credit", ...payload });
+      return { created: true, code, creditAmount, ...(payload.maxRedemptions ? { maxRedemptions: payload.maxRedemptions } : {}), oncePerUser: payload.oncePerUser, oncePerGuild: payload.oncePerGuild, expiresAt: payload.expiresAt ?? null };
+    }
+    case "list_credit_codes": {
+      const all = await repos.redeemCodeRepo.getAll();
+      const limit = Math.min(Number(args?.limit) || 15, 50);
+      const list = (Object.entries(all ?? {}) as [string, Record<string, any>][])
+        .filter(([, c]) => c?.type === "credit")
+        .map(([code, c]) => {
+          const expired = c?.expiresAt && new Date(String(c.expiresAt)).getTime() < Date.now();
+          const exhausted = c?.maxRedemptions != null && (Number(c?.redeemedCount) || 0) >= Number(c?.maxRedemptions);
+          return {
+            code,
+            creditAmount: Number(c?.creditAmount ?? 0),
+            redeemedCount: Number(c?.redeemedCount ?? 0),
+            maxRedemptions: c?.maxRedemptions ?? null,
+            oncePerUser: c?.oncePerUser === true,
+            oncePerGuild: c?.oncePerGuild === true,
+            expiresAt: c?.expiresAt ?? null,
+            status: expired || exhausted ? "منتهي" : "متاح",
+          };
+        });
+      return { count: list.length, codes: list.slice(0, limit) };
+    }
+    case "revoke_credit_code": {
+      const code = String(args?.code ?? "").trim().toUpperCase();
+      if (!code) throw new Error("الكود مطلوب");
+      const existing = (await repos.redeemCodeRepo.getByCode(code)) as Record<string, any> | null;
+      if (!existing || existing.type !== "credit") throw new Error("لم أجد كود رصيد بهذا المعرف — اعرض الأكواد بـ list_credit_codes");
+      if (existing.expiresAt && new Date(String(existing.expiresAt)).getTime() <= Date.now()) {
+        return { revoked: false, alreadyExpired: true, code };
+      }
+      await repos.redeemCodeRepo.save(code, {
+        creditAmount: Number(existing.creditAmount ?? 0),
+        oncePerUser: existing.oncePerUser === true,
+        oncePerGuild: existing.oncePerGuild === true,
+        revoked: true,
+        expiresAt: new Date(Date.now() - 1000).toISOString(),
+        revokedBy: "admin-agent",
+        revokedAt: new Date().toISOString(),
+      });
+      return { revoked: true, code, creditAmount: Number(existing.creditAmount ?? 0) };
+    }
+    case "get_guild_balance": {
+      const guildId = String(args?.guildId ?? "").trim();
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح — استخدم find_guild أولاً إذا أعطى المستخدم اسماً");
+      await repos.guildBalanceRepo.ensure(guildId);
+      const bal = (await repos.guildBalanceRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      return { guildId, balance: Number(bal?.balance ?? 0), updatedAt: bal?.updatedAt ?? null };
+    }
+    case "adjust_guild_credit": {
+      const guildId = String(args?.guildId ?? "").trim();
+      const amount = Number(args?.amount ?? 0);
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح — استخدم find_guild أولاً إذا أعطى المستخدم اسماً");
+      if (!Number.isFinite(amount) || amount === 0) throw new Error("المبلغ amount مطلوب (موجب للإضافة، سالب للخصم)");
+      const r = await AdminBillingService.adjustCredit(guildId, amount, String(args?.reason ?? "تعديل بواسطة وكيل الإدارة"), { id: "admin-agent" });
+      return { adjusted: amount, balance: r.balance, guildId };
+    }
+    case "list_recent_transactions": {
+      const guildId = String(args?.guildId ?? "").trim();
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح");
+      const limit = Math.min(Number(args?.limit) || 12, 50);
+      const txns = (await repos.transactionRepo.getByGuildId(guildId)) as any[];
+      const list = (Array.isArray(txns) ? txns : []).slice(0, limit).map((t) => ({
+        type: t?.type ?? null,
+        amount: Number(t?.amount ?? 0),
+        balanceAfter: t?.balanceAfter != null ? Number(t.balanceAfter) : null,
+        description: t?.description ?? null,
+        createdAt: t?.createdAt ?? t?.timestamp ?? null,
+      }));
+      return { guildId, count: list.length, transactions: list };
+    }
+    case "list_lavalink_nodes": {
+      const nodes = (await AdminLavalinkService.getAllNodes()) as any[];
+      return {
+        count: Array.isArray(nodes) ? nodes.length : 0,
+        nodes: (Array.isArray(nodes) ? nodes : []).map((n) => ({
+          id: n.id,
+          name: n.name,
+          host: n.host,
+          port: n.port,
+          secure: n.secure === true,
+          isEnabled: n.isEnabled === true,
+          password: maskSecret(String(n.password ?? "")),
+        })),
+      };
+    }
+    case "add_lavalink_node": {
+      const created = await AdminLavalinkService.createNode(args ?? {});
+      return { created: true, node: { id: (created as any)?.id, name: (created as any)?.name, host: (created as any)?.host, port: (created as any)?.port } };
+    }
+    case "update_lavalink_node": {
+      const updated = await AdminLavalinkService.updateNode(String(args?.id), args ?? {});
+      return { updated: true, node: { id: (updated as any)?.id, name: (updated as any)?.name, host: (updated as any)?.host, port: (updated as any)?.port } };
+    }
+    case "delete_lavalink_node": {
+      await AdminLavalinkService.deleteNode(String(args?.id));
+      return { deleted: true, id: String(args?.id ?? "") };
+    }
+    case "ping_lavalink_node": {
+      const r = await AdminLavalinkService.pingNode(String(args?.id));
+      return { tested: true, success: r.success, latency: r.latency, version: r.version, error: r.error };
+    }
+    case "reload_lavalink_nodes": {
+      AdminLavalinkService.reloadNodes();
+      return { reloaded: true, note: "أُرسلت إعادة التحميل إلى البوت الحي." };
+    }
+    case "list_guild_roles": {
+      const guildId = String(args?.guildId ?? "").trim();
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح");
+      const roles = await discordGet(`/guilds/${guildId}/roles`, "تعذر جلب الأدوار");
+      return {
+        count: Array.isArray(roles) ? roles.length : 0,
+        roles: (Array.isArray(roles) ? roles : [])
+          .sort((a: any, b: any) => (b.position ?? 0) - (a.position ?? 0))
+          .slice(0, 30)
+          .map((r: any) => ({ id: r.id, name: r.name, color: r.color ? `#${r.color.toString(16).padStart(6, "0")}` : null, position: r.position, mentionable: r.mentionable })),
+      };
+    }
+    case "create_guild_role": {
+      const guildId = String(args?.guildId ?? "").trim();
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح");
+      const body: Record<string, unknown> = { name: String(args?.name ?? "").slice(0, 100) };
+      const color = parseHexColor(args?.color);
+      if (color !== undefined) body.color = color;
+      if (args?.mentionable !== undefined) body.mentionable = args.mentionable === true;
+      const role = await discordSend(`/guilds/${guildId}/roles`, "POST", body, "فشل إنشاء الرول");
+      return { created: true, role: { id: role?.id, name: role?.name, color: role?.color ? `#${role.color.toString(16).padStart(6, "0")}` : null } };
+    }
+    case "delete_guild_role": {
+      const guildId = String(args?.guildId ?? "").trim();
+      const roleId = String(args?.roleId ?? "").trim();
+      if (!isSnowflake(guildId) || !isSnowflake(roleId)) throw new Error("معرفات غير صالحة");
+      await discordSend(`/guilds/${guildId}/roles/${roleId}`, "DELETE", undefined, "فشل حذف الرول");
+      return { deleted: true, roleId };
+    }
+    case "list_guild_channels": {
+      const guildId = String(args?.guildId ?? "").trim();
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح");
+      const chans = await discordGet(`/guilds/${guildId}/channels`, "تعذر جلب القنوات");
+      const typeLabel = (t: number) => (t === 0 ? "text" : t === 2 ? "voice" : t === 15 ? "forum" : t === 4 ? "category" : String(t));
+      return {
+        count: Array.isArray(chans) ? chans.length : 0,
+        channels: (Array.isArray(chans) ? chans : []).slice(0, 40).map((c: any) => ({ id: c.id, name: c.name, type: typeLabel(c.type), position: c.position })),
+      };
+    }
+    case "create_guild_channel": {
+      const guildId = String(args?.guildId ?? "").trim();
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح");
+      const name = String(args?.name ?? "").trim().slice(0, 100);
+      if (!name) throw new Error("اسم القناة مطلوب");
+      const body: Record<string, unknown> = { name, type: CHANNEL_TYPE_MAP[String(args?.type ?? "text")] ?? 0 };
+      if (args?.topic) body.topic = String(args.topic).slice(0, 1000);
+      const ch = await discordSend(`/guilds/${guildId}/channels`, "POST", body, "فشل إنشاء القناة");
+      return { created: true, channel: { id: ch?.id, name: ch?.name, type: typeLabel_(ch?.type) } };
+    }
+    case "delete_guild_channel": {
+      const channelId = String(args?.channelId ?? "").trim();
+      if (!isSnowflake(channelId)) throw new Error("معرف القناة غير صالح");
+      await discordSend(`/channels/${channelId}`, "DELETE", undefined, "فشل حذف القناة");
+      return { deleted: true, channelId };
+    }
+    case "send_guild_message": {
+      const channelId = String(args?.channelId ?? "").trim();
+      const content = String(args?.content ?? "").trim();
+      if (!isSnowflake(channelId)) throw new Error("معرف القناة غير صالح");
+      if (!content) throw new Error("نص الرسالة مطلوب");
+      const msg = await discordSend(`/channels/${channelId}/messages`, "POST", { content }, "فشل إرسال الرسالة");
+      return { sent: true, channelId, messageId: msg?.id ?? null };
+    }
+    case "ban_guild_member": {
+      const guildId = String(args?.guildId ?? "").trim();
+      const userId = String(args?.userId ?? "").trim();
+      if (!isSnowflake(guildId) || !isSnowflake(userId)) throw new Error("معرفات غير صالحة");
+      const days = Math.min(Math.max(Number(args?.deleteMessageDays) || 0, 0), 7);
+      await discordSend(`/guilds/${guildId}/bans/${userId}`, "PUT", { delete_message_seconds: days * 86400 }, "فشل الحظر — تأكد من صلاحيات البوت وموقعه");
+      return { banned: true, guildId, userId };
+    }
+    case "unban_guild_member": {
+      const guildId = String(args?.guildId ?? "").trim();
+      const userId = String(args?.userId ?? "").trim();
+      if (!isSnowflake(guildId) || !isSnowflake(userId)) throw new Error("معرفات غير صالحة");
+      await discordSend(`/guilds/${guildId}/bans/${userId}`, "DELETE", undefined, "فشل رفع الحظر");
+      return { unbanned: true, guildId, userId };
+    }
+    case "list_guild_bans": {
+      const guildId = String(args?.guildId ?? "").trim();
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح");
+      const bans = await discordGet(`/guilds/${guildId}/bans?limit=25`, "تعذر جلب قائمة الحظر");
+      return {
+        count: Array.isArray(bans) ? bans.length : 0,
+        bans: (Array.isArray(bans) ? bans : []).map((b: any) => ({
+          userId: b?.user?.id,
+          username: b?.user?.username,
+          avatar: b?.user ? avatarUrlFrom(b.user.id, b.user.avatar) : null,
+          reason: b?.reason ?? null,
+        })),
+      };
+    }
+    case "kick_guild_member": {
+      const guildId = String(args?.guildId ?? "").trim();
+      const userId = String(args?.userId ?? "").trim();
+      if (!isSnowflake(guildId) || !isSnowflake(userId)) throw new Error("معرفات غير صالحة");
+      await discordSend(`/guilds/${guildId}/members/${userId}`, "DELETE", undefined, "فشل الطرد — تأكد من صلاحيات البوت وترتيبه في القائمة");
+      return { kicked: true, guildId, userId };
+    }
+    case "set_member_nickname": {
+      const guildId = String(args?.guildId ?? "").trim();
+      const userId = String(args?.userId ?? "").trim();
+      if (!isSnowflake(guildId) || !isSnowflake(userId)) throw new Error("معرفات غير صالحة");
+      const nick = String(args?.nick ?? "").slice(0, 32);
+      await discordSend(`/guilds/${guildId}/members/${userId}`, "PATCH", nick ? { nick } : { nick: null }, "فشل ضبط الكنية");
+      return { set: true, guildId, userId, nick: nick || null };
+    }
+    case "add_member_role":
+    case "remove_member_role": {
+      const guildId = String(args?.guildId ?? "").trim();
+      const userId = String(args?.userId ?? "").trim();
+      const roleId = String(args?.roleId ?? "").trim();
+      if (!isSnowflake(guildId) || !isSnowflake(userId) || !isSnowflake(roleId)) throw new Error("معرفات غير صالحة");
+      const adding = fnName === "add_member_role";
+      await discordSend(`/guilds/${guildId}/members/${userId}/roles/${roleId}`, adding ? "PUT" : "DELETE", undefined, adding ? "فشل إضافة الرول" : "فشل إزالة الرول");
+      return { done: true, action: adding ? "added" : "removed", guildId, userId, roleId };
+    }
+    case "list_guild_emojis": {
+      const guildId = String(args?.guildId ?? "").trim();
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح");
+      const emojis = await discordGet(`/guilds/${guildId}/emojis`, "تعذر جلب الإيموجيات");
+      return {
+        count: Array.isArray(emojis) ? emojis.length : 0,
+        emojis: (Array.isArray(emojis) ? emojis : []).slice(0, 30).map((e: any) => ({ id: e?.id, name: e?.name, animated: e?.animated === true, url: e?.id ? `https://cdn.discordapp.com/emojis/${e.id}.${e?.animated === true ? "gif" : "png"}` : null })),
+      };
+    }
+    case "list_guild_invites": {
+      const guildId = String(args?.guildId ?? "").trim();
+      if (!isSnowflake(guildId)) throw new Error("معرف السيرفر غير صالح");
+      const invites = await discordGet(`/guilds/${guildId}/invites`, "تعذر جلب الدعوات");
+      return {
+        count: Array.isArray(invites) ? invites.length : 0,
+        invites: (Array.isArray(invites) ? invites : []).slice(0, 20).map((i: any) => ({
+          code: i?.code,
+          url: i?.code ? `https://discord.gg/${i.code}` : null,
+          channel: i?.channel?.name ?? null,
+          inviter: i?.inviter?.username ?? null,
+          uses: Number(i?.uses ?? 0),
+          maxUses: i?.max_uses ?? null,
+        })),
+      };
+    }
+    case "get_doc_article": {
+      const slug = String(args?.slug ?? "").trim();
+      const arts = await siteContentService.listDocArticles();
+      const art = arts.find((a) => a.slug === slug);
+      if (!art) {
+        return { found: false, message: "لم أجد مستنداً بهذا المعرف — اعرض المستندات بـ list_doc_articles", available: arts.map((a) => ({ slug: a.slug, title: a.title })) };
+      }
+      return art;
+    }
+    case "append_doc_section": {
+      const slug = String(args?.slug ?? "").trim();
+      const heading = String(args?.heading ?? "").trim();
+      const body = String(args?.body ?? "").trim();
+      if (!heading || !body) throw new Error("العنوان heading والمتن body مطلوبان");
+      const arts = await siteContentService.listDocArticles();
+      const art = arts.find((a) => a.slug === slug);
+      if (!art) throw new Error("لم أجد المستند — اعرض المستندات بـ list_doc_articles");
+      const section = `## ${heading}\n\n${body}`;
+      const updated = await siteContentService.updateDocArticle(art.slug, { content: `${art.content.replace(/\s+$/, "")}\n\n${section}` });
+      return { appended: true, article: updated };
+    }
+    case "add_doc_stats":
+    case "add_doc_select":
+    case "add_doc_callout":
+    case "add_doc_cards":
+    case "add_doc_steps":
+    case "add_doc_image": {
+      const slug = String(args?.slug ?? "").trim();
+      const arts = await siteContentService.listDocArticles();
+      const art = arts.find((a) => a.slug === slug);
+      if (!art) throw new Error("لم أجد المستند — اعرض المستندات بـ list_doc_articles");
+      let block = "";
+      if (fnName === "add_doc_stats") {
+        const stats = Array.isArray(args?.stats) ? args.stats : [];
+        if (!stats.length) throw new Error("قائمة الإحصائيات stats فارغة");
+        block = [":::stats", ...stats.map((s: any) => `${s?.value ?? "—"} | ${s?.label ?? ""}`), ":::"].join("\n");
+      } else if (fnName === "add_doc_select") {
+        const items = Array.isArray(args?.items) ? args.items : [];
+        if (!items.length) throw new Error("قائمة العناصر items فارغة");
+        block = [":::select", ...items.map((i: any) => `?? ${i?.title ?? ""}\n${i?.body ?? ""}`), ":::"].join("\n");
+      } else if (fnName === "add_doc_callout") {
+        const type = ["info", "warn", "success", "danger"].includes(String(args?.type)) ? String(args.type) : "info";
+        const text = String(args?.text ?? "").trim();
+        if (!text) throw new Error("نص التنبيه text مطلوب");
+        block = [`:::callout ${type}`, text, ":::"].join("\n");
+      } else if (fnName === "add_doc_cards") {
+        const cards = Array.isArray(args?.cards) ? args.cards : [];
+        if (!cards.length) throw new Error("قائمة الكروت cards فارغة");
+        block = [":::cards", ...cards.map((c: any) => `${c?.title ?? ""} | ${c?.desc ?? ""}`), ":::"].join("\n");
+      } else if (fnName === "add_doc_steps") {
+        const steps = Array.isArray(args?.steps) ? args.steps.map((s: unknown) => String(s)).filter(Boolean) : [];
+        if (!steps.length) throw new Error("قائمة الخطوات steps فارغة");
+        block = [":::steps", ...steps, ":::"].join("\n");
+      } else {
+        const url = String(args?.url ?? "").trim();
+        if (!url) throw new Error("رابط الصورة url مطلوب");
+        block = args?.caption ? `![${String(args.caption).slice(0, 120)}](${url})` : `!${url}`;
+      }
+      const updated = await siteContentService.updateDocArticle(art.slug, { content: `${art.content.replace(/\s+$/, "")}\n\n${block}` });
+      return { added: true, blockKind: fnName.replace("add_doc_", ""), article: updated };
+    }
+    case "set_doc_font_size": {
+      const slug = String(args?.slug ?? "").trim();
+      const size = String(args?.size ?? "md");
+      if (!["sm", "md", "lg", "xl"].includes(size)) throw new Error("الحجم يجب أن يكون sm أو md أو lg أو xl");
+      const arts = await siteContentService.listDocArticles();
+      const art = arts.find((a) => a.slug === slug);
+      if (!art) throw new Error("لم أجد المستند — اعرض المستندات بـ list_doc_articles");
+      const updated = await siteContentService.updateDocArticle(art.slug, { fontSize: size });
+      return { set: true, fontSize: size, article: updated };
+    }
+
     default:
       throw new Error(`Unknown tool: ${fnName}`);
   }
+}
+
+function typeLabel_(t: number): string {
+  return t === 0 ? "text" : t === 2 ? "voice" : t === 15 ? "forum" : t === 4 ? "category" : String(t);
 }
 
 export interface AdminAgentResult {
@@ -1707,6 +3145,28 @@ export type AdminAgentHistoryTurn = {
   text: string;
 };
 
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Live-editor broadcast: streams the document content the agent just wrote
+ * into the chat editor pane, chunk by chunk (a bounded typewriter replay —
+ * ≈3s max for any length), so the admin literally watches the article being
+ * written instead of only seeing the final card.
+ */
+async function streamEditorTyping(
+  emit: AdminAgentStreamEmit,
+  key: string,
+  text: string,
+): Promise<void> {
+  const full = String(text ?? "");
+  if (!full) return;
+  const chunk = Math.max(14, Math.ceil(full.length / 200));
+  for (let i = 0; i < full.length; i += chunk) {
+    emit({ type: "editor_delta", key, delta: full.slice(i, i + chunk) });
+    await sleep(14);
+  }
+}
+
 /**
  * Runs a tool AND derives the user-facing change record (kind, action, real
  * view link, stored payload, previous snapshot for updates) so the chat can
@@ -1715,6 +3175,7 @@ export type AdminAgentHistoryTurn = {
 async function runToolWithChange(
   fnName: string,
   args: any,
+  emit?: AdminAgentStreamEmit,
 ): Promise<{ result: unknown; change?: AdminAgentChange }> {
   // Snapshot the previous object before updates so the UI can show a diff.
   let before: unknown;
@@ -1736,12 +3197,30 @@ async function runToolWithChange(
     case "update_blog_post": {
       const action = fnName === "add_blog_post" ? "add" : "update";
       const title = String((result as any)?.title ?? "مقال");
+      const written = `${title}\n\n${String((result as any)?.excerpt ?? "")}`.trim();
+      if (emit) {
+        const key = `ed-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+        try {
+          emit({
+            type: "editor_open",
+            key,
+            kind: "blog",
+            title,
+            action,
+            before: action === "update" && before ? String((before as any)?.excerpt ?? "").slice(0, 3000) : undefined,
+            source: String((result as any)?.id ?? ""),
+          });
+          await streamEditorTyping(emit, key, written);
+          emit({ type: "editor_close", key, finalLength: written.length });
+        } catch { /* editor broadcast must never break execution */ }
+      }
       change = {
         kind: "blog",
         action,
         id: String((result as any)?.id ?? args?.id ?? ""),
         title,
         viewUrl: "/blog",
+        content: written.slice(0, MAX_CHANGE_FIELD_CHARS),
         lines: describeChangeLines(action, title, capPayload(result), before !== undefined ? capPayload(before) : undefined),
         payload: capPayload(result),
         before: before !== undefined ? capPayload(before) : undefined,
@@ -1764,12 +3243,30 @@ async function runToolWithChange(
     case "update_doc_article": {
       const action = fnName === "add_doc_article" ? "add" : "update";
       const title = String((result as any)?.title ?? "مستند");
+      const written = String((result as any)?.content ?? "");
+      if (emit) {
+        const key = `ed-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+        try {
+          emit({
+            type: "editor_open",
+            key,
+            kind: "doc",
+            title,
+            action,
+            before: action === "update" && before ? String((before as any)?.content ?? "").slice(0, 3000) : undefined,
+            source: String((result as any)?.slug ?? ""),
+          });
+          await streamEditorTyping(emit, key, written);
+          emit({ type: "editor_close", key, finalLength: written.length });
+        } catch { /* editor broadcast must never break execution */ }
+      }
       change = {
         kind: "doc",
         action,
         slug: String((result as any)?.slug ?? args?.slug ?? ""),
         title,
         viewUrl: "/docs",
+        content: written.slice(0, MAX_CHANGE_FIELD_CHARS),
         lines: describeChangeLines(action, title, capPayload(result), before !== undefined ? capPayload(before) : undefined),
         payload: capPayload(result),
         before: before !== undefined ? capPayload(before) : undefined,
@@ -2264,6 +3761,342 @@ async function runToolWithChange(
       };
       break;
     }
+
+    /* ── Expanded skills change cards ─────────────────────────────────── */
+    case "get_doc_article":
+    case "append_doc_section":
+    case "add_doc_stats":
+    case "add_doc_select":
+    case "add_doc_callout":
+    case "add_doc_cards":
+    case "add_doc_steps":
+    case "add_doc_image":
+    case "set_doc_font_size": {
+      const r = result as any;
+      const art = r?.article ?? r;
+      if (art?.slug) {
+        const labels: Record<string, string> = {
+          get_doc_article: "قراءة المستند",
+          append_doc_section: "قسم جديد",
+          add_doc_stats: "بلوك إحصائيات",
+          add_doc_select: "بلوك سيلكتات",
+          add_doc_callout: "تنبيه ملوّن",
+          add_doc_cards: "كروت ميزات",
+          add_doc_steps: "خطوات مرقّمة",
+          add_doc_image: "صورة داخل المحتوى",
+          set_doc_font_size: "حجم خط",
+        };
+        change = {
+          kind: "doc",
+          action: fnName === "get_doc_article" ? "info" : "update",
+          slug: String(art.slug),
+          title: String(art.title ?? "مستند"),
+          viewUrl: "/docs",
+          content: String(art.content ?? "").slice(0, MAX_CHANGE_FIELD_CHARS),
+          lines: [
+            fnName === "get_doc_article"
+              ? `تم فتح المستند (${String(art.content ?? "").length} حرفاً).`
+              : `تمت إضافة ${labels[fnName] ?? "بلوك"} إلى المستند «${art.title}».`,
+            fnName === "set_doc_font_size" ? `الحجم الآن: ${r?.fontSize ?? "md"}.` : "",
+          ].filter(Boolean),
+          payload: capPayload(result),
+        };
+      }
+      break;
+    }
+    case "list_ai_providers":
+    case "add_ai_provider":
+    case "update_ai_provider":
+    case "delete_ai_provider":
+    case "set_provider_key":
+    case "test_ai_provider":
+    case "list_ai_models":
+    case "add_ai_model":
+    case "update_ai_model":
+    case "delete_ai_model":
+    case "toggle_ai_model":
+    case "set_primary_model":
+    case "test_ai_model": {
+      const r = result as any;
+      const isModel = fnName.includes("model");
+      const action: AdminAgentChange["action"] =
+        fnName.startsWith("add_ai") || fnName === "set_provider_key" ? "add"
+        : fnName.startsWith("delete") ? "delete"
+        : fnName.startsWith("update") || fnName === "toggle_ai_model" || fnName === "set_primary_model" ? "update"
+        : "info";
+      const lines: string[] = [];
+      if (fnName === "list_ai_providers" && Array.isArray(r?.providers)) {
+        for (const p of r.providers.slice(0, 8)) lines.push(`**${p.name}** — ${p.baseUrl}${p.isActive ? "" : " (معطل)"}`);
+      } else if (fnName === "list_ai_models" && Array.isArray(r?.models)) {
+        for (const m of r.models.slice(0, 10)) lines.push(`**${m.displayName}** (${m.modelId}) — ${m.role}${m.isEnabled === false ? " · معطل" : ""}${m.status ? ` · ${m.status}` : ""}`);
+      } else if (fnName === "add_ai_provider") lines.push(`تم إنشاء المزود **${r?.provider?.name}** — ${r?.provider?.baseUrl}`);
+      else if (fnName === "add_ai_model") lines.push(`تم إضافة النموذج **${r?.model?.displayName}** (${r?.model?.modelId})${r?.model?.role ? ` — دور ${r.model.role}` : ""}`);
+      else if (fnName === "set_provider_key") lines.push(`تم حفظ المفتاح (${r?.label}) مشفراً: ${r?.keyMasked ?? "•••"}`);
+      else if (fnName === "test_ai_provider" || fnName === "test_ai_model") lines.push(`${r?.success ? "الاختبار نجح ✓" : "الاختبار فشل ✗"}${r?.latency != null ? ` — ${r.latency}ms` : ""}${r?.error ? ` — ${r.error}` : ""}`);
+      else if (fnName === "toggle_ai_model") lines.push(r?.isEnabled === true ? "النموذج مُفعّل الآن." : "تم تعطيل النموذج.");
+      else if (fnName === "set_primary_model") lines.push("أصبح النموذج الأساسي في المنصة.");
+      else if (Array.isArray(r?.models) || Array.isArray(r?.providers)) lines.push(`${r?.count ?? 0} عنصر.`);
+      if (lines.length === 0) lines.push("تم تنفيذ العملية على النماذج/المزودين.");
+      change = {
+        kind: isModel ? "model" : "provider",
+        action,
+        id: String(r?.id ?? r?.provider?.id ?? r?.model?.id ?? ""),
+        title: String(r?.provider?.name ?? r?.model?.displayName ?? args?.displayName ?? args?.name ?? "نماذج AI"),
+        lines,
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "list_image_models":
+    case "add_image_model":
+    case "delete_image_model":
+    case "set_default_image_size": {
+      const r = result as any;
+      const lines: string[] = [];
+      if (Array.isArray(r?.models)) for (const m of r.models.slice(0, 8)) lines.push(`${m === r.models[0] ? "①" : "·"} ${m}`);
+      if (r?.added) lines.unshift(`تمت إضافة **${r?.modelId}** في مقدمة القائمة.`);
+      if (r?.deleted) lines.unshift(`تم حذف **${r?.modelId}** من القائمة.`);
+      if (r?.defaultSize) lines.push(`الأبعاد الافتراضية: ${r.defaultSize}`);
+      change = {
+        kind: "model",
+        action: r?.added ? "add" : r?.deleted ? "delete" : r?.set ? "update" : "info",
+        title: "نماذج توليد الصور",
+        lines: lines.length ? lines : ["تم تحديث قائمة نماذج الصور."],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "get_bot_config":
+    case "set_bot_config": {
+      const r = result as any;
+      const cfg = r?.config ?? r ?? {};
+      const lines = Object.entries(cfg).slice(0, 10).map(([k, v]) => `**${k}**: ${fmtVal(v)}`);
+      change = {
+        kind: "botConfig",
+        action: fnName === "set_bot_config" ? "update" : "info",
+        title: fnName === "set_bot_config" ? "تحديث إعدادات البوت" : "إعدادات البوت العامة",
+        lines: lines.length ? lines : ["لا توجد إعدادات محفوظة بعد."],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "get_op_costs":
+    case "update_op_cost":
+    case "list_model_tiers":
+    case "update_model_tier": {
+      const r = result as any;
+      const isTier = fnName.includes("tier");
+      const raw = isTier ? r?.tiers ?? [] : r;
+      const lines = Array.isArray(raw)
+        ? raw.slice(0, 10).map((o: any) => `**${o?.key ?? o?.tier ?? "?"}**: ${fmtVal(o)}`)
+        : [`**${r?.opCost?.key ?? args?.key ?? "?"}**: ${fmtVal(r?.opCost ?? {})}`, `**${r?.tier?.tier ?? args?.tier ?? "?"}**: ${fmtVal(r?.tier ?? {})}`];
+      change = {
+        kind: "opCost",
+        action: fnName.startsWith("update") ? "update" : "info",
+        title: isTier ? "طبقات النماذج" : "تكاليف الاستهلاك",
+        lines,
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "create_credit_code": {
+      const r = result as any;
+      change = {
+        kind: "creditCode",
+        action: "add",
+        title: `كود رصيد ${r?.creditAmount ?? ""}`.trim(),
+        code: String(r?.code ?? ""),
+        lines: [
+          "تم إنشاء كود رصيد جديد.",
+          `الكود: ${r?.code ?? "—"}`,
+          `يمنح: **${r?.creditAmount}** وحدة رصيد استهلاك.`,
+          `${r?.maxRedemptions ? `أقصى استخدامات: ${r.maxRedemptions}. ` : "بلا حد للاستخدامات. "}${r?.oncePerUser ? "مرة لكل مستخدم. " : ""}${r?.oncePerGuild ? "مرة لكل سيرفر." : ""}`,
+          "يُستبدل من صفحة الشحن ويُضاف لرصيد السيرفر.",
+        ],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "list_credit_codes": {
+      const r = result as any;
+      const list = Array.isArray(r?.codes) ? r.codes : [];
+      change = {
+        kind: "creditCode",
+        action: "info",
+        title: `أكواد الرصيد (${r?.count ?? 0})`,
+        code: list.length === 1 ? String(list[0]?.code ?? "") : undefined,
+        lines: list.slice(0, 12).map((c: any) => `${c.status} · **${c.code}** · يمنح ${c.creditAmount}${c.maxRedemptions ? ` · استُخدم ${c.redeemedCount}/${c.maxRedemptions}` : ""}`),
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "revoke_credit_code": {
+      const r = result as any;
+      change = {
+        kind: "creditCode",
+        action: "delete",
+        title: "إلغاء كود رصيد",
+        lines: [r?.revoked ? `تم إلغاء الكود **${r?.code}** فوراً (كان يمنح ${r?.creditAmount}).` : `الكود **${r?.code}** منتهي بالفعل.`],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "get_guild_balance":
+    case "adjust_guild_credit": {
+      const r = result as any;
+      const plus = Number(r?.adjusted ?? 0) > 0;
+      change = {
+        kind: "balance",
+        action: fnName === "adjust_guild_credit" ? (plus ? "add" : "update") : "info",
+        id: String(r?.guildId ?? ""),
+        title: `رصيد السيرفر ${r?.guildId ?? ""}`,
+        lines: [
+          fnName === "adjust_guild_credit"
+            ? `${plus ? "تم إضافة" : "تم خصم"} **${Math.abs(Number(r?.adjusted ?? 0))}** وحدة ${plus ? "إلى" : "من"} رصيد السيرفر.`
+            : "قراءة رصيد الاستهلاك الحالي.",
+          `الرصيد الحالي: **${r?.balance ?? 0}**`,
+        ],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "list_recent_transactions": {
+      const r = result as any;
+      const list = Array.isArray(r?.transactions) ? r.transactions : [];
+      change = {
+        kind: "balance",
+        action: "info",
+        title: `حركات الرصيد (${r?.count ?? 0})`,
+        lines: list.slice(0, 10).map((t: any) => `${t?.amount >= 0 ? "+" : ""}${t?.amount} · ${t?.type ?? "?"}${t?.description ? ` · ${String(t.description).slice(0, 60)}` : ""}`),
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "list_lavalink_nodes":
+    case "add_lavalink_node":
+    case "update_lavalink_node":
+    case "delete_lavalink_node":
+    case "ping_lavalink_node":
+    case "reload_lavalink_nodes": {
+      const r = result as any;
+      const lines: string[] = [];
+      if (Array.isArray(r?.nodes)) {
+        for (const n of r.nodes.slice(0, 8)) lines.push(`**${n.name}** — ${n.host}:${n.port}${n.secure ? " (آمن)" : ""}${n.isEnabled === false ? " · معطلة" : ""} · ${n.password}`);
+      } else if (r?.created) lines.push(`تم إنشاء العقدة **${r?.node?.name}** — ${r?.node?.host}:${r?.node?.port}`);
+      else if (r?.updated) lines.push(`تم تعديل العقدة **${r?.node?.name}**.`);
+      else if (r?.deleted) lines.push("تم حذف العقدة.");
+      else if (r?.tested) lines.push(`${r?.success ? "العقدة تعمل ✓" : "العقدة لا تستجيب ✗"}${r?.latency != null ? ` — ${r.latency}ms` : ""}${r?.version ? ` — ${r.version}` : ""}${r?.error ? ` — ${r.error}` : ""}`);
+      else if (r?.reloaded) lines.push("أُعيد تحميل العُقد على البوت الحي.");
+      change = {
+        kind: "lavalink",
+        action: r?.created ? "add" : r?.deleted ? "delete" : r?.updated || r?.reloaded ? "update" : "info",
+        title: "عُقد لافالينك",
+        lines: lines.length ? lines : ["تم تنفيذ العملية على عُقد لافالينك."],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "list_guild_roles":
+    case "create_guild_role":
+    case "delete_guild_role": {
+      const r = result as any;
+      const lines: string[] = [];
+      if (Array.isArray(r?.roles)) {
+        for (const ro of r.roles.slice(0, 10)) lines.push(ro.color ? `${ro.color} · **${ro.name}**` : `**${ro.name}**`);
+      } else if (r?.created) lines.push(`تم إنشاء الرول **${r?.role?.name}**${r?.role?.color ? ` بلون ${r.role.color}` : ""} — المعرف ${r?.role?.id ?? "—"}`);
+      else if (r?.deleted) lines.push("تم حذف الرول نهائياً.");
+      change = {
+        kind: "role",
+        action: r?.created ? "add" : r?.deleted ? "delete" : "info",
+        id: String(r?.role?.id ?? args?.roleId ?? ""),
+        title: r?.role?.name ? `الرول ${r.role.name}` : "أدوار السيرفر",
+        lines: lines.length ? lines : ["تم تنفيذ العملية على الأدوار."],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "list_guild_channels":
+    case "create_guild_channel":
+    case "delete_guild_channel":
+    case "send_guild_message": {
+      const r = result as any;
+      const lines: string[] = [];
+      if (Array.isArray(r?.channels)) {
+        for (const c of r.channels.slice(0, 12)) lines.push(`**${c.name}** (${c.type}) — ${c.id}`);
+      } else if (r?.created) lines.push(`تم إنشاء القناة **${r?.channel?.name}** (${r?.channel?.type}) — ${r?.channel?.id ?? ""}`);
+      else if (r?.deleted) lines.push("تم حذف القناة.");
+      else if (r?.sent) lines.push("تم إرسال الرسالة إلى القناة.");
+      change = {
+        kind: "channel",
+        action: r?.created ? "add" : r?.deleted ? "delete" : r?.sent ? "info" : "info",
+        id: String(r?.channel?.id ?? args?.channelId ?? ""),
+        title: r?.channel?.name ? `القناة ${r.channel.name}` : "قنوات السيرفر",
+        lines: lines.length ? lines : ["تم تنفيذ العملية على القنوات."],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "ban_guild_member":
+    case "unban_guild_member":
+    case "kick_guild_member":
+    case "set_member_nickname":
+    case "add_member_role":
+    case "remove_member_role": {
+      const r = result as any;
+      const verb: Record<string, string> = {
+        ban_guild_member: "تم حظر العضو من السيرفر.",
+        unban_guild_member: "تم رفع الحظر عن العضو.",
+        kick_guild_member: "تم طرد العضو من السيرفر.",
+        set_member_nickname: `تم ضبط الكنية: ${r?.nick ?? "(أُزيلت)"}`,
+        add_member_role: "تمت إضافة الرول للعضو.",
+        remove_member_role: "تمت إزالة الرول من العضو.",
+      };
+      change = {
+        kind: "moderation",
+        action: fnName === "ban_guild_member" || fnName === "kick_guild_member" ? "delete" : fnName === "unban_guild_member" ? "add" : "update",
+        id: String(r?.userId ?? ""),
+        title: String(r?.userId ?? "عضو"),
+        lines: [verb[fnName] ?? "تم تنفيذ الإجراء الإشرافي.", `السيرفر: ${r?.guildId ?? "—"}`],
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "list_guild_bans": {
+      const r = result as any;
+      const list = Array.isArray(r?.bans) ? r.bans : [];
+      change = {
+        kind: "candidates",
+        action: "info",
+        title: `المحظورون (${r?.count ?? 0})`,
+        items: list.slice(0, 8).map((b: any) => ({
+          type: "user" as const,
+          id: String(b?.userId ?? ""),
+          name: String(b?.username ?? b?.userId ?? "?"),
+          avatarUrl: b?.avatar ?? undefined,
+          meta: b?.reason ? String(b.reason).slice(0, 40) : undefined,
+        })),
+        payload: capPayload(result),
+      };
+      break;
+    }
+    case "list_guild_emojis":
+    case "list_guild_invites": {
+      const r = result as any;
+      const isEmo = fnName === "list_guild_emojis";
+      const lines: string[] = Array.isArray(r?.emojis)
+        ? r.emojis.slice(0, 12).map((e: any) => `${e?.name} — ${e?.url}`)
+        : Array.isArray(r?.invites)
+          ? r.invites.slice(0, 10).map((i: any) => `${i?.url} · #${i?.channel ?? "?"}${i?.uses != null ? ` · ${i.uses} استخدام` : ""}`)
+          : [];
+      change = {
+        kind: "guild",
+        action: "info",
+        title: isEmo ? `إيموجيات السيرفر (${r?.count ?? 0})` : `دعوات السيرفر (${r?.count ?? 0})`,
+        lines,
+        payload: capPayload(result),
+      };
+      break;
+    }
   }
   return { result, change };
 }
@@ -2613,7 +4446,7 @@ export class AdminAgentService {
             });
 
             try {
-              const { result, change } = await runToolWithChange(call.name, args);
+              const { result, change } = await runToolWithChange(call.name, args, emit);
               step.status = "done";
               emit({ type: "step_done", index, status: "done", text: step.text });
               if (change) {
