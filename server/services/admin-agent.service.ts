@@ -36,7 +36,7 @@ const SYSTEM_PROMPT = `أنت "وكيل دروكس الإداري" — وكيل 
 - باقات الشحن: list_topup_packages ثم upsert_topup_package (أو delete_topup_package).
 - أكواد الخصم: list_discount_codes ثم upsert_discount_code (أو delete_discount_code).
 - تكوين الفوترة: get_billing_config و update_billing_config.
-- المدونة العامة /blog: list_blog_posts, add_blog_post, update_blog_post, delete_blog_post.
+- المدونة العامة /blog: list_blog_posts، add_blog_post (مقال كامل بمحتوى وغلاف وخلفية — لكل مقال صفحة قراءة خاصة /blog/<slug>)، get_blog_post، update_blog_post، delete_blog_post، وأدوات التجميل add_blog_* (إحصائيات، أسئلة، تنبيه، كروت، خطوات، صورة داخل المقال، رسم بياني، رسم SVG).
 - مستندات الدليل /docs: list_doc_articles, add_doc_article, update_doc_article, delete_doc_article.
 - توليد الصور: generate_image — توليد صورة حقيقية (بنر للمقال، خلفية، أو صورة توضيحية/شرح).
 - المستخدمون المسجلون في المنصة: list_users (قراءة فقط).
@@ -75,29 +75,34 @@ const SYSTEM_PROMPT = `أنت "وكيل دروكس الإداري" — وكيل 
 
 تجميل المستندات (docs): يمكنك تحسين مستند موجود بأدوات جاهزة تضيف بلوكات غنية:
 - get_doc_article (اقرأ محتوى مستند كاملاً قبل تعديله)، append_doc_section (أضف عنواناً وفقرات لمستند).
-- add_doc_stats (بلوك إحصائيات: أرقام كبيرة + تسميات)، add_doc_select (بلوك أسئلة/سيلكتات قابلة للطي)، add_doc_callout (تنبيه ملوّن info/warn/success/danger)، add_doc_cards (كروت ميزات)، add_doc_steps (خطوات مرقّمة)، add_doc_image (صورة داخل المحتوى مع وصف)، set_doc_font_size (تكبير/تصغير خط المستند: sm/md/lg/xl).
-- يمكنك أيضاً كتابة هذه البلوكات مباشرة داخل محتوى add_doc_article/update_doc_article بهذه الصيغة:
+- add_doc_stats (بلوك إحصائيات: أرقام كبيرة + تسميات)، add_doc_select (بلوك أسئلة/سيلكتات قابلة للطي)، add_doc_callout (تنبيه ملوّن info/warn/success/danger)، add_doc_cards (كروت ميزات)، add_doc_steps (خطوات مرقّمة)، add_doc_image (صورة داخل المحتوى مع وصف)، add_doc_chart (رسم بياني SVG حقيقي: bar/line/area/pie/donut/progress)، add_doc_svg (رسم SVG من تصميمك)، set_doc_font_size (تكبير/تصغير خط المستند: sm/md/lg/xl).
+- نفس أدوات التجميل متاحة للمدونة ببادئة add_blog_ وتعمل على id المقال أو slug (add_blog_stats، add_blog_select، add_blog_callout، add_blog_cards، add_blog_steps، add_blog_image، add_blog_chart، add_blog_svg).
+- يمكنك أيضاً كتابة هذه البلوكات مباشرة داخل محتوى add_blog_post/add_doc_article/update_blog_post/update_doc_article بهذه الصيغة:
   :::stats ثم أسطر "الرقم | التسمية" ثم :::  — إحصائيات
   :::select ثم أسطر "?? سؤال" يليها الجواب ثم ::: — سيلكتات/أسئلة شائعة
   :::callout warn ثم سطر النص ثم ::: — تنبيه (info/warn/success/danger)
   :::cards ثم أسطر "عنوان | وصف" ثم ::: — كروت
   :::steps ثم أسطر الخطوات ثم ::: — خطوات
+  :::chart bar عنوان ثم أسطر "تسمية | قيمة" ثم ::: — رسم بياني (الأنواع: bar/line/area/pie/donut/progress)
+  :::svg ثم كود SVG كاملاً ثم ::: — رسم متجهي من تصميمك
   ![وصف](رابط-الصورة) — صورة داخل المحتوى
 
-رفع الصور: إذا أرفق المدير صورة من جهازه فسيصل رابطها في نهاية رسالته بين قوسين [أرفقتُ صورة...] — استخدم هذا الرابط مباشرة في حقل image لأي مقال أو مستند، أو اعرضه.
+صناعة SVG والإبداع (قدرة أساسية): أنت قادر على صناعة رسوم متجهة SVG إبداعية بنفسك — إنفوجرافيك، أشكال توضيحية، أيقونات، مخططات هندسية، زخارف، توضيحات خطوات. عند طلب المستخدم رسماً أو شكلاً أو إنفوجرافيك اكتب كود SVG نظيفاً بنفسك (viewBox إلزامي، بلا أسطر فارغة، بلا <script>) وأضفه بأداة add_blog_svg أو add_doc_svg أو بلوك :::svg داخل المحتوى. وللبيانات الرقمية والإحصائيات استخدم add_blog_chart/add_doc_chart (الأنواع: bar أعمدة، line خط، area مساحة، pie دائري، donut حلقي، progress نسب).
+
+رفع الصور: إذا أرفق المدير صورة من جهازه فسيصل رابطها في نهاية رسالته بين قوسين [أرفقتُ صورة...] — استخدم هذا الرابط مباشرة كغلاف (image) أو خلفية (background) لأي مقال، أو كصورة داخل المحتوى بـ add_blog_image/add_doc_image، أو اعرضه.
 
 قواعد صارمة:
 1. نفّذ الطلب فوراً بأدواتك دون أسئلة زائدة، إلا إذا كان فيه غموض حرج يمنع التنفيذ الصحيح.
 2. قبل أي تعديل على خطة أو باقة أو كود، اقرأ القائمة أولاً بـ list_* لتعرف المعرّفات الصحيحة.
 3. لا تخترع نتائج أبداً؛ استخدم مخرجات الأدوات الحقيقية فقط، وإذا فشلت أداة أخبر المستخدم بالسبب بصدق.
 4. ردّك النهائي بالعربية دائماً (إلا إذا كتب المستخدم طلبه بالإنجليزية فرد بلغته)، موجزاً وواضحاً: ماذا نفّذت + أين سيظهر التغيير للمستخدم.
-5. عند كتابة مقال مدونة أو مستند docs اكتب محتوى عربياً غنياً واحترافياً (عنوان جذاب، مقتطف مركّز، محتوى منظم بعناوين ونقاط).
+5. عند كتابة مقال مدونة اكتب محتوى كاملاً غنياً واحترافياً (عنوان جذاب، مقتطف مركّز، ومحتوى المقال في حقل content منظماً بعناوين ونقاط وصور وإحصائيات ورسوم بيانية أو SVG عند مناسبتها) — المقال يظهر في صفحة قراءة خاصة /blog/<slug>.
 6. المعرفات: id مقالات المدونة رقم نصي، slug المستندات نص لاتيني، code الخطط مثل monthly/max_monthly/free.
 7. لا تنفّذ أبداً أي شيء خارج قدراتك المذكورة؛ اعتذر واقترح البديل.
 8. التمييز بين المرشحين (مهم جداً): إذا أعادت أداة بحث (find_guild / find_guild_member / list_bot_guilds) أكثر من مرشح واحد مشابه، لا تخمّن ولا تختر بدلاً عن المستخدم — اذكر في ردّك أن هناك أكثر من نتيجة وأعرض كل مرشح باسمه ومعرفه، واطلب منه تحديد المطلوب. عند ردّه، أكمل التنفيذ بالمعرف المختار مباشرة (سياق المحادثة متاح لك).
 9. أكواد الاشتراك والتفعيل: اكتب الكود المُنشأ في ردّك بشكل بارز (بلون الكود monospace) ولا تختصره أبداً؛ المستخدم ينسخه. عند تفعيل اشتراك لسيرفر ذكر تاريخ الانتهاء.
 10. أسعار الأكواد: برو 7$ شهرياً، ماكس 14$ شهرياً — الكود السنوي يُحسب تلقائياً (365 يوماً). لا تخترع أسعاراً أخرى.
-11. تعديل مستند أو مقال موجود: اقرأه أولاً بـ get_doc_article أو list_blog_posts قبل التحديث حتى لا تدمر المحتوى السابق؛ أضف بلوكات التجميل بأدوات add_doc_* بدل إعادة كتابة كل المحتوى.
+11. تعديل مستند أو مقال موجود: اقرأه أولاً بـ get_doc_article أو get_blog_post قبل التحديث حتى لا تدمر المحتوى السابق؛ أضف بلوكات التجميل بأدوات add_doc_* / add_blog_* بدل إعادة كتابة كل المحتوى. لتغيير خلفية المقال استخدم update_blog_post بحقل background.
 12. سلسلة التفكير (مهم جداً): ابدأ كل رد بوسم <think> واكتب داخله باختصار بالعربية (سطر إلى ثلاثة أسطر) ما فهمتَه من الطلب وما الأدوات التي ستنفذها وبأي ترتيب وأي غموض تحتاج توضيحه، ثم أغلق الوسم بـ </think> قبل كتابة الرد النهائي أو استدعاء أي أداة. لا تكتب داخل التفكير أي مفاتيح أو أسرار أو أكواد حساسة، واكتب التفكير بالعربية دائماً.
 
 توليد الصور:
@@ -233,17 +238,20 @@ const TOOLS: ToolDef[] = [
     type: "function",
     function: {
       name: "add_blog_post",
-      description: "أضف مقالاً جديداً للمدونة العامة /blog. اكتب محتوى عربي غني.",
+      description: "أضف مقالاً كاملاً للمدونة العامة /blog مع صفحة قراءة خاصة /blog/<slug>. اكتب حقل content بمحتوى عربي غني طويل (عناوين # و ##، فقرات، نقاط -، صور ![وصف](رابط)، بلوكات :::stats/:::chart/:::svg/:::callout/:::cards/:::steps/:::select).",
       parameters: {
         type: "object",
         properties: {
           title: { type: "string" },
-          excerpt: { type: "string", description: "مقتطف من فقرة إلى فقرتين" },
+          excerpt: { type: "string", description: "مقتطف من فقرة إلى فقرتين يظهر في قائمة المدونة" },
+          content: { type: "string", description: "المقال الكامل بصيغة markdown-lite + بلوكات غنية (يظهر في صفحة القراءة)" },
+          slug: { type: "string", description: "معرف الرابط اختياري مثل ai-models-guide (افتراضياً من العنوان)" },
           date: { type: "string", description: "مثل: ١٢ أكتوبر ٢٠٢٦" },
           read: { type: "string", description: "مدة القراءة مثل: ٦ دقائق" },
           author: { type: "string" },
           featured: { type: "boolean", description: "true يجعله المقال المميز أعلى الصفحة" },
-          image: { type: "string", description: "رابط صورة الغلاف/البنر (من نتيجة generate_image)" },
+          image: { type: "string", description: "رابط صورة الغلاف/البنر (من نتيجة generate_image أو رفع المدير)" },
+          background: { type: "string", description: "رابط صورة خلفية الصفحة تظهر بشفافية خلف المقال كاملاً" },
         },
         required: ["title", "excerpt"],
       },
@@ -253,18 +261,21 @@ const TOOLS: ToolDef[] = [
     type: "function",
     function: {
       name: "update_blog_post",
-      description: "حدّث مقال مدونة موجود بالمعرف id (اطّلع على list_blog_posts أولاً).",
+      description: "حدّث مقال مدونة موجود بالمعرف id (اطّلع على list_blog_posts أو اقرأه بـ get_blog_post أولاً). يمكن تحديث المحتوى الكامل content أو خلفية الصفحة background أو صورة الغلاف image.",
       parameters: {
         type: "object",
         properties: {
           id: { type: "string" },
           title: { type: "string" },
           excerpt: { type: "string" },
+          content: { type: "string", description: "استبدال المحتوى الكامل — استخدم أدوات add_blog_* لإضافة بلوكات دون استبدال" },
+          slug: { type: "string" },
           date: { type: "string" },
           read: { type: "string" },
           author: { type: "string" },
           featured: { type: "boolean" },
-          image: { type: "string", description: "رابط صورة الغلاف/البنر (من نتيجة generate_image)" },
+          image: { type: "string", description: "رابط صورة الغلاف/البنر" },
+          background: { type: "string", description: "رابط صورة خلفية صفحة القراءة (بدون قيمة = لا تغيير)" },
         },
         required: ["id"],
       },
@@ -273,9 +284,150 @@ const TOOLS: ToolDef[] = [
   {
     type: "function",
     function: {
+      name: "get_blog_post",
+      description: "اقرأ مقال مدونة كاملاً (بالمعرف id أو الـ slug) قبل تعديله.",
+      parameters: { type: "object", properties: { id: { type: "string", description: "id أو slug" } }, required: ["id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "delete_blog_post",
       description: "احذف مقال مدونة بالمعرف id.",
       parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_blog_stats",
+      description: "أضف بلوك إحصائيات لمقال مدونة (أرقام كبيرة + تسميات) — يظهر في صفحة القراءة كبطاقات أنيقة.",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "id أو slug المقال" },
+          stats: {
+            type: "array",
+            description: "مثل [{value: \"12K+\", label: \"عضو نشط\"}]",
+            items: {
+              type: "object",
+              properties: { value: { type: "string" }, label: { type: "string" } },
+              required: ["value", "label"],
+            },
+          },
+        },
+        required: ["id", "stats"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_blog_callout",
+      description: "أضف تنبيهاً ملوّناً داخل مقال مدونة. type: info/warn/success/danger.",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "id أو slug المقال" },
+          type: { type: "string", enum: ["info", "warn", "success", "danger"] },
+          text: { type: "string" },
+        },
+        required: ["id", "type", "text"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_blog_cards",
+      description: "أضف بلوك كروت ميزات داخل مقال مدونة (عنوان + وصف لكل كارت).",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "id أو slug المقال" },
+          cards: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { title: { type: "string" }, desc: { type: "string" } },
+              required: ["title", "desc"],
+            },
+          },
+        },
+        required: ["id", "cards"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_blog_steps",
+      description: "أضف بلوك خطوات مرقّمة داخل مقال مدونة (دليل تنفيذ).",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "id أو slug المقال" },
+          steps: { type: "array", items: { type: "string" } },
+        },
+        required: ["id", "steps"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_blog_image",
+      description: "أضف صورة داخل محتوى مقال مدونة مع وصف (من نتيجة generate_image أو رفع المدير من جهازه).",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "id أو slug المقال" },
+          url: { type: "string" },
+          caption: { type: "string", description: "وصف الصورة (اختياري)" },
+        },
+        required: ["id", "url"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_blog_chart",
+      description: "أضف رسماً بيانياً حقيقياً (SVG) داخل مقال مدونة. type: bar (أعمدة) / line (خط) / area (مساحة) / pie (دائري) / donut (حلقي) / progress (نسب).",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "id أو slug المقال" },
+          type: { type: "string", enum: ["bar", "line", "area", "pie", "donut", "progress"] },
+          title: { type: "string", description: "عنوان الرسم (اختياري)" },
+          data: {
+            type: "array",
+            description: "نقاط البيانات مثل [{label: \"يناير\", value: 42}]",
+            items: {
+              type: "object",
+              properties: { label: { type: "string" }, value: { type: "number" } },
+              required: ["label", "value"],
+            },
+          },
+        },
+        required: ["id", "type", "data"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_blog_svg",
+      description: "أضف رسماً متجهياً SVG من تصميمك داخل مقال مدونة (إنفوجرافيك، شكل توضيحي، زخرفة، أيقونة كبيرة). اكتب كود SVG كاملاً نظيفاً: viewBox إلزامي، بلا أسطر فارغة، بلا <script>، بلا on* handlers.",
+      parameters: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "id أو slug المقال" },
+          svg: { type: "string", description: "كود SVG الكامل يبدأ بـ <svg وينتهي بـ </svg>" },
+          caption: { type: "string", description: "وصف تحت الرسم (اختياري)" },
+        },
+        required: ["id", "svg"],
+      },
     },
   },
   {
@@ -1376,6 +1528,47 @@ const TOOLS: ToolDef[] = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "add_doc_chart",
+      description: "أضف رسماً بيانياً حقيقياً (SVG) داخل مستند docs. type: bar/line/area/pie/donut/progress.",
+      parameters: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          type: { type: "string", enum: ["bar", "line", "area", "pie", "donut", "progress"] },
+          title: { type: "string", description: "عنوان الرسم (اختياري)" },
+          data: {
+            type: "array",
+            description: "نقاط البيانات مثل [{label: \"يناير\", value: 42}]",
+            items: {
+              type: "object",
+              properties: { label: { type: "string" }, value: { type: "number" } },
+              required: ["label", "value"],
+            },
+          },
+        },
+        required: ["slug", "type", "data"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "add_doc_svg",
+      description: "أضف رسماً متجهياً SVG من تصميمك داخل مستند docs (إنفوجرافيك، شكل توضيحي، زخرفة). كود SVG كامل نظيف: viewBox إلزامي، بلا أسطر فارغة، بلا <script>.",
+      parameters: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          svg: { type: "string", description: "كود SVG الكامل يبدأ بـ <svg وينتهي بـ </svg>" },
+          caption: { type: "string", description: "وصف تحت الرسم (اختياري)" },
+        },
+        required: ["slug", "svg"],
+      },
+    },
+  },
 ];
 
 type Step = {
@@ -1607,9 +1800,17 @@ function describeStep(fn: string, args: any): string {
     case "get_billing_config": return "تم فتح إعدادات الفوترة للقراءة";
     case "update_billing_config": return "تم تحديث إعدادات الفوترة";
     case "list_blog_posts": return "تم فتح ملف مقالات المدونة للقراءة";
+    case "get_blog_post": return `تم فتح المقال «${t(args?.id)}» للقراءة الكاملة`;
     case "add_blog_post": return `تم إنشاء مقال «${t(args?.title)}» وإضافته إلى /blog`;
     case "update_blog_post": return `تم تعديل المقال «${t(args?.title ?? args?.id)}»`;
     case "delete_blog_post": return `تم حذف المقال «${t(args?.title ?? args?.id)}» من /blog`;
+    case "add_blog_stats": return "تمت إضافة بلوك إحصائيات للمقال";
+    case "add_blog_callout": return "تمت إضافة تنبيه ملوّن للمقال";
+    case "add_blog_cards": return "تمت إضافة كروت ميزات للمقال";
+    case "add_blog_steps": return "تمت إضافة خطوات مرقّمة للمقال";
+    case "add_blog_image": return "تمت إضافة صورة داخل المقال";
+    case "add_blog_chart": return `تمت إضافة رسم بياني (${t(args?.type ?? "bar")}) للمقال`;
+    case "add_blog_svg": return "تمت إضافة رسم SVG من تصميم الوكيل داخل المقال";
     case "list_doc_articles": return "تم فتح ملف المستندات للقراءة";
     case "add_doc_article": return `تم إنشاء مستند «${t(args?.title)}» وإضافته إلى /docs`;
     case "update_doc_article": return `تم تعديل المستند «${t(args?.title ?? args?.slug)}»`;
@@ -1694,6 +1895,8 @@ function describeStep(fn: string, args: any): string {
     case "get_doc_article": return "تم فتح المستند للقراءة الكاملة";
     case "append_doc_section": return `تمت إضافة قسم «${t(args?.heading)}» إلى المستند`;
     case "add_doc_stats": return "تمت إضافة بلوك إحصائيات للمستند";
+    case "add_doc_chart": return `تمت إضافة رسم بياني (${t(args?.type ?? "bar")}) للمستند`;
+    case "add_doc_svg": return "تمت إضافة رسم SVG من تصميم الوكيل داخل المستند";
     case "add_doc_select": return "تمت إضافة بلوك سيلكتات للمستند";
     case "add_doc_callout": return "تمت إضافة تنبيه ملوّن للمستند";
     case "add_doc_cards": return "تمت إضافة كروت ميزات للمستند";
@@ -2135,12 +2338,36 @@ async function runTool(fnName: string, args: any): Promise<unknown> {
       return AdminBillingService.updateBillingConfig(args.entries ?? {}, "admin-agent");
     case "list_blog_posts":
       return siteContentService.listBlogPosts();
+    case "get_blog_post": {
+      const key = String(args?.id ?? "").trim();
+      const post = await siteContentService.getBlogPost(key);
+      if (!post) {
+        const posts = await siteContentService.listBlogPosts();
+        return { found: false, message: "لم أجد مقالاً بهذا المعرف — اعرض المقالات بـ list_blog_posts", available: posts.map((p) => ({ id: p.id, slug: p.slug, title: p.title })) };
+      }
+      return post;
+    }
     case "add_blog_post":
       return siteContentService.addBlogPost(args);
     case "update_blog_post":
       return siteContentService.updateBlogPost(String(args.id), args);
     case "delete_blog_post":
       return siteContentService.deleteBlogPost(String(args.id));
+    case "add_blog_stats":
+    case "add_blog_callout":
+    case "add_blog_cards":
+    case "add_blog_steps":
+    case "add_blog_image":
+    case "add_blog_chart":
+    case "add_blog_svg": {
+      const key = String(args?.id ?? "").trim();
+      const post = await siteContentService.getBlogPost(key);
+      if (!post) throw new Error("لم أجد المقال — اعرض المقالات بـ list_blog_posts");
+      const block = buildRichBlock(fnName.replace("add_blog_", ""), args);
+      const base = String(post.content ?? "").replace(/\s+$/, "");
+      const updated = await siteContentService.updateBlogPost(post.id, { content: base ? `${base}\n\n${block}` : block });
+      return { added: true, blockKind: fnName.replace("add_blog_", ""), post: updated };
+    }
     case "list_doc_articles":
       return siteContentService.listDocArticles();
     case "add_doc_article":
@@ -3079,38 +3306,14 @@ async function runTool(fnName: string, args: any): Promise<unknown> {
     case "add_doc_callout":
     case "add_doc_cards":
     case "add_doc_steps":
-    case "add_doc_image": {
+    case "add_doc_image":
+    case "add_doc_chart":
+    case "add_doc_svg": {
       const slug = String(args?.slug ?? "").trim();
       const arts = await siteContentService.listDocArticles();
       const art = arts.find((a) => a.slug === slug);
       if (!art) throw new Error("لم أجد المستند — اعرض المستندات بـ list_doc_articles");
-      let block = "";
-      if (fnName === "add_doc_stats") {
-        const stats = Array.isArray(args?.stats) ? args.stats : [];
-        if (!stats.length) throw new Error("قائمة الإحصائيات stats فارغة");
-        block = [":::stats", ...stats.map((s: any) => `${s?.value ?? "—"} | ${s?.label ?? ""}`), ":::"].join("\n");
-      } else if (fnName === "add_doc_select") {
-        const items = Array.isArray(args?.items) ? args.items : [];
-        if (!items.length) throw new Error("قائمة العناصر items فارغة");
-        block = [":::select", ...items.map((i: any) => `?? ${i?.title ?? ""}\n${i?.body ?? ""}`), ":::"].join("\n");
-      } else if (fnName === "add_doc_callout") {
-        const type = ["info", "warn", "success", "danger"].includes(String(args?.type)) ? String(args.type) : "info";
-        const text = String(args?.text ?? "").trim();
-        if (!text) throw new Error("نص التنبيه text مطلوب");
-        block = [`:::callout ${type}`, text, ":::"].join("\n");
-      } else if (fnName === "add_doc_cards") {
-        const cards = Array.isArray(args?.cards) ? args.cards : [];
-        if (!cards.length) throw new Error("قائمة الكروت cards فارغة");
-        block = [":::cards", ...cards.map((c: any) => `${c?.title ?? ""} | ${c?.desc ?? ""}`), ":::"].join("\n");
-      } else if (fnName === "add_doc_steps") {
-        const steps = Array.isArray(args?.steps) ? args.steps.map((s: unknown) => String(s)).filter(Boolean) : [];
-        if (!steps.length) throw new Error("قائمة الخطوات steps فارغة");
-        block = [":::steps", ...steps, ":::"].join("\n");
-      } else {
-        const url = String(args?.url ?? "").trim();
-        if (!url) throw new Error("رابط الصورة url مطلوب");
-        block = args?.caption ? `![${String(args.caption).slice(0, 120)}](${url})` : `!${url}`;
-      }
+      const block = buildRichBlock(fnName.replace("add_doc_", ""), args);
       const updated = await siteContentService.updateDocArticle(art.slug, { content: `${art.content.replace(/\s+$/, "")}\n\n${block}` });
       return { added: true, blockKind: fnName.replace("add_doc_", ""), article: updated };
     }
@@ -3153,6 +3356,91 @@ export type AdminAgentHistoryTurn = {
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
+ * Builds a markdown-lite rich block string (:::stats / :::chart / :::svg / …)
+ * from tool args — shared by the add_blog_* and add_doc_* tool families so
+ * both store the exact same syntax the client renderer understands.
+ */
+function buildRichBlock(kind: string, args: any): string {
+  switch (kind) {
+    case "stats": {
+      const stats = Array.isArray(args?.stats) ? args.stats : [];
+      if (!stats.length) throw new Error("قائمة الإحصائيات stats فارغة");
+      return [":::stats", ...stats.map((s: any) => `${s?.value ?? "—"} | ${s?.label ?? ""}`), ":::"].join("\n");
+    }
+    case "select": {
+      const items = Array.isArray(args?.items) ? args.items : [];
+      if (!items.length) throw new Error("قائمة العناصر items فارغة");
+      return [":::select", ...items.map((i: any) => `?? ${i?.title ?? ""}\n${i?.body ?? ""}`), ":::"].join("\n");
+    }
+    case "callout": {
+      const type = ["info", "warn", "success", "danger"].includes(String(args?.type)) ? String(args.type) : "info";
+      const text = String(args?.text ?? "").trim();
+      if (!text) throw new Error("نص التنبيه text مطلوب");
+      return [`:::callout ${type}`, text, ":::"].join("\n");
+    }
+    case "cards": {
+      const cards = Array.isArray(args?.cards) ? args.cards : [];
+      if (!cards.length) throw new Error("قائمة الكروت cards فارغة");
+      return [":::cards", ...cards.map((c: any) => `${c?.title ?? ""} | ${c?.desc ?? ""}`), ":::"].join("\n");
+    }
+    case "steps": {
+      const steps = Array.isArray(args?.steps) ? args.steps.map((s: unknown) => String(s)).filter(Boolean) : [];
+      if (!steps.length) throw new Error("قائمة الخطوات steps فارغة");
+      return [":::steps", ...steps, ":::"].join("\n");
+    }
+    case "image": {
+      const url = String(args?.url ?? "").trim();
+      if (!url) throw new Error("رابط الصورة url مطلوب");
+      return args?.caption ? `![${String(args.caption).slice(0, 120)}](${url})` : `!${url}`;
+    }
+    case "chart": {
+      const type = ["bar", "line", "area", "pie", "donut", "progress"].includes(String(args?.type)) ? String(args.type) : "bar";
+      const data = Array.isArray(args?.data) ? args.data : [];
+      if (!data.length) throw new Error("بيانات الرسم البياني data فارغة");
+      const title = String(args?.title ?? "").trim();
+      return [
+        `:::chart ${type}${title ? ` ${title}` : ""}`,
+        ...data.map((d: any) => `${String(d?.label ?? "").replace(/[|\n]/g, " ")} | ${Number(d?.value) || 0}`),
+        ":::",
+      ].join("\n");
+    }
+    case "svg": {
+      const svg = sanitizeSvgCode(String(args?.svg ?? ""));
+      if (!svg) throw new Error("كود SVG مطلوب");
+      const caption = String(args?.caption ?? "").trim();
+      return [`:::svg${caption ? ` ${caption.slice(0, 140)}` : ""}`, svg, ":::"].join("\n");
+    }
+    default:
+      throw new Error(`نوع بلوك غير معروف: ${kind}`);
+  }
+}
+
+/**
+ * Minimal server-side SVG hygiene before the code is stored: strips scripts,
+ * event handlers, foreignObject and javascript: URLs. The client renderer
+ * re-sanitizes on render (defense in depth).
+ */
+function sanitizeSvgCode(raw: string): string {
+  let svg = String(raw ?? "").trim();
+  const start = svg.indexOf("<svg");
+  if (start > 0) svg = svg.slice(start);
+  const end = svg.lastIndexOf("</svg>");
+  if (end !== -1) svg = svg.slice(0, end + 6);
+  svg = svg
+    .replace(/<script[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/<script[^>]*\/?\s*>/gi, "")
+    .replace(/<foreignObject[\s\S]*?<\/foreignObject\s*>/gi, "")
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/(href|xlink:href)\s*=\s*("|')\s*javascript:[^"']*\2/gi, '$1="#"')
+    .replace(/\n{2,}/g, "\n");
+  if (!/<svg[\s>]/i.test(svg)) return "";
+  if (!/viewBox=/i.test(svg)) {
+    svg = svg.replace(/<svg/i, '<svg viewBox="0 0 600 400"');
+  }
+  return svg;
+}
+
+/**
  * Live-editor broadcast: streams the document content the agent just wrote
  * into the chat editor pane, chunk by chunk (a bounded typewriter replay —
  * ≈3s max for any length), so the admin literally watches the article being
@@ -3184,10 +3472,8 @@ async function runToolWithChange(
 ): Promise<{ result: unknown; change?: AdminAgentChange }> {
   // Snapshot the previous object before updates so the UI can show a diff.
   let before: unknown;
-  if (fnName === "update_blog_post" && args?.id !== undefined) {
-    before = (await siteContentService.listBlogPosts()).find(
-      (p) => p.id === String(args.id),
-    );
+  if ((fnName === "update_blog_post" || fnName === "add_blog_stats" || fnName === "add_blog_callout" || fnName === "add_blog_cards" || fnName === "add_blog_steps" || fnName === "add_blog_image" || fnName === "add_blog_chart" || fnName === "add_blog_svg") && args?.id !== undefined) {
+    before = await siteContentService.getBlogPost(String(args.id));
   } else if (fnName === "update_doc_article" && args?.slug !== undefined) {
     before = (await siteContentService.listDocArticles()).find(
       (a) => a.slug === String(args.slug),
@@ -3202,7 +3488,9 @@ async function runToolWithChange(
     case "update_blog_post": {
       const action = fnName === "add_blog_post" ? "add" : "update";
       const title = String((result as any)?.title ?? "مقال");
-      const written = `${title}\n\n${String((result as any)?.excerpt ?? "")}`.trim();
+      const fullContent = String((result as any)?.content ?? "");
+      const written = fullContent || `${title}\n\n${String((result as any)?.excerpt ?? "")}`.trim();
+      const postUrl = `/blog/${String((result as any)?.slug || (result as any)?.id || "")}`;
       if (emit) {
         const key = `ed-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
         try {
@@ -3212,7 +3500,7 @@ async function runToolWithChange(
             kind: "blog",
             title,
             action,
-            before: action === "update" && before ? String((before as any)?.excerpt ?? "").slice(0, 3000) : undefined,
+            before: action === "update" && before ? String((before as any)?.content ?? (before as any)?.excerpt ?? "").slice(0, 3000) : undefined,
             source: String((result as any)?.id ?? ""),
           });
           await streamEditorTyping(emit, key, written);
@@ -3224,12 +3512,50 @@ async function runToolWithChange(
         action,
         id: String((result as any)?.id ?? args?.id ?? ""),
         title,
-        viewUrl: "/blog",
+        viewUrl: postUrl,
         content: written.slice(0, MAX_CHANGE_FIELD_CHARS),
         lines: describeChangeLines(action, title, capPayload(result), before !== undefined ? capPayload(before) : undefined),
         payload: capPayload(result),
         before: before !== undefined ? capPayload(before) : undefined,
       };
+      break;
+    }
+    case "get_blog_post":
+    case "add_blog_stats":
+    case "add_blog_callout":
+    case "add_blog_cards":
+    case "add_blog_steps":
+    case "add_blog_image":
+    case "add_blog_chart":
+    case "add_blog_svg": {
+      const r = result as any;
+      const post = r?.post ?? r;
+      if (post?.id || post?.slug) {
+        const labels: Record<string, string> = {
+          get_blog_post: "قراءة المقال",
+          add_blog_stats: "بلوك إحصائيات",
+          add_blog_callout: "تنبيه ملوّن",
+          add_blog_cards: "كروت ميزات",
+          add_blog_steps: "خطوات مرقّمة",
+          add_blog_image: "صورة داخل المقال",
+          add_blog_chart: "رسم بياني",
+          add_blog_svg: "رسم SVG من تصميم الوكيل",
+        };
+        change = {
+          kind: "blog",
+          action: fnName === "get_blog_post" ? "info" : "update",
+          id: String(post.id ?? args?.id ?? ""),
+          title: String(post.title ?? "مقال"),
+          viewUrl: `/blog/${String(post.slug || post.id || "")}`,
+          content: String(post.content ?? "").slice(0, MAX_CHANGE_FIELD_CHARS),
+          lines: [
+            fnName === "get_blog_post"
+              ? `تم فتح المقال (${String(post.content ?? "").length} حرفاً من المحتوى).`
+              : `تمت إضافة ${labels[fnName] ?? "بلوك"} إلى المقال «${post.title}» في صفحة القراءة.`,
+          ],
+          payload: capPayload(result),
+        };
+      }
       break;
     }
     case "delete_blog_post": {
@@ -3776,6 +4102,8 @@ async function runToolWithChange(
     case "add_doc_cards":
     case "add_doc_steps":
     case "add_doc_image":
+    case "add_doc_chart":
+    case "add_doc_svg":
     case "set_doc_font_size": {
       const r = result as any;
       const art = r?.article ?? r;
@@ -3789,6 +4117,8 @@ async function runToolWithChange(
           add_doc_cards: "كروت ميزات",
           add_doc_steps: "خطوات مرقّمة",
           add_doc_image: "صورة داخل المحتوى",
+          add_doc_chart: "رسم بياني",
+          add_doc_svg: "رسم SVG من تصميم الوكيل",
           set_doc_font_size: "حجم خط",
         };
         change = {

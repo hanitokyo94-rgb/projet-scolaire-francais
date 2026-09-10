@@ -16,6 +16,17 @@ export function registerContentRoutes(app: Express): void {
     }
   });
 
+  /* Single post for the reader page /blog/<slug-or-id>. */
+  app.get("/api/blog/posts/:key", async (req, res) => {
+    try {
+      const post = await siteContentService.getBlogPost(String(req.params.key));
+      if (!post) return res.status(404).json({ error: "Post not found" });
+      res.json({ post });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || "Failed to load blog post" });
+    }
+  });
+
   app.get("/api/docs/articles", async (_req, res) => {
     try {
       const articles = await siteContentService.listDocArticles();

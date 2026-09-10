@@ -1,14 +1,13 @@
 import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { useLocation } from 'wouter';
 import { cn } from '@/lib/utils';
-import { isAuthenticated } from '@/lib/auth';
-import { UserMenu } from '@/components/brand/UserMenu';
-import droxBrandLogo from '@/pages/drox.png';
+import { BlogHeader, BlogFooter } from './shell';
 
 /* ────────────────────────────────────────────────────────────────────
    DROX /blog — deliberately plain, Cloudflare-blog style.
    A text list on a flat surface: no colours, no effects, no shapes,
    no animations. Theme tokens only (achromatic in dark & light).
+   Each post opens its full reader page at /blog/<slug-or-id>.
    ──────────────────────────────────────────────────────────────────── */
 
 type Post = {
@@ -20,6 +19,7 @@ type Post = {
   author: string;
   featured?: boolean;
   image?: string;
+  slug?: string;
 };
 
 const POSTS: Post[] = [
@@ -101,10 +101,6 @@ function Meta({ post, className }: { post: Post; className?: string }) {
   );
 }
 
-function noop(e: ReactMouseEvent) {
-  e.preventDefault();
-}
-
 export default function BlogPage() {
   const [, navigate] = useLocation();
   const [posts, setPosts] = useState<Post[]>(POSTS);
@@ -130,60 +126,14 @@ export default function BlogPage() {
     navigate(path);
   };
 
+  const postHref = (p: Post) => `/blog/${p.slug || p.id}`;
+
   const featured = posts.find((p) => p.featured) ?? posts[0];
   const rest = posts.filter((p) => p !== featured);
 
-  const navLink =
-    'text-sm text-muted-foreground transition-colors hover:text-foreground';
-
   return (
     <div dir="rtl" className="min-h-screen bg-background text-foreground">
-      {/* ── Header: plain, no divider line, logo only ── */}
-      <header className="sticky top-0 z-50 bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <a
-            href="/"
-            onClick={go('/')}
-            className="flex items-center transition-opacity hover:opacity-85"
-          >
-            <img
-              src={droxBrandLogo}
-              alt="Drox"
-              className="h-11 w-11 translate-y-[9px] object-contain"
-            />
-          </a>
-
-          <nav className="hidden items-center gap-8 md:flex">
-            <a href="/" onClick={go('/')} className={navLink}>
-              الرئيسية
-            </a>
-            <a href="/pricing" onClick={go('/pricing')} className={navLink}>
-              الأسعار
-            </a>
-            <a href="/docs" className={navLink}>
-              Docs
-            </a>
-            <a href="/blog" onClick={go('/blog')} className="text-sm font-semibold text-foreground">
-              المدونة
-            </a>
-          </nav>
-
-          <div>
-            {isAuthenticated() ? (
-              <UserMenu navigate={(p) => navigate(p)} />
-            ) : (
-              <a
-                href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
-              >
-                ابدأ مجاناً
-              </a>
-            )}
-          </div>
-        </div>
-      </header>
+      <BlogHeader active="blog" />
 
       {/* ── Content: a quiet list of posts ── */}
       <main className="mx-auto max-w-3xl px-4 pb-20 pt-14 sm:px-6 md:pt-20">
@@ -203,7 +153,7 @@ export default function BlogPage() {
             />
           )}
           <h2 className="text-2xl font-bold leading-snug tracking-tight md:text-3xl">
-            <a href="#" onClick={noop} className="hover:underline">
+            <a href={postHref(featured)} onClick={go(postHref(featured))} className="hover:underline">
               {featured.title}
             </a>
           </h2>
@@ -224,7 +174,7 @@ export default function BlogPage() {
                 />
               )}
               <h3 className="text-lg font-semibold leading-snug">
-                <a href="#" onClick={noop} className="hover:underline">
+                <a href={postHref(post)} onClick={go(postHref(post))} className="hover:underline">
                   {post.title}
                 </a>
               </h3>
@@ -234,26 +184,7 @@ export default function BlogPage() {
         </ul>
       </main>
 
-      {/* ── Footer: plain text ── */}
-      <footer>
-        <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 pb-12 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <nav className="flex items-center gap-5">
-            <a href="/" onClick={go('/')} className="hover:text-foreground">
-              الرئيسية
-            </a>
-            <a href="/pricing" onClick={go('/pricing')} className="hover:text-foreground">
-              الأسعار
-            </a>
-            <a href="/docs" className="hover:text-foreground">
-              الدليل
-            </a>
-            <a href="/blog" onClick={go('/blog')} className="text-foreground">
-              المدونة
-            </a>
-          </nav>
-          <p>© ٢٠٢٦ Drox — جميع الحقوق محفوظة</p>
-        </div>
-      </footer>
+      <BlogFooter active="blog" />
     </div>
   );
 }

@@ -18,6 +18,7 @@ import {
   CheckCircle,
   XCircle,
 } from "@/components/ui/glass-icons";
+import { AgentChartBlock, AgentSvgBlock, type ChartRow, type ChartType } from "@/components/agent-rich-content";
 import droxLogo from "../drox.png";
 import {
   DARK,
@@ -240,10 +241,11 @@ function AgentImageBlock({ url, caption }: { url: string; caption?: string }) {
 function parseAgentRichBlock(block: string, key: number): ReactNode | null {
   const lines = block.split("\n");
   const open = (lines[0] ?? "").trim();
-  const m = open.match(/^:::\s*([a-z]+)(?:\s+(\S+))?$/i);
+  const m = open.match(/^:::\s*([a-z]+)(?:\s+(\S+))?(?:\s+(.*))?$/i);
   if (!m) return null;
   const tag = m[1].toLowerCase();
   const arg = m[2]?.toLowerCase();
+  const rest = (m[3] ?? "").trim();
   const body = lines.slice(1).filter((l) => !/^\s*:::\s*$/.test(l));
 
   if (tag === "stats") {
@@ -280,6 +282,20 @@ function parseAgentRichBlock(block: string, key: number): ReactNode | null {
   }
   if (tag === "steps") {
     return <AgentStepsBlock key={key} steps={body.map((l) => l.trim()).filter(Boolean)} />;
+  }
+  if (tag === "chart") {
+    const type: ChartType = ["bar", "line", "area", "pie", "donut", "progress"].includes(arg ?? "")
+      ? (arg as ChartType)
+      : "bar";
+    const rows: ChartRow[] = body
+      .map((l) => l.split("|").map((p) => p.trim()))
+      .filter((p) => p[0])
+      .map((p) => ({ label: p[0], value: Number(p[1]?.replace(/[^\d.-]/g, "")) || 0 }));
+    return <AgentChartBlock key={key} type={type} title={rest || undefined} rows={rows} />;
+  }
+  if (tag === "svg") {
+    const caption = open.replace(/^:::\s*svg\s*/i, "").trim();
+    return <AgentSvgBlock key={key} svg={body.join("\n")} caption={caption || undefined} />;
   }
   return null;
 }
