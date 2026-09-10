@@ -122,23 +122,9 @@ export default function ServerLogs() {
     <PageShell>
       <PageHeader
         title={t.title}
-        description={t.desc}
         actions={
-          <div
-            className="flex items-center gap-3 px-3.5 py-2 rounded-xl transition-all"
-            style={{
-              background: colors.card,
-              border: `1px solid ${colors.border}`,
-            }}
-          >
-            <span
-              className={`w-2 h-2 rounded-full transition-colors ${
-                config.enabled
-                  ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"
-                  : "bg-muted-foreground/40"
-              }`}
-            />
-            <span className="font-semibold text-xs" style={{ color: colors.text }}>
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-xs" style={{ color: config.enabled ? colors.text : colors.sub }}>
               {config.enabled ? (isAr ? "نشط" : "Active") : (isAr ? "معطل" : "Disabled")}
             </span>
             <Switch
