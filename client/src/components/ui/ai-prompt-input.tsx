@@ -18,7 +18,6 @@ import {
 } from "lucide-react"
 import {
   AnimatePresence,
-  LayoutGroup,
   motion,
   type HTMLMotionProps,
 } from "framer-motion"
@@ -139,16 +138,6 @@ function statusPresence(reduceMotion: boolean): PresenceProps {
 // AI Model Selector (inlined — 21st has no registry deps)
 // ---------------------------------------------------------------------------
 
-function flyoutPresence(reduceMotion: boolean): PresenceProps {
-  if (reduceMotion) return FADE_ONLY
-  return {
-    initial: { opacity: 0, x: -6, scale: 0.98, filter: "blur(4px)" },
-    animate: { opacity: 1, x: 0, scale: 1, filter: "blur(0px)" },
-    exit: { opacity: 0, x: -4, scale: 0.98, filter: "blur(2px)" },
-    transition: { duration: 0.18, ease: EASE },
-  }
-}
-
 function valuePresence(reduceMotion: boolean): PresenceProps {
   return reduceMotion ? FADE_ONLY : ICON_SWAP
 }
@@ -174,11 +163,15 @@ const itemVariantsReduced = {
 
 export type AiModelEffort = "high" | "medium" | "low"
 
+export type AiModelAccent = "sky" | "violet" | "emerald" | "amber"
+
 export type AiModel = {
   id: string
-  /** Display name, e.g. "Opus 4.5" or "Cursor Grok 4.5". */
+  /** Display name, e.g. "Lite" or "Ultra". */
   label: string
   description?: string
+  /** Tier accent color for the glow dot shown in the menu. */
+  accent?: AiModelAccent
   efforts?: AiModelEffort[]
   contexts?: Array<string | number>
   supportsFast?: boolean
@@ -201,51 +194,47 @@ export type AiModelSelection = {
 
 export const DEFAULT_AI_MODELS: AiModel[] = [
   {
-    id: "opus-4.5",
-    label: "Opus 4.5",
-    description: "Powerful reasoning for complex coding and agentic tasks.",
-    efforts: ["high", "medium", "low"],
-    contexts: ["200K", "1M"],
-    supportsFast: true,
-    supportsThinking: true,
-    defaultEffort: "high",
-    defaultContext: "200K",
-    defaultFast: true,
-  },
-  {
-    id: "cursor-grok-4.5",
-    label: "Cursor Grok 4.5",
-    description: "Fast, capable model tuned for coding workflows.",
-    efforts: ["high", "medium", "low"],
-    contexts: ["128K", "256K"],
-    supportsFast: true,
-    supportsThinking: true,
-    defaultEffort: "high",
-    defaultContext: "128K",
-    defaultFast: true,
-  },
-  {
-    id: "gpt-5",
-    label: "GPT-5",
-    description: "General-purpose reasoning with strong code generation.",
-    efforts: ["high", "medium", "low"],
-    contexts: ["128K", "400K"],
-    supportsFast: true,
-    supportsThinking: true,
-    defaultEffort: "medium",
-    defaultContext: "128K",
-  },
-  {
-    id: "gemini-2.5",
-    label: "Gemini 2.5",
-    description: "Long-context model for large files and repositories.",
-    efforts: ["high", "medium", "low"],
-    contexts: ["1M"],
+    id: "lite",
+    label: "Lite",
+    description: "خفيف وسريع كالبرق — مثالي للمهام اليومية والردود الفورية.",
+    accent: "sky",
+    efforts: ["low", "medium"],
     supportsFast: true,
     supportsThinking: false,
     defaultEffort: "low",
-    defaultContext: "1M",
     defaultFast: true,
+  },
+  {
+    id: "pro",
+    label: "Pro",
+    description: "قوي ومتوازن — ذكاء عالٍ بسرعة ممتازة لشغلك اليومي.",
+    accent: "violet",
+    efforts: ["medium", "high"],
+    supportsFast: true,
+    supportsThinking: true,
+    defaultEffort: "medium",
+    defaultFast: true,
+  },
+  {
+    id: "standard",
+    label: "Standard",
+    description: "الوضع المتوازن — أداء ثابت وموثوق لكل المهام العامة.",
+    accent: "emerald",
+    efforts: ["medium"],
+    supportsFast: false,
+    supportsThinking: false,
+    defaultEffort: "medium",
+  },
+  {
+    id: "ultra",
+    label: "Ultra",
+    description: "أقصى ذكاء مع تفكير عميق — لأصعب المهام والمشاريع الضخمة.",
+    accent: "amber",
+    efforts: ["high"],
+    supportsFast: true,
+    supportsThinking: true,
+    defaultEffort: "high",
+    defaultThinking: true,
   },
 ]
 
@@ -253,6 +242,13 @@ const EFFORT_LABEL: Record<AiModelEffort, string> = {
   high: "High",
   medium: "Medium",
   low: "Low",
+}
+
+const ACCENT_DOT_CLASS: Record<AiModelAccent, string> = {
+  sky: "bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.7)]",
+  violet: "bg-violet-400 shadow-[0_0_10px_rgba(167,139,250,0.7)]",
+  emerald: "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]",
+  amber: "bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.75)]",
 }
 
 export interface ModelSelectorProps {
@@ -313,17 +309,12 @@ interface ModelSelectorContextValue {
   triggerRef: React.RefObject<HTMLButtonElement | null>
   contentRef: React.RefObject<HTMLDivElement | null>
   contentId: string
-  layoutGroupId: string
   activeIndex: number
   setActiveIndex: (index: number) => void
   optionIds: string[]
   ariaLabel: string
-  side: "top" | "bottom"
-  setSide: (side: "top" | "bottom") => void
   editingId: string | null
   setEditingId: (id: string | null) => void
-  previewId: string | null
-  setPreviewId: (id: string | null) => void
   getConfigFor: (model: AiModel) => AiModelSelection
 }
 
@@ -404,7 +395,7 @@ function resolveSelection(
   }
 }
 
-/** Renders "Opus 4.5 High Fast" with muted modifiers. */
+/** Renders "Ultra High Thinking" with muted modifiers. */
 function ModelLabelParts({
   model,
   selection,
@@ -461,7 +452,7 @@ function OptionChip({
       whileTap={disabled ? undefined : { scale: 0.96 }}
       transition={SPRING_PRESS}
       className={cn(
-        "flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium",
+        "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium",
         "transition-[background-color,color,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
         "focus-visible:ring-ring/50 focus-visible:ring-2 focus-visible:outline-none",
         selected
@@ -501,7 +492,7 @@ function ToggleChip({
       whileTap={{ scale: 0.96 }}
       transition={SPRING_PRESS}
       className={cn(
-        "flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium",
+        "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium",
         "transition-[background-color,color,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
         "focus-visible:ring-ring/50 focus-visible:ring-2 focus-visible:outline-none",
         selected
@@ -539,7 +530,6 @@ function ModelSelector({
   "aria-label": ariaLabel = "AI models",
 }: ModelSelectorProps) {
   const reduceMotion = usePrefersReducedMotion()
-  const layoutGroupId = React.useId()
   const contentId = React.useId()
   const triggerRef = React.useRef<HTMLButtonElement | null>(null)
   const contentRef = React.useRef<HTMLDivElement | null>(null)
@@ -560,9 +550,7 @@ function ModelSelector({
   })
 
   const [activeIndex, setActiveIndex] = React.useState(0)
-  const [side, setSide] = React.useState<"top" | "bottom">("top")
   const [editingId, setEditingId] = React.useState<string | null>(null)
-  const [previewId, setPreviewId] = React.useState<string | null>(null)
 
   const optionIds = React.useMemo(() => models.map((m) => m.id), [models])
 
@@ -592,7 +580,6 @@ function ModelSelector({
       setOpenState(next)
       if (!next) {
         setEditingId(null)
-        setPreviewId(null)
       }
     },
     [disabled, setOpenState]
@@ -725,17 +712,12 @@ function ModelSelector({
         triggerRef,
         contentRef,
         contentId,
-        layoutGroupId,
         activeIndex,
         setActiveIndex,
         optionIds,
         ariaLabel,
-        side,
-        setSide,
         editingId,
         setEditingId,
-        previewId,
-        setPreviewId,
         getConfigFor,
       }}
     >
@@ -872,10 +854,6 @@ const ModelSelectorContent = React.forwardRef<
     contentRef,
     reduceMotion,
     ariaLabel,
-    setSide,
-    editingId,
-    previewId,
-    models,
     activeIndex,
     optionIds,
   } = useModelSelectorContext("ModelSelectorContent")
@@ -885,14 +863,14 @@ const ModelSelectorContent = React.forwardRef<
     top: number
     left: number
   } | null>(null)
+  const [placed, setPlaced] = React.useState<{
+    top: number
+    left: number
+  } | null>(null)
 
   React.useEffect(() => {
     setMounted(true)
   }, [])
-
-  React.useEffect(() => {
-    setSide(sideProp)
-  }, [sideProp, setSide])
 
   React.useLayoutEffect(() => {
     if (!open) return
@@ -923,36 +901,72 @@ const ModelSelectorContent = React.forwardRef<
     }
   }, [open, triggerRef, sideProp])
 
+  // Measure the rendered menu and clamp it inside the viewport (8px
+  // margins) so it can never leave the screen — re-measures whenever its
+  // size changes (e.g. an inline settings section expanding underneath).
+  React.useLayoutEffect(() => {
+    if (!open || !coords) {
+      setPlaced(null)
+      return
+    }
+
+    const measure = () => {
+      const el = contentRef.current
+      if (!el) return
+      const w = el.offsetWidth
+      const h = el.offsetHeight
+      const MARGIN = 8
+      const top = Math.min(
+        Math.max(MARGIN, sideProp === "bottom" ? coords.top : coords.top - h),
+        Math.max(MARGIN, window.innerHeight - MARGIN - h)
+      )
+      const left = Math.min(
+        Math.max(MARGIN, coords.left),
+        Math.max(MARGIN, window.innerWidth - MARGIN - w)
+      )
+      setPlaced({ top, left })
+    }
+
+    measure()
+    const el = contentRef.current
+    let ro: ResizeObserver | undefined
+    if (el && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(measure)
+      ro.observe(el)
+    }
+    window.addEventListener("resize", measure)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [open, coords, sideProp, contentRef])
+
   if (!mounted) return null
 
   const list = children ?? <ModelSelectorDefaultItems />
-  const editingModel = models.find((m) => m.id === editingId)
-  const previewModel = models.find((m) => m.id === previewId)
-  const panelModel = editingModel ?? previewModel
   const activeModelId = optionIds[activeIndex]
   const activeOptionId = activeModelId
     ? optionDomId(contentId, activeModelId)
     : undefined
+  const pos = placed ?? coords
 
   return createPortal(
     <div data-ai-portal="" style={{ display: "contents" }}>
       <AnimatePresence>
-        {open && coords ? (
+        {open && pos ? (
           <motion.div
             key={contentId}
             ref={(node) => assignRef(node, ref, contentRef)}
             data-slot="model-selector-content"
-            data-editing={editingId ? "" : undefined}
             {...menuPresence(reduceMotion)}
             style={{
               position: "fixed",
-              top: coords.top,
-              left: coords.left,
-              transform: sideProp === "top" ? "translateY(-100%)" : undefined,
+              top: pos.top,
+              left: pos.left,
               zIndex: 50,
               ...style,
             }}
-            className={cn("flex origin-top-left items-start gap-3", className)}
+            className={cn("origin-bottom-left", className)}
             {...props}
           >
             <div
@@ -965,16 +979,6 @@ const ModelSelectorContent = React.forwardRef<
             >
               {list}
             </div>
-
-            <AnimatePresence initial={false}>
-              {panelModel ? (
-                <ModelSidePanel
-                  key="model-side-panel"
-                  model={panelModel}
-                  editing={!!editingModel}
-                />
-              ) : null}
-            </AnimatePresence>
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -989,114 +993,55 @@ ModelSelectorContent.displayName = "ModelSelectorContent"
 // ---------------------------------------------------------------------------
 
 function ModelSelectorDefaultItems() {
-  const { models, layoutGroupId, reduceMotion, editingId, setPreviewId } =
+  const { models, reduceMotion } =
     useModelSelectorContext("ModelSelectorDefaultItems")
 
   return (
-    <LayoutGroup id={layoutGroupId}>
-      <motion.ul
-        role="presentation"
-        variants={listVariants}
-        initial={reduceMotion ? false : "hidden"}
-        animate="show"
-        className={cn(MENU_PANEL_CLASS, "flex min-w-64 flex-col gap-0.5")}
-        onMouseLeave={() => {
-          if (!editingId) setPreviewId(null)
-        }}
-      >
-        {models.map((model) => (
-          <li key={model.id} role="none">
-            <ModelSelectorItem model={model} />
-          </li>
-        ))}
-      </motion.ul>
-    </LayoutGroup>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Stable side panel shell
-// ---------------------------------------------------------------------------
-
-function ModelSidePanel({
-  model,
-  editing,
-}: {
-  model: AiModel
-  editing: boolean
-}) {
-  const { reduceMotion } = useModelSelectorContext("ModelSidePanel")
-
-  return (
-    <motion.aside
-      data-slot="model-selector-side-panel"
-      aria-label={
-        editing ? `${model.label} settings` : `${model.label} details`
-      }
-      {...flyoutPresence(reduceMotion)}
-      className={cn(MENU_PANEL_CLASS, "flex w-56 shrink-0 flex-col gap-3 p-3")}
-    >
-      {editing ? (
-        <ModelEditPanelContent model={model} />
-      ) : (
-        <ModelInfoPanelContent model={model} />
+    <motion.ul
+      role="presentation"
+      variants={listVariants}
+      initial={reduceMotion ? false : "hidden"}
+      animate="show"
+      className={cn(
+        MENU_PANEL_CLASS,
+        "flex min-w-64 max-w-[min(320px,calc(100vw-16px))] flex-col gap-0.5",
+        "max-h-[min(440px,60vh)] overflow-y-auto"
       )}
-    </motion.aside>
+    >
+      {models.map((model) => (
+        <li key={model.id} role="none">
+          <ModelSelectorItem model={model} />
+        </li>
+      ))}
+    </motion.ul>
   )
 }
 
 // ---------------------------------------------------------------------------
-// Hover info side panel
+// Inline settings editor — expands under the model row (no modal/panel)
 // ---------------------------------------------------------------------------
 
-function ModelInfoPanelContent({ model }: { model: AiModel }) {
-  const contexts = model.contexts
-    ?.map((context) => formatContext(context))
-    .filter(Boolean)
-    .join(" · ")
-
-  return (
-    <>
-      <div className="text-foreground text-sm font-semibold">{model.label}</div>
-      {model.description ? (
-        <p className="text-muted-foreground text-xs leading-relaxed text-pretty">
-          {model.description}
-        </p>
-      ) : null}
-      {contexts ? (
-        <div className="mt-1 flex flex-col gap-1">
-          <span className="text-muted-foreground/70 text-[10px] font-semibold tracking-wide uppercase">
-            Context
-          </span>
-          <span className="text-muted-foreground text-xs font-medium tabular-nums">
-            {contexts}
-          </span>
-        </div>
-      ) : null}
-    </>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Edit side panel
-// ---------------------------------------------------------------------------
-
-function ModelEditPanelContent({ model }: { model: AiModel }) {
+function ModelInlineEdit({ model }: { model: AiModel }) {
   const { getConfigFor, patchSelection, reduceMotion } =
-    useModelSelectorContext("ModelEditPanelContent")
+    useModelSelectorContext("ModelInlineEdit")
 
   const config = getConfigFor(model)
   const efforts = model.efforts ?? []
-  const contexts = model.contexts ?? []
 
   return (
-    <>
+    <div className="flex flex-col gap-2 px-2.5 pb-2.5">
+      {model.description ? (
+        <p className="text-muted-foreground/80 text-[11px] leading-relaxed text-pretty">
+          {model.description}
+        </p>
+      ) : null}
+
       {efforts.length > 0 ? (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           <div className="text-muted-foreground/70 px-0.5 text-[10px] font-semibold tracking-wide uppercase">
             Effort
           </div>
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-wrap gap-1">
             {efforts.map((effort) => (
               <OptionChip
                 key={effort}
@@ -1111,37 +1056,12 @@ function ModelEditPanelContent({ model }: { model: AiModel }) {
         </div>
       ) : null}
 
-      {contexts.length > 0 ? (
-        <div className="flex flex-col gap-1.5">
-          <div className="text-muted-foreground/70 px-0.5 text-[10px] font-semibold tracking-wide uppercase">
-            Context
-          </div>
-          <div className="flex flex-col gap-0.5">
-            {contexts.map((ctx) => {
-              const label = formatContext(ctx) ?? String(ctx)
-              return (
-                <OptionChip
-                  key={label}
-                  selected={config.context === label}
-                  reduceMotion={reduceMotion}
-                  onClick={() =>
-                    patchSelection({ id: model.id, context: label })
-                  }
-                >
-                  <span className="tabular-nums">{label}</span>
-                </OptionChip>
-              )
-            })}
-          </div>
-        </div>
-      ) : null}
-
-      {(model.supportsFast || model.supportsThinking) && (
-        <div className="flex flex-col gap-1.5">
+      {model.supportsFast || model.supportsThinking ? (
+        <div className="flex flex-col gap-1">
           <div className="text-muted-foreground/70 px-0.5 text-[10px] font-semibold tracking-wide uppercase">
             Modes
           </div>
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-wrap gap-1">
             {model.supportsFast ? (
               <ToggleChip
                 selected={!!config.fast}
@@ -1158,10 +1078,7 @@ function ModelEditPanelContent({ model }: { model: AiModel }) {
                 selected={!!config.thinking}
                 reduceMotion={reduceMotion}
                 onClick={() =>
-                  patchSelection({
-                    id: model.id,
-                    thinking: !config.thinking,
-                  })
+                  patchSelection({ id: model.id, thinking: !config.thinking })
                 }
               >
                 Thinking
@@ -1169,8 +1086,8 @@ function ModelEditPanelContent({ model }: { model: AiModel }) {
             ) : null}
           </div>
         </div>
-      )}
-    </>
+      ) : null}
+    </div>
   )
 }
 
@@ -1183,14 +1100,12 @@ function ModelSelectorItem({ model }: { model: AiModel }) {
     selection,
     selectModel,
     reduceMotion,
-    layoutGroupId,
     contentId,
     activeIndex,
     setActiveIndex,
     optionIds,
     editingId,
     setEditingId,
-    setPreviewId,
     getConfigFor,
     patchSelection,
   } = useModelSelectorContext("ModelSelectorItem")
@@ -1202,6 +1117,10 @@ function ModelSelectorItem({ model }: { model: AiModel }) {
   const isDisabled = !!model.disabled
   const config = getConfigFor(model)
   const optionId = optionDomId(contentId, model.id)
+  const hasOptions =
+    (model.efforts?.length ?? 0) > 0 ||
+    !!model.supportsFast ||
+    !!model.supportsThinking
 
   const optionRef = React.useRef<HTMLDivElement | null>(null)
 
@@ -1215,97 +1134,131 @@ function ModelSelectorItem({ model }: { model: AiModel }) {
     <motion.div
       variants={reduceMotion ? itemVariantsReduced : itemVariants}
       className={cn(
-        "group/item relative flex w-full items-center gap-1 rounded-xl",
+        "group/item relative flex w-full flex-col rounded-xl",
         "transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
         isActive ? "text-foreground" : "text-muted-foreground",
-        isHighlighted && !isActive && "bg-muted/50",
+        isHighlighted && !isActive && !isEditing && "bg-muted/50",
         isEditing && "bg-muted/80",
         isDisabled && "pointer-events-none opacity-40"
       )}
       onMouseEnter={() => {
-        if (!isDisabled && optionIndex >= 0) {
-          setActiveIndex(optionIndex)
-          if (!editingId) setPreviewId(model.id)
-        }
+        if (!isDisabled && optionIndex >= 0) setActiveIndex(optionIndex)
       }}
     >
       {isActive ? (
-        <motion.span
-          layoutId={`${layoutGroupId}-active`}
+        <span
+          aria-hidden
           className="bg-muted absolute inset-0 rounded-xl"
-          transition={SPRING_SOFT}
         />
       ) : null}
 
-      {/* Option has no nested buttons — Edit is a sibling for valid listbox a11y. */}
-      <div
-        ref={optionRef}
-        id={optionId}
-        role="option"
-        aria-selected={isActive}
-        aria-disabled={isDisabled || undefined}
-        data-slot="model-selector-item"
-        data-highlighted={isHighlighted ? "" : undefined}
-        data-active={isActive ? "" : undefined}
-        data-editing={isEditing ? "" : undefined}
-        onClick={() => {
-          if (!isDisabled) selectModel(model.id)
-        }}
-        className={cn(
-          "relative z-10 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left",
-          "transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-          !isDisabled && "active:scale-[0.98]"
-        )}
-      >
-        <span className="min-w-0 flex-1">
-          <ModelLabelParts
-            model={model}
-            selection={config}
-            className="text-sm"
-          />
-        </span>
-        {isActive ? (
-          <MenuCheckmark
-            visible
-            reduceMotion={reduceMotion}
-            className="text-foreground"
-          />
+      <div className="relative z-10 flex items-center gap-1">
+        {/* Option has no nested buttons — Edit is a sibling for valid listbox a11y. */}
+        <div
+          ref={optionRef}
+          id={optionId}
+          role="option"
+          aria-selected={isActive}
+          aria-disabled={isDisabled || undefined}
+          data-slot="model-selector-item"
+          data-highlighted={isHighlighted ? "" : undefined}
+          data-active={isActive ? "" : undefined}
+          data-editing={isEditing ? "" : undefined}
+          onClick={() => {
+            if (!isDisabled) selectModel(model.id)
+          }}
+          className={cn(
+            "relative z-10 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl py-2 pl-2.5 pr-1 text-left",
+            "transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+            !isDisabled && "active:scale-[0.98]"
+          )}
+        >
+          {model.accent ? (
+            <span
+              aria-hidden
+              className={cn(
+                "size-2 shrink-0 rounded-full",
+                ACCENT_DOT_CLASS[model.accent]
+              )}
+            />
+          ) : (
+            <span aria-hidden className="size-2 shrink-0 rounded-full opacity-0" />
+          )}
+          <span className="min-w-0 flex-1">
+            <ModelLabelParts
+              model={model}
+              selection={config}
+              className="text-sm"
+            />
+          </span>
+          {isActive ? (
+            <MenuCheckmark
+              visible
+              reduceMotion={reduceMotion}
+              className="text-foreground"
+            />
+          ) : (
+            <span className="size-3.5 shrink-0" aria-hidden />
+          )}
+        </div>
+
+        {hasOptions ? (
+          <motion.button
+            type="button"
+            data-slot="model-selector-edit"
+            aria-label={`Edit ${model.label} settings`}
+            aria-expanded={isEditing}
+            disabled={isDisabled}
+            onClick={(event) => {
+              event.stopPropagation()
+              if (isEditing) {
+                setEditingId(null)
+                return
+              }
+              // Opening edit selects this model's config into the active
+              // selection so the inline editor edits the live value.
+              patchSelection({ ...config, id: model.id })
+              setEditingId(model.id)
+            }}
+            whileTap={isDisabled ? undefined : { scale: 0.96 }}
+            transition={SPRING_PRESS}
+            className={cn(
+              "relative z-10 mr-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg",
+              "text-muted-foreground/70 opacity-0 transition-[opacity,background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+              "hover:bg-accent hover:text-foreground",
+              "focus-visible:ring-ring/50 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-none",
+              "group-hover/item:opacity-100",
+              (isEditing || isHighlighted) && "opacity-100",
+              isEditing && "bg-accent text-foreground"
+            )}
+          >
+            <motion.span
+              animate={{ rotate: isEditing ? 180 : 0 }}
+              transition={{ duration: 0.2, ease: EASE }}
+              className="flex"
+            >
+              <PencilIcon className="size-3.5" aria-hidden />
+            </motion.span>
+          </motion.button>
         ) : (
-          <span className="size-3.5 shrink-0" aria-hidden />
+          <span className="mr-1 w-7 shrink-0" aria-hidden />
         )}
       </div>
 
-      <motion.button
-        type="button"
-        data-slot="model-selector-edit"
-        aria-label={`Edit ${model.label} settings`}
-        aria-expanded={isEditing}
-        disabled={isDisabled}
-        onClick={(event) => {
-          event.stopPropagation()
-          if (isEditing) {
-            setEditingId(null)
-            return
-          }
-          // Opening edit selects this model's config into the active selection
-          // so the panel edits the live value, without closing the list.
-          patchSelection({ ...config, id: model.id })
-          setEditingId(model.id)
-        }}
-        whileTap={isDisabled ? undefined : { scale: 0.96 }}
-        transition={SPRING_PRESS}
-        className={cn(
-          "relative z-10 mr-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg",
-          "text-muted-foreground/70 opacity-0 transition-[opacity,background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-          "hover:bg-accent hover:text-foreground",
-          "focus-visible:ring-ring/50 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-none",
-          "group-hover/item:opacity-100",
-          (isEditing || isHighlighted) && "opacity-100",
-          isEditing && "bg-accent text-foreground"
-        )}
-      >
-        <PencilIcon className="size-3.5" aria-hidden />
-      </motion.button>
+      <AnimatePresence initial={false}>
+        {isEditing ? (
+          <motion.div
+            key="inline-edit"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: EASE }}
+            className="relative z-10 overflow-hidden"
+          >
+            <ModelInlineEdit model={model} />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </motion.div>
   )
 }
@@ -1588,12 +1541,60 @@ function AnchoredMenuPortal({
   className?: string
   children: React.ReactNode
 }) {
+  const [placed, setPlaced] = React.useState<MenuCoords | null>(null)
+
+  // Measure the menu and clamp it inside the viewport (8px margins) so it
+  // always opens upward towards the toolbar and never leaves the screen.
+  React.useLayoutEffect(() => {
+    if (!open || !coords) {
+      setPlaced(null)
+      return
+    }
+
+    const measure = () => {
+      const el = contentRef.current
+      if (!el) return
+      const w = el.offsetWidth
+      const h = el.offsetHeight
+      const MARGIN = 8
+      // The anchor sits 8px above the trigger — open upward from there.
+      const clientTop = coords.top - h - window.scrollY
+      const clientLeft = coords.left - window.scrollX
+      const top =
+        Math.min(
+          Math.max(MARGIN, clientTop),
+          Math.max(MARGIN, window.innerHeight - MARGIN - h)
+        ) + window.scrollY
+      const left =
+        Math.min(
+          Math.max(MARGIN, clientLeft),
+          Math.max(MARGIN, window.innerWidth - MARGIN - w)
+        ) + window.scrollX
+      setPlaced({ top, left })
+    }
+
+    measure()
+    const el = contentRef.current
+    let ro: ResizeObserver | undefined
+    if (el && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(measure)
+      ro.observe(el)
+    }
+    window.addEventListener("resize", measure)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [open, coords, contentRef])
+
   if (!mounted) return null
+
+  const pos = placed ?? coords
 
   return createPortal(
     <div data-ai-portal="" style={{ display: "contents" }}>
       <AnimatePresence>
-        {open && coords ? (
+        {open && pos ? (
           <motion.div
             key={id}
             ref={contentRef}
@@ -1603,12 +1604,11 @@ function AnchoredMenuPortal({
             {...menuPresence(reduceMotion)}
             style={{
               position: "absolute",
-              top: coords.top,
-              left: coords.left,
-              transform: "translateY(-100%)",
+              top: pos.top,
+              left: pos.left,
               zIndex: 50,
             }}
-            className={cn(MENU_PANEL_CLASS, className)}
+            className={cn(MENU_PANEL_CLASS, "origin-bottom-left", className)}
           >
             {children}
           </motion.div>
@@ -1833,9 +1833,9 @@ function PlusActionsMenu({
         role="menu"
         aria-label="Actions"
         reduceMotion={reduceMotion}
-        className="min-w-56"
+        className="min-w-56 max-w-[min(260px,calc(100vw-16px))]"
       >
-        <div className="flex flex-col gap-0.5">
+        <div className="flex max-h-[min(360px,60vh)] flex-col gap-0.5 overflow-y-auto">
           <motion.button
             type="button"
             role="menuitem"
