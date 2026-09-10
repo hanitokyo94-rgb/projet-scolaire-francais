@@ -77,7 +77,7 @@ export function ChatMessagesList({
             >
               {" "}
               {msg.role === "assistant" ? (
-                <img src={droxLogo} alt="" className="w-5 h-5" />
+                <img src={droxLogo} alt="" className="w-6 h-6 object-contain" />
               ) : userAvatar ? (
                 <img
                   src={userAvatar}

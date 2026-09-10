@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLogin } from "./hooks/useLogin";
 import { isAuthenticated, getSession, clearSession } from "@/lib/auth";
-import { ChevronDown, ChevronRight } from "lucide-react";
-import { BookOpen, ExternalLink, LayoutDashboard, LogOut, MessageSquare, Users } from "@/components/ui/glass-icons";
+import { ChevronDown } from "lucide-react";
+import { BookOpen, ExternalLink, LayoutDashboard, MessageSquare, Users } from "@/components/ui/glass-icons";
+import { UserMenu } from "@/components/brand/UserMenu";
 import "./orbit.css";
 
 const FRONT_LILY = "/images/lily-front.png";
@@ -30,13 +31,12 @@ export default function LoginPage() {
   const { navigate, loading, handleLogin } = useLogin();
   const session = getSession();
   const user = session?.user;
-  const userAvatarUrl = user?.avatar
+  const mobileAvatarUrl = user?.avatar
     ? `https://cdn.discordapp.com/avatars/${user.discordId || user.id}/${user.avatar}.png`
     : `https://cdn.discordapp.com/embed/avatars/${parseInt(user?.discordId || user?.id || "0", 10) % 5}.png`;
 
   const [isAnim, setIsAnim] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [resourcesDropdownOpen, setResourcesDropdownOpen] = useState(false);
   const [moreDropdownOpen, setMoreDropdownOpen] = useState(false);
 
@@ -44,19 +44,12 @@ export default function LoginPage() {
   const flowerRef = useRef<HTMLDivElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
   const topLayerRef = useRef<HTMLDivElement>(null);
-  const userDropdownRef = useRef<HTMLDivElement>(null);
   const resourcesDropdownRef = useRef<HTMLDivElement>(null);
   const moreDropdownRef = useRef<HTMLDivElement>(null);
 
   // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (
-        userDropdownRef.current &&
-        !userDropdownRef.current.contains(e.target as Node)
-      ) {
-        setUserDropdownOpen(false);
-      }
       if (
         resourcesDropdownRef.current &&
         !resourcesDropdownRef.current.contains(e.target as Node)
@@ -486,83 +479,10 @@ export default function LoginPage() {
           </li>
         </ul>
 
-        {/* ── User Profile Pill (Image 2 style) or Login Pill ── */}
-        <div className="orbit-user-wrapper" ref={userDropdownRef}>
+        {/* ── User avatar → glass menu (Dashboard/Pricing/Language/Theme) or Login Pill ── */}
+        <div className="orbit-user-wrapper">
           {isAuthenticated() && user ? (
-            <>
-              <button
-                className="orbit-user-pill"
-                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                aria-haspopup="true"
-                aria-expanded={userDropdownOpen}
-              >
-                <img
-                  src={userAvatarUrl}
-                  alt={user.username}
-                  className="orbit-user-avatar"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src =
-                      "https://cdn.discordapp.com/embed/avatars/0.png";
-                  }}
-                />
-                <span className="orbit-user-name">{user.username}</span>
-                <ChevronDown
-                  size={13}
-                  style={{
-                    transform: userDropdownOpen
-                      ? "rotate(180deg)"
-                      : "rotate(0deg)",
-                    transition: "transform 0.2s ease",
-                    opacity: 0.7,
-                  }}
-                />
-              </button>
-
-              {userDropdownOpen && (
-                <div className="orbit-user-dropdown">
-                  <button
-                    className="orbit-user-item"
-                    onClick={() => {
-                      setUserDropdownOpen(false);
-                      navigate("/dashboard");
-                    }}
-                  >
-                    <span>Dashboard</span>
-                    <LayoutDashboard size={13} opacity={0.6} />
-                  </button>
-
-                  <button
-                    className="orbit-user-item"
-                    onClick={() => {
-                      setUserDropdownOpen(false);
-                    }}
-                  >
-                    <span>Language</span>
-                    <ChevronRight size={13} opacity={0.6} />
-                  </button>
-
-                  <div
-                    style={{
-                      height: "1px",
-                      background: "rgba(255, 255, 255, 0.08)",
-                      margin: "4px 0",
-                    }}
-                  />
-
-                  <button
-                    className="orbit-user-item orbit-user-item--logout"
-                    onClick={() => {
-                      setUserDropdownOpen(false);
-                      clearSession();
-                      window.location.reload();
-                    }}
-                  >
-                    <span>Logout</span>
-                    <LogOut size={13} />
-                  </button>
-                </div>
-              )}
-            </>
+            <UserMenu navigate={navigate} align="end" />
           ) : (
             <button
               className="orbit-pill"
@@ -707,7 +627,7 @@ export default function LoginPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "8px 12px", background: "rgba(255,255,255,0.06)", borderRadius: "12px" }}>
                   <img
-                    src={userAvatarUrl}
+                    src={mobileAvatarUrl}
                     alt={user.username}
                     style={{ width: "32px", height: "32px", borderRadius: "50%", objectFit: "cover" }}
                     onError={(e) => {

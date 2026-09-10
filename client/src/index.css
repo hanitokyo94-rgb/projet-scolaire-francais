@@ -17,6 +17,12 @@
   --popover-foreground: 0 0% 12%;
   --popover-border: 0 0% 88%;
 
+  /* Nucleo glass icon palette — dark glass body for light surfaces */
+  --ncg-a: #575757;
+  --ncg-b: #151515;
+  --ncg-c: #E3E3E5;
+  --ncg-d: #BBBBC0;
+
   --primary: 0 0% 10%;
   --primary-foreground: 0 0% 100%;
   --primary-border: #333;
@@ -73,6 +79,12 @@
 }
 
 [data-app-theme="dark"] {
+  /* Nucleo glass icon palette — inverted: light frosted body for dark surfaces */
+  --ncg-a: #F4F4F5;
+  --ncg-b: #8E8E96;
+  --ncg-c: #C6C6CC;
+  --ncg-d: #7E7E86;
+
   --background: 240 6% 7%;
   --foreground: 0 0% 92%;
 

@@ -1,11 +1,11 @@
 import {
   Para, Lead, SectionTitle, InfoBox, GridCards, ActionCard, DocTable,
-  Yes, No, Locked, Unlimited, Steps, ProBadge, Badge,
+  Yes, No, Locked, Unlimited, Steps, ProBadge, Badge, Callout, FlowDiagram, DemoButtons,
 } from "../components/UI";
 import {
   Settings2, Brain, ShieldCheck, ShieldAlert, Ban, Gift, Heart, Ticket,
   Users, ClipboardList, FileText, UserCheck, UserPlus, Trophy, TrendingUp,
-  ImageIcon, ListFilter,
+  ImageIcon, ListFilter, MessageSquare, Shield,
 } from "@/components/ui/glass-icons";
 
 /* ═══════════════ إدارة السيرفر 1 ═══════════════ */
@@ -124,6 +124,15 @@ export const ProtectionContent = () => (
       بعد فترة سماح تحددها. كل عقوبة تصل للعضو برسالة واضحة تشرح السبب —
       الشفافية تقلل المشاحنات وتمنع «الطرد الظلم».
     </Para>
+    <FlowDiagram
+      title="سلّم العقوبات التصاعدي"
+      steps={[
+        { icon: MessageSquare, title: "تحذير", desc: "تنبيه علني بالسبب" },
+        { icon: Shield, title: "كتم مؤقت", desc: "مدة تحددها أنت" },
+        { icon: ShieldAlert, title: "طرد", desc: "خروج مع إمكانية العودة" },
+        { icon: Ban, title: "حظر", desc: "الإجراء النهائي" },
+      ]}
+    />
 
     <SectionTitle>قناة التنبيهات</SectionTitle>
     <Para>
@@ -236,6 +245,20 @@ export const TicketsContent = () => (
       الوصول للحد يُغلق زر الإنشاء تلقائياً مع اقتراح: ارتقِ بالباقة أو احذف
       لوحة قائمة. الحد مفروض من الخادم — لا توجد طريقة لالتفافه.
     </Para>
+    <FlowDiagram
+      title="دورة حياة التذكرة"
+      steps={[
+        { icon: Ticket, title: "عضو يفتح", desc: "زر من لوحة اللوحة" },
+        { icon: MessageSquare, title: "قناة خاصة", desc: "يراه العضو والفريق فقط" },
+        { icon: UserCheck, title: "الفريق يتابع", desc: "رد وحل ونقل إن لزم" },
+        { icon: ShieldCheck, title: "إغلاق", desc: "نصية ختامية + أرشفة" },
+      ]}
+    />
+    <Callout type="danger" title="حذف اللوحة لا يحذف التذاكر المفتوحة">
+      حذف لوحة تذاكر يزيل إمبد اللوحة ويمنع فتح تذاكر جديدة، لكن التذاكر
+      المفتوحة تبقى قنوات مستقلة — أغلقها يدوياً أو أخبر فريقك قبل الحذف حتى
+      لا تضيع تذكرة عضو دون رد.
+    </Callout>
     <InfoBox type="tip">
       لوحة واحدة بذكاء تكفي غالباً: استخدم القوائم المنسدلة داخل اللوحة الواحدة
       لتقسيم التذاكر لفئات (فني / مبيعات / شكوى) بدل لوحة منفصلة لكل نوع.
@@ -285,6 +308,13 @@ export const ApplicationsContent = () => (
       الأزرار المسموح يعتمد على الباقة: 2 في Free وTrial، و8 في PRO، و25
       في MAX.
     </Para>
+    <DemoButtons
+      items={[
+        { label: "طلب إدارة", kind: "primary" },
+        { label: "طلب فريق الميديا", kind: "secondary" },
+        { label: "طلب دعم", kind: "secondary" },
+      ]}
+    />
 
     <SectionTitle>حدود اللوحات</SectionTitle>
     <Para>

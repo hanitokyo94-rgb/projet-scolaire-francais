@@ -13,15 +13,15 @@ import React from "react";
 
 const GLASS_BODY_0 = (id: string, y1: number, y2: number) => (
   <linearGradient id={id} x1="12" y1={y1} x2="12" y2={y2} gradientUnits="userSpaceOnUse">
-    <stop stopColor="#E3E3E5" stopOpacity=".6" />
-    <stop offset="1" stopColor="#BBBBC0" stopOpacity=".6" />
+    <stop style={{"stopColor":"var(--ncg-c)"}} stopOpacity=".6" />
+    <stop offset="1" style={{"stopColor":"var(--ncg-d)"}} stopOpacity=".6" />
   </linearGradient>
 );
 
 const DARK_ANCHOR = (id: string, y1: number, y2: number) => (
   <linearGradient id={id} x1="12" y1={y1} x2="12" y2={y2} gradientUnits="userSpaceOnUse">
-    <stop stopColor="#575757" />
-    <stop offset="1" stopColor="#151515" />
+    <stop style={{"stopColor":"var(--ncg-a)"}} />
+    <stop offset="1" style={{"stopColor":"var(--ncg-b)"}} />
   </linearGradient>
 );
 

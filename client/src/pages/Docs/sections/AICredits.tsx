@@ -1,11 +1,11 @@
 import {
   Para, Lead, SectionTitle, InfoBox, GridCards, ActionCard, DocTable,
-  Yes, Locked, Badge,
+  Yes, Locked, Badge, Callout, FlowDiagram, DemoSelect,
 } from "../components/UI";
 import { HBars, VBars, Meter } from "../components/Charts";
 import {
   Coins, Brain, MessageSquare, ImageIcon, Mic, Workflow, Zap, Gauge,
-  BarChart3, Flame,
+  BarChart3, Flame, User, Wallet, FileText, Sparkles,
 } from "@/components/ui/glass-icons";
 
 /* ═══════════════ الذكاء والرصيد ═══════════════ */
@@ -27,6 +27,16 @@ export const AiCreditsContent = () => (
       سيرفرك واحد لكل الأعضاء: إذا كتب أحدهم في قناة مرتبطة بالبوت، يُخصم من
       رصيد السيرفر لا من رصيده الشخصي.
     </Para>
+    <FlowDiagram
+      title="دورة حياة العملية الواحدة"
+      steps={[
+        { icon: User, title: "عضو يطلب", desc: "رسالة أو صورة أو أمر وكيل" },
+        { icon: Wallet, title: "فحص الرصيد", desc: "هل يكفي للتغطية؟" },
+        { icon: Sparkles, title: "تنفيذ بالذكاء", desc: "بمودال سيرفرك المختار" },
+        { icon: Coins, title: "خصم التكلفة", desc: "الأساس × المضاعف" },
+        { icon: FileText, title: "تسجيل فوري", desc: "في سجل الاستخدام" },
+      ]}
+    />
 
     <SectionTitle>تكلفة كل عملية</SectionTitle>
     <Para>
@@ -92,6 +102,11 @@ export const AiCreditsContent = () => (
       صوت، إجراءات) ستكون الأعداد أقل — لكن دائماً بتناسب التكلفة الحقيقية
       المعروضة في سجل الاستهلاك.
     </InfoBox>
+    <Callout type="note" title="الرصيد مشترك وليس شخصياً">
+      رصيد الذكاء ملك للسيرفر ككل — أي عضو يستطيع الوصول للبوت يستطيع استهلاكه.
+      إن أردت حماية الرصيد في سيرفر كبير، قيّد أوامر الذكاء الاصطناعي على رتب
+      موثوقة من صفحة الصلاحيات، وراقب «أكثر المستهلكين» في صفحة الاستخدام.
+    </Callout>
 
     <SectionTitle>حين ينفد الرصيد</SectionTitle>
     <Para>
@@ -343,11 +358,32 @@ export const ModelsContent = () => (
       title="التغيير من إعدادات السيرفر"
       desc="افتح لوحة التحكم ← إعدادات السيرفر ← قسم الذكاء الاصطناعي، واختر المودال من البطاقات المرئية. المودالات المقفلة لباقتك تظهر بعلامة قفل ولا يمكن تحديدها."
     />
+    <DemoSelect
+      label="هكذا تبدو قائمة اختيار المودال في اللوحة — المقفل رمادي بعلامة قفل:"
+      value="تلقائي (يختار Drox الأنسب)"
+      options={[
+        { label: "تلقائي (يختار Drox الأنسب)", selected: true },
+        { label: "Lite — سريع واقتصادي", hint: "×1" },
+        { label: "Standard — توازن ذكي", hint: "×1.5" },
+        { label: "Pro — قوة احترافية", hint: "×2" },
+        { label: "Ultra — أقصى تفكير", hint: "×3 · MAX فقط", locked: true },
+      ]}
+    />
+    <Callout type="important" title="المودالات المقفلة لا يمكن تفعيلها">
+      إذا ظهر مودال بعلامة قفل في باقتك الحالية فهو معطّل فعلياً — لا يمكن
+      تحديده ولا حفظه حتى ترقّي الباقة. هذا يمنع أي حالة وسيطة يختار فيها
+      السيرفر مودالاً لا يملك صلاحية استخدامه.
+    </Callout>
     <InfoBox type="warn">
       عند الرجوع من باقة أعلى إلى أدنى (مثلاً من MAX إلى Free) وإذا كان مودالك
       المختار غير متاح في الباقة الجديدة، يعود السيرفر تلقائياً إلى وضع
       «تلقائي» — لن يتوقف الذكاء الاصطناعي أبداً بسبب الترقية أو الهبوط.
     </InfoBox>
+    <Callout type="danger" title="لا تختار Ultra لمجرد أنه الأقوى">
+      Ultra يستهلك 3 أضعاف Lite لنفس العملية بالضبط. السيرفرات التي تختاره
+      دون حاجة ترى رصيدها يتبخر خلال أيام. اختر بحسب طبيعة طلباتك الفعلية —
+      وابدأ بـ Standard ثم ارتقِ إذا لمحت حدود الجودة.
+    </Callout>
   </div>
 );
 

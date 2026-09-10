@@ -1,9 +1,10 @@
 import {
   Para, Lead, SectionTitle, InfoBox, Steps, GridCards, ActionCard, CtaStrip,
+  Callout, FlowDiagram,
 } from "../components/UI";
 import {
   Bot, Shield, Zap, Trophy, Ticket, Coins, Brain, Gauge, Users, Hash,
-  Settings, Sparkles, CreditCard, Key, ClipboardList,
+  Settings, Sparkles, CreditCard, Key, ClipboardList, LogIn, Gift,
 } from "@/components/ui/glass-icons";
 
 /* ═══════════════════ البداية ═══════════════════ */
@@ -60,6 +61,15 @@ export const IntroContent = () => (
       الذكاء الاصطناعي</b> الذي يشغّل المحادثات والصور والصوت ويخصم استهلاكه من
       رصيد سيرفرك بشكل شفاف.
     </Para>
+    <FlowDiagram
+      title="رحلتك مع Drox في أربع خطوات"
+      steps={[
+        { icon: LogIn, title: "أضف البوت", desc: "بضغطة واحدة" },
+        { icon: Users, title: "ادخل اللوحة", desc: "بنفس حساب Discord" },
+        { icon: Gift, title: "فعّل التجربة", desc: "3 أيام مجاناً" },
+        { icon: Sparkles, title: "خصّص ووسّع", desc: "17 نظاماً جاهزاً" },
+      ]}
+    />
     <Steps
       items={[
         { title: "أضف البوت لسيرفرك", desc: "بضغطة واحدة من صفحة الدخول — صلاحيات مقترحة تُمنح تلقائياً ويمكن تعديلها لاحقاً." },
@@ -106,6 +116,11 @@ export const IntroContent = () => (
       استخدم زر البحث في الأعلى أو اختصار <b>Ctrl + K</b> للقفز مباشرة إلى أي
       صفحة في الدليل — البحث يشمل عناوين كل الصفحات.
     </InfoBox>
+    <Callout type="important" title="حيلة احترافية: اطلب شرحاً فورياً بالذكاء الاصطناعي">
+      حدّد أي نص في أي صفحة من هذا الدليل — ستظهر لك شريط أدوات عائم فيه زر نسخ
+      وأزرار <b>ChatGPT</b> و<b>Claude</b> و<b>Gemini</b>؛ اضغط أي واحد منها
+      ليصل النص إلى المساعد مع تعليمات جاهزة تشرح لك المقتبس بالتفصيل.
+    </Callout>
 
     <CtaStrip
       title="جاهز للبدء؟"

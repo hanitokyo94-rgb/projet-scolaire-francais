@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { isAuthenticated } from "@/lib/auth";
+import { UserMenu } from "@/components/brand/UserMenu";
 import flytLogo from "/drox.png";
 
 type NavbarProps = {
@@ -43,7 +44,7 @@ export const Navbar = ({
             <img
               src={flytLogo}
               alt="Drox"
-              className="h-7 w-7 rounded-lg"
+              className="h-10 w-10 object-contain"
               referrerPolicy="no-referrer"
             />
             <span className="hidden text-base font-bold tracking-tight sm:block">drox</span>
@@ -64,12 +65,7 @@ export const Navbar = ({
 
           <div className="hidden items-center gap-2 md:flex">
             {isAuthenticated() ? (
-              <button
-                onClick={() => navigate("/dashboard")}
-                className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-black transition-all hover:scale-[1.02] hover:bg-white/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-              >
-                لوحة التحكم
-              </button>
+              <UserMenu navigate={navigate} align="end" />
             ) : (
               <>
                 <button

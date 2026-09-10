@@ -197,7 +197,7 @@ function AiChatAssistantContent({
                   <img
                     src={droxLogo}
                     alt=""
-                    className="w-8 h-8 rounded-lg shrink-0"
+                    className="w-9 h-9 object-contain shrink-0"
                   />
                   <div className="min-w-0">
                     <h2 className="text-sm font-medium text-foreground truncate">

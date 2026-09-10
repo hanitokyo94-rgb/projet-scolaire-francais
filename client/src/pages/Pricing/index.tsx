@@ -8,15 +8,13 @@ import {
   ZapIcon,
   SparklesIcon,
   ChevronDownIcon,
-  ChevronRight,
   ExternalLink,
   Users,
   BookOpen,
-  LayoutDashboard,
-  LogOut,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isAuthenticated, getSession, clearSession } from '@/lib/auth';
+import { isAuthenticated, getSession } from '@/lib/auth';
+import { UserMenu } from '@/components/brand/UserMenu';
 
 const plans = [
   {
@@ -142,25 +140,14 @@ export default function PricingSectionStacked() {
   const [, navigate] = useLocation();
   const session = getSession();
   const user = session?.user;
-  const userAvatarUrl = user?.avatar
-    ? `https://cdn.discordapp.com/avatars/${user.discordId || user.id}/${user.avatar}.png`
-    : `https://cdn.discordapp.com/embed/avatars/${parseInt(user?.discordId || user?.id || "0", 10) % 5}.png`;
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [resourcesDropdownOpen, setResourcesDropdownOpen] = useState(false);
 
-  const userDropdownRef = useRef<HTMLDivElement>(null);
   const resourcesDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (
-        userDropdownRef.current &&
-        !userDropdownRef.current.contains(e.target as Node)
-      ) {
-        setUserDropdownOpen(false);
-      }
       if (
         resourcesDropdownRef.current &&
         !resourcesDropdownRef.current.contains(e.target as Node)
@@ -184,7 +171,7 @@ export default function PricingSectionStacked() {
   return (
     <div className="min-h-screen bg-[#161616] text-white selection:bg-[#fd86db] selection:text-[#161616]">
       {/* ── Top Navigation Bar ── */}
-      <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#161616]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 bg-[#161616]/75 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <a
             href="/"
@@ -194,7 +181,7 @@ export default function PricingSectionStacked() {
             }}
             className="flex items-center gap-3 transition-opacity hover:opacity-85"
           >
-            <img src="/drox.png" alt="Drox" className="h-8 w-8 rounded-lg object-contain shadow-[0_0_15px_rgba(253,134,219,0.3)]" />
+            <img src="/drox.png" alt="Drox" className="h-10 w-10 object-contain" />
             <span className="font-serif text-xl tracking-wider text-white">DROX</span>
           </a>
 
@@ -279,70 +266,9 @@ export default function PricingSectionStacked() {
             </a>
           </nav>
 
-          <div className="relative" ref={userDropdownRef}>
+          <div>
             {isAuthenticated() && user ? (
-              <>
-                <button
-                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2.5 rounded-full border border-white/15 bg-[#1e2032]/80 px-3.5 py-1.5 shadow-lg backdrop-blur-md transition-all hover:bg-[#282b45]"
-                >
-                  <img
-                    src={userAvatarUrl}
-                    alt={user.username}
-                    className="h-7 w-7 rounded-full border border-white/20 object-cover"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src =
-                        'https://cdn.discordapp.com/embed/avatars/0.png';
-                    }}
-                  />
-                  <span className="max-w-[130px] truncate text-xs font-semibold text-white sm:text-sm">
-                    {user.username}
-                  </span>
-                  <ChevronDownIcon
-                    className={cn(
-                      'h-3.5 w-3.5 text-white/70 transition-transform duration-200',
-                      userDropdownOpen && 'rotate-180'
-                    )}
-                  />
-                </button>
-
-                {userDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-44 rounded-xl border border-white/12 bg-[#121216]/95 p-1.5 shadow-2xl backdrop-blur-xl">
-                    <button
-                      onClick={() => {
-                        setUserDropdownOpen(false);
-                        navigate('/dashboard');
-                      }}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-                    >
-                      <span>Dashboard</span>
-                      <LayoutDashboard className="h-3.5 w-3.5 opacity-60" />
-                    </button>
-
-                    <button
-                      onClick={() => setUserDropdownOpen(false)}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-                    >
-                      <span>Language</span>
-                      <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-                    </button>
-
-                    <div className="my-1 h-[1px] bg-white/10" />
-
-                    <button
-                      onClick={() => {
-                        setUserDropdownOpen(false);
-                        clearSession();
-                        window.location.reload();
-                      }}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-red-500 transition-colors hover:bg-red-500/15"
-                    >
-                      <span>Logout</span>
-                      <LogOut className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                )}
-              </>
+              <UserMenu navigate={(p) => navigate(p)} align="end" />
             ) : (
               <Button
                 onClick={() => handleCta('nav')}

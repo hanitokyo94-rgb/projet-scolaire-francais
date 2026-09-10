@@ -1,6 +1,6 @@
 import {
   Para, Lead, SectionTitle, InfoBox, GridCards, ActionCard, DocTable,
-  Yes, No, Locked, Unlimited, Steps, ProBadge, Badge,
+  Yes, No, Locked, Unlimited, Steps, ProBadge, Badge, Callout, FlowDiagram,
 } from "../components/UI";
 import { HBars, VBars, Gauge } from "../components/Charts";
 import {
@@ -174,6 +174,11 @@ export const PlansContent = () => (
       الاشتراك السنوي موفّر دائماً: PRO السنوي = $70 (يعادل $5.83 شهرياً) وMAX
       السنوي = $140 (يعادل $11.66 شهرياً) — شهران مجاناً مقابل الالتزام.
     </InfoBox>
+    <Callout type="important" title="الترقية لا تحذف شيئاً أبداً">
+      خفّق مطلق: الترقية بين الباقات تضيف حدوداً ورصيداً ولا تمس أي بيانات —
+      لوحاتك، تذاكرك، وإعداداتك تبقى كما هي. والهبوط آمن بنفس القدر: لا حذف
+      ولا انقطاع، فقط تُقفل المزايا الأعلى حتى تعود.
+    </Callout>
   </div>
 );
 
@@ -223,6 +228,11 @@ export const LimitsContent = () => (
       والملاحظات — عدّاد كل نوع مستقل عن الآخر. لوحات طلباتك الثلاث في PRO لا
       تستهلك من حصة تذاكرك الثلاث.
     </InfoBox>
+    <Callout type="warning" title="زر الإنشاء يُغلق عند بلوغ الحد">
+      لا يظهر خطأ ولا انهيار — عند وصولك للحد الأقصى تعطل ببساطة باب الإنشاء
+      مع رسالة توضح السبب وخياراتك: ارتقِ بالباقة أو احذف لوحة قائمة. هذا
+      سلوك مقصود من الخادم، وليس عطلاً في الواجهة.
+    </Callout>
 
     <SectionTitle>الأقفال المرتبطة بالباقة</SectionTitle>
     <Para>
@@ -396,6 +406,15 @@ export const ActivateContent = () => (
       إجمالي. إن رُفض الكود راجع: هل استُخدم على هذا السيرفر من قبل؟ هل انتهت
       صلاحيته؟ هل هو مخصص لباقة أعلَم من باقتك الحالية؟
     </InfoBox>
+    <FlowDiagram
+      title="مسار أي كود حتى التفعيل"
+      steps={[
+        { icon: Tag, title: "احصل على الكود", desc: "شراء أو هدية أو فعالية" },
+        { icon: CreditCard, title: "افتح العضوية", desc: "اختر السيرفر أولاً" },
+        { icon: ArrowRightLeft, title: "استبدل الكود", desc: "كما استلمته حرفياً" },
+        { icon: BadgeCheck, title: "تفعيل فوري", desc: "الباقة أو الرصيد" },
+      ]}
+    />
 
     <SectionTitle>الطريقة 3: كود الرصيد</SectionTitle>
     <Para>

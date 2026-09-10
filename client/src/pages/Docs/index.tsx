@@ -30,6 +30,7 @@ import {
 import { CONTENT } from "./content";
 import { DocsUIProvider } from "./components/UI";
 import { SearchPalette } from "./components/SearchPalette";
+import { SelectionToolbar } from "./components/SelectionToolbar";
 
 /* ── Drox Docs — Mintlify-style rebuild ──────────────────────────────
    Top navbar with ⌘K palette + theme toggle · collapsible sidebar groups ·
@@ -292,7 +293,7 @@ export default function DocsPage() {
               <img
                 src={droxLogo}
                 alt="Drox"
-                className="w-7 h-7 rounded-lg object-cover"
+                className="w-10 h-10 object-contain"
               />
               <span
                 className="font-bold text-[15px] tracking-tight"
@@ -411,7 +412,7 @@ export default function DocsPage() {
                 }}
               >
                 <div className="flex items-center justify-between mb-5 px-2">
-                  <img src={droxLogo} alt="Drox" className="w-7 h-7 rounded-lg object-cover" />
+                  <img src={droxLogo} alt="Drox" className="w-9 h-9 object-contain" />
                   <button
                     onClick={() => setMobileMenuOpen(false)}
                     className="w-8 h-8 rounded-lg flex items-center justify-center"
@@ -604,6 +605,9 @@ export default function DocsPage() {
         isAr={isAr}
         isDark={isDark}
       />
+
+      {/* select text → copy / send to AI */}
+      <SelectionToolbar isAr={isAr} dark={isDark} />
     </div>
   );
 }

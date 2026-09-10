@@ -46,10 +46,10 @@
 /* ── Brand mark / Drox Logo ── */
 .orbit-brand-mark {
   position: absolute;
-  top: 2.141745dvh;
+  top: 1.6dvh;
   left: 3.854167vw;
-  width: clamp(38px, min(3.8vw, 5.5dvh), 58px);
-  height: clamp(38px, min(3.8vw, 5.5dvh), 58px);
+  width: clamp(44px, min(4.4vw, 6.4dvh), 66px);
+  height: clamp(44px, min(4.4vw, 6.4dvh), 66px);
   z-index: 4;
   display: flex;
   align-items: center;
@@ -66,8 +66,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 12px rgba(253, 134, 219, 0.25));
-  border-radius: 12px;
 }
 
 /* ── Primary nav ── */
@@ -222,102 +220,14 @@
 }
 
 /* ── Logged-in User Profile Pill (Image 2 style) ── */
-.orbit-user-pill {
-  height: clamp(36px, 4.439252dvh, 50px);
-  border-radius: 999px;
-  background: rgba(30, 32, 50, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 4px 14px 4px 6px;
-  cursor: pointer;
-  border: none;
-  outline: 1px solid rgba(255, 255, 255, 0.16);
-  transition: all 0.2s ease;
-  user-select: none;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-}
 
-.orbit-user-pill:hover {
-  background: rgba(45, 48, 75, 0.9);
-  outline-color: rgba(255, 255, 255, 0.3);
-  transform: scale(1.02);
-}
 
-.orbit-user-avatar {
-  width: clamp(26px, 3.2dvh, 34px);
-  height: clamp(26px, 3.2dvh, 34px);
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
-}
 
-.orbit-user-name {
-  font-family: "Orbit Sans", Arial, Helvetica, sans-serif;
-  font-size: clamp(12px, min(1.05vw, 1.7dvh), 15px);
-  font-weight: 600;
-  color: #ffffff;
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-.orbit-user-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 180px;
-  background: rgba(18, 18, 22, 0.96);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-  z-index: 50;
-  animation: orb-quiet 0.2s ease;
-}
 
-.orbit-user-item {
-  padding: 9px 13px;
-  border-radius: 8px;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: all 0.15s ease;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  font-family: inherit;
-  width: 100%;
-  text-align: left;
-}
 
-.orbit-user-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-}
 
-.orbit-user-item--logout {
-  color: #ef4444;
-}
 
-.orbit-user-item--logout:hover {
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
-}
 
 .orbit-nav-dropdown-wrapper {
   position: relative;
@@ -683,15 +593,6 @@
     height: 40px;
     font-size: 13px;
     padding: 0 16px;
-  }
-
-  .orbit-user-pill {
-    height: 40px;
-    padding: 4px 10px 4px 5px;
-  }
-
-  .orbit-user-name {
-    display: none;
   }
 
   .orbit-brand-mark {

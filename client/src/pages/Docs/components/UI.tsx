@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useState } from "react";
-import { ChevronDown } from "lucide-react"; // micro-affordance only (dashboard precedent)
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"; // micro-affordances only (dashboard precedent)
 import {
   Info, AlertTriangle, Flame, Copy, CheckCircle2, CheckCircle, XCircle,
-  Lock, InfinityIcon,
+  Lock, InfinityIcon, Sparkles, ClipboardList, AlertOctagon,
 } from "@/components/ui/glass-icons";
 import { ORANGE, DARK, GRAY_CARD, DARK_CARD } from "../constants";
 
@@ -151,8 +151,69 @@ export function CodeBlock({
   );
 }
 
-/* Mintlify admonitions — strictly achromatic: neutral canvas, glass glyph,
-   the tone comes from the icon + title, never from color. */
+/* ── Colored callouts (Mintlify admonitions + functional color) ─────
+   The docs stay achromatic; callouts earn color only where the meaning
+   demands it: info/note/tip/warning/danger/important. */
+type CalloutType = "info" | "note" | "tip" | "warning" | "danger" | "important";
+
+const CALLOUT_TONES: Record<CalloutType, { c: string }> = {
+  info: { c: "#3B82F6" },      // blue  — معلومة
+  note: { c: "#94A3B8" },      // slate — ملاحظة
+  tip: { c: "#22C55E" },       // green — نصيحة
+  warning: { c: "#F59E0B" },   // amber — تحذير
+  danger: { c: "#EF4444" },    // red   — خطر
+  important: { c: "#8B5CF6" }, // violet — مهم
+};
+
+export function Callout({
+  type = "info",
+  title,
+  children,
+}: {
+  type?: CalloutType;
+  title?: string;
+  children: any;
+}) {
+  const { isAr } = useDocsUI();
+  const defaults: Record<CalloutType, { icon: any; t: string }> = {
+    info: { icon: Info, t: isAr ? "معلومة" : "Note" },
+    note: { icon: ClipboardList, t: isAr ? "ملاحظة" : "Note" },
+    tip: { icon: Flame, t: isAr ? "نصيحة" : "Tip" },
+    warning: { icon: AlertTriangle, t: isAr ? "تحذير" : "Warning" },
+    danger: { icon: AlertOctagon, t: isAr ? "خطر" : "Danger" },
+    important: { icon: Sparkles, t: isAr ? "مهم" : "Important" },
+  };
+  const tone = CALLOUT_TONES[type] || CALLOUT_TONES.info;
+  const def = defaults[type] || defaults.info;
+  const Icon = def.icon;
+  const hex = tone.c;
+  const rgb = `${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)}`;
+  return (
+    <div
+      className="rounded-xl p-4 my-5 flex gap-3"
+      style={{
+        background: `rgba(${rgb},0.08)`,
+        border: `1px solid rgba(${rgb},0.28)`,
+        borderInlineStartWidth: 3,
+        borderInlineStartColor: hex,
+      }}
+    >
+      <Icon
+        className="w-[18px] h-[18px] flex-shrink-0 mt-0.5"
+        style={{ color: hex }}
+      />
+      <div className="text-sm leading-relaxed min-w-0">
+        <p className="font-bold mb-1" style={{ color: hex }}>
+          {title || def.t}
+        </p>
+        <div style={{ color: "var(--docs-sub)" }}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/* Legacy InfoBox — kept for compatibility, now routed through the colored
+   Callout so every admonition in the docs carries its functional color. */
 export function InfoBox({
   type = "info",
   children,
@@ -160,34 +221,8 @@ export function InfoBox({
   type?: "info" | "warn" | "tip";
   children: any;
 }) {
-  const { isAr } = useDocsUI();
-  const styles = {
-    info: { icon: Info, title: isAr ? "معلومة" : "Note", border: "var(--docs-border)" },
-    warn: { icon: AlertTriangle, title: isAr ? "تنبيه" : "Warning", border: "var(--docs-border)" },
-    tip: { icon: Flame, title: isAr ? "نصيحة" : "Tip", border: "var(--docs-border)" },
-  }[type] || { icon: Info, title: isAr ? "معلومة" : "Note", border: "var(--docs-border)" };
-  const Icon = styles.icon;
-  return (
-    <div
-      className="rounded-xl p-4 my-5 flex gap-3"
-      style={{
-        background: "var(--docs-card)",
-        border: `1px solid ${styles.border}`,
-        borderInlineStartWidth: 3,
-      }}
-    >
-      <Icon
-        className="w-[18px] h-[18px] flex-shrink-0 mt-0.5"
-        style={{ color: "var(--docs-accent)" }}
-      />
-      <div className="text-sm leading-relaxed min-w-0">
-        <p className="font-semibold mb-1" style={{ color: "var(--docs-text)" }}>
-          {styles.title}
-        </p>
-        <div style={{ color: "var(--docs-sub)" }}>{children}</div>
-      </div>
-    </div>
-  );
+  const mapped = type === "warn" ? "warning" : type === "tip" ? "tip" : "info";
+  return <Callout type={mapped as CalloutType}>{children}</Callout>;
 }
 
 /* h2 with a stable id + data marker — the docs shell queries these to
@@ -509,6 +544,199 @@ export function CtaStrip({
         {label}
       </a>
     </div>
+  );
+}
+
+/* ── Flow diagram — how a mechanism works, node by node ───────────
+   RTL-aware: in Arabic the flow runs right→left with ◀ arrows. */
+export function FlowDiagram({
+  steps,
+  title,
+}: {
+  steps: { icon?: any; title: string; desc?: string }[];
+  title?: string;
+}) {
+  const { isAr } = useDocsUI();
+  const Arrow = isAr ? ChevronLeft : ChevronRight;
+  return (
+    <div className="my-6">
+      {title && (
+        <p className="text-[13px] font-bold mb-3" style={{ color: DARK }}>
+          {title}
+        </p>
+      )}
+      <div
+        className="rounded-2xl p-4 sm:p-5 border"
+        style={{ background: "var(--docs-card)", borderColor: "var(--docs-border)" }}
+      >
+        <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1">
+          {steps.map((s, i) => {
+            const Icon = s.icon;
+            return (
+              <React.Fragment key={i}>
+                {i > 0 && (
+                  <div className="flex items-center flex-shrink-0">
+                    <Arrow className="w-4 h-4" style={{ color: "var(--docs-sub)" }} />
+                  </div>
+                )}
+                <div
+                  className="flex flex-col items-center text-center gap-2 rounded-xl px-3 py-3.5 min-w-[112px] flex-1 border"
+                  style={{
+                    background: "var(--docs-accent-soft)",
+                    borderColor: "var(--docs-border)",
+                  }}
+                >
+                  {Icon && <Icon className="w-5 h-5" style={{ color: "var(--docs-accent)" }} />}
+                  <div className="min-w-0">
+                    <p className="text-[12px] font-bold leading-snug" style={{ color: DARK }}>
+                      {s.title}
+                    </p>
+                    {s.desc && (
+                      <p className="text-[10.5px] leading-snug mt-1" style={{ color: "var(--docs-sub)" }}>
+                        {s.desc}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Demo select — shows what a dashboard dropdown looks like ───── */
+export function DemoSelect({
+  label,
+  options,
+  value,
+}: {
+  label?: string;
+  options: { label: string; hint?: string; locked?: boolean; selected?: boolean }[];
+  value?: string;
+}) {
+  return (
+    <div className="my-5">
+      {label && (
+        <p className="text-[12px] font-bold mb-2" style={{ color: "var(--docs-sub)" }}>
+          {label}
+        </p>
+      )}
+      <div
+        className="rounded-xl border overflow-hidden"
+        style={{ background: "var(--docs-card)", borderColor: "var(--docs-border)" }}
+      >
+        {/* closed trigger */}
+        <div
+          className="flex items-center justify-between px-3.5 py-2.5"
+          style={{ borderBottom: "1px solid var(--docs-border)" }}
+        >
+          <span className="text-[13px] font-semibold" style={{ color: DARK }}>
+            {value || options.find((o) => o.selected)?.label || options[0]?.label}
+          </span>
+          <ChevronDown className="w-4 h-4" style={{ color: "var(--docs-sub)" }} />
+        </div>
+        {/* open listbox */}
+        <div className="p-1.5">
+          {options.map((o, i) => (
+            <div
+              key={i}
+              className="flex items-center justify-between gap-2 rounded-lg px-3 py-2"
+              style={{
+                background: o.selected ? "var(--docs-accent-soft)" : "transparent",
+                opacity: o.locked ? 0.55 : 1,
+              }}
+            >
+              <span
+                className="text-[12.5px]"
+                style={{
+                  color: o.selected ? "var(--docs-accent)" : "var(--docs-text)",
+                  fontWeight: o.selected ? 700 : 400,
+                }}
+              >
+                {o.label}
+              </span>
+              <span className="flex items-center gap-1.5">
+                {o.hint && (
+                  <span className="text-[10.5px]" style={{ color: "var(--docs-sub)" }}>
+                    {o.hint}
+                  </span>
+                )}
+                {o.locked && <Lock className="w-3.5 h-3.5" style={{ color: "var(--docs-sub)" }} />}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Demo buttons — the three button moods used across the dashboard */
+export function DemoButtons({
+  items = [],
+}: {
+  items?: { label: string; kind?: "primary" | "secondary" | "danger" }[];
+}) {
+  const defaults = items.length
+    ? items
+    : [
+        { label: "حفظ التغييرات", kind: "primary" as const },
+        { label: "إلغاء", kind: "secondary" as const },
+        { label: "حذف", kind: "danger" as const },
+      ];
+  return (
+    <div className="my-5 flex flex-wrap items-center gap-2.5 rounded-2xl border p-4" style={{ background: "var(--docs-card)", borderColor: "var(--docs-border)" }}>
+      {defaults.map((b, i) => (
+        <span
+          key={i}
+          className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[12.5px] font-bold"
+          style={{
+            background:
+              b.kind === "primary"
+                ? "var(--docs-accent)"
+                : b.kind === "danger"
+                  ? "rgba(239,68,68,0.12)"
+                  : "transparent",
+            color:
+              b.kind === "primary"
+                ? "var(--docs-accent-contrast)"
+                : b.kind === "danger"
+                  ? "#EF4444"
+                  : "var(--docs-text)",
+            border:
+              b.kind === "primary"
+                ? "1px solid transparent"
+                : b.kind === "danger"
+                  ? "1px solid rgba(239,68,68,0.4)"
+                  : "1px solid var(--docs-border)",
+          }}
+        >
+          {b.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* ── DocImage — framed screenshot with caption (for upcoming imagery) ── */
+export function DocImage({ src, alt, caption }: { src: string; alt: string; caption?: string }) {
+  return (
+    <figure className="my-6">
+      <div
+        className="rounded-xl border overflow-hidden"
+        style={{ background: "var(--docs-card)", borderColor: "var(--docs-border)" }}
+      >
+        <img src={src} alt={alt} className="w-full h-auto block" loading="lazy" />
+      </div>
+      {caption && (
+        <figcaption className="text-center text-[12px] mt-2" style={{ color: "var(--docs-sub)" }}>
+          {caption}
+        </figcaption>
+      )}
+    </figure>
   );
 }
 

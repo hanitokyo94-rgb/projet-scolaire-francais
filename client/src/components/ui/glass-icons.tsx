@@ -187,6 +187,7 @@ export const UserX = make("users");
 export const Users = make("users");
 export const Video = make("video");
 export const VideoIcon = make("video");
+export const Wallet = make("wallet-content");
 export const Volume2 = make("headphones");
 export const Vote = make("thumbs-up");
 export const Wifi = make("connect");
