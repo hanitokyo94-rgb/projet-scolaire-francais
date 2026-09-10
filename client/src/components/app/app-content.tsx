@@ -56,19 +56,10 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
   const agentChatTitle = agentChatId
     ? getAgentChat(agentChatId)?.title ?? null
     : null;
-  // The agent-chat page scrolls inside its own transcript container, not
-  // <main>, so it reports its up/down state through a window event. The
-  // header glass then behaves exactly like every other dashboard page:
-  // fully transparent at rest, soft glass while scrolling down.
-  const [agentScrollingDown, setAgentScrollingDown] = useState(false);
-  useEffect(() => {
-    const handler = (e: Event) =>
-      setAgentScrollingDown(!!(e as CustomEvent).detail?.down);
-    window.addEventListener("agent-chat-scroll", handler as EventListener);
-    return () =>
-      window.removeEventListener("agent-chat-scroll", handler as EventListener);
-  }, []);
-  const headerGlassDown = isAgentChat ? agentScrollingDown : scrollingDown;
+  // The agent-chat page keeps the dashboard header FULLY transparent at all
+  // times (per user: no glass, no gray fill — the old transcript-scroll glass
+  // event was removed). Every other page keeps the dashboard scroll glass.
+  const headerGlassDown = isAgentChat ? false : scrollingDown;
   const handleAgentDelete = () => {
     if (!agentChatId) return;
     deleteAgentChat(agentChatId);

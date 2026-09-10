@@ -19,6 +19,14 @@ const ADMIN_IDS: ReadonlySet<string> = new Set(
     .filter(Boolean)
 );
 
+/* Dynamic admin allowlist (runtime-managed by the Admin Agent).
+   The env list above can never be mutated while the process lives, so
+   "add/remove admin-panel user" operates on this in-memory set that is
+   hydrated from Postgres (cloud_json_documents: admin_panel_access) at boot
+   and mutated by the agent tools. Env admins always outrank dynamic ones:
+   a dynamic removal never strips an env admin. */
+const DYNAMIC_ADMIN_IDS: Set<string> = new Set();
+
 if (ADMIN_IDS.size === 0) {
   console.warn(
     "[AdminGuard] ⚠️  ADMIN_DISCORD_IDS is empty – no one has global admin access!"
@@ -32,7 +40,30 @@ if (ADMIN_IDS.size === 0) {
 /** Returns true if the given Discord user ID is a registered global admin. */
 export function isGlobalAdmin(discordId: string | undefined): boolean {
   if (!discordId) return false;
-  return ADMIN_IDS.has(discordId);
+  return ADMIN_IDS.has(discordId) || DYNAMIC_ADMIN_IDS.has(discordId);
+}
+
+/** Register a runtime-granted admin (survives only until process restart unless persisted by the caller). */
+export function addDynamicAdmin(discordId: string): void {
+  const id = String(discordId ?? "").trim();
+  if (id) DYNAMIC_ADMIN_IDS.add(id);
+}
+
+/** Revoke a runtime-granted admin. Env-listed admins are never removable. */
+export function removeDynamicAdmin(discordId: string): boolean {
+  const id = String(discordId ?? "").trim();
+  if (ADMIN_IDS.has(id)) return false;
+  return DYNAMIC_ADMIN_IDS.delete(id);
+}
+
+/** Env-immutable admin IDs (owner-level; cannot be removed at runtime). */
+export function getEnvAdminIds(): string[] {
+  return [...ADMIN_IDS];
+}
+
+/** Runtime-granted admin IDs (added by the Admin Agent, persisted in Postgres). */
+export function getDynamicAdminIds(): string[] {
+  return [...DYNAMIC_ADMIN_IDS];
 }
 
 /**

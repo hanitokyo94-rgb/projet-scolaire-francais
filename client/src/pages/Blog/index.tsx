@@ -19,6 +19,7 @@ type Post = {
   read: string;
   author: string;
   featured?: boolean;
+  image?: string;
 };
 
 const POSTS: Post[] = [
@@ -193,6 +194,14 @@ export default function BlogPage() {
 
         {/* featured (latest) post */}
         <article className="mt-14">
+          {featured.image && (
+            <img
+              src={featured.image}
+              alt={featured.title}
+              className="mb-6 aspect-[21/9] w-full rounded-lg border border-border object-cover"
+              loading="lazy"
+            />
+          )}
           <h2 className="text-2xl font-bold leading-snug tracking-tight md:text-3xl">
             <a href="#" onClick={noop} className="hover:underline">
               {featured.title}
@@ -206,6 +215,14 @@ export default function BlogPage() {
         <ul className="mt-12">
           {rest.map((post) => (
             <li key={post.id} className="border-t border-border py-8">
+              {post.image && (
+                <img
+                  src={post.image}
+                  alt={post.title}
+                  className="mb-5 aspect-[21/9] w-full rounded-lg border border-border object-cover"
+                  loading="lazy"
+                />
+              )}
               <h3 className="text-lg font-semibold leading-snug">
                 <a href="#" onClick={noop} className="hover:underline">
                   {post.title}

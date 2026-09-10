@@ -50,6 +50,7 @@ interface AgentArticle {
   title: string;
   content: string;
   updatedAt: string;
+  image?: string;
 }
 
 /* Markdown-lite renderer for agent articles: #/## headings, "-" bullets,
@@ -98,6 +99,15 @@ function AgentArticleBody({ article }: { article: AgentArticle }) {
   let h2Count = 0;
   return (
     <div className="space-y-4">
+      {article.image && (
+        <img
+          src={article.image}
+          alt={article.title}
+          className="mb-2 aspect-[21/9] w-full rounded-lg object-cover"
+          style={{ border: "1px solid var(--docs-border)" }}
+          loading="lazy"
+        />
+      )}
       {blocks.map((block, i) => {
         const lines = block.split("\n");
         const first = lines[0].trim();

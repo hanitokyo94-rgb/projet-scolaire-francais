@@ -514,14 +514,181 @@ textarea.ap-input {
    dark scope. The AiPromptInput portal menus ([data-ai-portal] wrappers
    rendered at document.body) inherit the same tokens naturally. */
 
-/* ── Agent chat: bare composer frame ──────────────────────────────────
-   The AiPromptInput frame floats above the transcript layer with NO
-   background / border / shadow. framer-motion writes box-shadow inline,
-   so !important is required to keep the frame clean in every state. */
+/* ── Agent chat: composer frame ───────────────────────────────────────
+   The AiPromptInput frame floats above the transcript layer. Per user:
+   the fill lives INSIDE the rounded frame (bg-popover from the component
+   itself is allowed through), while everything OUTSIDE the frame stays
+   transparent — no page-colored strip, no fade behind it. framer-motion
+   writes box-shadow inline, so !important is still required there. */
 .agent-composer-bare [data-slot="ai-prompt-input"] {
-  background: transparent !important;
-  border: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* ── ImageGeneration (ai-elements "image") ────────────────────────────
+   Morphing canvas + breathing glow/dots while an image is generated. */
+
+@keyframes ig-morph {
+  0% {
+    -webkit-mask-size: 52% 46%, 40% 40%;
+    mask-size: 52% 46%, 40% 40%;
+    -webkit-mask-position: 16% 20%, 30% 32%;
+    mask-position: 16% 20%, 30% 32%;
+  }
+  25% {
+    -webkit-mask-size: 46% 58%, 44% 38%;
+    mask-size: 46% 58%, 44% 38%;
+    -webkit-mask-position: 84% 16%, 66% 30%;
+    mask-position: 84% 16%, 66% 30%;
+  }
+  50% {
+    -webkit-mask-size: 60% 44%, 38% 46%;
+    mask-size: 60% 44%, 38% 46%;
+    -webkit-mask-position: 82% 84%, 62% 68%;
+    mask-position: 82% 84%, 62% 68%;
+  }
+  75% {
+    -webkit-mask-size: 48% 54%, 46% 40%;
+    mask-size: 48% 54%, 46% 40%;
+    -webkit-mask-position: 14% 82%, 34% 66%;
+    mask-position: 14% 82%, 34% 66%;
+  }
+  100% {
+    -webkit-mask-size: 52% 46%, 40% 40%;
+    mask-size: 52% 46%, 40% 40%;
+    -webkit-mask-position: 16% 20%, 30% 32%;
+    mask-position: 16% 20%, 30% 32%;
+  }
+}
+
+@keyframes ig-breathe {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ig-shine {
+  0%, 18% {
+    background-position: 100% 0;
+  }
+  82%, 100% {
+    background-position: 0% 0;
+  }
+}
+
+.igWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+}
+
+.igCanvas {
+  position: relative;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--ap-surface-hover, hsl(0 0% 96%));
+  border: 1px solid var(--ap-border, hsl(0 0% 88%));
+}
+
+/* The morphing paint layer: two soft blobs revealed through moving masks */
+.igCanvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 60% at 30% 35%, hsl(262 83% 66% / 0.85), transparent 70%),
+    radial-gradient(55% 55% at 70% 68%, hsl(217 91% 60% / 0.8), transparent 72%);
+  -webkit-mask-image:
+    radial-gradient(closest-side, #000 98%, transparent),
+    radial-gradient(closest-side, #000 98%, transparent);
+  mask-image:
+    radial-gradient(closest-side, #000 98%, transparent),
+    radial-gradient(closest-side, #000 98%, transparent);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: ig-morph 6.5s ease-in-out infinite;
+}
+
+.igGlow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 18px 2px hsl(262 83% 66% / 0.35);
+  animation: ig-breathe 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.igDots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  animation: ig-breathe 1.6s ease-in-out infinite;
+}
+
+.igDots::before,
+.igDots::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: hsl(0 0% 100% / 0.95);
+  box-shadow: 0 0 6px hsl(0 0% 100% / 0.6);
+}
+
+.igDots::before {
+  margin-right: 7px;
+}
+
+.igRes {
+  position: absolute;
+  bottom: 3px;
+  inset-inline-start: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 7.5px;
+  letter-spacing: 0.02em;
+  color: hsl(0 0% 100% / 0.9);
+  text-shadow: 0 1px 2px hsl(0 0% 0% / 0.35);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.igMeta {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.igLabel {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ap-text, hsl(0 0% 9%));
+  background: linear-gradient(90deg, currentColor 40%, hsl(262 83% 70% / 0.9) 50%, currentColor 60%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: ig-shine 2.8s linear infinite;
+  width: fit-content;
+}
+
+.igPrompt {
+  font-size: 11px;
+  color: var(--ap-muted, hsl(0 0% 50%));
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

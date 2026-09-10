@@ -10,25 +10,62 @@ import { useEffect, useState } from "react";
 
 export type AgentStep = {
   fn: string;
-  label: string;
+  /** Human-readable Arabic sentence describing what actually happened. */
+  text: string;
   status: "done" | "error";
   error?: string;
-  /** Compact sanitized JSON of the tool arguments (from the backend). */
-  args?: string;
-  /** Compact JSON of the tool result (from the backend). */
-  result?: string;
 };
 
-/** Site mutation performed by the agent — mirrors server AdminAgentChange. */
+/** One disambiguation candidate (guild or user) shown for admin pick. */
+export type AgentCandidateItem = {
+  type: "guild" | "user";
+  id: string;
+  name: string;
+  iconUrl?: string;
+  avatarUrl?: string;
+  username?: string;
+  meta?: string;
+};
+
+/** Site mutation / result performed by the agent — mirrors server AdminAgentChange. */
 export type AgentChange = {
-  kind: "blog" | "doc" | "plan" | "topup" | "discount" | "billing";
-  action: "add" | "update" | "delete";
+  kind:
+    | "blog"
+    | "doc"
+    | "plan"
+    | "topup"
+    | "discount"
+    | "billing"
+    | "image"
+    | "guild"
+    | "user"
+    | "subscription"
+    | "admin"
+    | "candidates";
+  action: "add" | "update" | "delete" | "info";
   id?: string;
   slug?: string;
   title: string;
+  /** Real page on the site where this change is visible (blog/docs only). */
   viewUrl?: string;
-  payload?: unknown;
-  before?: unknown;
+  /** Generated image (kind === "image"). */
+  imageUrl?: string;
+  prompt?: string;
+  size?: string;
+  /** Guild icon (kind === "guild"). */
+  iconUrl?: string;
+  /** Member count (kind === "guild"). */
+  memberCount?: number;
+  /** User avatar (kind === "user"). */
+  avatarUrl?: string;
+  /** Discord @username (kind === "user"). */
+  username?: string;
+  /** Copyable subscription code (kind === "subscription"). */
+  code?: string;
+  /** Candidate list (kind === "candidates"). */
+  items?: AgentCandidateItem[];
+  /** Human-readable Arabic lines describing exactly what changed. */
+  lines?: string[];
 };
 
 export type AgentTurn =

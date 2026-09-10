@@ -1,4 +1,6 @@
 import type { Express } from "express";
+import fs from "node:fs";
+import path from "node:path";
 import { siteContentService } from "../services/site-content.service.js";
 
 /* Public endpoints feeding the /blog and /docs pages with agent-managed
@@ -21,5 +23,21 @@ export function registerContentRoutes(app: Express): void {
     } catch (err: any) {
       res.status(500).json({ error: err?.message || "Failed to load docs articles" });
     }
+  });
+
+  /* Generated images (base64 results saved by the admin agent's
+     generate_image tool are written to server/data/generated-images). */
+  app.get("/api/generated-images/:file", (req, res) => {
+    const file = String(req.params.file || "");
+    if (!/^[a-zA-Z0-9._-]+$/.test(file) || !file.endsWith(".png")) {
+      return res.status(400).json({ error: "Invalid file name" });
+    }
+    const fp = path.join(process.cwd(), "server", "data", "generated-images", file);
+    if (!fs.existsSync(fp)) {
+      return res.status(404).json({ error: "Not found" });
+    }
+    res.setHeader("Content-Type", "image/png");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.sendFile(fp);
   });
 }
