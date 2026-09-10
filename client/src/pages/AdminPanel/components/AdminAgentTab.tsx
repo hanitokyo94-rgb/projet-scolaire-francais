@@ -103,7 +103,8 @@ function renderInlineMd(text: string): ReactNode[] {
 /**
  * Markdown-lite block renderer for agent replies (live + persisted):
  * "### عنوان" → bold heading line, "* نص" / "- نص" → bullet line,
- * everything else stays a plain line with inline **bold** support.
+ * "1. نص" / "1) نص" → numbered line, everything else stays a plain line
+ * with inline **bold** support.
  */
 function renderReply(text: string): ReactNode {
   const lines = text.split("\n");
@@ -112,10 +113,21 @@ function renderReply(text: string): ReactNode {
       {lines.map((raw, i) => {
         const heading = raw.match(/^\s*#{1,6}\s+(.*)$/);
         const bullet = raw.match(/^\s*[*-]\s+(.*)$/);
+        const ordered = raw.match(/^\s*(\d{1,3})[.)]\s+(.*)$/);
         if (heading) {
           return (
             <span key={i} className="mt-1 block font-semibold text-foreground">
               {renderInlineMd(heading[1])}
+            </span>
+          );
+        }
+        if (ordered) {
+          return (
+            <span key={i} className="flex items-start gap-2">
+              <span className="mt-px min-w-[1.2em] shrink-0 text-end font-medium text-muted-foreground">
+                {ordered[1]}.
+              </span>
+              <span className="min-w-0 flex-1">{renderInlineMd(ordered[2])}</span>
             </span>
           );
         }
@@ -579,13 +591,22 @@ function AgentTurnBubble({ turn, onPick }: { turn: AgentTurn; onPick: (command: 
 /* ── LIVE broadcast: the agent's activity streamed as it happens ────────
    The user watches the agent think, execute every tool (spinner → check)
    and write its answer token-by-token — like a live broadcast — instead of
-   waiting for one final response. Persisted afterwards as a normal turn. */
+   waiting for one final response. Persisted afterwards as a normal turn.
+
+   The live turn is an ORDERED list of items (ChatGPT-style flow): every
+   token the model writes BEFORE calling a tool stays visible as its own
+   text block above the tool card — a new thinking round never erases what
+   was already streamed, it just closes the block so the next tokens open
+   a fresh one. */
+type LiveItem =
+  | { kind: "text"; text: string; open: boolean }
+  | { kind: "step"; idx: number; step: AgentStep & { prompt?: string } }
+  | { kind: "change"; change: AgentChange }
+  | { kind: "editor"; editor: LiveEditor };
+
 type LiveTurn = {
   thinking: boolean;
-  text: string;
-  steps: (AgentStep & { prompt?: string })[];
-  changes: AgentChange[];
-  editor: LiveEditor | null;
+  items: LiveItem[];
 };
 
 type LiveEditor = {
@@ -684,8 +705,22 @@ function LiveAgentTurn({
   live: LiveTurn;
   onPick: (command: string) => void;
 }) {
-  const hasText = live.text.length > 0;
-  const igStep = live.steps.find((s) => s.status === "running" && s.fn === "generate_image");
+  const items = live.items;
+  const last = items[items.length - 1];
+  const igEntry = items.find(
+    (i) => i.kind === "step" && i.step.status === "running" && i.step.fn === "generate_image",
+  );
+  const igStep = igEntry?.kind === "step" ? igEntry.step : undefined;
+
+  /* Consecutive step items collapse into one compact box; text / editor /
+     change blocks break the group — everything stays in true event order
+     (text → tools → text), exactly like ChatGPT renders tool use. */
+  const groups: LiveItem[][] = [];
+  for (const it of items) {
+    const g = groups[groups.length - 1];
+    if (it.kind === "step" && g && g[0]?.kind === "step") g.push(it);
+    else groups.push([it]);
+  }
 
   return (
     <div className="flex w-full justify-start gap-3">
@@ -697,62 +732,84 @@ function LiveAgentTurn({
         draggable={false}
       />
       <div className="min-w-0 w-full space-y-3">
-        {live.steps.length > 0 && (
-          <div className="space-y-0.5 rounded-xl bg-muted/40 px-3 py-2">
-            {live.steps.map((s, j) => (
-              <TaskItem
-                key={j}
-                status={s.status === "done" ? "completed" : s.status === "error" ? "error" : "pending"}
-              >
-                <span dir="auto" className={s.status === "running" ? "text-foreground/90" : undefined}>
-                  {s.status === "error" ? s.error || "فشل التنفيذ" : s.text || s.fn}
-                </span>
-              </TaskItem>
-            ))}
-          </div>
-        )}
+        {groups.map((g, gi) => {
+          const head = g[0];
+          if (!head) return null;
 
-        {live.editor && (
-          <LiveEditorCard editor={live.editor} />
-        )}
+          if (head.kind === "step") {
+            return (
+              <div key={gi} className="space-y-0.5 rounded-xl bg-muted/40 px-3 py-2">
+                {g.map((it, j) =>
+                  it.kind === "step" ? (
+                    <TaskItem
+                      key={j}
+                      status={
+                        it.step.status === "done"
+                          ? "completed"
+                          : it.step.status === "error"
+                            ? "error"
+                            : "pending"
+                      }
+                    >
+                      <span dir="auto" className={it.step.status === "running" ? "text-foreground/90" : undefined}>
+                        {it.step.status === "error" ? it.step.error || "فشل التنفيذ" : it.step.text || it.step.fn}
+                      </span>
+                    </TaskItem>
+                  ) : null,
+                )}
+              </div>
+            );
+          }
 
-        {live.changes.length > 0 && (
-          <div className="space-y-2">
-            {live.changes.map((c, j) =>
-              c.kind === "image" ? (
-                <AgentImageCard key={j} change={c} />
-              ) : c.kind === "candidates" ? (
-                <AgentCandidatesCard key={j} change={c} onPick={onPick} />
-              ) : c.viewUrl ? (
-                <AgentPreviewCard key={j} change={c} />
-              ) : c.kind === "guild" || c.kind === "user" ? (
-                <AgentEntityCard key={j} change={c} />
-              ) : (
-                <AgentChangesCard key={j} change={c} />
-              ),
-            )}
-          </div>
-        )}
+          if (head.kind === "editor") {
+            return <LiveEditorCard key={gi} editor={head.editor} />;
+          }
 
-        {igStep ? (
+          if (head.kind === "change") {
+            const c = head.change;
+            return (
+              <div key={gi} className="space-y-2">
+                {c.kind === "image" ? (
+                  <AgentImageCard change={c} />
+                ) : c.kind === "candidates" ? (
+                  <AgentCandidatesCard change={c} onPick={onPick} />
+                ) : c.viewUrl ? (
+                  <AgentPreviewCard change={c} />
+                ) : c.kind === "guild" || c.kind === "user" ? (
+                  <AgentEntityCard change={c} />
+                ) : (
+                  <AgentChangesCard change={c} />
+                )}
+              </div>
+            );
+          }
+
+          /* text block — caret pulses only while THIS block is the one
+             currently receiving tokens */
+          const streaming = head.open && gi === groups.length - 1;
+          return (
+            <p key={gi} dir="auto" className="text-[14px] leading-relaxed text-foreground/90">
+              {renderReply(head.text)}
+              {streaming && (
+                <span
+                  aria-hidden
+                  className="ms-0.5 inline-block h-4 w-[2px] translate-y-[3px] animate-pulse rounded-full bg-foreground/70"
+                />
+              )}
+            </p>
+          );
+        })}
+
+        {igStep && (
           <div className="min-w-0 pt-1">
             <ImageGeneration
               prompt={igStep.prompt || igStep.text || "the user's image request"}
               resolution="1024 × 1024"
             />
           </div>
-        ) : hasText ? (
-          <p
-            dir="auto"
-            className="text-[14px] leading-relaxed text-foreground/90"
-          >
-            {renderReply(live.text)}
-            <span
-              aria-hidden
-              className="ms-0.5 inline-block h-4 w-[2px] translate-y-[3px] animate-pulse rounded-full bg-foreground/70"
-            />
-          </p>
-        ) : live.thinking ? (
+        )}
+
+        {live.thinking && !(last?.kind === "text" && last.open) && (
           <TextShimmer
             as="span"
             className="text-[14px] font-light tracking-tight"
@@ -760,7 +817,7 @@ function LiveAgentTurn({
           >
             الوكيل يفكر...
           </TextShimmer>
-        ) : null}
+        )}
       </div>
     </div>
   );
@@ -818,7 +875,22 @@ export function AdminAgentTab() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [turns.length, live?.steps.length, live?.text, live?.changes.length, live?.editor?.text]);
+  }, [turns.length, live?.items.length, live?.thinking]);
+
+  // Tail signature: changes on every streamed token / step flip so the
+  // transcript keeps following the broadcast as it grows.
+  const liveTail = (() => {
+    if (!live) return 0;
+    const lastIt = live.items[live.items.length - 1];
+    if (!lastIt) return live.thinking ? 1 : 0;
+    if (lastIt.kind === "text") return 10000 + lastIt.text.length;
+    if (lastIt.kind === "step") return 20000 + (lastIt.step.status === "running" ? 1 : 0);
+    return 30000;
+  })();
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [turns.length, live?.items.length, liveTail]);
 
   async function send(cmd?: string) {
     let command = (cmd ?? value).trim();
@@ -863,7 +935,7 @@ export function AdminAgentTab() {
       // ── LIVE: stream the agent's activity over SSE ──
       // A local mutable snapshot mirrors the React state so the error /
       // disconnect paths can persist what was already shown.
-      const snapshot: LiveTurn = { thinking: true, text: "", steps: [], changes: [], editor: null };
+      const snapshot: LiveTurn = { thinking: true, items: [] };
       const apply = (fn: (s: LiveTurn) => LiveTurn) => {
         Object.assign(snapshot, fn(snapshot));
         setLive({ ...snapshot });
@@ -914,67 +986,116 @@ export function AdminAgentTab() {
           }
 
           if (evt.type === "thinking") {
-            // New model round → clear the streamed text, back to thinking.
-            apply((s) => ({ ...s, thinking: true, text: "" }));
+            // New model round → close the open text block (it STAYS visible
+            // above what comes next, ChatGPT-style) and go back to thinking.
+            apply((s) => ({
+              ...s,
+              thinking: true,
+              items: s.items.map((it) => (it.kind === "text" && it.open ? { ...it, open: false } : it)),
+            }));
           } else if (evt.type === "reply_delta") {
-            apply((s) => ({ ...s, thinking: false, text: s.text + String(evt.delta ?? "") }));
+            // Token-by-token: append into the currently open text block, or
+            // open a fresh one after a tool round / thinking phase.
+            apply((s) => {
+              const items = [...s.items];
+              const lastIt = items[items.length - 1];
+              const delta = String(evt.delta ?? "");
+              if (lastIt && lastIt.kind === "text" && lastIt.open) {
+                items[items.length - 1] = { ...lastIt, text: lastIt.text + delta };
+                return { ...s, thinking: false, items };
+              }
+              items.push({ kind: "text", text: delta, open: true });
+              return { ...s, thinking: false, items };
+            });
           } else if (evt.type === "step_started") {
+            // A tool call arrives in the stream → show its live card
+            // (spinner + present-tense Arabic) exactly where it happens.
             const step = {
               fn: String(evt.fn ?? ""),
               text: String(evt.text ?? evt.fn ?? ""),
               status: "running" as const,
               ...(evt.prompt ? { prompt: String(evt.prompt) } : {}),
             };
-            apply((s) => ({ ...s, thinking: false, steps: [...s.steps, step] }));
+            apply((s) => ({
+              ...s,
+              thinking: false,
+              items: [
+                ...s.items.map((it) => (it.kind === "text" && it.open ? { ...it, open: false } : it)),
+                { kind: "step" as const, idx: Number(evt.index ?? s.items.filter((i) => i.kind === "step").length), step },
+              ],
+            }));
           } else if (evt.type === "step_done") {
             const idx = Number(evt.index);
             apply((s) => ({
               ...s,
-              steps: s.steps.map((st, i) =>
-                i === idx
+              items: s.items.map((it) =>
+                it.kind === "step" && it.idx === idx
                   ? {
-                      ...st,
-                      status: evt.status === "error" ? ("error" as const) : ("done" as const),
-                      text: typeof evt.text === "string" && evt.text ? evt.text : st.text,
-                      error: evt.error ? String(evt.error) : undefined,
+                      ...it,
+                      step: {
+                        ...it.step,
+                        status: evt.status === "error" ? ("error" as const) : ("done" as const),
+                        text: typeof evt.text === "string" && evt.text ? evt.text : it.step.text,
+                        error: evt.error ? String(evt.error) : undefined,
+                      },
                     }
-                  : st,
+                  : it,
               ),
             }));
           } else if (evt.type === "change") {
-            if (evt.change) apply((s) => ({ ...s, changes: [...s.changes, evt.change] }));
+            if (evt.change) {
+              apply((s) => ({ ...s, items: [...s.items, { kind: "change" as const, change: evt.change }] }));
+            }
           } else if (evt.type === "editor_open") {
             apply((s) => ({
               ...s,
-              editor: {
-                key: String(evt.key ?? ""),
-                kind: evt.kind === "blog" ? "blog" : "doc",
-                title: String(evt.title ?? "مستند"),
-                action: evt.action === "update" ? "update" : "add",
-                ...(evt.before ? { before: String(evt.before) } : {}),
-                text: "",
-                done: false,
-                finalLength: null,
-              },
+              items: [
+                ...s.items,
+                {
+                  kind: "editor" as const,
+                  editor: {
+                    key: String(evt.key ?? ""),
+                    kind: evt.kind === "blog" ? "blog" as const : "doc" as const,
+                    title: String(evt.title ?? "مستند"),
+                    action: evt.action === "update" ? "update" as const : "add" as const,
+                    ...(evt.before ? { before: String(evt.before) } : {}),
+                    text: "",
+                    done: false,
+                    finalLength: null,
+                  },
+                },
+              ],
             }));
           } else if (evt.type === "editor_delta") {
-            apply((s) =>
-              s.editor && s.editor.key === String(evt.key ?? "")
-                ? { ...s, editor: { ...s.editor, text: s.editor.text + String(evt.delta ?? "") } }
-                : s,
-            );
+            apply((s) => ({
+              ...s,
+              items: s.items.map((it) =>
+                it.kind === "editor" && it.editor.key === String(evt.key ?? "")
+                  ? { ...it, editor: { ...it.editor, text: it.editor.text + String(evt.delta ?? "") } }
+                  : it,
+              ),
+            }));
           } else if (evt.type === "editor_close") {
-            apply((s) =>
-              s.editor && s.editor.key === String(evt.key ?? "")
-                ? { ...s, editor: { ...s.editor, done: true, finalLength: Number(evt.finalLength ?? 0) } }
-                : s,
-            );
+            apply((s) => ({
+              ...s,
+              items: s.items.map((it) =>
+                it.kind === "editor" && it.editor.key === String(evt.key ?? "")
+                  ? { ...it, editor: { ...it.editor, done: true, finalLength: Number(evt.finalLength ?? 0) } }
+                  : it,
+              ),
+            }));
           } else if (evt.type === "done") {
             finished = true;
             const r = evt.result ?? {};
+            // Persist exactly what the admin watched: every streamed text
+            // block (including notes written before tool calls) joined.
+            const liveText = snapshot.items
+              .flatMap((it) => (it.kind === "text" ? [it.text] : []))
+              .join("\n\n")
+              .trim();
             persistAgentTurn({
               role: "agent",
-              text: r.reply || r.error || "تم.",
+              text: liveText || r.reply || r.error || "تم.",
               steps: (Array.isArray(r.steps) ? r.steps : []).map((st: any) => ({
                 fn: String(st.fn ?? ""),
                 text: String(st.text ?? ""),
@@ -993,11 +1114,13 @@ export function AdminAgentTab() {
             persistAgentTurn({
               role: "agent",
               text: String(evt.error ?? "فشل التنفيذ"),
-              steps: snapshot.steps.map((st) => ({
-                ...st,
-                status: st.status === "running" ? ("done" as const) : st.status,
-              })),
-              changes: snapshot.changes,
+              steps: snapshot.items
+                .flatMap((it) => (it.kind === "step" ? [{ ...it.step }] : []))
+                .map((st) => ({
+                  ...st,
+                  status: st.status === "running" ? ("done" as const) : st.status,
+                })),
+              changes: snapshot.items.flatMap((it) => (it.kind === "change" ? [it.change] : [])),
               error: String(evt.error ?? "فشل التنفيذ"),
               at: Date.now(),
             });
@@ -1010,15 +1133,21 @@ export function AdminAgentTab() {
       if (!finished) {
         // Stream ended without done/error (connection drop) — persist what
         // was already shown instead of losing it.
+        const liveText = snapshot.items
+          .flatMap((it) => (it.kind === "text" ? [it.text] : []))
+          .join("\n\n")
+          .trim();
         persistAgentTurn({
           role: "agent",
-          text: snapshot.text || "انقطع البث قبل اكتمال التنفيذ.",
-          steps: snapshot.steps.map((st) => ({
-            ...st,
-            status: st.status === "running" ? ("done" as const) : st.status,
-          })),
-          changes: snapshot.changes,
-          error: snapshot.text ? undefined : "انقطع البث",
+          text: liveText || "انقطع البث قبل اكتمال التنفيذ.",
+          steps: snapshot.items
+            .flatMap((it) => (it.kind === "step" ? [{ ...it.step }] : []))
+            .map((st) => ({
+              ...st,
+              status: st.status === "running" ? ("done" as const) : st.status,
+            })),
+          changes: snapshot.items.flatMap((it) => (it.kind === "change" ? [it.change] : [])),
+          error: liveText ? undefined : "انقطع البث",
           at: Date.now(),
         });
         setLive(null);
