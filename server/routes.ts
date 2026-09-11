@@ -196,6 +196,12 @@ export async function registerRoutes(
     registerLogsRoutes(app);
   } catch (err) { console.error("Failed to load server logs routes:", err); }
 
+  // Suggestions system settings routes
+  try {
+    const { registerSuggestionsRoutes } = await import("./routes/suggestions.routes.js");
+    registerSuggestionsRoutes(app);
+  } catch (err) { console.error("Failed to load suggestions settings routes:", err); }
+
   // Auto Systems routes
   try {
     const { registerAutoSystemsRoutes } = await import("./routes/auto-systems.routes.js");

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { SkeletonList, doneLoading } from "@/components/ui/skeleton";
 import { NucleoIcon } from "@/components/sidebar/nucleoIcons";
+import droxBrandLogo from "@/pages/drox.png";
 
 /* Sunset glass — the dashboard glyphs are recolored through ONE SVG
    gradient-map filter (feComponentTransfer): every luminance level of the
@@ -142,7 +143,12 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         >
           {t.welcome}
         </h1>
-        <GlassStatIcon name="handwave" size={54} />
+        <img
+          src={droxBrandLogo}
+          alt="DROX"
+          className="h-[54px] w-[54px] shrink-0 object-contain"
+          draggable={false}
+        />
         {userName && (
           <h1 
             className={`text-3xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`}

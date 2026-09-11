@@ -167,6 +167,7 @@ const IconDashboard = nuc("grid-2");            // Overview
 const IconAdminAgent = nuc("magic-wand-sparkle"); // Admin Agent
 const IconSetup = nuc("nut");                   // Server Setup / Model Registry
 const IconUsage = nuc("gauge");                 // Usage
+const IconSettings = nuc("gear");               // Suggestions Settings page
 const IconBilling = nuc("circle-coin");         // Admin Pricing
 const IconProtection = nuc("crosshairs");       // Protection / AI Providers
 const IconRollback = nuc("tree");               // Rollback
@@ -258,6 +259,7 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/server-setup`, icon: IconSetup, requiredPerm: "manage_server_setup" },
           { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile, requiredPerm: "manage_botprofile", badge: "MAX", requiresMax: true },
           { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },
+          { title: lang === "ar" ? "الإعدادات" : "Settings",           url: `/dashboard/${guildId}/settings`,    icon: IconSettings, requiredPerm: "manage_suggestions" },
         ],
       },
       {

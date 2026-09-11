@@ -26,6 +26,7 @@ const CustomActionsPage = lazy(() => import("@/pages/custom-actions"));
 const AutoSystemsPage = lazy(() => import("@/pages/AutoSystems"));
 const CustomizeMsgPage = lazy(() => import("@/pages/CustomizeMsg"));
 const ApplicationsPage = lazy(() => import("@/pages/Applications"));
+const SuggestionsSettingsPage = lazy(() => import("@/pages/SuggestionsSettings"));
 const ImageLibraryPage = lazy(() => import("@/pages/ImageLibrary"));
 const YouTubeNotification = lazy(() => import("@/pages/notifications/youtube"));
 const TikTokNotification = lazy(() => import("@/pages/notifications/tiktok"));
@@ -172,6 +173,10 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/image-library">
           {" "}
           <GuildProtectedRoute component={ImageLibraryPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/settings">
+          {" "}
+          <GuildProtectedRoute component={SuggestionsSettingsPage} />{" "}
         </Route>{" "}
         <Route path="/usage">
           {" "}

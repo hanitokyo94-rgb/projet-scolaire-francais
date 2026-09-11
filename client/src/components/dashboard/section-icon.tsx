@@ -18,6 +18,7 @@ const SECTION_ICONS: Record<string, NavIcon> = {
   botprofile: nuc("user"),
   characterai: nuc("magic-wand-sparkle"),
   usage: nuc("gauge"),
+  settings: nuc("gear"),
   "server-logs": nuc("files"),
   protection: nuc("crosshairs"),
   rollback: nuc("tree"),
