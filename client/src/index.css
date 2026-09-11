@@ -532,3 +532,10 @@ body:has(.dashboard-ui) [data-radix-popper-content-wrapper] * {
 .ap-root [class*="border-red-"],
 .ap-root [class*="border-blue-"] { border-color: var(--ap-border) !important; }
 
+/* ── Drox model-tier glyphs (lite caterpillar → ultra butterfly) ────────
+   The /tiers/*.png artwork is drawn in pure white so it glows on the dark
+   dashboard. On the light theme white-on-white disappears, so the glyph
+   inverts to near-black there; dark theme keeps the original art. */
+.tier-glyph { filter: invert(1); }
+[data-app-theme="dark"] .tier-glyph { filter: none; }
+

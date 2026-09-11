@@ -331,12 +331,7 @@ export function AppContent() {
   const [headerScrollingDown, setHeaderScrollingDown] = useState(false);
   const headerScrollTop = useRef(0);
   const [aiChatOpen, setAiChatOpen] = useState(false);
-  const [aiChatWidth, setAiChatWidth] = useState(() => {
-    const saved = localStorage.getItem("ai_chat_width");
-    return saved ? parseInt(saved, 10) : 420;
-  });
   const [isAr, setIsAr] = useState(() => (localStorage.getItem("ui-lang") || "en") === "ar");
-  const [isAiChatDragging, setIsAiChatDragging] = useState(false);
   useEffect(() => {
     const savedTheme = localStorage.getItem("app-theme");
     if (savedTheme === null || savedTheme === "dark") {
@@ -441,10 +436,8 @@ export function AppContent() {
         </div>{" "}
       </div>{" "}
       <div
-        className={`relative flex-1 min-w-0 flex flex-col overflow-hidden ${isAiChatDragging ? "" : "transition-all duration-300 ease-in-out"}`}
+        className="relative flex-1 min-w-0 flex flex-col overflow-hidden transition-all duration-300 ease-in-out"
         style={{
-          marginRight: (!isAr && aiChatOpen) ? `${aiChatWidth}px` : "0px",
-          marginLeft: (isAr && aiChatOpen) ? `${aiChatWidth}px` : "0px",
           background: colors.bg,
         }}
       >
@@ -472,21 +465,21 @@ export function AppContent() {
       </div>{" "}
       <TourManager />{" "}
       <UpgradeGateOverlay />{" "}
-      {/* The floating "Dorx AI Assistant / Ask AI" widget must NOT appear
-          inside the admin panel — the admin area has its own agent chat. */}
-      {!location.startsWith("/admin") && (
-        <AiChatAssistant
-          isOpen={aiChatOpen}
-          onOpenChange={setAiChatOpen}
-          width={aiChatWidth}
-          onWidthChange={(w) => {
-            setAiChatWidth(w);
-            localStorage.setItem("ai_chat_width", w.toString());
-          }}
-          isDragging={isAiChatDragging}
-          onDraggingChange={setIsAiChatDragging}
-        />
-      )}{" "}
+      {/* The floating "Dorx AI Assistant / Ask AI" widget lives ONLY inside
+          the guild management area — a server must be selected. User pages
+          (membership, settings, home, pricing…) and the admin panel never
+          see it; /admin has its own agent chat. */}
+      {(() => {
+        const rawSeg = location.match(/\/dashboard\/([^/]+)/)?.[1];
+        const guildScoped =
+          !!rawSeg && !["membership", "settings"].includes(rawSeg);
+        return guildScoped ? (
+          <AiChatAssistant
+            isOpen={aiChatOpen}
+            onOpenChange={setAiChatOpen}
+          />
+        ) : null;
+      })()}{" "}
     </div>
   );
 }

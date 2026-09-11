@@ -54,6 +54,8 @@ export function AssistantSettings() {
     newSession,
   } = useChat();
   const [, setLocation] = useLocation();
+  const ar =
+    typeof window !== "undefined" && localStorage.getItem("ui-lang") === "ar";
   return (
     <>
       {" "}
@@ -87,7 +89,7 @@ export function AssistantSettings() {
               <div className="flex items-center justify-between px-5 py-4 border-b border-card-border/20">
                 {" "}
                 <h3 className="text-sm font-semibold text-foreground">
-                  Chat Sessions
+                  {ar ? "المحادثات الأخيرة" : "Recent Chats"}
                 </h3>{" "}
                 <button
                   onClick={() => setSessionsOpen(false)}
@@ -105,13 +107,14 @@ export function AssistantSettings() {
                 className="flex items-center gap-2 mx-3 mt-3 px-3 py-2 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-500 text-sm hover:bg-orange-500/20 transition-all w-[calc(100%-1.5rem)]"
               >
                 {" "}
-                <Plus className="w-3.5 h-3.5" /> New Chat{" "}
+                <Plus className="w-3.5 h-3.5" />{" "}
+                {ar ? "محادثة جديدة" : "New Chat"}{" "}
               </button>{" "}
               <div className="p-3 space-y-1 max-h-[50vh] overflow-y-auto">
                 {" "}
                 {sessions.length === 0 ? (
                   <p className="text-xs text-muted-foreground text-center py-6">
-                    No sessions yet
+                    {ar ? "لا محادثات بعد" : "No chats yet"}
                   </p>
                 ) : (
                   sessions.map((s) => (
@@ -142,7 +145,7 @@ export function AssistantSettings() {
                             {s.totalMessages !== undefined
                               ? s.totalMessages
                               : s.messages.length}{" "}
-                            msg
+                            {ar ? "رسالة" : "msg"}
                           </span>{" "}
                         </div>{" "}
                       </div>{" "}
@@ -210,7 +213,7 @@ export function AssistantSettings() {
               <div className="flex items-center justify-between px-5 py-4 border-b border-card-border/20">
                 {" "}
                 <h3 className="text-sm font-semibold text-foreground">
-                  Select a Server
+                  {ar ? "اختر سيرفراً" : "Select a Server"}
                 </h3>{" "}
                 <button
                   onClick={() => setShowGuildPicker(false)}

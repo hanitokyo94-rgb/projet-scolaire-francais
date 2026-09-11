@@ -402,7 +402,7 @@ export default function ServerSetup() {
                         <img
                           src={tierIcons[t.tier]}
                           alt=""
-                          className="w-5 h-5 object-contain"
+                          className="tier-glyph w-5 h-5 object-contain"
                         />
                       )}
                       {t.label || t.tier.toUpperCase()} {isAr ? `(مضاعف الاستهلاك ×${t.multiplier})` : `(Multiplier ×${t.multiplier})`}

@@ -795,7 +795,7 @@ export function LiveAgentTurn({
              currently receiving tokens */
           const streaming = head.open && gi === groups.length - 1;
           return (
-            <p key={gi} dir="auto" className="text-[14px] leading-relaxed text-foreground/90">
+            <p key={gi} dir="auto" className="text-[14px] leading-relaxed text-foreground">
               {renderReply(head.text)}
               {streaming && (
                 <span
@@ -840,7 +840,7 @@ export function AgentTurnBubble({ turn, onPick }: { turn: AgentTurn; onPick: (co
       <div className="flex justify-end">
         <div
           dir="auto"
-          className="max-w-[85%] rounded-2xl bg-muted/50 px-4 py-2.5 text-[14px] leading-relaxed text-foreground"
+          className="max-w-[85%] rounded-2xl rounded-ee-md border border-border/30 bg-muted/70 px-4 py-2.5 text-[14px] leading-relaxed text-foreground"
         >
           {turn.text}
         </div>
@@ -869,7 +869,7 @@ export function AgentTurnBubble({ turn, onPick }: { turn: AgentTurn; onPick: (co
           className={
             turn.error
               ? "whitespace-pre-wrap text-[14px] leading-relaxed text-red-500"
-              : "text-[14px] leading-relaxed text-foreground/90"
+              : "text-[14px] leading-relaxed text-foreground"
           }
         >
           {turn.error ? turn.text : renderReply(turn.text)}

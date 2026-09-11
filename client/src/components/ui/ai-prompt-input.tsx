@@ -251,6 +251,37 @@ const ACCENT_DOT_CLASS: Record<AiModelAccent, string> = {
   amber: "bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.75)]",
 }
 
+/* The exact artwork the Server Setup "Model Tier" select shows
+   (/client/public/tiers) — keyed by Drox tier id so every model surface
+   (assistant + admin agent) wears the same metamorphosis glyphs. */
+const MODEL_TIER_ICON: Record<string, string> = {
+  lite: "/tiers/tier-lite.png",
+  standard: "/tiers/tier-standard.png",
+  pro: "/tiers/tier-pro.png",
+  ultra: "/tiers/tier-ultra.png",
+}
+
+/** The bare tier glyph (no chip background) — inverts on the light theme. */
+function TierGlyphChip({
+  model,
+  className,
+}: {
+  model?: AiModel
+  className?: string
+}) {
+  const icon = model ? MODEL_TIER_ICON[model.id] : undefined
+  if (!icon) return null
+  return (
+    <img
+      aria-hidden
+      src={icon}
+      alt=""
+      draggable={false}
+      className={cn("tier-glyph h-4 w-4 shrink-0 object-contain", className)}
+    />
+  )
+}
+
 export interface ModelSelectorProps {
   children: React.ReactNode
   models?: AiModel[]
@@ -395,7 +426,7 @@ function resolveSelection(
   }
 }
 
-/** Renders "Ultra High Thinking" with muted modifiers. */
+/** Renders the tier glyph chip + "Ultra High Thinking" with muted modifiers. */
 function ModelLabelParts({
   model,
   selection,
@@ -416,8 +447,11 @@ function ModelLabelParts({
   if (selection.fast) mods.push("Fast")
   if (selection.thinking) mods.push("Thinking")
 
+  const hasGlyph = !!MODEL_TIER_ICON[model.id]
+
   return (
-    <span className={cn("flex min-w-0 items-baseline gap-1.5", className)}>
+    <span className={cn("flex min-w-0 items-center gap-1.5", className)}>
+      <TierGlyphChip model={model} className={hasGlyph ? "-ml-0.5" : undefined} />
       <span className="text-foreground truncate font-medium">{model.label}</span>
       {mods.map((mod) => (
         <span
@@ -963,7 +997,7 @@ const ModelSelectorContent = React.forwardRef<
               position: "fixed",
               top: pos.top,
               left: pos.left,
-              zIndex: 50,
+              zIndex: 600,
               ...style,
             }}
             className={cn("origin-bottom-left", className)}
@@ -1173,7 +1207,7 @@ function ModelSelectorItem({ model }: { model: AiModel }) {
             !isDisabled && "active:scale-[0.98]"
           )}
         >
-          {model.accent ? (
+          {model.accent && !MODEL_TIER_ICON[model.id] ? (
             <span
               aria-hidden
               className={cn(
@@ -1181,9 +1215,7 @@ function ModelSelectorItem({ model }: { model: AiModel }) {
                 ACCENT_DOT_CLASS[model.accent]
               )}
             />
-          ) : (
-            <span aria-hidden className="size-2 shrink-0 rounded-full opacity-0" />
-          )}
+          ) : null}
           <span className="min-w-0 flex-1">
             <ModelLabelParts
               model={model}
@@ -1606,7 +1638,7 @@ function AnchoredMenuPortal({
               position: "absolute",
               top: pos.top,
               left: pos.left,
-              zIndex: 50,
+              zIndex: 600,
             }}
             className={cn(MENU_PANEL_CLASS, "origin-bottom-left", className)}
           >

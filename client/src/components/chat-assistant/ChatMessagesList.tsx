@@ -82,7 +82,7 @@ export function ChatMessagesList({
               <div key={msg.id} className="flex justify-end">
                 <div
                   dir="auto"
-                  className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-muted/50 px-4 py-2.5 text-[14px] leading-relaxed text-foreground"
+                  className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-ee-md border border-border/30 bg-muted/70 px-4 py-2.5 text-[14px] leading-relaxed text-foreground"
                 >
                   {msg.content}
                 </div>
@@ -102,7 +102,7 @@ export function ChatMessagesList({
                 {/* live tool rows — spinner flips to check exactly where the
                     event lands, admin-agent style */}
                 {liveSteps.length > 0 && (
-                  <div className="space-y-0.5 rounded-xl bg-muted/40 px-3 py-2">
+                  <div className="space-y-0.5 rounded-xl bg-muted/60 px-3 py-2">
                     {liveSteps.map((s, j) => (
                       <TaskItem
                         key={`${msg.id}-live-${j}`}
@@ -137,7 +137,7 @@ export function ChatMessagesList({
                     {msg.error}
                   </p>
                 ) : msg.content ? (
-                  <p dir="auto" className="text-[14px] leading-relaxed text-foreground/90">
+                  <p dir="auto" className="text-[14px] leading-relaxed text-foreground">
                     {renderReply(msg.content)}
                     {streaming && (
                       <span
