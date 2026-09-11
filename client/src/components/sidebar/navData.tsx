@@ -6,6 +6,12 @@
 import React from "react";
 import { nuc } from "./nucleoIcons";
 import { listAgentChats } from "@/pages/AdminPanel/agent-chats";
+import {
+  BrandX, BrandInstagram, BrandFacebook, BrandThreads, BrandReddit,
+  BrandSpotify, BrandSoundCloud, BrandTelegram, BrandRumble, BrandVimeo,
+  BrandGitHub, BrandSteam, BrandBilibili, BrandVK,
+  type BrandIconProps,
+} from "@/components/brand-icons";
 
 // A single sidebar entry. A leaf is a plain link; an entry with `children`
 // renders as a nested collapsible group (each child is itself a NavEntry).
@@ -40,6 +46,13 @@ interface NavEntry {
    * (direct URL access) via the same global frame.
    */
   requiresMax?: boolean;
+  /**
+   * Compact expander (used by NOTIFICATIONS): renders as a bare thin-text
+   * "+ More" row (no glass tile, no background, no border) that collapses
+   * the secondary `children` platforms so the category stays short. Opens
+   * automatically whenever one of the hidden children is the active page.
+   */
+  moreGroup?: boolean;
 }
 // Brand color as CSS variable — use in inline styles (div backgrounds, borders, text)
 const BRAND = "hsl(var(--brand))";
@@ -140,6 +153,24 @@ const IconKick = () => (
     <g transform="translate(4.2 3.2) scale(0.66)"><path d={KICK_K} fill="#53FC18" /></g>
   </BrandMark>
 );
+
+/* ── additional platform brand icons (official simple-icons marks) ── */
+const sidebarBrand = (Brand: (p: BrandIconProps) => React.ReactElement, color: string, shadow?: string) =>
+  () => <Brand className="w-[18px] h-[18px]" color={color} style={{ filter: shadow ? `drop-shadow(0 1px 2px ${shadow})` : undefined }} />;
+const IconXBrand = sidebarBrand(BrandX, "#1D9BF0", "rgba(29,155,240,0.28)");
+const IconInstagramBrand = sidebarBrand(BrandInstagram, "#E4405F", "rgba(228,64,95,0.28)");
+const IconFacebookBrand = sidebarBrand(BrandFacebook, "#1877F2", "rgba(24,119,242,0.28)");
+const IconThreadsBrand = sidebarBrand(BrandThreads, "#8E8E93", "rgba(142,142,147,0.24)");
+const IconRedditBrand = sidebarBrand(BrandReddit, "#FF4500", "rgba(255,69,0,0.28)");
+const IconSpotifyBrand = sidebarBrand(BrandSpotify, "#1DB954", "rgba(29,185,84,0.28)");
+const IconSoundCloudBrand = sidebarBrand(BrandSoundCloud, "#FF5500", "rgba(255,85,0,0.28)");
+const IconTelegramBrand = sidebarBrand(BrandTelegram, "#229ED9", "rgba(34,158,217,0.28)");
+const IconRumbleBrand = sidebarBrand(BrandRumble, "#85C742", "rgba(133,199,66,0.28)");
+const IconVimeoBrand = sidebarBrand(BrandVimeo, "#1AB7EA", "rgba(26,183,234,0.28)");
+const IconGitHubBrand = sidebarBrand(BrandGitHub, "#8B5CF6", "rgba(139,92,246,0.28)");
+const IconSteamBrand = sidebarBrand(BrandSteam, "#66C0F4", "rgba(102,192,244,0.28)");
+const IconBilibiliBrand = sidebarBrand(BrandBilibili, "#00A1D6", "rgba(0,161,214,0.28)");
+const IconVKBrand = sidebarBrand(BrandVK, "#0077FF", "rgba(0,119,255,0.28)");
 
 /* ── Nucleo glass icon mapping (one glyph per sidebar destination) ─── */
 const IconDashboard = nuc("grid-2");            // Overview
@@ -344,7 +375,10 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "الإحصائيات" : "Analytics",     url: `/dashboard/${guildId}/applications?tab=analytics`,     icon: IconAppAnalytics,   section: true, requiredPerm: "manage_applications" },
         ],
       },
-      // Social-media notifications hub (YouTube / TikTok / Twitch / Kick).
+      // Social-media notifications hub — every major platform you can link
+      // and get posted-content alerts from (18 platforms). The four headliners
+      // stay pinned; the rest fold into a bare "+ More" expander so the
+      // category reads short (only group in the sidebar using moreGroup).
       {
         category: lang === "ar" ? "الإشعارات" : "NOTIFICATIONS",
         icon: IconCategoryNotifications,
@@ -353,10 +387,35 @@ export function buildNavData(opts: BuildNavDataOpts): {
         defaultOpen: true,
         treeLines: true,
         items: [
-          { title: "YouTube",   url: `/dashboard/${guildId}/youtube`,   icon: IconYouTube, requiredPerm: "manage_notifications" },
-          { title: "TikTok",    url: `/dashboard/${guildId}/tiktok`,    icon: IconTikTok, requiredPerm: "manage_notifications" },
-          { title: "Twitch",    url: `/dashboard/${guildId}/twitch`,    icon: IconTwitch, requiredPerm: "manage_notifications" },
-          { title: "Kick",      url: `/dashboard/${guildId}/kick`,      icon: IconKick, requiredPerm: "manage_notifications" },
+          { title: "YouTube",    url: `/dashboard/${guildId}/youtube`,    icon: IconYouTube,        requiredPerm: "manage_notifications" },
+          { title: "TikTok",     url: `/dashboard/${guildId}/tiktok`,     icon: IconTikTok,         requiredPerm: "manage_notifications" },
+          { title: "Twitch",     url: `/dashboard/${guildId}/twitch`,     icon: IconTwitch,         requiredPerm: "manage_notifications" },
+          { title: "Kick",       url: `/dashboard/${guildId}/kick`,       icon: IconKick,           requiredPerm: "manage_notifications" },
+          {
+            // Bare thin-text expander — no tile, no background, no border.
+            // The 14 secondary platforms live inside; it auto-opens when one
+            // of them is the page you're on.
+            title: lang === "ar" ? "المزيد" : "More",
+            url: "",
+            icon: () => null,
+            moreGroup: true,
+            children: [
+              { title: "X (Twitter)",url: `/dashboard/${guildId}/x`,          icon: IconXBrand,         requiredPerm: "manage_notifications" },
+              { title: "Instagram",  url: `/dashboard/${guildId}/instagram`,  icon: IconInstagramBrand, requiredPerm: "manage_notifications" },
+              { title: "Facebook",   url: `/dashboard/${guildId}/facebook`,   icon: IconFacebookBrand,  requiredPerm: "manage_notifications" },
+              { title: "Threads",    url: `/dashboard/${guildId}/threads`,    icon: IconThreadsBrand,   requiredPerm: "manage_notifications" },
+              { title: "Reddit",     url: `/dashboard/${guildId}/reddit`,     icon: IconRedditBrand,    requiredPerm: "manage_notifications" },
+              { title: "Spotify",    url: `/dashboard/${guildId}/spotify`,    icon: IconSpotifyBrand,   requiredPerm: "manage_notifications" },
+              { title: "SoundCloud", url: `/dashboard/${guildId}/soundcloud`, icon: IconSoundCloudBrand,requiredPerm: "manage_notifications" },
+              { title: "Telegram",   url: `/dashboard/${guildId}/telegram`,   icon: IconTelegramBrand,  requiredPerm: "manage_notifications" },
+              { title: "Rumble",     url: `/dashboard/${guildId}/rumble`,     icon: IconRumbleBrand,    requiredPerm: "manage_notifications" },
+              { title: "Vimeo",      url: `/dashboard/${guildId}/vimeo`,      icon: IconVimeoBrand,     requiredPerm: "manage_notifications" },
+              { title: "GitHub",     url: `/dashboard/${guildId}/github`,     icon: IconGitHubBrand,    requiredPerm: "manage_notifications" },
+              { title: "Steam",      url: `/dashboard/${guildId}/steam`,      icon: IconSteamBrand,     requiredPerm: "manage_notifications" },
+              { title: "Bilibili",   url: `/dashboard/${guildId}/bilibili`,   icon: IconBilibiliBrand,  requiredPerm: "manage_notifications" },
+              { title: "VK",         url: `/dashboard/${guildId}/vk`,         icon: IconVKBrand,        requiredPerm: "manage_notifications" },
+            ],
+          },
         ],
       },
     ];

@@ -36,6 +36,20 @@ const YouTubeNotification = lazy(() => import("@/pages/notifications/youtube"));
 const TikTokNotification = lazy(() => import("@/pages/notifications/tiktok"));
 const TwitchNotification = lazy(() => import("@/pages/notifications/twitch"));
 const KickNotification = lazy(() => import("@/pages/notifications/kick"));
+const XNotification = lazy(() => import("@/pages/notifications/x"));
+const InstagramNotification = lazy(() => import("@/pages/notifications/instagram"));
+const FacebookNotification = lazy(() => import("@/pages/notifications/facebook"));
+const ThreadsNotification = lazy(() => import("@/pages/notifications/threads"));
+const RedditNotification = lazy(() => import("@/pages/notifications/reddit"));
+const SpotifyNotification = lazy(() => import("@/pages/notifications/spotify"));
+const SoundCloudNotification = lazy(() => import("@/pages/notifications/soundcloud"));
+const TelegramNotification = lazy(() => import("@/pages/notifications/telegram"));
+const RumbleNotification = lazy(() => import("@/pages/notifications/rumble"));
+const VimeoNotification = lazy(() => import("@/pages/notifications/vimeo"));
+const GitHubNotification = lazy(() => import("@/pages/notifications/github"));
+const SteamNotification = lazy(() => import("@/pages/notifications/steam"));
+const BilibiliNotification = lazy(() => import("@/pages/notifications/bilibili"));
+const VKNotification = lazy(() => import("@/pages/notifications/vk"));
 const LoginPage = lazy(() => import("@/pages/Login"));
 const PricingPage = lazy(() => import("@/pages/Pricing"));
 const BlogPage = lazy(() => import("@/pages/Blog"));
@@ -170,6 +184,62 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/kick">
           {" "}
           <GuildProtectedRoute component={KickNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/x">
+          {" "}
+          <GuildProtectedRoute component={XNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/instagram">
+          {" "}
+          <GuildProtectedRoute component={InstagramNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/facebook">
+          {" "}
+          <GuildProtectedRoute component={FacebookNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/threads">
+          {" "}
+          <GuildProtectedRoute component={ThreadsNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/reddit">
+          {" "}
+          <GuildProtectedRoute component={RedditNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/spotify">
+          {" "}
+          <GuildProtectedRoute component={SpotifyNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/soundcloud">
+          {" "}
+          <GuildProtectedRoute component={SoundCloudNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/telegram">
+          {" "}
+          <GuildProtectedRoute component={TelegramNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/rumble">
+          {" "}
+          <GuildProtectedRoute component={RumbleNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/vimeo">
+          {" "}
+          <GuildProtectedRoute component={VimeoNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/github">
+          {" "}
+          <GuildProtectedRoute component={GitHubNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/steam">
+          {" "}
+          <GuildProtectedRoute component={SteamNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/bilibili">
+          {" "}
+          <GuildProtectedRoute component={BilibiliNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/vk">
+          {" "}
+          <GuildProtectedRoute component={VKNotification} />{" "}
         </Route>{" "}
         <Route path="/dashboard/:guildId/permissions">
           {" "}

@@ -70,6 +70,12 @@ interface RenderCtx {
   onBlockedEntryClick?: (entry: NavEntry) => void;
 }
 
+/** "Less" counterpart for the more-expander label (nav language agnostic:
+    navData titles the group "المزيد" in Arabic, "More" otherwise). */
+function langLess(moreTitle: string): string {
+  return moreTitle === "المزيد" ? "أقل" : "Less";
+}
+
 // Renders one nav entry as a TreeViewItem. IMPORTANT: the TreeViewItem must
 // be returned DIRECTLY (no wrapper component) — TreeViewItem detects its row
 // and child items by element type.
@@ -116,6 +122,34 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
         >
           {label}
         </TreeViewItemRow>
+      </TreeViewItem>
+    );
+  }
+  // Bare "+ More" expander (NOTIFICATIONS): a thin-text toggle row — no
+  // glass tile, no background, no border — that folds the secondary
+  // platforms away. Opens automatically when a hidden child is active; the
+  // plus glyph rotates into an × and the label swaps More→Less while open.
+  // Styling hooks live on the .tree-item.tree-more wrapper (tree-navigation.css).
+  if (entry.moreGroup && hasChildren) {
+    return (
+      <TreeViewItem
+        key={id}
+        id={id}
+        textValue={entry.title}
+        className="tree-item tree-more"
+        defaultExpanded={childActive}
+        groupClassName="tree-children tree-plain"
+      >
+        <TreeViewItemRow>
+          <span className="tree-more-plus" aria-hidden="true">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
+              <path d="M6 1.5v9M1.5 6h9" />
+            </svg>
+          </span>
+          <span className="tree-more-closed">{entry.title}</span>
+          <span className="tree-more-open">{langLess(entry.title)}</span>
+        </TreeViewItemRow>
+        {children.map((child) => renderNavItem(child, ctx))}
       </TreeViewItem>
     );
   }

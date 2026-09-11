@@ -57,8 +57,49 @@ export function registerNotificationRoutes(app: Express): void {
         }
       } else if (platform === "kick") {
         return res.json({ results: [], error: "manual_entry", manualPlatform: "kick" });
-      } else if (platform === "tiktok") {
-        return res.json({ results: [], error: "TikTok search غير متاح حالياً" });
+      } else if (platform === "reddit") {
+        // Public JSON search API — no key needed (User-Agent required).
+        // Some datacenter IPs get blocked by Reddit; in that case fall back
+        // to manual entry so tracking still works (r/subreddit handles).
+        const r = await fetch(
+          `https://www.reddit.com/search.json?q=${encodeURIComponent(query)}&type=sr&limit=6`,
+          { headers: { "User-Agent": "DroxBot/1.0 (Discord notifications)" } },
+        ).catch(() => null);
+        if (!r || !r.ok) return res.json({ results: [], error: "manual_entry", manualPlatform: "reddit" });
+        const data: any = await r.json();
+        if (data?.data?.children) {
+          results = data.data.children.map((c: any) => {
+            const d = c.data || {};
+            return {
+              id: d.display_name ? d.display_name.replace(/^r\//, "") : d.id,
+              name: `r/${(d.display_name || "").replace(/^r\//, "")}`,
+              avatar: d.community_icon || d.icon_img || "",
+              handle: (d.display_name || "").replace(/^r\//, ""),
+              followerCount: d.subscribers || 0,
+              platform: "reddit",
+            };
+          });
+        }
+      } else if (platform === "github") {
+        // Public user/org search — rate-limited but keyless.
+        const r = await fetch(
+          `https://api.github.com/search/users?q=${encodeURIComponent(query)}&per_page=6`,
+          { headers: { "User-Agent": "DroxBot", Accept: "application/vnd.github+json" } },
+        );
+        if (!r.ok) return res.json({ results: [], error: `GitHub API error: ${r.status}` });
+        const data: any = await r.json();
+        if (data?.items) {
+          results = data.items.map((item: any) => ({
+            id: item.login, name: item.login, avatar: item.avatar_url || "",
+            handle: item.login, followerCount: 0, platform: "github",
+          }));
+        }
+      } else if ([
+        "tiktok", "x", "instagram", "facebook", "threads", "spotify",
+        "soundcloud", "telegram", "rumble", "vimeo", "steam", "bilibili", "vk",
+      ].includes(platform)) {
+        // Closed-API platforms: the UI switches to a manual handle input.
+        return res.json({ results: [], error: "manual_entry", manualPlatform: platform });
       }
 
       res.json({ results, error: null });

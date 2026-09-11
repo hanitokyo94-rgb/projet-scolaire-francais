@@ -380,6 +380,60 @@ html[data-app-theme="dark"] .tree-nav {
   margin-top: 2px;
 }
 
+/* ── Bare "+ More" expander (NOTIFICATIONS) ──────────────────────
+   A thin-text toggle row: no glass tile, no background, no border —
+   just a hairline plus glyph and a quiet label that brightens on hover.
+   While the group is open the plus rotates into an × and the label
+   swaps More→Less. The label aligns with the platform titles
+   (row padding 8px + 22px icon slot + 9px gap = 39px inline-start). */
+.tree-item.tree-more > .tree-row {
+  min-height: 30px;
+  padding-inline-start: 39px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--tree-muted);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.tree-item.tree-more > .tree-row:hover {
+  background: transparent;
+  color: var(--tree-text);
+}
+/* Parent rows get an auto-chevron — the plus glyph replaces it here. */
+.tree-item.tree-more > .tree-row .tree-chevron {
+  display: none;
+}
+.tree-more-plus {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 11px;
+  height: 11px;
+  margin-inline-end: 7px;
+  opacity: 0.8;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tree-more-plus svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+}
+.tree-item.tree-more[aria-expanded="true"] > .tree-row .tree-more-plus {
+  transform: rotate(45deg); /* + becomes × */
+}
+.tree-more-open {
+  display: none;
+}
+.tree-item.tree-more[aria-expanded="true"] .tree-more-open {
+  display: inline;
+}
+.tree-item.tree-more[aria-expanded="true"] .tree-more-closed {
+  display: none;
+}
+
 /* ── Small screens: tighten indent, keep lines legible ────────── */
 @media (max-width: 380px) {
   .tree-nav {

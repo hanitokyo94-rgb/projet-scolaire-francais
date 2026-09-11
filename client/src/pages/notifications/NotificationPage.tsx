@@ -14,6 +14,12 @@ import TrackedStreamerCard, { type StreamerEntry } from "./components/TrackedStr
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { PageShell } from "@/components/dashboard";
+import {
+  BrandYouTube, BrandTikTok, BrandTwitch, BrandKick, BrandX, BrandInstagram,
+  BrandFacebook, BrandThreads, BrandReddit, BrandSpotify, BrandSoundCloud,
+  BrandTelegram, BrandRumble, BrandVimeo, BrandGitHub, BrandSteam,
+  BrandBilibili, BrandVK,
+} from "@/components/brand-icons";
 
 interface PlatformInfo {
   name: string;
@@ -22,47 +28,28 @@ interface PlatformInfo {
   icon: React.ReactNode;
 }
 
+// All 18 trackable platforms — official brand marks from shared brand-icons.
+// Colors double as page accents (buttons/badges/glow) so each stays readable
+// on both dark & light themes.
 const platforms: Record<string, PlatformInfo> = {
-  youtube: {
-    name: "YouTube",
-    color: "#FF0033",
-    arName: "يوتيوب",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
-        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="#FF0033"/>
-      </svg>
-    ),
-  },
-  tiktok: {
-    name: "TikTok",
-    color: "#FE2C55",
-    arName: "تيك توك",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
-        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#FE2C55"/>
-      </svg>
-    ),
-  },
-  twitch: {
-    name: "Twitch",
-    color: "#9146FF",
-    arName: "تويتش",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
-        <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" fill="#9146FF"/>
-      </svg>
-    ),
-  },
-  kick: {
-    name: "Kick",
-    color: "#53FC18",
-    arName: "كيك",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
-        <path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z" fill="#53FC18"/>
-      </svg>
-    ),
-  },
+  youtube:   { name: "YouTube",    color: "#FF0033", arName: "يوتيوب",       icon: <BrandYouTube /> },
+  tiktok:    { name: "TikTok",     color: "#FE2C55", arName: "تيك توك",      icon: <BrandTikTok /> },
+  twitch:    { name: "Twitch",     color: "#9146FF", arName: "تويتش",        icon: <BrandTwitch /> },
+  kick:      { name: "Kick",       color: "#53FC18", arName: "كيك",          icon: <BrandKick /> },
+  x:         { name: "X (Twitter)",color: "#1D9BF0", arName: "إكس",          icon: <BrandX /> },
+  instagram: { name: "Instagram",  color: "#E4405F", arName: "إنستغرام",     icon: <BrandInstagram /> },
+  facebook:  { name: "Facebook",   color: "#1877F2", arName: "فيسبوك",       icon: <BrandFacebook /> },
+  threads:   { name: "Threads",    color: "#8E8E93", arName: "ثريدز",        icon: <BrandThreads /> },
+  reddit:    { name: "Reddit",     color: "#FF4500", arName: "ريديت",        icon: <BrandReddit /> },
+  spotify:   { name: "Spotify",    color: "#1DB954", arName: "سبوتيفاي",     icon: <BrandSpotify /> },
+  soundcloud:{ name: "SoundCloud", color: "#FF5500", arName: "ساوند كلاود",  icon: <BrandSoundCloud /> },
+  telegram:  { name: "Telegram",   color: "#229ED9", arName: "تيليجرام",     icon: <BrandTelegram /> },
+  rumble:    { name: "Rumble",     color: "#85C742", arName: "رامبل",        icon: <BrandRumble /> },
+  vimeo:     { name: "Vimeo",      color: "#1AB7EA", arName: "فيميو",        icon: <BrandVimeo /> },
+  github:    { name: "GitHub",     color: "#8B5CF6", arName: "جيت هب",       icon: <BrandGitHub /> },
+  steam:     { name: "Steam",      color: "#66C0F4", arName: "ستيم",         icon: <BrandSteam /> },
+  bilibili:  { name: "Bilibili",   color: "#00A1D6", arName: "بيلي بيلي",    icon: <BrandBilibili /> },
+  vk:        { name: "VK",         color: "#0077FF", arName: "في كي",        icon: <BrandVK /> },
 };
 
 export default function NotificationPage({ platform }: { platform: string }) {
@@ -249,7 +236,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
               className="overflow-hidden"
             >
               <div className="mb-5">
-                <StreamerSearch platform={platform} onSelect={handleSelect} isDark={isDark} lang={lang} />
+                <StreamerSearch platform={platform} onSelect={handleSelect} isDark={isDark} lang={lang} accentColor={info.color} platformName={info.name} />
               </div>
             </motion.div>
           )}

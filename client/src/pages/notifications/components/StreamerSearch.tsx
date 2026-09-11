@@ -16,12 +16,18 @@ interface Props {
   onSelect: (streamer: StreamerResult) => void;
   isDark: boolean;
   lang?: string;
+  /** Page accent color (brand) for the manual-add button. */
+  accentColor?: string;
+  /** Display name used in the manual-entry copy. */
+  platformName?: string;
 }
 export default function StreamerSearch({
   platform,
   onSelect,
   isDark,
   lang = "en",
+  accentColor = "#53FC18",
+  platformName = platform,
 }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<StreamerResult[]>([]);
@@ -83,12 +89,12 @@ export default function StreamerSearch({
     const slug = manualHandle.trim().replace(/^@/, "");
     if (!slug) return;
     onSelect({
-      id: "kick_" + slug,
+      id: platform + "_" + slug,
       name: slug,
       avatar: "",
       handle: slug,
       followerCount: 0,
-      platform: "kick",
+      platform,
     });
     setManualHandle("");
     setQuery("");
@@ -119,8 +125,8 @@ export default function StreamerSearch({
             onFocus={() => results.length > 0 && setShowResults(true)}
             placeholder={
               lang === "ar"
-                ? "ابحث بقناة أو الصق رابط..."
-                : "Search channel or paste link..."
+                ? `ابحث في ${platformName} أو الصق رابط...`
+                : `Search ${platformName} or paste link...`
             }
             className="w-full h-11 rounded-2xl ps-10 pe-4 text-sm outline-none transition-all duration-200"
             style={{
@@ -142,8 +148,8 @@ export default function StreamerSearch({
           <p className="text-xs font-medium" style={{ color: mutedColor }}>
             {" "}
             {lang === "ar"
-              ? "Kick يمنع البحث عبر API. أدخل اسم القناة يدوياً:"
-              : "Kick blocks API search. Enter channel name manually:"}{" "}
+              ? `${platformName} لا يوفر بحثاً مباشراً عبر API — أدخل المعرف يدوياً:`
+              : `${platformName} has no API search — enter the handle manually:`}{" "}
           </p>{" "}
           <div className="flex gap-2">
             {" "}
@@ -173,7 +179,7 @@ export default function StreamerSearch({
             <button
               onClick={submitManual}
               className="h-10 px-4 rounded-xl text-white text-sm font-semibold transition-all active:scale-95"
-              style={{ background: "#53FC18" }}
+              style={{ background: accentColor }}
             >
               {" "}
               {lang === "ar" ? "إضافة" : "Add"}{" "}
