@@ -181,12 +181,36 @@ export function registerTopupRoutes(app: Express): void {
         const { orderId, packageId, discountCode } = req.body || {};
         const user = (req as any).user;
 
-        if (!orderId || !packageId) {
+        if (!orderId) {
           return res.status(400).json({ error: "missing_fields" });
         }
 
-        // SECURITY: verify the package exists and is active server-side
-        const pkg = await repos.topupPackageRepo.getById(packageId);
+        // Capture FIRST (idempotent: PayPal rejects duplicate captures), then read
+        // the authoritative package binding from the order's reference_id
+        // ("<guildId>:<packageId>", stamped at create-order time).
+        // SECURITY: the old flow trusted the client-supplied packageId, so an
+        // attacker could order a low-bonus package and capture claiming a
+        // high-bonus package with the same price (free bonus credit).
+        const capture = await captureOrder(orderId);
+        if (capture.status !== "COMPLETED") {
+          return res.status(400).json({ error: "capture_not_completed" });
+        }
+
+        const referenceId = String(capture.purchase_units?.[0]?.reference_id || "");
+        const [refGuildId, refPackageId] = referenceId.split(":");
+        const effectivePackageId = refPackageId || packageId;
+
+        if (packageId && refPackageId && refPackageId !== packageId) {
+          console.error(`[TopUp] Package mismatch: order bound to ${refPackageId}, client claimed ${packageId}`);
+          return res.status(400).json({ error: "package_mismatch" });
+        }
+        if (refGuildId && refGuildId !== guildId) {
+          console.error(`[TopUp] Guild mismatch: order bound to ${refGuildId}, captured for ${guildId}`);
+          return res.status(400).json({ error: "guild_mismatch" });
+        }
+
+        // SECURITY: resolve the package from the PayPal-bound ID, not the client body
+        const pkg = await repos.topupPackageRepo.getById(effectivePackageId);
         if (!pkg || pkg.active === false) {
           return res.status(400).json({ error: "invalid_package" });
         }
@@ -222,12 +246,6 @@ export function registerTopupRoutes(app: Express): void {
         }
 
         const totalCredit = expectedAmount + bonusAmount;
-
-        // Capture the PayPal order (idempotent: PayPal rejects duplicate captures)
-        const capture = await captureOrder(orderId);
-        if (capture.status !== "COMPLETED") {
-          return res.status(400).json({ error: "capture_not_completed" });
-        }
 
         // Extract the capture ID for refunds (PayPal refund API requires captureId, not orderId)
         const captureId = capture.purchase_units?.[0]?.payments?.captures?.[0]?.id;

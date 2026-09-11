@@ -10,7 +10,28 @@ export default function AuthCallback() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
     const errorParam = params.get("error");
+    const ticketParam = params.get("ticket");
     const sessionParam = params.get("session");
+
+    // Secure flow: exchange the single-use ticket over HTTPS POST so tokens
+    // never appear in the URL.
+    if (ticketParam) {
+      fetch("/api/auth/session/ticket", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket: ticketParam }),
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error(res.status === 401 ? "Ticket expired" : "Authentication failed");
+          return res.json();
+        })
+        .then((session) => {
+          setSession(session);
+          setLocation("/dashboard");
+        })
+        .catch(() => setError("Failed to process session"));
+      return;
+    }
 
     // If we have a session param, the GET handler already processed everything
     // Just redirect to dashboard without re-exchanging the code

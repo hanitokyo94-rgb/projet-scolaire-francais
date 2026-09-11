@@ -2,7 +2,31 @@ import type { Express, Request, Response } from "express";
 import crypto from "crypto";
 import { requireAuth, sanitizeUser, getDiscordToken, DISCORD_API_URL } from "./helpers.js";
 import { getSessionUser, generateSessionToken, storeSession, createUser } from "../lib/auth.js";
+import { deleteSession } from "../db/redis/session-store.js";
 import { repos } from "../../shared/repos/registry.js";
+
+// ── One-time OAuth landing tickets ──────────────────────────────────────────
+// SECURITY: the legacy flow redirected to "/?session=<full session JSON>" which
+// exposed the session token, the user's Discord access/refresh tokens and even
+// the app's client secret via the URL (browser history, gateway access logs,
+// Referer headers, screen shares, chat pastes). Instead the callback now hands
+// the browser a single-use random ticket (60s TTL) that the SPA exchanges for
+// the real session over an HTTPS POST. Tokens never touch the URL.
+const AUTH_TICKET_TTL_MS = 60_000;
+const authTickets = new Map<string, { sessionToken: string; expiresAt: number }>();
+
+function registerAuthTicket(ticket: string, sessionToken: string): void {
+  const now = Date.now();
+  for (const [k, v] of authTickets) if (v.expiresAt <= now) authTickets.delete(k);
+  authTickets.set(ticket, { sessionToken, expiresAt: now + AUTH_TICKET_TTL_MS });
+}
+
+function consumeAuthTicket(ticket: string): string | undefined {
+  const entry = authTickets.get(ticket);
+  if (!entry) return undefined;
+  authTickets.delete(ticket); // single use — consumed even if expired
+  return entry.expiresAt > Date.now() ? entry.sessionToken : undefined;
+}
 
 export function registerAuthRoutes(app: Express): void {
   // Redirect /auth/callback to /api/auth/discord/callback
@@ -123,6 +147,44 @@ export function registerAuthRoutes(app: Express): void {
     return res.json({ valid: false, message: "Session not found" });
   });
 
+  // SECURITY: revoke the session server-side (Postgres row + in-memory
+  // fallback). Previously no logout route existed and clearSession was never
+  // called, so "logging out" only cleared the browser's localStorage copy and
+  // a stolen token stayed valid for its full 30-day sliding TTL.
+  app.post("/api/auth/logout", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (token) await deleteSession(token);
+      return res.status(200).json({ success: true });
+    } catch (error) {
+      console.error("Logout error:", error);
+      return res.status(500).json({ message: "Logout failed" });
+    }
+  });
+
+  // Exchange a one-time OAuth landing ticket for the real session. Replaces the
+  // legacy "?session=" redirect which exposed tokens in the URL. Single use, 60s TTL.
+  app.post("/api/auth/session/ticket", async (req: Request, res: Response) => {
+    const ticket = req.body?.ticket;
+    if (!ticket || typeof ticket !== "string") {
+      return res.status(400).json({ message: "Missing ticket" });
+    }
+
+    const sessionToken = consumeAuthTicket(ticket);
+    if (!sessionToken) {
+      return res.status(401).json({ message: "Invalid or expired ticket" });
+    }
+
+    try {
+      const user = await getSessionUser(sessionToken);
+      if (!user) return res.status(401).json({ message: "Session expired" });
+      return res.status(200).json({ user: sanitizeUser(user as any), token: sessionToken });
+    } catch (error) {
+      console.error("Ticket exchange error:", error);
+      return res.status(500).json({ message: "Authentication failed" });
+    }
+  });
+
   // Discord OAuth callback - GET (redirect flow for direct Discord OAuth)
   app.get("/api/auth/discord/callback", async (req: Request, res: Response) => {
     const { code } = req.query;
@@ -185,15 +247,17 @@ export function registerAuthRoutes(app: Express): void {
       // Register the session in Redis: sessionToken → { discordId, accessToken }
       await storeSession(sessionToken, user.discordId, accessToken);
 
-      const sessionObject = { user, token: sessionToken };
-      const sessionData = encodeURIComponent(JSON.stringify(sessionObject));
       // Deterministic https origin: derive from DISCORD_REDIRECT_URI (set in .env),
       // else honor X-Forwarded-Proto (trust proxy), else req.protocol. Prevents
       // http:// redirects that browsers block as mixed content behind the gateway.
       const siteOrigin = process.env.DISCORD_REDIRECT_URI
         ? new URL(process.env.DISCORD_REDIRECT_URI).origin
         : `${req.protocol}://${req.get("host")}`;
-      res.redirect(`${siteOrigin}/?session=${sessionData}`);
+
+      // SECURITY: one-time ticket instead of session-in-URL.
+      const ticket = crypto.randomBytes(32).toString("hex");
+      registerAuthTicket(ticket, sessionToken);
+      res.redirect(`${siteOrigin}/?ticket=${ticket}`);
     } catch (error) {
       console.error("Discord auth error:", error);
       return res.status(500).json({ message: "Authentication failed" });

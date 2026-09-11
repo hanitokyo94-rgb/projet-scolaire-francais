@@ -78,10 +78,9 @@ export async function createUser(
     if (banner && existing.banner !== banner) { existing.banner = banner; changed = true; }
     if (username && existing.username !== username) { existing.username = username; changed = true; }
     if (globalName && existing.globalName !== globalName) { existing.globalName = globalName; changed = true; }
-    if (process.env.DISCORD_CLIENT_SECRET && existing.discordSecret !== process.env.DISCORD_CLIENT_SECRET) {
-      existing.discordSecret = process.env.DISCORD_CLIENT_SECRET;
-      changed = true;
-    }
+    // SECURITY: never persist the OAuth client secret on user records. Scrub any
+    // legacy value so it stops leaking into serialized sessions/responses.
+    if ((existing as any).discordSecret) { delete (existing as any).discordSecret; changed = true; }
     if (changed) await repos.userRepo.save(existing);
     return existing;
   }
@@ -96,7 +95,6 @@ export async function createUser(
     banner,
     discordToken,
     refreshToken,
-    discordSecret: process.env.DISCORD_CLIENT_SECRET,
     createdAt: new Date().toISOString(),
     balance: 0,
     currency: "USD",

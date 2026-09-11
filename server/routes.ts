@@ -8,6 +8,19 @@ export async function registerRoutes(
 ): Promise<Server> {
   // CORS handled in server/index.ts with proper origin validation
 
+  // SECURITY: mount the global anonymous rate limiter BEFORE any route
+  // registration — Express matches middleware in registration order, so mounting
+  // it after the route handlers (the old position at the bottom of this
+  // function) meant it NEVER ran and every /api route was unthrottled.
+  try {
+    const { globalAnonLimiter } = await import("./middleware/rate-limiter.js");
+    app.use("/api", (req, res, next) => {
+      const auth = req.headers.authorization;
+      if (!auth) return globalAnonLimiter(req, res, next);
+      next();
+    });
+  } catch { /* skip */ }
+
   // Start discord bot
   const missingKeys = [];
   if (!process.env.DISCORD_CLIENT_ID) missingKeys.push("DISCORD_CLIENT_ID");
@@ -302,16 +315,6 @@ export async function registerRoutes(
     registerAdminLavalinkRoutes(app);
     console.log("Admin Lavalink routes registered");
   } catch (err) { console.error("Failed to load admin Lavalink routes:", err); }
-
-  // Global anonymous rate limit: 30 req/min per IP on all /api/* routes (Phase 9.7.6)
-  try {
-    const { globalAnonLimiter } = await import("./middleware/rate-limiter.js");
-    app.use("/api", (req, res, next) => {
-      const auth = req.headers.authorization;
-      if (!auth) return globalAnonLimiter(req, res, next);
-      next();
-    });
-  } catch { /* skip */ }
 
   return httpServer;
 }

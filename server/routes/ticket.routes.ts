@@ -127,6 +127,13 @@ export function registerTicketRoutes(app: Express): void {
   app.delete("/api/tickets/:guildId/:id", requireAuth, requireGuildAccess, requireDashboardPermission("manage_tickets"), async (req, res) => {
     try {
       const { guildId, id } = req.params;
+      // SECURITY: ownership check — the repo deletes by bare ID with no guild
+      // scoping, so without this a manage_tickets holder in guild A could
+      // delete panels belonging to guild B (cross-guild IDOR).
+      const panel = (await repos.ticketRepo.getById(id)) as { guildId?: string } | null;
+      if (!panel || panel.guildId !== guildId) {
+        return res.status(404).json({ error: "Panel not found" });
+      }
       await repos.ticketRepo.delete(id);
       await auditGuildAction(req, guildId, "Deleted ticket settings", { id });
       res.json({ success: true });

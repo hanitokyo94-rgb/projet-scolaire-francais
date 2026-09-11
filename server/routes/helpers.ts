@@ -91,6 +91,24 @@ export async function requireGuildAccess(req: any, res: Response, next: NextFunc
   }
 }
 
+// SECURITY: strict Discord-administrator check for an arbitrary guild (no
+// dashboard-assignment fallback). Used to validate transfer destinations and
+// other request-body guild references that route middleware doesn't cover.
+export async function userHasGuildAdminAccess(req: any, guildId: string): Promise<boolean> {
+  try {
+    if (!guildId || guildId === "default_server") return false;
+    const token = req.headers.authorization?.split(" ")[1];
+    if (!token) return false;
+    const discordToken = await getDiscordToken(token);
+    if (!discordToken) return false;
+    const rawGuilds = await fetchUserGuilds(discordToken);
+    const matched = rawGuilds.find((g: any) => g.id === guildId);
+    return !!(matched && (BigInt(matched.permissions) & BigInt(0x8)) === BigInt(0x8));
+  } catch {
+    return false;
+  }
+}
+
 // Allow dashboard access to users assigned a custom role even without Discord ADMINISTRATOR.
 async function hasDashboardAssignment(req: any, guildId: string): Promise<boolean> {
   try {

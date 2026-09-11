@@ -6,12 +6,17 @@ dotenv.config();
 import { initTracing } from "../shared/observability/tracing.js";
 initTracing().catch(() => { /* graceful no-op */ });
 
+// SECURITY: TLS verification may only be disabled in development with an
+// explicit opt-in (self-signed internal services). The previous OR-conditions
+// (PORT=1096 / localhost redirect URI) silently disabled certificate validation
+// for ALL outbound HTTPS (Discord, PayPal, AI providers) in production defaults,
+// enabling MITM on the payment/session path. Use NODE_EXTRA_CA_CERTS for dev CAs.
 if (
-  process.env.NODE_ENV !== "production" ||
-  process.env.PORT === "1096" ||
-  process.env.DISCORD_REDIRECT_URI?.includes("localhost")
+  process.env.NODE_ENV !== "production" &&
+  process.env.ALLOW_INSECURE_TLS === "1"
 ) {
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+  console.warn("[security] TLS certificate verification DISABLED (ALLOW_INSECURE_TLS=1, dev only)");
 }
 
 import path from "path";
@@ -251,26 +256,35 @@ const ALLOWED_ORIGINS = [
   process.env.CORS_ORIGIN,
 ].filter(Boolean) as string[];
 
-app.use(
-  cors({
-    origin(origin, callback) {
-      // Allow requests with no origin (mobile apps, curl, server-to-server)
-      if (!origin) { callback(null, true); return; }
-      // In dev the app is reached over whatever host the developer typed
-      // (localhost, LAN IP, tunnel). Rejecting the origin here makes the cors
-      // middleware throw, which the error handler turns into a 500 on every
-      // module script and preloaded font — a blank page.
-      if (!IS_PROD || ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error(`CORS: origin ${origin} not allowed`));
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const origin = req.headers.origin;
+  let allow = !origin; // no Origin header: curl, mobile apps, server-to-server
+  if (origin) {
+    if (!IS_PROD) {
+      // Dev: the app is reached over whatever host the developer typed
+      // (localhost, LAN IP, tunnel) — keep permissive to avoid a blank page.
+      allow = true;
+    } else if (ALLOWED_ORIGINS.includes(origin)) {
+      allow = true;
+    } else {
+      // SECURITY: same-origin browser requests still send Origin on POST/PUT/
+      // DELETE — allow when it matches the serving Host, otherwise fail closed.
+      // The previous rule (empty allowlist ⇒ reflect ANY origin with
+      // credentials) let malicious sites make credentialed cross-origin calls.
+      try {
+        allow = new URL(origin).host === req.headers.host;
+      } catch {
+        allow = false;
       }
-    },
+    }
+  }
+  cors({
+    origin: allow,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Authorization", "Content-Type", "x-correlation-id"],
-  })
-);
+  })(req, res, next);
+});
 
 declare module "http" {
   interface IncomingMessage {
@@ -433,9 +447,15 @@ app.get("/health/ready", async (_req, res) => {
   });
 });
 
-// /metrics — protected by METRICS_TOKEN bearer if configured
+// /metrics — SECURITY: in production the endpoint is disabled unless METRICS_TOKEN
+// is configured (previously it was world-readable by default, leaking route
+// traffic patterns). Dev remains open for local dashboards.
 app.get("/metrics", (req: Request, res: Response, next: NextFunction) => {
   const token = process.env.METRICS_TOKEN;
+  if (!token && IS_PROD) {
+    res.status(404).json({ error: "NOT_FOUND" });
+    return;
+  }
   if (token) {
     const authHeader = req.headers.authorization ?? "";
     const provided = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { BillingService } from "../services/billing.service.js";
 import { auditGuildAction } from "../lib/audit.js";
+import { userHasGuildAdminAccess } from "../routes/helpers.js";
 
 export class BillingController {
   static async validateDiscount(req: Request, res: Response) {
@@ -214,6 +215,20 @@ export class BillingController {
       const { toGuildId } = req.body;
       const user = (req as any).user;
       const userId = user?.id || user?.discordId || "unknown";
+
+      // SECURITY: only the SOURCE guild was access-checked; toGuildId came from
+      // the request body unchecked, so a delegated manager could drain a
+      // guild's paid balance into a guild they own. Require strict Discord
+      // administrator access on the destination too.
+      if (!toGuildId || typeof toGuildId !== "string") {
+        return res.status(400).json({ error: "missing_fields", message: "toGuildId is required" });
+      }
+      if (toGuildId !== guildId && !(await userHasGuildAdminAccess(req, toGuildId))) {
+        return res.status(403).json({
+          error: "DESTINATION_FORBIDDEN",
+          message: "You need Discord administrator access on the destination server.",
+        });
+      }
 
       const result = await BillingService.transferData(guildId, toGuildId, userId);
       res.json(result);

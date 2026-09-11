@@ -32,7 +32,7 @@ const uploadSingle = (req: any, res: any, next: any) => {
   });
 };
 
-router.post("/api/upload", requireAuth, uploadSingle, async (req, res) => {
+router.post("/api/upload", requireAuth, requireGuildAccess, uploadSingle, async (req, res) => {
   try {
     const r = req as any;
     if (!r.file) {

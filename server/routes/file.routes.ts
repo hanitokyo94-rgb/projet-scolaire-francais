@@ -12,6 +12,24 @@ function isSensitivePath(filePath: string): boolean {
   return false;
 }
 
+// SECURITY: the old confinement used `fullPath.startsWith(process.cwd())`, a raw
+// prefix match that (a) lets sibling directories pass (cwd=/app matches /appx/…)
+// and (b) never resolves symlinks pointing outside the project. path.relative
+// handles both: anything escaping the project root starts with "..".
+function isInsideProject(targetPath: string): boolean {
+  const cwd = fs.realpathSync(process.cwd());
+  let real: string;
+  try {
+    real = fs.existsSync(targetPath)
+      ? fs.realpathSync(targetPath)
+      : fs.realpathSync(path.dirname(targetPath)) + path.sep + path.basename(targetPath);
+  } catch {
+    return false;
+  }
+  const rel = path.relative(cwd, real);
+  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+}
+
 export function registerFileRoutes(app: Express): void {
   app.get("/api/files/all", requireAuth, requireBotOwner, async (req, res) => {
     try {
@@ -69,7 +87,7 @@ export function registerFileRoutes(app: Express): void {
       if (!filePath) return res.status(400).json({ error: "Path parameter is required" });
       if (isSensitivePath(filePath)) return res.status(403).json({ error: "Access to sensitive file is forbidden" });
       const fullPath = path.resolve(process.cwd(), filePath);
-      if (!fullPath.startsWith(process.cwd())) return res.status(403).json({ error: "Forbidden" });
+      if (!isInsideProject(fullPath)) return res.status(403).json({ error: "Forbidden" });
       if (isSensitivePath(fullPath)) return res.status(403).json({ error: "Access to sensitive file is forbidden" });
       if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) return res.status(404).json({ error: "File not found" });
       res.send(fs.readFileSync(fullPath, "utf8"));
@@ -82,7 +100,7 @@ export function registerFileRoutes(app: Express): void {
       if (!filePath || content === undefined) return res.status(400).json({ error: "Path and content are required" });
       if (isSensitivePath(filePath)) return res.status(403).json({ error: "Modification of sensitive file is forbidden" });
       const fullPath = path.resolve(process.cwd(), filePath);
-      if (!fullPath.startsWith(process.cwd())) return res.status(403).json({ error: "Forbidden" });
+      if (!isInsideProject(fullPath)) return res.status(403).json({ error: "Forbidden" });
       if (isSensitivePath(fullPath)) return res.status(403).json({ error: "Modification of sensitive file is forbidden" });
       const dir = path.dirname(fullPath);
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
