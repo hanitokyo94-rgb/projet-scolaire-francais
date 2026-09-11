@@ -386,6 +386,10 @@ module.exports = function (client, state) {
       if (reaction.partial) await reaction.fetch().catch(() => {});
       await handleGiveawayReaction(reaction, user, true);
     } catch (e) { console.error('[Giveaway] reactionAdd error:', e.message); }
+    // Suggestions voting (reactions mode): permission + vote-threshold alerts
+    try {
+      await require('../ActionTools/suggestions').handleReactionAdd(reaction, user);
+    } catch (e) { console.error('[Suggestions] reactionAdd error:', e.message); }
   });
 
   client.on('messageReactionRemove', async (reaction, user) => {
@@ -404,6 +408,14 @@ module.exports = function (client, state) {
       await autoSystems.handleMessage(message);
     } catch (err) {
       console.error('[messageCreate] AutoSystems error:', err.message);
+    }
+
+    // Suggestions system — captures submissions posted in the configured
+    // suggestions channel (validations → review card or public embed).
+    try {
+      await require('../ActionTools/suggestions').handleMessage(message);
+    } catch (err) {
+      console.error('[messageCreate] Suggestions error:', err.message);
     }
 
     // ── Cloud DB Migration: distributed lock per message ──────────────────────

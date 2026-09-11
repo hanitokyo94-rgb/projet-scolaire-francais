@@ -37,7 +37,7 @@ import {
 
 const T = {
   ar: {
-    title: "الإعدادات",
+    title: "الاقتراحات",
     desc: "نظام الاقتراحات — القنوات، الصلاحيات، التصويت، الألوان، والإجراءات التلقائية",
     active: "نشط",
     disabled: "معطل",
@@ -47,7 +47,7 @@ const T = {
     searchRoles: "ابحث عن دور…",
     noResults: "لا توجد نتائج",
     everyone: "الجميع (بدون قيد)",
-    saveSuccess: "تم حفظ الإعدادات بنجاح",
+    saveSuccess: "تم حفظ إعدادات الاقتراحات بنجاح",
     saveError: "تعذّر حفظ الإعدادات",
     channels: {
       title: "القنوات",
@@ -178,7 +178,7 @@ const T = {
     },
   },
   en: {
-    title: "Settings",
+    title: "Suggestions",
     desc: "Suggestions system — channels, permissions, voting, colors, and auto-actions",
     active: "Active",
     disabled: "Disabled",
@@ -188,7 +188,7 @@ const T = {
     searchRoles: "Search roles…",
     noResults: "No results",
     everyone: "Everyone (no restriction)",
-    saveSuccess: "Settings saved successfully",
+    saveSuccess: "Suggestion settings saved successfully",
     saveError: "Failed to save settings",
     channels: {
       title: "Channels",

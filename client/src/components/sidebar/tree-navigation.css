@@ -45,6 +45,10 @@
   --badge-max-bg: rgba(139, 92, 246, 0.13);
   --badge-max-border: rgba(124, 58, 237, 0.34);
   --badge-max-text: #7C3AED;
+  /* NEW glass badge (emerald) — light theme */
+  --badge-new-bg: rgba(16, 185, 129, 0.12);
+  --badge-new-border: rgba(5, 150, 105, 0.32);
+  --badge-new-text: #059669;
   --tree-glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.65);
   --tree-radius: 10px;
 }
@@ -64,6 +68,10 @@ html[data-app-theme="dark"] .tree-nav {
   --badge-max-bg: rgba(139, 92, 246, 0.20);
   --badge-max-border: rgba(167, 139, 250, 0.40);
   --badge-max-text: #DCCBFF;
+  /* NEW glass badge (emerald) — dark theme */
+  --badge-new-bg: rgba(16, 185, 129, 0.18);
+  --badge-new-border: rgba(52, 211, 153, 0.40);
+  --badge-new-text: #A7F3D0;
 }
 
 /* ── Structure resets ─────────────────────────────────────────── */
@@ -193,6 +201,39 @@ html[data-app-theme="dark"] .tree-nav {
   box-shadow:
     inset 0 0.5px 0 rgba(255, 255, 255, 0.28),
     0 1px 8px rgba(139, 92, 246, 0.30);
+}
+
+/* ── NEW badge: fresh green glass rounded-rect after a row's label ───
+   Same frosted construction as the MAX chip but in emerald so it
+   reads as "this section is new", not as a plan tier. */
+.tree-badge-new {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 7px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.55;
+  color: var(--badge-new-text, #059669);
+  background: var(--badge-new-bg, rgba(16, 185, 129, 0.12));
+  border: 1px solid var(--badge-new-border, rgba(5, 150, 105, 0.32));
+  backdrop-filter: blur(8px) saturate(1.4);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.28),
+    0 1px 6px rgba(16, 185, 129, 0.16);
+  transform: translateY(-0.5px);
+  vertical-align: middle;
+}
+
+.tree-row.tree-active .tree-badge-new {
+  background: var(--badge-new-bg, rgba(16, 185, 129, 0.12));
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.28),
+    0 1px 8px rgba(16, 185, 129, 0.30);
 }
 
 /* ── Active state: gray glass edges ONLY — no accent color ────── */

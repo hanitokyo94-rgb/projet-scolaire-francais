@@ -167,7 +167,8 @@ const IconDashboard = nuc("grid-2");            // Overview
 const IconAdminAgent = nuc("magic-wand-sparkle"); // Admin Agent
 const IconSetup = nuc("nut");                   // Server Setup / Model Registry
 const IconUsage = nuc("gauge");                 // Usage
-const IconSettings = nuc("gear");               // Suggestions Settings page
+const IconSettings = nuc("gear");               // user personal settings
+const IconSuggestions = nuc("thumbs-up");       // Suggestions system (new section)
 const IconBilling = nuc("circle-coin");         // Admin Pricing
 const IconProtection = nuc("crosshairs");       // Protection / AI Providers
 const IconRollback = nuc("tree");               // Rollback
@@ -259,7 +260,6 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/server-setup`, icon: IconSetup, requiredPerm: "manage_server_setup" },
           { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile, requiredPerm: "manage_botprofile", badge: "MAX", requiresMax: true },
           { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },
-          { title: lang === "ar" ? "الإعدادات" : "Settings",           url: `/dashboard/${guildId}/settings`,    icon: IconSettings, requiredPerm: "manage_suggestions" },
         ],
       },
       {
@@ -301,6 +301,9 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole, requiredPerm: "manage_autorole" },
           { title: lang === "ar" ? "الأنظمة التلقائية" : "Auto Systems",    url: `/dashboard/${guildId}/auto-systems`,     icon: IconAutoSystems,   requiredPerm: "manage_auto_systems" },
           { title: lang === "ar" ? "تخصيص الرسائل" : "Customize Messages", url: `/dashboard/${guildId}/customize-msg`,    icon: IconCustomizeMsg,  requiredPerm: "manage_custom_messages" },
+          // Suggestions system — its own page under Engagement (community
+          // systems family), flagged with a "New" glass badge.
+          { title: lang === "ar" ? "الاقتراحات" : "Suggestions",       url: `/dashboard/${guildId}/settings`,    icon: IconSuggestions, requiredPerm: "manage_suggestions", badge: "New" },
         ],
       },
       {

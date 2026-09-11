@@ -88,7 +88,11 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
   const label = (
     <>
       {entry.title}
-      {entry.badge ? <span className="tree-badge-glass">{entry.badge}</span> : null}
+      {entry.badge ? (
+        <span className={entry.badge === "New" ? "tree-badge-new" : "tree-badge-glass"}>
+          {entry.badge}
+        </span>
+      ) : null}
     </>
   );
 

@@ -21,6 +21,19 @@ module.exports = function (client, state) {
       return;
     }
 
+    // Suggestions system (sg: vote buttons / status select / review buttons)
+    if (interaction.customId && interaction.customId.startsWith('sg:')) {
+      try {
+        await require('../ActionTools/suggestions').handleInteraction(interaction);
+      } catch (e) {
+        console.error('[Suggestions Interaction Error]', e.message);
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+        }
+      }
+      return;
+    }
+
     let ticketTool = null;
     try {
       ticketTool = require('../ActionTools/ticket');
