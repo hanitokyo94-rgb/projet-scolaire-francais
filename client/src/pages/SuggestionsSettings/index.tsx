@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useParams } from "wouter";
+import { useParams, useSearch } from "wouter";
 
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
@@ -32,6 +32,7 @@ import {
   StringChips,
   ToggleRow,
 } from "./settings-ui";
+import { SuggestionsOverview } from "./stats";
 
 /* ── i18n ─────────────────────────────────────────────────────────────── */
 
@@ -327,7 +328,24 @@ const DIVIDER = { borderColor: "rgba(128,128,128,0.18)" };
 
 /* ── page ─────────────────────────────────────────────────────────────── */
 
-export default function SuggestionsSettings() {
+// /suggestion is a rooted section (like Tickets): ?tab=overview shows the
+// live statistics + management surface, ?tab=settings shows the 11 config
+// cards. Deep-linked from the sidebar tree children; defaults to overview.
+export default function SuggestionsPage() {
+  const search = useSearch();
+  const tab = useMemo(() => {
+    try {
+      return new URLSearchParams((search as string) || "").get("tab") === "settings"
+        ? "settings"
+        : "overview";
+    } catch {
+      return "overview";
+    }
+  }, [search]);
+  return tab === "settings" ? <SuggestionsSettingsTab /> : <SuggestionsOverview />;
+}
+
+function SuggestionsSettingsTab() {
   const { colors } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
   const { lang } = useTranslation();

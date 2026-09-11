@@ -89,77 +89,56 @@ const TIKTOK_NOTE = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 
 const TWITCH_GLITCH = "M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z";
 const KICK_K = "M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z";
 
-// iOS squircle chrome: brand gradient body + top glass gloss + hairline rim.
-// useId keeps gradient/clip ids unique per rendered instance.
-const BrandAppIcon = ({
-  from,
-  to,
-  rim = "rgba(255,255,255,0.24)",
+// Bare brand marks — NO squircle background (user: the colored squares under
+// these icons distorted the sidebar's look). Each logo renders as a bare
+// glyph in its brand color so it sits naturally next to the glass glyphs.
+const BrandMark = ({
   children,
+  shadow = "rgba(0,0,0,0.35)",
 }: {
-  from: string;
-  to: string;
-  rim?: string;
   children: React.ReactNode;
-}) => {
-  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      className="w-[18px] h-[18px]"
-      aria-hidden="true"
-      style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.35))" }}
-    >
-      <defs>
-        <linearGradient id={`${uid}-bg`} x1="12" y1="1.5" x2="12" y2="22.5" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={from} />
-          <stop offset="1" stopColor={to} />
-        </linearGradient>
-        <linearGradient id={`${uid}-gl`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.25" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-        </linearGradient>
-        <clipPath id={`${uid}-cl`}>
-          <rect x="1.5" y="1.5" width="21" height="21" rx="5.6" />
-        </clipPath>
-      </defs>
-      {/* squircle body */}
-      <rect x="1.5" y="1.5" width="21" height="21" rx="5.6" fill={`url(#${uid}-bg)`} />
-      {/* iOS top gloss */}
-      <rect x="1.5" y="1.5" width="21" height="11" clipPath={`url(#${uid}-cl)`} fill={`url(#${uid}-gl)`} />
-      {/* hairline rim for depth */}
-      <rect x="1.75" y="1.75" width="20.5" height="20.5" rx="5.4" fill="none" stroke={rim} strokeWidth="0.5" />
-      {children}
-    </svg>
-  );
-};
+  shadow?: string;
+}) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className="w-[18px] h-[18px]"
+    aria-hidden="true"
+    style={{ filter: `drop-shadow(0 1px 2px ${shadow})` }}
+  >
+    {children}
+  </svg>
+);
 
 const IconYouTube = () => (
-  <BrandAppIcon from="#FF5A50" to="#E30202">
-    {/* real YouTube mark: white play button with rounded corners */}
-    <path d="M10.15 8.5 L15.95 12 L10.15 15.5 Z" fill="#ffffff" stroke="#ffffff" strokeWidth="1.7" strokeLinejoin="round" />
-  </BrandAppIcon>
+  <BrandMark>
+    {/* rounded-rect play badge outline + play mark, brand red */}
+    <rect x="2" y="5.5" width="20" height="13" rx="4" fill="#FF0033" opacity="0.92" />
+    <path d="M10.3 9.2 L15.6 12 L10.3 14.8 Z" fill="#ffffff" />
+  </BrandMark>
 );
 const IconTikTok = () => (
-  <BrandAppIcon from="#232327" to="#020203" rim="rgba(255,255,255,0.32)">
-    {/* real TikTok mark: chromatic note — cyan up-left, pink down-right, white core */}
-    <g transform="translate(4.86 4.5) scale(0.55)"><path d={TIKTOK_NOTE} fill="#25F4EE" /></g>
-    <g transform="translate(6.66 6.3) scale(0.55)"><path d={TIKTOK_NOTE} fill="#FE2C55" /></g>
-    <g transform="translate(5.76 5.4) scale(0.55)"><path d={TIKTOK_NOTE} fill="#ffffff" /></g>
-  </BrandAppIcon>
+  <BrandMark shadow="rgba(37,244,238,0.25)">
+    <g transform="translate(4.2 3.6) scale(0.65)">
+      <path d={TIKTOK_NOTE} fill="#25F4EE" opacity="0.9" />
+    </g>
+    <g transform="translate(5.7 5.2) scale(0.65)">
+      <path d={TIKTOK_NOTE} fill="#FE2C55" opacity="0.9" />
+    </g>
+    <g transform="translate(4.95 4.4) scale(0.65)">
+      <path d={TIKTOK_NOTE} fill="#ffffff" />
+    </g>
+  </BrandMark>
 );
 const IconTwitch = () => (
-  <BrandAppIcon from="#A45BFF" to="#7C2AE8">
-    {/* real Twitch mark: white glitch logo on brand purple */}
-    <g transform="translate(5.76 5.28) scale(0.56)"><path d={TWITCH_GLITCH} fill="#ffffff" /></g>
-  </BrandAppIcon>
+  <BrandMark shadow="rgba(164,91,255,0.3)">
+    <g transform="translate(3.2 2.6) scale(0.72)"><path d={TWITCH_GLITCH} fill="#A45BFF" /></g>
+  </BrandMark>
 );
 const IconKick = () => (
-  <BrandAppIcon from="#68FF38" to="#3FEA00" rim="rgba(255,255,255,0.28)">
-    {/* real Kick mark: pixel K, black on brand green */}
-    <g transform="translate(5.28 5.28) scale(0.56)"><path d={KICK_K} fill="#0A0F06" /></g>
-  </BrandAppIcon>
+  <BrandMark shadow="rgba(104,255,56,0.28)">
+    <g transform="translate(4.2 3.2) scale(0.66)"><path d={KICK_K} fill="#53FC18" /></g>
+  </BrandMark>
 );
 
 /* ── Nucleo glass icon mapping (one glyph per sidebar destination) ─── */
@@ -169,6 +148,7 @@ const IconSetup = nuc("nut");                   // Server Setup / Model Registry
 const IconUsage = nuc("gauge");                 // Usage
 const IconSettings = nuc("gear");               // user personal settings
 const IconSuggestions = nuc("thumbs-up");       // Suggestions system (new section)
+const IconColors = nuc("color-palette");        // Color Roles system (new section)
 const IconBilling = nuc("circle-coin");         // Admin Pricing
 const IconProtection = nuc("crosshairs");       // Protection / AI Providers
 const IconRollback = nuc("tree");               // Rollback
@@ -301,9 +281,22 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole, requiredPerm: "manage_autorole" },
           { title: lang === "ar" ? "الأنظمة التلقائية" : "Auto Systems",    url: `/dashboard/${guildId}/auto-systems`,     icon: IconAutoSystems,   requiredPerm: "manage_auto_systems" },
           { title: lang === "ar" ? "تخصيص الرسائل" : "Customize Messages", url: `/dashboard/${guildId}/customize-msg`,    icon: IconCustomizeMsg,  requiredPerm: "manage_custom_messages" },
-          // Suggestions system — its own page under Engagement (community
-          // systems family), flagged with a "New" glass badge.
-          { title: lang === "ar" ? "الاقتراحات" : "Suggestions",       url: `/dashboard/${guildId}/settings`,    icon: IconSuggestions, requiredPerm: "manage_suggestions", badge: "New" },
+          // Suggestions system — rooted section (الإحصائيات + الإعدادات) with
+          // the "New" glass badge; route is /suggestion (renamed from /settings).
+          {
+            title: lang === "ar" ? "الاقتراحات" : "Suggestions",
+            url: `/dashboard/${guildId}/suggestion`,
+            icon: IconSuggestions,
+            requiredPerm: "manage_suggestions",
+            badge: "New",
+            treeLines: true,
+            children: [
+              { title: lang === "ar" ? "الإحصائيات" : "Statistics", url: `/dashboard/${guildId}/suggestion?tab=overview`, icon: nuc("square-chart-line"), section: true, requiredPerm: "manage_suggestions" },
+              { title: lang === "ar" ? "الإعدادات" : "Settings", url: `/dashboard/${guildId}/suggestion?tab=settings`, icon: nuc("gear"), section: true, requiredPerm: "manage_suggestions" },
+            ],
+          },
+          // Color Roles — brand-new /colors section (dark card style).
+          { title: lang === "ar" ? "ألوان الرتب" : "Color Roles",       url: `/dashboard/${guildId}/colors`,      icon: IconColors, requiredPerm: "manage_colors", badge: "New" },
         ],
       },
       {

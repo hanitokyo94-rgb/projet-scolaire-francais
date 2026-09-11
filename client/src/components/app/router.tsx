@@ -1,5 +1,5 @@
 import React, { Suspense } from "react";
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect, useParams } from "wouter";
 import {
   ProtectedRoute,
   GuildProtectedRoute,
@@ -27,6 +27,7 @@ const AutoSystemsPage = lazy(() => import("@/pages/AutoSystems"));
 const CustomizeMsgPage = lazy(() => import("@/pages/CustomizeMsg"));
 const ApplicationsPage = lazy(() => import("@/pages/Applications"));
 const SuggestionsSettingsPage = lazy(() => import("@/pages/SuggestionsSettings"));
+const ColorRolesPage = lazy(() => import("@/pages/ColorRoles"));
 const ImageLibraryPage = lazy(() => import("@/pages/ImageLibrary"));
 const YouTubeNotification = lazy(() => import("@/pages/notifications/youtube"));
 const TikTokNotification = lazy(() => import("@/pages/notifications/tiktok"));
@@ -42,6 +43,11 @@ const NotFound = lazy(() => import("@/pages/not-found"));
 const AdminPanelPage = lazy(() => import("@/pages/AdminPanel"));
 const PermissionsPage = lazy(() => import("@/pages/Permissions"));
 const SandboxPage = lazy(() => import("@/pages/_sandbox"));
+// old /dashboard/:guildId/settings URL → renamed section /suggestion (Task 60)
+function SettingsRedirect() {
+  const { guildId } = useParams<{ guildId: string }>();
+  return <Redirect to={`/dashboard/${guildId}/suggestion?tab=settings`} replace />;
+}
 export function AppRouter() {
   return (
     <Suspense fallback={<PageLoadingFallback />}>
@@ -174,9 +180,18 @@ export function AppRouter() {
           {" "}
           <GuildProtectedRoute component={ImageLibraryPage} />{" "}
         </Route>{" "}
-        <Route path="/dashboard/:guildId/settings">
+        <Route path="/dashboard/:guildId/suggestion">
           {" "}
           <GuildProtectedRoute component={SuggestionsSettingsPage} />{" "}
+        </Route>{" "}
+        {/* old /settings URL → renamed to /suggestion (Task 60) */}
+        <Route path="/dashboard/:guildId/settings">
+          {" "}
+          <SettingsRedirect />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/colors">
+          {" "}
+          <GuildProtectedRoute component={ColorRolesPage} />{" "}
         </Route>{" "}
         <Route path="/usage">
           {" "}

@@ -202,6 +202,12 @@ export async function registerRoutes(
     registerSuggestionsRoutes(app);
   } catch (err) { console.error("Failed to load suggestions settings routes:", err); }
 
+  // Color Roles system routes
+  try {
+    const { registerColorsRoutes } = await import("./routes/colors.routes.js");
+    registerColorsRoutes(app);
+  } catch (err) { console.error("Failed to load color roles routes:", err); }
+
   // Auto Systems routes
   try {
     const { registerAutoSystemsRoutes } = await import("./routes/auto-systems.routes.js");

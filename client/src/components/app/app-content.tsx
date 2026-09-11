@@ -141,6 +141,9 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
     "Kick": "Kick",
     "Membership": "عضوية السيرفر",
     "Settings": "الإعدادات",
+    "Suggestion": "الاقتراحات",
+    "Colors": "ألوان الرتب",
+    "Image Library": "مكتبة الصور",
     "Admin": "لوحة الأدمن",
   };
 

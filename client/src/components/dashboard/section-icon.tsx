@@ -19,6 +19,8 @@ const SECTION_ICONS: Record<string, NavIcon> = {
   characterai: nuc("magic-wand-sparkle"),
   usage: nuc("gauge"),
   settings: nuc("gear"),
+  suggestion: nuc("thumbs-up"),
+  colors: nuc("color-palette"),
   "server-logs": nuc("files"),
   protection: nuc("crosshairs"),
   rollback: nuc("tree"),
@@ -48,6 +50,11 @@ const TAB_ICONS: Record<string, Record<string, NavIcon>> = {
   tickets: {
     overview: nuc("square-chart-line"),
     default: nuc("ticket"),
+  },
+  suggestion: {
+    overview: nuc("square-chart-line"),
+    settings: nuc("gear"),
+    default: nuc("thumbs-up"),
   },
   applications: {
     default: nuc("rect-layout-grid"),

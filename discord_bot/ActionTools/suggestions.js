@@ -439,6 +439,11 @@ async function startReview(guild, settings, data, { authorId, authorTag, avatar,
         ),
       ],
     })
+    .then((msg) => {
+      // remember the card id so the DASHBOARD can resolve this review too
+      // (it PATCHes this message when approving/denying remotely)
+      record.messageId = msg.id;
+    })
     .catch((err) => {
       console.error('[Suggestions] review post failed:', err.message);
       delete data.reviews[reviewId];
