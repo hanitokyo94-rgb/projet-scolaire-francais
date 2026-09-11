@@ -11,6 +11,7 @@ import { useParams } from "wouter";
 import { Dices, Send, Save, Plus, X, Eye, Trash2 } from "lucide-react";
 
 import { api } from "@/lib/api";
+import droxBrandLogo from "@/pages/drox.png";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -407,7 +408,7 @@ export default function ColorRolesPage() {
               checked={config.enabled}
               disabled={readOnly}
               onCheckedChange={(v) => set((c) => ({ ...c, enabled: v }))}
-              className="data-[state=checked]:bg-orange-500"
+              className="data-[state=checked]:bg-[#5865F2]"
             />
           </div>
         }
@@ -452,7 +453,7 @@ export default function ColorRolesPage() {
                 checked={config.colorOnJoin}
                 disabled={readOnly}
                 onCheckedChange={(v) => set((c) => ({ ...c, colorOnJoin: v }))}
-                className="data-[state=checked]:bg-orange-500 shrink-0"
+                className="data-[state=checked]:bg-[#5865F2] shrink-0"
               />
             </div>
           </SectionCard>
@@ -489,7 +490,7 @@ export default function ColorRolesPage() {
                   disabled={readOnly}
                   onChange={(e) => set((c) => ({ ...c, panel: { ...c.panel, message: e.target.value } }))}
                   rows={3}
-                  className="w-full rounded-xl p-3 text-sm outline-none transition-colors focus:border-orange-400/60 disabled:cursor-not-allowed disabled:opacity-50 resize-y"
+                  className="w-full rounded-xl p-3 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:cursor-not-allowed disabled:opacity-50 resize-y"
                   style={{
                     background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
                     border: `1px solid ${colors.border}`,
@@ -515,8 +516,8 @@ export default function ColorRolesPage() {
                   type="button"
                   disabled={readOnly || sending}
                   onClick={sendPanel}
-                  className="h-10 w-28 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0 mb-0"
-                  style={{ background: "linear-gradient(135deg,#F59E0B,#F97316)", alignSelf: "flex-end" }}
+                  className="h-10 w-28 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0 mb-0"
+                  style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text, alignSelf: "flex-end" }}
                 >
                   <Send size={14} />
                   {sending ? "…" : t.panel.send}
@@ -550,7 +551,7 @@ export default function ColorRolesPage() {
                       value={config.roleNaming.prefix}
                       disabled={readOnly}
                       onChange={(e) => set((c) => ({ ...c, roleNaming: { ...c.roleNaming, prefix: e.target.value } }))}
-                      className="h-10 w-full rounded-xl px-3 text-sm outline-none transition-colors focus:border-orange-400/60 disabled:opacity-50"
+                      className="h-10 w-full rounded-xl px-3 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:opacity-50"
                       style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
                     />
                   </FieldShell>
@@ -559,7 +560,7 @@ export default function ColorRolesPage() {
                       value={config.roleNaming.suffix}
                       disabled={readOnly}
                       onChange={(e) => set((c) => ({ ...c, roleNaming: { ...c.roleNaming, suffix: e.target.value } }))}
-                      className="h-10 w-full rounded-xl px-3 text-sm outline-none transition-colors focus:border-orange-400/60 disabled:opacity-50"
+                      className="h-10 w-full rounded-xl px-3 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:opacity-50"
                       style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
                     />
                   </FieldShell>
@@ -679,7 +680,7 @@ export default function ColorRolesPage() {
                           value={tplName}
                           onChange={(e) => setTplName(e.target.value)}
                           placeholder={t.palette.tplName}
-                          className="h-10 w-full rounded-xl px-3 text-xs outline-none transition-colors focus:border-orange-400/60"
+                          className="h-10 w-full rounded-xl px-3 text-xs outline-none transition-colors focus:border-slate-400/60"
                           style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
                         />
                       </div>
@@ -699,7 +700,7 @@ export default function ColorRolesPage() {
               </SectionCard>
             </div>
             <div className="lg:col-span-2">
-              <PanelPreview t={t} config={config} colors={colors} />
+              <PanelPreview t={t} config={config} colors={colors} isDark={isDark} />
             </div>
           </div>
 
@@ -750,7 +751,7 @@ export default function ColorRolesPage() {
                   value={config.image.title}
                   disabled={readOnly}
                   onChange={(e) => set((c) => ({ ...c, image: { ...c.image, title: e.target.value } }))}
-                  className="h-10 w-full rounded-xl px-3 text-sm outline-none transition-colors focus:border-orange-400/60 disabled:opacity-50"
+                  className="h-10 w-full rounded-xl px-3 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:opacity-50"
                   style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
                 />
               </FieldShell>
@@ -781,12 +782,12 @@ export default function ColorRolesPage() {
                     disabled={readOnly}
                     onChange={(e) => set((c) => ({ ...c, image: { ...c.image, imageUrl: e.target.value } }))}
                     placeholder="https://…"
-                    className="h-10 w-full rounded-xl px-3 text-sm outline-none transition-colors focus:border-orange-400/60 disabled:opacity-50"
+                    className="h-10 w-full rounded-xl px-3 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:opacity-50"
                     style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
                   />
                 </FieldShell>
               )}
-              <PanelPreview t={t} config={config} colors={colors} imageMode />
+              <PanelPreview t={t} config={config} colors={colors} isDark={isDark} imageMode />
             </div>
           </SectionCard>
         </div>
@@ -912,8 +913,8 @@ function ColorAskButton({
                 onPick(hex.toLowerCase());
                 setOpen(false);
               }}
-              className="w-full h-8 rounded-lg text-xs font-bold text-white"
-              style={{ background: "linear-gradient(135deg,#F59E0B,#F97316)" }}
+              className="w-full h-8 rounded-lg text-xs font-bold"
+              style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
             >
               +
             </button>
@@ -1001,8 +1002,8 @@ function TemplatesCarousel({
             type="button"
             disabled={readOnly}
             onClick={onRandom}
-            className="h-10 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110 disabled:opacity-40 shrink-0"
-            style={{ background: "linear-gradient(135deg,#F59E0B,#F97316)" }}
+            className="h-10 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0"
+            style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
           >
             <Dices size={14} />
             {t.templates.random}
@@ -1085,8 +1086,8 @@ function TemplatesCarousel({
                   type="button"
                   disabled={readOnly}
                   onClick={() => onApply(tpl)}
-                  className="w-full h-9 rounded-xl text-xs font-bold text-white transition-all hover:brightness-110 disabled:opacity-40"
-                  style={{ background: "linear-gradient(135deg,#F59E0B,#F97316)" }}
+                  className="w-full h-9 rounded-xl text-xs font-bold transition-all hover:brightness-110 disabled:opacity-40"
+                  style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
                 >
                   Apply
                 </button>
@@ -1141,13 +1142,13 @@ function PanelPreview({
         dir="rtl"
       >
         <div className="flex gap-3">
-          {/* bot avatar */}
-          <div
-            className="w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-base"
-            style={{ background: "linear-gradient(135deg,#F59E0B,#F97316)" }}
-          >
-            🎨
-          </div>
+          {/* bot avatar — Drox brand mark */}
+          <img
+            src={droxBrandLogo}
+            alt="Drox"
+            className="w-9 h-9 rounded-full shrink-0 object-cover"
+            style={{ background: "#1E1F22", border: "1px solid rgba(255,255,255,0.10)" }}
+          />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 mb-1">
               <span className="text-[13px] font-bold text-white">Dorx</span>

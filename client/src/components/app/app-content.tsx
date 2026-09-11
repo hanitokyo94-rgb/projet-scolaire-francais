@@ -143,6 +143,8 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
     "Settings": "الإعدادات",
     "Suggestion": "الاقتراحات",
     "Colors": "ألوان الرتب",
+    "Streak": "الستريك",
+    "Commands": "الأوامر",
     "Image Library": "مكتبة الصور",
     "Admin": "لوحة الأدمن",
   };

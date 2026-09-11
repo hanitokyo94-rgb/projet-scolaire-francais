@@ -437,7 +437,7 @@ function SuggestionsSettingsTab() {
               checked={config.enabled}
               disabled={readOnly}
               onCheckedChange={(v) => set((c) => ({ ...c, enabled: v }))}
-              className="data-[state=checked]:bg-orange-500"
+              className="data-[state=checked]:bg-[#5865F2]"
             />
           </div>
         }
@@ -855,7 +855,7 @@ function TemplatesCard({ config, set, readOnly, t, isAr }: CardCtx) {
             dir={isAr ? "rtl" : "ltr"}
             disabled={readOnly}
             placeholder={t.templates.textareaPlaceholder}
-            className="w-full rounded-xl px-3.5 py-2.5 text-sm leading-relaxed outline-none transition-colors focus:border-orange-400/60 resize-y disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl px-3.5 py-2.5 text-sm leading-relaxed outline-none transition-colors focus:border-[#5865F2]/60 resize-y disabled:cursor-not-allowed disabled:opacity-50"
             style={{
               background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
               border: `1px solid ${colors.border}`,
@@ -874,7 +874,7 @@ function TemplatesCard({ config, set, readOnly, t, isAr }: CardCtx) {
                 type="button"
                 disabled={readOnly}
                 onClick={() => insertVar(v)}
-                className="h-7 px-2.5 rounded-lg text-[11px] font-bold transition-colors hover:bg-orange-500/10 disabled:opacity-40"
+                className="h-7 px-2.5 rounded-lg text-[11px] font-bold transition-colors hover:bg-[#5865F2]/10 disabled:opacity-40"
                 style={{
                   border: `1px solid ${colors.border}`,
                   color: "#F97316",

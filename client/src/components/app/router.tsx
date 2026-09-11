@@ -28,6 +28,9 @@ const CustomizeMsgPage = lazy(() => import("@/pages/CustomizeMsg"));
 const ApplicationsPage = lazy(() => import("@/pages/Applications"));
 const SuggestionsSettingsPage = lazy(() => import("@/pages/SuggestionsSettings"));
 const ColorRolesPage = lazy(() => import("@/pages/ColorRoles"));
+const StreakPage = lazy(() => import("@/pages/Streak"));
+const CommandsPage = lazy(() => import("@/pages/Commands"));
+const CommandManagePage = lazy(() => import("@/pages/Commands/manage"));
 const ImageLibraryPage = lazy(() => import("@/pages/ImageLibrary"));
 const YouTubeNotification = lazy(() => import("@/pages/notifications/youtube"));
 const TikTokNotification = lazy(() => import("@/pages/notifications/tiktok"));
@@ -192,6 +195,18 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/colors">
           {" "}
           <GuildProtectedRoute component={ColorRolesPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/streak">
+          {" "}
+          <GuildProtectedRoute component={StreakPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/commands/:cmdId">
+          {" "}
+          <GuildProtectedRoute component={CommandManagePage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/commands">
+          {" "}
+          <GuildProtectedRoute component={CommandsPage} />{" "}
         </Route>{" "}
         <Route path="/usage">
           {" "}

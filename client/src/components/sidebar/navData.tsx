@@ -149,6 +149,8 @@ const IconUsage = nuc("gauge");                 // Usage
 const IconSettings = nuc("gear");               // user personal settings
 const IconSuggestions = nuc("thumbs-up");       // Suggestions system (new section)
 const IconColors = nuc("color-palette");        // Color Roles system (new section)
+const IconCommands = nuc("button");             // Commands manager (new section)
+const IconStreak = nuc("flame");               // Streak & points economy (new section)
 const IconBilling = nuc("circle-coin");         // Admin Pricing
 const IconProtection = nuc("crosshairs");       // Protection / AI Providers
 const IconRollback = nuc("tree");               // Rollback
@@ -240,6 +242,7 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/server-setup`, icon: IconSetup, requiredPerm: "manage_server_setup" },
           { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile, requiredPerm: "manage_botprofile", badge: "MAX", requiresMax: true },
           { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },
+          { title: lang === "ar" ? "الأوامر" : "Commands",             url: `/dashboard/${guildId}/commands`,    icon: IconCommands, requiredPerm: "manage_commands", badge: "New" },
         ],
       },
       {
@@ -297,6 +300,8 @@ export function buildNavData(opts: BuildNavDataOpts): {
           },
           // Color Roles — brand-new /colors section (dark card style).
           { title: lang === "ar" ? "ألوان الرتب" : "Color Roles",       url: `/dashboard/${guildId}/colors`,      icon: IconColors, requiredPerm: "manage_colors", badge: "New" },
+          // Streak & points economy — brand-new /streak section (same dark card style).
+          { title: lang === "ar" ? "الستريك" : "Streak",                 url: `/dashboard/${guildId}/streak`,      icon: IconStreak, requiredPerm: "manage_streak", badge: "New" },
         ],
       },
       {

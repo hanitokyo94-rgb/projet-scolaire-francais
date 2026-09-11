@@ -21,6 +21,8 @@ const SECTION_ICONS: Record<string, NavIcon> = {
   settings: nuc("gear"),
   suggestion: nuc("thumbs-up"),
   colors: nuc("color-palette"),
+  streak: nuc("flame"),
+  commands: nuc("button"),
   "server-logs": nuc("files"),
   protection: nuc("crosshairs"),
   rollback: nuc("tree"),

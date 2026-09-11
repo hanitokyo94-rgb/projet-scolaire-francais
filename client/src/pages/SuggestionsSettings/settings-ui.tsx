@@ -9,7 +9,7 @@ import { useTranslation } from "@/hooks/use-translation";
 
 /* Shared field kit for the Suggestions Settings page.
    Every control follows the same visual grammar: rounded-xl surfaces,
-   theme-aware borders, faded placeholder text, and a small orange accent. */
+   theme-aware borders, faded placeholder text, and a small Discord-blurple accent. */
 
 /* FieldLabel — bold field name with a tiny (i) bubble that reveals a hint
    on hover / touch, per the page spec. */
@@ -135,7 +135,7 @@ export function NumberField({
           const v = Number(e.target.value);
           if (!Number.isNaN(v)) onChange(Math.max(min, Math.min(max, v)));
         }}
-        className="h-10 w-full rounded-xl pl-3 pr-12 text-sm font-semibold outline-none transition-colors focus:border-orange-400/60 disabled:cursor-not-allowed disabled:opacity-50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+        className="h-10 w-full rounded-xl pl-3 pr-12 text-sm font-semibold outline-none transition-colors focus:border-[#5865F2]/60 disabled:cursor-not-allowed disabled:opacity-50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         style={{
           background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
           border: `1px solid ${colors.border}`,
@@ -442,7 +442,7 @@ export function StringChips({
           }}
           placeholder={placeholder}
           disabled={disabled}
-          className="flex-1 h-10 rounded-xl px-3 text-sm outline-none transition-colors focus:border-orange-400/60 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex-1 h-10 rounded-xl px-3 text-sm outline-none transition-colors focus:border-[#5865F2]/60 disabled:cursor-not-allowed disabled:opacity-50"
           style={{
             background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
             border: `1px solid ${colors.border}`,
@@ -494,7 +494,7 @@ export function ToggleRow({
           checked={checked}
           disabled={disabled}
           onCheckedChange={onChange}
-          className="data-[state=checked]:bg-orange-500 shrink-0"
+          className="data-[state=checked]:bg-[#5865F2] shrink-0"
         />
       </div>
     </div>

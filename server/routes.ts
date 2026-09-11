@@ -208,6 +208,18 @@ export async function registerRoutes(
     registerColorsRoutes(app);
   } catch (err) { console.error("Failed to load color roles routes:", err); }
 
+  // Streak system routes
+  try {
+    const { registerStreakRoutes } = await import("./routes/streak.routes.js");
+    registerStreakRoutes(app);
+  } catch (err) { console.error("Failed to load streak routes:", err); }
+
+  // Commands system routes
+  try {
+    const { registerCommandsRoutes } = await import("./routes/commands.routes.js");
+    registerCommandsRoutes(app);
+  } catch (err) { console.error("Failed to load commands routes:", err); }
+
   // Auto Systems routes
   try {
     const { registerAutoSystemsRoutes } = await import("./routes/auto-systems.routes.js");

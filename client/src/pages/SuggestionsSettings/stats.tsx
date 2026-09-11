@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { useParams } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw, Search, Check, X, ChevronDown, Inbox, ImageIcon, Hash, MessageSquare, Users, TrendingUp } from "lucide-react";
+import { NucleoIcon } from "@/components/sidebar/nucleoIcons";
 
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
@@ -42,6 +43,7 @@ interface ReviewRecord {
   authorId: string;
   authorTag: string;
   avatar: string | null;
+  anonymous?: boolean;
   content: string;
   imageUrl: string | null;
   createdAt: string;
@@ -85,7 +87,7 @@ const FALLBACK_COLORS: Record<SuggestionStatus, string> = {
   considering: "#3B82F6",
 };
 
-function avatarFor(rec: { avatar: string | null; authorTag: string; anonymous: boolean }) {
+function avatarFor(rec: { avatar?: string | null; authorTag: string; anonymous?: boolean }) {
   if (rec.anonymous) return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent("مجهول")}`;
   return (
     rec.avatar ||
@@ -278,11 +280,11 @@ export function SuggestionsOverview() {
   const donutTotal = donutSegments.reduce((a, b) => a + b.count, 0);
 
   const KPIs = [
-    { key: "total", label: isAr ? "إجمالي الاقتراحات" : "Total", value: total, color: "#F59E0B", icon: <Inbox size={16} /> },
-    { key: "pending", label: isAr ? STATUS_AR.pending : STATUS_EN.pending, value: counts.pending, color: statusColor("pending"), icon: <Hash size={16} /> },
-    { key: "approved", label: isAr ? STATUS_AR.approved : STATUS_EN.approved, value: counts.approved, color: statusColor("approved"), icon: <Check size={16} /> },
-    { key: "denied", label: isAr ? STATUS_AR.denied : STATUS_EN.denied, value: counts.denied, color: statusColor("denied"), icon: <X size={16} /> },
-    { key: "implemented", label: isAr ? STATUS_AR.implemented : STATUS_EN.implemented, value: counts.implemented, color: statusColor("implemented"), icon: <TrendingUp size={16} /> },
+    { key: "total", label: isAr ? "إجمالي الاقتراحات" : "Total", value: total, icon: "inbox" },
+    { key: "pending", label: isAr ? STATUS_AR.pending : STATUS_EN.pending, value: counts.pending, icon: "progress-bar" },
+    { key: "approved", label: isAr ? STATUS_AR.approved : STATUS_EN.approved, value: counts.approved, icon: "clipboard-check" },
+    { key: "denied", label: isAr ? STATUS_AR.denied : STATUS_EN.denied, value: counts.denied, icon: "tab-close" },
+    { key: "implemented", label: isAr ? STATUS_AR.implemented : STATUS_EN.implemented, value: counts.implemented, icon: "rocket" },
   ];
 
   return (
@@ -313,20 +315,19 @@ export function SuggestionsOverview() {
 
       {readOnly && <ReadOnlyBanner />}
 
-      {/* ── KPI row ── */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      {/* ── KPI row — horizontal swipe rail (drag/swipe right or left) ── */}
+      <div
+        className="flex gap-3 overflow-x-auto pb-1 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        dir={isAr ? "rtl" : "ltr"}
+      >
         {KPIs.map((k) => (
           <div
             key={k.key}
-            className="p-4 rounded-2xl relative overflow-hidden"
+            className="p-4 rounded-2xl relative overflow-hidden shrink-0 w-[46%] sm:w-[220px] snap-start"
             style={{ background: colors.card, border: `1px solid ${colors.border}` }}
           >
-            <div
-              className="absolute top-0 inset-inline-start-0 h-full w-1"
-              style={{ background: k.color, insetInlineStart: 0 }}
-            />
-            <div className="flex items-center gap-1.5 mb-2" style={{ color: k.color }}>
-              {k.icon}
+            <div className="flex items-center gap-2 mb-2">
+              <NucleoIcon name={k.icon} size={20} />
               <span className="text-[11px] font-semibold" style={{ color: colors.sub }}>{k.label}</span>
             </div>
             <div className="text-2xl font-extrabold tabular-nums" style={{ color: colors.text }}>
@@ -378,7 +379,9 @@ export function SuggestionsOverview() {
                     height: `${(d.count / maxDay) * 82}%`,
                     minHeight: d.count ? 6 : 3,
                     background: d.count
-                      ? "linear-gradient(180deg,#F59E0B,#F97316)"
+                      ? isDark
+                        ? "linear-gradient(180deg,rgba(255,255,255,0.85),rgba(255,255,255,0.35))"
+                        : "linear-gradient(180deg,rgba(0,0,0,0.72),rgba(0,0,0,0.28))"
                       : isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.07)",
                   }}
                 />
@@ -407,12 +410,12 @@ export function SuggestionsOverview() {
                     src={u.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(u.tag)}`}
                     alt={u.tag}
                     className="w-9 h-9 rounded-full object-cover"
-                    style={{ border: `2px solid ${i === 0 ? "#F59E0B" : colors.border}` }}
+                    style={{ border: `2px solid ${i === 0 ? (isDark ? "rgba(255,255,255,0.75)" : "rgba(0,0,0,0.65)") : colors.border}` }}
                     loading="lazy"
                   />
                   <span
                     className="absolute -top-1.5 -inline-end-1 w-4 h-4 rounded-full text-[9px] font-extrabold flex items-center justify-center text-white"
-                    style={{ background: ["#F59E0B", "#94A3B8", "#B45309", "#64748B", "#64748B"][i], insetInlineEnd: -6 }}
+                    style={{ background: isDark ? ["rgba(255,255,255,0.55)", "rgba(255,255,255,0.30)", "rgba(255,255,255,0.18)", "rgba(255,255,255,0.12)", "rgba(255,255,255,0.12)"][i] : ["rgba(0,0,0,0.62)", "rgba(0,0,0,0.40)", "rgba(0,0,0,0.26)", "rgba(0,0,0,0.16)", "rgba(0,0,0,0.16)"][i], insetInlineEnd: -6 }}
                   >
                     {i + 1}
                   </span>
@@ -434,8 +437,7 @@ export function SuggestionsOverview() {
         <SectionCard
           title={isAr ? "طابور المراجعة" : "Review queue"}
           description={isAr ? "اقتراحات بانتظار موافقة الفريق — اقبل أو ارفض مباشرة من هنا" : "Suggestions awaiting staff review — accept or deny right here"}
-          icon={<Inbox size={16} />}
-          iconColor="#F97316"
+          icon={<NucleoIcon name="inbox" size={18} />}
         >
           <div className="space-y-3">
             {data!.reviews.map((r) => (
@@ -489,8 +491,7 @@ export function SuggestionsOverview() {
       <SectionCard
         title={isAr ? "إدارة الاقتراحات" : "Manage suggestions"}
         description={isAr ? "اقبل، ارفض، أو غيّر حالة أي اقتراح — التغيير يصل لديسكورد ويُسجّل في اللوغ" : "Accept, deny or re-status any suggestion — changes reach Discord and land in the log channel"}
-        icon={<MessageSquare size={16} />}
-        iconColor="#F97316"
+        icon={<NucleoIcon name="msgs" size={18} />}
       >
         {/* filter row */}
         <div className="flex items-center gap-2 flex-wrap mb-4">
@@ -525,7 +526,7 @@ export function SuggestionsOverview() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={isAr ? "ابحث بالنص أو العضو أو الرقم…" : "Search text, member or #…"}
-              className="h-9 w-full rounded-xl ps-9 pe-3 text-xs outline-none transition-colors focus:border-orange-400/60"
+              className="h-9 w-full rounded-xl ps-9 pe-3 text-xs outline-none transition-colors focus:border-slate-400/60"
               style={{
                 background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
                 border: `1px solid ${colors.border}`,
@@ -537,7 +538,7 @@ export function SuggestionsOverview() {
 
         {filtered.length === 0 ? (
           <div className="py-10 text-center">
-            <Inbox size={28} className="mx-auto mb-2 opacity-40" style={{ color: colors.sub }} />
+            <NucleoIcon name="inbox" size={30} className="mx-auto mb-2 opacity-40" style={{ color: colors.sub }} />
             <p className="text-xs font-medium" style={{ color: colors.sub }}>
               {isAr ? "لا توجد اقتراحات — اجعل الأعضاء يرسلون في قناة الاقتراحات!" : "No suggestions yet — members can post in the suggestions channel!"}
             </p>
@@ -753,7 +754,7 @@ function DetailCell({ label, value, colors, mono }: { label: string; value: stri
 function EmptyHint({ isAr, colors }: { isAr: boolean; colors: any }) {
   return (
     <div className="py-8 text-center">
-      <Users size={26} className="mx-auto mb-2 opacity-40" style={{ color: colors.sub }} />
+      <NucleoIcon name="users" size={28} className="mx-auto mb-2 opacity-40" style={{ color: colors.sub }} />
       <p className="text-xs" style={{ color: colors.sub }}>
         {isAr ? "لا توجد اقتراحات منشورة بعد" : "No published suggestions yet"}
       </p>
