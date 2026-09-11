@@ -3,7 +3,7 @@ import { aiAgentController } from "../server/controllers/ai-agent.controller.js"
 import { aiAgentService } from "../server/services/ai-agent.service.js";
 import * as authMock from "../server/lib/auth.js";
 
-vi.mock("./server/lib/auth.js", () => ({
+vi.mock("../server/lib/auth.js", () => ({
   getSessionUser: vi.fn().mockResolvedValue({ discordId: "123" }),
   getDiscordToken: vi.fn().mockResolvedValue("discord-token"),
   fetchUserGuilds: vi.fn().mockResolvedValue([{ id: "123", permissions: "8" }])

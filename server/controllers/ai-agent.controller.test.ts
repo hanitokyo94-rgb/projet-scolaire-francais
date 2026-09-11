@@ -2,6 +2,13 @@ import { describe, it, expect, vi } from "vitest";
 import { AiAgentController } from "./ai-agent.controller.js";
 import { aiAgentService } from "../services/ai-agent.service.js";
 
+// vitest 5: module mocks must live at the top level of the file
+vi.mock("../lib/auth.js", () => ({
+  getSessionUser: vi.fn().mockResolvedValue({ discordId: "123" }),
+  getDiscordToken: vi.fn().mockResolvedValue("discord-token"),
+  fetchUserGuilds: vi.fn().mockResolvedValue([])
+}));
+
 describe("AiAgentController SSE", () => {
   it("should stream the final reply chunk and not drop it", async () => {
     const controller = new AiAgentController();
@@ -20,12 +27,6 @@ describe("AiAgentController SSE", () => {
       json: vi.fn()
     };
     
-    vi.mock("../lib/auth.js", () => ({
-      getSessionUser: vi.fn().mockResolvedValue({ discordId: "123" }),
-      getDiscordToken: vi.fn().mockResolvedValue("discord-token"),
-      fetchUserGuilds: vi.fn().mockResolvedValue([])
-    }));
-
     // Mock the multiRound generator
     async function* mockGenerator() {
       yield { type: "token", content: "hello" };

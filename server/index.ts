@@ -22,7 +22,7 @@ if (
 import path from "path";
 import fs from "fs";
 import { execSync, spawnSync } from "child_process";
-import express, { type Request, Response, NextFunction } from "express";
+import express, { type Request, Response, NextFunction, type ErrorRequestHandler } from "express";
 import { registerRoutes } from "./routes.js";
 import { serveStatic } from "./static.js";
 import { createServer } from "http";
@@ -580,7 +580,9 @@ function setupGracefulShutdown(server: ReturnType<typeof createServer>) {
   // Sentry error handler (must be after routes)
   try {
     const Sentry = await import("@sentry/node");
-    app.use(Sentry.expressErrorHandler());
+    // Sentry 10 returns ExpressErrorMiddleware which is structurally an
+    // express error handler but not nominally typed as one — cast for tsc.
+    app.use(Sentry.expressErrorHandler() as unknown as ErrorRequestHandler);
   } catch { /* Sentry not installed */ }
 
   // Generic error handler
