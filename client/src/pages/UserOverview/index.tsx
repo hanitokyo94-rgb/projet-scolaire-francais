@@ -4,44 +4,47 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { SkeletonList, doneLoading } from "@/components/ui/skeleton";
 import { NucleoIcon } from "@/components/sidebar/nucleoIcons";
 
-/* GlassStatIcon — a bare Nucleo frosted-glass glyph, no tile, rendered big
-   with its own 3D depth: a per-glyph tinted glass gradient (via the --ncg
-   custom properties the artwork reads) + a colored drop-shadow glow that
-   floats it off the page. Shade pairs are chosen per theme so the glyph
-   stays crisp on both dark and light surfaces. */
-type GlassTint = "amber" | "emerald" | "violet";
+/* Sunset glass — the dashboard glyphs are recolored through ONE SVG
+   gradient-map filter (feComponentTransfer): every luminance level of the
+   frosted artwork maps to a stop of the user's blended palette — vivid
+   purple in the shadows, blue-ish purple, light pink, coral, peach,
+   golden orange, warm yellow, and warm cream in the highlight areas.
+   No drop-shadows, no glows — just the blend itself. Tone inputs
+   (--ncg-*) are widened per theme so both dark and light surfaces
+   traverse the whole ramp. */
+const SUNSET_R = "0.486 0.545 0.655 0.769 0.976 0.984 0.988 0.961 0.984 1";
+const SUNSET_G = "0.227 0.361 0.545 0.647 0.659 0.443 0.631 0.62 0.749 0.965";
+const SUNSET_B = "0.929 0.965 0.98 0.98 0.831 0.522 0.49 0.043 0.141 0.898";
 
-const GLASS_TINTS: Record<GlassTint, { dark: [string, string, string, string]; light: [string, string, string, string]; glow: string }> = {
-  // [top, bottom, blurTop, blurBottom] feeding --ncg-a/b/c/d
-  amber:   { dark: ["#FDE68A", "#F59E0B", "#FEF3C7", "#FCD34D"], light: ["#D97706", "#92400E", "#F59E0B", "#D97706"], glow: "245,158,11" },
-  emerald: { dark: ["#6EE7B7", "#10B981", "#A7F3D0", "#6EE7B7"], light: ["#059669", "#064E3B", "#34D399", "#059669"], glow: "16,185,129" },
-  violet:  { dark: ["#C4B5FD", "#8B5CF6", "#DDD6FE", "#C4B5FD"], light: ["#7C3AED", "#4C1D95", "#A78BFA", "#7C3AED"], glow: "139,92,246" },
-};
+function SunsetFilterDefs() {
+  return (
+    <svg aria-hidden="true" focusable="false" width="0" height="0" style={{ position: "absolute" }}>
+      <defs>
+        <filter id="drox-sunset-map" colorInterpolationFilters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues={SUNSET_R} />
+            <feFuncG type="table" tableValues={SUNSET_G} />
+            <feFuncB type="table" tableValues={SUNSET_B} />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
+  );
+}
 
-function GlassStatIcon({
-  name,
-  size = 88,
-  tint,
-}: {
-  name: string;
-  size?: number;
-  tint: GlassTint;
-}) {
+function GlassStatIcon({ name, size = 88 }: { name: string; size?: number }) {
   const { isDark } = useAppTheme();
-  const [a, b, c, d] = GLASS_TINTS[tint][isDark ? "dark" : "light"];
   return (
     <NucleoIcon
       name={name}
       size={size}
       className="shrink-0"
       style={{
-        "--ncg-a": a,
-        "--ncg-b": b,
-        "--ncg-c": c,
-        "--ncg-d": d,
-        filter: isDark
-          ? `drop-shadow(0 14px 26px rgba(${GLASS_TINTS[tint].glow},0.28)) drop-shadow(0 4px 10px rgba(0,0,0,0.55))`
-          : `drop-shadow(0 12px 22px rgba(${GLASS_TINTS[tint].glow},0.18)) drop-shadow(0 3px 7px rgba(15,23,42,0.16))`,
+        "--ncg-a": isDark ? "#E7E7EB" : "#C2C2C8",
+        "--ncg-b": isDark ? "#41414A" : "#46464E",
+        "--ncg-c": isDark ? "#D8D8DC" : "#CDCDD3",
+        "--ncg-d": isDark ? "#8A8A93" : "#90909A",
+        filter: "url(#drox-sunset-map)",
       } as React.CSSProperties}
     />
   );
@@ -125,6 +128,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
 
   return (
     <div className="space-y-6" dir={isAr ? 'rtl' : 'ltr'}>
+      <SunsetFilterDefs />
       {/* Welcome - Decorated Style */}
       <div className="flex items-center gap-2 py-2 flex-wrap">
         <h1 
@@ -138,7 +142,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         >
           {t.welcome}
         </h1>
-        <GlassStatIcon name="handwave" size={54} tint="amber" />
+        <GlassStatIcon name="handwave" size={54} />
         {userName && (
           <h1 
             className={`text-3xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`}
@@ -182,8 +186,8 @@ export default function UserOverview({ lang }: UserOverviewProps) {
               </p>
             </div>
             
-            {/* Wallet Icon — Nucleo iOS glass, 3D emerald */}
-            <GlassStatIcon name="wallet-content" size={88} tint="emerald" />
+            {/* Wallet Icon — Nucleo iOS glass, sunset blend */}
+            <GlassStatIcon name="wallet-content" size={88} />
           </div>
           
           {/* Mini Chart */}
@@ -221,8 +225,8 @@ export default function UserOverview({ lang }: UserOverviewProps) {
               </p>
             </div>
             
-            {/* Calendar Icon — Nucleo iOS glass, 3D violet */}
-            <GlassStatIcon name="calendar" size={88} tint="violet" />
+            {/* Calendar Icon — Nucleo iOS glass, sunset blend */}
+            <GlassStatIcon name="calendar" size={88} />
           </div>
           
           {/* Progress Bar */}
