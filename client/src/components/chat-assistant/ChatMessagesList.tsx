@@ -1,23 +1,30 @@
-import { useRef, useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { User } from "@/components/ui/glass-icons";
+/* ChatMessagesList — the Dorx AI Assistant transcript, rendered with the
+   EXACT admin-agent visual language (components/chat-assistant/agent-visual):
+   borderless layout, bare DROX mark per assistant turn, user turns as soft
+   muted bubbles, live "تنفيذات" step rows (spinner → check) while tools run,
+   the collapsible تنفيذات box once done, markdown-lite replies with a
+   blinking caret while tokens stream in, red error text, and the checkpoint
+   restore marker. */
+import { useEffect, useRef, useState } from "react";
 import { useChat } from "./chat-context";
-import { StreamdownRenderer } from "../streamdown-renderer";
-import droxLogo from "../../pages/drox.png";
-import { userAvatarUrl, getToken } from "./chat-utils";
-import { ChainOfThought, ThinkingDots } from "./ChainOfThought";
+import { AgentSteps, DroxMark, renderReply } from "./agent-visual";
+import { TextShimmer } from "@/components/ui/shimmer-text";
+import { TaskItem } from "@/components/ai-elements/task";
 import { Checkpoint, CheckpointIcon, CheckpointTrigger } from "../ai-elements/checkpoint";
+import { getToken } from "./chat-utils";
+
+const isArLang = () =>
+  typeof window !== "undefined" && localStorage.getItem("ui-lang") === "ar";
 
 export function ChatMessagesList({
   setInput,
   inputRef,
 }: {
   setInput: React.Dispatch<React.SetStateAction<string>>;
-  inputRef: React.RefObject<HTMLInputElement>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
 }) {
   const { messages, current, isGenerating, thinkingRound, currentId } = useChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const userAvatar = userAvatarUrl();
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [restoredIds, setRestoredIds] = useState<Set<string>>(new Set());
 
@@ -40,10 +47,12 @@ export function ChatMessagesList({
     }
   };
 
-  const isAr = typeof window !== "undefined" && localStorage.getItem("ui-lang") === "ar";
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, thinkingRound, isGenerating]);
+
+  const isAr = isArLang();
+
   return (
     <div
       onClick={(e) => {
@@ -57,108 +66,111 @@ export function ChatMessagesList({
             const space = prev && !prev.endsWith(" ") ? " " : "";
             return prev + space + text + " ";
           });
-          inputRef.current?.focus();
           navigator.clipboard.writeText(text);
+          inputRef.current?.focus();
         }
       }}
-      className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scroll-smooth"
+      className="agent-chat-clip flex-1 overflow-y-auto px-4 py-4 sm:px-5"
     >
-      {" "}
-      {messages.map((msg) => (
-        <div key={msg.id}>
-          {" "}
-          <div
-            className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : ""}`}
-          >
-            {" "}
-            {/* Avatar */}{" "}
-            <div
-              className={`w-7 h-7 rounded-xl shrink-0 flex items-center justify-center mt-0.5 overflow-hidden ${msg.role === "assistant" ? "bg-gradient-to-br from-orange-500/15 to-purple-500/15" : "bg-card-border/10"}`}
-            >
-              {" "}
-              {msg.role === "assistant" ? (
-                <img src={droxLogo} alt="" className="w-6 h-6 object-contain" />
-              ) : userAvatar ? (
-                <img
-                  src={userAvatar}
-                  alt=""
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full bg-card-border/30 flex items-center justify-center">
-                  {" "}
-                  <User className="w-3.5 h-3.5 text-muted-foreground" />{" "}
+      <div className="mx-auto max-w-2xl space-y-5">
+        {messages.map((msg, idx) => {
+          const isLast = current ? msg === current.messages[current.messages.length - 1] : idx === messages.length - 1;
+          const streaming = isGenerating && isLast;
+
+          if (msg.role === "user") {
+            return (
+              <div key={msg.id} className="flex justify-end">
+                <div
+                  dir="auto"
+                  className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-muted/50 px-4 py-2.5 text-[14px] leading-relaxed text-foreground"
+                >
+                  {msg.content}
                 </div>
-              )}{" "}
-            </div>{" "}
-            {/* Bubble */}{" "}
-            <div
-              className={`flex-1 min-w-0 ${msg.role === "user" ? "text-right" : ""}`}
-            >
-              {" "}
-              {msg.role === "user" ? (
-                <div className="inline-block text-sm leading-relaxed text-foreground bg-orange-500/8 dark:bg-orange-500/12 border border-orange-500/15 rounded-2xl rounded-tr-md px-4 py-2.5 max-w-full sm:max-w-md text-left">
-                  {" "}
-                  {msg.content}{" "}
-                </div>
-              ) : (
-                <>
-                  {/* ── Chain-of-Thought panel ── */}
-                  {(msg.steps.length > 0 ||
-                    (isGenerating &&
-                      msg === current?.messages[current.messages.length - 1])) && (
-                    <ChainOfThought
-                      steps={msg.steps}
-                      isThinking={
-                        isGenerating &&
-                        msg === current?.messages[current.messages.length - 1]
-                      }
-                      thinkingLabel={
-                        typeof window !== "undefined" &&
-                        localStorage.getItem("ui-lang") === "ar"
-                          ? "يفكر..."
-                          : "Thinking..."
-                      }
-                    />
-                  )}{" "}
-                  {/* ── Content / Error ── */}
-                  {msg.error ? (
-                    <div className="text-sm leading-relaxed text-red-400 bg-red-500/8 border border-red-500/20 rounded-2xl px-4 py-2.5">
-                      {msg.error}
-                    </div>
-                  ) : msg.content ? (
-                    <StreamdownRenderer
-                      content={msg.content}
-                      isStreaming={
-                        isGenerating &&
-                        msg === current?.messages[current.messages.length - 1]
-                      }
-                    />
-                  ) : null}{" "}
-                </>
-              )}{" "}
-            </div>{" "}
-          </div>{" "}
-          {/* Checkpoint marker — shown when this assistant message triggered a settings snapshot */}
-          {msg.role === "assistant" && msg.checkpointId && (
-            <Checkpoint className="mt-1 mb-0.5">
-              <CheckpointIcon />
-              <CheckpointTrigger
-                onClick={() => restoreCheckpoint(msg.checkpointId!, msg.id)}
-                disabled={restoringId === msg.checkpointId}
-                tooltip={isAr ? "استعادة إعدادات السيرفر لهذه النقطة" : "Restore server settings to this checkpoint"}
-              >
-                {restoringId === msg.checkpointId
-                  ? isAr ? "جارٍ الاستعادة..." : "Restoring..."
-                  : restoredIds.has(msg.checkpointId)
-                    ? isAr ? "تمت الاستعادة ✓" : "Restored ✓"
-                    : isAr ? "استعادة النقطة" : "Restore checkpoint"}
-              </CheckpointTrigger>
-            </Checkpoint>
-          )}
-        </div>
-      ))}{" "}
-      <div ref={messagesEndRef} />{" "}
+              </div>
+            );
+          }
+
+          const running = msg.steps.filter((s) => s.status === "running");
+          const settled = msg.steps.filter((s) => s.status !== "running");
+          const liveSteps = streaming ? msg.steps : running;
+
+          return (
+            <div key={msg.id} className="flex w-full justify-start gap-3">
+              {/* bare DROX mark — no chip, no background */}
+              <DroxMark />
+              <div className="min-w-0 w-full space-y-3">
+                {/* live tool rows — spinner flips to check exactly where the
+                    event lands, admin-agent style */}
+                {liveSteps.length > 0 && (
+                  <div className="space-y-0.5 rounded-xl bg-muted/40 px-3 py-2">
+                    {liveSteps.map((s, j) => (
+                      <TaskItem
+                        key={`${msg.id}-live-${j}`}
+                        status={s.status === "done" ? "completed" : s.status === "error" ? "error" : "pending"}
+                      >
+                        <span dir="auto" className={s.status === "running" ? "text-foreground/90" : undefined}>
+                          {s.status === "error" ? s.error || "فشل التنفيذ" : s.label || s.fn}
+                        </span>
+                      </TaskItem>
+                    ))}
+                  </div>
+                )}
+
+                {/* finished steps collapse into ONE "تنفيذات" box */}
+                {settled.length > 0 && !streaming && <AgentSteps steps={settled.map((s) => ({
+                  fn: s.fn,
+                  text: s.label || s.fn,
+                  status: s.status === "error" ? ("error" as const) : ("done" as const),
+                  ...(s.error ? { error: s.error } : {}),
+                }))} />}
+
+                {/* thinking shimmer while the model plans (no tokens yet) */}
+                {streaming && !msg.content && liveSteps.length === 0 && (
+                  <TextShimmer as="span" className="text-[14px] font-light tracking-tight" duration={2}>
+                    {isAr ? "الوكيل يفكر..." : "Thinking..."}
+                  </TextShimmer>
+                )}
+
+                {/* reply text — markdown-lite + blinking caret while live */}
+                {msg.error ? (
+                  <p dir="auto" className="whitespace-pre-wrap text-[14px] leading-relaxed text-red-500">
+                    {msg.error}
+                  </p>
+                ) : msg.content ? (
+                  <p dir="auto" className="text-[14px] leading-relaxed text-foreground/90">
+                    {renderReply(msg.content)}
+                    {streaming && (
+                      <span
+                        aria-hidden
+                        className="ms-0.5 inline-block h-4 w-[2px] translate-y-[3px] animate-pulse rounded-full bg-foreground/70"
+                      />
+                    )}
+                  </p>
+                ) : null}
+
+                {/* checkpoint marker — restore the server settings snapshot */}
+                {msg.checkpointId && (
+                  <Checkpoint className="mt-1 mb-0.5">
+                    <CheckpointIcon />
+                    <CheckpointTrigger
+                      onClick={() => restoreCheckpoint(msg.checkpointId!, msg.id)}
+                      disabled={restoringId === msg.checkpointId}
+                      tooltip={isAr ? "استعادة إعدادات السيرفر لهذه النقطة" : "Restore server settings to this checkpoint"}
+                    >
+                      {restoringId === msg.checkpointId
+                        ? isAr ? "جارٍ الاستعادة..." : "Restoring..."
+                        : restoredIds.has(msg.checkpointId)
+                          ? isAr ? "تمت الاستعادة ✓" : "Restored ✓"
+                          : isAr ? "استعادة النقطة" : "Restore checkpoint"}
+                    </CheckpointTrigger>
+                  </Checkpoint>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        <div ref={messagesEndRef} />
+      </div>
     </div>
   );
 }

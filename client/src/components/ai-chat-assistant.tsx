@@ -1,13 +1,21 @@
+/* ai-chat-assistant.tsx — the "Dorx AI Assistant" floating widget.
+   Open state is now an iOS-style BOTTOM SHEET: it rises from the bottom
+   edge and settles as a floating card whose top lands around mid-screen
+   (never full-screen). Drag the grabber/header downward to dismiss, tap
+   the blurred backdrop, or hit Escape. The transcript inside uses the
+   exact admin-agent design (chat-assistant/agent-visual) and the composer
+   is the same AiPromptInput with the Drox tier selector. */
 import React, { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useDragControls } from "framer-motion";
 import { PanelLeft, X } from "lucide-react";
-import { Server, Sparkles } from "@/components/ui/glass-icons";
+import { Sparkles } from "@/components/ui/glass-icons";
 import droxLogo from "../pages/drox.png";
 import { ChatProvider, useChat } from "./chat-assistant/chat-context";
 import { ChatMessagesList } from "./chat-assistant/ChatMessagesList";
 import { ChatInputArea } from "./chat-assistant/ChatInputArea";
 import { AssistantSettings } from "./chat-assistant/AssistantSettings";
 import { QuestionFlowDock } from "./chat-assistant/QuestionFlowDock";
+
 interface AiChatAssistantProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
@@ -16,13 +24,10 @@ interface AiChatAssistantProps {
   isDragging: boolean;
   onDraggingChange: (dragging: boolean) => void;
 }
+
 function AiChatAssistantContent({
   isOpen,
   onOpenChange,
-  width,
-  onWidthChange,
-  isDragging,
-  onDraggingChange,
 }: AiChatAssistantProps) {
   const {
     sessions,
@@ -36,8 +41,9 @@ function AiChatAssistantContent({
     setActiveQuestionFlow,
     handleSend,
   } = useChat();
+  const dragControls = useDragControls();
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [flipIdx, setFlipIdx] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
   const lang =
     typeof window !== "undefined"
       ? localStorage.getItem("ui-lang") === "ar"
@@ -64,9 +70,8 @@ function AiChatAssistantContent({
           "📊 Check subscription",
           "🤖 Manage your server",
         ];
-  const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (isOpen) setTimeout(() => inputRef.current?.focus(), 300);
+    if (isOpen) setTimeout(() => textareaRef.current?.focus(), 320);
   }, [isOpen]);
   useEffect(() => {
     if (isOpen) return;
@@ -77,27 +82,6 @@ function AiChatAssistantContent({
     return () => clearInterval(t);
   }, [isOpen]);
   const toggleOpen = () => onOpenChange(!isOpen);
-  const handleMouseDown = (e: React.MouseEvent) => {
-    e.preventDefault();
-    onDraggingChange(true);
-    const startX = e.clientX;
-    const startWidth = width;
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      const deltaX = moveEvent.clientX - startX;
-      const newWidth = Math.max(
-        320,
-        Math.min(Math.min(800, window.innerWidth - 200), startWidth - deltaX),
-      );
-      onWidthChange(newWidth);
-    };
-    const handleMouseUp = () => {
-      onDraggingChange(false);
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
-  };
   const [isExpanded, setIsExpanded] = useState(true);
 
   useEffect(() => {
@@ -109,6 +93,16 @@ function AiChatAssistantContent({
     }
   }, [isOpen]);
 
+  // Escape closes the sheet (iOS sheets also respond to Escape on desktop)
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onOpenChange(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onOpenChange]);
+
   return (
     <>
       {/* AI Input - Minimal Style */}
@@ -118,7 +112,7 @@ function AiChatAssistantContent({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="fixed bottom-5 right-5 z-[100]"
+          className={`fixed bottom-5 z-[100] ${lang === "ar" ? "left-5" : "right-5"}`}
         >
           {isExpanded ? (
             /* Expanded - Simple text bar */
@@ -160,100 +154,123 @@ function AiChatAssistantContent({
       <AnimatePresence>
         {isOpen && (
           <div className="fixed inset-0 z-[200] pointer-events-none">
-            {/* Mobile backdrop */}
+            {/* Backdrop — dim + soft blur, tap to dismiss */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="absolute inset-0 bg-black/50 sm:hidden pointer-events-auto"
+              transition={{ duration: 0.2 }}
+              className="absolute inset-0 bg-black/45 backdrop-blur-[3px] pointer-events-auto"
               onClick={toggleOpen}
             />
-            {/* Sidebar drawer - Gemini style */}
-            <motion.div
-              style={{ width: width }}
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={
-                isDragging
-                  ? { duration: 0 }
-                  : { type: "spring", damping: 28, stiffness: 260 }
-              }
-              className="fixed top-0 right-0 h-full max-w-full flex flex-col overflow-hidden z-[250] pointer-events-auto bg-background text-foreground border-l border-card-border/40"
-            >
-              {/* Header */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-card-border/40 shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
-                  <button
-                    onClick={() => setSessionsOpen(true)}
-                    className="p-1.5 rounded-full hover:bg-muted/60 transition-colors shrink-0 relative"
-                  >
-                    <PanelLeft className="w-5 h-5 text-muted-foreground" />
-                    {sessions.length > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-primary" />
-                    )}
-                  </button>
-                  <img
-                    src={droxLogo}
-                    alt=""
-                    className="w-9 h-9 object-contain shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-medium text-foreground truncate">
-                      Dorx AI Assistant
-                    </h2>
+            {/* iOS bottom sheet — rises from the bottom edge and floats as a
+                centered card just above the bottom (top edge ≈ mid-screen).
+                Mobile: full-width sheet; desktop: 660px floating card. */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
+              <motion.div
+                dir={lang === "ar" ? "rtl" : "ltr"}
+                drag="y"
+                dragListener={false}
+                dragControls={dragControls}
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={{ top: 0, bottom: 0.55 }}
+                onDragEnd={(_, info) => {
+                  if (info.offset.y > 120 || info.velocity.y > 500) {
+                    onOpenChange(false);
+                  }
+                }}
+                initial={{ y: "104%" }}
+                animate={{ y: 0 }}
+                exit={{ y: "104%" }}
+                transition={{ type: "spring", damping: 30, stiffness: 300 }}
+                className="pointer-events-auto flex h-[min(74dvh,640px)] w-full flex-col overflow-hidden rounded-t-[26px] border border-card-border/40 bg-background text-foreground shadow-2xl sm:bottom-4 sm:h-[min(74dvh,620px)] sm:w-[min(660px,calc(100vw-2rem))] sm:rounded-[26px]"
+              >
+                {/* grabber + header — the drag-down-to-dismiss zone */}
+                <div
+                  onPointerDown={(e) => dragControls.start(e)}
+                  className="shrink-0 cursor-grab touch-none active:cursor-grabbing"
+                >
+                  <div className="flex justify-center pt-2.5 pb-1">
+                    <span className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
+                  </div>
+                  <div className="flex items-center justify-between px-4 pb-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <button
+                        onClick={() => setSessionsOpen(true)}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        className="relative shrink-0 rounded-full p-1.5 transition-colors hover:bg-muted/60"
+                      >
+                        <PanelLeft className="h-5 w-5 text-muted-foreground" />
+                        {sessions.length > 0 && (
+                          <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-primary" />
+                        )}
+                      </button>
+                      <img
+                        src={droxLogo}
+                        alt=""
+                        className="h-9 w-9 shrink-0 object-contain"
+                      />
+                      <div className="min-w-0">
+                        <h2 className="truncate text-sm font-medium text-foreground">
+                          Dorx AI Assistant
+                        </h2>
+                        <button
+                          onClick={() => setSessionsOpen(true)}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          className="text-start text-[11px] text-primary transition-colors hover:opacity-80"
+                        >
+                          {sessions.length} conversation{sessions.length !== 1 ? "s" : ""}
+                        </button>
+                      </div>
+                    </div>
                     <button
-                      onClick={() => setSessionsOpen(true)}
-                      className="text-[11px] text-primary hover:opacity-80 transition-colors text-left"
+                      onClick={toggleOpen}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted/60"
                     >
-                      {sessions.length} conversation{sessions.length !== 1 ? "s" : ""}
+                      <X className="h-5 w-5 text-muted-foreground" />
                     </button>
                   </div>
                 </div>
-                <button
-                  onClick={toggleOpen}
-                  className="w-8 h-8 rounded-full hover:bg-muted/60 flex items-center justify-center transition-colors"
-                >
-                  <X className="w-5 h-5 text-muted-foreground" />
-                </button>
-              </div>
-              {/* Messages List */}
-              <ChatMessagesList setInput={setInput} inputRef={inputRef} />
-              {/* Guild picker placeholder inside chat area */}
-              {showGuildPicker &&
-                guildPickerGuilds.length > 0 &&
-                messages.length === 0 && (
-                  <div className="px-4 pb-3">
-                    <div
-                      className="flex items-center gap-2 px-4 py-3 rounded-xl bg-card border border-card-border/40 text-sm text-foreground cursor-pointer hover:border-card-border transition-colors"
-                      onClick={() => setShowGuildPicker(false)}
-                    >
-                      <Server className="w-4 h-4 text-muted-foreground" />
-                      <span className="flex-1">Select a server to manage:</span>
-                      <span className="text-[11px] text-primary font-medium">Choose</span>
-                    </div>
-                  </div>
-                )}
-              {/* Question Flow Dock - Interactive Question Card */}
-              <AnimatePresence>
-                {activeQuestionFlow && (
-                  <div className="shrink-0">
-                    <QuestionFlowDock
-                      {...activeQuestionFlow}
-                      onSelect={(answer) => {
-                        handleSend(answer);
-                        setActiveQuestionFlow(null);
-                      }}
-                      onDismiss={() => setActiveQuestionFlow(null)}
-                    />
-                  </div>
-                )}
-              </AnimatePresence>
 
-              {/* Input Area */}
-              <ChatInputArea inputRef={inputRef} />
-            </motion.div>
+                {/* Messages List — admin-agent design */}
+                <ChatMessagesList setInput={setInput} inputRef={textareaRef} />
+
+                {/* Guild picker placeholder inside chat area */}
+                {showGuildPicker &&
+                  guildPickerGuilds.length > 0 &&
+                  messages.length === 0 && (
+                    <div className="px-4 pb-3">
+                      <div
+                        className="flex cursor-pointer items-center gap-2 rounded-xl border border-card-border/40 bg-card px-4 py-3 text-sm text-foreground transition-colors hover:border-card-border"
+                        onClick={() => setShowGuildPicker(false)}
+                      >
+                        <span className="flex-1">Select a server to manage:</span>
+                        <span className="text-[11px] font-medium text-primary">Choose</span>
+                      </div>
+                    </div>
+                  )}
+
+                {/* Question Flow Dock - Interactive Question Card */}
+                <AnimatePresence>
+                  {activeQuestionFlow && (
+                    <div className="shrink-0">
+                      <QuestionFlowDock
+                        {...activeQuestionFlow}
+                        onSelect={(answer) => {
+                          handleSend(answer);
+                          setActiveQuestionFlow(null);
+                        }}
+                        onDismiss={() => setActiveQuestionFlow(null)}
+                      />
+                    </div>
+                  )}
+                </AnimatePresence>
+
+                {/* Input Area — the admin-agent composer */}
+                <ChatInputArea inputRef={textareaRef} />
+              </motion.div>
+            </div>
           </div>
         )}
       </AnimatePresence>
@@ -261,6 +278,7 @@ function AiChatAssistantContent({
     </>
   );
 }
+
 export default function AiChatAssistant(props: AiChatAssistantProps) {
   return (
     <ChatProvider>
