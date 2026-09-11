@@ -2,6 +2,50 @@ import { getSession } from "@/lib/auth";
 import { useEffect, useState } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { SkeletonList, doneLoading } from "@/components/ui/skeleton";
+import { NucleoIcon } from "@/components/sidebar/nucleoIcons";
+
+/* GlassStatIcon — a bare Nucleo frosted-glass glyph, no tile, rendered big
+   with its own 3D depth: a per-glyph tinted glass gradient (via the --ncg
+   custom properties the artwork reads) + a colored drop-shadow glow that
+   floats it off the page. Shade pairs are chosen per theme so the glyph
+   stays crisp on both dark and light surfaces. */
+type GlassTint = "amber" | "emerald" | "violet";
+
+const GLASS_TINTS: Record<GlassTint, { dark: [string, string, string, string]; light: [string, string, string, string]; glow: string }> = {
+  // [top, bottom, blurTop, blurBottom] feeding --ncg-a/b/c/d
+  amber:   { dark: ["#FDE68A", "#F59E0B", "#FEF3C7", "#FCD34D"], light: ["#D97706", "#92400E", "#F59E0B", "#D97706"], glow: "245,158,11" },
+  emerald: { dark: ["#6EE7B7", "#10B981", "#A7F3D0", "#6EE7B7"], light: ["#059669", "#064E3B", "#34D399", "#059669"], glow: "16,185,129" },
+  violet:  { dark: ["#C4B5FD", "#8B5CF6", "#DDD6FE", "#C4B5FD"], light: ["#7C3AED", "#4C1D95", "#A78BFA", "#7C3AED"], glow: "139,92,246" },
+};
+
+function GlassStatIcon({
+  name,
+  size = 88,
+  tint,
+}: {
+  name: string;
+  size?: number;
+  tint: GlassTint;
+}) {
+  const { isDark } = useAppTheme();
+  const [a, b, c, d] = GLASS_TINTS[tint][isDark ? "dark" : "light"];
+  return (
+    <NucleoIcon
+      name={name}
+      size={size}
+      className="shrink-0"
+      style={{
+        "--ncg-a": a,
+        "--ncg-b": b,
+        "--ncg-c": c,
+        "--ncg-d": d,
+        filter: isDark
+          ? `drop-shadow(0 14px 26px rgba(${GLASS_TINTS[tint].glow},0.28)) drop-shadow(0 4px 10px rgba(0,0,0,0.55))`
+          : `drop-shadow(0 12px 22px rgba(${GLASS_TINTS[tint].glow},0.18)) drop-shadow(0 3px 7px rgba(15,23,42,0.16))`,
+      } as React.CSSProperties}
+    />
+  );
+}
 
 interface UserOverviewProps {
   lang: string;
@@ -78,7 +122,6 @@ export default function UserOverview({ lang }: UserOverviewProps) {
   const isAr = lang === 'ar';
   const rowBg = isDark ? "rgba(0,0,0,0.2)" : "#F8F8F8";
   const skeletonBg = isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)";
-  const svgColor = isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.1)";
 
   return (
     <div className="space-y-6" dir={isAr ? 'rtl' : 'ltr'}>
@@ -95,11 +138,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         >
           {t.welcome}
         </h1>
-        <img 
-          src="/candle-icon-v2/candle-front/gradient.png" 
-          alt="" 
-          className="w-10 h-10 object-contain"
-        />
+        <GlassStatIcon name="handwave" size={54} tint="amber" />
         {userName && (
           <h1 
             className={`text-3xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`}
@@ -143,14 +182,8 @@ export default function UserOverview({ lang }: UserOverviewProps) {
               </p>
             </div>
             
-            {/* Wallet Icon */}
-            <div className="shrink-0">
-              <img 
-                src="/wallet-icon/wallet-dynamic/gradient.png" 
-                alt="Wallet" 
-                className="w-20 h-20 object-contain"
-              />
-            </div>
+            {/* Wallet Icon — Nucleo iOS glass, 3D emerald */}
+            <GlassStatIcon name="wallet-content" size={88} tint="emerald" />
           </div>
           
           {/* Mini Chart */}
@@ -188,14 +221,8 @@ export default function UserOverview({ lang }: UserOverviewProps) {
               </p>
             </div>
             
-            {/* Calendar Icon */}
-            <div className="shrink-0">
-              <img 
-                src="/calendar-icon/calender-dynamic/gradient.png" 
-                alt="Calendar" 
-                className="w-20 h-20 object-contain"
-              />
-            </div>
+            {/* Calendar Icon — Nucleo iOS glass, 3D violet */}
+            <GlassStatIcon name="calendar" size={88} tint="violet" />
           </div>
           
           {/* Progress Bar */}
