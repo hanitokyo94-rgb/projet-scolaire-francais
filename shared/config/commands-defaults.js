@@ -1,0 +1,102 @@
+// Commands system — shared typed catalog + defaults + deep merge.
+// A per-guild slash-command management layer: each command ships with a
+// default entry (category, description, aliases) and every guild can
+// override enabled state, aliases, role/channel gates, auto-delete
+// behavior, cooldown and the extra Discord permission required.
+// Stored as one jsonb document per guild (key "commands_settings") —
+// same pattern as streak_settings / color_roles_settings.
+const DEFAULT_COMMANDS = [
+    { id: "ban", name: "ban", description: "Ban a member from the server", descriptionAr: "حظر عضو من السيرفر", category: "moderation" },
+    { id: "kick", name: "kick", description: "Kick a member from the server", descriptionAr: "طرد عضو من السيرفر", category: "moderation" },
+    { id: "timeout", name: "timeout", description: "Temporarily mute a member", descriptionAr: "كتم عضو مؤقتاً", category: "moderation" },
+    { id: "warn", name: "warn", description: "Warn a member with a reason", descriptionAr: "تحذير عضو مع السبب", category: "moderation" },
+    { id: "purge", name: "purge", description: "Bulk delete messages in a channel", descriptionAr: "حذف الرسائل بالجملة من قناة", category: "moderation" },
+    { id: "slowmode", name: "slowmode", description: "Set channel slowmode delay", descriptionAr: "ضبط وضع البطء للقناة", category: "moderation" },
+    { id: "serverinfo", name: "serverinfo", description: "Show server information", descriptionAr: "عرض معلومات السيرفر", category: "utility" },
+    { id: "userinfo", name: "userinfo", description: "Show member information", descriptionAr: "عرض معلومات العضو", category: "utility" },
+    { id: "avatar", name: "avatar", description: "Show a member's avatar", descriptionAr: "عرض صورة العضو", category: "utility" },
+    { id: "poll", name: "poll", description: "Create a reaction poll", descriptionAr: "إنشاء تصويت بالتفاعلات", category: "utility" },
+    { id: "remind", name: "remind", description: "Set a personal reminder", descriptionAr: "تعيين تذكير شخصي", category: "utility" },
+    { id: "embed", name: "embed", description: "Send a custom embed message", descriptionAr: "إرسال رسالة مدمجة مخصصة", category: "utility" },
+    { id: "meme", name: "meme", description: "Fetch a random meme", descriptionAr: "جلب ميم عشوائي", category: "fun" },
+    { id: "8ball", name: "8ball", description: "Ask the magic 8-ball a question", descriptionAr: "اسأل الكرة السحرية", category: "fun" },
+    { id: "coinflip", name: "coinflip", description: "Flip a coin", descriptionAr: "ارمِ عملة معدنية", category: "fun" },
+    { id: "rps", name: "rps", description: "Play rock-paper-scissors", descriptionAr: "لعبة حجر ورقة مقص", category: "fun" },
+    { id: "rank", name: "rank", description: "Show your level card", descriptionAr: "عرض بطاقة المستوى", category: "leveling" },
+    { id: "leaderboard", name: "leaderboard", description: "Show the server leaderboard", descriptionAr: "عرض لوحة صدارة السيرفر", category: "leveling" },
+    { id: "play", name: "play", description: "Play a track or playlist", descriptionAr: "تشغيل مقطع أو قائمة تشغيل", category: "music" },
+    { id: "skip", name: "skip", description: "Skip the current track", descriptionAr: "تخطي المقطع الحالي", category: "music" },
+    { id: "queue", name: "queue", description: "Show the music queue", descriptionAr: "عرض قائمة الموسيقى", category: "music" },
+    { id: "daily", name: "daily", description: "Claim your daily reward", descriptionAr: "استلام المكافأة اليومية", category: "economy" },
+    { id: "balance", name: "balance", description: "Show your wallet balance", descriptionAr: "عرض رصيد المحفظة", category: "economy" },
+    { id: "ask", name: "ask", description: "Ask the Drox AI a question", descriptionAr: "اسأل ذكاء دروكس الاصطناعي", category: "ai" },
+];
+export const DEFAULT_PERMISSION_OPTIONS = [
+    "",
+    "Administrator",
+    "ManageGuild",
+    "ManageRoles",
+    "ManageChannels",
+    "ManageMessages",
+    "ModerateMembers",
+    "KickMembers",
+    "BanMembers",
+    "MuteMembers",
+];
+export function defaultCommandsSettings() {
+    return {
+        commands: DEFAULT_COMMANDS.map((c) => ({
+            ...c,
+            enabled: true,
+            aliases: [],
+            disabledRoles: [],
+            enabledRoles: [],
+            disabledChannels: [],
+            enabledChannels: [],
+            autoDelete: {
+                deleteInvoker: false,
+                deleteOriginal: false,
+                deleteReply: false,
+                deleteReplyAfterSeconds: 10,
+            },
+            cooldownSeconds: 3,
+            requiredPermission: "",
+            usage7d: 0,
+            usage30d: 0,
+        })),
+    };
+}
+const CATEGORY_SET = new Set([
+    "moderation", "utility", "fun", "leveling", "music", "economy", "ai",
+]);
+/** Merge stored overrides over the built-in catalog (order/name stable). */
+export function mergeCommandsSettings(stored) {
+    const base = defaultCommandsSettings();
+    const storedList = Array.isArray(stored?.commands) ? stored.commands : [];
+    const byId = new Map(storedList.map((c) => [String(c?.id), c]));
+    const commands = base.commands.map((def) => {
+        const over = byId.get(def.id);
+        if (!over || typeof over !== "object")
+            return def;
+        return {
+            ...def,
+            enabled: typeof over.enabled === "boolean" ? over.enabled : def.enabled,
+            aliases: Array.isArray(over.aliases) ? over.aliases.filter((a) => typeof a === "string").slice(0, 20) : [],
+            disabledRoles: Array.isArray(over.disabledRoles) ? over.disabledRoles.slice(0, 50) : [],
+            enabledRoles: Array.isArray(over.enabledRoles) ? over.enabledRoles.slice(0, 50) : [],
+            disabledChannels: Array.isArray(over.disabledChannels) ? over.disabledChannels.slice(0, 100) : [],
+            enabledChannels: Array.isArray(over.enabledChannels) ? over.enabledChannels.slice(0, 100) : [],
+            autoDelete: {
+                deleteInvoker: !!over.autoDelete?.deleteInvoker,
+                deleteOriginal: !!over.autoDelete?.deleteOriginal,
+                deleteReply: !!over.autoDelete?.deleteReply,
+                deleteReplyAfterSeconds: Math.max(1, Math.min(3600, Number(over.autoDelete?.deleteReplyAfterSeconds) || 10)),
+            },
+            cooldownSeconds: Math.max(0, Math.min(3600, Number(over.cooldownSeconds ?? 3))),
+            requiredPermission: typeof over.requiredPermission === "string" && (CATEGORY_SET.has(over.requiredPermission) ? "" : over.requiredPermission) || "",
+            usage7d: Math.max(0, Number(over.usage7d) || 0),
+            usage30d: Math.max(0, Number(over.usage30d) || 0),
+        };
+    });
+    return { updatedAt: stored?.updatedAt, commands };
+}

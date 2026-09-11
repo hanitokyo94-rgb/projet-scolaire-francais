@@ -10,8 +10,8 @@
  * customIds already posted to Discord keep resolving.
  */
 
-import type { ComponentsV2Message } from "./components-v2";
-import { emptyComponentsV2Message, normalizeComponentsV2Message } from "./components-v2";
+import type { ComponentsV2Message } from "./components-v2.js";
+import { emptyComponentsV2Message, normalizeComponentsV2Message } from "./components-v2.js";
 
 /** Discord allows 5 action rows x 5 buttons on one message. Hard ceiling. */
 export const MAX_BUTTONS_PER_PANEL = 25;

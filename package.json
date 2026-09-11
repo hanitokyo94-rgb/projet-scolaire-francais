@@ -7,7 +7,7 @@
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\" \"npm run dev:bot\"",
     "dev:server": "cross-env NODE_ENV=development tsx server/index.ts",
     "dev:client": "vite",
-    "dev:bot": "cross-env NODE_ENV=development node discord_bot/index.js",
+    "dev:bot": "cross-env NODE_ENV=development node --env-file=.env discord_bot/index.js",
     "build": "tsx scripts/build.ts",
     "start": "npm run build && cross-env NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
