@@ -95,7 +95,10 @@ export default function WelcomePage() {
       icon: welcomePostLocked ? (
         <span className="inline-flex items-center gap-1">
           <UserPlus className="w-3.5 h-3.5" />
-          <img src={droxLogo} alt="" aria-hidden className="drox-gold-img w-3 h-3" draggable={false} />
+          <span className="pro-gold-icon" aria-label="Premium only">
+            <img src={droxLogo} alt="" aria-hidden className="drox-gold-img" style={{ width: 11, height: 11 }} draggable={false} />
+            <span className="pro-gold-tip" role="tooltip">Premium only</span>
+          </span>
         </span>
       ) : (
         <UserPlus className="w-3.5 h-3.5" />

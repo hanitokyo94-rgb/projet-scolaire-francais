@@ -1,4 +1,4 @@
-/* ── Pro-lock system: golden Drox butterfly + frozen (untouchable) content ── */
+/* ── Pro-lock system: golden Drox icon + "Premium only" tooltip + frozen content ── */
 
 /* Frozen content: visible but completely inert — cannot be clicked,
    focused, selected or tabbed into. Slightly dimmed + desaturated so it
@@ -15,17 +15,17 @@
   cursor: not-allowed;
 }
 
-/* ── The golden Drox chip ── */
-.pro-gold-chip {
+/* ── The golden Drox icon (icon-only lock marker) ── */
+.pro-gold-icon {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 9px 2px 5px;
+  justify-content: center;
+  padding: 4px;
+  border: none;
   border-radius: 999px;
   flex-shrink: 0;
   cursor: pointer;
-  overflow: hidden;
   isolation: isolate;
   background: linear-gradient(160deg, rgba(72, 52, 8, 0.60), rgba(34, 26, 6, 0.72));
   box-shadow:
@@ -36,20 +36,35 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.pro-gold-chip:hover {
+.pro-gold-icon:hover {
   transform: translateY(-1px);
   box-shadow:
-    0 0 0 1px rgba(255, 208, 84, 0.60),
-    0 4px 18px rgba(255, 176, 0, 0.38),
+    0 0 0 1px rgba(255, 208, 84, 0.62),
+    0 4px 18px rgba(255, 176, 0, 0.40),
     inset 0 1px 0 rgba(255, 226, 140, 0.38);
 }
 
-.pro-gold-chip:active {
-  transform: translateY(0) scale(0.97);
+.pro-gold-icon:active {
+  transform: translateY(0) scale(0.94);
 }
 
-/* Rotating sheen sweep */
-.pro-gold-chip::after {
+.pro-gold-icon:focus-visible {
+  outline: 2px solid rgba(255, 200, 80, 0.7);
+  outline-offset: 2px;
+}
+
+/* Static (non-button) variant — e.g. the tiny butterfly inside a SubTab label */
+span.pro-gold-icon {
+  cursor: inherit;
+  padding: 2px;
+}
+span.pro-gold-icon:hover {
+  transform: none;
+}
+
+/* Rotating sheen sweep — border-radius:inherit keeps it inside the circle
+   without overflow:hidden so the tooltip may escape the bounds. */
+.pro-gold-icon::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -74,18 +89,51 @@
     contrast(1.05) drop-shadow(0 0 5px rgba(255, 186, 33, 0.6));
 }
 
-.pro-gold-chip-label {
-  position: relative;
-  z-index: 2;
-  font-size: 10px;
+/* ── "Premium only" hover tooltip ── */
+.pro-gold-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  transform: translate(-50%, 3px) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  line-height: 1;
-  background: linear-gradient(180deg, #ffedad 0%, #f7c957 46%, #c08c17 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-top: 1px;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  direction: ltr;
+  color: #ffd76a;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(180deg, #2a2008 0%, #171105 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 196, 56, 0.45),
+    0 6px 18px rgba(0, 0, 0, 0.45),
+    0 2px 10px rgba(255, 176, 0, 0.18);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 80;
+}
+
+/* Short hover-intent delay on reveal; hiding stays instant */
+.pro-gold-icon:hover .pro-gold-tip,
+.pro-gold-icon:focus-visible .pro-gold-tip {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  transition-delay: 0.1s;
+}
+
+/* Variant for icons pinned at a section's top corner — pop downward instead */
+.pro-gold-tip-below {
+  bottom: auto;
+  top: calc(100% + 7px);
+  transform: translate(-50%, -3px) scale(0.96);
+}
+
+.pro-gold-icon:hover .pro-gold-tip-below,
+.pro-gold-icon:focus-visible .pro-gold-tip-below {
+  transform: translate(-50%, 0) scale(1);
 }
 
 /* Corner placement for section-level locks */
@@ -98,11 +146,12 @@
 
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .pro-gold-chip::after {
+  .pro-gold-icon::after {
     animation: none;
     background-position: 50% 0;
   }
-  .pro-locked-content {
+  .pro-locked-content,
+  .pro-gold-tip {
     transition: none;
   }
 }

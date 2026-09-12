@@ -9,6 +9,9 @@ export default {
   ],
   theme: {
     extend: {
+      borderColor: {
+        border: "hsl(var(--border) / <alpha-value>)",
+      },
       borderRadius: {
         lg: ".5625rem", /* 9px */
         md: ".375rem", /* 6px */
