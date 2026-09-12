@@ -8,4 +8,4 @@ export { LoadingState, EmptyState, ErrorState } from "./states";
 export { TagMultiSelect } from "./TagMultiSelect";
 export { RuleCard, type RuleBadge } from "./RuleCard";
 export { UpgradeRequiredModal, type UpgradePlan } from "./UpgradeRequiredModal";
-export { GoldenDroxBadge, ProLockedArea, ProLockedControl } from "./ProLocked";
+export { GoldenDroxBadge, ProLockedArea, ProLockedControl, ProLockedTitle } from "./ProLocked";

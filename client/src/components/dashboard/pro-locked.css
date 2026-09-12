@@ -82,11 +82,15 @@ span.pro-gold-icon:hover {
   100% { background-position: -40% 0; }
 }
 
-/* The butterfly itself — recolored to gold */
-.drox-gold-img {
+/* The butterfly — real gold asset, just a soft glow on top */
+.pro-gold-img {
   object-fit: contain;
-  filter: grayscale(1) sepia(1) saturate(3.6) hue-rotate(-14deg) brightness(1.07)
-    contrast(1.05) drop-shadow(0 0 5px rgba(255, 186, 33, 0.6));
+  filter: drop-shadow(0 0 4px rgba(255, 186, 33, 0.45));
+}
+
+/* Tighter variant when the icon sits inline inside a section title */
+.pro-gold-title {
+  padding: 3px;
 }
 
 /* ── "Premium only" hover tooltip ── */

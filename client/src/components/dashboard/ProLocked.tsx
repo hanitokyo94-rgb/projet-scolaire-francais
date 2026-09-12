@@ -1,5 +1,5 @@
 import { useState, type ReactNode, type CSSProperties } from "react";
-import droxLogo from "@/pages/drox.png";
+import droxGold from "@/pages/drox-gold.webp";
 import { UpgradeRequiredModal, type UpgradePlan } from "./UpgradeRequiredModal";
 import "./pro-locked.css";
 
@@ -47,10 +47,10 @@ export function GoldenDroxBadge({
         }}
       >
         <img
-          src={droxLogo}
+          src={droxGold}
           alt=""
           aria-hidden="true"
-          className="drox-gold-img"
+          className="pro-gold-img"
           style={{ width: size, height: size }}
           draggable={false}
         />
@@ -65,6 +65,36 @@ export function GoldenDroxBadge({
         <UpgradeRequiredModal plan={plan} feature={feature} onClose={() => setOpen(false)} />
       )}
     </>
+  );
+}
+
+interface ProLockedTitleProps {
+  /** When true the golden icon is appended after the title text. */
+  locked: boolean;
+  plan?: UpgradePlan;
+  /** Localized feature name passed to the upgrade frame. */
+  feature?: string;
+  /** The section title (string or node) the icon is appended to. */
+  title: ReactNode;
+}
+
+/**
+ * Section-card title variant, matching the reference mockup: when locked,
+ * the golden Drox icon sits right after the title text (hover → "Premium
+ * only" tooltip, click → upgrade frame). Unlocked → renders the bare title.
+ */
+export function ProLockedTitle({
+  locked,
+  plan = "PRO",
+  feature,
+  title,
+}: ProLockedTitleProps) {
+  if (!locked) return <>{title}</>;
+  return (
+    <span className="inline-flex items-center gap-2 align-middle" data-pro-locked="true">
+      <span>{title}</span>
+      <GoldenDroxBadge plan={plan} feature={feature} size={13} className="pro-gold-title" />
+    </span>
   );
 }
 

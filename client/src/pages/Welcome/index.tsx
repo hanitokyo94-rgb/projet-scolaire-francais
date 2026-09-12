@@ -18,7 +18,7 @@ import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { O, RED, BP, DEF, normalizeWS, type WS } from "./constants";
-import droxLogo from "@/pages/drox.png";
+import droxGold from "@/pages/drox-gold.webp";
 import ImagePreview from "./components/ImagePreview";
 import { EnableCard } from "./components/EnableCard";
 import { MessageSection } from "./components/MessageSection";
@@ -96,7 +96,7 @@ export default function WelcomePage() {
         <span className="inline-flex items-center gap-1">
           <UserPlus className="w-3.5 h-3.5" />
           <span className="pro-gold-icon" aria-label="Premium only">
-            <img src={droxLogo} alt="" aria-hidden className="drox-gold-img" style={{ width: 11, height: 11 }} draggable={false} />
+            <img src={droxGold} alt="" aria-hidden className="pro-gold-img" style={{ width: 11, height: 11 }} draggable={false} />
             <span className="pro-gold-tip" role="tooltip">Premium only</span>
           </span>
         </span>

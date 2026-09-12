@@ -3,7 +3,7 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 interface SectionCardProps {
   children: ReactNode;
-  title?: string;
+  title?: ReactNode;
   description?: string;
   icon?: ReactNode;
   iconColor?: string;

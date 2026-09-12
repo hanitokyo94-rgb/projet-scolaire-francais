@@ -19,7 +19,8 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { PageShell, PageHeader, SectionCard, SaveBar } from "@/components/dashboard";
+import { PageShell, PageHeader, SectionCard, SaveBar, ProLockedArea, ProLockedTitle } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
@@ -283,6 +284,8 @@ export default function ColorRolesPage() {
   const t = (T as Record<string, (typeof T)["en"]>)[lang] ?? T.en;
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_colors");
+  const { hasProAccess: colorsPro, loading: colorsPlanLoading } = useGuildPlan(guildId);
+  const premiumLocked = !colorsPlanLoading && !colorsPro;
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [tab, setTab] = useState<"colors" | "image">("colors");
@@ -446,16 +449,27 @@ export default function ColorRolesPage() {
 
       {tab === "colors" ? (
         <div className="space-y-6">
-          {/* ── Color on Join ── */}
-          <SectionCard title={t.onJoin.title} description={t.onJoin.desc}>
-            <div className="flex items-center justify-end">
-              <Switch
-                checked={config.colorOnJoin}
-                disabled={readOnly}
-                onCheckedChange={(v) => set((c) => ({ ...c, colorOnJoin: v }))}
-                className="data-[state=checked]:bg-[#5865F2] shrink-0"
+          {/* ── Color on Join (Premium only) ── */}
+          <SectionCard
+            title={
+              <ProLockedTitle
+                locked={premiumLocked}
+                feature={t.onJoin.title}
+                title={t.onJoin.title}
               />
-            </div>
+            }
+            description={t.onJoin.desc}
+          >
+            <ProLockedArea locked={premiumLocked} feature={t.onJoin.title}>
+              <div className="flex items-center justify-end">
+                <Switch
+                  checked={config.colorOnJoin}
+                  disabled={readOnly}
+                  onCheckedChange={(v) => set((c) => ({ ...c, colorOnJoin: v }))}
+                  className="data-[state=checked]:bg-[#5865F2] shrink-0"
+                />
+              </div>
+            </ProLockedArea>
           </SectionCard>
 
           {/* ── Enabled Roles ── */}
@@ -637,7 +651,17 @@ export default function ColorRolesPage() {
           {/* ── Palette builder + live preview ── */}
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
             <div className="lg:col-span-3">
-              <SectionCard title={t.palette.title} description={t.palette.desc}>
+              <SectionCard
+                title={
+                  <ProLockedTitle
+                    locked={premiumLocked}
+                    feature={t.palette.title}
+                    title={t.palette.title}
+                  />
+                }
+                description={t.palette.desc}
+              >
+                <ProLockedArea locked={premiumLocked} feature={t.palette.title}>
                 <div className="space-y-4">
                   {config.customColors.length === 0 && (
                     <p className="text-xs text-center py-4" style={{ color: colors.sub }}>{t.palette.empty}</p>
@@ -697,6 +721,7 @@ export default function ColorRolesPage() {
                     </div>
                   )}
                 </div>
+                </ProLockedArea>
               </SectionCard>
             </div>
             <div className="lg:col-span-2">
@@ -704,15 +729,26 @@ export default function ColorRolesPage() {
             </div>
           </div>
 
-          {/* ── Auto-Cleanup ── */}
-          <SectionCard title={t.cleanup.title} description={t.cleanup.desc}>
-            <ToggleRow
-              label={t.cleanup.title}
-              checked={config.autoCleanup}
-              onChange={(v) => set((c) => ({ ...c, autoCleanup: v }))}
-              disabled={readOnly}
-              last
-            />
+          {/* ── Auto-Cleanup (Premium only) ── */}
+          <SectionCard
+            title={
+              <ProLockedTitle
+                locked={premiumLocked}
+                feature={t.cleanup.title}
+                title={t.cleanup.title}
+              />
+            }
+            description={t.cleanup.desc}
+          >
+            <ProLockedArea locked={premiumLocked} feature={t.cleanup.title}>
+              <ToggleRow
+                label={t.cleanup.title}
+                checked={config.autoCleanup}
+                onChange={(v) => set((c) => ({ ...c, autoCleanup: v }))}
+                disabled={readOnly}
+                last
+              />
+            </ProLockedArea>
           </SectionCard>
 
           {/* ── Permissions Override ── */}
