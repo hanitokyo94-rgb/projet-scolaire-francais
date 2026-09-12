@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/ui/image-uploader";
+import { ProLockedArea } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 
 const STEPS = [
   { id: 1, label: "المظهر",      labelEn: "Appearance" },
@@ -64,6 +66,9 @@ export default function TicketPanel({
 }: TicketPanelProps) {
   const { isDark, colors } = useAppTheme();
   const { toast } = useToast();
+  // Pro gating: emoji/button customization is Pro-only (golden drox lock).
+  const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
+  const customizationLocked = !planLoading && !hasProAccess;
 
   const DRAFT_KEY = `ticket_draft_${guildId}`;
 
@@ -768,7 +773,8 @@ export default function TicketPanel({
                                 </div>
                               )}
 
-                              {/* Button Style per option — only in button mode */}
+                              {/* Button Style per option — Pro-gated in button mode */}
+                              <ProLockedArea locked={customizationLocked} plan="PRO" feature={isAr ? "تغيير لون زر الخيار" : "Option button color"}>
                               {config.mode === 'button' && (
                                 <div className="space-y-1.5">
                                   <Label className="text-[10px]" style={subColor}>{isAr ? "لون الزر" : "Button Color"}</Label>
@@ -797,6 +803,7 @@ export default function TicketPanel({
                                   </div>
                                 </div>
                               )}
+                              </ProLockedArea>
 
                               <div className="space-y-1.5">
                                 <Label className="text-[10px]" style={subColor}>{isAr ? "الفئة (Category)" : "Category"}</Label>
@@ -810,7 +817,8 @@ export default function TicketPanel({
                                 </Select>
                               </div>
 
-                              {/* Emoji */}
+                              {/* Emoji (Pro-gated) */}
+                              <ProLockedArea locked={customizationLocked} plan="PRO" feature={isAr ? "تغيير إيموجي الخيار" : "Option emoji"}>
                               <div className="space-y-1.5">
                                 <Label className="text-[10px]" style={subColor}>{isAr ? "الإيموجي" : "Emoji"}</Label>
                                 <button type="button" onClick={() => setOpenEmojiPicker(openEmojiPicker === i ? null : i)}
@@ -824,6 +832,7 @@ export default function TicketPanel({
                                   )}
                                 </button>
                               </div>
+                              </ProLockedArea>
 
                               {/* ── Modal Questions ── */}
                               <div className="space-y-3 pt-2" style={{ borderTop: `1px solid ${colors.border}` }}>
@@ -977,7 +986,8 @@ export default function TicketPanel({
                     )}
                   </div>
 
-                  {/* ── Ticket Buttons ── */}
+                  {/* ── Ticket Buttons (Pro-gated) ── */}
+                  <ProLockedArea locked={customizationLocked} plan="PRO" feature={isAr ? "تغيير إيموجيات وألوان أزرار التذكرة" : "Ticket buttons emoji & colors"}>
                   <div className="rounded-2xl overflow-hidden" style={cardStyle}>
                     <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setShowTicketButtons(!showTicketButtons)}>
                       <ChevronRight className={`w-4 h-4 transition-transform ${showTicketButtons ? "rotate-90" : ""}`} style={subColor} />
@@ -1056,6 +1066,7 @@ export default function TicketPanel({
                       </div>
                     )}
                   </div>
+                  </ProLockedArea>
 
                   {/* Emoji Picker Modals removed */}
                 </>
@@ -1243,7 +1254,8 @@ export default function TicketPanel({
                     </div>
                   ))}
 
-                  {/* ── Features Select Menu ── */}
+                  {/* ── Features Select Menu (Pro-gated) ── */}
+                  <ProLockedArea locked={customizationLocked} plan="PRO" feature={isAr ? "تخصيص قائمة الميزات داخل التذكرة" : "Features menu customization"}>
                   <div className="rounded-2xl overflow-hidden" style={cardStyle}>
                     <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setShowFeaturesMenu(!showFeaturesMenu)}>
                       <ChevronRight className={`w-4 h-4 transition-transform ${showFeaturesMenu ? "rotate-90" : ""}`} style={subColor} />
@@ -1307,6 +1319,7 @@ export default function TicketPanel({
                       </div>
                     )}
                   </div>
+                  </ProLockedArea>
 
                   {/* Feature Emoji Picker */}
                   {featureEmojiPicker !== null && (

@@ -11,12 +11,14 @@ import { useTabParam } from "@/hooks/useTabParam";
 import { api } from "@/lib/api";
 import { X } from "lucide-react";
 import { Bell, Clock, Hash, ImageIcon, LogOut, Smile, Sparkles, UserPlus, Zap } from "@/components/ui/glass-icons";
-import { PageShell, PageHeader, SectionCard, SettingRow, SubTabs, SaveBar } from "@/components/dashboard";
+import { PageShell, PageHeader, SectionCard, SettingRow, SubTabs, SaveBar, ProLockedArea } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { O, RED, BP, DEF, normalizeWS, type WS } from "./constants";
+import droxLogo from "@/pages/drox.png";
 import ImagePreview from "./components/ImagePreview";
 import { EnableCard } from "./components/EnableCard";
 import { MessageSection } from "./components/MessageSection";
@@ -31,6 +33,9 @@ export default function WelcomePage() {
   const { lang, isAr, _ } = useTranslation();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_welcome");
+  // Pro gating: "ترحيب بوست" (welcome channel post) is Pro-only.
+  const { hasProAccess: welcomePro, loading: planLoading } = useGuildPlan(guildId);
+  const welcomePostLocked = !planLoading && !welcomePro;
 
   const [saving, setSaving] = useState(false);
   const [section, setSection] = useTabParam<SectionId>(WELCOME_SECTIONS, "welcome");
@@ -84,7 +89,19 @@ export default function WelcomePage() {
   if (isLoading) return <PageShell maxWidth="xl" loading />;
 
   const SECTIONS: { key: SectionId; label: string; icon: React.ReactNode; on: boolean }[] = [
-    { key: "welcome", label: _("الترحيب", "Welcome", "Bienvenue"), icon: <UserPlus className="w-3.5 h-3.5" />, on: s.welcomeMsg.enabled },
+    {
+      key: "welcome",
+      label: _("الترحيب", "Welcome", "Bienvenue"),
+      icon: welcomePostLocked ? (
+        <span className="inline-flex items-center gap-1">
+          <UserPlus className="w-3.5 h-3.5" />
+          <img src={droxLogo} alt="" aria-hidden className="drox-gold-img w-3 h-3" draggable={false} />
+        </span>
+      ) : (
+        <UserPlus className="w-3.5 h-3.5" />
+      ),
+      on: s.welcomeMsg.enabled,
+    },
     { key: "image", label: _("الصورة", "Image", "Image"), icon: <ImageIcon className="w-3.5 h-3.5" />, on: s.image.enabled },
     { key: "goodbye", label: _("المغادرة", "Goodbye", "Au revoir"), icon: <LogOut className="w-3.5 h-3.5" />, on: s.goodbyeMsg.enabled },
     { key: "greet", label: "Greet", icon: <Bell className="w-3.5 h-3.5" />, on: s.greet.enabled },
@@ -120,18 +137,24 @@ export default function WelcomePage() {
           <SubTabs tabs={SECTIONS} active={section} onChange={(k) => setSection(k as SectionId)} />
 
           {section === "welcome" && (
-            <MessageSection
-              icon={<UserPlus className="w-[18px] h-[18px]" />}
-              accentColor={O}
-              title={_("رسالة دخول الأعضاء", "Welcome Message", "Message de bienvenue")}
-              description={_("رسالة نصية أو بطاقة مضمنة عند دخول عضو جديد", "Text or embed message when a new member joins", "Message texte ou embed à l'arrivée")}
-              channelLabel={_("قناة الترحيب", "Welcome Channel", "Salon de bienvenue")}
-              channelPlaceholder={_("اختر قناة الترحيب...", "Select Welcome Channel...", "Choisir un salon...")}
-              msg={s.welcomeMsg}
-              onChange={patchWelcome}
-              channels={channelOptions}
-              readOnly={readOnly}
-            />
+            <ProLockedArea
+              locked={welcomePostLocked}
+              plan="PRO"
+              feature={_("ترحيب بوست — رسالة قناة الترحيب", "Welcome post — channel welcome message", "Publication de bienvenue")}
+            >
+              <MessageSection
+                icon={<UserPlus className="w-[18px] h-[18px]" />}
+                accentColor={O}
+                title={_("رسالة دخول الأعضاء", "Welcome Message", "Message de bienvenue")}
+                description={_("رسالة نصية أو بطاقة مضمنة عند دخول عضو جديد", "Text or embed message when a new member joins", "Message texte ou embed à l'arrivée")}
+                channelLabel={_("قناة الترحيب", "Welcome Channel", "Salon de bienvenue")}
+                channelPlaceholder={_("اختر قناة الترحيب...", "Select Welcome Channel...", "Choisir un salon...")}
+                msg={s.welcomeMsg}
+                onChange={patchWelcome}
+                channels={channelOptions}
+                readOnly={readOnly}
+              />
+            </ProLockedArea>
           )}
 
           {section === "image" && (

@@ -1,0 +1,108 @@
+/* ── Pro-lock system: golden Drox butterfly + frozen (untouchable) content ── */
+
+/* Frozen content: visible but completely inert — cannot be clicked,
+   focused, selected or tabbed into. Slightly dimmed + desaturated so it
+   reads as "behind glass". */
+.pro-locked-content {
+  pointer-events: none !important;
+  user-select: none !important;
+  opacity: 0.42;
+  filter: saturate(0.45);
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.pro-locked-content [disabled] {
+  cursor: not-allowed;
+}
+
+/* ── The golden Drox chip ── */
+.pro-gold-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 9px 2px 5px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(160deg, rgba(72, 52, 8, 0.60), rgba(34, 26, 6, 0.72));
+  box-shadow:
+    0 0 0 1px rgba(255, 196, 56, 0.38),
+    0 2px 12px rgba(255, 176, 0, 0.22),
+    inset 0 1px 0 rgba(255, 226, 140, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pro-gold-chip:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px rgba(255, 208, 84, 0.60),
+    0 4px 18px rgba(255, 176, 0, 0.38),
+    inset 0 1px 0 rgba(255, 226, 140, 0.38);
+}
+
+.pro-gold-chip:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Rotating sheen sweep */
+.pro-gold-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 238, 178, 0.34) 50%, transparent 68%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  animation: pro-gold-sheen 3.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes pro-gold-sheen {
+  0%, 52% { background-position: 130% 0; }
+  100% { background-position: -40% 0; }
+}
+
+/* The butterfly itself — recolored to gold */
+.drox-gold-img {
+  object-fit: contain;
+  filter: grayscale(1) sepia(1) saturate(3.6) hue-rotate(-14deg) brightness(1.07)
+    contrast(1.05) drop-shadow(0 0 5px rgba(255, 186, 33, 0.6));
+}
+
+.pro-gold-chip-label {
+  position: relative;
+  z-index: 2;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  background: linear-gradient(180deg, #ffedad 0%, #f7c957 46%, #c08c17 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-top: 1px;
+}
+
+/* Corner placement for section-level locks */
+.pro-locked-badge-corner {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 12px;
+  z-index: 6;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .pro-gold-chip::after {
+    animation: none;
+    background-position: 50% 0;
+  }
+  .pro-locked-content {
+    transition: none;
+  }
+}
