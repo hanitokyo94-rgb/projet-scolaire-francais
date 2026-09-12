@@ -61,6 +61,7 @@ const DocsPage = lazy(() => import("@/pages/Docs"));
 const AuthCallback = lazy(() => import("@/pages/AuthCallback"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 const AdminPanelPage = lazy(() => import("@/pages/AdminPanel"));
+const UserAgentPage = lazy(() => import("@/pages/Agent"));
 const PermissionsPage = lazy(() => import("@/pages/Permissions"));
 const SandboxPage = lazy(() => import("@/pages/_sandbox"));
 // old /dashboard/:guildId/settings URL → renamed section /suggestion (Task 60)
@@ -324,6 +325,10 @@ export function AppRouter() {
         <Route path="/admin">
           {" "}
           <ProtectedRoute component={AdminPanelPage} />{" "}
+        </Route>{" "}
+        <Route path="/agent">
+          {" "}
+          <ProtectedRoute component={UserAgentPage} />{" "}
         </Route>{" "}
         <Route path="/_sandbox" component={SandboxPage} />{" "}
         <Route component={NotFound} />{" "}

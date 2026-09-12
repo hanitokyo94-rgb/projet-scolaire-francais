@@ -14,6 +14,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { TreeNavigation } from "./sidebar/TreeNavigation";
 import { buildNavData, filterNavByPermissions, ORANGE, IconLogout } from "./sidebar/navData";
 import { useAgentChatsVersion } from "@/pages/AdminPanel/agent-chats";
+import { useUserAgentChatsVersion } from "@/pages/Agent/user-agent-chats";
 import { openUpgradeGate } from "./dashboard/UpgradeGateOverlay";
 import type { NavEntry } from "./sidebar/navData";
 
@@ -678,7 +679,8 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
   // Subscribing here re-renders the sidebar (and rebuilds the nav) the
   // moment an admin-agent chat is created / appended / deleted.
   useAgentChatsVersion();
-  const built = buildNavData({ lang, guildId, isAdminMode, isAdmin, adminCheckDone });
+  useUserAgentChatsVersion(); // keeps the hidden AGENT category live (new chats appear instantly)
+  const built = buildNavData({ lang, guildId, isAdminMode, isAdmin, adminCheckDone, userDiscordId: user?.discordId ?? null });
   const discordCategories = filterNavByPermissions(built.discordCategories, {
     isFullAccess,
     permsLoading,

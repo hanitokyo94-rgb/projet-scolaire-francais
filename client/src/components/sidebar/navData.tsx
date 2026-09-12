@@ -7,6 +7,10 @@ import React from "react";
 import { nuc } from "./nucleoIcons";
 import { listAgentChats } from "@/pages/AdminPanel/agent-chats";
 import {
+  listUserAgentChats,
+  USER_AGENT_DISCORD_IDS,
+} from "@/pages/Agent/user-agent-chats";
+import {
   BRAND_PATHS,
   PODCASTS_GLYPH,
 } from "@/components/brand-icons";
@@ -286,6 +290,9 @@ const IconBotConfig = nuc("gear");
 // Agent Admin conversation rows (own sidebar category)
 const IconAgentNewChat = nuc("duplicate-plus");
 const IconAgentChat = nuc("msgs");
+// Hidden User Agent ("AGENT" category — rendered ONLY for the allowlisted
+// user, see buildPersonalCategories + server routes/user-agent.routes.ts)
+const IconUserAgent = nuc("star-sparkle");
 
 /* ── Public data API ───────────────────────────────────────────── */
 
@@ -313,6 +320,9 @@ export interface BuildNavDataOpts {
   isAdminMode: boolean;
   isAdmin: boolean;
   adminCheckDone: boolean;
+  /** Logged-in user's Discord ID — drives the hidden User Agent category
+   *  ("AGENT"), rendered only when it is on USER_AGENT_DISCORD_IDS. */
+  userDiscordId?: string | null;
 }
 
 // Builds the full (unfiltered) navigation tree for both dashboard modes.
@@ -462,7 +472,7 @@ export function buildNavData(opts: BuildNavDataOpts): {
 }
 
 export function buildPersonalCategories(opts: BuildNavDataOpts): NavCategory[] {
-  const { lang, isAdminMode, isAdmin, adminCheckDone } = opts;
+  const { lang, isAdminMode, isAdmin, adminCheckDone, userDiscordId } = opts;
     const personalCategories = [
       // MAIN (Dashboard / Membership) is a personal-space category — in admin
       // mode the sidebar lists only AGENT ADMIN + ADMIN PANEL, so the admin
@@ -514,6 +524,24 @@ export function buildPersonalCategories(opts: BuildNavDataOpts): NavCategory[] {
           { title: lang === "ar" ? "قائمة الحظر" : "Bans",          url: "/admin?tab=bans",           icon: IconBans,         section: true },
           { title: lang === "ar" ? "سجل الرقابة" : "Audit Logs",    url: "/admin?tab=logs",           icon: IconLogs,         section: true },
           { title: lang === "ar" ? "إعدادات البوت" : "Bot Config",  url: "/admin?tab=config",         icon: IconBotConfig,    section: true },
+        ],
+      }] : []),
+      // ── AGENT (hidden User Agent) ── the admin agent's engine opened for
+      // an allowlisted user only (server: routes/user-agent.routes.ts 403s
+      // everyone else). Rendered in BOTH sidebar modes for that user: a
+      // "New chat" entry plus every saved conversation (own localStorage
+      // store, /agent?chat=<id>) — visually identical to AGENT ADMIN.
+      ...(userDiscordId && USER_AGENT_DISCORD_IDS.includes(userDiscordId) ? [{
+        category: lang === "ar" ? "الوكيل" : "AGENT",
+        icon: IconUserAgent,
+        items: [
+          { title: lang === "ar" ? "محادثة جديدة" : "New chat", url: "/agent", icon: IconAgentNewChat, section: true },
+          ...listUserAgentChats().map((chat) => ({
+            title: chat.title,
+            url: `/agent?chat=${chat.id}`,
+            icon: IconAgentChat,
+            section: true,
+          })),
         ],
       }] : []),
   ];

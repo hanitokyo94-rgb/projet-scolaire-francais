@@ -302,6 +302,13 @@ export async function registerRoutes(
     console.log("Admin Agent routes registered");
   } catch (err) { console.error("Failed to load admin agent routes:", err); }
 
+  // User Agent — the admin agent's engine for an allowlisted user only
+  try {
+    const { registerUserAgentRoutes } = await import("./routes/user-agent.routes.js");
+    registerUserAgentRoutes(app);
+    console.log("User Agent routes registered");
+  } catch (err) { console.error("Failed to load user agent routes:", err); }
+
   // Public site content (agent-managed blog posts + docs articles)
   try {
     const { registerContentRoutes } = await import("./routes/content.routes.js");
