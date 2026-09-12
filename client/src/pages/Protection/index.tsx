@@ -13,7 +13,8 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useGuildData } from "@/hooks/useGuildData";
 import { useDirtyState } from "@/hooks/useDirtyState";
-import { PageShell, PageHeader, SaveBar } from "@/components/dashboard";
+import { PageShell, PageHeader, SaveBar, ProLockedArea } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { BRAND_ORANGE } from "@/lib/brand";
 import {
@@ -32,6 +33,8 @@ export default function Protection() {
   const { guildId } = useParams<{ guildId: string }>();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_protection");
+  const { hasProAccess: protectionPro, loading: protectionPlanLoading } = useGuildPlan(guildId);
+  const premiumLocked = !protectionPlanLoading && !protectionPro;
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
@@ -257,16 +260,24 @@ export default function Protection() {
           </p>{" "}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {" "}
-            {RULES.map((rule) => (
-              <ProtectionRule
-                key={rule.id}
-                ruleId={rule.id}
-                ruleSettings={(settings as any)[rule.id]}
-                onUpdate={updateSetting}
-                colors={colors}
-                isDark={isDark}
-              />
-            ))}{" "}
+            {RULES.map((rule) => {
+              const ruleLocked = premiumLocked && rule.id === "antiNSFW";
+              return (
+                <ProLockedArea
+                  key={rule.id}
+                  locked={ruleLocked}
+                  feature={`${rule.title} — AI`}
+                >
+                  <ProtectionRule
+                    ruleId={rule.id}
+                    ruleSettings={(settings as any)[rule.id]}
+                    onUpdate={updateSetting}
+                    colors={colors}
+                    isDark={isDark}
+                  />
+                </ProLockedArea>
+              );
+            })}{" "}
           </div>{" "}
         </div>{" "}
         <div className="space-y-3">
@@ -287,13 +298,18 @@ export default function Protection() {
               isDark={isDark}
               t={tLocal}
             />{" "}
-            <AutoRestoreSection
-              settings={settings}
-              backups={backups}
-              onUpdate={updateSetting}
-              colors={colors}
-              isDark={isDark}
-            />{" "}
+            <ProLockedArea
+              locked={premiumLocked}
+              feature={"Auto-Restore — استعادة السيرفر تلقائياً"}
+            >
+              <AutoRestoreSection
+                settings={settings}
+                backups={backups}
+                onUpdate={updateSetting}
+                colors={colors}
+                isDark={isDark}
+              />{" "}
+            </ProLockedArea>
           </div>{" "}
         </div>{" "}
         <LogChannelSection

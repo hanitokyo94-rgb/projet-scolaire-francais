@@ -14,7 +14,9 @@ import {
   PageHeader,
   SettingRow,
   SaveBar,
+  GoldenDroxBadge,
 } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { api } from "@/lib/api";
 import { useDirtyState } from "@/hooks/useDirtyState";
@@ -37,6 +39,7 @@ export default function AutoRolePage() {
   const { lang, t } = useTranslation();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_autorole");
+  const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
   const [isSaving, setIsSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<InviteRule | null>(null);
@@ -57,6 +60,8 @@ export default function AutoRolePage() {
     cfg,
     initialCfg,
   );
+  // Free plan: 1 invite-based role rule; PRO/MAX unlimited.
+  const atInviteLimit = !planLoading && !hasProAccess && cfg.inviteRoles.length >= 1;
   const allRoles = useMemo<Role[]>(
     () => [...roles].sort((a, b) => b.color - a.color),
     [roles],
@@ -162,15 +167,23 @@ export default function AutoRolePage() {
         accent={cfg.inviteRoles.length > 0}
         actions={
           !readOnly && (
-            <button
-              type="button"
-              onClick={openAddModal}
-              className="flex items-center gap-1.5 h-8 rounded-xl px-3 text-xs font-semibold transition-all active:scale-95"
-              style={{ background: `${O}12`, color: O }}
-            >
-              {" "}
-              <Plus className="w-3.5 h-3.5" /> {t("add_1")}{" "}
-            </button>
+            <div className="flex items-center gap-2">
+              {atInviteLimit && (
+                <GoldenDroxBadge
+                  feature={lang === "ar" ? "قواعد أدوار دعوات أكثر — بريميوم فقط" : "More invite-based role rules — Premium only"}
+                />
+              )}
+              <button
+                type="button"
+                onClick={openAddModal}
+                disabled={atInviteLimit}
+                className="flex items-center gap-1.5 h-8 rounded-xl px-3 text-xs font-semibold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{ background: `${O}12`, color: O }}
+              >
+                {" "}
+                <Plus className="w-3.5 h-3.5" /> {t("add_1")}{" "}
+              </button>
+            </div>
           )
         }
       >

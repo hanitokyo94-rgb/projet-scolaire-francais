@@ -13,7 +13,8 @@ import StreamerSearch from "./components/StreamerSearch";
 import TrackedStreamerCard, { type StreamerEntry } from "./components/TrackedStreamerCard";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
-import { PageShell } from "@/components/dashboard";
+import { PageShell, GoldenDroxBadge, UpgradeRequiredModal } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import {
   BrandYouTube, BrandTikTok, BrandTwitch, BrandKick, BrandX, BrandInstagram,
   BrandFacebook, BrandThreads, BrandReddit, BrandSpotify, BrandSoundCloud,
@@ -55,6 +56,9 @@ const platforms: Record<string, PlatformInfo> = {
   roblox:    { name: "Roblox",     color: "#E2231A", arName: "روبلوكس",      icon: <BrandRoblox /> },
 };
 
+// Free plan may track up to 2 channels per platform; PRO/MAX are unlimited.
+const FREE_TRACK_LIMIT = 2;
+
 export default function NotificationPage({ platform }: { platform: string }) {
   const { isDark } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
@@ -62,6 +66,8 @@ export default function NotificationPage({ platform }: { platform: string }) {
   const readOnly = !canManage("manage_notifications");
   const { toast } = useToast();
   const { lang, _ } = useTranslation();
+  const { hasProAccess: notifPro, loading: planLoading } = useGuildPlan(guildId);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   const info = platforms[platform] || platforms.youtube;
   const [entries, setEntries] = useState<StreamerEntry[]>([]);
@@ -92,6 +98,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
   useEffect(() => { loadData(); }, [loadData]);
 
   const handleSelect = (streamer: any) => {
+    if (atTrackLimit) { setUpgradeOpen(true); return; }
     const exists = entries.find((e) => e.streamerId === streamer.id);
     if (exists) {
       toast({ title: _("موجود", "Already added"), description: _("هذه القناة مضافة مسبقاً", "This channel is already tracked") });
@@ -109,7 +116,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
       discordChannelId: null,
       discordChannelName: null,
       roleIds: [],
-      message: { type: "embed", embedTitle: "", embedDescription: "", embedColor: info.color, embedColorEnabled: true, embedThumbnail: "", embedFooterText: "", embedFooterIcon: "", embedImage: "", fields: [], buttons: [] },
+      message: { type: notifPro ? "embed" : "plain", embedTitle: "", embedDescription: "", embedColor: info.color, embedColorEnabled: true, embedThumbnail: "", embedFooterText: "", embedFooterIcon: "", embedImage: "", fields: [], buttons: [] },
     };
     setEntries((prev) => [...prev, newEntry]);
     setIsDirty(true);
@@ -167,6 +174,9 @@ export default function NotificationPage({ platform }: { platform: string }) {
     );
   }, [entries, filter]);
 
+  // Free plan: tracked channels per platform are capped; PRO/MAX unlimited.
+  const atTrackLimit = !planLoading && !notifPro && entries.length >= FREE_TRACK_LIMIT;
+
   if (isLoading) return <PageShell maxWidth="2xl" loading />;
 
   const textColor = isDark ? "#EBEBF0" : "#3A3A3C";
@@ -214,17 +224,28 @@ export default function NotificationPage({ platform }: { platform: string }) {
             </p>
           </div>
           {!readOnly && (
-            <Button
-              onClick={() => setShowAdd((o) => !o)}
-              className="h-9 px-4 rounded-full text-white text-[13px] font-semibold shrink-0 border-0"
-              style={{
-                background: info.color,
-                boxShadow: `0 6px 18px ${info.color}3d`,
-              }}
-            >
-              {showAdd ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-              {showAdd ? _("إغلاق", "Close") : _("إضافة قناة", "Add")}
-            </Button>
+            <>
+              {atTrackLimit && (
+                <GoldenDroxBadge
+                  feature={_(
+                    `تتبع أكثر من ${FREE_TRACK_LIMIT} قنوات ${info.arName}`,
+                    `Track more than ${FREE_TRACK_LIMIT} ${info.name} channels`
+                  )}
+                />
+              )}
+              <Button
+                onClick={() => (atTrackLimit ? setUpgradeOpen(true) : setShowAdd((o) => !o))}
+                disabled={atTrackLimit}
+                className="h-9 px-4 rounded-full text-white text-[13px] font-semibold shrink-0 border-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{
+                  background: info.color,
+                  boxShadow: `0 6px 18px ${info.color}3d`,
+                }}
+              >
+                {showAdd ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                {showAdd ? _("إغلاق", "Close") : _("إضافة قناة", "Add")}
+              </Button>
+            </>
           )}
         </div>
 
@@ -344,6 +365,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
                 onUpdate={handleUpdate}
                 onDelete={handleDelete}
                 readOnly={readOnly}
+                embedLocked={!planLoading && !notifPro}
               />
             ))
           )}
@@ -397,6 +419,17 @@ export default function NotificationPage({ platform }: { platform: string }) {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* ── Premium upgrade frame (free track limit) ── */}
+        {upgradeOpen && (
+          <UpgradeRequiredModal
+            feature={_(
+              `تتبع أكثر من ${FREE_TRACK_LIMIT} قنوات ${info.arName} — متاح في البريميوم`,
+              `Tracking more than ${FREE_TRACK_LIMIT} ${info.name} channels — Premium only`
+            )}
+            onClose={() => setUpgradeOpen(false)}
+          />
+        )}
       </motion.div>
     </PageShell>
   );

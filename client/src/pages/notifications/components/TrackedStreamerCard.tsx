@@ -31,6 +31,8 @@ interface Props {
   onUpdate: (id: string, patch: Partial<StreamerEntry>) => void;
   onDelete: (id: string) => void;
   readOnly?: boolean;
+  /** Free plan: embed message format is Premium only. */
+  embedLocked?: boolean;
 }
 export default function TrackedStreamerCard({
   entry,
@@ -42,6 +44,7 @@ export default function TrackedStreamerCard({
   onUpdate,
   onDelete,
   readOnly = false,
+  embedLocked = false,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [avatarBroken, setAvatarBroken] = useState(false);
@@ -213,7 +216,7 @@ export default function TrackedStreamerCard({
           <MessageEditor
             value={
               entry.message || {
-                type: "embed",
+                type: embedLocked ? "plain" : "embed",
                 embedTitle: "",
                 embedDescription: "",
                 embedColor: brandColor,
@@ -230,6 +233,7 @@ export default function TrackedStreamerCard({
             brandColor={brandColor}
             isDark={isDark}
             lang={lang}
+            embedLocked={embedLocked}
           />{" "}
         </motion.div>
       )}{" "}

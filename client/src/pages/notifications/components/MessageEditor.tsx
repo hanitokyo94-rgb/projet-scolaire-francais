@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Switch } from "@/components/ui/switch";
+import { ProLockedControl } from "@/components/dashboard";
 import {
   MessageConfig,
   MessageButton,
@@ -16,6 +17,8 @@ interface Props {
   brandColor: string;
   isDark: boolean;
   lang?: string;
+  /** Free plan: the Embed format is Premium only — plain text stays free. */
+  embedLocked?: boolean;
 }
 const BUTTON_STYLES: {
   value: MessageButton["style"];
@@ -33,6 +36,7 @@ export default function MessageEditor({
   brandColor,
   isDark,
   lang = "en",
+  embedLocked = false,
 }: Props) {
   const isAr = lang === "ar";
   const textColor = isDark ? "#EBEBF0" : "#3A3A3C";
@@ -48,6 +52,13 @@ export default function MessageEditor({
   const [emojiPickerFor, setEmojiPickerFor] = useState<number | null>(null);
   const update = (patch: Partial<MessageConfig>) =>
     onChange({ ...value, ...patch });
+  // Free plan: demote an existing embed message to plain once (after plan load).
+  useEffect(() => {
+    if (embedLocked && value.type === "embed") {
+      onChange({ ...value, type: "plain" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [embedLocked]);
   const addField = () =>
     update({ fields: [...fields, { name: "", value: "", inline: false }] });
   const removeField = (i: number) =>
@@ -117,10 +128,15 @@ export default function MessageEditor({
             {" "}
             {value.type === "embed" ? "Embed" : isAr ? "نص عادي" : "Plain"}{" "}
           </span>{" "}
-          <Switch
-            checked={value.type === "embed"}
-            onCheckedChange={(v) => update({ type: v ? "embed" : "plain" })}
-          />{" "}
+          <ProLockedControl
+            locked={embedLocked}
+            feature={isAr ? "تنسيق إيمبد مخصص للإشعار" : "Custom embed notification format"}
+          >
+            <Switch
+              checked={value.type === "embed"}
+              onCheckedChange={(v) => update({ type: v ? "embed" : "plain" })}
+            />
+          </ProLockedControl>{" "}
         </div>{" "}
       </div>{" "}
       {value.type === "plain" ? (

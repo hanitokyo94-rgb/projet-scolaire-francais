@@ -15,7 +15,9 @@ import {
   PageHeader,
   SubTabs,
   SaveBar,
+  ProLockedArea,
 } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { SectionCard } from "@/components/ui/section-card";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
@@ -49,6 +51,9 @@ type TabId =
   | "ticketClose";
 export default function CustomizeMsgPage() {
   const { guildId } = useParams<{ guildId: string }>();
+  const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
+  // Moderation DM templates are Premium only — basic message tabs stay free.
+  const moderationLocked = !planLoading && !hasProAccess;
   const { colors } = useAppTheme();
   const { toast } = useToast();
   const { canManage } = usePermissions(guildId);
@@ -269,14 +274,19 @@ export default function CustomizeMsgPage() {
         onChange={(k) => setActiveTab(k as TabId)}
       />{" "}
       {activeTab === "moderation" ? (
-        <ModerationTab
-          settings={settings}
-          readOnly={readOnly}
-          updateSection={updateSection}
-          isAr={isAr}
-          _={_}
-          colors={colors}
-        />
+        <ProLockedArea
+          locked={moderationLocked}
+          feature={_("قوالب رسائل الإدارة الخاصة — بريميوم فقط", "Moderation DM templates — Premium only")}
+        >
+          <ModerationTab
+            settings={settings}
+            readOnly={readOnly}
+            updateSection={updateSection}
+            isAr={isAr}
+            _={_}
+            colors={colors}
+          />
+        </ProLockedArea>
       ) : (
         <div className="space-y-4">
           {" "}

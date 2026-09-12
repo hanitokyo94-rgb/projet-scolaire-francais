@@ -4,8 +4,9 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useTranslation } from "@/hooks/use-translation";
 import { useGuildData } from "@/hooks/useGuildData";
-import { PageShell, PageHeader, EmptyState } from "@/components/dashboard";
+import { PageShell, PageHeader, EmptyState, GoldenDroxBadge } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useScheduler } from "./hooks/useScheduler";
 import { TaskEditor } from "./components/TaskEditor";
 import { TaskItem } from "./components/TaskItem";
@@ -17,6 +18,7 @@ export default function SchedulerPage() {
   const readOnly = !canManage("manage_scheduler");
   const { isAr, t } = useTranslation();
   const { channels } = useGuildData(guildId);
+  const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
   const textChannels = channels.filter(
     (c) => Number(c.type) === 0 || Number(c.type) === 5,
   );
@@ -33,6 +35,9 @@ export default function SchedulerPage() {
     toggleTask,
     deleteTask,
   } = useScheduler(guildId);
+  // Free plan: up to 2 scheduled tasks; PRO/MAX unlimited.
+  const FREE_TASK_LIMIT = 2;
+  const atTaskLimit = !planLoading && !hasProAccess && tasks.length >= FREE_TASK_LIMIT;
   if (loading) return <PageShell loading />;
   return (
     <PageShell>
@@ -42,14 +47,22 @@ export default function SchedulerPage() {
         description={t("tasks_that_run_automatically")}
         actions={
           !readOnly ? (
-            <button
-              onClick={() => setEditing(newTask())}
-              className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold"
-              style={{ background: colors.text, color: colors.bg }}
-            >
-              {" "}
-              <Plus className="w-4 h-4" /> {t("new_task")}{" "}
-            </button>
+            <div className="flex items-center gap-2">
+              {atTaskLimit && (
+                <GoldenDroxBadge
+                  feature={isAr ? `أكثر من ${FREE_TASK_LIMIT} مهام مجدولة — بريميوم فقط` : `More than ${FREE_TASK_LIMIT} scheduled tasks — Premium only`}
+                />
+              )}
+              <button
+                onClick={() => (atTaskLimit ? null : setEditing(newTask()))}
+                disabled={atTaskLimit}
+                className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{ background: colors.text, color: colors.bg }}
+              >
+                {" "}
+                <Plus className="w-4 h-4" /> {t("new_task")}{" "}
+              </button>
+            </div>
           ) : undefined
         }
       />{" "}

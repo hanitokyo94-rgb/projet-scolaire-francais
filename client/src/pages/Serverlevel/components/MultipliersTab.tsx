@@ -11,6 +11,9 @@ import {
 import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { ProLockedArea } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
+
 export function MultipliersTab({
   settings,
   filteredRoles,
@@ -27,7 +30,13 @@ export function MultipliersTab({
 }: any) {
   const { lang, t } = useTranslation();
   const { colors } = useAppTheme();
+  const { hasProAccess, loading: planLoading } = useGuildPlan();
+  const multipliersLocked = !planLoading && !hasProAccess;
   return (
+    <ProLockedArea
+      locked={multipliersLocked}
+      feature={lang === "ar" ? "مضاعفات الخبرة — بريميوم فقط" : "XP multipliers — Premium only"}
+    >
     <>
       {" "}
       {/* Role Multipliers */}{" "}
@@ -229,5 +238,6 @@ export function MultipliersTab({
         </div>
       )}{" "}
     </>
+    </ProLockedArea>
   );
 }

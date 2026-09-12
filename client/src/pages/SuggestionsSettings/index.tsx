@@ -9,7 +9,8 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { PageShell, PageHeader, SectionCard, SaveBar } from "@/components/dashboard";
+import { PageShell, PageHeader, SectionCard, SaveBar, ProLockedArea, ProLockedTitle } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { Switch } from "@/components/ui/switch";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
@@ -717,13 +718,18 @@ function LimitsCard({ config, set, readOnly, t }: CardCtx) {
 /* ── 6. Colors ────────────────────────────────────────────────────────── */
 
 function ColorsCard({ config, set, readOnly, t }: CardCtx) {
+  const { hasProAccess, loading: planLoading } = useGuildPlan();
+  const locked = !planLoading && !hasProAccess;
   return (
     <SectionCard
-      title={t.colors.title}
+      title={
+        <ProLockedTitle locked={locked} feature={t.colors.title} title={t.colors.title} />
+      }
       description={t.colors.desc}
       icon={<NucleoIcon name="color-palette" size={20} />}
       iconColor={CARD_ICON_COLOR}
     >
+      <ProLockedArea locked={locked} feature={t.colors.title}>
       <div>
         {SUGGESTION_STATUSES.map((s, i) => (
           <div
@@ -748,6 +754,7 @@ function ColorsCard({ config, set, readOnly, t }: CardCtx) {
           </div>
         ))}
       </div>
+      </ProLockedArea>
     </SectionCard>
   );
 }
@@ -897,13 +904,18 @@ function TemplatesCard({ config, set, readOnly, t, isAr }: CardCtx) {
 
 function AutoActionsCard({ config, set, readOnly, t }: CardCtx) {
   const a = config.autoActions;
+  const { hasProAccess, loading: planLoading } = useGuildPlan();
+  const locked = !planLoading && !hasProAccess;
   return (
     <SectionCard
-      title={t.autoActions.title}
+      title={
+        <ProLockedTitle locked={locked} feature={t.autoActions.title} title={t.autoActions.title} />
+      }
       description={t.autoActions.desc}
       icon={<NucleoIcon name="bolt" size={20} />}
       iconColor={CARD_ICON_COLOR}
     >
+      <ProLockedArea locked={locked} feature={t.autoActions.title}>
       <ToggleRow
         label={t.autoActions.lockApprove}
         hint={t.autoActions.lockApproveHint}
@@ -950,6 +962,7 @@ function AutoActionsCard({ config, set, readOnly, t }: CardCtx) {
           </FieldShell>
         </div>
       )}
+      </ProLockedArea>
     </SectionCard>
   );
 }

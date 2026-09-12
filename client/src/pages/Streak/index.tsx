@@ -64,7 +64,8 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { PageShell, PageHeader, SaveBar } from "@/components/dashboard";
+import { PageShell, PageHeader, SaveBar, ProLockedArea, ProLockedTitle } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
@@ -398,6 +399,8 @@ function CollapsibleCard({
   icon,
   defaultOpen = true,
   counter,
+  locked = false,
+  feature,
   children,
 }: {
   title: string;
@@ -405,6 +408,9 @@ function CollapsibleCard({
   icon?: ReactNode;
   defaultOpen?: boolean;
   counter?: string;
+  /** Free plan: golden Drox lock + frozen content (Premium only). */
+  locked?: boolean;
+  feature?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -426,7 +432,13 @@ function CollapsibleCard({
           )}
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-sm" style={{ color: colors.text }}>{title}</h3>
+              <h3 className="font-semibold text-sm" style={{ color: colors.text }}>
+                {locked && feature ? (
+                  <ProLockedTitle locked={locked} feature={feature} title={title} />
+                ) : (
+                  title
+                )}
+              </h3>
               {counter && (
                 <span
                   className="text-[10px] font-bold px-1.5 py-px rounded-full tabular-nums"
@@ -448,7 +460,13 @@ function CollapsibleCard({
           <ChevronDown size={16} />
         </motion.span>
       </button>
-      {open && <div className="mt-4">{children}</div>}
+      {open && (
+        <div className="mt-4">
+          <ProLockedArea locked={locked} feature={feature}>
+            {children}
+          </ProLockedArea>
+        </div>
+      )}
     </div>
   );
 }
@@ -601,6 +619,8 @@ export default function StreakPage() {
   const t = (T as Record<string, (typeof T)["ar"]>)[lang] ?? T.ar;
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_streak");
+  const { hasProAccess: streakPro, loading: streakPlanLoading } = useGuildPlan(guildId);
+  const premiumLocked = !streakPlanLoading && !streakPro;
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [tab, setTab] = useState<MainTab>("activity");
@@ -1352,12 +1372,14 @@ export default function StreakPage() {
             </div>
           </CollapsibleCard>
 
-          {/* creative — Streak Vault */}
+          {/* creative — Streak Vault (Premium only) */}
           <CollapsibleCard
             title={t.points.vaultTitle}
             description={t.points.vaultDesc}
             icon={<NucleoIcon name="box-archive" size={19} />}
             defaultOpen={false}
+            locked={premiumLocked}
+            feature={t.points.vaultTitle}
           >
             <div className="space-y-4">
               <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${colors.border}` }}>
@@ -1385,12 +1407,14 @@ export default function StreakPage() {
             </div>
           </CollapsibleCard>
 
-          {/* creative — Point Decay Protection */}
+          {/* creative — Point Decay Protection (Premium only) */}
           <CollapsibleCard
             title={t.points.decayTitle}
             description={t.points.decayDesc}
             icon={<NucleoIcon name="progress-bar" size={19} />}
             defaultOpen={false}
+            locked={premiumLocked}
+            feature={t.points.decayTitle}
           >
             <div className="space-y-4">
               <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${colors.border}` }}>
@@ -1419,12 +1443,14 @@ export default function StreakPage() {
             </div>
           </CollapsibleCard>
 
-          {/* creative — Streak Gifting */}
+          {/* creative — Streak Gifting (Premium only) */}
           <CollapsibleCard
             title={t.points.giftingTitle}
             description={t.points.giftingDesc}
             icon={<NucleoIcon name="heart" size={19} />}
             defaultOpen={false}
+            locked={premiumLocked}
+            feature={t.points.giftingTitle}
           >
             <div className="space-y-4">
               <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${colors.border}` }}>
@@ -1452,12 +1478,14 @@ export default function StreakPage() {
             </div>
           </CollapsibleCard>
 
-          {/* creative — Milestone Raffle */}
+          {/* creative — Milestone Raffle (Premium only) */}
           <CollapsibleCard
             title={t.points.raffleTitle}
             description={t.points.raffleDesc}
             icon={<NucleoIcon name="star-sparkle" size={19} />}
             defaultOpen={false}
+            locked={premiumLocked}
+            feature={t.points.raffleTitle}
           >
             <div className="space-y-4">
               <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${colors.border}` }}>
@@ -1485,12 +1513,14 @@ export default function StreakPage() {
             </div>
           </CollapsibleCard>
 
-          {/* creative — Points Shop Customization */}
+          {/* creative — Points Shop Customization (Premium only) */}
           <CollapsibleCard
             title={t.points.shopTitle}
             description={t.points.shopDesc}
             icon={<NucleoIcon name="shopping" size={19} />}
             counter={`${config.shop.length}`}
+            locked={premiumLocked}
+            feature={t.points.shopTitle}
             defaultOpen={false}
           >
             <div className="space-y-4">
@@ -1604,12 +1634,14 @@ export default function StreakPage() {
             </div>
           </CollapsibleCard>
 
-          {/* creative — Streak Squads */}
+          {/* creative — Streak Squads (Premium only) */}
           <CollapsibleCard
             title={t.points.squadsTitle}
             description={t.points.squadsDesc}
             icon={<NucleoIcon name="users" size={19} />}
             defaultOpen={false}
+            locked={premiumLocked}
+            feature={t.points.squadsTitle}
           >
             <div className="space-y-4">
               <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${colors.border}` }}>

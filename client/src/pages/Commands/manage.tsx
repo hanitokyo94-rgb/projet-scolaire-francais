@@ -19,7 +19,8 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { PageShell, PageHeader, SectionCard, SaveBar } from "@/components/dashboard";
+import { PageShell, PageHeader, SectionCard, SaveBar, ProLockedArea, ProLockedTitle } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
@@ -118,6 +119,9 @@ const T = {
 export default function CommandManagePage() {
   const { colors, isDark } = useAppTheme();
   const { guildId, cmdId } = useParams<{ guildId: string; cmdId: string }>();
+  const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
+  // Custom per-command cooldown is Premium only; the global default stays free.
+  const cooldownLocked = !planLoading && !hasProAccess;
   const [, navigate] = useLocation();
   const { lang } = useTranslation();
   const isAr = lang === "ar";
@@ -352,17 +356,28 @@ export default function CommandManagePage() {
 
       {/* creative extras: cooldown + required permission + usage stats */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <SectionCard title={t.cooldownTitle} description={t.cooldownDesc}>
-          <div className="w-44">
-            <NumberField
-              value={cmd.cooldownSeconds}
-              onChange={(v) => patchCmd({ cooldownSeconds: v })}
-              min={0}
-              max={3600}
-              suffix={t.seconds}
-              disabled={readOnly}
+        <SectionCard
+          title={
+            <ProLockedTitle
+              locked={cooldownLocked}
+              feature={t.cooldownTitle}
+              title={t.cooldownTitle}
             />
-          </div>
+          }
+          description={t.cooldownDesc}
+        >
+          <ProLockedArea locked={cooldownLocked} feature={t.cooldownTitle}>
+            <div className="w-44">
+              <NumberField
+                value={cmd.cooldownSeconds}
+                onChange={(v) => patchCmd({ cooldownSeconds: v })}
+                min={0}
+                max={3600}
+                suffix={t.seconds}
+                disabled={readOnly}
+              />
+            </div>
+          </ProLockedArea>
         </SectionCard>
         <SectionCard title={t.permTitle} description={t.permDesc}>
           <CustomSelect

@@ -4,7 +4,8 @@ import { AlertTriangle, Ban, Bot, Clock, FileDown, FileUp, Globe, Hash, HeartPul
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
-import { SectionCard } from "@/components/dashboard";
+import { SectionCard, ProLockedControl, ProLockedTitle } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useAppTheme } from "@/lib/use-app-theme";
 import {
   LogConfig,
@@ -210,6 +211,9 @@ export function ChannelsTab({ config, setConfig, channels, readOnly, t, isAr }: 
 
   const advanced = config.showAdvancedChannels;
   const keys = advanced ? EVENT_KEYS : CHANNEL_CATEGORY_KEYS;
+  // Advanced per-event channel mapping is Premium only — category mapping stays free.
+  const { hasProAccess, loading: planLoading } = useGuildPlan();
+  const advancedLocked = !planLoading && !hasProAccess;
 
   return (
     <div className="space-y-6">
@@ -217,19 +221,30 @@ export function ChannelsTab({ config, setConfig, channels, readOnly, t, isAr }: 
       <SectionCard
         icon={<SlidersHorizontal className="w-4 h-4" />}
         iconColor="#f97316"
-        title={isAr ? "تخصيص القنوات المتقدم" : "Advanced Channel Mapping"}
+        title={
+          <ProLockedTitle
+            locked={advancedLocked}
+            feature={isAr ? "تخصيص القنوات المتقدم — بريميوم فقط" : "Advanced Channel Mapping — Premium only"}
+            title={isAr ? "تخصيص القنوات المتقدم" : "Advanced Channel Mapping"}
+          />
+        }
         description={
           isAr
             ? "تحديد قناة استقبال مخصصة لكل حدث فردي بدلاً من الفئات العامة."
             : "Set a custom logging channel per individual event type instead of broad categories."
         }
         actions={
-          <Switch
-            checked={advanced}
-            disabled={readOnly}
-            onCheckedChange={(v) => setConfig((c) => ({ ...c, showAdvancedChannels: v }))}
-            className="data-[state=checked]:bg-orange-500"
-          />
+          <ProLockedControl
+            locked={advancedLocked}
+            feature={isAr ? "تخصيص القنوات المتقدم — بريميوم فقط" : "Advanced Channel Mapping — Premium only"}
+          >
+            <Switch
+              checked={advanced}
+              disabled={readOnly}
+              onCheckedChange={(v) => setConfig((c) => ({ ...c, showAdvancedChannels: v }))}
+              className="data-[state=checked]:bg-orange-500"
+            />
+          </ProLockedControl>
         }
       >
         <div />

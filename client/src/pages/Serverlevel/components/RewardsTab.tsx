@@ -12,6 +12,12 @@ import { Switch } from "@/components/ui/switch";
 import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { GoldenDroxBadge } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
+
+// Free plan may add up to 2 reward roles; PRO/MAX unlimited.
+const FREE_REWARD_ROLES = 2;
+
 export function RewardsTab({
   settings,
   filteredRoles,
@@ -24,6 +30,8 @@ export function RewardsTab({
 }: any) {
   const { lang, t } = useTranslation();
   const { colors } = useAppTheme();
+  const { hasProAccess, loading: planLoading } = useGuildPlan();
+  const atRewardLimit = !planLoading && !hasProAccess && settings.rewardRoles.length >= FREE_REWARD_ROLES;
   return (
     <>
       {" "}
@@ -34,14 +42,22 @@ export function RewardsTab({
         <p className="text-sm font-medium">
           {settings.rewardRoles.length} {t("reward_roles_added")}
         </p>{" "}
-        <button
-          onClick={addRewardRole}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-white transition-all hover:opacity-90"
-          style={{ background: BRAND_ORANGE }}
-        >
-          {" "}
-          <Plus className="w-3.5 h-3.5" /> {t("add_role")}{" "}
-        </button>{" "}
+        <div className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
+          {atRewardLimit && (
+            <GoldenDroxBadge
+              feature={lang === "ar" ? `أكثر من ${FREE_REWARD_ROLES} أدوار مكافأة — بريميوم فقط` : `More than ${FREE_REWARD_ROLES} reward roles — Premium only`}
+            />
+          )}
+          <button
+            onClick={addRewardRole}
+            disabled={atRewardLimit}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-white transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{ background: BRAND_ORANGE }}
+          >
+            {" "}
+            <Plus className="w-3.5 h-3.5" /> {t("add_role")}{" "}
+          </button>
+        </div>{" "}
       </div>{" "}
       {settings.rewardRoles.length === 0 && (
         <div

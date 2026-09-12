@@ -5,7 +5,8 @@ import { Layout } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { SectionCard, SettingRow } from "@/components/dashboard";
+import { SectionCard, SettingRow, GoldenDroxBadge } from "@/components/dashboard";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 
 interface RuleBase { id: string; enabled: boolean; channels: string[] }
 
@@ -26,12 +27,17 @@ interface RuleListProps<T extends RuleBase> {
   readOnly: boolean;
 }
 
+// Free plan may create up to 2 rules per automation system; PRO/MAX unlimited.
+const FREE_RULE_LIMIT = 2;
+
 export function RuleList<T extends RuleBase>({
   systemTitle, systemDescription, enabled, onToggleSystem,
   rulesTitle, rules, channelName, renderBadge, renderTitle,
   onToggleRule, onEdit, onDelete, onNew, readOnly,
 }: RuleListProps<T>) {
   const { _ } = useTranslation();
+  const { hasProAccess, loading: planLoading } = useGuildPlan();
+  const atRuleLimit = !planLoading && !hasProAccess && rules.length >= FREE_RULE_LIMIT;
 
   return (
     <div className="space-y-6">
@@ -45,10 +51,24 @@ export function RuleList<T extends RuleBase>({
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-sm text-foreground">{rulesTitle}</h3>
           {!readOnly && (
-            <Button onClick={onNew} className="h-9 gap-1.5 rounded-lg px-4 bg-orange-600 text-white hover:bg-orange-700 font-semibold cursor-pointer active:scale-95">
-              <Plus className="w-4 h-4" />
-              {_("إضافة قاعدة جديدة", "New Rule")}
-            </Button>
+            <div className="flex items-center gap-2">
+              {atRuleLimit && (
+                <GoldenDroxBadge
+                  feature={_(
+                    `أكثر من ${FREE_RULE_LIMIT} قواعد — ${systemTitle}`,
+                    `More than ${FREE_RULE_LIMIT} rules — ${rulesTitle}`
+                  )}
+                />
+              )}
+              <Button
+                onClick={onNew}
+                disabled={atRuleLimit}
+                className="h-9 gap-1.5 rounded-lg px-4 bg-orange-600 text-white hover:bg-orange-700 font-semibold cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Plus className="w-4 h-4" />
+                {_("إضافة قاعدة جديدة", "New Rule")}
+              </Button>
+            </div>
           )}
         </div>
 

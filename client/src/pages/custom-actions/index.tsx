@@ -5,8 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { PlusCircle, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReadOnlyBanner } from "@/components/permission-gate";
-import { PageShell, PageHeader, UpgradeRequiredModal } from "@/components/dashboard";
+import { PageShell, PageHeader, UpgradeRequiredModal, GoldenDroxBadge } from "@/components/dashboard";
 import { useTranslation } from "@/hooks/use-translation";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { defaultConfig, STEPS } from "./constants";
 import ActionList from "./ActionList";
 import { useCustomActions } from "./hooks/useCustomActions";
@@ -24,6 +25,9 @@ import { SelectsStep } from "./components/SelectsStep";
 export default function CustomActions() {
   const { isDark, colors } = useAppTheme();
   const { lang, isAr, t } = useTranslation();
+  const { hasProAccess, loading: planLoading } = useGuildPlan();
+  // Plan tiers: free = 3 panels, PRO/MAX = 20 (server-side cap stays 20).
+  const panelCap = !planLoading && !hasProAccess ? 3 : 20;
   const {
     guildId,
     readOnly,
@@ -72,29 +76,36 @@ export default function CustomActions() {
         {" "}
         <PageHeader
           title={t("custom_actions")}
-          description={`${panels.length}/20 ${t("panels_buttons_selects_reactions")}`}
+          description={`${panels.length}/${panelCap} ${t("panels_buttons_selects_reactions")}`}
           actions={
             !readOnly ? (
-              <Button
-                onClick={() => {
-                  if (panels.length >= 20) {
-                    setUpgradeRequired(true);
-                    return;
-                  }
-                  setConfig(defaultConfig(panels.length));
-                  setView("edit");
-                  setStep(1);
-                }}
-                className="rounded-full px-6 h-11 gap-2"
-                style={{
-                  background: colors.text,
-                  color: colors.bg,
-                  opacity: panels.length >= 20 ? 0.72 : 1,
-                }}
-              >
-                {" "}
-                <PlusCircle className="w-4 h-4" /> {t("new_action")}{" "}
-              </Button>
+              <div className="flex items-center gap-2">
+                {panels.length >= panelCap && (
+                  <GoldenDroxBadge
+                    feature={isAr ? "لوحات Custom Actions أكثر — بريميوم فقط" : "More Custom Actions panels — Premium only"}
+                  />
+                )}
+                <Button
+                  onClick={() => {
+                    if (panels.length >= panelCap) {
+                      setUpgradeRequired(true);
+                      return;
+                    }
+                    setConfig(defaultConfig(panels.length));
+                    setView("edit");
+                    setStep(1);
+                  }}
+                  className="rounded-full px-6 h-11 gap-2"
+                  style={{
+                    background: colors.text,
+                    color: colors.bg,
+                    opacity: panels.length >= panelCap ? 0.72 : 1,
+                  }}
+                >
+                  {" "}
+                  <PlusCircle className="w-4 h-4" /> {t("new_action")}{" "}
+                </Button>
+              </div>
             ) : undefined
           }
         />{" "}
