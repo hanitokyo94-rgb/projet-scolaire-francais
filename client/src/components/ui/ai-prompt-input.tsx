@@ -23,6 +23,7 @@ import {
 } from "framer-motion"
 import { createPortal } from "react-dom"
 import { AgentConnectorsSheet } from "@/components/ui/agent-connectors-sheet"
+import { HandPenIcon } from "@/components/draw/hand-pen-icon"
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -1406,6 +1407,8 @@ export interface AiPromptInputProps {
   onSkills?: () => void
   /** Fires when Connectors is chosen. */
   onConnectors?: () => void
+  /** Fires when Draw is chosen — opens the DROX Draw studio. When provided, the Draw item appears in the + menu. */
+  onDraw?: () => void
   /**
    * Optional transcript provider for mic dictation.
    * Defaults to cycling Motoko demo phrases when omitted.
@@ -1809,6 +1812,7 @@ function PlusActionsMenu({
   onToggleWebSearch,
   onSkills,
   onConnectors,
+  onDraw,
 }: {
   disabled?: boolean
   reduceMotion: boolean
@@ -1819,6 +1823,7 @@ function PlusActionsMenu({
   onToggleWebSearch: () => void
   onSkills?: () => void
   onConnectors?: () => void
+  onDraw?: () => void
 }) {
   const { open, setOpen, mounted, coords, triggerRef, contentRef, menuId } =
     useAnchoredMenu(disabled)
@@ -1910,6 +1915,18 @@ function PlusActionsMenu({
           </motion.button>
 
           <div role="separator" className="bg-border my-1.5 h-px" />
+
+          <motion.button
+            type="button"
+            role="menuitem"
+            whileTap={{ scale: 0.98 }}
+            transition={SPRING_PRESS}
+            className={actionsItemClass()}
+            onClick={() => runAndClose(onDraw)}
+          >
+            <HandPenIcon className="size-4 shrink-0 opacity-70" />
+            <span className="font-medium">Draw</span>
+          </motion.button>
 
           <motion.button
             type="button"
@@ -2268,6 +2285,7 @@ const AiPromptInput = React.forwardRef<HTMLTextAreaElement, AiPromptInputProps>(
       onUploadFile,
       onSkills,
       onConnectors,
+      onDraw,
       getDictationTranscript,
       onDictationChange,
       onVoiceChange,
@@ -2605,6 +2623,7 @@ const AiPromptInput = React.forwardRef<HTMLTextAreaElement, AiPromptInputProps>(
                     onToggleWebSearch={() => setWebSearch(!webSearch)}
                     onSkills={onSkills}
                     onConnectors={handleConnectors}
+                    onDraw={onDraw}
                   />
                 ) : null}
 

@@ -20,6 +20,7 @@ import {
   type AgentTurn,
 } from "./user-agent-chats";
 import { getSessionUser } from "@/components/chat-assistant/chat-utils";
+import { DrawScreen } from "@/components/draw/draw-screen";
 import { X, ShieldAlert } from "lucide-react";
 import droxBrandLogo from "@/pages/drox.png";
 
@@ -73,6 +74,8 @@ export default function UserAgentPage() {
   const [attachment, setAttachment] = useState<{ name: string; dataUrl: string; previewUrl: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
+  // DROX Draw studio (full-screen live sketching) — opened from + → Draw.
+  const [drawOpen, setDrawOpen] = useState(false);
   // OAuth return toast: /agent?canva=connected|error after the Canva flow.
   const [canvaToast, setCanvaToast] = useState<string | null>(null);
   useEffect(() => {
@@ -538,6 +541,7 @@ export default function UserAgentPage() {
           minRows={minRows}
           maxRows={maxRows}
           onUploadFile={onPickFile}
+          onDraw={() => setDrawOpen(true)}
           aria-label="User agent prompt"
           textareaClassName={className}
         />
@@ -551,6 +555,9 @@ export default function UserAgentPage() {
       />
     </div>
   );
+
+  // DROX Draw studio — full-screen live sketching over a white paper sheet.
+  const drawScreen = <DrawScreen open={drawOpen} onClose={() => setDrawOpen(false)} />;
 
   // Direct-URL visit by a non-allowlisted user: the server would 403 every
   // call anyway — show a quiet locked state instead of the console.
@@ -570,6 +577,7 @@ export default function UserAgentPage() {
       dir="ltr"
       className="flex h-[calc(100dvh-80px)] flex-col md:h-[calc(100dvh-96px)]"
     >
+      {drawScreen}
       {/* OAuth return toast (Canva connected / failed) */}
       {canvaToast ? (
         <div className="pointer-events-none fixed inset-x-0 top-16 z-[100] flex justify-center px-4 md:top-20">

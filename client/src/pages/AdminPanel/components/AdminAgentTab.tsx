@@ -19,6 +19,7 @@ import {
   type AgentTurn,
 } from "../agent-chats";
 import { X } from "lucide-react";
+import { DrawScreen } from "@/components/draw/draw-screen";
 import droxBrandLogo from "@/pages/drox.png";
 
 /* ── Admin Agent chat ────────────────────────────────────────────────────
@@ -84,6 +85,8 @@ export function AdminAgentTab() {
   const [attachment, setAttachment] = useState<{ name: string; dataUrl: string; previewUrl: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
+  // DROX Draw studio (full-screen live sketching) — opened from + → Draw.
+  const [drawOpen, setDrawOpen] = useState(false);
 
   function onPickFile() {
     fileInputRef.current?.click();
@@ -527,6 +530,7 @@ export function AdminAgentTab() {
           minRows={minRows}
           maxRows={maxRows}
           onUploadFile={onPickFile}
+          onDraw={() => setDrawOpen(true)}
           aria-label="Admin agent prompt"
           textareaClassName={className}
         />
@@ -546,6 +550,7 @@ export function AdminAgentTab() {
       dir="ltr"
       className="flex h-[calc(100dvh-80px)] flex-col md:h-[calc(100dvh-96px)]"
     >
+      <DrawScreen open={drawOpen} onClose={() => setDrawOpen(false)} />
       {isEmpty ? (
         /* ── Landing: DROX mark + framed composer, nothing else ── */
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 sm:px-6">
