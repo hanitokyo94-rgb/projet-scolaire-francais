@@ -18,7 +18,7 @@ import {
   BrandYouTube, BrandTikTok, BrandTwitch, BrandKick, BrandX, BrandInstagram,
   BrandFacebook, BrandThreads, BrandReddit, BrandSpotify, BrandSoundCloud,
   BrandTelegram, BrandRumble, BrandVimeo, BrandGitHub, BrandSteam,
-  BrandBilibili, BrandVK,
+  BrandBilibili, BrandVK, BrandBluesky, BrandApplePodcasts, BrandRoblox,
 } from "@/components/brand-icons";
 
 interface PlatformInfo {
@@ -28,7 +28,7 @@ interface PlatformInfo {
   icon: React.ReactNode;
 }
 
-// All 18 trackable platforms — official brand marks from shared brand-icons.
+// All 21 trackable platforms — official brand marks from shared brand-icons.
 // Colors double as page accents (buttons/badges/glow) so each stays readable
 // on both dark & light themes.
 const platforms: Record<string, PlatformInfo> = {
@@ -50,6 +50,9 @@ const platforms: Record<string, PlatformInfo> = {
   steam:     { name: "Steam",      color: "#66C0F4", arName: "ستيم",         icon: <BrandSteam /> },
   bilibili:  { name: "Bilibili",   color: "#00A1D6", arName: "بيلي بيلي",    icon: <BrandBilibili /> },
   vk:        { name: "VK",         color: "#0077FF", arName: "في كي",        icon: <BrandVK /> },
+  bluesky:   { name: "Bluesky",    color: "#0285FF", arName: "بلوسكاي",      icon: <BrandBluesky /> },
+  podcasts:  { name: "Podcasts",   color: "#9933CC", arName: "بودكاست",      icon: <BrandApplePodcasts /> },
+  roblox:    { name: "Roblox",     color: "#E2231A", arName: "روبلوكس",      icon: <BrandRoblox /> },
 };
 
 export default function NotificationPage({ platform }: { platform: string }) {

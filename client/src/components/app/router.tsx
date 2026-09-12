@@ -50,6 +50,9 @@ const GitHubNotification = lazy(() => import("@/pages/notifications/github"));
 const SteamNotification = lazy(() => import("@/pages/notifications/steam"));
 const BilibiliNotification = lazy(() => import("@/pages/notifications/bilibili"));
 const VKNotification = lazy(() => import("@/pages/notifications/vk"));
+const BlueskyNotification = lazy(() => import("@/pages/notifications/bluesky"));
+const PodcastsNotification = lazy(() => import("@/pages/notifications/podcasts"));
+const RobloxNotification = lazy(() => import("@/pages/notifications/roblox"));
 const LoginPage = lazy(() => import("@/pages/Login"));
 const PricingPage = lazy(() => import("@/pages/Pricing"));
 const BlogPage = lazy(() => import("@/pages/Blog"));
@@ -240,6 +243,18 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/vk">
           {" "}
           <GuildProtectedRoute component={VKNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/bluesky">
+          {" "}
+          <GuildProtectedRoute component={BlueskyNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/podcasts">
+          {" "}
+          <GuildProtectedRoute component={PodcastsNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/roblox">
+          {" "}
+          <GuildProtectedRoute component={RobloxNotification} />{" "}
         </Route>{" "}
         <Route path="/dashboard/:guildId/permissions">
           {" "}

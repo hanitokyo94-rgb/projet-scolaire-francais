@@ -10,6 +10,7 @@ import {
   BrandX, BrandInstagram, BrandFacebook, BrandThreads, BrandReddit,
   BrandSpotify, BrandSoundCloud, BrandTelegram, BrandRumble, BrandVimeo,
   BrandGitHub, BrandSteam, BrandBilibili, BrandVK,
+  BrandBluesky, BrandApplePodcasts, BrandRoblox,
   type BrandIconProps,
 } from "@/components/brand-icons";
 
@@ -171,6 +172,9 @@ const IconGitHubBrand = sidebarBrand(BrandGitHub, "#8B5CF6", "rgba(139,92,246,0.
 const IconSteamBrand = sidebarBrand(BrandSteam, "#66C0F4", "rgba(102,192,244,0.28)");
 const IconBilibiliBrand = sidebarBrand(BrandBilibili, "#00A1D6", "rgba(0,161,214,0.28)");
 const IconVKBrand = sidebarBrand(BrandVK, "#0077FF", "rgba(0,119,255,0.28)");
+const IconBlueskyBrand = sidebarBrand(BrandBluesky, "#0285FF", "rgba(2,133,255,0.28)");
+const IconPodcastsBrand = sidebarBrand(BrandApplePodcasts, "#9933CC", "rgba(153,51,204,0.28)");
+const IconRobloxBrand = sidebarBrand(BrandRoblox, "#E2231A", "rgba(226,35,26,0.28)");
 
 /* ── Nucleo glass icon mapping (one glyph per sidebar destination) ─── */
 const IconDashboard = nuc("grid-2");            // Overview
@@ -376,9 +380,9 @@ export function buildNavData(opts: BuildNavDataOpts): {
         ],
       },
       // Social-media notifications hub — every major platform you can link
-      // and get posted-content alerts from (18 platforms). The four headliners
-      // stay pinned; the rest fold into a bare "+ More" expander so the
-      // category reads short (only group in the sidebar using moreGroup).
+      // and get posted-content alerts from (21 platforms). The nine headline
+      // platforms stay pinned; the rest fold into a bare "+ More" expander so
+      // the category reads short (only group in the sidebar using moreGroup).
       {
         category: lang === "ar" ? "الإشعارات" : "NOTIFICATIONS",
         icon: IconCategoryNotifications,
@@ -388,12 +392,17 @@ export function buildNavData(opts: BuildNavDataOpts): {
         treeLines: true,
         items: [
           { title: "YouTube",    url: `/dashboard/${guildId}/youtube`,    icon: IconYouTube,        requiredPerm: "manage_notifications" },
+          { title: "Kick",       url: `/dashboard/${guildId}/kick`,       icon: IconKick,           requiredPerm: "manage_notifications" },
           { title: "TikTok",     url: `/dashboard/${guildId}/tiktok`,     icon: IconTikTok,         requiredPerm: "manage_notifications" },
           { title: "Twitch",     url: `/dashboard/${guildId}/twitch`,     icon: IconTwitch,         requiredPerm: "manage_notifications" },
-          { title: "Kick",       url: `/dashboard/${guildId}/kick`,       icon: IconKick,           requiredPerm: "manage_notifications" },
+          { title: "Reddit",     url: `/dashboard/${guildId}/reddit`,     icon: IconRedditBrand,    requiredPerm: "manage_notifications" },
+          { title: "Bluesky",    url: `/dashboard/${guildId}/bluesky`,    icon: IconBlueskyBrand,   requiredPerm: "manage_notifications" },
+          { title: "Steam",      url: `/dashboard/${guildId}/steam`,      icon: IconSteamBrand,     requiredPerm: "manage_notifications" },
+          { title: "Podcasts",   url: `/dashboard/${guildId}/podcasts`,   icon: IconPodcastsBrand,  requiredPerm: "manage_notifications" },
+          { title: "Roblox",     url: `/dashboard/${guildId}/roblox`,     icon: IconRobloxBrand,    requiredPerm: "manage_notifications" },
           {
             // Bare thin-text expander — no tile, no background, no border.
-            // The 14 secondary platforms live inside; it auto-opens when one
+            // The 12 secondary platforms live inside; it auto-opens when one
             // of them is the page you're on.
             title: lang === "ar" ? "المزيد" : "More",
             url: "",
@@ -404,14 +413,12 @@ export function buildNavData(opts: BuildNavDataOpts): {
               { title: "Instagram",  url: `/dashboard/${guildId}/instagram`,  icon: IconInstagramBrand, requiredPerm: "manage_notifications" },
               { title: "Facebook",   url: `/dashboard/${guildId}/facebook`,   icon: IconFacebookBrand,  requiredPerm: "manage_notifications" },
               { title: "Threads",    url: `/dashboard/${guildId}/threads`,    icon: IconThreadsBrand,   requiredPerm: "manage_notifications" },
-              { title: "Reddit",     url: `/dashboard/${guildId}/reddit`,     icon: IconRedditBrand,    requiredPerm: "manage_notifications" },
               { title: "Spotify",    url: `/dashboard/${guildId}/spotify`,    icon: IconSpotifyBrand,   requiredPerm: "manage_notifications" },
               { title: "SoundCloud", url: `/dashboard/${guildId}/soundcloud`, icon: IconSoundCloudBrand,requiredPerm: "manage_notifications" },
               { title: "Telegram",   url: `/dashboard/${guildId}/telegram`,   icon: IconTelegramBrand,  requiredPerm: "manage_notifications" },
               { title: "Rumble",     url: `/dashboard/${guildId}/rumble`,     icon: IconRumbleBrand,    requiredPerm: "manage_notifications" },
               { title: "Vimeo",      url: `/dashboard/${guildId}/vimeo`,      icon: IconVimeoBrand,     requiredPerm: "manage_notifications" },
               { title: "GitHub",     url: `/dashboard/${guildId}/github`,     icon: IconGitHubBrand,    requiredPerm: "manage_notifications" },
-              { title: "Steam",      url: `/dashboard/${guildId}/steam`,      icon: IconSteamBrand,     requiredPerm: "manage_notifications" },
               { title: "Bilibili",   url: `/dashboard/${guildId}/bilibili`,   icon: IconBilibiliBrand,  requiredPerm: "manage_notifications" },
               { title: "VK",         url: `/dashboard/${guildId}/vk`,         icon: IconVKBrand,        requiredPerm: "manage_notifications" },
             ],

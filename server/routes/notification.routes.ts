@@ -97,6 +97,7 @@ export function registerNotificationRoutes(app: Express): void {
       } else if ([
         "tiktok", "x", "instagram", "facebook", "threads", "spotify",
         "soundcloud", "telegram", "rumble", "vimeo", "steam", "bilibili", "vk",
+        "bluesky", "podcasts", "roblox",
       ].includes(platform)) {
         // Closed-API platforms: the UI switches to a manual handle input.
         return res.json({ results: [], error: "manual_entry", manualPlatform: platform });
