@@ -1,4 +1,6 @@
-/* ── Pro-lock system: golden Drox icon + "Premium only" tooltip + frozen content ── */
+/* ── Pro-lock system: bare golden butterfly + frozen content ──
+   Design: the butterfly asset IS the whole icon — no circular backdrop,
+   no ring, no hover bubble. Only a soft glow breath under the wings. */
 
 /* Frozen content: visible but completely inert — cannot be clicked,
    focused, selected or tabbed into. Slightly dimmed + desaturated so it
@@ -15,129 +17,51 @@
   cursor: not-allowed;
 }
 
-/* ── The golden Drox icon (icon-only lock marker) ── */
+/* ── The golden butterfly (icon-only lock marker) ── */
 .pro-gold-icon {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
+  padding: 0;
   border: none;
-  border-radius: 999px;
+  background: none;
+  box-shadow: none;
   flex-shrink: 0;
   cursor: pointer;
   isolation: isolate;
-  background: linear-gradient(160deg, rgba(72, 52, 8, 0.60), rgba(34, 26, 6, 0.72));
-  box-shadow:
-    0 0 0 1px rgba(255, 196, 56, 0.38),
-    0 2px 12px rgba(255, 176, 0, 0.22),
-    inset 0 1px 0 rgba(255, 226, 140, 0.28);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
   -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s ease, filter 0.18s ease;
+  filter: drop-shadow(0 1px 6px rgba(255, 178, 10, 0.28));
 }
 
 .pro-gold-icon:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 0 0 1px rgba(255, 208, 84, 0.62),
-    0 4px 18px rgba(255, 176, 0, 0.40),
-    inset 0 1px 0 rgba(255, 226, 140, 0.38);
+  transform: scale(1.08);
+  filter: drop-shadow(0 2px 10px rgba(255, 186, 33, 0.55));
 }
 
 .pro-gold-icon:active {
-  transform: translateY(0) scale(0.94);
+  transform: scale(0.94);
 }
 
+/* keyboard a11y only — never shown on mouse/touch */
 .pro-gold-icon:focus-visible {
   outline: 2px solid rgba(255, 200, 80, 0.7);
   outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* Static (non-button) variant — e.g. the tiny butterfly inside a SubTab label */
 span.pro-gold-icon {
   cursor: inherit;
-  padding: 2px;
 }
 span.pro-gold-icon:hover {
   transform: none;
 }
 
-/* Rotating sheen sweep — border-radius:inherit keeps it inside the circle
-   without overflow:hidden so the tooltip may escape the bounds. */
-.pro-gold-icon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(115deg, transparent 32%, rgba(255, 238, 178, 0.34) 50%, transparent 68%);
-  background-size: 260% 100%;
-  background-position: 130% 0;
-  animation: pro-gold-sheen 3.4s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 1;
-}
-
-@keyframes pro-gold-sheen {
-  0%, 52% { background-position: 130% 0; }
-  100% { background-position: -40% 0; }
-}
-
-/* The butterfly — real gold asset, just a soft glow on top */
+/* The butterfly — real gold asset; per-instance size set inline */
 .pro-gold-img {
   object-fit: contain;
-  filter: drop-shadow(0 0 4px rgba(255, 186, 33, 0.45));
-}
-
-/* Tighter variant when the icon sits inline inside a section title */
-.pro-gold-title {
-  padding: 3px;
-}
-
-/* ── "Premium only" hover tooltip ── */
-.pro-gold-tip {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 7px);
-  transform: translate(-50%, 3px) scale(0.96);
-  opacity: 0;
-  pointer-events: none;
-  white-space: nowrap;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  line-height: 1.2;
-  direction: ltr;
-  color: #ffd76a;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-  background: linear-gradient(180deg, #2a2008 0%, #171105 100%);
-  box-shadow:
-    0 0 0 1px rgba(255, 196, 56, 0.45),
-    0 6px 18px rgba(0, 0, 0, 0.45),
-    0 2px 10px rgba(255, 176, 0, 0.18);
-  transition: opacity 0.16s ease, transform 0.16s ease;
-  z-index: 80;
-}
-
-/* Short hover-intent delay on reveal; hiding stays instant */
-.pro-gold-icon:hover .pro-gold-tip,
-.pro-gold-icon:focus-visible .pro-gold-tip {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-  transition-delay: 0.1s;
-}
-
-/* Variant for icons pinned at a section's top corner — pop downward instead */
-.pro-gold-tip-below {
-  bottom: auto;
-  top: calc(100% + 7px);
-  transform: translate(-50%, -3px) scale(0.96);
-}
-
-.pro-gold-icon:hover .pro-gold-tip-below,
-.pro-gold-icon:focus-visible .pro-gold-tip-below {
-  transform: translate(-50%, 0) scale(1);
+  display: block;
 }
 
 /* Corner placement for section-level locks */
@@ -150,12 +74,13 @@ span.pro-gold-icon:hover {
 
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .pro-gold-icon::after {
-    animation: none;
-    background-position: 50% 0;
+  .pro-gold-icon {
+    transition: none;
   }
-  .pro-locked-content,
-  .pro-gold-tip {
+  .pro-gold-icon:hover {
+    transform: none;
+  }
+  .pro-locked-content {
     transition: none;
   }
 }
