@@ -19,6 +19,11 @@ export class PgUserRepo implements IUserRepo {
       username: u.username,
       displayName: u.displayName,
       avatarHash: u.avatarHash,
+      // Expose the canonical `avatar` field the client builds the Discord CDN
+      // URL from (cdn.discordapp.com/avatars/<id>/<avatar>.png). Without this
+      // the session payload had only `avatarHash` and every avatar fell back
+      // to initials after login.
+      avatar: u.avatarHash,
       emailEnc: u.emailEnc,
       createdAt: u.createdAt,
       updatedAt: u.updatedAt,

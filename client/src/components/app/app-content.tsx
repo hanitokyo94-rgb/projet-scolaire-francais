@@ -22,6 +22,15 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
   const [location, navigate] = useLocation();
   const search = useSearch();
   const { isDark } = useAppTheme();
+  // Re-render when the cached session user is refreshed (e.g. the on-load
+  // avatar backfill dispatches `login_success`) so the identity avatar
+  // appears without waiting for the next navigation.
+  const [, setUserTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setUserTick((t) => t + 1);
+    window.addEventListener("login_success", bump as EventListener);
+    return () => window.removeEventListener("login_success", bump as EventListener);
+  }, []);
   const session = getSession();
   const user = session?.user;
   const rawGuildId = location.match(/\/dashboard\/([^/]+)/)?.[1];
@@ -139,6 +148,11 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
     "Tiktok": "TikTok",
     "Twitch": "Twitch",
     "Kick": "Kick",
+    "Reddit": "ريديت",
+    "Bluesky": "بلوسكاي",
+    "Steam": "ستيم",
+    "Podcasts": "بودكاست",
+    "Roblox": "روبلوكس",
     "Membership": "عضوية السيرفر",
     "Settings": "الإعدادات",
     "Suggestion": "الاقتراحات",

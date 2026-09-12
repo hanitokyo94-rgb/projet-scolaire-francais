@@ -7,11 +7,8 @@ import React from "react";
 import { nuc } from "./nucleoIcons";
 import { listAgentChats } from "@/pages/AdminPanel/agent-chats";
 import {
-  BrandX, BrandInstagram, BrandFacebook, BrandThreads, BrandReddit,
-  BrandSpotify, BrandSoundCloud, BrandTelegram, BrandRumble, BrandVimeo,
-  BrandGitHub, BrandSteam, BrandBilibili, BrandVK,
-  BrandBluesky, BrandApplePodcasts, BrandRoblox,
-  type BrandIconProps,
+  BRAND_PATHS,
+  PODCASTS_GLYPH,
 } from "@/components/brand-icons";
 
 // A single sidebar entry. A leaf is a plain link; an entry with `children`
@@ -95,86 +92,142 @@ function isSectionActive(url: string, location: string, search: string): boolean
 // shading as every other dashboard icon.
 const IconLogout = nuc("logout");
 
-/* ── Streaming platform marks — real brand designs, iOS app-icon style ──
-   Each mark is an iOS squircle (rounded square + top gloss + hairline rim
-   + soft drop shadow) filled with the platform's true brand colors and its
-   real logo, so the notifications group reads like a home-screen folder.  */
-const TIKTOK_NOTE = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z";
-const TWITCH_GLITCH = "M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z";
-const KICK_K = "M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z";
+/* ── NOTIFICATIONS platform marks — iOS 26 app icons ────────────────────
+   Each mark is a true iOS squircle tile: continuous-corner superellipse
+   filled with a top-lit brand gradient, a soft gloss on the upper half, a
+   hairline light rim and a floating drop shadow — with the platform's real
+   logo knocked out in white at the center. The group reads like a
+   home-screen folder of the actual apps. */
 
-// Bare brand marks — NO squircle background (user: the colored squares under
-// these icons distorted the sidebar's look). Each logo renders as a bare
-// glyph in its brand color so it sits naturally next to the glass glyphs.
-const BrandMark = ({
+// Continuous-corner squircle (superellipse n≈5) — the iOS app-icon shape.
+const IOS_SQUIRCLE =
+  "M12 0C3.667 0 0 3.667 0 12s3.667 12 12 12 12-3.667 12-12S20.333 0 12 0Z";
+
+let iosTileSeq = 0;
+
+const IosAppIcon = ({
+  from,
+  to,
+  shadow,
   children,
-  shadow = "rgba(0,0,0,0.35)",
 }: {
+  /** Gradient top color (lit edge). */
+  from: string;
+  /** Gradient bottom color (brand base). */
+  to: string;
+  /** Drop-shadow tint below the tile. */
+  shadow: string;
+  /** White glyph drawn in tile coordinates (already scaled + centered). */
   children: React.ReactNode;
-  shadow?: string;
-}) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className="w-[18px] h-[18px]"
-    aria-hidden="true"
-    style={{ filter: `drop-shadow(0 1px 2px ${shadow})` }}
-  >
-    {children}
-  </svg>
+}) => {
+  // Unique gradient id per tile instance — avoids SVG id collisions across
+  // the many icons rendered at once in the tree.
+  const gid = React.useMemo(() => `ios-tile-${(iosTileSeq++).toString(36)}`, []);
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="w-5 h-5"
+      fill="none"
+      aria-hidden="true"
+      style={{ filter: `drop-shadow(0 1.5px 3px ${shadow})` }}
+    >
+      <defs>
+        <linearGradient id={`${gid}-bg`} x1="0" y1="0" x2="0" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={from} />
+          <stop offset="1" stopColor={to} />
+        </linearGradient>
+        <linearGradient id={`${gid}-gloss`} x1="0" y1="0" x2="0" y2="13" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.38" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id={`${gid}-clip`}>
+          <path d={IOS_SQUIRCLE} />
+        </clipPath>
+      </defs>
+      {/* brand gradient body */}
+      <path d={IOS_SQUIRCLE} fill={`url(#${gid}-bg)`} />
+      {/* iOS gloss — upper half sheen, clipped to the squircle */}
+      <g clipPath={`url(#${gid}-clip)`}>
+        <rect x="0" y="0" width="24" height="13" fill={`url(#${gid}-gloss)`} />
+        {/* inner bottom shade for depth (Liquid-Glass feel) */}
+        <rect x="0" y="17" width="24" height="7" fill="#000000" opacity="0.10" />
+      </g>
+      {/* hairline rim */}
+      <path
+        d={IOS_SQUIRCLE}
+        stroke="#ffffff"
+        strokeOpacity="0.28"
+        strokeWidth="0.7"
+        fill="none"
+      />
+      {children}
+    </svg>
+  );
+};
+
+// Helper: white brand glyph scaled into the tile's safe area.
+const glyph = (path: string, scale: number, dx: number, dy: number, extra?: React.ReactNode) => (
+  <g transform={`translate(${dx} ${dy}) scale(${scale})`} fill="#ffffff">
+    <path d={path} />
+    {extra}
+  </g>
 );
 
 const IconYouTube = () => (
-  <BrandMark>
-    {/* rounded-rect play badge outline + play mark, brand red */}
-    <rect x="2" y="5.5" width="20" height="13" rx="4" fill="#FF0033" opacity="0.92" />
-    <path d="M10.3 9.2 L15.6 12 L10.3 14.8 Z" fill="#ffffff" />
-  </BrandMark>
-);
-const IconTikTok = () => (
-  <BrandMark shadow="rgba(37,244,238,0.25)">
-    <g transform="translate(4.2 3.6) scale(0.65)">
-      <path d={TIKTOK_NOTE} fill="#25F4EE" opacity="0.9" />
-    </g>
-    <g transform="translate(5.7 5.2) scale(0.65)">
-      <path d={TIKTOK_NOTE} fill="#FE2C55" opacity="0.9" />
-    </g>
-    <g transform="translate(4.95 4.4) scale(0.65)">
-      <path d={TIKTOK_NOTE} fill="#ffffff" />
-    </g>
-  </BrandMark>
-);
-const IconTwitch = () => (
-  <BrandMark shadow="rgba(164,91,255,0.3)">
-    <g transform="translate(3.2 2.6) scale(0.72)"><path d={TWITCH_GLITCH} fill="#A45BFF" /></g>
-  </BrandMark>
+  <IosAppIcon from="#FF6A5F" to="#E30022" shadow="rgba(227,0,34,0.45)">
+    {/* soft-cornered play triangle, optically centered */}
+    <path
+      d="M9.9 8.55 L15.9 12 L9.9 15.45 Z"
+      fill="#ffffff"
+      stroke="#ffffff"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+  </IosAppIcon>
 );
 const IconKick = () => (
-  <BrandMark shadow="rgba(104,255,56,0.28)">
-    <g transform="translate(4.2 3.2) scale(0.66)"><path d={KICK_K} fill="#53FC18" /></g>
-  </BrandMark>
+  <IosAppIcon from="#8CFF66" to="#2ED009" shadow="rgba(46,208,9,0.42)">
+    {glyph(BRAND_PATHS.kick, 0.55, 5.4, 5.4)}
+  </IosAppIcon>
 );
-
-/* ── additional platform brand icons (official simple-icons marks) ── */
-const sidebarBrand = (Brand: (p: BrandIconProps) => React.ReactElement, color: string, shadow?: string) =>
-  () => <Brand className="w-[18px] h-[18px]" color={color} style={{ filter: shadow ? `drop-shadow(0 1px 2px ${shadow})` : undefined }} />;
-const IconXBrand = sidebarBrand(BrandX, "#1D9BF0", "rgba(29,155,240,0.28)");
-const IconInstagramBrand = sidebarBrand(BrandInstagram, "#E4405F", "rgba(228,64,95,0.28)");
-const IconFacebookBrand = sidebarBrand(BrandFacebook, "#1877F2", "rgba(24,119,242,0.28)");
-const IconThreadsBrand = sidebarBrand(BrandThreads, "#8E8E93", "rgba(142,142,147,0.24)");
-const IconRedditBrand = sidebarBrand(BrandReddit, "#FF4500", "rgba(255,69,0,0.28)");
-const IconSpotifyBrand = sidebarBrand(BrandSpotify, "#1DB954", "rgba(29,185,84,0.28)");
-const IconSoundCloudBrand = sidebarBrand(BrandSoundCloud, "#FF5500", "rgba(255,85,0,0.28)");
-const IconTelegramBrand = sidebarBrand(BrandTelegram, "#229ED9", "rgba(34,158,217,0.28)");
-const IconRumbleBrand = sidebarBrand(BrandRumble, "#85C742", "rgba(133,199,66,0.28)");
-const IconVimeoBrand = sidebarBrand(BrandVimeo, "#1AB7EA", "rgba(26,183,234,0.28)");
-const IconGitHubBrand = sidebarBrand(BrandGitHub, "#8B5CF6", "rgba(139,92,246,0.28)");
-const IconSteamBrand = sidebarBrand(BrandSteam, "#66C0F4", "rgba(102,192,244,0.28)");
-const IconBilibiliBrand = sidebarBrand(BrandBilibili, "#00A1D6", "rgba(0,161,214,0.28)");
-const IconVKBrand = sidebarBrand(BrandVK, "#0077FF", "rgba(0,119,255,0.28)");
-const IconBlueskyBrand = sidebarBrand(BrandBluesky, "#0285FF", "rgba(2,133,255,0.28)");
-const IconPodcastsBrand = sidebarBrand(BrandApplePodcasts, "#9933CC", "rgba(153,51,204,0.28)");
-const IconRobloxBrand = sidebarBrand(BrandRoblox, "#E2231A", "rgba(226,35,26,0.28)");
+const IconTikTok = () => (
+  <IosAppIcon from="#45454B" to="#0A0A0B" shadow="rgba(0,0,0,0.5)">
+    {/* TikTok's tri-color note: cyan + red ghosts behind the white mark */}
+    <g transform="translate(4.75 3.55) scale(0.62)"><path d={BRAND_PATHS.tiktok} fill="#25F4EE" /></g>
+    <g transform="translate(6.05 4.85) scale(0.62)"><path d={BRAND_PATHS.tiktok} fill="#FE2C55" /></g>
+    <g transform="translate(5.4 4.2) scale(0.62)"><path d={BRAND_PATHS.tiktok} fill="#ffffff" /></g>
+  </IosAppIcon>
+);
+const IconTwitch = () => (
+  <IosAppIcon from="#B87CFF" to="#7C2AE8" shadow="rgba(124,42,232,0.45)">
+    {glyph(BRAND_PATHS.twitch, 0.58, 5.05, 5.05)}
+  </IosAppIcon>
+);
+const IconReddit = () => (
+  <IosAppIcon from="#FF9357" to="#F02D00" shadow="rgba(240,45,0,0.45)">
+    {glyph(BRAND_PATHS.reddit, 0.62, 4.55, 4.55)}
+  </IosAppIcon>
+);
+const IconBluesky = () => (
+  <IosAppIcon from="#5CA9FF" to="#006CDF" shadow="rgba(0,108,223,0.45)">
+    {glyph(BRAND_PATHS.bluesky, 0.62, 4.55, 4.7)}
+  </IosAppIcon>
+);
+const IconSteam = () => (
+  <IosAppIcon from="#74CBF8" to="#1E5C9E" shadow="rgba(30,92,158,0.5)">
+    {glyph(BRAND_PATHS.steam, 0.62, 4.55, 4.55)}
+  </IosAppIcon>
+);
+const IconPodcasts = () => (
+  <IosAppIcon from="#C879F2" to="#7B1FA8" shadow="rgba(123,31,168,0.48)">
+    {glyph(PODCASTS_GLYPH, 0.66, 4.1, 4.1)}
+  </IosAppIcon>
+);
+const IconRoblox = () => (
+  <IosAppIcon from="#4A4A50" to="#17171A" shadow="rgba(0,0,0,0.5)">
+    {glyph(BRAND_PATHS.roblox, 0.55, 5.4, 5.4)}
+  </IosAppIcon>
+);
 
 /* ── Nucleo glass icon mapping (one glyph per sidebar destination) ─── */
 const IconDashboard = nuc("grid-2");            // Overview
@@ -379,10 +432,9 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "الإحصائيات" : "Analytics",     url: `/dashboard/${guildId}/applications?tab=analytics`,     icon: IconAppAnalytics,   section: true, requiredPerm: "manage_applications" },
         ],
       },
-      // Social-media notifications hub — every major platform you can link
-      // and get posted-content alerts from (21 platforms). The nine headline
-      // platforms stay pinned; the rest fold into a bare "+ More" expander so
-      // the category reads short (only group in the sidebar using moreGroup).
+      // Social-media notifications hub — exactly the nine platforms the user
+      // pinned (in their order), each rendered as an iOS 26 app icon. No
+      // More expander: the list is the whole offering.
       {
         category: lang === "ar" ? "الإشعارات" : "NOTIFICATIONS",
         icon: IconCategoryNotifications,
@@ -391,38 +443,15 @@ export function buildNavData(opts: BuildNavDataOpts): {
         defaultOpen: true,
         treeLines: true,
         items: [
-          { title: "YouTube",    url: `/dashboard/${guildId}/youtube`,    icon: IconYouTube,        requiredPerm: "manage_notifications" },
-          { title: "Kick",       url: `/dashboard/${guildId}/kick`,       icon: IconKick,           requiredPerm: "manage_notifications" },
-          { title: "TikTok",     url: `/dashboard/${guildId}/tiktok`,     icon: IconTikTok,         requiredPerm: "manage_notifications" },
-          { title: "Twitch",     url: `/dashboard/${guildId}/twitch`,     icon: IconTwitch,         requiredPerm: "manage_notifications" },
-          { title: "Reddit",     url: `/dashboard/${guildId}/reddit`,     icon: IconRedditBrand,    requiredPerm: "manage_notifications" },
-          { title: "Bluesky",    url: `/dashboard/${guildId}/bluesky`,    icon: IconBlueskyBrand,   requiredPerm: "manage_notifications" },
-          { title: "Steam",      url: `/dashboard/${guildId}/steam`,      icon: IconSteamBrand,     requiredPerm: "manage_notifications" },
-          { title: "Podcasts",   url: `/dashboard/${guildId}/podcasts`,   icon: IconPodcastsBrand,  requiredPerm: "manage_notifications" },
-          { title: "Roblox",     url: `/dashboard/${guildId}/roblox`,     icon: IconRobloxBrand,    requiredPerm: "manage_notifications" },
-          {
-            // Bare thin-text expander — no tile, no background, no border.
-            // The 12 secondary platforms live inside; it auto-opens when one
-            // of them is the page you're on.
-            title: lang === "ar" ? "المزيد" : "More",
-            url: "",
-            icon: () => null,
-            moreGroup: true,
-            children: [
-              { title: "X (Twitter)",url: `/dashboard/${guildId}/x`,          icon: IconXBrand,         requiredPerm: "manage_notifications" },
-              { title: "Instagram",  url: `/dashboard/${guildId}/instagram`,  icon: IconInstagramBrand, requiredPerm: "manage_notifications" },
-              { title: "Facebook",   url: `/dashboard/${guildId}/facebook`,   icon: IconFacebookBrand,  requiredPerm: "manage_notifications" },
-              { title: "Threads",    url: `/dashboard/${guildId}/threads`,    icon: IconThreadsBrand,   requiredPerm: "manage_notifications" },
-              { title: "Spotify",    url: `/dashboard/${guildId}/spotify`,    icon: IconSpotifyBrand,   requiredPerm: "manage_notifications" },
-              { title: "SoundCloud", url: `/dashboard/${guildId}/soundcloud`, icon: IconSoundCloudBrand,requiredPerm: "manage_notifications" },
-              { title: "Telegram",   url: `/dashboard/${guildId}/telegram`,   icon: IconTelegramBrand,  requiredPerm: "manage_notifications" },
-              { title: "Rumble",     url: `/dashboard/${guildId}/rumble`,     icon: IconRumbleBrand,    requiredPerm: "manage_notifications" },
-              { title: "Vimeo",      url: `/dashboard/${guildId}/vimeo`,      icon: IconVimeoBrand,     requiredPerm: "manage_notifications" },
-              { title: "GitHub",     url: `/dashboard/${guildId}/github`,     icon: IconGitHubBrand,    requiredPerm: "manage_notifications" },
-              { title: "Bilibili",   url: `/dashboard/${guildId}/bilibili`,   icon: IconBilibiliBrand,  requiredPerm: "manage_notifications" },
-              { title: "VK",         url: `/dashboard/${guildId}/vk`,         icon: IconVKBrand,        requiredPerm: "manage_notifications" },
-            ],
-          },
+          { title: "YouTube",   url: `/dashboard/${guildId}/youtube`,   icon: IconYouTube,   requiredPerm: "manage_notifications" },
+          { title: "Kick",      url: `/dashboard/${guildId}/kick`,      icon: IconKick,      requiredPerm: "manage_notifications" },
+          { title: "TikTok",    url: `/dashboard/${guildId}/tiktok`,    icon: IconTikTok,    requiredPerm: "manage_notifications" },
+          { title: "Twitch",    url: `/dashboard/${guildId}/twitch`,    icon: IconTwitch,    requiredPerm: "manage_notifications" },
+          { title: "Reddit",    url: `/dashboard/${guildId}/reddit`,    icon: IconReddit,    requiredPerm: "manage_notifications" },
+          { title: "Bluesky",   url: `/dashboard/${guildId}/bluesky`,   icon: IconBluesky,   requiredPerm: "manage_notifications" },
+          { title: "Steam",     url: `/dashboard/${guildId}/steam`,     icon: IconSteam,     requiredPerm: "manage_notifications" },
+          { title: "Podcasts",  url: `/dashboard/${guildId}/podcasts`,  icon: IconPodcasts,  requiredPerm: "manage_notifications" },
+          { title: "Roblox",    url: `/dashboard/${guildId}/roblox`,    icon: IconRoblox,    requiredPerm: "manage_notifications" },
         ],
       },
     ];

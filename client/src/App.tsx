@@ -5,7 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { NavigationProvider } from "./hooks/use-navigation";
 import { AppContent } from "./components/app/app-content";
 import { queryClient } from "./lib/queryClient";
-import { setSession } from "@/lib/auth";
+import { setSession, refreshSessionUser } from "@/lib/auth";
 
 (function restoreOAuthSession() {
   try {
@@ -66,6 +66,9 @@ import { setSession } from "@/lib/auth";
         setSession(session);
         window.dispatchEvent(new CustomEvent("login_success"));
         window.dispatchEvent(new CustomEvent("session_ready"));
+        // Re-sync the cached user (avatar, username, banner…) with the
+        // server — older cached sessions predate the `avatar` field.
+        void refreshSessionUser();
       }
     }
   } catch (err) {
