@@ -1,8 +1,10 @@
 // agent-connectors-sheet.tsx — iOS-style Connectors sheet for the agent chats.
 //
-// Pressing "+ → Connectors" in the agent composer opens this sheet: a frosted
-// glass card that springs up from the BOTTOM of the screen and settles in the
-// CENTER (iOS 26 modal feel), listing the apps that can be linked to the DROX
+// Pressing "+ → Connectors" in the agent composer opens a TRUE iOS bottom
+// sheet: it springs up from the BOTTOM EDGE of the screen and docks there
+// occupying roughly HALF the screen height (top edge lands at mid-screen),
+// with rounded top corners, a grab handle and a dimmed backdrop — exactly
+// like a native iOS sheet. It lists the apps that can be linked to the DROX
 // agent. Each app renders as an iOS home-screen squircle tile (brand-colored
 // gradient + gloss + white glyph); tapping "ربط" connects it with a springy
 // check pulse. Discord is permanently connected — the agent IS the bot.
@@ -263,17 +265,18 @@ export function AgentConnectorsSheet({
             className="absolute inset-0 h-full w-full cursor-default bg-black/45 backdrop-blur-[6px]"
           />
 
-          {/* Sheet — springs up from the bottom edge and settles centered */}
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-3">
+          {/* Sheet — springs up from the bottom edge and DOCKS there,
+              occupying about half the screen (iOS bottom sheet). */}
+          <div className="pointer-events-none absolute inset-0 flex items-end justify-center">
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-label="Connectors"
-              initial={{ y: "62vh", scale: 0.92, opacity: 0 }}
-              animate={{ y: 0, scale: 1, opacity: 1 }}
-              exit={{ y: "62vh", scale: 0.94, opacity: 0 }}
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
               transition={spring}
-              className="pointer-events-auto relative w-[min(560px,100%)] overflow-hidden rounded-[30px] border border-white/12 bg-background/78 shadow-[0_32px_90px_-18px_rgba(0,0,0,0.65)] backdrop-blur-2xl"
+              className="pointer-events-auto relative flex h-[52vh] min-h-[400px] w-[min(560px,100%)] flex-col overflow-hidden rounded-t-[30px] border border-b-0 border-white/12 bg-background/78 shadow-[0_-16px_70px_-12px_rgba(0,0,0,0.55)] backdrop-blur-2xl"
             >
               {/* top glass highlight */}
               <div
@@ -290,7 +293,7 @@ export function AgentConnectorsSheet({
               </div>
 
               {/* header */}
-              <div className="relative flex items-start gap-3 px-6 pb-3 pt-4">
+              <div className="relative flex shrink-0 items-start gap-3 px-6 pb-3 pt-4">
                 <div className="min-w-0 flex-1">
                   <h2 className="text-[19px] font-semibold tracking-tight text-foreground">
                     Connectors
@@ -309,8 +312,8 @@ export function AgentConnectorsSheet({
                 </button>
               </div>
 
-              {/* app grid */}
-              <div className="relative max-h-[52vh] overflow-y-auto px-4 pb-2 pt-1">
+              {/* app grid — scrolls inside the half-screen sheet */}
+              <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pb-2 pt-1">
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {CONNECTORS.map((app) => {
                     const isConnected = app.locked || connected.includes(app.id);
@@ -383,7 +386,7 @@ export function AgentConnectorsSheet({
               </div>
 
               {/* footer note */}
-              <div className="relative border-t border-border/50 px-6 py-3">
+              <div className="relative shrink-0 border-t border-border/50 px-6 py-3">
                 <p className="text-center text-[11.5px] font-light leading-relaxed text-muted-foreground">
                   التوصيلات تُحفظ على جهازك وتُستخدم لتخصيص اقتراحات الوكيل —
                   الربط الفعلي قادم قريباً.

@@ -11,13 +11,10 @@ import {
   type LiveTurn,
 } from "@/components/chat-assistant/agent-visual";
 import { authHeaders } from "../hooks/core";
-import { AgentChatHeader } from "@/components/chat-assistant/agent-chat-header";
 import {
   appendAgentTurn,
   createAgentChat,
   getAgentChat,
-  renameAgentChat,
-  deleteAgentChat,
   useAgentChatsVersion,
   type AgentTurn,
 } from "../agent-chats";
@@ -130,6 +127,15 @@ export function AdminAgentTab() {
     if (lastIt.kind === "step") return 20000 + (lastIt.step.status === "running" ? 1 : 0);
     return 30000;
   })();
+
+  useEffect(() => {
+    // The dashboard header's delete action stops any in-flight job first
+    // (agent:abort-active) so a running turn can't resurrect the chat.
+    const onAbort = () => abortRef.current?.abort();
+    window.addEventListener("agent:abort-active", onAbort as EventListener);
+    return () =>
+      window.removeEventListener("agent:abort-active", onAbort as EventListener);
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -556,29 +562,12 @@ export function AdminAgentTab() {
           </div>
         </div>
       ) : (
-        /* ── Conversation: transcript with the composer floating over it ── */
+        /* ── Conversation: transcript with the composer floating over it.
+           Title / rename / delete live in the ORIGINAL dashboard header —
+           no floating header is rendered inside the page. ── */
         <div className="relative min-h-0 flex-1">
-          {/* Floating header: conversation title (click to rename) + delete */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10">
-            <div className="pointer-events-auto px-4 pt-3 sm:px-6">
-              <div className="mx-auto max-w-3xl">
-                <AgentChatHeader
-                  title={chat?.title ?? "New chat"}
-                  busy={busy}
-                  onRename={(t) => chatId && renameAgentChat(chatId, t)}
-                  onNewChat={() => navigate("/admin?tab=agent")}
-                  onDelete={() => {
-                    if (!chatId) return;
-                    abortRef.current?.abort();
-                    deleteAgentChat(chatId);
-                    navigate("/admin?tab=agent");
-                  }}
-                />
-              </div>
-            </div>
-          </div>
           <div className="agent-chat-clip absolute inset-0 overflow-y-auto">
-            <div className="mx-auto max-w-3xl space-y-5 px-4 pb-44 pt-16 sm:px-6">
+            <div className="mx-auto max-w-3xl space-y-5 px-4 pb-44 pt-5 sm:px-6">
               {turns.map((turn, i) => (
                 <AgentTurnBubble key={i} turn={turn} onPick={send} />
               ))}

@@ -16,8 +16,19 @@ import { LayoutPanelLeft } from "@/components/ui/glass-icons";
 import {
   deleteAgentChat,
   getAgentChat,
+  renameAgentChat,
   useAgentChatsVersion,
 } from "@/pages/AdminPanel/agent-chats";
+import {
+  deleteUserAgentChat,
+  getUserAgentChat,
+  renameUserAgentChat,
+  useUserAgentChatsVersion,
+} from "@/pages/Agent/user-agent-chats";
+import {
+  AgentChatDeleteConfirm,
+  AgentChatTitleInline,
+} from "@/components/chat-assistant/agent-chat-header";
 export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = false }: { onToggleSidebar: () => void; scrollingDown?: boolean; sidebarOpen?: boolean }) {
   const [location, navigate] = useLocation();
   const search = useSearch();
@@ -55,25 +66,70 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
   }, [admins]);
   const isAr = localStorage.getItem("ui-lang") === "ar";
   const isAdminPage = location.startsWith("/admin");
-  // Admin-agent chat page: the header identity becomes the plain DROX mark
-  // + the open conversation's name as simple unframed text (no "Admin"
-  // section label), and the chat actions (new / delete) live here.
+  // Agent chat pages (BOTH the Admin Agent and the hidden User Agent):
+  // the ORIGINAL dashboard header itself carries the conversation — the
+  // identity area shows the open conversation's title as click-to-rename
+  // text, and the actions (new / delete) sit on the right. No separate
+  // floating header is rendered inside the page anymore (per user).
+  const isUserAgentPage = location === "/agent" || location.startsWith("/agent?");
   const agentParams = isAdminPage ? new URLSearchParams(search) : null;
-  const isAgentChat = agentParams?.get("tab") === "agent";
-  const agentChatId = isAgentChat ? agentParams?.get("chat") ?? null : null;
+  const userAgentParams = isUserAgentPage ? new URLSearchParams(search) : null;
+  const isAdminAgentChat = agentParams?.get("tab") === "agent";
+  const isAgentChat = isAdminAgentChat || isUserAgentPage;
+  const agentChatId = isAgentChat
+    ? (isAdminAgentChat
+        ? agentParams?.get("chat") ?? null
+        : userAgentParams?.get("chat") ?? null)
+    : null;
   useAgentChatsVersion();
+  useUserAgentChatsVersion();
   const agentChatTitle = agentChatId
-    ? getAgentChat(agentChatId)?.title ?? null
+    ? (isAdminAgentChat
+        ? getAgentChat(agentChatId)?.title ?? null
+        : getUserAgentChat(agentChatId)?.title ?? null)
     : null;
   // The agent-chat page keeps the dashboard header FULLY transparent at all
   // times (per user: no glass, no gray fill — the old transcript-scroll glass
   // event was removed). Every other page keeps the dashboard scroll glass.
   const headerGlassDown = isAgentChat ? false : scrollingDown;
+  // Inline rename — routed to the right conversation store.
+  const handleAgentRename = (t: string) => {
+    if (!agentChatId) return;
+    if (isAdminAgentChat) {
+      renameAgentChat(agentChatId, t);
+    } else {
+      renameUserAgentChat(agentChatId, t);
+    }
+  };
+  const [confirmingAgentDelete, setConfirmingAgentDelete] = useState(false);
   const handleAgentDelete = () => {
     if (!agentChatId) return;
-    deleteAgentChat(agentChatId);
-    navigate("/admin?tab=agent");
+    setConfirmingAgentDelete(false);
+    // Any in-flight agent job must stop BEFORE the conversation disappears —
+    // otherwise the next persisted turn would resurrect the deleted chat
+    // (appendAgentTurn re-creates missing ids).
+    window.dispatchEvent(new CustomEvent("agent:abort-active"));
+    if (isAdminAgentChat) {
+      deleteAgentChat(agentChatId);
+      navigate("/admin?tab=agent");
+    } else {
+      deleteUserAgentChat(agentChatId);
+      navigate("/agent");
+    }
   };
+  const agentDeleteLabels = isAr
+    ? {
+        heading: "حذف المحادثة؟",
+        body: "سيتم حذف «{title}» نهائياً ولا يمكن التراجع عن هذا الإجراء.",
+        cancel: "إلغاء",
+        confirm: "حذف",
+      }
+    : {
+        heading: "Delete chat?",
+        body: "“{title}” will be permanently deleted. This cannot be undone.",
+        cancel: "Cancel",
+        confirm: "Delete",
+      };
   const userAvatar =
     user?.avatar && user?.discordId
       ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
@@ -250,13 +306,13 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
               )}{" "}
             </div>{" "}
             {agentChatTitle ? (
-              <span
-                dir="auto"
-                className="min-w-0 truncate text-[13px] font-medium"
-                style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
-              >
-                {agentChatTitle}
-              </span>
+              <AgentChatTitleInline
+                title={agentChatTitle}
+                onRename={handleAgentRename}
+                className="min-w-0"
+                editHint={isAr ? "اضغط لتغيير عنوان المحادثة" : "Click to rename"}
+                ariaLabel={isAr ? "إعادة تسمية المحادثة" : "Rename conversation"}
+              />
             ) : null}{" "}
           </>
         ) : (
@@ -297,10 +353,10 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
       {isAgentChat && agentChatId && (
         <button
           data-testid="button-agent-chat-delete"
-          onClick={handleAgentDelete}
+          onClick={() => setConfirmingAgentDelete(true)}
           title={isAr ? "حذف المحادثة" : "Delete chat"}
           aria-label={isAr ? "حذف المحادثة" : "Delete chat"}
-          className="dashboard-header-glass pointer-events-auto flex h-8 w-8 items-center justify-center rounded-lg"
+          className="dashboard-header-glass pointer-events-auto flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:text-red-500"
           style={{ color: "#8E8E93" }}
         >
           <Trash2 className="h-4 w-4" />
@@ -309,7 +365,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
       {isAgentChat && (
         <button
           data-testid="button-agent-chat-new"
-          onClick={() => navigate("/admin?tab=agent")}
+          onClick={() => navigate(isUserAgentPage ? "/agent" : "/admin?tab=agent")}
           title={isAr ? "محادثة جديدة" : "New chat"}
           aria-label={isAr ? "محادثة جديدة" : "New chat"}
           className="dashboard-header-glass pointer-events-auto flex h-8 w-8 items-center justify-center rounded-lg"
@@ -318,6 +374,14 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
           <MessageSquarePlus className="h-4 w-4" />
         </button>
       )}{" "}
+      {confirmingAgentDelete && agentChatTitle ? (
+        <AgentChatDeleteConfirm
+          title={agentChatTitle}
+          labels={agentDeleteLabels}
+          onCancel={() => setConfirmingAgentDelete(false)}
+          onConfirm={handleAgentDelete}
+        />
+      ) : null}{" "}
       {adminsAvatars.length > 0 && (
         <div className="pointer-events-auto flex items-center gap-2 mr-4 overflow-visible relative">
           {" "}
