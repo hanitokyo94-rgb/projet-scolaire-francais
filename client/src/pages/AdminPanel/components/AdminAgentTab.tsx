@@ -11,10 +11,13 @@ import {
   type LiveTurn,
 } from "@/components/chat-assistant/agent-visual";
 import { authHeaders } from "../hooks/core";
+import { AgentChatHeader } from "@/components/chat-assistant/agent-chat-header";
 import {
   appendAgentTurn,
   createAgentChat,
   getAgentChat,
+  renameAgentChat,
+  deleteAgentChat,
   useAgentChatsVersion,
   type AgentTurn,
 } from "../agent-chats";
@@ -555,8 +558,27 @@ export function AdminAgentTab() {
       ) : (
         /* ── Conversation: transcript with the composer floating over it ── */
         <div className="relative min-h-0 flex-1">
+          {/* Floating header: conversation title (click to rename) + delete */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10">
+            <div className="pointer-events-auto px-4 pt-3 sm:px-6">
+              <div className="mx-auto max-w-3xl">
+                <AgentChatHeader
+                  title={chat?.title ?? "New chat"}
+                  busy={busy}
+                  onRename={(t) => chatId && renameAgentChat(chatId, t)}
+                  onNewChat={() => navigate("/admin?tab=agent")}
+                  onDelete={() => {
+                    if (!chatId) return;
+                    abortRef.current?.abort();
+                    deleteAgentChat(chatId);
+                    navigate("/admin?tab=agent");
+                  }}
+                />
+              </div>
+            </div>
+          </div>
           <div className="agent-chat-clip absolute inset-0 overflow-y-auto">
-            <div className="mx-auto max-w-3xl space-y-5 px-4 pb-44 pt-2 sm:px-6">
+            <div className="mx-auto max-w-3xl space-y-5 px-4 pb-44 pt-16 sm:px-6">
               {turns.map((turn, i) => (
                 <AgentTurnBubble key={i} turn={turn} onPick={send} />
               ))}

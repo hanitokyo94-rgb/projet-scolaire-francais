@@ -11,10 +11,13 @@ import {
   type LiveTurn,
 } from "@/components/chat-assistant/agent-visual";
 import { authHeaders } from "../AdminPanel/hooks/core";
+import { AgentChatHeader } from "@/components/chat-assistant/agent-chat-header";
 import {
   appendUserAgentTurn,
   createUserAgentChat,
   getUserAgentChat,
+  renameUserAgentChat,
+  deleteUserAgentChat,
   useUserAgentChatsVersion,
   isUserAgentAllowed,
   type AgentTurn,
@@ -38,16 +41,15 @@ import droxBrandLogo from "@/pages/drox.png";
 
 const PLACEHOLDERS = [
   "Describe what you want to build or paste...",
-  "عدّل خطة PRO: السعر الشهري 9$ وميزة أولوية الدعم",
-  "اكتب مقالاً كاملاً في /blog عن الرايد مع صور ورسم بياني ورسم SVG",
-  "ارفع لي صورة من جهازي واجعلها خلفية مقال وداخل محتواه",
-  "أنشئ كود اشتراك ماكس لمدة سنة وكود رصيد 500",
-  "أضف نموذج AI جديد على مزود OpenRouter واختبره",
-  "حدّث مزود لافالينك وأعد تحميل العُقد على البوت",
-  "ضيف رسم بياني donut وإنفوجرافيك SVG لمستند الأسئلة الشائعة",
-  "أعرض لي أرصدة السيرفرات وتكاليف الاستهلاك",
-  "احظر العضو بالمعرف 123... من سيرفر (اكتب اسمه أو معرفه)",
-  "أعرض لي إحصائيات المنصة وسجل العمليات الأخير",
+  "ولّد لي صورة بانر نيون لسيرفر قيمنق",
+  "اكتب لي قواعد سيرفر ديسكورد جاهزة للنشر",
+  "اقترح لي 10 أسماء جذابة لقناة يوتيوب عن الرايد",
+  "لخّص لي هذا المقال في 5 نقاط وترجمه للإنجليزية",
+  "اكتب لي إعلاناً جاذباً لفعالية أمسية على سيرفري",
+  "صمّم لي وصفاً لقناة ديسكورد وبوت تفاعلي بأفكار ممتعة",
+  "ساعدني أكتب سكربت فيديو قصير عن فوائد البوت",
+  "أعطني أفكار مسابقات ممتعة لأعضاء السيرفر مع صورها",
+  "اكتب لي رسالة ترحيب دافئة للأعضاء الجدد",
 ] as const;
 
 export default function UserAgentPage() {
@@ -558,8 +560,27 @@ export default function UserAgentPage() {
       ) : (
         /* ── Conversation: transcript with the composer floating over it ── */
         <div className="relative min-h-0 flex-1">
+          {/* Floating header: conversation title (click to rename) + delete */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10">
+            <div className="pointer-events-auto px-4 pt-3 sm:px-6">
+              <div className="mx-auto max-w-3xl">
+                <AgentChatHeader
+                  title={chat?.title ?? "New chat"}
+                  busy={busy}
+                  onRename={(t) => chatId && renameUserAgentChat(chatId, t)}
+                  onNewChat={() => navigate("/agent")}
+                  onDelete={() => {
+                    if (!chatId) return;
+                    abortRef.current?.abort();
+                    deleteUserAgentChat(chatId);
+                    navigate("/agent");
+                  }}
+                />
+              </div>
+            </div>
+          </div>
           <div className="agent-chat-clip absolute inset-0 overflow-y-auto">
-            <div className="mx-auto max-w-3xl space-y-5 px-4 pb-44 pt-2 sm:px-6">
+            <div className="mx-auto max-w-3xl space-y-5 px-4 pb-44 pt-16 sm:px-6">
               {turns.map((turn, i) => (
                 <AgentTurnBubble key={i} turn={turn} onPick={send} />
               ))}

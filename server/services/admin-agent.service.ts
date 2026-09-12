@@ -116,6 +116,41 @@ type ToolDef = {
   function: { name: string; description: string; parameters: Record<string, unknown> };
 };
 
+/* ── User-Agent mode (personal, admin-free) ──────────────────────────────
+   The hidden user agent (/agent) reuses this engine but MUST NOT expose
+   any platform-administration power. In "user" mode:
+     · Only USER_ALLOWED_TOOL_NAMES are offered to the model (currently the
+       personal creative tool generate_image).
+     · A dedicated system prompt describes a personal assistant with NO
+       admin capabilities (plans, codes, moderation, AI providers, audit…
+       are all out of scope).
+     · Tool calls are re-validated at dispatch time (defense in depth) —
+       even a hallucinated admin tool name fails with a clean Arabic error
+       instead of running.
+   The admin agent (default mode "admin") keeps the full TOOLS + prompt. */
+export type AgentRunMode = "admin" | "user";
+
+export interface AgentRunOptions {
+  mode?: AgentRunMode;
+}
+
+const USER_ALLOWED_TOOL_NAMES = new Set<string>(["generate_image"]);
+
+const USER_SYSTEM_PROMPT = `أنت "وكيل DROX الشخصي" — مساعد ذكاء اصطناعي شخصي ذكي وودود لمستخدم منصة Drox.
+
+قدراتك:
+- محادثة عامة: أسئلة وأجوبة، شرح، تلخيص، ترجمة، عصف ذهني، أفكار وأسماء مقترحة.
+- كتابة إبداعية: نصوص، منشورات، إعلانات، قواعد سيرفر ديسكورد، أوصاف قنوات، رسائل، قوالب.
+- أكواد ونصائح تقنية: كتابة مقتطفات برمجية وشرحها بالعربية أو بحسب لغة المستخدم.
+- توليد الصور: generate_image — ولّد صورة حقيقية (بانر، خلفية، شعار، صورة توضيحية) من وصف إنجليزي غني ومفصّل يصنعه المستخدم أو تصنعه أنت له.
+
+قواعد صارمة:
+1. لا تملك أي صلاحيات إدارية على المنصة إطلاقاً: لا خطط ولا أسعار، لا أكواد اشتراك أو رصيد، لا حظر أو إشراف على سيرفرات، لا إدارة أعضاء أو أدوار أو قنوات، لا إعدادات نماذج أو مزودين، لا إحصائيات المنصة أو سجل عمليات، لا رسائل خاصة جماعية. إذا طُلب منك شيء من هذا اعتذر بلطف ووضّح أن هذا وكيل شخصي بلا صلاحيات إدارية، واقترح البديل الشخصي الممكن (مثل كتابة نص جاهز يستخدمه المدير بنفسه).
+2. عند طلب صورة نفّذ generate_image مباشرة بوصف إنجليزي مفصّل، ثم اعرض الرابط في ردّك.
+3. لا تخترع نتائج؛ إذا فشلت أداة أخبر المستخدم بصدق.
+4. ردّك النهائي بالعربية دائماً (إلا إذا كتب المستخدم طلبه بالإنجليزية فرد بلغته)، موجزاً وواضحاً.
+5. سلسلة التفكير: ابدأ كل رد بوسم <think> واكتب داخله باختصار بالعربية ما فهمته وما ستفعله، ثم أغلق الوسم بـ </think> قبل الرد النهائي أو استدعاء أي أداة.`;
+
 const TOOLS: ToolDef[] = [
   {
     type: "function",
@@ -4439,6 +4474,7 @@ async function runToolWithChange(
 async function callModel(
   candidate: ResolvedModel,
   messages: unknown[],
+  tools: ToolDef[] = TOOLS,
 ): Promise<{ content: string; toolCalls: { id: string; name: string; args: string }[] }> {
   const apiUrl = `${candidate.apiUrl.replace(/\/$/, "")}/chat/completions`;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -4454,7 +4490,7 @@ async function callModel(
       body: JSON.stringify({
         model: candidate.modelId,
         messages,
-        tools: TOOLS,
+        tools,
         tool_choice: "auto",
         max_tokens: 4096,
         temperature: 0.5,
@@ -4619,6 +4655,7 @@ async function callModelStreaming(
   messages: unknown[],
   onDelta: (delta: string) => void,
   onReasoning?: (delta: string) => void,
+  tools: ToolDef[] = TOOLS,
 ): Promise<{
   content: string;
   toolCalls: { id: string; name: string; args: string }[];
@@ -4638,7 +4675,7 @@ async function callModelStreaming(
       body: JSON.stringify({
         model: candidate.modelId,
         messages,
-        tools: TOOLS,
+        tools,
         tool_choice: "auto",
         max_tokens: 4096,
         temperature: 0.5,
@@ -4727,9 +4764,20 @@ async function callModelStreaming(
 }
 
 export class AdminAgentService {
-  async run(command: string, history?: AdminAgentHistoryTurn[]): Promise<AdminAgentResult> {
+  async run(
+    command: string,
+    history?: AdminAgentHistoryTurn[],
+    opts?: AgentRunOptions,
+  ): Promise<AdminAgentResult> {
     const trimmed = (command || "").trim();
     if (!trimmed) return { ok: false, reply: "", steps: [], error: "Empty command" };
+
+    const mode: AgentRunMode = opts?.mode === "user" ? "user" : "admin";
+    const systemPrompt = mode === "user" ? USER_SYSTEM_PROMPT : SYSTEM_PROMPT;
+    const activeTools =
+      mode === "user"
+        ? TOOLS.filter((t) => USER_ALLOWED_TOOL_NAMES.has(t.function.name))
+        : TOOLS;
 
     const activeModels = await getActiveModelsList();
     const candidates = sortModelsByHealthAndSpeed(activeModels);
@@ -4737,7 +4785,7 @@ export class AdminAgentService {
       return { ok: false, reply: "", steps: [], error: "لا توجد نماذج AI متاحة حالياً" };
     }
 
-    const messages: any[] = [{ role: "system", content: SYSTEM_PROMPT }];
+    const messages: any[] = [{ role: "system", content: systemPrompt }];
     // Recent conversation context (from the client's local store) so the
     // agent can ask a follow-up (e.g. "want a banner image?") and act on
     // the user's next reply.
@@ -4759,7 +4807,7 @@ export class AdminAgentService {
 
       for (const candidate of candidates) {
         try {
-          const { content, toolCalls } = await callModel(candidate, messages);
+          const { content, toolCalls } = await callModel(candidate, messages, activeTools);
           // The reply shown to the user must never contain <think> blocks.
           reply = stripThinkBlocks(content);
           succeeded = true;
@@ -4790,6 +4838,9 @@ export class AdminAgentService {
               status: "done",
             };
             try {
+              if (mode === "user" && !USER_ALLOWED_TOOL_NAMES.has(call.name)) {
+                throw new Error("هذه الأداة غير متاحة في الوكيل الشخصي");
+              }
               const { result, change } = await runToolWithChange(call.name, args);
               step.status = "done";
               if (change) changes.push(change);
@@ -4840,18 +4891,25 @@ export class AdminAgentService {
     history: AdminAgentHistoryTurn[],
     emit: AdminAgentStreamEmit,
     shouldStop?: () => boolean,
+    opts?: AgentRunOptions,
   ): Promise<AdminAgentResult> {
     const trimmed = (command || "").trim();
     if (!trimmed) return { ok: false, reply: "", steps: [], error: "Empty command" };
 
     const stopped = () => shouldStop?.() === true;
+    const mode: AgentRunMode = opts?.mode === "user" ? "user" : "admin";
+    const systemPrompt = mode === "user" ? USER_SYSTEM_PROMPT : SYSTEM_PROMPT;
+    const activeTools =
+      mode === "user"
+        ? TOOLS.filter((t) => USER_ALLOWED_TOOL_NAMES.has(t.function.name))
+        : TOOLS;
     const activeModels = await getActiveModelsList();
     const candidates = sortModelsByHealthAndSpeed(activeModels);
     if (candidates.length === 0) {
       return { ok: false, reply: "", steps: [], error: "لا توجد نماذج AI متاحة حالياً" };
     }
 
-    const messages: any[] = [{ role: "system", content: SYSTEM_PROMPT }];
+    const messages: any[] = [{ role: "system", content: systemPrompt }];
     for (const h of (history ?? []).slice(-10)) {
       const text = String(h?.text ?? "").slice(0, 4000).trim();
       if (!text) continue;
@@ -4893,6 +4951,7 @@ export class AdminAgentService {
               roundReasoning += delta;
               emit({ type: "reasoning_delta", delta });
             },
+            activeTools,
           );
           if (roundReasoning.trim()) {
             reasonings.push(roundReasoning.trim());
@@ -4951,6 +5010,9 @@ export class AdminAgentService {
             });
 
             try {
+              if (mode === "user" && !USER_ALLOWED_TOOL_NAMES.has(call.name)) {
+                throw new Error("هذه الأداة غير متاحة في الوكيل الشخصي");
+              }
               const { result, change } = await runToolWithChange(call.name, args, emit);
               step.status = "done";
               emit({ type: "step_done", index, status: "done", text: step.text });
@@ -5038,8 +5100,14 @@ function gcAgentJobs(): void {
   }
 }
 
-/** Starts an agent run as a background job; events accumulate in the buffer. */
-export function createAgentJob(command: string, history: AdminAgentHistoryTurn[]): string {
+/** Starts an agent run as a background job; events accumulate in the buffer.
+ *  `opts.mode = "user"` runs the admin-free personal variant (see
+ *  AgentRunOptions) — used by the hidden user agent routes. */
+export function createAgentJob(
+  command: string,
+  history: AdminAgentHistoryTurn[],
+  opts?: AgentRunOptions,
+): string {
   gcAgentJobs();
   const id = `job_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
   const job: AgentJob = { id, events: [], done: false, lastPollAt: Date.now(), createdAt: Date.now() };
@@ -5061,7 +5129,7 @@ export function createAgentJob(command: string, history: AdminAgentHistoryTurn[]
   // If the client stops polling (tab closed / navigated away) for >25s the
   // run cancels itself at the next loop boundary.
   void adminAgentService
-    .runStreaming(command, history, push, () => Date.now() - job.lastPollAt > 25_000)
+    .runStreaming(command, history, push, () => Date.now() - job.lastPollAt > 25_000, opts)
     .catch((err: any) => {
       if (!job.done) push({ type: "error", error: err?.message || "Agent failed" });
     });

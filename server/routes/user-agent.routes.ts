@@ -61,7 +61,9 @@ export function registerUserAgentRoutes(app: Express): void {
         if (!command.trim()) {
           return res.status(400).json({ ok: false, error: "command is required" });
         }
-        const jobId = createAgentJob(command, parseHistory(req.body?.history));
+        // mode "user" → admin-free personal engine: no platform-admin tools,
+        // dedicated personal-assistant system prompt (see admin-agent.service).
+        const jobId = createAgentJob(command, parseHistory(req.body?.history), { mode: "user" });
         res.json({ ok: true, jobId });
       } catch (err: any) {
         console.error("[UserAgent] job create failed:", err);

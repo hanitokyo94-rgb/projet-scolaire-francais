@@ -22,6 +22,7 @@ import {
   type HTMLMotionProps,
 } from "framer-motion"
 import { createPortal } from "react-dom"
+import { AgentConnectorsSheet } from "@/components/ui/agent-connectors-sheet"
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -2310,6 +2311,14 @@ const AiPromptInput = React.forwardRef<HTMLTextAreaElement, AiPromptInputProps>(
     const [dictationPhase, setDictationPhase] =
       React.useState<DictationPhase>("idle")
     const [talking, setTalking] = React.useState(false)
+    // Connectors sheet (iOS bottom→center modal). Used when the parent did
+    // NOT pass its own onConnectors handler — the agent chats get the
+    // built-in sheet for free; other consumers keep custom behavior.
+    const [connectorsOpen, setConnectorsOpen] = React.useState(false)
+    const handleConnectors = React.useCallback(() => {
+      if (onConnectors) onConnectors()
+      else setConnectorsOpen(true)
+    }, [onConnectors])
 
     const valueRef = React.useRef(value)
     valueRef.current = value
@@ -2444,6 +2453,7 @@ const AiPromptInput = React.forwardRef<HTMLTextAreaElement, AiPromptInputProps>(
     }
 
     return (
+      <>
       <motion.div
         data-slot="ai-prompt-input"
         data-focused={focused || undefined}
@@ -2594,7 +2604,7 @@ const AiPromptInput = React.forwardRef<HTMLTextAreaElement, AiPromptInputProps>(
                     onToggleDeepResearch={() => setDeepResearch(!deepResearch)}
                     onToggleWebSearch={() => setWebSearch(!webSearch)}
                     onSkills={onSkills}
-                    onConnectors={onConnectors}
+                    onConnectors={handleConnectors}
                   />
                 ) : null}
 
@@ -2650,6 +2660,10 @@ const AiPromptInput = React.forwardRef<HTMLTextAreaElement, AiPromptInputProps>(
           ) : null}
         </AnimatePresence>
       </motion.div>
+      {connectorsOpen ? (
+        <AgentConnectorsSheet open onClose={() => setConnectorsOpen(false)} />
+      ) : null}
+      </>
     )
   }
 )
