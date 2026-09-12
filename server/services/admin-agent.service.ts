@@ -20,8 +20,27 @@ import { fetchGuildOwnerId } from "../lib/dashboard-permissions.js";
 import { connectMongo } from "../db/mongo/client.js";
 import { getPgPool } from "../db/postgres/client.js";
 import { getRedis } from "../db/redis/client.js";
+import {
+  canvaCreateDesign,
+  canvaGetDesign,
+  canvaListDesigns,
+  canvaListBrandTemplates,
+  canvaGetBrandTemplateDataset,
+  canvaAutofill,
+  canvaUploadAssetFromUrl,
+  canvaExportDesign,
+} from "./canva.service.js";
 import fs from "node:fs";
 import path from "node:path";
+
+/** Canva tools run as the CURRENT agent user — missing context = clean error. */
+function requireAgentDiscordId(ctx?: { discordId?: string }): string {
+  const id = ctx?.discordId ?? "";
+  if (!id) {
+    throw new Error("اربط حساب Canva أولاً من + ← Connectors ثم أعد المحاولة");
+  }
+  return id;
+}
 
 /* ── Admin Agent ─────────────────────────────────────────────────────────
    Natural-language site operator for global admins. Understands commands
@@ -132,9 +151,25 @@ export type AgentRunMode = "admin" | "user";
 
 export interface AgentRunOptions {
   mode?: AgentRunMode;
+  /** For mode "user": whose personal integrations (Canva tokens…) the
+   *  tools operate on. Never used in admin mode. */
+  discordId?: string;
 }
 
-const USER_ALLOWED_TOOL_NAMES = new Set<string>(["generate_image"]);
+/** Tools offered to the personal (admin-free) user agent. Canva tools are
+ *  added when the Canva connector is configured; they operate ONLY on the
+ *  requesting user's own connected Canva account. */
+const USER_ALLOWED_TOOL_NAMES = new Set<string>([
+  "generate_image",
+  "canva_create_design",
+  "canva_autofill_brand_template",
+  "canva_export_design",
+  "canva_list_designs",
+  "canva_get_design",
+  "canva_list_brand_templates",
+  "canva_get_brand_template_dataset",
+  "canva_upload_asset_from_url",
+]);
 
 const USER_SYSTEM_PROMPT = `أنت "وكيل DROX الشخصي" — مساعد ذكاء اصطناعي شخصي ذكي وودود لمستخدم منصة Drox.
 
@@ -143,13 +178,15 @@ const USER_SYSTEM_PROMPT = `أنت "وكيل DROX الشخصي" — مساعد �
 - كتابة إبداعية: نصوص، منشورات، إعلانات، قواعد سيرفر ديسكورد، أوصاف قنوات، رسائل، قوالب.
 - أكواد ونصائح تقنية: كتابة مقتطفات برمجية وشرحها بالعربية أو بحسب لغة المستخدم.
 - توليد الصور: generate_image — ولّد صورة حقيقية (بانر، خلفية، شعار، صورة توضيحية) من وصف إنجليزي غني ومفصّل يصنعه المستخدم أو تصنعه أنت له.
+- تصميم Canva (أدوات canva_*): إذا ربط المستخدم حساب Canva يمكنك تصميم أي شيء يطلبه فعلياً عبر Canva Connect API: إنشاء تصاميم (canva_create_design)، تعبئة القوالب بالبيانات (canva_autofill_brand_template بعد استكشاف الحقول بـ canva_get_brand_template_dataset)، رفع صور داخل التصميم (canva_upload_asset_from_url — مثلاً صورة من generate_image)، والتصدير إلى png/jpg/pdf/mp4 (canva_export_design). أسلوبك المفضل لأي طلب تصميم: افهم المطلوب → أنشئ/عبّئ التصميم → صدّره بصيغة مناسبة → أعطِ المستخدم رابط التعديل ورابط تحميل الملف في ردّك النهائي.
 
 قواعد صارمة:
 1. لا تملك أي صلاحيات إدارية على المنصة إطلاقاً: لا خطط ولا أسعار، لا أكواد اشتراك أو رصيد، لا حظر أو إشراف على سيرفرات، لا إدارة أعضاء أو أدوار أو قنوات، لا إعدادات نماذج أو مزودين، لا إحصائيات المنصة أو سجل عمليات، لا رسائل خاصة جماعية. إذا طُلب منك شيء من هذا اعتذر بلطف ووضّح أن هذا وكيل شخصي بلا صلاحيات إدارية، واقترح البديل الشخصي الممكن (مثل كتابة نص جاهز يستخدمه المدير بنفسه).
 2. عند طلب صورة نفّذ generate_image مباشرة بوصف إنجليزي مفصّل، ثم اعرض الرابط في ردّك.
 3. لا تخترع نتائج؛ إذا فشلت أداة أخبر المستخدم بصدق.
 4. ردّك النهائي بالعربية دائماً (إلا إذا كتب المستخدم طلبه بالإنجليزية فرد بلغته)، موجزاً وواضحاً.
-5. سلسلة التفكير: ابدأ كل رد بوسم <think> واكتب داخله باختصار بالعربية ما فهمته وما ستفعله، ثم أغلق الوسم بـ </think> قبل الرد النهائي أو استدعاء أي أداة.`;
+5. سلسلة التفكير: ابدأ كل رد بوسم <think> واكتب داخله باختصار بالعربية ما فهمته وما ستفعله، ثم أغلق الوسم بـ </think> قبل الرد النهائي أو استدعاء أي أداة.
+6. Canva: إذا فشلت أداة canva_* برسالة "اربط حساب Canva أولاً" فاعرض على المستخدم ربط الحساب من زر + ثم Connectors في شريط الكتابة. لا تخترع روابط Canva أبداً — اعرض فقط الروابط التي تعيدها الأدوات فعلاً (رابط editUrl ورابط التحميل). عند طلب تصميم بلا تفاصيل كافية اقترح ذوقاً جيداً ونفّذ مباشرة (عنوان، نصوص قصيرة، ألوان متناسقة) بدل إطالة الأسئلة.`;
 
 const TOOLS: ToolDef[] = [
   {
@@ -519,6 +556,123 @@ const TOOLS: ToolDef[] = [
           size: { type: "string", description: "الأبعاد مثل 1024x1024 أو 1536x1024 (بنر عريض) أو 1024x1536 (طولي). الافتراضي 1024x1024" },
         },
         required: ["prompt"],
+      },
+    },
+  },
+  /* ── Canva connector (user agent, personal designs) ──────────────────── */
+  {
+    type: "function",
+    function: {
+      name: "canva_create_design",
+      description: "أنشئ تصميماً جديداً في Canva للمستخدم (بوستر، منشور، عرض تقديمي…). يعيد رابط التعديل فوراً — استخدمه في ردّك النهائي.",
+      parameters: {
+        type: "object",
+        properties: {
+          title: { type: "string", description: "عنوان التصميم" },
+          designType: { type: "string", description: "نوع التصميم مثل poster أو presentation أو social_media أو flyer أو logo (اتركه فارغاً مع width/height للمقاس المخصص)" },
+          width: { type: "number", description: "العرض بالبكسل (مع height) لمقاس مخصص مثل 1080" },
+          height: { type: "number", description: "الارتفاع بالبكسل مثل 1080" },
+        },
+        required: [],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "canva_autofill_brand_template",
+      description: "عبّئ قالب Canva (Brand Template) ببيانات فعلية: نصوص وصور. استخدم canva_get_brand_template_dataset أولاً لتعرف أسماء الحقول. يعيد رابط التصميم الجديد.",
+      parameters: {
+        type: "object",
+        properties: {
+          brandTemplateId: { type: "string", description: "معرف القالب من canva_list_brand_templates" },
+          data: { type: "object", description: "خريطة اسم الحقل إلى النص (سلسلة) أو الصورة { assetId } — أسماء الحقول من dataset القالب" },
+          title: { type: "string", description: "عنوان التصميم الناتج (اختياري)" },
+        },
+        required: ["brandTemplateId", "data"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "canva_export_design",
+      description: "صدّر تصميم Canva إلى ملف حقيقي (png/jpg/pdf/gif/mp4/webp/svg/pptx) وأعد روابط التحميل. صيغة png للصور، mp4 للفيديو، pdf للمستندات.",
+      parameters: {
+        type: "object",
+        properties: {
+          designId: { type: "string", description: "معرف التصميم" },
+          format: { type: "string", description: "الصيغة: png (افتراضي) أو jpg أو pdf أو gif أو mp4 أو webp أو svg أو pptx" },
+          width: { type: "number", description: "عرض الملف المصدّر بالبكسل (اختياري)" },
+          height: { type: "number", description: "ارتفاع الملف المصدّر (اختياري)" },
+          pages: { type: "array", items: { type: "number" }, description: "أرقام الصفحات المطلوبة (اختياري، للعروض والمستندات)" },
+        },
+        required: ["designId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "canva_list_designs",
+      description: "اعرض تصاميم المستخدم في Canva (بحث اختياري بالعنوان). مفيد لإيجاد معرف تصميم سابق لإعادة تصديره أو تعديله.",
+      parameters: {
+        type: "object",
+        properties: {
+          query: { type: "string", description: "بحث بالاسم (اختياري)" },
+        },
+        required: [],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "canva_get_design",
+      description: "اجلب تفاصيل تصميم Canva بالمعرف (العنوان + روابط التعديل/المعاينة).",
+      parameters: {
+        type: "object",
+        properties: { designId: { type: "string" } },
+        required: ["designId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "canva_list_brand_templates",
+      description: "اعرض قوالب العلامة (Brand Templates) الجاهزة في حساب Canva — ابدأ بها إذا طلب المستخدم تصميماً من قوالب جاهزة.",
+      parameters: {
+        type: "object",
+        properties: { query: { type: "string", description: "بحث بالاسم (اختياري)" } },
+        required: [],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "canva_get_brand_template_dataset",
+      description: "اعرض حقول تعبئة قالب Canva (أسماء الحقول وأنواعها) قبل canva_autofill_brand_template حتى تعرف بالضبط ماذا تمرر في data.",
+      parameters: {
+        type: "object",
+        properties: { brandTemplateId: { type: "string" } },
+        required: ["brandTemplateId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "canva_upload_asset_from_url",
+      description: "ارفع صورة (من رابط، مثل نتيجة generate_image) إلى أصول Canva ليستخدمها في حقول الصور عند التعبئة. يعيد assetId.",
+      parameters: {
+        type: "object",
+        properties: {
+          url: { type: "string", description: "رابط الصورة (يجب أن يكون عاماً ومتاحاً)" },
+          name: { type: "string", description: "اسم الأصل (اختياري)" },
+        },
+        required: ["url"],
       },
     },
   },
@@ -1851,6 +2005,14 @@ function describeStep(fn: string, args: any): string {
     case "update_doc_article": return `تم تعديل المستند «${t(args?.title ?? args?.slug)}»`;
     case "delete_doc_article": return `تم حذف المستند «${t(args?.title ?? args?.slug)}» من /docs`;
     case "generate_image": return `تم توليد صورة (${t(args?.size ?? "1024x1024")}) وفتح الملف الناتج`;
+    case "canva_create_design": return args?.designType ? `تم إنشاء تصميم Canva (${t(args.designType)}) في حساب المستخدم` : "تم إنشاء تصميم جديد في Canva";
+    case "canva_autofill_brand_template": return `تمت تعبئة قالب Canva بالبيانات وإنشاء تصميم جديد`;
+    case "canva_export_design": return `تم تصدير التصميم (${t(args?.format ?? "png")}) وتجهيز رابط التحميل`;
+    case "canva_list_designs": return "تم فتح تصاميم Canva للقراءة";
+    case "canva_get_design": return `تم فتح تصميم Canva «${t(args?.designId)}» للقراءة`;
+    case "canva_list_brand_templates": return "تم فتح قوالب Canva الجاهزة للقراءة";
+    case "canva_get_brand_template_dataset": return "تم قراءة حقول تعبئة القالب";
+    case "canva_upload_asset_from_url": return "تم رفع الصورة إلى أصول Canva";
     case "list_users": return "تم فتح قائمة المستخدمين للعرض";
     case "list_bot_guilds": return args?.search
       ? `تم البحث في سيرفرات البوت عن «${t(args.search)}»`
@@ -2347,7 +2509,7 @@ function maskSecret(v: string): string {
   return `${v.slice(0, 3)}•••${v.slice(-2)}`;
 }
 
-async function runTool(fnName: string, args: any): Promise<unknown> {
+async function runTool(fnName: string, args: any, ctx?: { discordId?: string }): Promise<unknown> {
   switch (fnName) {
     case "list_plans":
       return AdminBillingService.getPlans();
@@ -2413,6 +2575,45 @@ async function runTool(fnName: string, args: any): Promise<unknown> {
       return siteContentService.deleteDocArticle(String(args.slug));
     case "generate_image":
       return generateImage(args);
+    /* ── Canva connector — personal designs for the requesting user ── */
+    case "canva_create_design":
+      return canvaCreateDesign(requireAgentDiscordId(ctx), {
+        title: args?.title ? String(args.title) : undefined,
+        designType: args?.designType ? String(args.designType) : undefined,
+        width: args?.width ? Number(args.width) : undefined,
+        height: args?.height ? Number(args.height) : undefined,
+      });
+    case "canva_get_design":
+      return canvaGetDesign(requireAgentDiscordId(ctx), String(args?.designId ?? ""));
+    case "canva_list_designs":
+      return canvaListDesigns(requireAgentDiscordId(ctx), {
+        query: args?.query ? String(args.query) : undefined,
+      });
+    case "canva_list_brand_templates":
+      return canvaListBrandTemplates(requireAgentDiscordId(ctx), {
+        query: args?.query ? String(args.query) : undefined,
+      });
+    case "canva_get_brand_template_dataset":
+      return canvaGetBrandTemplateDataset(requireAgentDiscordId(ctx), String(args?.brandTemplateId ?? ""));
+    case "canva_autofill_brand_template":
+      return canvaAutofill(requireAgentDiscordId(ctx), {
+        brandTemplateId: String(args?.brandTemplateId ?? ""),
+        data: (args?.data && typeof args.data === "object") ? args.data : {},
+        title: args?.title ? String(args.title) : undefined,
+      });
+    case "canva_upload_asset_from_url":
+      return canvaUploadAssetFromUrl(requireAgentDiscordId(ctx), {
+        url: String(args?.url ?? ""),
+        name: args?.name ? String(args.name) : undefined,
+      });
+    case "canva_export_design":
+      return canvaExportDesign(requireAgentDiscordId(ctx), {
+        designId: String(args?.designId ?? ""),
+        format: args?.format ? String(args.format) : undefined,
+        width: args?.width ? Number(args.width) : undefined,
+        height: args?.height ? Number(args.height) : undefined,
+        pages: Array.isArray(args?.pages) ? args.pages.map((p: any) => Number(p)).filter((p: number) => Number.isFinite(p)) : undefined,
+      });
     case "list_users": {
       const users = (await adminPanelService.getUsers()) as any[];
       const limit = Math.min(Number(args?.limit) || 20, 50);
@@ -3504,6 +3705,7 @@ async function runToolWithChange(
   fnName: string,
   args: any,
   emit?: AdminAgentStreamEmit,
+  ctx?: { discordId?: string },
 ): Promise<{ result: unknown; change?: AdminAgentChange }> {
   // Snapshot the previous object before updates so the UI can show a diff.
   let before: unknown;
@@ -3515,7 +3717,7 @@ async function runToolWithChange(
     );
   }
 
-  const result = await runTool(fnName, args);
+  const result = await runTool(fnName, args, ctx);
 
   let change: AdminAgentChange | undefined;
   switch (fnName) {
@@ -4841,7 +5043,7 @@ export class AdminAgentService {
               if (mode === "user" && !USER_ALLOWED_TOOL_NAMES.has(call.name)) {
                 throw new Error("هذه الأداة غير متاحة في الوكيل الشخصي");
               }
-              const { result, change } = await runToolWithChange(call.name, args);
+              const { result, change } = await runToolWithChange(call.name, args, undefined, { discordId: opts?.discordId });
               step.status = "done";
               if (change) changes.push(change);
               messages.push({ tool_call_id: call.id, role: "tool", name: call.name, content: truncate(result) });
@@ -5013,7 +5215,7 @@ export class AdminAgentService {
               if (mode === "user" && !USER_ALLOWED_TOOL_NAMES.has(call.name)) {
                 throw new Error("هذه الأداة غير متاحة في الوكيل الشخصي");
               }
-              const { result, change } = await runToolWithChange(call.name, args, emit);
+              const { result, change } = await runToolWithChange(call.name, args, emit, { discordId: opts?.discordId });
               step.status = "done";
               emit({ type: "step_done", index, status: "done", text: step.text });
               if (change) {

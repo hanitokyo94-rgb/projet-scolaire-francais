@@ -9,9 +9,15 @@
 // gradient + gloss + white glyph); tapping "ربط" connects it with a springy
 // check pulse. Discord is permanently connected — the agent IS the bot.
 //
+// CANVA is a REAL connector: "ربط" starts the Canva Connect OAuth flow
+// (/api/canva/connect → callback → tokens in Mongo). Once connected, the
+// agent can actually design/autofill/export anything the user asks for.
+// The other apps remain cosmetic toggles (localStorage) until their
+// integrations ship.
+//
 // Connection state persists in localStorage (drox.agent-connectors.v1) and is
-// purely cosmetic for now — it customizes the feeling of a personal workspace;
-// there is no real OAuth backend behind these toggles yet (footer says so).
+// purely cosmetic for the non-OAuth apps; there is no real OAuth backend
+// behind those toggles yet (footer says so).
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -19,6 +25,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BRAND_COLORS, BRAND_PATHS } from "@/components/brand-icons";
+import { authHeaders } from "@/pages/AdminPanel/hooks/core";
 
 const STORAGE_KEY = "drox.agent-connectors.v1";
 
@@ -33,6 +40,8 @@ type ConnectorApp = {
   color: string;
   /** Permanently connected (Discord — the agent lives there). */
   locked?: boolean;
+  /** Real OAuth-backed connector (Canva) — ربط starts the connect flow. */
+  oauth?: boolean;
 };
 
 /* Paths for apps whose official marks live inline in brand-icons.tsx
@@ -55,6 +64,14 @@ const CONNECTORS: ConnectorApp[] = [
     path: BRAND_PATHS.discord,
     color: BRAND_COLORS.discord,
     locked: true,
+  },
+  {
+    id: "canva",
+    name: "Canva",
+    tagline: "تصاميم حقيقية يصممها الوكيل لك",
+    path: BRAND_PATHS.canva,
+    color: BRAND_COLORS.canva,
+    oauth: true,
   },
   {
     id: "youtube",
@@ -202,10 +219,22 @@ export function AgentConnectorsSheet({
 }) {
   const [connected, setConnected] = useState<string[]>([]);
   const [justLinked, setJustLinked] = useState<string | null>(null);
+  // Real OAuth connector state (Canva) — fetched fresh on every open.
+  const [canvaStatus, setCanvaStatus] = useState<{ configured: boolean; connected: boolean } | null>(null);
+  const [canvaBusy, setCanvaBusy] = useState(false);
 
   // Fresh read on every open so multiple tabs stay honest.
   useEffect(() => {
-    if (open) setConnected(readConnected());
+    if (!open) return;
+    setConnected(readConnected());
+    // Live status for the OAuth-backed connector (Canva).
+    setCanvaStatus(null);
+    fetch("/api/canva/status", { headers: authHeaders() })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j) setCanvaStatus({ configured: !!j.configured, connected: !!j.connected });
+      })
+      .catch(() => setCanvaStatus({ configured: false, connected: false }));
   }, [open]);
 
   // Esc closes — same as native sheets.
@@ -230,6 +259,11 @@ export function AgentConnectorsSheet({
 
   function toggle(app: ConnectorApp) {
     if (app.locked) return;
+    // Real OAuth connector → hand off to the Canva Connect flow.
+    if (app.oauth) {
+      void connectCanva(app);
+      return;
+    }
     setConnected((prev) => {
       const next = prev.includes(app.id)
         ? prev.filter((id) => id !== app.id)
@@ -243,10 +277,40 @@ export function AgentConnectorsSheet({
     });
   }
 
+  async function connectCanva(app: ConnectorApp) {
+    if (canvaBusy) return;
+    setCanvaBusy(true);
+    try {
+      const status = canvaStatus ?? (await fetch("/api/canva/status", { headers: authHeaders() }).then((r) => (r.ok ? r.json() : null)).then((j) => ({ configured: !!j?.configured, connected: !!j?.connected })))!;
+      setCanvaStatus(status);
+      if (status.connected) {
+        // Already connected → disconnect (فصل).
+        const res = await fetch("/api/canva/disconnect", { method: "POST", headers: authHeaders() });
+        if (res.ok) setCanvaStatus({ configured: true, connected: false });
+      } else if (status.configured) {
+        // Full-page redirect to Canva's authorize screen — the callback
+        // returns to /agent?canva=connected and the agent is Canva-powered.
+        window.location.href = "/api/canva/connect";
+        return;
+      } else {
+        // Credentials not set yet — pulse the tile so the footer note (and
+        // the admin's to-do) is discoverable.
+        setJustLinked(null);
+      }
+    } catch {
+      setCanvaStatus({ configured: false, connected: false });
+    } finally {
+      setCanvaBusy(false);
+    }
+  }
+
   if (typeof document === "undefined") return null;
 
+  const canvaConnected = canvaStatus?.connected === true;
+  // Canva credentials missing server-side → the sheet explains the to-do.
+  const needsSetup = canvaStatus?.configured === false;
   const connectedCount = CONNECTORS.filter(
-    (c) => c.locked || connected.includes(c.id),
+    (c) => c.locked || (c.oauth ? canvaConnected : connected.includes(c.id)),
   ).length;
 
   return createPortal(
@@ -316,8 +380,11 @@ export function AgentConnectorsSheet({
               <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pb-2 pt-1">
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {CONNECTORS.map((app) => {
-                    const isConnected = app.locked || connected.includes(app.id);
+                    const isConnected = app.oauth
+                      ? canvaConnected
+                      : app.locked || connected.includes(app.id);
                     const pulse = justLinked === app.id;
+                    const tileNeedsSetup = app.oauth && needsSetup;
                     return (
                       <div
                         key={app.id}
@@ -362,6 +429,17 @@ export function AgentConnectorsSheet({
                           <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-500">
                             متصل دائماً
                           </span>
+                        ) : app.oauth && !canvaStatus ? (
+                          <span className="rounded-full bg-muted/70 px-3 py-1 text-[11.5px] font-medium text-muted-foreground">
+                            …جارٍ التحقق
+                          </span>
+                        ) : tileNeedsSetup ? (
+                          <span
+                            className="rounded-full bg-amber-500/12 px-3 py-1 text-[11px] font-medium text-amber-600 dark:text-amber-400"
+                            title="أضف CANVA_CLIENT_ID و CANVA_CLIENT_SECRET إلى .env ثم أعد التشغيل"
+                          >
+                            يحتاج إعداد الإدارة
+                          </span>
                         ) : isConnected ? (
                           <button
                             type="button"
@@ -376,7 +454,7 @@ export function AgentConnectorsSheet({
                             onClick={() => toggle(app)}
                             className="rounded-full bg-foreground px-3.5 py-1 text-[11.5px] font-medium text-background transition-transform hover:opacity-90 active:scale-95"
                           >
-                            ربط
+                            {app.oauth ? "ربط بحساب Canva" : "ربط"}
                           </button>
                         )}
                       </div>
@@ -388,8 +466,9 @@ export function AgentConnectorsSheet({
               {/* footer note */}
               <div className="relative shrink-0 border-t border-border/50 px-6 py-3">
                 <p className="text-center text-[11.5px] font-light leading-relaxed text-muted-foreground">
-                  التوصيلات تُحفظ على جهازك وتُستخدم لتخصيص اقتراحات الوكيل —
-                  الربط الفعلي قادم قريباً.
+                  {needsSetup
+                    ? "ربط Canva يحتاج مفاتيح التطبيق (CANVA_CLIENT_ID / CANVA_CLIENT_SECRET) — أنشئ تطبيقاً على canva.com/dev وأضفها إلى .env ثم أعد التشغيل."
+                    : "Canva ربط حقيقي عبر OAuth — بعد الربط اطلب من الوكيل أي تصميم وسينشئه ويصدّره لك. بقية التطبيقات تُحفظ على جهازك لتخصيص اقتراحات الوكيل."}
                 </p>
               </div>
             </motion.div>

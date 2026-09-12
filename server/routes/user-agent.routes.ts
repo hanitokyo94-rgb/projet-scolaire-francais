@@ -63,7 +63,11 @@ export function registerUserAgentRoutes(app: Express): void {
         }
         // mode "user" → admin-free personal engine: no platform-admin tools,
         // dedicated personal-assistant system prompt (see admin-agent.service).
-        const jobId = createAgentJob(command, parseHistory(req.body?.history), { mode: "user" });
+        // discordId → the agent's personal integrations (Canva) run as THIS user.
+        const jobId = createAgentJob(command, parseHistory(req.body?.history), {
+          mode: "user",
+          discordId: String(req.user?.discordId ?? ""),
+        });
         res.json({ ok: true, jobId });
       } catch (err: any) {
         console.error("[UserAgent] job create failed:", err);

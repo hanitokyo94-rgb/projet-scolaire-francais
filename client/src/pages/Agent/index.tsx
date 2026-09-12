@@ -73,6 +73,28 @@ export default function UserAgentPage() {
   const [attachment, setAttachment] = useState<{ name: string; dataUrl: string; previewUrl: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
+  // OAuth return toast: /agent?canva=connected|error after the Canva flow.
+  const [canvaToast, setCanvaToast] = useState<string | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const v = params.get("canva");
+    if (!v) return;
+    const reason = params.get("reason");
+    setCanvaToast(
+      v === "connected"
+        ? "تم ربط Canva بنجاح — اطلب أي تصميم والوكيل ينشئه ويصدّره لك"
+        : reason === "access_denied"
+          ? "تم إلغاء ربط Canva"
+          : "فشل ربط Canva — تأكد من مفاتيح التطبيق وحاول مجدداً",
+    );
+    params.delete("canva");
+    params.delete("reason");
+    const qs = params.toString();
+    navigate(`/agent${qs ? `?${qs}` : ""}`, { replace: true });
+    const t = window.setTimeout(() => setCanvaToast(null), 6000);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function onPickFile() {
     fileInputRef.current?.click();
@@ -548,6 +570,23 @@ export default function UserAgentPage() {
       dir="ltr"
       className="flex h-[calc(100dvh-80px)] flex-col md:h-[calc(100dvh-96px)]"
     >
+      {/* OAuth return toast (Canva connected / failed) */}
+      {canvaToast ? (
+        <div className="pointer-events-none fixed inset-x-0 top-16 z-[100] flex justify-center px-4 md:top-20">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-emerald-400/30 bg-background/90 px-4 py-2 text-[13px] font-medium text-foreground shadow-xl backdrop-blur-xl">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+            <span dir="auto">{canvaToast}</span>
+            <button
+              type="button"
+              onClick={() => setCanvaToast(null)}
+              aria-label="إغلاق"
+              className="ml-1 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      ) : null}
       {isEmpty ? (
         /* ── Landing: DROX mark + framed composer, nothing else ── */
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 sm:px-6">

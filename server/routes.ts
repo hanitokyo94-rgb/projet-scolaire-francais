@@ -309,6 +309,13 @@ export async function registerRoutes(
     console.log("User Agent routes registered");
   } catch (err) { console.error("Failed to load user agent routes:", err); }
 
+  // Canva connector (OAuth + agent design pipeline) for the user agent
+  try {
+    const { registerCanvaRoutes } = await import("./routes/canva.routes.js");
+    registerCanvaRoutes(app);
+    console.log("Canva routes registered");
+  } catch (err) { console.error("Failed to load Canva routes:", err); }
+
   // Public site content (agent-managed blog posts + docs articles)
   try {
     const { registerContentRoutes } = await import("./routes/content.routes.js");
