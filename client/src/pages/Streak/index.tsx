@@ -628,6 +628,11 @@ export default function StreakPage() {
   const { locked: raffleLocked } = useGate("streak", "streak.raffle", premiumLocked);
   const { locked: shopLocked } = useGate("streak", "streak.shop", premiumLocked);
   const { locked: squadsLocked } = useGate("streak", "streak.squads", premiumLocked);
+  // Admin-overridable gates (dormant while mode === "default").
+  const { locked: milestoneRolesLocked } = useGate("streak", "streak.milestoneRoles", false);
+  const { locked: freezesLocked } = useGate("streak", "streak.freezes", false);
+  const { locked: antifarmLocked } = useGate("streak", "streak.antifarm", false);
+  const { locked: lbPublishLocked } = useGate("streak", "streak.leaderboardPublish", false);
 
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
@@ -950,6 +955,8 @@ export default function StreakPage() {
             title={t.activity.farmTitle}
             description={t.activity.farmDesc}
             icon={<NucleoIcon name="progress-bar" size={19} />}
+            locked={antifarmLocked}
+            feature="مكافحة التلاعب"
           >
             <div className="space-y-4">
               <FieldShell label={t.activity.maxPerDay}>
@@ -1041,6 +1048,8 @@ export default function StreakPage() {
             icon={<NucleoIcon name="award" size={19} />}
             counter={`${config.milestoneRoles.length}`}
             defaultOpen={false}
+            locked={milestoneRolesLocked}
+            feature="أدوار الإنجازات"
           >
             <div className="space-y-4">
               {config.milestoneRoles.length === 0 ? (
@@ -1133,6 +1142,8 @@ export default function StreakPage() {
             description={t.rewards.freezesDesc}
             icon={<NucleoIcon name="lock" size={19} />}
             defaultOpen={false}
+            locked={freezesLocked}
+            feature="تجميدات السلسلة"
           >
             <div className="space-y-4">
               {/* side-by-side explainer box */}
@@ -1738,6 +1749,8 @@ export default function StreakPage() {
             description={t.rewards.notifDesc}
             icon={<NucleoIcon name="bell" size={19} />}
             defaultOpen={false}
+            locked={lbPublishLocked}
+            feature="نشر الصدارة في قناة"
           >
             <div className="space-y-4">
               <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${colors.border}` }}>

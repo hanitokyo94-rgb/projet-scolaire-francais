@@ -13,6 +13,7 @@ import { ImageUploader } from "@/components/ui/image-uploader";
 import { SectionCard } from "@/components/ui/section-card";
 import { PageShell, PageHeader, SaveBar } from "@/components/dashboard";
 import { useDirtyState } from "@/hooks/useDirtyState";
+import { useGate } from "@/hooks/use-premium-gates";
 export default function BotProfile() {
   const { isDark, colors } = useAppTheme();
   const { isAr, t } = useTranslation();
@@ -42,6 +43,10 @@ export default function BotProfile() {
     !!subscription &&
     subscription.status === "active" &&
     subscription.plan === "max_monthly";
+  // MAX gate overlaid by the admin premium-gates override: when the global
+  // admin frees the page, it opens for everyone (server enforces the same).
+  const { locked: botprofileLocked } = useGate("botprofile", "botprofile.page", !isMaxSub);
+  const pageOpen = !botprofileLocked;
   useEffect(() => {
     const fetchSubscription = async () => {
       if (!guildId) return;
@@ -61,17 +66,17 @@ export default function BotProfile() {
   // overview and float the "Please upgrade" frame above the current screen.
   const accessChecked = !loadingSub;
   useEffect(() => {
-    if (accessChecked && !isMaxSub && guildId) {
+    if (accessChecked && botprofileLocked && guildId) {
       openUpgradeGate({
         plan: "MAX",
         feature: isAr ? "تخصيص ملف البوت" : "Bot Profile customization",
       });
       navigate(`/dashboard/${guildId}/overview`);
     }
-  }, [accessChecked, isMaxSub, guildId, isAr, navigate]);
+  }, [accessChecked, botprofileLocked, guildId, isAr, navigate]);
   useEffect(() => {
     const fetchProfile = async () => {
-      if (!guildId || !isMaxSub) {
+      if (!guildId || !pageOpen) {
         doneLoading(setIsLoading, Date.now());
         return;
       }
@@ -89,9 +94,9 @@ export default function BotProfile() {
       }
     };
     if (!loadingSub) fetchProfile();
-  }, [guildId, isMaxSub, loadingSub]);
+  }, [guildId, pageOpen, loadingSub]);
   const handleSave = async () => {
-    if (!guildId || !isMaxSub) return;
+    if (!guildId || !pageOpen) return;
     setIsSaving(true);
     try {
       const res = await api.post(`/botprofile/${guildId}`, {
@@ -118,7 +123,7 @@ export default function BotProfile() {
     }
   };
   if (loadingSub) return <PageShell loading />;
-  if (!isMaxSub) return null; // gated — effect already bounced back with the upgrade frame
+  if (!pageOpen) return null; // gated — effect already bounced back with the upgrade frame
   if (isLoading) return <PageShell loading />;
   return (
     <PageShell>
@@ -129,7 +134,7 @@ export default function BotProfile() {
       />{" "}
       {readOnly && <ReadOnlyBanner />}{" "}
       {/* Content (shown only for MAX) - P4: Settings in 2-col grid */}{" "}
-      {isMaxSub && (
+      {pageOpen && (
         <>
           {" "}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -190,7 +195,7 @@ export default function BotProfile() {
           </div>{" "}
         </>
       )}{" "}
-      {isMaxSub && !readOnly && (
+      {pageOpen && !readOnly && (
         <SaveBar dirty={dirty} onSave={handleSave} saving={isSaving} />
       )}{" "}
 

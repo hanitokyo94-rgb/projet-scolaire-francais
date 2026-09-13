@@ -16,9 +16,9 @@ export function useAdminPremiumGatesHook() {
       queryKey: ["admin-premium-gates"],
       staleTime: 30_000,
       queryFn: async (): Promise<PremiumGatesConfig> => {
+        // apiFetch already unwraps JSON and throws on non-2xx.
         const r = await apiFetch("/api/admin/premium-gates");
-        if (!r.ok) throw new Error("gates_fetch_failed");
-        return (await r.json())?.config;
+        return r?.config;
       },
     });
 
@@ -26,13 +26,14 @@ export function useAdminPremiumGatesHook() {
     mutationFn: async (config: PremiumGatesConfig) => {
       setGatesSaving(true);
       try {
+        // apiFetch already unwraps JSON and throws on non-2xx
+        // (with the server's error string, e.g. gates_save_failed).
         const r = await apiFetch("/api/admin/premium-gates", {
           method: "PUT",
           headers: { "Content-Type": "application/json", ...authHeaders() },
           body: JSON.stringify({ config }),
         });
-        if (!r.ok) throw new Error("gates_save_failed");
-        return (await r.json())?.config;
+        return r?.config;
       } finally {
         setGatesSaving(false);
       }

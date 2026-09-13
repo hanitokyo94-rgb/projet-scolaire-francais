@@ -55,6 +55,8 @@ export default function CustomizeMsgPage() {
   const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
   // Moderation DM templates are Premium only — basic message tabs stay free.
   const { locked: moderationLocked } = useGate("customize-msg", "customize-msg.dm", !planLoading && !hasProAccess);
+  // Verification panel tab — admin-overridable gate (dormant while mode === "default").
+  const { locked: verifyLocked } = useGate("customize-msg", "customize-msg.verify", false);
   const { colors } = useAppTheme();
   const { toast } = useToast();
   const { canManage } = usePermissions(guildId);
@@ -289,6 +291,10 @@ export default function CustomizeMsgPage() {
           />
         </ProLockedArea>
       ) : (
+        <ProLockedArea
+          locked={activeTab === "verify" && verifyLocked}
+          feature="نظام التفعيل"
+        >
         <div className="space-y-4">
           {" "}
           {activeTab === "levelUp" && (
@@ -419,6 +425,7 @@ export default function CustomizeMsgPage() {
             />
           )}{" "}
         </div>
+        </ProLockedArea>
       )}{" "}
       {!readOnly && (
         <SaveBar

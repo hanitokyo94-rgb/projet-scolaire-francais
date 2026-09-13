@@ -160,7 +160,6 @@ export function LineRuleModal({
             <ImageUploader
               value={rule.imageUrl || ""}
               onChange={(val) => patch({ imageUrl: val })}
-              isAr={isAr}
             />{" "}
           </div>{" "}
         </div>

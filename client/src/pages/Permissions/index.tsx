@@ -10,7 +10,8 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { usePermissions } from "@/hooks/use-permissions";
 import MaskedAvatars from "@/components/ui/masked-avatars";
 import { useTranslation } from "@/hooks/use-translation";
-import { PageShell, PageHeader } from "@/components/dashboard";
+import { PageShell, PageHeader, ProLockedControl } from "@/components/dashboard";
+import { useGate } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { Role, Assignment } from "./types";
 import {
@@ -29,6 +30,8 @@ export default function PermissionsPage() {
   const perms = usePermissions(guildId);
   const readOnly = !perms.canManage("manage_permissions");
   const { isAr } = useTranslation();
+  // Creating custom dashboard roles is admin-gated (dormant in default mode).
+  const { locked: rolesLocked } = useGate("permissions", "permissions.roles");
 
   const [roles, setRoles] = useState<Role[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -206,13 +209,15 @@ export default function PermissionsPage() {
               {isAr ? "أدوار لوحة التحكم" : "Dashboard Roles"}
             </p>
             {!readOnly && (
-              <button
-                type="button"
-                onClick={() => setRoleModal("new")}
-                className="bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-semibold rounded-xl text-xs h-8 px-3.5 flex items-center gap-1.5 transition-all shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" /> {isAr ? "دور جديد" : "New Role"}
-              </button>
+              <ProLockedControl locked={rolesLocked} plan="PRO" feature="أدوار لوحة مخصصة">
+                <button
+                  type="button"
+                  onClick={() => setRoleModal("new")}
+                  className="bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-semibold rounded-xl text-xs h-8 px-3.5 flex items-center gap-1.5 transition-all shadow-sm"
+                >
+                  <Plus className="w-3.5 h-3.5" /> {isAr ? "دور جديد" : "New Role"}
+                </button>
+              </ProLockedControl>
             )}
           </div>
 

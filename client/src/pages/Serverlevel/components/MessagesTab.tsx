@@ -5,9 +5,13 @@ import { NotifBlock } from "./NotifBlock";
 import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { ProLockedArea } from "@/components/dashboard";
+import { useGate } from "@/hooks/use-premium-gates";
 export function MessagesTab({ settings, setNotif, channels, cardStyle }: any) {
   const { lang, t } = useTranslation();
   const { isDark, colors } = useAppTheme();
+  // Pro gating: "رسالة الترقية الخاصة" (level-up DM card) — admin override only.
+  const { locked: levelupDmLocked } = useGate("level", "level.levelupDm");
   return (
     <>
       {" "}
@@ -48,6 +52,7 @@ export function MessagesTab({ settings, setNotif, channels, cardStyle }: any) {
         isDark={isDark}
       />{" "}
       {/* DM Toggle + Block */}{" "}
+      <ProLockedArea locked={levelupDmLocked} plan="PRO" feature="رسالة الترقية الخاصة">
       <div className="p-5 rounded-2xl space-y-4" style={cardStyle}>
         {" "}
         <div
@@ -131,6 +136,7 @@ export function MessagesTab({ settings, setNotif, channels, cardStyle }: any) {
           </motion.div>
         )}{" "}
       </div>{" "}
+      </ProLockedArea>
     </>
   );
 }

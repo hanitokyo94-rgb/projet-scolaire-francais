@@ -4,7 +4,7 @@ import { AlertTriangle, Ban, Bot, Clock, FileDown, FileUp, Globe, Hash, HeartPul
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
-import { SectionCard, ProLockedControl, ProLockedTitle } from "@/components/dashboard";
+import { SectionCard, ProLockedArea, ProLockedControl, ProLockedTitle } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate } from "@/hooks/use-premium-gates";
 import { useAppTheme } from "@/lib/use-app-theme";
@@ -612,12 +612,15 @@ export function PresetsTab({
   isAr,
 }: TabProps & { onApplied: (key: string) => void }) {
   const { colors } = useAppTheme();
+  // Preset profiles are admin-gated (dormant in default mode — no fallback lock).
+  const { locked: presetsLocked } = useGate("logs", "logs.presets");
 
   return (
     <div className="space-y-4">
       <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: colors.sub }}>
         {t.presets.desc}
       </p>
+      <ProLockedArea locked={presetsLocked} plan="PRO" feature="الإعدادات الجاهزة">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {LOG_PRESETS.map((preset) => (
           <div
@@ -655,6 +658,7 @@ export function PresetsTab({
           </div>
         ))}
       </div>
+      </ProLockedArea>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { requireDashboardPermission } from "../middleware/require-dashboard-perm
 import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
 import { auditGuildAction } from "../lib/audit.js";
 import { resolveGuildPlan, isFeatureAllowed } from "../../shared/entitlements.js";
+import { PremiumGatesService } from "../services/premium-gates.service.js";
 
 export function registerBotProfileRoutes(app: Express): void {
   const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN || "";
@@ -36,9 +37,11 @@ export function registerBotProfileRoutes(app: Express): void {
       const { guildId } = req.params;
       const { name, avatar, banner } = req.body;
 
-      // Phase 4: gate bot customization on the plan's botCustomization entitlement (dark-launched)
+      // Phase 4: gate bot customization on the plan's botCustomization entitlement (dark-launched).
+      // Admin premium-gates override (page/feature freed) beats the plan entitlement.
       const plan = await resolveGuildPlan(guildId);
-      const allowed = await isFeatureAllowed(plan, "botCustomization");
+      const allowed = (await isFeatureAllowed(plan, "botCustomization"))
+        || (await PremiumGatesService.isFreed("botprofile", "botprofile.page"));
       if (!allowed) {
         return res.status(403).json({
           error: "FEATURE_NOT_AVAILABLE",

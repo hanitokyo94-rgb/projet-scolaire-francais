@@ -8,6 +8,8 @@ import { Switch } from "@/components/ui/switch";
 import { RuleModal, FieldGroup } from "./RuleModal";
 import { ChannelMultiSelect, ChipInput, ExceptionsBlock } from "./fields";
 import type { ReplyRule } from "../constants";
+import { useGate } from "@/hooks/use-premium-gates";
+import droxGold from "@/pages/drox-butterfly-gold.png";
 
 interface Entity { id: string; name: string }
 
@@ -21,6 +23,15 @@ export function ReplyRuleModal({ initial, channels, roles, onSave, onCancel }: {
   const { isAr, _ } = useTranslation();
   const [rule, setRule] = useState<ReplyRule>(initial);
   const patch = (p: Partial<ReplyRule>) => setRule((r) => ({ ...r, ...p }));
+  // Pro gating (admin override only, dormant while mode stays "default"):
+  // - "الرد على الخاص (DM)": only the DM choice of the reply destination freezes;
+  // - "مطابقة Regex": only the regex choice of the match type freezes.
+  // The options live inside CustomSelect's portal dropdown, so a single choice
+  // cannot be JSX-wrapped — freezing uses the picker's per-option disabled
+  // support + the static golden butterfly (span.pro-gold-icon, same marker as
+  // the Welcome SubTab icon), keeping sibling options selectable.
+  const { locked: replyDmLocked } = useGate("autosystems", "autosystems.replyDm");
+  const { locked: regexLocked } = useGate("autosystems", "autosystems.regex");
 
   return (
     <RuleModal title={_("إعداد قاعدة الرد التلقائي", "Configure Auto Reply Rule")} onCancel={onCancel} onSave={() => onSave(rule)}>
@@ -42,7 +53,16 @@ export function ReplyRuleModal({ initial, channels, roles, onSave, onCancel }: {
             options={[
               { value: "contains", label: _("يحتوي على", "Contains") },
               { value: "exact", label: _("مطابقة تامة", "Exact match") },
-              { value: "regex", label: _("تعبير نمطي (Regex)", "Regex") },
+              {
+                value: "regex",
+                label: _("تعبير نمطي (Regex)", "Regex"),
+                disabled: regexLocked,
+                icon: regexLocked ? (
+                  <span className="pro-gold-icon" aria-label="Premium only">
+                    <img src={droxGold} alt="" aria-hidden className="pro-gold-img" style={{ width: 11, height: 11 }} draggable={false} />
+                  </span>
+                ) : undefined,
+              },
             ]}
           />
         </FieldGroup>
@@ -53,7 +73,16 @@ export function ReplyRuleModal({ initial, channels, roles, onSave, onCancel }: {
             onChange={(v) => patch({ replyType: v as ReplyRule["replyType"] })}
             options={[
               { value: "channel", label: _("في نفس القناة", "Same Channel") },
-              { value: "dm", label: _("رسالة خاصة (DM)", "Direct Message") },
+              {
+                value: "dm",
+                label: _("رسالة خاصة (DM)", "Direct Message"),
+                disabled: replyDmLocked,
+                icon: replyDmLocked ? (
+                  <span className="pro-gold-icon" aria-label="Premium only">
+                    <img src={droxGold} alt="" aria-hidden className="pro-gold-img" style={{ width: 11, height: 11 }} draggable={false} />
+                  </span>
+                ) : undefined,
+              },
             ]}
           />
         </FieldGroup>
@@ -84,7 +113,7 @@ export function ReplyRuleModal({ initial, channels, roles, onSave, onCancel }: {
           <SmartTextarea label={_("محتوى الرد", "Reply Text")} value={rule.content} onChange={(val) => patch({ content: val })} placeholder={_("أدخل نص الرد هنا...", "Reply text...")} isAr={isAr} rows={2} />
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-foreground">{_("رفع صورة أو GIF مرفقة", "Upload Image or GIF")}</label>
-            <ImageUploader value={rule.imageUrl || ""} onChange={(val) => patch({ imageUrl: val })} isAr={isAr} />
+            <ImageUploader value={rule.imageUrl || ""} onChange={(val) => patch({ imageUrl: val })} />
           </div>
         </div>
       )}

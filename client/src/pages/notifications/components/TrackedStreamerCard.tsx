@@ -7,6 +7,8 @@ import { Hash, Users } from "@/components/ui/glass-icons";
 import RoleMentionPicker from "./RoleMentionPicker";
 import MessageEditor from "./MessageEditor";
 import type { MessageConfig } from "./MessageEditor";
+import { ProLockedArea } from "@/components/dashboard";
+import { useGate } from "@/hooks/use-premium-gates";
 export interface StreamerEntry {
   id: string;
   streamerId: string;
@@ -48,6 +50,9 @@ export default function TrackedStreamerCard({
 }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [avatarBroken, setAvatarBroken] = useState(false);
+  // Pro gating: "منشن الأدوار في التنبيه" (role mentions on alerts) — admin override only,
+  // dormant (unlocked) while the gate mode stays "default".
+  const { locked: roleMentionsLocked } = useGate("notifications", "notifications.roleMentions");
   const textColor = isDark ? "#EBEBF0" : "#3A3A3C";
   const mutedColor = isDark ? "#8E8E93" : "#8E8E93";
   const cardBg = isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)";
@@ -204,6 +209,7 @@ export default function TrackedStreamerCard({
               </div>{" "}
             </div>{" "}
             {/* Roles */}{" "}
+            <ProLockedArea locked={roleMentionsLocked} plan="PRO" feature="منشن الأدوار في التنبيه">
             <RoleMentionPicker
               guildId={guildId}
               selectedIds={entry.roleIds || []}
@@ -211,6 +217,7 @@ export default function TrackedStreamerCard({
               isDark={isDark}
               lang={lang}
             />{" "}
+            </ProLockedArea>
           </div>{" "}
           {/* P7: Message editor stays full-width */}{" "}
           <MessageEditor

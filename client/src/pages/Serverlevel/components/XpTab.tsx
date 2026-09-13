@@ -3,9 +3,13 @@ import { XpSlider } from "./XpSlider";
 import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { ProLockedArea } from "@/components/dashboard";
+import { useGate } from "@/hooks/use-premium-gates";
 export function XpTab({ settings, setSettings }: any) {
   const { lang, t } = useTranslation();
   const { isDark, colors } = useAppTheme();
+  // Pro gating: "خبرة القنوات الصوتية" (voice XP card) — admin override only.
+  const { locked: voiceXpLocked } = useGate("level", "level.voiceXp");
   return (
     <>
       {" "}
@@ -19,6 +23,7 @@ export function XpTab({ settings, setSettings }: any) {
         colors={colors}
         isDark={isDark}
       />{" "}
+      <ProLockedArea locked={voiceXpLocked} plan="PRO" feature="خبرة القنوات الصوتية">
       <XpSlider
         label={t("voice_channels")}
         icon={Mic}
@@ -29,6 +34,7 @@ export function XpTab({ settings, setSettings }: any) {
         colors={colors}
         isDark={isDark}
       />{" "}
+      </ProLockedArea>
       <XpSlider
         label={t("reactions")}
         icon={Heart}

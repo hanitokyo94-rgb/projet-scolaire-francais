@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { Plus } from "lucide-react";
 import { LayoutPanelLeft } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
+import { ProLockedArea } from "@/components/dashboard";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { PanelsTable } from "../components/panels/PanelsTable";
 import { QuickStart } from "../components/panels/QuickStart";
 import { UsagePill } from "../components/shared/UsagePill";
@@ -33,6 +35,8 @@ export function PanelsTab({
   readOnly,
 }: PanelsTabProps) {
   const { t } = useTranslation();
+  // QuickStart templates are admin-gated (dormant in default mode).
+  const { locked: templatesLocked } = useGate("applications", "applications.templates");
 
   const statsByPanel = useMemo(() => {
     if (!stats) return undefined;
@@ -43,8 +47,9 @@ export function PanelsTab({
   }, [stats]);
 
   // The pill counts what's on screen, so it stays correct for unsaved additions.
-  // The limit comes from the server; `null` means unlimited.
-  const limit = stats?.panelLimit ?? null;
+  // Server plan limit overlaid by the admin gate; both absent → unlimited (null).
+  const gateLimit = useFreeLimit("applications.panels", stats?.panelLimit ?? -1, "applications");
+  const limit = gateLimit === Number.POSITIVE_INFINITY ? null : gateLimit;
 
   return (
     <div className="space-y-4">
@@ -84,7 +89,11 @@ export function PanelsTab({
         readOnly={readOnly}
       />
 
-      {!readOnly && <QuickStart onPick={onCreateFromTemplate} onBlank={onCreateBlank} />}
+      {!readOnly && (
+        <ProLockedArea locked={templatesLocked} plan="PRO" feature="القوالب الجاهزة">
+          <QuickStart onPick={onCreateFromTemplate} onBlank={onCreateBlank} />
+        </ProLockedArea>
+      )}
     </div>
   );
 }

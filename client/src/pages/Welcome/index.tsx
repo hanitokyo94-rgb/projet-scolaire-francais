@@ -37,6 +37,10 @@ export default function WelcomePage() {
   // Pro gating: "ترحيب بوست" (welcome channel post) is Pro-only.
   const { hasProAccess: welcomePro, loading: planLoading } = useGuildPlan(guildId);
   const { locked: welcomePostLocked } = useGate("welcome", "welcome.post", !planLoading && !welcomePro);
+  const { locked: welcomeImageLocked } = useGate("welcome", "welcome.image");
+  const { locked: welcomeGoodbyeLocked } = useGate("welcome", "welcome.goodbye");
+  const { locked: welcomeGreetLocked } = useGate("welcome", "welcome.greet");
+  const { locked: welcomeBoostLocked } = useGate("welcome", "welcome.boost");
 
   const [saving, setSaving] = useState(false);
   const [section, setSection] = useTabParam<SectionId>(WELCOME_SECTIONS, "welcome");
@@ -161,6 +165,7 @@ export default function WelcomePage() {
           )}
 
           {section === "image" && (
+            <ProLockedArea locked={welcomeImageLocked} plan="PRO" feature="بطاقة الترحيب المصورة">
             <EnableCard
               icon={<ImageIcon className="w-[18px] h-[18px]" />}
               iconColor={O}
@@ -180,9 +185,11 @@ export default function WelcomePage() {
                 guildId={guildId}
               />
             </EnableCard>
+            </ProLockedArea>
           )}
 
           {section === "goodbye" && (
+            <ProLockedArea locked={welcomeGoodbyeLocked} plan="PRO" feature="رسالة المغادرة">
             <MessageSection
               icon={<LogOut className="w-[18px] h-[18px]" />}
               accentColor={RED}
@@ -195,9 +202,11 @@ export default function WelcomePage() {
               channels={channelOptions}
               readOnly={readOnly}
             />
+            </ProLockedArea>
           )}
 
           {section === "greet" && (
+            <ProLockedArea locked={welcomeGreetLocked} plan="PRO" feature="الترحيب المؤقت">
             <EnableCard
               icon={<Bell className="w-[18px] h-[18px]" />}
               iconColor={O}
@@ -249,9 +258,11 @@ export default function WelcomePage() {
                 />
               </div>
             </EnableCard>
+            </ProLockedArea>
           )}
 
           {section === "boost" && (
+            <ProLockedArea locked={welcomeBoostLocked} plan="PRO" feature="شكر الداعمين">
             <MessageSection
               icon={<Zap className="w-[18px] h-[18px]" />}
               accentColor={BP}
@@ -310,6 +321,7 @@ export default function WelcomePage() {
                 </div>
               }
             />
+            </ProLockedArea>
           )}
         </>
       )}

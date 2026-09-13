@@ -7,6 +7,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { api } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { PageShell, UpgradeRequiredModal } from "@/components/dashboard";
+import { useFreeLimit } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import TicketOverview from "./TicketOverview";
 import TicketList from "./TicketList";
@@ -73,7 +74,9 @@ export default function TicketSettings() {
   const hasActiveSubscription = subscription?.status === "active";
   const isMaxActive = hasActiveSubscription && subscription?.plan === "max_monthly";
   const isProActive = hasActiveSubscription && subscription?.plan === "monthly";
-  const ticketPanelLimit = isMaxActive ? Infinity : isProActive ? 3 : 1;
+  // Built-in plan ladder (free 1 / PRO 3 / MAX ∞) overlaid by the admin-tunable
+  // premium gate "tickets.panels" (override wins; -1 → unlimited; page freed → ∞).
+  const ticketPanelLimit = useFreeLimit("tickets.panels", isMaxActive ? Infinity : isProActive ? 3 : 1, "tickets");
   const requiredUpgradePlan = isProActive ? "MAX" : "PRO";
   const cardStyle = {
     background: colors.card,

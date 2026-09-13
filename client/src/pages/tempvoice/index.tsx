@@ -12,7 +12,8 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useGuildData } from "@/hooks/useGuildData";
 import { useDirtyState } from "@/hooks/useDirtyState";
-import { PageShell, PageHeader, SaveBar, SubTabs } from "@/components/dashboard";
+import { useGate } from "@/hooks/use-premium-gates";
+import { PageShell, PageHeader, SaveBar, SubTabs, ProLockedArea } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,8 @@ export default function TempVoicePage() {
   const readOnly = !canManage("manage_tempvoice");
   const { toast } = useToast();
   const { isAr, t } = useTranslation();
+  // Custom control panel is admin-gated (dormant in default mode — no fallback lock).
+  const { locked: panelLocked } = useGate("tempvoice", "tempvoice.panel");
 
   const [saving, setSaving] = useState(false);
   const [sendingPanel, setSendingPanel] = useState(false);
@@ -488,6 +491,7 @@ export default function TempVoicePage() {
 
       {/* ================= PANEL TAB ================= */}
       {activeTab === "panel" && (
+        <ProLockedArea locked={panelLocked} plan="PRO" feature="لوحة التحكم المخصصة">
         <div className="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
           {/* Main Interface Embed Editor Column */}
           <div className="space-y-6">
@@ -613,6 +617,7 @@ export default function TempVoicePage() {
             </div>
           </div>
         </div>
+        </ProLockedArea>
       )}
 
       {/* ================= MODAL 1: Create Temp Voice Channel ================= */}

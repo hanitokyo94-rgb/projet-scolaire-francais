@@ -4,6 +4,7 @@ import { requireDashboardPermission } from "../middleware/require-dashboard-perm
 import { repos } from "../../shared/repos/registry.js";
 import { auditGuildAction } from "../lib/audit.js";
 import { resolveGuildPlan, isFeatureAllowed } from "../../shared/entitlements.js";
+import { PremiumGatesService } from "../services/premium-gates.service.js";
 
 export function registerProtectionRoutes(app: Express): void {
   app.get("/api/protection/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
@@ -19,9 +20,11 @@ export function registerProtectionRoutes(app: Express): void {
       const { guildId, settings } = req.body;
       if (!guildId) return res.status(400).json({ error: "Missing guildId" });
 
-      // Phase 4: gate advanced protection on the plan's advancedProtection entitlement (dark-launched)
+      // Phase 4: gate advanced protection on the plan's advancedProtection entitlement (dark-launched).
+      // Admin premium-gates override (page freed) beats the plan entitlement.
       const plan = await resolveGuildPlan(guildId);
-      const allowed = await isFeatureAllowed(plan, "advancedProtection");
+      const allowed = (await isFeatureAllowed(plan, "advancedProtection"))
+        || (await PremiumGatesService.isFreed("protection"));
       if (!allowed) {
         return res.status(403).json({
           error: "FEATURE_NOT_AVAILABLE",

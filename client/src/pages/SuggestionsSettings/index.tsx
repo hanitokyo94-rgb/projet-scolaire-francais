@@ -9,7 +9,7 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { PageShell, PageHeader, SectionCard, SaveBar, ProLockedArea, ProLockedTitle } from "@/components/dashboard";
+import { PageShell, PageHeader, SectionCard, SaveBar, ProLockedArea, ProLockedTitle, ProLockedControl } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
@@ -580,6 +580,9 @@ function PermissionsCard({
 
 function FeaturesCard({ config, set, readOnly, t }: CardCtx) {
   const f = config.features;
+  // Admin-overridable gates (dormant while mode === "default").
+  const { locked: anonymousLocked } = useGate("suggestions", "suggestions.anonymous", false);
+  const { locked: threadsLocked } = useGate("suggestions", "suggestions.threads", false);
   return (
     <SectionCard
       title={t.features.title}
@@ -594,13 +597,15 @@ function FeaturesCard({ config, set, readOnly, t }: CardCtx) {
         onChange={(v) => set((c) => ({ ...c, features: { ...c.features, review: v } }))}
         disabled={readOnly}
       />
-      <ToggleRow
-        label={t.features.anonymous}
-        hint={t.features.anonymousHint}
-        checked={f.anonymous}
-        onChange={(v) => set((c) => ({ ...c, features: { ...c.features, anonymous: v } }))}
-        disabled={readOnly}
-      />
+      <ProLockedControl locked={anonymousLocked} feature="الاقتراحات المجهولة">
+        <ToggleRow
+          label={t.features.anonymous}
+          hint={t.features.anonymousHint}
+          checked={f.anonymous}
+          onChange={(v) => set((c) => ({ ...c, features: { ...c.features, anonymous: v } }))}
+          disabled={readOnly}
+        />
+      </ProLockedControl>
       <ToggleRow
         label={t.features.images}
         hint={t.features.imagesHint}
@@ -608,13 +613,15 @@ function FeaturesCard({ config, set, readOnly, t }: CardCtx) {
         onChange={(v) => set((c) => ({ ...c, features: { ...c.features, images: v } }))}
         disabled={readOnly}
       />
-      <ToggleRow
-        label={t.features.threads}
-        hint={t.features.threadsHint}
-        checked={f.threads}
-        onChange={(v) => set((c) => ({ ...c, features: { ...c.features, threads: v } }))}
-        disabled={readOnly}
-      />
+      <ProLockedControl locked={threadsLocked} feature="مناقشة بالثريدات">
+        <ToggleRow
+          label={t.features.threads}
+          hint={t.features.threadsHint}
+          checked={f.threads}
+          onChange={(v) => set((c) => ({ ...c, features: { ...c.features, threads: v } }))}
+          disabled={readOnly}
+        />
+      </ProLockedControl>
       <ToggleRow
         label={t.features.dmUpdates}
         hint={t.features.dmUpdatesHint}
@@ -809,6 +816,8 @@ function NotificationsCard({ config, set, readOnly, t }: CardCtx) {
 
 function TemplatesCard({ config, set, readOnly, t, isAr }: CardCtx) {
   const { colors, isDark } = useAppTheme();
+  // Admin-overridable gate (dormant while mode === "default").
+  const { locked } = useGate("suggestions", "suggestions.templates", false);
   const [status, setStatus] = useState<SuggestionStatus>("pending");
 
   const statusOptions = useMemo<SelectOption[]>(
@@ -834,11 +843,14 @@ function TemplatesCard({ config, set, readOnly, t, isAr }: CardCtx) {
 
   return (
     <SectionCard
-      title={t.templates.title}
+      title={
+        <ProLockedTitle locked={locked} feature="قوالب الحالات" title={t.templates.title} />
+      }
       description={t.templates.desc}
       icon={<NucleoIcon name="pen" size={20} />}
       iconColor={CARD_ICON_COLOR}
     >
+      <ProLockedArea locked={locked} feature="قوالب الحالات">
       <div className="space-y-5">
         <div className="max-w-xs">
           <FieldShell label={t.templates.statusLabel}>
@@ -897,6 +909,7 @@ function TemplatesCard({ config, set, readOnly, t, isAr }: CardCtx) {
           </div>
         </div>
       </div>
+      </ProLockedArea>
     </SectionCard>
   );
 }

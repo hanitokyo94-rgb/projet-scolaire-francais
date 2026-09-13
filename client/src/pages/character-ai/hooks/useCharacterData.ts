@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { api } from "@/lib/api";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { useToast } from "@/hooks/use-toast";
+import { useGate } from "@/hooks/use-premium-gates";
 
 export function useCharacterData(guildId: string | undefined, readOnly: boolean, isAr: boolean) {
   const { toast } = useToast();
@@ -35,6 +36,10 @@ export function useCharacterData(guildId: string | undefined, readOnly: boolean,
   const { dirty, commit: commitDirty } = useDirtyState(current, initial);
 
   const isMaxSub = !!subscription && subscription.status === "active" && subscription.plan === "max_monthly";
+  // MAX gate overlaid by the admin premium-gates override: when the global
+  // admin frees the page, it opens for everyone (server enforces the same).
+  const { locked: charaiLocked } = useGate("characterai", "characterai.page", !isMaxSub);
+  const pageOpen = !charaiLocked;
 
   useEffect(() => {
     const fetchSub = async () => {
@@ -47,10 +52,10 @@ export function useCharacterData(guildId: string | undefined, readOnly: boolean,
     fetchSub();
   }, [guildId]);
 
-  useEffect(() => { if (accessChecked && !isMaxSub) setShowProModal(true); }, [accessChecked, isMaxSub]);
+  useEffect(() => { if (accessChecked && charaiLocked) setShowProModal(true); }, [accessChecked, charaiLocked]);
 
   useEffect(() => {
-    if (!isMaxSub || !guildId) return;
+    if (!pageOpen || !guildId) return;
     setIsLoading(true);
 
     Promise.all([
@@ -83,10 +88,10 @@ export function useCharacterData(guildId: string | undefined, readOnly: boolean,
       setStats(s);
       setChannels((chRes.data || []).filter((ch: any) => Number(ch.type) === 0 || Number(ch.type) === 5 || ch.type === "text"));
     }).catch(() => {}).finally(() => setIsLoading(false));
-  }, [guildId, isMaxSub]);
+  }, [guildId, pageOpen]);
 
   const handleSave = async () => {
-    if (!guildId || !isMaxSub || readOnly) return;
+    if (!guildId || !pageOpen || readOnly) return;
     setIsSaving(true);
     try {
       await api.post(`/character/${guildId}`, current);
@@ -115,6 +120,6 @@ export function useCharacterData(guildId: string | undefined, readOnly: boolean,
     name, setName, personality, setPersonality, customPrompt, setCustomPrompt,
     chatModel, setChatModel, imageModel, setImageModel, features, setFeatures,
     selectedChannels, setSelectedChannels,
-    isSaving, isLoading, isMaxSub, dirty, handleSave, reset
+    isSaving, isLoading, isMaxSub, pageOpen, dirty, handleSave, reset
   };
 }

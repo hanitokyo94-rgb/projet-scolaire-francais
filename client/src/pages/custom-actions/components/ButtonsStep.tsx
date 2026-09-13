@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/select";
 import { CustomActionConfig } from "../types";
 import { BUTTON_STYLES, ACTION_TYPES, mkButton } from "../constants";
+import { ProLockedControl } from "@/components/dashboard";
+import { useGate } from "@/hooks/use-premium-gates";
 import React from "react";
 export function ButtonsStep({
   config,
@@ -43,6 +45,8 @@ export function ButtonsStep({
     background: colors.card,
     border: `1px solid ${colors.border}`,
   };
+  // Admin-overridable gate (dormant while mode === "default").
+  const { locked: roleActionsLocked } = useGate("custom-actions", "custom-actions.roleActions", false);
   const subColor = { color: colors.sub };
   const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
   return (
@@ -286,8 +290,12 @@ export function ButtonsStep({
                     <div className="grid grid-cols-2 gap-2">
                       {" "}
                       {ACTION_TYPES.map((a) => (
-                        <button
+                        <ProLockedControl
                           key={a.id}
+                          locked={["give_role", "remove_role", "toggle_role"].includes(a.id) && roleActionsLocked}
+                          feature="أكشنات إعطاء الرتب"
+                        >
+                        <button
                           onClick={() =>
                             setConfig({
                               ...config,
@@ -318,6 +326,7 @@ export function ButtonsStep({
                           {" "}
                           {a.icon} {isAr ? a.labelAr : a.labelEn}{" "}
                         </button>
+                        </ProLockedControl>
                       ))}{" "}
                     </div>{" "}
                   </div>{" "}

@@ -4,6 +4,8 @@ import { Bot, Clock, Hash, MessageSquare, Play, Save, Zap } from "@/components/u
 import { Switch } from "@/components/ui/switch";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Card, Hdr, Inp, TA } from "../../Welcome/components/UI";
+import { ProLockedArea, ProLockedControl } from "@/components/dashboard";
+import { useGate } from "@/hooks/use-premium-gates";
 import type { AppColors } from "@/lib/use-app-theme";
 import type { Task, Schedule, Kind, Preset } from "../types";
 import { COMMON_ACTIONS } from "../constants";
@@ -43,6 +45,9 @@ export function TaskEditor({
     color: colors.text,
   };
   const preset = taskObj.schedule.preset || "daily";
+  // Admin-overridable gates (dormant while mode === "default").
+  const { locked: agentTasksLocked } = useGate("scheduler", "scheduler.agentTasks", false);
+  const { locked: cronLocked } = useGate("scheduler", "scheduler.cron", false);
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
@@ -93,8 +98,13 @@ export function TaskEditor({
               >
                 {" "}
                 {(["action", "agent"] as Kind[]).map((k) => (
-                  <button
+                  <ProLockedControl
                     key={k}
+                    locked={k === "agent" && agentTasksLocked}
+                    feature="مهام الوكيل الذكي"
+                    className="gap-2 flex-1"
+                  >
+                  <button
                     onClick={() => upd({ kind: k })}
                     className="flex-1 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-[10px]"
                     style={{
@@ -113,6 +123,7 @@ export function TaskEditor({
                       ? t("ready_action")
                       : t("agent_command")}{" "}
                   </button>
+                  </ProLockedControl>
                 ))}{" "}
               </div>{" "}
             </div>{" "}
@@ -134,24 +145,26 @@ export function TaskEditor({
             </div>{" "}
             {/* time / weekday / cron based on preset */}{" "}
             {preset === "custom" ? (
-              <div>
-                {" "}
-                <label className={labelCls}>
-                  {t("cron_expression_5_fields")}
-                </label>{" "}
-                <Inp
-                  value={taskObj.schedule.cron || ""}
-                  placeholder="0 21 * * *"
-                  style={inpStyle}
-                  onChange={(e: any) => updSched({ cron: e.target.value })}
-                />{" "}
-                <p
-                  className="text-[10px] mt-1.5 font-mono"
-                  style={{ color: colors.sub }}
-                >
-                  minute hour day month weekday
-                </p>{" "}
-              </div>
+              <ProLockedArea locked={cronLocked} feature="كرون مخصص">
+                <div>
+                  {" "}
+                  <label className={labelCls}>
+                    {t("cron_expression_5_fields")}
+                  </label>{" "}
+                  <Inp
+                    value={taskObj.schedule.cron || ""}
+                    placeholder="0 21 * * *"
+                    style={inpStyle}
+                    onChange={(e: any) => updSched({ cron: e.target.value })}
+                  />{" "}
+                  <p
+                    className="text-[10px] mt-1.5 font-mono"
+                    style={{ color: colors.sub }}
+                  >
+                    minute hour day month weekday
+                  </p>{" "}
+                </div>
+              </ProLockedArea>
             ) : preset === "hourly" ? (
               <div>
                 {" "}

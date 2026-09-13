@@ -5,6 +5,7 @@ import { repos } from "../../shared/repos/registry.js";
 import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
 import { auditGuildAction } from "../lib/audit.js";
 import { resolveGuildPlan, isFeatureAllowed } from "../../shared/entitlements.js";
+import { PremiumGatesService } from "../services/premium-gates.service.js";
 
 export function registerCharacterRoutes(app: Express): void {
   function buildDays(stats: any, n: number) {
@@ -48,9 +49,11 @@ export function registerCharacterRoutes(app: Express): void {
       const { guildId } = req.params;
       const { name, personality, customPrompt, chatModel, imageModel, features, channels } = req.body;
 
-      // Gate AI Character Persona on the plan's aiCharacters entitlement (MAX only per NEW_PRICING_SYSTEM.md)
+      // Gate AI Character Persona on the plan's aiCharacters entitlement (MAX only per NEW_PRICING_SYSTEM.md).
+      // Admin premium-gates override (page/feature freed) beats the plan entitlement.
       const plan = await resolveGuildPlan(guildId);
-      const allowed = await isFeatureAllowed(plan, "aiCharacters");
+      const allowed = (await isFeatureAllowed(plan, "aiCharacters"))
+        || (await PremiumGatesService.isFreed("characterai", "characterai.page"));
       if (!allowed) {
         return res.status(403).json({
           error: "FEATURE_NOT_AVAILABLE",

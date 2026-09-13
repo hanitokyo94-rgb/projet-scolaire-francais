@@ -123,6 +123,8 @@ export default function CommandManagePage() {
   const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
   // Custom per-command cooldown is Premium only; the global default stays free.
   const { locked: cooldownLocked } = useGate("commands", "commands.cooldown", !planLoading && !hasProAccess);
+  // Auto-delete section — admin-overridable gate (dormant while mode === "default").
+  const { locked: autoDeleteLocked } = useGate("commands", "commands.autoDelete", false);
   const [, navigate] = useLocation();
   const { lang } = useTranslation();
   const isAr = lang === "ar";
@@ -307,7 +309,17 @@ export default function CommandManagePage() {
       </div>
 
       {/* Auto-delete — one long card, three thin-divider rows */}
-      <SectionCard title={t.autoDeleteTitle} description={t.autoDeleteDesc}>
+      <SectionCard
+        title={
+          <ProLockedTitle
+            locked={autoDeleteLocked}
+            feature="الحذف التلقائي للرسائل"
+            title={t.autoDeleteTitle}
+          />
+        }
+        description={t.autoDeleteDesc}
+      >
+        <ProLockedArea locked={autoDeleteLocked} feature="الحذف التلقائي للرسائل">
         <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${colors.border}` }}>
           <ADRow
             label={t.adInvoker}
@@ -353,6 +365,7 @@ export default function CommandManagePage() {
             }
           />
         </div>
+        </ProLockedArea>
       </SectionCard>
 
       {/* creative extras: cooldown + required permission + usage stats */}

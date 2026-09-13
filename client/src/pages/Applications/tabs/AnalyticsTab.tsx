@@ -12,8 +12,9 @@ import { Check } from "lucide-react";
 import { Clock, Inbox, LayoutPanelLeft, Percent, TrendingUp } from "@/components/ui/glass-icons";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
-import { EmptyState, ErrorState, LoadingState } from "@/components/dashboard";
+import { EmptyState, ErrorState, LoadingState, ProLockedArea } from "@/components/dashboard";
 import { useDragScroll } from "@/hooks/use-drag-scroll";
+import { useGate } from "@/hooks/use-premium-gates";
 import { StatTile } from "../components/shared/StatTile";
 import { DataTable, type Column } from "../components/shared/DataTable";
 import { useApplicationsStats } from "../api";
@@ -202,6 +203,8 @@ function PerPanelTable({ rows }: { rows: PanelStatBreakdown[] }) {
 export function AnalyticsTab({ guildId }: { guildId?: string }) {
   const { t } = useTranslation();
   const { ref: scrollerRef } = useDragScroll();
+  // Advanced analytics are admin-gated (dormant in default mode — no fallback lock).
+  const { locked: analyticsLocked } = useGate("applications", "applications.analytics");
   const { data: stats, isLoading, isError, refetch } = useApplicationsStats(guildId);
 
   if (isLoading) return <LoadingState />;
@@ -212,6 +215,7 @@ export function AnalyticsTab({ guildId }: { guildId?: string }) {
   const hasData = stats.totals.total > 0;
 
   return (
+    <ProLockedArea locked={analyticsLocked} plan="PRO" feature="التحليلات المتقدمة">
     <div className="space-y-4">
       <div ref={scrollerRef} className="overview-stats-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 -mx-1 md:gap-4 select-none cursor-grab active:cursor-grabbing">
         <div className="min-w-[min(78vw,280px)] snap-start md:min-w-[240px]">
@@ -236,5 +240,6 @@ export function AnalyticsTab({ guildId }: { guildId?: string }) {
 
       <PerPanelTable rows={stats.perPanel} />
     </div>
+    </ProLockedArea>
   );
 }

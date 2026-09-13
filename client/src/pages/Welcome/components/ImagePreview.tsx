@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { ImageIcon, Smile, Type } from "@/components/ui/glass-icons";
 import { O, type WS, type DK } from "../constants";
 import { ImageUploader } from "@/components/ui/image-uploader";
+import { ProLockedArea } from "@/components/dashboard";
+import { useGate } from "@/hooks/use-premium-gates";
 
 export default function ImagePreview({
   img,
@@ -24,6 +26,9 @@ export default function ImagePreview({
 }) {
   const isCircle = img.avatarShape !== "square";
   const pr = useRef<HTMLDivElement>(null);
+  // Pro gating: "خلفية البطاقة المخصصة" (custom card background) freezes the
+  // custom-upload section of the background editor; the default template stays free.
+  const { locked: bgCustomLocked } = useGate("welcome", "welcome.image.background");
 
   const isAr = lang === "ar";
   const _ = (ar: string, en: string, fr?: string) => {
@@ -269,6 +274,7 @@ export default function ImagePreview({
               </button>
             </div>
             {!img.useDefault && (
+              <ProLockedArea locked={bgCustomLocked} plan="PRO" feature="خلفية البطاقة المخصصة">
               <div className="space-y-3">
                 <div className="flex rounded-xl overflow-hidden p-0.5 border" style={{ background: "hsl(var(--background))", borderColor: "hsl(var(--card-border))" }}>
                   <button
@@ -317,6 +323,7 @@ export default function ImagePreview({
                   </div>
                 )}
               </div>
+              </ProLockedArea>
             )}
           </div>
         )}

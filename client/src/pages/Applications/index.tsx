@@ -24,6 +24,7 @@ import { SubmissionsTab } from "./tabs/SubmissionsTab";
 import { AnalyticsTab } from "./tabs/AnalyticsTab";
 import { PanelEditorShell } from "./components/panel/PanelEditorShell";
 import { useApplicationsStats } from "./api";
+import { useFreeLimit } from "@/hooks/use-premium-gates";
 import {
   APPLICATIONS_CHANNEL_TYPES,
   APPLICATIONS_TABS,
@@ -165,6 +166,12 @@ export default function ApplicationsPage() {
 
   const currentPlan = String(stats?.plan || "free").toLowerCase();
   const requiredPlan = currentPlan === "monthly" || currentPlan === "pro" ? "MAX" : "PRO";
+  // Plan-driven limits overlaid by admin-tunable premium gates: an override
+  // wins (or lifts) the plan value; -1 / page-freed → unlimited (null).
+  const gatePanelLimit = useFreeLimit("applications.panels", stats?.panelLimit ?? -1, "applications");
+  const gateButtonLimit = useFreeLimit("applications.buttons", stats?.buttonLimit ?? -1, "applications");
+  const panelLimit = gatePanelLimit === Number.POSITIVE_INFINITY ? null : gatePanelLimit;
+  const buttonLimit = gateButtonLimit === Number.POSITIVE_INFINITY ? null : gateButtonLimit;
   const showUpgrade = (feature: string, plan: "PRO" | "MAX" = requiredPlan) =>
     setUpgradeRequest({ feature, plan });
 
@@ -216,8 +223,7 @@ export default function ApplicationsPage() {
 
   const handleAddButton = useCallback(() => {
     if (!selectedPanel) return;
-    const buttonLimit = stats?.buttonLimit;
-    if (buttonLimit !== null && buttonLimit !== undefined && selectedPanel.buttons.length >= buttonLimit) {
+    if (buttonLimit !== null && selectedPanel.buttons.length >= buttonLimit) {
       showUpgrade(isAr ? "إضافة أزرار أكثر إلى لوحة التقديم" : "Adding more buttons to this application panel");
       return;
     }
@@ -227,7 +233,7 @@ export default function ApplicationsPage() {
     const created = newButton({ label: t("apply") });
     setButtons((buttons) => [...buttons, created]);
     goTo({ ptab: "buttons", btn: created.id });
-  }, [selectedPanel, stats?.buttonLimit, setButtons, goTo, t, isAr, requiredPlan]);
+  }, [selectedPanel, buttonLimit, setButtons, goTo, t, isAr, requiredPlan]);
 
   const handleDeleteButton = useCallback(
     (buttonId: string) => {
@@ -256,7 +262,7 @@ export default function ApplicationsPage() {
   const addPanel = useCallback(
     (panel: Panel) => {
       if (readOnly) return;
-      if (stats?.panelLimit !== null && stats?.panelLimit !== undefined && panels.length >= stats.panelLimit) {
+      if (panelLimit !== null && panels.length >= panelLimit) {
         showUpgrade(isAr ? "إنشاء لوحات تقديم إضافية" : "Creating additional application panels");
         return;
       }
@@ -264,7 +270,7 @@ export default function ApplicationsPage() {
       // Open the new panel straight away — it needs a channel before it does anything.
       goTo({ tab: "panels", panel: panel.id });
     },
-    [readOnly, setConfig, goTo, stats?.panelLimit, panels.length, isAr, requiredPlan],
+    [readOnly, setConfig, goTo, panelLimit, panels.length, isAr, requiredPlan],
   );
 
   const handleCreateBlank = useCallback(() => {
@@ -291,7 +297,7 @@ export default function ApplicationsPage() {
   const handleDuplicate = useCallback(
     (panelId: string) => {
       if (readOnly) return;
-      if (stats?.panelLimit !== null && stats?.panelLimit !== undefined && panels.length >= stats.panelLimit) {
+      if (panelLimit !== null && panels.length >= panelLimit) {
         showUpgrade(isAr ? "إنشاء لوحات تقديم إضافية" : "Creating additional application panels");
         return;
       }
@@ -318,7 +324,7 @@ export default function ApplicationsPage() {
         return { ...prev, panels: [...prev.panels, clone] };
       });
     },
-    [readOnly, setConfig, t, stats?.panelLimit, panels.length, isAr, requiredPlan],
+    [readOnly, setConfig, t, panelLimit, panels.length, isAr, requiredPlan],
   );
 
   const handleDelete = useCallback(
@@ -433,7 +439,7 @@ export default function ApplicationsPage() {
           onAddButton={handleAddButton}
           onDeleteButton={handleDeleteButton}
           onReorderButton={handleReorderButton}
-          buttonLimit={stats?.buttonLimit ?? null}
+          buttonLimit={buttonLimit}
           onBack={() => goTo({ panel: null })}
           onDelete={() => handleDelete(selectedPanel.id)}
           onSendPanel={handleSendPanel}

@@ -29,7 +29,9 @@ import {
   SettingRow,
   SaveBar,
   TagMultiSelect,
+  ProLockedArea,
 } from "@/components/dashboard";
+import { useGate } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { DataTransferModal } from "@/components/billing/DataTransferModal";
 import { DataDeletionModal } from "@/components/billing/DataDeletionModal";
@@ -111,6 +113,10 @@ export default function ServerSetup() {
   const loadingSub = subQuery.isPending;
   const hasSub = !!subscription && subscription.status === "active";
   const subLevel = subLevelOf(subscription);
+  // Model tier + data transfer are admin-gated (dormant in default mode —
+  // the bespoke plan gating below is untouched).
+  const { locked: modelTierLocked } = useGate("server-setup", "serversetup.modelTier");
+  const { locked: dataTransferLocked } = useGate("server-setup", "serversetup.dataTransfer");
 
   const tiersQuery = useQuery<any>({
     queryKey: ["/api/billing/model-tiers"],
@@ -364,6 +370,7 @@ export default function ServerSetup() {
       </div>
 
       {/* Model Tier (Intelligence Level) Selection */}
+      <ProLockedArea locked={modelTierLocked} plan="PRO" feature="مستوى الذكاء المتقدم">
       <SectionCard
         title={tLocal.tier}
         description={tLocal.tierDesc}
@@ -429,6 +436,7 @@ export default function ServerSetup() {
           </p>
         </div>
       </SectionCard>
+      </ProLockedArea>
       <SectionCard
         title={tLocal.response}
         description={tLocal.responseDesc}
@@ -605,6 +613,7 @@ export default function ServerSetup() {
         </div>{" "}
       </SectionCard>{" "}
       {/* Server Data: transfer + deletion */}
+      <ProLockedArea locked={dataTransferLocked} plan="PRO" feature="نقل بيانات السيرفر">
       <SectionCard
         className="relative overflow-hidden"
       >
@@ -633,6 +642,7 @@ export default function ServerSetup() {
           </button>
         </div>
       </SectionCard>
+      </ProLockedArea>
 
       <SectionCard
         className="relative overflow-hidden"

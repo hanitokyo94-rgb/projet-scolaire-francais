@@ -290,6 +290,7 @@ export default function ColorRolesPage() {
   const { locked: onJoinLocked } = useGate("colors", "colors.onJoin", premiumLocked);
   const { locked: paletteLocked } = useGate("colors", "colors.palette", premiumLocked);
   const { locked: cleanupLocked } = useGate("colors", "colors.cleanup", premiumLocked);
+  const { locked: imageLocked } = useGate("colors", "colors.image");
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [tab, setTab] = useState<"colors" | "image">("colors");
@@ -784,6 +785,7 @@ export default function ColorRolesPage() {
       ) : (
         /* ── Image tab ── */
         <div className="space-y-6">
+          <ProLockedArea locked={imageLocked} plan="PRO" feature="اللوحة المصورة">
           <SectionCard title={t.image.title} description={t.image.desc}>
             <div className="space-y-5">
               <FieldShell label={t.image.colorsTitle} hint={t.image.colorsTitleHint}>
@@ -830,6 +832,7 @@ export default function ColorRolesPage() {
               <PanelPreview t={t} config={config} colors={colors} isDark={isDark} imageMode />
             </div>
           </SectionCard>
+          </ProLockedArea>
         </div>
       )}
 

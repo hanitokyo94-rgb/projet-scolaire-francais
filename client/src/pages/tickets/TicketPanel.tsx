@@ -70,6 +70,10 @@ export default function TicketPanel({
   // Pro gating: emoji/button customization is Pro-only (golden drox lock).
   const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
   const { locked: customizationLocked } = useGate("tickets", "tickets.customization", !planLoading && !hasProAccess);
+  // Admin-controlled gates (dormant in default mode — no fallback lock).
+  const { locked: pointsLocked } = useGate("tickets", "tickets.points");
+  const { locked: feedbackLocked } = useGate("tickets", "tickets.feedback");
+  const { locked: supportHoursLocked } = useGate("tickets", "tickets.supportHours");
 
   const DRAFT_KEY = `ticket_draft_${guildId}`;
 
@@ -580,6 +584,7 @@ export default function TicketPanel({
                   </div>
 
                   {/* ─── Support Hours ─── */}
+                  <ProLockedArea locked={supportHoursLocked} plan="PRO" feature="ساعات الدعم">
                   <div className="rounded-2xl overflow-hidden transition-all" style={cardStyle}>
                     <div className="p-5 flex items-center justify-between cursor-pointer" onClick={() => setShowSupportHours(!showSupportHours)}>
                       <div className="flex items-center gap-3">
@@ -666,6 +671,7 @@ export default function TicketPanel({
                       </div>
                     )}
                   </div>
+                  </ProLockedArea>
                 </>
               )}
 
@@ -1154,6 +1160,7 @@ export default function TicketPanel({
               {/* ── STEP 4: Points System ── */}
               {step === 4 && (
                 <div className="space-y-4">
+                  <ProLockedArea locked={pointsLocked} plan="PRO" feature="نظام نقاط الدعم">
                   <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
                     <div className="flex items-center justify-between">
                       <Switch
@@ -1228,6 +1235,7 @@ export default function TicketPanel({
                       </>
                     )}
                   </div>
+                  </ProLockedArea>
                 </div>
               )}
 
@@ -1342,6 +1350,7 @@ export default function TicketPanel({
                   )}
 
                   {/* Feedback Channel */}
+                  <ProLockedArea locked={feedbackLocked} plan="PRO" feature="قناة التقييم">
                   <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
                     <div className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
                       <Star className="w-4 h-4" style={subColor} />
@@ -1366,8 +1375,10 @@ export default function TicketPanel({
                       <p className="text-xs" style={{ color: "#4ade80" }}>✓ {isAr ? "سيتم إرسال التقييمات مع زر رابط حساب الإداري ومنشن صاحب التذكرة" : "Ratings will be sent with staff profile link & ticket owner mention"}</p>
                     )}
                   </div>
+                  </ProLockedArea>
 
                   {/* Feedback Modal toggle */}
+                  <ProLockedArea locked={feedbackLocked} plan="PRO" feature="قناة التقييم">
                   <div className="flex items-center justify-between p-5 rounded-2xl transition-all" style={cardStyle}>
                     <Switch checked={config.requireRatingFeedback || false} onCheckedChange={(c) => setConfig({ ...config, requireRatingFeedback: c })} />
                     <div className={`flex items-center gap-3 ${isAr ? "" : "flex-row-reverse"}`}>
@@ -1378,8 +1389,10 @@ export default function TicketPanel({
                       <MessageSquare className="w-4 h-4" style={subColor} />
                     </div>
                   </div>
+                  </ProLockedArea>
 
                   {/* Rating Reactions */}
+                  <ProLockedArea locked={feedbackLocked} plan="PRO" feature="قناة التقييم">
                   <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
                     <div className={`flex items-center gap-3 ${isAr ? "flex-row-reverse" : ""}`}>
                       <Star className="w-4 h-4" style={subColor} />
@@ -1401,6 +1414,7 @@ export default function TicketPanel({
                       ))}
                     </div>
                   </div>
+                  </ProLockedArea>
 
                   {/* Rating Emoji Picker */}
                   {ratingEmojiPicker !== null && (

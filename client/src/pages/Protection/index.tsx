@@ -28,6 +28,10 @@ import { ProtectionRule } from "./components/ProtectionRule";
 import { WhitelistSection } from "./components/WhitelistSection";
 import { AutoRestoreSection } from "./components/AutoRestoreSection";
 import { LogChannelSection } from "./components/LogChannelSection";
+
+// Anti-nuke guards (channel/role create+delete) share ONE gate id.
+const ANTI_NUKE_IDS = ["antiChannelCreate", "antiChannelDelete", "antiRoleDelete"];
+
 export default function Protection() {
   const { isDark, colors } = useAppTheme();
   const { t } = useTranslation();
@@ -38,6 +42,9 @@ export default function Protection() {
   const premiumLocked = !protectionPlanLoading && !protectionPro;
   const { locked: aiNsfwFreed } = useGate("protection", "protection.aiNsfw", false);
   const { locked: autoRestoreFreed } = useGate("protection", "protection.autoRestore", false);
+  // Admin-overridable gates (dormant while mode === "default").
+  const { locked: antiRaidLocked } = useGate("protection", "protection.antiRaid", false);
+  const { locked: antiNukeLocked } = useGate("protection", "protection.antiNuke", false);
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
@@ -264,12 +271,23 @@ export default function Protection() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {" "}
             {RULES.map((rule) => {
-              const ruleLocked = !aiNsfwFreed && premiumLocked && rule.id === "antiNSFW";
+              const ruleLocked =
+                (!aiNsfwFreed && premiumLocked && rule.id === "antiNSFW") ||
+                (rule.id === "antiRaid" && antiRaidLocked) ||
+                (ANTI_NUKE_IDS.includes(rule.id) && antiNukeLocked);
+              const ruleFeature =
+                rule.id === "antiNSFW"
+                  ? `${rule.title} — AI`
+                  : rule.id === "antiRaid"
+                    ? "الحماية من الغزو"
+                    : ANTI_NUKE_IDS.includes(rule.id)
+                      ? "حماية القنوات والرتب"
+                      : rule.title;
               return (
                 <ProLockedArea
                   key={rule.id}
                   locked={ruleLocked}
-                  feature={`${rule.title} — AI`}
+                  feature={ruleFeature}
                 >
                   <ProtectionRule
                     ruleId={rule.id}

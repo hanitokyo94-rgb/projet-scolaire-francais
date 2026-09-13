@@ -15,6 +15,7 @@ import {
   SettingRow,
   SaveBar,
   GoldenDroxBadge,
+  ProLockedControl,
 } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
@@ -64,6 +65,8 @@ export default function AutoRolePage() {
   // Free plan: 1 invite-based role rule; PRO/MAX unlimited.
   const freeInviteRules = useFreeLimit("autorole.inviteRules", 1, "autorole");
   const atInviteLimit = !planLoading && !hasProAccess && cfg.inviteRoles.length >= freeInviteRules;
+  // Pro gating: "استعادة الأدوار عند العودة" (restore roles on rejoin) — admin override only.
+  const { locked: restoreLocked } = useGate("autorole", "autorole.restore");
   const allRoles = useMemo<Role[]>(
     () => [...roles].sort((a, b) => b.color - a.color),
     [roles],
@@ -156,11 +159,13 @@ export default function AutoRolePage() {
           hint={t("members_rejoining_get_their")}
         >
           {" "}
+          <ProLockedControl locked={restoreLocked} plan="PRO" feature="استعادة الأدوار عند العودة">
           <Switch
             checked={cfg.restoreRoles}
             onCheckedChange={(v) => setCfg((c) => ({ ...c, restoreRoles: v }))}
             disabled={readOnly}
           />{" "}
+          </ProLockedControl>
         </SettingRow>{" "}
       </SectionCard>{" "}
       <SectionCard

@@ -14,6 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ACTION_TYPES } from "../constants";
+import { ProLockedControl } from "@/components/dashboard";
+import { useGate } from "@/hooks/use-premium-gates";
 import React from "react";
 export function SelectOption({
   opt,
@@ -31,6 +33,8 @@ export function SelectOption({
 }: any) {
   const subColor = { color: colors.sub };
   const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`;
+  // Admin-overridable gate (dormant while mode === "default").
+  const { locked: roleActionsLocked } = useGate("custom-actions", "custom-actions.roleActions", false);
   return (
     <div
       className="rounded-xl overflow-hidden"
@@ -132,8 +136,12 @@ export function SelectOption({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
               {" "}
               {ACTION_TYPES.map((a) => (
-                <button
+                <ProLockedControl
                   key={a.id}
+                  locked={["give_role", "remove_role", "toggle_role"].includes(a.id) && roleActionsLocked}
+                  feature="أكشنات إعطاء الرتب"
+                >
+                <button
                   onClick={() => onUpdate({ actionType: a.id })}
                   className="h-8 rounded-lg text-[10px] font-semibold flex items-center justify-center gap-1.5 transition-all"
                   style={
@@ -155,6 +163,7 @@ export function SelectOption({
                   {" "}
                   {a.icon} {isAr ? a.labelAr : a.labelEn}{" "}
                 </button>
+                </ProLockedControl>
               ))}{" "}
             </div>{" "}
           </div>{" "}

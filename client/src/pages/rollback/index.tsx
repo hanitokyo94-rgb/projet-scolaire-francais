@@ -16,7 +16,8 @@ import { Plus } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { FileJson, History, Layout, RotateCcw, ShieldCheck, Smile, UserCheck } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
-import { EmptyState } from "@/components/dashboard";
+import { EmptyState, ProLockedControl } from "@/components/dashboard";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { SkeletonListPage, doneLoading } from "@/components/ui/skeleton";
 import { getT, type RestoreOptions } from "./constants";
 import { RestoreDialog } from "./components/RestoreDialog";
@@ -29,7 +30,14 @@ export default function RollbackServer() {
   const { toast } = useToast();
   const t = getT(lang);
   const isAr = lang === "ar";
+  // Restore / import are admin-gated (dormant in default mode — no fallback lock).
+  const { locked: restoreLocked } = useGate("rollback", "rollback.restore");
+  const { locked: importLocked } = useGate("rollback", "rollback.import");
+  // Built-in cap of 3 backups overlaid by the admin-tunable premium gate
+  // "rollback.backups" (override wins; -1 → unlimited; page freed → ∞).
+  const backupLimit = useFreeLimit("rollback.backups", 3, "rollback");
   const [backups, setBackups] = useState<any[]>([]);
+  const backupCapReached = backups.length >= backupLimit;
   const [initialLoading, setInitialLoading] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedBackup, setSelectedBackup] = useState<any | null>(null);
@@ -121,7 +129,7 @@ export default function RollbackServer() {
       );
   }, [guildId]);
   const handleCreateBackup = async () => {
-    if (backups.length >= 3) {
+    if (backupCapReached) {
       toast({
         variant: "destructive",
         title: lang === "ar" ? "تنبيه" : "Warning",
@@ -206,7 +214,7 @@ export default function RollbackServer() {
           {" "}
           <Button
             onClick={handleCreateBackup}
-            disabled={isLoading || backups.length >= 3}
+            disabled={isLoading || backupCapReached}
             className="rounded-full bg-white text-black hover:bg-white/90 h-10 px-5 gap-2 text-sm font-semibold"
           >
             {" "}
@@ -219,6 +227,7 @@ export default function RollbackServer() {
           </Button>{" "}
           <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
             {" "}
+            <ProLockedControl locked={importLocked} plan="PRO" feature="استيراد نسخة">
             <Button
               variant="outline"
               onClick={() => setShowImportDialog(true)}
@@ -229,6 +238,7 @@ export default function RollbackServer() {
               <FileJson className="w-4 h-4" />{" "}
               {isAr ? "استيراد" : "Import"}{" "}
             </Button>{" "}
+            </ProLockedControl>
             <DialogContent
               className="rounded-3xl"
               style={{
@@ -349,6 +359,7 @@ export default function RollbackServer() {
                       {" "}
                       <FileJson className="w-3.5 h-3.5" />{" "}
                     </Button>{" "}
+                    <ProLockedControl locked={restoreLocked} plan="PRO" feature="استعادة السيرفر">
                     <Button
                       onClick={() => {
                         setSelectedBackup(backup);
@@ -366,6 +377,7 @@ export default function RollbackServer() {
                       {" "}
                       <RotateCcw className="w-3 h-3" /> {t.restore}{" "}
                     </Button>{" "}
+                    </ProLockedControl>
                   </div>{" "}
                   <div className="text-right">
                     {" "}

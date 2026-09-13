@@ -46,6 +46,7 @@ export default function CharacterAI() {
     isSaving,
     isLoading,
     isMaxSub,
+    pageOpen,
     dirty,
     handleSave,
     reset,
@@ -53,14 +54,14 @@ export default function CharacterAI() {
   // MAX gate — the page NEVER opens for non-MAX users: bounce back to the
   // overview and float the "Please upgrade" frame above the current screen.
   useEffect(() => {
-    if (accessChecked && !isMaxSub && guildId) {
+    if (accessChecked && !pageOpen && guildId) {
       openUpgradeGate({
         plan: "MAX",
         feature: isAr ? "شخصية الذكاء الاصطناعي" : "AI Character",
       });
       navigate(`/dashboard/${guildId}/overview`);
     }
-  }, [accessChecked, isMaxSub, guildId, isAr, navigate]);
+  }, [accessChecked, pageOpen, guildId, isAr, navigate]);
   const [activeTab, setActiveTab] = useState<
     "overview" | "personality" | "model" | "features" | "channels"
   >("overview");
@@ -81,7 +82,7 @@ export default function CharacterAI() {
     { id: "channels", label: isAr ? "القنوات" : "Channels" },
   ] as const;
   if (loadingSub) return <PageShell loading />;
-  if (!isMaxSub) return null; // gated — effect already bounced back with the upgrade frame
+  if (!pageOpen) return null; // gated — effect already bounced back with the upgrade frame
   return (
     <PageShell>
       {" "}
