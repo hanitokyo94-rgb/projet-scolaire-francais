@@ -11,6 +11,7 @@ import { useDirtyState } from "@/hooks/useDirtyState";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { PageShell, PageHeader, SectionCard, SaveBar, ProLockedArea, ProLockedTitle } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { Switch } from "@/components/ui/switch";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
@@ -719,7 +720,7 @@ function LimitsCard({ config, set, readOnly, t }: CardCtx) {
 
 function ColorsCard({ config, set, readOnly, t }: CardCtx) {
   const { hasProAccess, loading: planLoading } = useGuildPlan();
-  const locked = !planLoading && !hasProAccess;
+  const { locked } = useGate("suggestions", "suggestions.statusColors", !planLoading && !hasProAccess);
   return (
     <SectionCard
       title={
@@ -905,7 +906,7 @@ function TemplatesCard({ config, set, readOnly, t, isAr }: CardCtx) {
 function AutoActionsCard({ config, set, readOnly, t }: CardCtx) {
   const a = config.autoActions;
   const { hasProAccess, loading: planLoading } = useGuildPlan();
-  const locked = !planLoading && !hasProAccess;
+  const { locked } = useGate("suggestions", "suggestions.autoActions", !planLoading && !hasProAccess);
   return (
     <SectionCard
       title={

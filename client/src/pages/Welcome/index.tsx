@@ -13,6 +13,7 @@ import { X } from "lucide-react";
 import { Bell, Clock, Hash, ImageIcon, LogOut, Smile, Sparkles, UserPlus, Zap } from "@/components/ui/glass-icons";
 import { PageShell, PageHeader, SectionCard, SettingRow, SubTabs, SaveBar, ProLockedArea } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
@@ -35,7 +36,7 @@ export default function WelcomePage() {
   const readOnly = !canManage("manage_welcome");
   // Pro gating: "ترحيب بوست" (welcome channel post) is Pro-only.
   const { hasProAccess: welcomePro, loading: planLoading } = useGuildPlan(guildId);
-  const welcomePostLocked = !planLoading && !welcomePro;
+  const { locked: welcomePostLocked } = useGate("welcome", "welcome.post", !planLoading && !welcomePro);
 
   const [saving, setSaving] = useState(false);
   const [section, setSection] = useTabParam<SectionId>(WELCOME_SECTIONS, "welcome");

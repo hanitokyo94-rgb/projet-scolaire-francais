@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { SectionCard, SettingRow, GoldenDroxBadge } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 
 interface RuleBase { id: string; enabled: boolean; channels: string[] }
 
@@ -27,8 +28,6 @@ interface RuleListProps<T extends RuleBase> {
   readOnly: boolean;
 }
 
-// Free plan may create up to 2 rules per automation system; PRO/MAX unlimited.
-const FREE_RULE_LIMIT = 2;
 
 export function RuleList<T extends RuleBase>({
   systemTitle, systemDescription, enabled, onToggleSystem,
@@ -37,6 +36,7 @@ export function RuleList<T extends RuleBase>({
 }: RuleListProps<T>) {
   const { _ } = useTranslation();
   const { hasProAccess, loading: planLoading } = useGuildPlan();
+  const FREE_RULE_LIMIT = useFreeLimit("autosystems.rules", 2, "autosystems");
   const atRuleLimit = !planLoading && !hasProAccess && rules.length >= FREE_RULE_LIMIT;
 
   return (

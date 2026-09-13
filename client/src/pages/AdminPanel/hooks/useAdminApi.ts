@@ -4,6 +4,7 @@ import { useAdminAIHook } from "./useAdminAI";
 import { useAdminLavalinkHook } from "./useAdminLavalink";
 import { useAdminConfigHook } from "./useAdminConfig";
 import { useAdminBillingHook } from "./useAdminBilling";
+import { useAdminPremiumGatesHook } from "./useAdminPremiumGates";
 
 export { apiFetch, authHeaders } from "./core";
 
@@ -14,6 +15,7 @@ export function useAdminApi() {
   const lavalink = useAdminLavalinkHook();
   const config = useAdminConfigHook();
   const billing = useAdminBillingHook();
+  const premiumGates = useAdminPremiumGatesHook();
 
   return {
     ...users,
@@ -22,5 +24,6 @@ export function useAdminApi() {
     ...lavalink,
     ...config,
     ...billing,
+    ...premiumGates,
   };
 }

@@ -21,6 +21,7 @@ import { useDirtyState } from "@/hooks/useDirtyState";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { PageShell, PageHeader, SectionCard, SaveBar, ProLockedArea, ProLockedTitle } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
@@ -286,6 +287,9 @@ export default function ColorRolesPage() {
   const readOnly = !canManage("manage_colors");
   const { hasProAccess: colorsPro, loading: colorsPlanLoading } = useGuildPlan(guildId);
   const premiumLocked = !colorsPlanLoading && !colorsPro;
+  const { locked: onJoinLocked } = useGate("colors", "colors.onJoin", premiumLocked);
+  const { locked: paletteLocked } = useGate("colors", "colors.palette", premiumLocked);
+  const { locked: cleanupLocked } = useGate("colors", "colors.cleanup", premiumLocked);
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [tab, setTab] = useState<"colors" | "image">("colors");
@@ -453,7 +457,7 @@ export default function ColorRolesPage() {
           <SectionCard
             title={
               <ProLockedTitle
-                locked={premiumLocked}
+                locked={onJoinLocked}
                 feature={t.onJoin.title}
                 title={t.onJoin.title}
               />
@@ -661,7 +665,7 @@ export default function ColorRolesPage() {
                 }
                 description={t.palette.desc}
               >
-                <ProLockedArea locked={premiumLocked} feature={t.palette.title}>
+                <ProLockedArea locked={paletteLocked} feature={t.palette.title}>
                 <div className="space-y-4">
                   {config.customColors.length === 0 && (
                     <p className="text-xs text-center py-4" style={{ color: colors.sub }}>{t.palette.empty}</p>
@@ -733,7 +737,7 @@ export default function ColorRolesPage() {
           <SectionCard
             title={
               <ProLockedTitle
-                locked={premiumLocked}
+                locked={cleanupLocked}
                 feature={t.cleanup.title}
                 title={t.cleanup.title}
               />

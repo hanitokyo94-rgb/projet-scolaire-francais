@@ -1,11 +1,12 @@
 import { useLocation, useSearch, Link } from "wouter";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getSession, clearSession } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { usePremiumGates } from "@/hooks/use-premium-gates";
 import { ChevronDown, Check } from "lucide-react";
 import { SlidersHorizontal } from "@/components/ui/glass-icons";
 import SettingsPage from "@/pages/Settings";
@@ -611,14 +612,26 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
   });
   const sub = subQuery.data?.subscription;
   const sidebarIsMax = !!sub && sub.status === "active" && sub.plan === "max_monthly";
+  // Premium Gates override: an admin/event freeing a MAX-only page unblocks
+  // its sidebar entry (and strips the MAX badge) for everyone.
+  const { gates: sidebarGates } = usePremiumGates();
+  const freedMaxPages = useMemo(
+    () => Object.entries(sidebarGates.pages).filter(([, m]) => m === "free").map(([id]) => id),
+    [sidebarGates],
+  );
 
   // Blocked MAX entries NEVER navigate — the upgrade frame floats above the
   // current screen instead. Only blocks when the subscription is CONFIRMED
   // non-MAX; while unknown, the click passes through (the gated page itself
   // bounces back with the same frame as a fallback).
   const isEntryBlocked = useCallback(
-    (entry: NavEntry) => entry.requiresMax === true && subQuery.isSuccess && !sidebarIsMax,
-    [subQuery.isSuccess, sidebarIsMax],
+    (entry: NavEntry) => {
+      if (entry.requiresMax !== true) return false;
+      const slug = entry.url.split("/").pop();
+      if (slug && sidebarGates.pages[slug] === "free") return false;
+      return subQuery.isSuccess && !sidebarIsMax;
+    },
+    [subQuery.isSuccess, sidebarIsMax, sidebarGates],
   );
   const onBlockedEntryClick = useCallback(
     (entry: NavEntry) => openUpgradeGate({ plan: "MAX", feature: entry.title }),
@@ -778,6 +791,7 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
               onClose={onCloseSidebar}
               isEntryBlocked={isEntryBlocked}
               onBlockedEntryClick={onBlockedEntryClick}
+              freedPages={freedMaxPages}
             />
         </div>
       </nav>

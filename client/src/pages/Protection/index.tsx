@@ -15,6 +15,7 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { useDirtyState } from "@/hooks/useDirtyState";
 import { PageShell, PageHeader, SaveBar, ProLockedArea } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { BRAND_ORANGE } from "@/lib/brand";
 import {
@@ -35,6 +36,8 @@ export default function Protection() {
   const readOnly = !canManage("manage_protection");
   const { hasProAccess: protectionPro, loading: protectionPlanLoading } = useGuildPlan(guildId);
   const premiumLocked = !protectionPlanLoading && !protectionPro;
+  const { locked: aiNsfwFreed } = useGate("protection", "protection.aiNsfw", false);
+  const { locked: autoRestoreFreed } = useGate("protection", "protection.autoRestore", false);
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
@@ -261,7 +264,7 @@ export default function Protection() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {" "}
             {RULES.map((rule) => {
-              const ruleLocked = premiumLocked && rule.id === "antiNSFW";
+              const ruleLocked = !aiNsfwFreed && premiumLocked && rule.id === "antiNSFW";
               return (
                 <ProLockedArea
                   key={rule.id}
@@ -299,7 +302,7 @@ export default function Protection() {
               t={tLocal}
             />{" "}
             <ProLockedArea
-              locked={premiumLocked}
+              locked={autoRestoreFreed}
               feature={"Auto-Restore — استعادة السيرفر تلقائياً"}
             >
               <AutoRestoreSection

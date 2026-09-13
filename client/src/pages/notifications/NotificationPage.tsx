@@ -15,6 +15,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { PageShell, GoldenDroxBadge, UpgradeRequiredModal } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import {
   BrandYouTube, BrandTikTok, BrandTwitch, BrandKick, BrandX, BrandInstagram,
   BrandFacebook, BrandThreads, BrandReddit, BrandSpotify, BrandSoundCloud,
@@ -57,7 +58,6 @@ const platforms: Record<string, PlatformInfo> = {
 };
 
 // Free plan may track up to 2 channels per platform; PRO/MAX are unlimited.
-const FREE_TRACK_LIMIT = 2;
 
 export default function NotificationPage({ platform }: { platform: string }) {
   const { isDark } = useAppTheme();
@@ -67,6 +67,8 @@ export default function NotificationPage({ platform }: { platform: string }) {
   const { toast } = useToast();
   const { lang, _ } = useTranslation();
   const { hasProAccess: notifPro, loading: planLoading } = useGuildPlan(guildId);
+  const FREE_TRACK_LIMIT = useFreeLimit("notifications.tracks", 2, "notifications");
+  const { locked: embedLocked } = useGate("notifications", "notifications.embed", !planLoading && !notifPro);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   const info = platforms[platform] || platforms.youtube;
@@ -365,7 +367,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
                 onUpdate={handleUpdate}
                 onDelete={handleDelete}
                 readOnly={readOnly}
-                embedLocked={!planLoading && !notifPro}
+                embedLocked={embedLocked}
               />
             ))
           )}

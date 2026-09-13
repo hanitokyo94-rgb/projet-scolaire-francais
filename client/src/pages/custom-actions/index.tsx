@@ -8,6 +8,7 @@ import { ReadOnlyBanner } from "@/components/permission-gate";
 import { PageShell, PageHeader, UpgradeRequiredModal, GoldenDroxBadge } from "@/components/dashboard";
 import { useTranslation } from "@/hooks/use-translation";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { defaultConfig, STEPS } from "./constants";
 import ActionList from "./ActionList";
 import { useCustomActions } from "./hooks/useCustomActions";
@@ -27,7 +28,8 @@ export default function CustomActions() {
   const { lang, isAr, t } = useTranslation();
   const { hasProAccess, loading: planLoading } = useGuildPlan();
   // Plan tiers: free = 3 panels, PRO/MAX = 20 (server-side cap stays 20).
-  const panelCap = !planLoading && !hasProAccess ? 3 : 20;
+  const freePanelCap = useFreeLimit("custom-actions.panels", 3, "custom-actions");
+  const panelCap = !planLoading && !hasProAccess ? freePanelCap : 20;
   const {
     guildId,
     readOnly,

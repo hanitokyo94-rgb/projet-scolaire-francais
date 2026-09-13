@@ -39,6 +39,8 @@ interface TreeNavigationProps {
   isEntryBlocked?: (entry: NavEntry) => boolean;
   /** Called instead of navigating when `isEntryBlocked` returns true. */
   onBlockedEntryClick?: (entry: NavEntry) => void;
+  /** Pages freed by premium gates (MAX badge hidden for them). */
+  freedPages?: string[];
 }
 
 /** True when any descendant of `entries` matches the current location. */
@@ -68,6 +70,8 @@ interface RenderCtx {
   onClose?: () => void;
   isEntryBlocked?: (entry: NavEntry) => boolean;
   onBlockedEntryClick?: (entry: NavEntry) => void;
+  /** Page ids the premium-gates config made fully free (hides MAX badges). */
+  freedPages?: string[];
 }
 
 /** "Less" counterpart for the more-expander label (nav language agnostic:
@@ -88,13 +92,17 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
   const leafActive = entry.section
     ? isSectionActive(entry.url, ctx.location, ctx.search)
     : isLeafActive(entry.url, ctx.location);
+  // Premium Gates: a MAX badge disappears when an admin/event freed the page.
+  const freedByGate =
+    entry.badge === "MAX" && ctx.freedPages?.includes(entry.url.split("/").pop() || "") === true;
+  const showBadge = Boolean(entry.badge) && !freedByGate;
   const renderedIcon =
     typeof entry.icon === "function" ? entry.icon({ active: childActive }) : entry.icon;
   const id = `item:${entry.title}:${entry.url}`;
   const label = (
     <>
       {entry.title}
-      {entry.badge ? (
+      {showBadge ? (
         <span className={entry.badge === "New" ? "tree-badge-new" : "tree-badge-glass"}>
           {entry.badge}
         </span>
@@ -176,12 +184,13 @@ export function TreeNavigation({
   location,
   search,
   onClose,
+  freedPages,
   isEntryBlocked,
   onBlockedEntryClick,
 }: TreeNavigationProps) {
   const ctx = useMemo<RenderCtx>(
-    () => ({ location, search, onClose, isEntryBlocked, onBlockedEntryClick }),
-    [location, search, onClose, isEntryBlocked, onBlockedEntryClick],
+    () => ({ location, search, onClose, isEntryBlocked, onBlockedEntryClick, freedPages }),
+    [location, search, onClose, isEntryBlocked, onBlockedEntryClick, freedPages],
   );
 
   return (

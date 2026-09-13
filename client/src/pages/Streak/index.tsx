@@ -66,6 +66,7 @@ import { useDirtyState } from "@/hooks/useDirtyState";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { PageShell, PageHeader, SaveBar, ProLockedArea, ProLockedTitle } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
@@ -621,6 +622,13 @@ export default function StreakPage() {
   const readOnly = !canManage("manage_streak");
   const { hasProAccess: streakPro, loading: streakPlanLoading } = useGuildPlan(guildId);
   const premiumLocked = !streakPlanLoading && !streakPro;
+  const { locked: vaultLocked } = useGate("streak", "streak.vault", premiumLocked);
+  const { locked: decayLocked } = useGate("streak", "streak.decay", premiumLocked);
+  const { locked: giftingLocked } = useGate("streak", "streak.gifting", premiumLocked);
+  const { locked: raffleLocked } = useGate("streak", "streak.raffle", premiumLocked);
+  const { locked: shopLocked } = useGate("streak", "streak.shop", premiumLocked);
+  const { locked: squadsLocked } = useGate("streak", "streak.squads", premiumLocked);
+
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [tab, setTab] = useState<MainTab>("activity");
@@ -1378,7 +1386,7 @@ export default function StreakPage() {
             description={t.points.vaultDesc}
             icon={<NucleoIcon name="box-archive" size={19} />}
             defaultOpen={false}
-            locked={premiumLocked}
+            locked={vaultLocked}
             feature={t.points.vaultTitle}
           >
             <div className="space-y-4">
@@ -1413,7 +1421,7 @@ export default function StreakPage() {
             description={t.points.decayDesc}
             icon={<NucleoIcon name="progress-bar" size={19} />}
             defaultOpen={false}
-            locked={premiumLocked}
+            locked={decayLocked}
             feature={t.points.decayTitle}
           >
             <div className="space-y-4">
@@ -1449,7 +1457,7 @@ export default function StreakPage() {
             description={t.points.giftingDesc}
             icon={<NucleoIcon name="heart" size={19} />}
             defaultOpen={false}
-            locked={premiumLocked}
+            locked={giftingLocked}
             feature={t.points.giftingTitle}
           >
             <div className="space-y-4">
@@ -1484,7 +1492,7 @@ export default function StreakPage() {
             description={t.points.raffleDesc}
             icon={<NucleoIcon name="star-sparkle" size={19} />}
             defaultOpen={false}
-            locked={premiumLocked}
+            locked={raffleLocked}
             feature={t.points.raffleTitle}
           >
             <div className="space-y-4">
@@ -1519,7 +1527,7 @@ export default function StreakPage() {
             description={t.points.shopDesc}
             icon={<NucleoIcon name="shopping" size={19} />}
             counter={`${config.shop.length}`}
-            locked={premiumLocked}
+            locked={shopLocked}
             feature={t.points.shopTitle}
             defaultOpen={false}
           >
@@ -1640,7 +1648,7 @@ export default function StreakPage() {
             description={t.points.squadsDesc}
             icon={<NucleoIcon name="users" size={19} />}
             defaultOpen={false}
-            locked={premiumLocked}
+            locked={squadsLocked}
             feature={t.points.squadsTitle}
           >
             <div className="space-y-4">

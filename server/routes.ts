@@ -309,6 +309,13 @@ export async function registerRoutes(
     console.log("User Agent routes registered");
   } catch (err) { console.error("Failed to load user agent routes:", err); }
 
+  // Premium Gates — admin-controlled page/feature/limit gating + unlock events
+  try {
+    const { registerPremiumGatesRoutes } = await import("./routes/premium-gates.routes.js");
+    registerPremiumGatesRoutes(app);
+    console.log("Premium Gates routes registered");
+  } catch (err) { console.error("Failed to load premium gates routes:", err); }
+
   // Canva connector (OAuth + agent design pipeline) for the user agent
   try {
     const { registerCanvaRoutes } = await import("./routes/canva.routes.js");

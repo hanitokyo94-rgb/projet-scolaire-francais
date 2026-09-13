@@ -17,6 +17,7 @@ import {
   GoldenDroxBadge,
 } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { api } from "@/lib/api";
 import { useDirtyState } from "@/hooks/useDirtyState";
@@ -61,7 +62,8 @@ export default function AutoRolePage() {
     initialCfg,
   );
   // Free plan: 1 invite-based role rule; PRO/MAX unlimited.
-  const atInviteLimit = !planLoading && !hasProAccess && cfg.inviteRoles.length >= 1;
+  const freeInviteRules = useFreeLimit("autorole.inviteRules", 1, "autorole");
+  const atInviteLimit = !planLoading && !hasProAccess && cfg.inviteRoles.length >= freeInviteRules;
   const allRoles = useMemo<Role[]>(
     () => [...roles].sort((a, b) => b.color - a.color),
     [roles],

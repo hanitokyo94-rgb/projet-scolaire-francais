@@ -18,6 +18,7 @@ import {
   ProLockedArea,
 } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { SectionCard } from "@/components/ui/section-card";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
@@ -53,7 +54,7 @@ export default function CustomizeMsgPage() {
   const { guildId } = useParams<{ guildId: string }>();
   const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
   // Moderation DM templates are Premium only — basic message tabs stay free.
-  const moderationLocked = !planLoading && !hasProAccess;
+  const { locked: moderationLocked } = useGate("customize-msg", "customize-msg.dm", !planLoading && !hasProAccess);
   const { colors } = useAppTheme();
   const { toast } = useToast();
   const { canManage } = usePermissions(guildId);

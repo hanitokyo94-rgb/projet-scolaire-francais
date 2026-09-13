@@ -7,6 +7,7 @@ import { useGuildData } from "@/hooks/useGuildData";
 import { PageShell, PageHeader, EmptyState, GoldenDroxBadge } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { useScheduler } from "./hooks/useScheduler";
 import { TaskEditor } from "./components/TaskEditor";
 import { TaskItem } from "./components/TaskItem";
@@ -36,7 +37,7 @@ export default function SchedulerPage() {
     deleteTask,
   } = useScheduler(guildId);
   // Free plan: up to 2 scheduled tasks; PRO/MAX unlimited.
-  const FREE_TASK_LIMIT = 2;
+  const FREE_TASK_LIMIT = useFreeLimit("scheduler.tasks", 2, "scheduler");
   const atTaskLimit = !planLoading && !hasProAccess && tasks.length >= FREE_TASK_LIMIT;
   if (loading) return <PageShell loading />;
   return (

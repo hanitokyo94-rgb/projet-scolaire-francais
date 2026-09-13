@@ -14,9 +14,9 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { GoldenDroxBadge } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 
 // Free plan may add up to 2 reward roles; PRO/MAX unlimited.
-const FREE_REWARD_ROLES = 2;
 
 export function RewardsTab({
   settings,
@@ -31,6 +31,7 @@ export function RewardsTab({
   const { lang, t } = useTranslation();
   const { colors } = useAppTheme();
   const { hasProAccess, loading: planLoading } = useGuildPlan();
+  const FREE_REWARD_ROLES = useFreeLimit("level.rewardRoles", 2, "level");
   const atRewardLimit = !planLoading && !hasProAccess && settings.rewardRoles.length >= FREE_REWARD_ROLES;
   return (
     <>

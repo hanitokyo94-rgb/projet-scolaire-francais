@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { ProLockedArea } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 
 const STEPS = [
   { id: 1, label: "المظهر",      labelEn: "Appearance" },
@@ -68,7 +69,7 @@ export default function TicketPanel({
   const { toast } = useToast();
   // Pro gating: emoji/button customization is Pro-only (golden drox lock).
   const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
-  const customizationLocked = !planLoading && !hasProAccess;
+  const { locked: customizationLocked } = useGate("tickets", "tickets.customization", !planLoading && !hasProAccess);
 
   const DRAFT_KEY = `ticket_draft_${guildId}`;
 

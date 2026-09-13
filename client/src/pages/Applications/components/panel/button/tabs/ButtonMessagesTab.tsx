@@ -4,6 +4,7 @@ import { SectionCard, SettingRow, ProLockedArea } from "@/components/dashboard";
 import { Switch } from "@/components/ui/switch";
 import { useTranslation } from "@/hooks/use-translation";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate } from "@/hooks/use-premium-gates";
 import { MultiRolePicker } from "../../../shared/RolePicker";
 import { DmMessageEditor } from "../DmMessageEditor";
 import { BRAND, brandAlpha, fieldLabel, textInput, settingsGrid } from "../../../../styles";
@@ -30,6 +31,9 @@ export function ButtonMessagesTab({ button, patch, roles, readOnly }: ButtonTabP
   // Pro gating: voting / auto-deny / overflow are premium behaviours.
   const { hasProAccess, loading: planLoading } = useGuildPlan();
   const premiumLocked = !planLoading && !hasProAccess;
+  const { locked: staffVotingLocked } = useGate("applications", "applications.staffVoting", premiumLocked);
+  const { locked: autoDenyLocked } = useGate("applications", "applications.autoDeny", premiumLocked);
+  const { locked: overflowLocked } = useGate("applications", "applications.overflow", premiumLocked);
 
   return (
     // The three DMs on the left, the review-behaviour settings on the right —
@@ -55,7 +59,7 @@ export function ButtonMessagesTab({ button, patch, roles, readOnly }: ButtonTabP
       </div>
 
       <div className="space-y-4 min-w-0">
-      <ProLockedArea locked={premiumLocked} plan="PRO" feature={t("app_staff_voting")}>
+      <ProLockedArea locked={staffVotingLocked} plan="PRO" feature={t("app_staff_voting")}>
       <SectionCard
         icon={<Vote className="w-3.5 h-3.5" />}
         iconColor={BRAND}
@@ -112,7 +116,7 @@ export function ButtonMessagesTab({ button, patch, roles, readOnly }: ButtonTabP
       </SectionCard>
       </ProLockedArea>
 
-      <ProLockedArea locked={premiumLocked} plan="PRO" feature={t("app_auto_deny")}>
+      <ProLockedArea locked={autoDenyLocked} plan="PRO" feature={t("app_auto_deny")}>
       <SectionCard
         icon={<Clock className="w-3.5 h-3.5" />}
         iconColor={BRAND}
@@ -155,7 +159,7 @@ export function ButtonMessagesTab({ button, patch, roles, readOnly }: ButtonTabP
       </SectionCard>
       </ProLockedArea>
 
-      <ProLockedArea locked={premiumLocked} plan="PRO" feature={t("app_overflow")}>
+      <ProLockedArea locked={overflowLocked} plan="PRO" feature={t("app_overflow")}>
       <SectionCard
         icon={<Scissors className="w-3.5 h-3.5" />}
         iconColor={BRAND}

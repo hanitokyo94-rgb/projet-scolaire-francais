@@ -13,6 +13,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { ProLockedArea } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 
 export function MultipliersTab({
   settings,
@@ -31,7 +32,7 @@ export function MultipliersTab({
   const { lang, t } = useTranslation();
   const { colors } = useAppTheme();
   const { hasProAccess, loading: planLoading } = useGuildPlan();
-  const multipliersLocked = !planLoading && !hasProAccess;
+  const { locked: multipliersLocked } = useGate("level", "level.multipliers", !planLoading && !hasProAccess);
   return (
     <ProLockedArea
       locked={multipliersLocked}

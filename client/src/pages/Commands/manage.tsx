@@ -21,6 +21,7 @@ import { useDirtyState } from "@/hooks/useDirtyState";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { PageShell, PageHeader, SectionCard, SaveBar, ProLockedArea, ProLockedTitle } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
@@ -121,7 +122,7 @@ export default function CommandManagePage() {
   const { guildId, cmdId } = useParams<{ guildId: string; cmdId: string }>();
   const { hasProAccess, loading: planLoading } = useGuildPlan(guildId);
   // Custom per-command cooldown is Premium only; the global default stays free.
-  const cooldownLocked = !planLoading && !hasProAccess;
+  const { locked: cooldownLocked } = useGate("commands", "commands.cooldown", !planLoading && !hasProAccess);
   const [, navigate] = useLocation();
   const { lang } = useTranslation();
   const isAr = lang === "ar";

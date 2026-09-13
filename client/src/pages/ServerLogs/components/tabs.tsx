@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { SectionCard, ProLockedControl, ProLockedTitle } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
+import { useGate } from "@/hooks/use-premium-gates";
 import { useAppTheme } from "@/lib/use-app-theme";
 import {
   LogConfig,
@@ -213,7 +214,7 @@ export function ChannelsTab({ config, setConfig, channels, readOnly, t, isAr }: 
   const keys = advanced ? EVENT_KEYS : CHANNEL_CATEGORY_KEYS;
   // Advanced per-event channel mapping is Premium only — category mapping stays free.
   const { hasProAccess, loading: planLoading } = useGuildPlan();
-  const advancedLocked = !planLoading && !hasProAccess;
+  const { locked: advancedLocked } = useGate("logs", "logs.advancedMapping", !planLoading && !hasProAccess);
 
   return (
     <div className="space-y-6">
