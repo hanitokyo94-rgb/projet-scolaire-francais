@@ -173,6 +173,10 @@ export function AppRouter() {
           {" "}
           <GuildProtectedRoute component={CharacterAIPage} />{" "}
         </Route>{" "}
+        <Route path="/dashboard/:guildId/adan">
+          {" "}
+          <GuildProtectedRoute component={CharacterAIPage} />{" "}
+        </Route>{" "}
         <Route path="/dashboard/:guildId/youtube">
           {" "}
           <GuildProtectedRoute component={YouTubeNotification} />{" "}

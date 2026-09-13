@@ -87,6 +87,9 @@ export const GATE_PAGES: { id: string; ar: string; en: string }[] = [
   { id: "server-setup",   ar: "إعداد السيرفر",     en: "Server Setup" },
   { id: "botprofile",     ar: "ملف البوت",         en: "Bot Profile" },
   { id: "characterai",    ar: "شخصية الذكاء",      en: "AI Character" },
+  { id: "adan",           ar: "الأذان",             en: "Adan" },
+  { id: "adkar",          ar: "الأذكار",            en: "Adkar" },
+  { id: "quran",          ar: "المصحف",             en: "Quran" },
 ];
 
 export const GATE_FEATURES: { id: string; pageId: string; ar: string; en: string }[] = [
@@ -175,6 +178,16 @@ export const GATE_FEATURES: { id: string; pageId: string; ar: string; en: string
   // MAX pages (registered so events/admins can free them too)
   { id: "botprofile.page",          pageId: "botprofile",     ar: "تخصيص ملف البوت",           en: "Bot profile customization" },
   { id: "characterai.page",         pageId: "characterai",    ar: "شخصية الذكاء",              en: "AI character" },
+  // Islamic features
+  { id: "adan.azanNotifications",   pageId: "adan",          ar: "تنبيهات الأذان التلقائية",  en: "Automatic Adan notifications" },
+  { id: "adan.prayerTimeRoles",     pageId: "adan",          ar: "أدوار أوقات الصلاة",        en: "Prayer-time roles" },
+  { id: "adan.customAzanAudio",    pageId: "adan",          ar: "صوت أذان مخصص",              en: "Custom Adan audio" },
+  { id: "adkar.autoPost",           pageId: "adkar",         ar: "نشر تلقائي للأذكار",         en: "Auto-post Adkar" },
+  { id: "adkar.customAdkar",        pageId: "adkar",         ar: "أذكار مخصصة",                en: "Custom Adkar" },
+  { id: "adkar.dmReminders",        pageId: "adkar",         ar: "تذكير خاص بالأذكار",         en: "DM Adkar reminders" },
+  { id: "quran.reciterChoice",      pageId: "quran",         ar: "اختيار القارئ",              en: "Reciter selection" },
+  { id: "quran.tafsir",             pageId: "quran",         ar: "التفسير",                    en: "Tafsir (interpretation)" },
+  { id: "quran.multipleReaders",    pageId: "quran",         ar: "قُرّاء متعددون",              en: "Multiple reciters" },
 ];
 
 export const GATE_LIMITS: { key: string; pageId: string; ar: string; en: string; builtin: number }[] = [

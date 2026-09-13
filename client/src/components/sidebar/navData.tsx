@@ -233,103 +233,6 @@ const IconRoblox = () => (
   </IosAppIcon>
 );
 
-/* ── Islamic icons — iOS-squircle tiles with custom white glyphs.
-   Each tile uses a deep emerald/gold palette evoking Islamic art, with
-   a hand-drawn glyph (crescent, prayer beads, Quran) knocked out in
-   white at the center, matching the visual weight of the platform icons
-   above. The squircle, gloss, and rim are reused from IosAppIcon. */
-
-// Crescent moon (هلال) — used for Adan / prayer times.
-const IconAdan = () => (
-  <IosAppIcon from="#34D399" to="#047857" shadow="rgba(4,120,87,0.45)">
-    {/* crescent: large circle minus an offset circle, drawn as a single
-        closed path so the white knockout reads cleanly at 16px. */}
-    <path
-      d="M15.5 12.5 a5.5 5.5 0 1 1 -4.95 -7.95 a4.4 4.4 0 1 0 4.95 7.95 Z"
-      fill="#ffffff"
-      stroke="#ffffff"
-      strokeWidth="0.4"
-      strokeLinejoin="round"
-    />
-    {/* tiny sparkle next to the crescent */}
-    <circle cx="17.5" cy="8.5" r="0.7" fill="#ffffff" opacity="0.85" />
-  </IosAppIcon>
-);
-
-// Prayer beads (سبحة) on a thread — used for Adkar.
-const IconAdkar = () => (
-  <IosAppIcon from="#FBBF24" to="#B45309" shadow="rgba(180,83,9,0.45)">
-    {/* curved thread */}
-    <path
-      d="M5 16 Q12 8 19 16"
-      fill="none"
-      stroke="#ffffff"
-      strokeWidth="0.9"
-      strokeLinecap="round"
-      opacity="0.7"
-    />
-    {/* 5 beads along the thread */}
-    <circle cx="6.2" cy="14.6" r="1.6" fill="#ffffff" />
-    <circle cx="9.4" cy="11.4" r="1.6" fill="#ffffff" />
-    <circle cx="12" cy="10.4" r="1.8" fill="#ffffff" />
-    <circle cx="14.6" cy="11.4" r="1.6" fill="#ffffff" />
-    <circle cx="17.8" cy="14.6" r="1.6" fill="#ffffff" />
-    {/* highlight on the central bead */}
-    <circle cx="11.4" cy="9.8" r="0.5" fill="#ffffff" opacity="0.6" />
-  </IosAppIcon>
-);
-
-// Open Quran (مصحف) — used for the Mushaf reader.
-const IconQuran = () => (
-  <IosAppIcon from="#60A5FA" to="#1E3A8A" shadow="rgba(30,58,138,0.45)">
-    {/* book spine + open pages */}
-    <path
-      d="M5 7 L12 8.5 L19 7 L19 16.5 L12 18 L5 16.5 Z"
-      fill="#ffffff"
-      stroke="#ffffff"
-      strokeWidth="0.5"
-      strokeLinejoin="round"
-    />
-    {/* spine line */}
-    <line x1="12" y1="8.5" x2="12" y2="18" stroke="#1E3A8A" strokeWidth="0.6" />
-    {/* text lines on the left page */}
-    <line x1="7" y1="10.5" x2="10.5" y2="11.1" stroke="#1E3A8A" strokeWidth="0.45" opacity="0.7" />
-    <line x1="7" y1="12" x2="10.5" y2="12.6" stroke="#1E3A8A" strokeWidth="0.45" opacity="0.7" />
-    <line x1="7" y1="13.5" x2="10.5" y2="14.1" stroke="#1E3A8A" strokeWidth="0.45" opacity="0.7" />
-    {/* text lines on the right page */}
-    <line x1="13.5" y1="11.1" x2="17" y2="10.5" stroke="#1E3A8A" strokeWidth="0.45" opacity="0.7" />
-    <line x1="13.5" y1="12.6" x2="17" y2="12" stroke="#1E3A8A" strokeWidth="0.45" opacity="0.7" />
-    <line x1="13.5" y1="14.1" x2="17" y2="13.5" stroke="#1E3A8A" strokeWidth="0.45" opacity="0.7" />
-    {/* bookmark ribbon */}
-    <path d="M14 6.5 L15.5 6.5 L15.5 9.5 L14.75 8.9 L14 9.5 Z" fill="#FBBF24" />
-  </IosAppIcon>
-);
-
-// Category icon for the ISLAMIC section — a small mosque dome + crescent
-// in emerald, sized the same as IconCategoryApplications etc.
-const IconCategoryIslamic = () => (
-  <IosAppIcon from="#34D399" to="#065F46" shadow="rgba(6,95,70,0.45)">
-    {/* mosque dome */}
-    <path
-      d="M12 4.5 Q8 8 8 11 L16 11 Q16 8 12 4.5 Z"
-      fill="#ffffff"
-      stroke="#ffffff"
-      strokeWidth="0.4"
-      strokeLinejoin="round"
-    />
-    {/* crescent finial on top */}
-    <circle cx="12" cy="3.6" r="0.7" fill="#ffffff" />
-    <circle cx="12.3" cy="3.4" r="0.45" fill="#065F46" />
-    {/* base of the mosque */}
-    <rect x="6" y="13" width="12" height="5" rx="0.8" fill="#ffffff" />
-    {/* doorway arch */}
-    <path d="M10.5 18 L10.5 14.5 Q12 13 13.5 14.5 L13.5 18 Z" fill="#065F46" />
-    {/* two side windows */}
-    <rect x="7.3" y="14.5" width="1.4" height="2" rx="0.4" fill="#065F46" opacity="0.7" />
-    <rect x="15.3" y="14.5" width="1.4" height="2" rx="0.4" fill="#065F46" opacity="0.7" />
-  </IosAppIcon>
-);
-
 /* ── Nucleo glass icon mapping (one glyph per sidebar destination) ─── */
 const IconDashboard = nuc("grid-2");            // Overview
 const IconAdminAgent = nuc("magic-wand-sparkle"); // Admin Agent
@@ -377,6 +280,12 @@ const IconCategoryApplications = nuc("clipboard-check");
 const IconCategoryNotifications = nuc("bell");
 const IconCategoryAdmin = nuc("gauge");
 const IconCategoryMain = nuc("app-stack");
+// Islamic section — Nucleo glass glyphs (no squircle background, matches
+// every other sidebar icon: bot profile, tickets, applications, etc.)
+const IconCategoryIslamic = nuc("mosque");
+const IconAdan = nuc("crescent");
+const IconAdkar = nuc("prayer-beads");
+const IconQuran = nuc("quran");
 // Admin-panel-only glyphs (avoid duplicate icons inside one section)
 const IconGuilds = nuc("sitemap");
 const IconSubCodes = nuc("duplicate-plus");
