@@ -50,9 +50,9 @@ const MODE_META: Record<GateMode, { short: string; full: string; badge: string; 
   },
   max: {
     short: "MAX", full: "MAX فقط",
-    badge: "bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30",
-    active: "bg-fuchsia-500/15 text-fuchsia-400 border-fuchsia-500/40 ring-1 ring-fuchsia-500/30",
-    dot: "bg-fuchsia-400",
+    badge: "bg-violet-500/10 text-violet-400 border-violet-500/30",
+    active: "bg-violet-500/15 text-violet-400 border-violet-500/40 ring-1 ring-violet-500/30",
+    dot: "bg-violet-400",
   },
 };
 
@@ -243,10 +243,10 @@ function PageLocksSection({
   const customizedCount = cfg.locks?.filter((l) => l.badge && Object.keys(l.badge).length > 0).length ?? 0;
 
   return (
-    <div className="ap-card p-4 sm:p-5 border-2 border-fuchsia-500/10">
+    <div className="ap-card p-4 sm:p-5 border-2 border-violet-500/10">
       <div className="flex items-center justify-between gap-2 mb-1">
         <h4 className="text-base font-bold text-[var(--ap-text)] flex items-center gap-2">
-          <Lock size={16} className="text-fuchsia-400" /> أقفال الصفحات والشارات المخصصة
+          <Lock size={16} className="text-violet-400" /> أقفال الصفحات والشارات المخصصة
         </h4>
         <span className="text-[10px] font-bold text-[var(--ap-muted)] px-2 py-1 rounded-full bg-white/5 border border-white/10">
           v2 — تخصيص لكل صفحة
@@ -259,17 +259,17 @@ function PageLocksSection({
 
       {/* Stats chips */}
       <div className="flex flex-wrap gap-2 text-[11px] font-semibold mb-4">
-        <span className="px-2.5 py-1 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/20 text-fuchsia-400 flex items-center gap-1">
+        <span className="px-2.5 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 flex items-center gap-1">
           <Lock size={9} /> {lockedCount} مقفول
         </span>
         <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[var(--ap-muted)] flex items-center gap-1">
-          <SparklesIcon size={9} className="text-fuchsia-400" /> {customizedCount} مخصصة الشارت
+          <SparklesIcon size={9} className="text-violet-400" /> {customizedCount} مخصصة الشارت
         </span>
       </div>
 
       {/* Default MAX badge editor */}
-      <div className="rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/[0.04] p-4 mb-4 space-y-3">
-        <div className="text-[11px] font-bold text-fuchsia-400 flex items-center gap-1.5">
+      <div className="rounded-xl border border-violet-500/20 bg-violet-500/[0.04] p-4 mb-4 space-y-3">
+        <div className="text-[11px] font-bold text-violet-400 flex items-center gap-1.5">
           <Crown size={12} /> الشارت الافتراضي (ينطبق على كل صفحة MAX بدون تخصيص)
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -281,7 +281,7 @@ function PageLocksSection({
               value={cfg.defaultMaxBadge?.label ?? ""}
               onChange={(e) => setDefaultBadge({ label: e.target.value })}
               placeholder="MAX"
-              className="mt-1 w-full min-h-[38px] rounded-lg bg-black/20 border border-white/10 px-2 py-1.5 text-xs text-[var(--ap-text)] outline-none focus:border-fuchsia-500/50"
+              className="mt-1 w-full min-h-[38px] rounded-lg bg-black/20 border border-white/10 px-2 py-1.5 text-xs text-[var(--ap-text)] outline-none focus:border-violet-500/50"
             />
           </label>
           <label className="text-[11px] font-semibold text-[var(--ap-muted)]">
@@ -292,7 +292,7 @@ function PageLocksSection({
               value={cfg.defaultMaxBadge?.emoji ?? ""}
               onChange={(e) => setDefaultBadge({ emoji: e.target.value })}
               placeholder="👑"
-              className="mt-1 w-full min-h-[38px] rounded-lg bg-black/20 border border-white/10 px-2 py-1.5 text-xs text-[var(--ap-text)] outline-none focus:border-fuchsia-500/50"
+              className="mt-1 w-full min-h-[38px] rounded-lg bg-black/20 border border-white/10 px-2 py-1.5 text-xs text-[var(--ap-text)] outline-none focus:border-violet-500/50"
             />
           </label>
           <div>
@@ -319,7 +319,7 @@ function PageLocksSection({
                 type="checkbox"
                 checked={!!cfg.defaultMaxBadge?.lockIcon}
                 onChange={(e) => setDefaultBadge({ lockIcon: e.target.checked })}
-                className="accent-fuchsia-500"
+                className="accent-violet-500"
               />
               أيقونة قفل 🔒
             </label>
@@ -328,7 +328,7 @@ function PageLocksSection({
                 type="checkbox"
                 checked={!!cfg.defaultMaxBadge?.pulse}
                 onChange={(e) => setDefaultBadge({ pulse: e.target.checked })}
-                className="accent-fuchsia-500"
+                className="accent-violet-500"
               />
               أنيميشن نبضي
             </label>
@@ -348,7 +348,7 @@ function PageLocksSection({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="ابحث عن صفحة…"
-          className="w-full rounded-lg bg-black/20 border border-white/10 ps-9 pe-3 py-2.5 text-sm text-[var(--ap-text)] outline-none focus:border-fuchsia-500/50 min-h-[42px]"
+          className="w-full rounded-lg bg-black/20 border border-white/10 ps-9 pe-3 py-2.5 text-sm text-[var(--ap-text)] outline-none focus:border-violet-500/50 min-h-[42px]"
         />
       </div>
 
@@ -364,7 +364,7 @@ function PageLocksSection({
             <div
               key={p.id}
               className={`rounded-xl border transition-all ${
-                isLocked ? "border-fuchsia-500/30 bg-fuchsia-500/[0.04]" : "border-white/5 bg-white/[0.03]"
+                isLocked ? "border-violet-500/30 bg-violet-500/[0.04]" : "border-white/5 bg-white/[0.03]"
               }`}
             >
               {/* Row header — page label + select */}
@@ -376,7 +376,7 @@ function PageLocksSection({
                       {p.id}
                     </span>
                     {isLocked && (
-                      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-fuchsia-500/15 text-fuchsia-400 border border-fuchsia-500/30 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-violet-500/15 text-violet-400 border border-violet-500/30 flex items-center gap-1">
                         <Lock size={9} /> مقفول
                       </span>
                     )}
@@ -425,7 +425,7 @@ function PageLocksSection({
                   }}
                   className={`min-h-[34px] px-2 py-1.5 rounded-lg text-[11px] font-bold border outline-none cursor-pointer ${
                     isLocked
-                      ? "bg-fuchsia-500/15 text-fuchsia-400 border-fuchsia-500/30"
+                      ? "bg-violet-500/15 text-violet-400 border-violet-500/30"
                       : "bg-white/5 text-[var(--ap-muted)] border-white/10"
                   }`}
                 >
@@ -460,7 +460,7 @@ function PageLocksSection({
                         placeholder="MAX"
                         value={lockEntry?.badge?.label ?? ""}
                         onChange={(e) => setLockBadge(p.id, { label: e.target.value })}
-                        className="mt-1 w-full min-h-[34px] rounded-lg bg-black/20 border border-white/10 px-2 py-1.5 text-[11px] text-[var(--ap-text)] outline-none focus:border-fuchsia-500/50"
+                        className="mt-1 w-full min-h-[34px] rounded-lg bg-black/20 border border-white/10 px-2 py-1.5 text-[11px] text-[var(--ap-text)] outline-none focus:border-violet-500/50"
                       />
                     </label>
                     <label className="text-[10.5px] font-semibold text-[var(--ap-muted)]">
@@ -471,7 +471,7 @@ function PageLocksSection({
                         placeholder="👑"
                         value={lockEntry?.badge?.emoji ?? ""}
                         onChange={(e) => setLockBadge(p.id, { emoji: e.target.value })}
-                        className="mt-1 w-full min-h-[34px] rounded-lg bg-black/20 border border-white/10 px-2 py-1.5 text-[11px] text-[var(--ap-text)] outline-none focus:border-fuchsia-500/50"
+                        className="mt-1 w-full min-h-[34px] rounded-lg bg-black/20 border border-white/10 px-2 py-1.5 text-[11px] text-[var(--ap-text)] outline-none focus:border-violet-500/50"
                       />
                     </label>
                     <label className="text-[10.5px] font-semibold text-[var(--ap-muted)] col-span-2">
@@ -482,7 +482,7 @@ function PageLocksSection({
                         placeholder="هذه الميزة متاحة لباقة MAX فقط"
                         value={lockEntry?.hint ?? ""}
                         onChange={(e) => setLockHint(p.id, e.target.value)}
-                        className="mt-1 w-full min-h-[34px] rounded-lg bg-black/20 border border-white/10 px-2 py-1.5 text-[11px] text-[var(--ap-text)] outline-none focus:border-fuchsia-500/50"
+                        className="mt-1 w-full min-h-[34px] rounded-lg bg-black/20 border border-white/10 px-2 py-1.5 text-[11px] text-[var(--ap-text)] outline-none focus:border-violet-500/50"
                       />
                     </label>
                   </div>
@@ -511,7 +511,7 @@ function PageLocksSection({
                         type="checkbox"
                         checked={!!lockEntry?.badge?.lockIcon}
                         onChange={(e) => setLockBadge(p.id, { lockIcon: e.target.checked })}
-                        className="accent-fuchsia-500"
+                        className="accent-violet-500"
                       />
                       قفل 🔒
                     </label>
@@ -520,7 +520,7 @@ function PageLocksSection({
                         type="checkbox"
                         checked={!!lockEntry?.badge?.pulse}
                         onChange={(e) => setLockBadge(p.id, { pulse: e.target.checked })}
-                        className="accent-fuchsia-500"
+                        className="accent-violet-500"
                       />
                       نبضي
                     </label>
@@ -550,7 +550,7 @@ function PageLocksSection({
                             <div
                               key={childId}
                               className={`flex items-center justify-between gap-2 rounded-lg border px-2 py-1.5 ${
-                                childLocked ? "border-fuchsia-500/20 bg-fuchsia-500/[0.04]" : "border-white/5 bg-white/[0.02]"
+                                childLocked ? "border-violet-500/20 bg-violet-500/[0.04]" : "border-white/5 bg-white/[0.02]"
                               }`}
                             >
                               <span className="text-[10.5px] font-semibold text-[var(--ap-text)] truncate">{childId}</span>
@@ -600,7 +600,7 @@ function PageLocksSection({
             });
             touch();
           }}
-          className="px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold bg-fuchsia-500/15 text-fuchsia-400 border border-fuchsia-500/30 hover:bg-fuchsia-500/25 transition-all flex items-center gap-1.5"
+          className="px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold bg-violet-500/15 text-violet-400 border border-violet-500/30 hover:bg-violet-500/25 transition-all flex items-center gap-1.5"
         >
           <Lock size={12} /> قفل كل الصفحات + الأقسام
         </button>
@@ -874,7 +874,7 @@ export function PremiumGatesTab() {
         <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[var(--ap-muted)]">{overriddenPages} صفحات مخصصة</span>
         <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[var(--ap-muted)]">{overriddenFeatures} مزايا مخصصة</span>
         <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[var(--ap-muted)]">{overriddenLimits} حدود معدلة</span>
-        <span className="px-2.5 py-1 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/20 text-fuchsia-400 flex items-center gap-1">
+        <span className="px-2.5 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 flex items-center gap-1">
           <Lock size={10} /> {cfg.locks?.filter((l) => l.locked).length ?? 0} صفحات مقفولة
         </span>
         <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[var(--ap-muted)]">{cfg.events.filter((e) => e.enabled).length} إيفنتات مفعلة</span>

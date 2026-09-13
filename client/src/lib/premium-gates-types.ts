@@ -243,14 +243,14 @@ export function isPageLocked(
   return mode === "max";
 }
 
-/** Badge color → tailwind classes (purple is the MAX default). */
+/** Badge color → tailwind classes (purple is the MAX default — true violet, not pink). */
 export const BADGE_COLORS: Record<NonNullable<PageBadgeConfig["color"]>, { bg: string; text: string; border: string; ring: string; dot: string }> = {
   purple: {
-    bg: "bg-fuchsia-500/15",
-    text: "text-fuchsia-400",
-    border: "border-fuchsia-500/40",
-    ring: "ring-fuchsia-500/30",
-    dot: "bg-fuchsia-400",
+    bg: "bg-violet-500/15",
+    text: "text-violet-400",
+    border: "border-violet-500/40",
+    ring: "ring-violet-500/30",
+    dot: "bg-violet-400",
   },
   amber: {
     bg: "bg-amber-500/15",
