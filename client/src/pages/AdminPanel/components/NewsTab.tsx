@@ -46,102 +46,19 @@ function toLocalInput(iso?: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-/* ─────────────────────── glass primitives ────────────────────── */
-
-/**
- * All colors use CSS variables that work in both dark and light themes:
+/* ──────────────────── theme-aware glass system ───────────────── */
+/*
+ * The app uses CSS vars that flip with data-app-theme:
  *   --ap-bg, --ap-card, --ap-text, --ap-muted, --ap-border
- * In light theme these are auto-flipped by the app's theme system.
- * No blue anywhere — accent uses the app's brand orange/purple.
+ * For glass surfaces we layer a translucent white (dark theme) or
+ * translucent dark (light theme) over them. We use the .dark:/.light:
+ * Tailwind dark-variant via the data-app-theme attribute to flip.
+ *
+ * Brand color is amber (#f59e0b) — hard-coded so it never gets washed
+ * out by the --brand gray var.
  */
 
-function GlassCard({ children, className = "", accent = false }: { children: React.ReactNode; className?: string; accent?: boolean }) {
-  return (
-    <div
-      className={`rounded-2xl backdrop-blur-xl border border-white/10 dark:border-white/10
-        bg-white/70 dark:bg-white/[0.04]
-        shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)]
-        ${accent ? "ring-1 ring-[var(--brand,theme(colors.amber.500))]/30" : ""}
-        ${className}`}
-      style={{
-        background: "var(--glass-bg, rgba(255,255,255,0.7))",
-        backdropFilter: "blur(20px) saturate(1.8)",
-        WebkitBackdropFilter: "blur(20px) saturate(1.8)",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function GlassButton({
-  children,
-  onClick,
-  variant = "default",
-  disabled = false,
-  type = "button",
-  className = "",
-}: {
-  children: React.ReactNode;
-  onClick?: () => void;
-  variant?: "default" | "primary" | "danger" | "ghost";
-  disabled?: boolean;
-  type?: "button" | "submit";
-  className?: string;
-}) {
-  const variants = {
-    default:
-      "bg-white/60 dark:bg-white/[0.06] text-[var(--ap-text)] hover:bg-white/80 dark:hover:bg-white/[0.12] border-white/30 dark:border-white/10",
-    primary:
-      "bg-gradient-to-br from-[var(--brand,theme(colors.amber.400))] to-[var(--brand,theme(colors.amber.600))] text-black font-bold hover:brightness-110 border-transparent",
-    danger:
-      "bg-white/60 dark:bg-white/[0.04] text-rose-500 hover:bg-rose-500/10 border-rose-500/20",
-    ghost: "bg-transparent text-[var(--ap-muted)] hover:bg-white/50 dark:hover:bg-white/[0.06] border-transparent",
-  };
-  return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={`px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold border backdrop-blur-md transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function GlassInput({
-  value,
-  onChange,
-  placeholder,
-  type = "text",
-  maxLength,
-  className = "",
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  type?: string;
-  maxLength?: number;
-  className?: string;
-}) {
-  return (
-    <input
-      type={type}
-      value={value}
-      maxLength={maxLength}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className={`w-full min-h-[44px] rounded-xl px-3 py-2.5 text-sm
-        bg-white/50 dark:bg-black/20 backdrop-blur-md
-        border border-white/30 dark:border-white/10
-        text-[var(--ap-text)] placeholder:text-[var(--ap-muted)]
-        outline-none focus:border-[var(--brand,theme(colors.amber.500))]/50
-        focus:ring-2 focus:ring-[var(--brand,theme(colors.amber.500))]/20
-        transition-all ${className}`}
-    />
-  );
-}
+const BRAND = "#f59e0b"; // amber-500 — the Drox brand accent
 
 /* ─────────────────────────── main tab ─────────────────────────── */
 
@@ -290,162 +207,176 @@ export function NewsTab() {
           </p>
         </div>
         {!showForm && (
-          <GlassButton variant="primary" onClick={handleNew} className="min-w-[140px]">
-            <span className="text-base leading-none">+</span>
-            <span className="mr-1">خبر جديد</span>
-          </GlassButton>
+          <button
+            onClick={handleNew}
+            className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold text-black transition-all hover:brightness-110 active:scale-[0.98] min-w-[140px]"
+            style={{
+              background: `linear-gradient(135deg, ${BRAND} 0%, #d97706 100%)`,
+              boxShadow: `0 4px 16px ${BRAND}40`,
+            }}
+          >
+            <span className="text-base leading-none align-middle">+</span>
+            <span className="mr-1 align-middle">خبر جديد</span>
+          </button>
         )}
       </div>
 
-      {/* Stats — 4 glass cards */}
+      {/* Stats — 4 cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <GlassCard className="p-4">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ap-muted)]">إجمالي الأخبار</div>
-          <div className="text-2xl font-bold text-[var(--ap-text)] mt-1">{stats.total}</div>
-        </GlassCard>
-        <GlassCard className="p-4" accent>
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-500">نشطة</div>
-          <div className="text-2xl font-bold text-emerald-500 mt-1">{stats.active}</div>
-        </GlassCard>
-        <GlassCard className="p-4">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ap-muted)]">إجمالي المشاهدات</div>
-          <div className="text-2xl font-bold text-[var(--ap-text)] mt-1">{stats.totalViews}</div>
-        </GlassCard>
-        <GlassCard className="p-4">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ap-muted)]">مشاهدين فريدين</div>
-          <div className="text-2xl font-bold text-[var(--ap-text)] mt-1">{stats.uniqueViewers}</div>
-        </GlassCard>
+        <StatCard label="إجمالي الأخبار" value={stats.total} />
+        <StatCard label="نشطة" value={stats.active} accent="emerald" />
+        <StatCard label="إجمالي المشاهدات" value={stats.totalViews} />
+        <StatCard label="مشاهدين فريدين" value={stats.uniqueViewers} />
       </div>
 
-      {/* Create/Edit form — glass card */}
+      {/* Create/Edit form */}
       {showForm && (
-        <GlassCard className="p-5 sm:p-6 space-y-4" accent>
-          <div className="flex items-center justify-between gap-2">
-            <h4 className="text-lg font-bold text-[var(--ap-text)]">
-              {editing ? "تعديل الخبر" : "خبر جديد"}
-            </h4>
-            <GlassButton variant="ghost" onClick={handleCancel} className="min-w-[40px] min-h-[40px] p-0 text-xl leading-none">×</GlassButton>
-          </div>
+        <GlassCard accent>
+          <div className="p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-lg font-bold text-[var(--ap-text)]">
+                {editing ? "تعديل الخبر" : "خبر جديد"}
+              </h4>
+              <button
+                onClick={handleCancel}
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-xl leading-none text-[var(--ap-muted)] hover:bg-[var(--ap-active-bg)] hover:text-[var(--ap-text)] transition-all"
+                aria-label="إغلاق"
+              >
+                ×
+              </button>
+            </div>
 
-          <div className="space-y-3">
-            <label className="block">
-              <div className="text-[11px] font-semibold text-[var(--ap-muted)] mb-1.5">العنوان <span className="text-rose-500">*</span></div>
+            <div className="space-y-3">
+              <FieldLabel required>العنوان</FieldLabel>
               <GlassInput
                 value={draft.title}
                 onChange={(v) => setDraft((d) => ({ ...d, title: v }))}
                 placeholder="مثلاً: تم إطلاق ميزة التذاكر الجديدة"
                 maxLength={80}
               />
-            </label>
 
-            <label className="block">
-              <div className="text-[11px] font-semibold text-[var(--ap-muted)] mb-1.5">الوصف</div>
-              <textarea
-                value={draft.description}
-                onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
-                placeholder="وصف مختصر يظهر تحت العنوان"
-                rows={3}
-                maxLength={400}
-                className="w-full rounded-xl px-3 py-2.5 text-sm bg-white/50 dark:bg-black/20 backdrop-blur-md border border-white/30 dark:border-white/10 text-[var(--ap-text)] placeholder:text-[var(--ap-muted)] outline-none focus:border-[var(--brand,theme(colors.amber.500))]/50 focus:ring-2 focus:ring-[var(--brand,theme(colors.amber.500))]/20 transition-all resize-none"
-              />
-            </label>
-
-            <label className="block">
-              <div className="text-[11px] font-semibold text-[var(--ap-muted)] mb-1.5">رابط الصورة</div>
-              <GlassInput
-                value={draft.imageUrl ?? ""}
-                onChange={(v) => setDraft((d) => ({ ...d, imageUrl: v }))}
-                placeholder="https://…"
-                type="url"
-              />
-              {draft.imageUrl && (
-                <div className="mt-2 rounded-xl overflow-hidden border border-white/20 max-h-[100px]">
-                  <img src={draft.imageUrl} alt="preview" className="w-full h-full object-cover" />
-                </div>
-              )}
-            </label>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="block">
-                <div className="text-[11px] font-semibold text-[var(--ap-muted)] mb-1.5">نص الزر</div>
-                <GlassInput
-                  value={draft.ctaLabel ?? ""}
-                  onChange={(v) => setDraft((d) => ({ ...d, ctaLabel: v }))}
-                  placeholder="جرّب الآن"
-                  maxLength={30}
+              <div>
+                <FieldLabel>الوصف</FieldLabel>
+                <textarea
+                  value={draft.description}
+                  onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
+                  placeholder="وصف مختصر يظهر تحت العنوان"
+                  rows={3}
+                  maxLength={400}
+                  className="w-full min-h-[80px] rounded-xl px-3 py-2.5 text-sm bg-[var(--ap-active-bg)] border border-[var(--ap-border)] text-[var(--ap-text)] placeholder:text-[var(--ap-muted)] outline-none focus:border-[var(--ap-active-border)] transition-all resize-none"
+                  style={{ outlineColor: BRAND }}
                 />
-              </label>
-              <label className="block">
-                <div className="text-[11px] font-semibold text-[var(--ap-muted)] mb-1.5">رابط الزر</div>
+              </div>
+
+              <div>
+                <FieldLabel>رابط الصورة</FieldLabel>
                 <GlassInput
-                  value={draft.ctaUrl ?? ""}
-                  onChange={(v) => setDraft((d) => ({ ...d, ctaUrl: v }))}
+                  value={draft.imageUrl ?? ""}
+                  onChange={(v) => setDraft((d) => ({ ...d, imageUrl: v }))}
                   placeholder="https://…"
                   type="url"
                 />
-              </label>
+                {draft.imageUrl && (
+                  <div className="mt-2 rounded-xl overflow-hidden border border-[var(--ap-border)] max-h-[100px]">
+                    <img src={draft.imageUrl} alt="preview" className="w-full h-full object-cover" />
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <FieldLabel>نص الزر</FieldLabel>
+                  <GlassInput
+                    value={draft.ctaLabel ?? ""}
+                    onChange={(v) => setDraft((d) => ({ ...d, ctaLabel: v }))}
+                    placeholder="جرّب الآن"
+                    maxLength={30}
+                  />
+                </div>
+                <div>
+                  <FieldLabel>رابط الزر</FieldLabel>
+                  <GlassInput
+                    value={draft.ctaUrl ?? ""}
+                    onChange={(v) => setDraft((d) => ({ ...d, ctaUrl: v }))}
+                    placeholder="https://…"
+                    type="url"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <FieldLabel>مدة العرض (فارغ = دائم)</FieldLabel>
+                <input
+                  type="datetime-local"
+                  value={toLocalInput(draft.expiresAt)}
+                  onChange={(e) => setDraft((d) => ({ ...d, expiresAt: e.target.value }))}
+                  className="w-full min-h-[44px] rounded-xl px-3 py-2.5 text-sm bg-[var(--ap-active-bg)] border border-[var(--ap-border)] text-[var(--ap-text)] outline-none focus:border-[var(--ap-active-border)] transition-all"
+                  style={{ outlineColor: BRAND, colorScheme: "light dark" }}
+                />
+              </div>
             </div>
 
-            <label className="block">
-              <div className="text-[11px] font-semibold text-[var(--ap-muted)] mb-1.5">مدة العرض (فارغ = دائم)</div>
-              <input
-                type="datetime-local"
-                value={toLocalInput(draft.expiresAt)}
-                onChange={(e) => setDraft((d) => ({ ...d, expiresAt: e.target.value }))}
-                className="w-full min-h-[44px] rounded-xl px-3 py-2.5 text-sm bg-white/50 dark:bg-black/20 backdrop-blur-md border border-white/30 dark:border-white/10 text-[var(--ap-text)] outline-none focus:border-[var(--brand,theme(colors.amber.500))]/50 focus:ring-2 focus:ring-[var(--brand,theme(colors.amber.500))]/20 transition-all"
-              />
-            </label>
-          </div>
-
-          <div className="flex items-center gap-2 pt-3 border-t border-white/10">
-            <GlassButton variant="primary" onClick={handleSave} className="flex-1 sm:flex-none">
-              {editing ? "حفظ التعديل" : "نشر الخبر"}
-            </GlassButton>
-            <GlassButton variant="default" onClick={handleCancel}>إلغاء</GlassButton>
+            <div className="flex items-center gap-2 pt-3 border-t border-[var(--ap-border)]">
+              <button
+                onClick={handleSave}
+                className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold text-black transition-all hover:brightness-110 active:scale-[0.98] flex-1 sm:flex-none"
+                style={{ background: `linear-gradient(135deg, ${BRAND} 0%, #d97706 100%)` }}
+              >
+                {editing ? "حفظ التعديل" : "نشر الخبر"}
+              </button>
+              <button
+                onClick={handleCancel}
+                className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold bg-[var(--ap-active-bg)] text-[var(--ap-text)] border border-[var(--ap-border)] hover:bg-[var(--ap-surface-hover)] transition-all"
+              >
+                إلغاء
+              </button>
+            </div>
           </div>
         </GlassCard>
       )}
 
       {/* News list */}
       {items.length === 0 ? (
-        <GlassCard className="p-12 text-center">
-          <div className="text-sm text-[var(--ap-muted)]">ما فيه أخبار بعد — أنشئ أول إعلان ليراه المستخدمون في الـ sidebar.</div>
+        <GlassCard>
+          <div className="p-12 text-center">
+            <div className="text-sm text-[var(--ap-muted)]">ما فيه أخبار بعد — أنشئ أول إعلان ليراه المستخدمون في الـ sidebar.</div>
+          </div>
         </GlassCard>
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
-            <GlassCard
-              key={item.id}
-              className="p-4 sm:p-5"
-              accent={item.active}
-            >
-              <div className="flex items-start gap-4">
-                {/* Image / placeholder (no icons) */}
+            <GlassCard key={item.id} accent={item.active}>
+              <div className="p-4 sm:p-5 flex items-start gap-4">
+                {/* Image / placeholder */}
                 {item.imageUrl ? (
-                  <div className="w-16 h-16 rounded-2xl overflow-hidden border border-white/20 shrink-0">
+                  <div className="w-16 h-16 rounded-2xl overflow-hidden border border-[var(--ap-border)] shrink-0">
                     <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
                   </div>
                 ) : (
-                  <div className="w-16 h-16 rounded-2xl bg-white/40 dark:bg-white/[0.04] border border-white/20 shrink-0" />
+                  <div
+                    className="w-16 h-16 rounded-2xl border border-[var(--ap-border)] shrink-0 flex items-center justify-center text-[var(--ap-muted)]"
+                    style={{ background: `linear-gradient(135deg, ${BRAND}15 0%, transparent 100%)` }}
+                  >
+                    <span className="text-lg font-bold" style={{ color: BRAND }}>●</span>
+                  </div>
                 )}
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="text-base font-bold text-[var(--ap-text)] truncate">{item.title}</span>
-                    {/* Status pill — emerald (active) or muted (inactive) */}
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                         item.active
-                          ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
-                          : "bg-white/40 dark:bg-white/[0.04] text-[var(--ap-muted)] border-white/20"
+                          ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30 dark:text-emerald-400"
+                          : "bg-[var(--ap-active-bg)] text-[var(--ap-muted)] border-[var(--ap-border)]"
                       }`}
                     >
                       {item.active ? "نشط" : "متوقف"}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/40 dark:bg-white/[0.04] text-[var(--ap-muted)] border border-white/20">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--ap-active-bg)] text-[var(--ap-text)] border border-[var(--ap-border)]">
                       {item.viewCount || 0} مشاهدة
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/40 dark:bg-white/[0.04] text-[var(--ap-muted)] border border-white/20">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--ap-active-bg)] text-[var(--ap-muted)] border border-[var(--ap-border)]">
                       {relativeFromNow(item.expiresAt)}
                     </span>
                   </div>
@@ -458,13 +389,13 @@ export function NewsTab() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-2 shrink-0">
-                  {/* Toggle */}
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     onClick={() => toggleActive(item)}
                     className={`relative w-11 h-6 rounded-full transition-all ${
-                      item.active ? "bg-emerald-500" : "bg-black/20 dark:bg-white/10"
+                      item.active ? "" : "bg-[var(--ap-active-border)]"
                     }`}
+                    style={item.active ? { background: "#10b981" } : {}}
                     aria-label={item.active ? "إيقاف" : "تفعيل"}
                   >
                     <span
@@ -473,18 +404,98 @@ export function NewsTab() {
                       }`}
                     />
                   </button>
-                  <GlassButton variant="ghost" onClick={() => handleEdit(item)} className="min-w-[44px] min-h-[44px] p-0 text-sm font-bold">
+                  <button
+                    onClick={() => handleEdit(item)}
+                    className="px-3 py-2 min-h-[36px] rounded-lg text-xs font-semibold bg-[var(--ap-active-bg)] text-[var(--ap-text)] border border-[var(--ap-border)] hover:bg-[var(--ap-surface-hover)] transition-all"
+                  >
                     تعديل
-                  </GlassButton>
-                  <GlassButton variant="danger" onClick={() => handleDelete(item.id)} className="min-w-[44px] min-h-[44px] p-0 text-sm font-bold">
+                  </button>
+                  <button
+                    onClick={() => handleDelete(item.id)}
+                    className="px-3 py-2 min-h-[36px] rounded-lg text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all dark:text-rose-400"
+                  >
                     حذف
-                  </GlassButton>
+                  </button>
                 </div>
               </div>
             </GlassCard>
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ─────────────────── glass UI primitives ─────────────────── */
+
+function GlassCard({ children, accent = false }: { children: React.ReactNode; accent?: boolean }) {
+  return (
+    <div
+      className="rounded-2xl border overflow-hidden"
+      style={{
+        background: "var(--ap-card)",
+        borderColor: accent ? `${BRAND}40` : "var(--ap-border)",
+        boxShadow: accent
+          ? `0 8px 32px ${BRAND}10, 0 1px 2px rgba(0,0,0,0.04)`
+          : "0 1px 2px rgba(0,0,0,0.04)",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function GlassInput({
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  maxLength,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  type?: string;
+  maxLength?: number;
+}) {
+  return (
+    <input
+      type={type}
+      value={value}
+      maxLength={maxLength}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      className="w-full min-h-[44px] rounded-xl px-3 py-2.5 text-sm bg-[var(--ap-active-bg)] border border-[var(--ap-border)] text-[var(--ap-text)] placeholder:text-[var(--ap-muted)] outline-none focus:border-[var(--ap-active-border)] transition-all"
+      style={{ outlineColor: BRAND }}
+    />
+  );
+}
+
+function StatCard({ label, value, accent }: { label: string; value: number; accent?: "emerald" }) {
+  return (
+    <GlassCard accent={!!accent}>
+      <div className="p-4">
+        <div
+          className="text-[10px] font-semibold uppercase tracking-wider"
+          style={{ color: accent === "emerald" ? "#10b981" : "var(--ap-muted)" }}
+        >
+          {label}
+        </div>
+        <div
+          className="text-2xl font-bold mt-1"
+          style={{ color: accent === "emerald" ? "#10b981" : "var(--ap-text)" }}
+        >
+          {value}
+        </div>
+      </div>
+    </GlassCard>
+  );
+}
+
+function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
+  return (
+    <div className="text-[11px] font-semibold text-[var(--ap-muted)] mb-1.5">
+      {children} {required && <span className="text-rose-500">*</span>}
     </div>
   );
 }
