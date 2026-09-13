@@ -781,8 +781,6 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
 
       {/* ── Nav ── */}
       <nav className="flex-1 overflow-y-auto px-2 pb-4 pt-1">
-        {/* News widget — shows active unseen announcements as InfoCards */}
-        <SidebarNewsWidget />
         <div className="space-y-0.5">
             <TreeNavigation
               categories={categories}
@@ -819,6 +817,9 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
               }}
             />
         </div>
+        {/* News widget — at the BOTTOM of the nav, above the footer.
+            iOS frosted-glass cards, no blue, no icons, no borders. */}
+        <SidebarNewsWidget />
       </nav>
 
       {/* ── Glassmorphism Footer Divider ── */}

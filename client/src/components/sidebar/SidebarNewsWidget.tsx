@@ -1,29 +1,16 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, Megaphone, X } from "lucide-react";
-import {
-  InfoCard,
-  InfoCardContent,
-  InfoCardTitle,
-  InfoCardDescription,
-  InfoCardMedia,
-  InfoCardFooter,
-  InfoCardDismiss,
-  InfoCardAction,
-} from "@/components/ui/info-card";
 import { getSession, authHeaders } from "@/lib/auth";
 
 /**
- * SidebarNewsWidget — renders active news items as InfoCards at the top of
- * the sidebar (desktop) and as a center-screen overlay (mobile).
+ * SidebarNewsWidget — renders active news items as iOS-style frosted glass
+ * cards. NO blue, NO icons, NO borders. Pure transparency with backdrop-blur.
  *
- * - Each news item appears ONCE per user. Once dismissed (via the X button
- *   or by clicking the CTA), it's marked as seen on the server and never
- *   shown again to that user.
- * - On desktop, multiple news items stack at the top of the sidebar nav.
- * - On mobile, the most recent unseen item floats in the center of the
- *   screen (above the dashboard), with a backdrop tap to dismiss.
- * - Items expire automatically once their `expiresAt` passes (server-side).
+ * Placement:
+ *  - Desktop sidebar: BOTTOM of the sidebar (above the user footer), so the
+ *    main navigation stays at the top.
+ *  - Mobile: a single centered modal that you SWIPE RIGHT to dismiss.
+ *    Multiple news items stack — swipe through them one by one.
  */
 
 interface NewsItem {
@@ -67,7 +54,8 @@ async function markNewsSeen(newsId: string): Promise<void> {
   }
 }
 
-/** Desktop widget: stacks InfoCards at the top of the sidebar nav. */
+/* ─────────────────── desktop sidebar widget ─────────────────── */
+
 export function SidebarNewsWidget() {
   const qc = useQueryClient();
   const { data: newsItems = [] } = useQuery<NewsItem[]>({
@@ -79,11 +67,8 @@ export function SidebarNewsWidget() {
 
   const handleDismiss = useCallback(
     async (newsId: string) => {
-      // Optimistically remove from local list
       qc.setQueryData<NewsItem[]>(["sidebar-news"], (old) => (old || []).filter((n) => n.id !== newsId));
-      // Mark as seen on the server (fire-and-forget)
       await markNewsSeen(newsId);
-      // Refetch after a moment to pick up any newly-active items
       setTimeout(() => qc.invalidateQueries({ queryKey: ["sidebar-news"] }), 500);
     },
     [qc],
@@ -92,7 +77,10 @@ export function SidebarNewsWidget() {
   if (newsItems.length === 0) return null;
 
   return (
-    <div className="px-2 pb-2 space-y-2">
+    <div className="px-2 pt-2 pb-3 space-y-2">
+      <div className="text-[9px] font-bold uppercase tracking-[0.15em] text-[var(--ap-muted)] px-2 mb-1">
+        الأخبار
+      </div>
       {newsItems.slice(0, 3).map((item) => (
         <SidebarNewsCard key={item.id} item={item} onDismiss={() => handleDismiss(item.id)} />
       ))}
@@ -100,62 +88,64 @@ export function SidebarNewsWidget() {
   );
 }
 
-/** A single InfoCard instance for one news item. */
+/**
+ * Frosted iOS-glass card — no border, no blue, no icon.
+ * - Background: pure blur + slight tint (white in light, dark in dark).
+ * - Tap anywhere dismisses (and marks as seen).
+ * - CTA (if any) appears as a subtle text link at the bottom.
+ */
 function SidebarNewsCard({ item, onDismiss }: { item: NewsItem; onDismiss: () => void }) {
   return (
-    <InfoCard
-      storageKey={`news_${item.id}`}
-      dismissType="once"
-      onDismiss={onDismiss}
-      className="bg-[#16171a] border-white/10 text-[var(--ap-text,#fff)]"
+    <div
+      onClick={onDismiss}
+      className="relative cursor-pointer rounded-2xl overflow-hidden transition-all hover:scale-[1.02] active:scale-[0.98]"
+      style={{
+        background: "var(--glass-card-bg, rgba(255,255,255,0.55))",
+        backdropFilter: "blur(24px) saturate(1.8)",
+        WebkitBackdropFilter: "blur(24px) saturate(1.8)",
+        boxShadow: "0 4px 16px rgba(0,0,0,0.06), inset 0 0.5px 0 rgba(255,255,255,0.6)",
+      }}
     >
-      <InfoCardContent>
-        <div className="flex items-center gap-1.5 mb-1">
-          <Megaphone size={11} className="text-sky-400 shrink-0" />
-          <span className="text-[9px] font-bold uppercase tracking-wider text-sky-400">إعلان</span>
-        </div>
-        <InfoCardTitle className="text-[12px] font-bold text-[var(--ap-text,#fff)]">
-          {item.title}
-        </InfoCardTitle>
-        {item.description && (
-          <InfoCardDescription className="text-[10.5px] text-[var(--ap-muted,#999)]">
-            {item.description}
-          </InfoCardDescription>
-        )}
-        {item.imageUrl && (
-          <InfoCardMedia
-            media={[{ src: item.imageUrl, alt: item.title }]}
-            shrinkHeight={60}
-            expandHeight={120}
-            loading="lazy"
+      {/* Image — covers the top, no border */}
+      {item.imageUrl && (
+        <div className="relative w-full h-20 overflow-hidden">
+          <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />
+          {/* Gradient fade from image to card body */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-8"
+            style={{
+              background: "linear-gradient(to bottom, transparent, var(--glass-card-bg, rgba(255,255,255,0.55)))",
+            }}
           />
+        </div>
+      )}
+
+      {/* Body */}
+      <div className="p-3">
+        <div className="text-[12.5px] font-bold text-[var(--ap-text)] leading-snug line-clamp-2">
+          {item.title}
+        </div>
+        {item.description && (
+          <div className="text-[10.5px] text-[var(--ap-muted)] mt-1 leading-relaxed line-clamp-2">
+            {item.description}
+          </div>
         )}
-        <InfoCardFooter>
-          <InfoCardDismiss className="text-[10px] text-[var(--ap-muted,#999)] hover:text-[var(--ap-text,#fff)] transition-colors">
-            إخفاء
-          </InfoCardDismiss>
-          {item.ctaUrl && (
-            <InfoCardAction>
-              <a
-                href={item.ctaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={onDismiss}
-                className="flex flex-row items-center gap-1 text-[10px] text-sky-400 hover:text-sky-300 underline"
-              >
-                {item.ctaLabel || "اعرف المزيد"} <ExternalLink size={10} />
-              </a>
-            </InfoCardAction>
-          )}
-        </InfoCardFooter>
-      </InfoCardContent>
-    </InfoCard>
+        {item.ctaUrl && item.ctaLabel && (
+          <div className="mt-2 text-[10.5px] font-semibold text-[var(--brand,theme(colors.amber.500))]">
+            {item.ctaLabel} →
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
+/* ─────────────────── mobile swipe overlay ─────────────────── */
+
 /**
- * MobileNewsOverlay — full-screen center card shown once per news item on
- * mobile devices. Backdrop tap dismisses + marks as seen.
+ * MobileNewsOverlay — full-screen centered card on mobile (< 768px).
+ * Swipe RIGHT (drag finger →) to dismiss + mark as seen.
+ * Multiple news items: swipe through them one by one (TikTok-style).
  */
 export function MobileNewsOverlay() {
   const qc = useQueryClient();
@@ -167,6 +157,13 @@ export function MobileNewsOverlay() {
     refetchOnMount: true,
   });
 
+  // Swipe-to-dismiss state
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const startX = useRef(0);
+  const startY = useRef(0);
+  const [isHorizontalSwipe, setIsHorizontalSwipe] = useState<boolean | null>(null);
+
   const handleDismiss = useCallback(
     async (newsId: string) => {
       await markNewsSeen(newsId);
@@ -176,12 +173,11 @@ export function MobileNewsOverlay() {
     [qc],
   );
 
-  // Reset index when the list shrinks
   useEffect(() => {
     if (currentIndex >= newsItems.length) setCurrentIndex(0);
   }, [newsItems.length, currentIndex]);
 
-  // Only show on mobile viewports (width < 768)
+  // Only show on mobile (< 768)
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -192,70 +188,122 @@ export function MobileNewsOverlay() {
 
   if (!isMobile || newsItems.length === 0 || currentIndex >= newsItems.length) return null;
   const item = newsItems[currentIndex];
+  const SWIPE_THRESHOLD = 100; // px — dismiss when dragged past this
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    setIsDragging(true);
+    setIsHorizontalSwipe(null);
+    startX.current = e.clientX;
+    startY.current = e.clientY;
+    setDragX(0);
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!isDragging) return;
+    const dx = e.clientX - startX.current;
+    const dy = e.clientY - startY.current;
+    // Decide direction on first significant move
+    if (isHorizontalSwipe === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      setIsHorizontalSwipe(Math.abs(dx) > Math.abs(dy));
+    }
+    if (isHorizontalSwipe) {
+      // Only allow dragging RIGHT (positive dx), clamp to 0 on the left
+      setDragX(Math.max(0, dx));
+    }
+  };
+
+  const onPointerUp = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    if (dragX > SWIPE_THRESHOLD) {
+      handleDismiss(item.id);
+    }
+    setDragX(0);
+    setIsHorizontalSwipe(null);
+  };
+
+  // Card opacity fades as you drag right
+  const cardOpacity = Math.max(0.3, 1 - dragX / 400);
+  const cardRotation = dragX * 0.05; // subtle tilt
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-6"
-      onClick={() => handleDismiss(item.id)}
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-6"
+      style={{
+        background: "rgba(0,0,0,0.5)",
+        backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
+      }}
     >
       <div
-        className="relative max-w-sm w-full rounded-2xl border border-white/15 bg-[#16171a] shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        style={{
+          transform: `translateX(${dragX}px) rotate(${cardRotation}deg)`,
+          opacity: cardOpacity,
+          transition: isDragging ? "none" : "transform 0.3s ease, opacity 0.3s ease",
+          touchAction: "pan-y",
+        }}
+        className="relative max-w-sm w-full rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing"
       >
-        {/* Close button */}
-        <button
-          type="button"
-          onClick={() => handleDismiss(item.id)}
-          className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-black/40 text-white/70 hover:text-white hover:bg-black/60 transition-all"
-          aria-label="إغلاق"
+        {/* The frosted card */}
+        <div
+          className="relative"
+          style={{
+            background: "var(--glass-card-bg, rgba(255,255,255,0.92))",
+            backdropFilter: "blur(40px) saturate(2)",
+            WebkitBackdropFilter: "blur(40px) saturate(2)",
+            boxShadow: "0 24px 80px rgba(0,0,0,0.4), inset 0 0.5px 0 rgba(255,255,255,0.8)",
+          }}
         >
-          <X size={16} />
-        </button>
-
-        {/* Header banner */}
-        <div className="px-4 pt-4 pb-2 flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-sky-500/20 border border-sky-500/30 flex items-center justify-center shrink-0">
-            <Megaphone size={14} className="text-sky-400" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-sky-400">إعلان جديد</div>
-            <div className="text-[10px] text-white/50">
-              {newsItems.length > 1 ? `${currentIndex + 1} من ${newsItems.length}` : ""}
-            </div>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className="px-4 pb-4">
-          <h3 className="text-base font-bold text-white mb-1">{item.title}</h3>
-          {item.description && (
-            <p className="text-[12px] text-white/70 leading-relaxed mb-3">{item.description}</p>
-          )}
+          {/* Image — fills the top, no border */}
           {item.imageUrl && (
-            <div className="rounded-lg overflow-hidden border border-white/10 mb-3 max-h-40">
-              <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+            <div className="relative w-full h-48 overflow-hidden">
+              <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />
             </div>
           )}
-          {item.ctaUrl && (
-            <a
-              href={item.ctaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => handleDismiss(item.id)}
-              className="block w-full text-center py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition-all"
-            >
-              {item.ctaLabel || "اعرف المزيد"}
-            </a>
-          )}
-          {!item.ctaUrl && (
-            <button
-              type="button"
-              onClick={() => handleDismiss(item.id)}
-              className="block w-full text-center py-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-all"
-            >
-              تم
-            </button>
-          )}
+
+          {/* Body */}
+          <div className="p-6">
+            {/* Tiny label — just text, no icon */}
+            {newsItems.length > 1 && (
+              <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--ap-muted)] mb-2">
+                إعلان · {currentIndex + 1} من {newsItems.length}
+              </div>
+            )}
+
+            <h3 className="text-xl font-bold text-[var(--ap-text)] leading-tight mb-2">{item.title}</h3>
+            {item.description && (
+              <p className="text-sm text-[var(--ap-muted)] leading-relaxed mb-4">{item.description}</p>
+            )}
+
+            {/* CTA — plain text link, no button chrome */}
+            {item.ctaUrl && (
+              <a
+                href={item.ctaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDismiss(item.id);
+                }}
+                className="block text-center py-3 rounded-2xl font-bold text-sm transition-all"
+                style={{
+                  background: "var(--brand, theme(colors.amber.500))",
+                  color: "#000",
+                }}
+              >
+                {item.ctaLabel || "اعرف المزيد"}
+              </a>
+            )}
+
+            {/* Swipe hint */}
+            <div className="mt-4 text-center text-[10px] text-[var(--ap-muted)]">
+              اسحب لليمين للإغلاق ←
+            </div>
+          </div>
         </div>
       </div>
     </div>
