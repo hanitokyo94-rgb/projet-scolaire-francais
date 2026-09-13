@@ -767,6 +767,125 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  // ──────────────────────────────────────────────────────────────
+  // Header Banners — thin rectangular overlay shown ABOVE the dashboard
+  // header. Admin chooses which locations to show it on (dashboard /
+  // landing / docs / blog / user / admin / all). Background image + text
+  // + click-through URL.
+  // ──────────────────────────────────────────────────────────────
+  const BANNERS_FILE = path.join(STORAGE_DIR, 'header-banners.json');
+
+  function readBanners() {
+    return readJSON(BANNERS_FILE, []);
+  }
+  function writeBanners(items) {
+    writeJSON(BANNERS_FILE, items);
+  }
+
+  // GET /api/header-banners — public, returns active banners for a given
+  // location (query param: ?location=dashboard|landing|docs|blog|user|admin).
+  // Banners targeting "all" always match.
+  if (pathname === '/api/header-banners' && method === 'GET') {
+    const location = (url.searchParams.get('location') || '').toLowerCase();
+    const all = readBanners();
+    const now = Date.now();
+    const visible = all.filter((b) => {
+      if (!b.active) return false;
+      if (b.expiresAt && Date.parse(b.expiresAt) <= now) return false;
+      if (!b.locations || b.locations.length === 0) return false;
+      if (b.locations.includes('all')) return true;
+      if (!location) return false;
+      return b.locations.includes(location);
+    });
+    return sendJson(res, 200, visible);
+  }
+
+  // GET /api/admin/header-banners — list all banners (admin)
+  if (pathname === '/api/admin/header-banners' && method === 'GET') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    return sendJson(res, 200, readBanners());
+  }
+
+  // POST /api/admin/header-banners — create a new banner
+  if (pathname === '/api/admin/header-banners' && method === 'POST') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    if (!isGlobalAdmin(entry.user.id)) return sendJson(res, 403, { message: 'Forbidden — admin only' });
+    const body = await parseBody(req).catch(() => ({}));
+    const items = readBanners();
+    const banner = {
+      id: `banner_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+      text: String(body.text || '').slice(0, 500),
+      subtext: body.subtext ? String(body.subtext).slice(0, 300) : undefined,
+      imageUrl: body.imageUrl ? String(body.imageUrl).slice(0, 500) : undefined,
+      clickUrl: body.clickUrl ? String(body.clickUrl).slice(0, 500) : undefined,
+      locations: Array.isArray(body.locations) ? body.locations.filter((l) =>
+        ['all', 'landing', 'dashboard', 'user', 'admin', 'docs', 'blog'].includes(l)
+      ) : ['all'],
+      textColor: body.textColor ? String(body.textColor).slice(0, 30) : '#ffffff',
+      textAlign: ['center', 'start', 'end'].includes(body.textAlign) ? body.textAlign : 'center',
+      height: Number(body.height) || 44,
+      createdAt: new Date().toISOString(),
+      expiresAt: body.expiresAt ? String(body.expiresAt) : undefined,
+      active: body.active !== false,
+    };
+    items.unshift(banner);
+    writeBanners(items);
+    console.log('[header-banners] Created by', entry.user.id, ':', banner.text.slice(0, 40));
+    return sendJson(res, 200, banner);
+  }
+
+  // PUT /api/admin/header-banners/:id — update a banner
+  if (/^\/api\/admin\/header-banners\/[^/]+$/.test(pathname) && method === 'PUT') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    if (!isGlobalAdmin(entry.user.id)) return sendJson(res, 403, { message: 'Forbidden — admin only' });
+    const bannerId = pathname.split('/').pop();
+    const body = await parseBody(req).catch(() => ({}));
+    const items = readBanners();
+    const idx = items.findIndex((i) => i.id === bannerId);
+    if (idx < 0) return sendJson(res, 404, { message: 'Banner not found' });
+    items[idx] = {
+      ...items[idx],
+      text: body.text !== undefined ? String(body.text).slice(0, 500) : items[idx].text,
+      subtext: body.subtext !== undefined ? (body.subtext ? String(body.subtext).slice(0, 300) : undefined) : items[idx].subtext,
+      imageUrl: body.imageUrl !== undefined ? (body.imageUrl ? String(body.imageUrl).slice(0, 500) : undefined) : items[idx].imageUrl,
+      clickUrl: body.clickUrl !== undefined ? (body.clickUrl ? String(body.clickUrl).slice(0, 500) : undefined) : items[idx].clickUrl,
+      locations: Array.isArray(body.locations) ? body.locations.filter((l) =>
+        ['all', 'landing', 'dashboard', 'user', 'admin', 'docs', 'blog'].includes(l)
+      ) : items[idx].locations,
+      textColor: body.textColor !== undefined ? String(body.textColor).slice(0, 30) : items[idx].textColor,
+      textAlign: body.textAlign !== undefined && ['center', 'start', 'end'].includes(body.textAlign) ? body.textAlign : items[idx].textAlign,
+      height: body.height !== undefined ? (Number(body.height) || 44) : items[idx].height,
+      expiresAt: body.expiresAt !== undefined ? (body.expiresAt ? String(body.expiresAt) : undefined) : items[idx].expiresAt,
+      active: body.active !== undefined ? !!body.active : items[idx].active,
+    };
+    writeBanners(items);
+    return sendJson(res, 200, items[idx]);
+  }
+
+  // DELETE /api/admin/header-banners/:id — remove a banner
+  if (/^\/api\/admin\/header-banners\/[^/]+$/.test(pathname) && method === 'DELETE') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    if (!isGlobalAdmin(entry.user.id)) return sendJson(res, 403, { message: 'Forbidden — admin only' });
+    const bannerId = pathname.split('/').pop();
+    const items = readBanners();
+    const next = items.filter((i) => i.id !== bannerId);
+    writeBanners(next);
+    console.log('[header-banners] Deleted by', entry.user.id, ':', bannerId);
+    return sendJson(res, 200, { ok: true });
+  }
+
   // GET /api/admin/* — admin panel endpoints (return empty data so the UI loads)
   if (pathname.startsWith('/api/admin/') && method === 'GET') {
     const authHeader = req.headers.authorization;

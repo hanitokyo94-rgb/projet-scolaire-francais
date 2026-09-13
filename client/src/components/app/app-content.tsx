@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { MessageSquarePlus, Trash2 } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { MobileNewsOverlay } from "@/components/sidebar/SidebarNewsWidget";
+import { HeaderBannerOverlay } from "@/components/dashboard/HeaderBannerOverlay";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { getSession } from "@/lib/auth";
 import MaskedAvatars from "@/components/ui/masked-avatars";
@@ -493,11 +494,17 @@ export function AppContent() {
   // it must NOT mount inside the dashboard shell (own window scrolling).
   const isDocsPage = location === "/docs" || location.startsWith("/docs/");
   if (isLoginPage || isPricingPage || isAuthPage || isDocsPage || isBlogPage) {
-    return <AppRouter />;
+    return (
+      <>
+        <HeaderBannerOverlay />
+        <AppRouter />
+      </>
+    );
   }
   return (
     <div className="dashboard-ui relative flex h-screen w-full overflow-hidden" style={{ background: colors.bg }}>
       {" "}
+      <HeaderBannerOverlay />
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 md:hidden"

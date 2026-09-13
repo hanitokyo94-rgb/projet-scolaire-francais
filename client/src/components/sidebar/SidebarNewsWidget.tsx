@@ -16,7 +16,7 @@ import { getSession, authHeaders } from "@/lib/auth";
  * Mobile overlay supports swipe-right-to-dismiss with pointer events.
  */
 
-const BRAND = "#f59e0b"; // amber-500 — Drox brand accent
+const BRAND = "var(--ap-text)"; // neutral — uses theme-aware text color
 
 interface NewsItem {
   id: string;
@@ -284,8 +284,8 @@ export function MobileNewsOverlay() {
                 }}
                 className="block text-center py-3 rounded-2xl font-bold text-sm text-black transition-all hover:brightness-110 active:scale-[0.98]"
                 style={{
-                  background: `linear-gradient(135deg, ${BRAND} 0%, #d97706 100%)`,
-                  boxShadow: `0 4px 16px ${BRAND}40`,
+                  background: "var(--ap-text)",
+                  color: "var(--ap-bg)",
                 }}
               >
                 {item.ctaLabel || "اعرف المزيد"}
