@@ -3,6 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { MessageSquarePlus, Trash2 } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
+import { MobileNewsOverlay } from "@/components/sidebar/SidebarNewsWidget";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { getSession } from "@/lib/auth";
 import MaskedAvatars from "@/components/ui/masked-avatars";
@@ -548,6 +549,9 @@ export function AppContent() {
       </div>{" "}
       <TourManager />{" "}
       <UpgradeGateOverlay />{" "}
+      {/* News overlay — shows active unseen announcements as full-screen
+          cards on mobile (centered modal with backdrop). */}
+      <MobileNewsOverlay />
       {/* The floating "Dorx AI Assistant / Ask AI" widget lives ONLY inside
           the guild management area — a server must be selected. User pages
           (membership, settings, home, pricing…) and the admin panel never

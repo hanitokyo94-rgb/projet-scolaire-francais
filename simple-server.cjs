@@ -593,6 +593,180 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { config: cfg });
   }
 
+  // ──────────────────────────────────────────────────────────────
+  // News (admin announcements shown in the sidebar / mobile center)
+  // ──────────────────────────────────────────────────────────────
+  const NEWS_FILE = path.join(STORAGE_DIR, 'news.json');
+  const NEWS_VIEWS_FILE = path.join(STORAGE_DIR, 'news-views.json');
+
+  function readNews() {
+    return readJSON(NEWS_FILE, []);
+  }
+  function writeNews(items) {
+    writeJSON(NEWS_FILE, items);
+  }
+  /** Returns a Set of news IDs the given user has already seen. */
+  function readUserNewsViews(userId) {
+    const all = readJSON(NEWS_VIEWS_FILE, {});
+    return new Set(all[userId] || []);
+  }
+  /** Marks a news ID as seen by the given user — persists to disk. */
+  function markNewsSeen(userId, newsId) {
+    if (!userId || !newsId) return;
+    const all = readJSON(NEWS_VIEWS_FILE, {});
+    if (!Array.isArray(all[userId])) all[userId] = [];
+    if (!all[userId].includes(newsId)) {
+      all[userId].push(newsId);
+      writeJSON(NEWS_VIEWS_FILE, all);
+    }
+  }
+
+  // GET /api/admin/news — list all news items (admin)
+  if (pathname === '/api/admin/news' && method === 'GET') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    return sendJson(res, 200, readNews());
+  }
+
+  // POST /api/admin/news — create a new news item
+  if (pathname === '/api/admin/news' && method === 'POST') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    if (!isGlobalAdmin(entry.user.id)) return sendJson(res, 403, { message: 'Forbidden — admin only' });
+    const body = await parseBody(req).catch(() => ({}));
+    const items = readNews();
+    const item = {
+      id: `news_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+      title: String(body.title || '').slice(0, 200),
+      description: String(body.description || '').slice(0, 1000),
+      imageUrl: body.imageUrl ? String(body.imageUrl).slice(0, 500) : undefined,
+      ctaLabel: body.ctaLabel ? String(body.ctaLabel).slice(0, 30) : undefined,
+      ctaUrl: body.ctaUrl ? String(body.ctaUrl).slice(0, 500) : undefined,
+      createdAt: new Date().toISOString(),
+      expiresAt: body.expiresAt ? String(body.expiresAt) : undefined,
+      views: [],
+      viewCount: 0,
+      active: body.active !== false,
+    };
+    items.unshift(item);
+    writeNews(items);
+    console.log('[news] Created by', entry.user.id, ':', item.title);
+    return sendJson(res, 200, item);
+  }
+
+  // PUT /api/admin/news/:id — update an existing news item
+  if (/^\/api\/admin\/news\/[^/]+$/.test(pathname) && method === 'PUT') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    if (!isGlobalAdmin(entry.user.id)) return sendJson(res, 403, { message: 'Forbidden — admin only' });
+    const newsId = pathname.split('/').pop();
+    const body = await parseBody(req).catch(() => ({}));
+    const items = readNews();
+    const idx = items.findIndex((i) => i.id === newsId);
+    if (idx < 0) return sendJson(res, 404, { message: 'News not found' });
+    items[idx] = {
+      ...items[idx],
+      title: body.title !== undefined ? String(body.title).slice(0, 200) : items[idx].title,
+      description: body.description !== undefined ? String(body.description).slice(0, 1000) : items[idx].description,
+      imageUrl: body.imageUrl !== undefined ? (body.imageUrl ? String(body.imageUrl).slice(0, 500) : undefined) : items[idx].imageUrl,
+      ctaLabel: body.ctaLabel !== undefined ? (body.ctaLabel ? String(body.ctaLabel).slice(0, 30) : undefined) : items[idx].ctaLabel,
+      ctaUrl: body.ctaUrl !== undefined ? (body.ctaUrl ? String(body.ctaUrl).slice(0, 500) : undefined) : items[idx].ctaUrl,
+      expiresAt: body.expiresAt !== undefined ? (body.expiresAt ? String(body.expiresAt) : undefined) : items[idx].expiresAt,
+      active: body.active !== undefined ? !!body.active : items[idx].active,
+    };
+    writeNews(items);
+    return sendJson(res, 200, items[idx]);
+  }
+
+  // DELETE /api/admin/news/:id — remove a news item
+  if (/^\/api\/admin\/news\/[^/]+$/.test(pathname) && method === 'DELETE') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    if (!isGlobalAdmin(entry.user.id)) return sendJson(res, 403, { message: 'Forbidden — admin only' });
+    const newsId = pathname.split('/').pop();
+    const items = readNews();
+    const next = items.filter((i) => i.id !== newsId);
+    writeNews(next);
+    console.log('[news] Deleted by', entry.user.id, ':', newsId);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  // GET /api/news — public endpoint: returns active + unviewed news for the current user
+  // (used by the sidebar InfoCard widget — only news the user hasn't seen yet)
+  if (pathname === '/api/news' && method === 'GET') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 200, []);
+    const all = readNews();
+    const seen = readUserNewsViews(entry.user.id);
+    const now = Date.now();
+    const visible = all.filter((i) => {
+      if (!i.active) return false;
+      if (seen.has(i.id)) return false;
+      if (i.expiresAt && Date.parse(i.expiresAt) <= now) return false;
+      return true;
+    });
+    return sendJson(res, 200, visible);
+  }
+
+  // POST /api/news/:id/view — mark a news item as seen by the current user
+  // (called automatically when the InfoCard is dismissed or its CTA clicked)
+  if (/^\/api\/news\/[^/]+\/view$/.test(pathname) && method === 'POST') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    // Path is /api/news/<id>/view — extract the id (2nd segment)
+    const segments = pathname.split('/').filter(Boolean);
+    const newsId = segments[2]; // ['api','news','<id>','view'][2]
+    // Mark as seen for this user
+    markNewsSeen(entry.user.id, newsId);
+    // Increment view count on the news item itself
+    const items = readNews();
+    const idx = items.findIndex((i) => i.id === newsId);
+    if (idx >= 0) {
+      if (!Array.isArray(items[idx].views)) items[idx].views = [];
+      if (!items[idx].views.includes(entry.user.id)) {
+        items[idx].views.push(entry.user.id);
+        items[idx].viewCount = (items[idx].viewCount || 0) + 1;
+        writeNews(items);
+      }
+    }
+    return sendJson(res, 200, { ok: true });
+  }
+
+  // GET /api/admin/news/:id/analytics — view analytics for a single news item
+  if (/^\/api\/admin\/news\/[^/]+\/analytics$/.test(pathname) && method === 'GET') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    // Path is /api/admin/news/<id>/analytics — extract the id (4th segment)
+    const segments = pathname.split('/').filter(Boolean);
+    const newsId = segments[3]; // ['api','admin','news','<id>','analytics'][3]
+    const items = readNews();
+    const item = items.find((i) => i.id === newsId);
+    if (!item) return sendJson(res, 404, { message: 'News not found' });
+    return sendJson(res, 200, {
+      id: item.id,
+      title: item.title,
+      viewCount: item.viewCount || 0,
+      uniqueViewers: (item.views || []).length,
+      viewerIds: item.views || [],
+      createdAt: item.createdAt,
+      expiresAt: item.expiresAt,
+    });
+  }
+
   // GET /api/admin/* — admin panel endpoints (return empty data so the UI loads)
   if (pathname.startsWith('/api/admin/') && method === 'GET') {
     const authHeader = req.headers.authorization;

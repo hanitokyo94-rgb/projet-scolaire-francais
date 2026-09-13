@@ -13,6 +13,7 @@ import SettingsPage from "@/pages/Settings";
 import { usePermissions } from "@/hooks/use-permissions";
 
 import { TreeNavigation } from "./sidebar/TreeNavigation";
+import { SidebarNewsWidget } from "./sidebar/SidebarNewsWidget";
 import { buildNavData, filterNavByPermissions, ORANGE, IconLogout } from "./sidebar/navData";
 import { useAgentChatsVersion } from "@/pages/AdminPanel/agent-chats";
 import { useUserAgentChatsVersion } from "@/pages/Agent/user-agent-chats";
@@ -780,6 +781,8 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
 
       {/* ── Nav ── */}
       <nav className="flex-1 overflow-y-auto px-2 pb-4 pt-1">
+        {/* News widget — shows active unseen announcements as InfoCards */}
+        <SidebarNewsWidget />
         <div className="space-y-0.5">
             <TreeNavigation
               categories={categories}
