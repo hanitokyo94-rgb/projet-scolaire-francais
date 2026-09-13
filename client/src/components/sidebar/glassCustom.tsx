@@ -375,49 +375,49 @@ export const CUSTOM_GLASS_ICONS: Record<string, React.ReactNode> = {
   mosque: (
     <>
       <g fill="none">
-        {/* dome body — glass */}
+        {/* dome body — glass (taller + wider than before) */}
         <path
-          d="M12 3.2C8.5 5.6 6.7 8.4 6.7 11.2c0 .9.2 1.7.5 2.4h9.6c.3-.7.5-1.5.5-2.4 0-2.8-1.8-5.6-5.3-8Z"
+          d="M12 1.8C7.6 4.8 5.4 8.2 5.4 11.6c0 1 .2 1.9.6 2.8h12c.4-.9.6-1.8.6-2.8 0-3.4-2.2-6.8-6.6-9.8Z"
           fill="url(#ncg-mosque-0)"
           data-glass="origin"
         />
         <path
-          d="M12 3.2C8.5 5.6 6.7 8.4 6.7 11.2c0 .9.2 1.7.5 2.4h9.6c.3-.7.5-1.5.5-2.4 0-2.8-1.8-5.6-5.3-8Z"
+          d="M12 1.8C7.6 4.8 5.4 8.2 5.4 11.6c0 1 .2 1.9.6 2.8h12c.4-.9.6-1.8.6-2.8 0-3.4-2.2-6.8-6.6-9.8Z"
           fill="url(#ncg-mosque-0)"
           data-glass="clone"
           filter="url(#ncg-mosque-f)"
           clipPath="url(#ncg-mosque-c1)"
         />
         <path
-          d="M12 3.2C8.5 5.6 6.7 8.4 6.7 11.2c0 .9.2 1.7.5 2.4h9.6c.3-.7.5-1.5.5-2.4 0-2.8-1.8-5.6-5.3-8Z"
+          d="M12 1.8C7.6 4.8 5.4 8.2 5.4 11.6c0 1 .2 1.9.6 2.8h12c.4-.9.6-1.8.6-2.8 0-3.4-2.2-6.8-6.6-9.8Z"
           stroke="url(#ncg-mosque-r)"
           strokeWidth=".75"
           data-glass="edge"
         />
         {/* crescent finial on top — dark anchor */}
         <path
-          d="M12.7 1.4a1.3 1.3 0 1 1-1.6 1.6 1.05 1.05 0 0 0 1.3-1.3 1.4 1.4 0 0 0-.5-.3Z"
+          d="M13.1 0.2a1.6 1.6 0 1 1-2 2 1.3 1.3 0 0 0 1.6-1.6 1.7 1.7 0 0 0-.4-.4Z"
           fill="url(#ncg-mosque-1)"
         />
-        {/* base block — glass */}
-        <rect x="5.2" y="13" width="13.6" height="6.5" rx="1.2" fill="url(#ncg-mosque-0)" data-glass="origin" />
-        <rect x="5.2" y="13" width="13.6" height="6.5" rx="1.2" fill="url(#ncg-mosque-0)" data-glass="clone" filter="url(#ncg-mosque-f)" clipPath="url(#ncg-mosque-c1)" />
-        <rect x="5.2" y="13" width="13.6" height="6.5" rx="1.2" stroke="url(#ncg-mosque-r)" strokeWidth=".75" data-glass="edge" />
-        {/* doorway arch — dark anchor */}
+        {/* base block — glass (wider, fills viewBox width) */}
+        <rect x="3.6" y="14.2" width="16.8" height="8" rx="1.4" fill="url(#ncg-mosque-0)" data-glass="origin" />
+        <rect x="3.6" y="14.2" width="16.8" height="8" rx="1.4" fill="url(#ncg-mosque-0)" data-glass="clone" filter="url(#ncg-mosque-f)" clipPath="url(#ncg-mosque-c1)" />
+        <rect x="3.6" y="14.2" width="16.8" height="8" rx="1.4" stroke="url(#ncg-mosque-r)" strokeWidth=".75" data-glass="edge" />
+        {/* doorway arch — dark anchor (taller) */}
         <path
-          d="M10.3 19.5v-3.3a1.7 1.7 0 1 1 3.4 0v3.3Z"
+          d="M9.8 22.2v-4.1a2.2 2.2 0 1 1 4.4 0v4.1Z"
           fill="url(#ncg-mosque-1)"
         />
         {/* two side windows — dark anchor */}
-        <rect x="6.7" y="14.6" width="1.4" height="2.2" rx="0.4" fill="url(#ncg-mosque-1)" opacity="0.75" />
-        <rect x="15.9" y="14.6" width="1.4" height="2.2" rx="0.4" fill="url(#ncg-mosque-1)" opacity="0.75" />
+        <rect x="5.2" y="16.1" width="1.8" height="2.8" rx="0.5" fill="url(#ncg-mosque-1)" opacity="0.75" />
+        <rect x="17" y="16.1" width="1.8" height="2.8" rx="0.5" fill="url(#ncg-mosque-1)" opacity="0.75" />
         <defs>
-          {GLASS_BODY_0("ncg-mosque-0", 3.2, 19.5)}
-          {DARK_ANCHOR("ncg-mosque-1", 1.4, 19.5)}
-          {RIM("ncg-mosque-r", 3.2, 13)}
+          {GLASS_BODY_0("ncg-mosque-0", 1.8, 22.2)}
+          {DARK_ANCHOR("ncg-mosque-1", 0.2, 22.2)}
+          {RIM("ncg-mosque-r", 1.8, 14.2)}
           {BLUR_FILTER("ncg-mosque-f")}
           <clipPath id="ncg-mosque-c1">
-            <path d="M5.2 13h13.6v6.5H5.2Z" />
+            <path d="M3.6 14.2h16.8v8H3.6Z" />
           </clipPath>
         </defs>
       </g>
@@ -428,37 +428,37 @@ export const CUSTOM_GLASS_ICONS: Record<string, React.ReactNode> = {
   crescent: (
     <>
       <g fill="none">
-        {/* crescent body — glass */}
+        {/* crescent body — glass (centered at 12,12, larger radius) */}
         <path
-          d="M16.2 12.6a5.6 5.6 0 1 1-5.1-8.1 4.5 4.5 0 0 0 5.1 8.1Z"
+          d="M17.8 14.2a7.2 7.2 0 1 1-6.6-10.4 5.8 5.8 0 0 0 6.6 10.4Z"
           fill="url(#ncg-crescent-0)"
           data-glass="origin"
         />
         <path
-          d="M16.2 12.6a5.6 5.6 0 1 1-5.1-8.1 4.5 4.5 0 0 0 5.1 8.1Z"
+          d="M17.8 14.2a7.2 7.2 0 1 1-6.6-10.4 5.8 5.8 0 0 0 6.6 10.4Z"
           fill="url(#ncg-crescent-0)"
           data-glass="clone"
           filter="url(#ncg-crescent-f)"
           clipPath="url(#ncg-crescent-c1)"
         />
         <path
-          d="M16.2 12.6a5.6 5.6 0 1 1-5.1-8.1 4.5 4.5 0 0 0 5.1 8.1Z"
+          d="M17.8 14.2a7.2 7.2 0 1 1-6.6-10.4 5.8 5.8 0 0 0 6.6 10.4Z"
           stroke="url(#ncg-crescent-r)"
           strokeWidth=".75"
           data-glass="edge"
         />
-        {/* sparkle next to the crescent — dark anchor */}
+        {/* sparkle next to the crescent — dark anchor (larger) */}
         <path
-          d="M18.5 7.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5Z"
+          d="M20.5 6.2l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z"
           fill="url(#ncg-crescent-1)"
         />
         <defs>
-          {GLASS_BODY_0("ncg-crescent-0", 4.5, 17.5)}
-          {DARK_ANCHOR("ncg-crescent-1", 7.2, 10.8)}
-          {RIM("ncg-crescent-r", 4.5, 12.5)}
+          {GLASS_BODY_0("ncg-crescent-0", 3.8, 21.4)}
+          {DARK_ANCHOR("ncg-crescent-1", 6.2, 11.2)}
+          {RIM("ncg-crescent-r", 3.8, 14)}
           {BLUR_FILTER("ncg-crescent-f")}
           <clipPath id="ncg-crescent-c1">
-            <path d="M16.2 12.6a5.6 5.6 0 1 1-5.1-8.1 4.5 4.5 0 0 0 5.1 8.1Z" />
+            <path d="M17.8 14.2a7.2 7.2 0 1 1-6.6-10.4 5.8 5.8 0 0 0 6.6 10.4Z" />
           </clipPath>
         </defs>
       </g>
@@ -469,37 +469,37 @@ export const CUSTOM_GLASS_ICONS: Record<string, React.ReactNode> = {
   "prayer-beads": (
     <>
       <g fill="none">
-        {/* curved thread — dark anchor */}
+        {/* curved thread — dark anchor (wider arc) */}
         <path
-          d="M4.8 16.2C7 11.5 17 11.5 19.2 16.2"
+          d="M3.2 18.5C5.5 11.5 18.5 11.5 20.8 18.5"
           stroke="url(#ncg-prayer-beads-1)"
-          strokeWidth="0.9"
+          strokeWidth="1"
           strokeLinecap="round"
           opacity="0.75"
         />
-        {/* 5 beads — glass bodies */}
-        <circle cx="6.4" cy="14.6" r="1.7" fill="url(#ncg-prayer-beads-0)" data-glass="origin" />
-        <circle cx="6.4" cy="14.6" r="1.7" fill="url(#ncg-prayer-beads-0)" data-glass="clone" filter="url(#ncg-prayer-beads-f)" clipPath="url(#ncg-prayer-beads-c1)" />
-        <circle cx="6.4" cy="14.6" r="1.7" stroke="url(#ncg-prayer-beads-r)" strokeWidth=".55" data-glass="edge" fill="none" />
-        <circle cx="9.5" cy="11.6" r="1.7" fill="url(#ncg-prayer-beads-0)" data-glass="origin" />
-        <circle cx="9.5" cy="11.6" r="1.7" fill="url(#ncg-prayer-beads-0)" data-glass="clone" filter="url(#ncg-prayer-beads-f)" clipPath="url(#ncg-prayer-beads-c1)" />
-        <circle cx="9.5" cy="11.6" r="1.7" stroke="url(#ncg-prayer-beads-r)" strokeWidth=".55" data-glass="edge" fill="none" />
-        <circle cx="12" cy="10.6" r="1.95" fill="url(#ncg-prayer-beads-0)" data-glass="origin" />
-        <circle cx="12" cy="10.6" r="1.95" fill="url(#ncg-prayer-beads-0)" data-glass="clone" filter="url(#ncg-prayer-beads-f)" clipPath="url(#ncg-prayer-beads-c1)" />
-        <circle cx="12" cy="10.6" r="1.95" stroke="url(#ncg-prayer-beads-r)" strokeWidth=".6" data-glass="edge" fill="none" />
-        <circle cx="14.5" cy="11.6" r="1.7" fill="url(#ncg-prayer-beads-0)" data-glass="origin" />
-        <circle cx="14.5" cy="11.6" r="1.7" fill="url(#ncg-prayer-beads-0)" data-glass="clone" filter="url(#ncg-prayer-beads-f)" clipPath="url(#ncg-prayer-beads-c1)" />
-        <circle cx="14.5" cy="11.6" r="1.7" stroke="url(#ncg-prayer-beads-r)" strokeWidth=".55" data-glass="edge" fill="none" />
-        <circle cx="17.6" cy="14.6" r="1.7" fill="url(#ncg-prayer-beads-0)" data-glass="origin" />
-        <circle cx="17.6" cy="14.6" r="1.7" fill="url(#ncg-prayer-beads-0)" data-glass="clone" filter="url(#ncg-prayer-beads-f)" clipPath="url(#ncg-prayer-beads-c1)" />
-        <circle cx="17.6" cy="14.6" r="1.7" stroke="url(#ncg-prayer-beads-r)" strokeWidth=".55" data-glass="edge" fill="none" />
+        {/* 5 beads — glass bodies (larger, spread wider/taller) */}
+        <circle cx="5.2" cy="16.5" r="2.1" fill="url(#ncg-prayer-beads-0)" data-glass="origin" />
+        <circle cx="5.2" cy="16.5" r="2.1" fill="url(#ncg-prayer-beads-0)" data-glass="clone" filter="url(#ncg-prayer-beads-f)" clipPath="url(#ncg-prayer-beads-c1)" />
+        <circle cx="5.2" cy="16.5" r="2.1" stroke="url(#ncg-prayer-beads-r)" strokeWidth=".6" data-glass="edge" fill="none" />
+        <circle cx="8.8" cy="12.5" r="2.1" fill="url(#ncg-prayer-beads-0)" data-glass="origin" />
+        <circle cx="8.8" cy="12.5" r="2.1" fill="url(#ncg-prayer-beads-0)" data-glass="clone" filter="url(#ncg-prayer-beads-f)" clipPath="url(#ncg-prayer-beads-c1)" />
+        <circle cx="8.8" cy="12.5" r="2.1" stroke="url(#ncg-prayer-beads-r)" strokeWidth=".6" data-glass="edge" fill="none" />
+        <circle cx="12" cy="11.2" r="2.4" fill="url(#ncg-prayer-beads-0)" data-glass="origin" />
+        <circle cx="12" cy="11.2" r="2.4" fill="url(#ncg-prayer-beads-0)" data-glass="clone" filter="url(#ncg-prayer-beads-f)" clipPath="url(#ncg-prayer-beads-c1)" />
+        <circle cx="12" cy="11.2" r="2.4" stroke="url(#ncg-prayer-beads-r)" strokeWidth=".65" data-glass="edge" fill="none" />
+        <circle cx="15.2" cy="12.5" r="2.1" fill="url(#ncg-prayer-beads-0)" data-glass="origin" />
+        <circle cx="15.2" cy="12.5" r="2.1" fill="url(#ncg-prayer-beads-0)" data-glass="clone" filter="url(#ncg-prayer-beads-f)" clipPath="url(#ncg-prayer-beads-c1)" />
+        <circle cx="15.2" cy="12.5" r="2.1" stroke="url(#ncg-prayer-beads-r)" strokeWidth=".6" data-glass="edge" fill="none" />
+        <circle cx="18.8" cy="16.5" r="2.1" fill="url(#ncg-prayer-beads-0)" data-glass="origin" />
+        <circle cx="18.8" cy="16.5" r="2.1" fill="url(#ncg-prayer-beads-0)" data-glass="clone" filter="url(#ncg-prayer-beads-f)" clipPath="url(#ncg-prayer-beads-c1)" />
+        <circle cx="18.8" cy="16.5" r="2.1" stroke="url(#ncg-prayer-beads-r)" strokeWidth=".6" data-glass="edge" fill="none" />
         <defs>
-          {GLASS_BODY_0("ncg-prayer-beads-0", 9.5, 17)}
-          {DARK_ANCHOR("ncg-prayer-beads-1", 11.5, 16.5)}
-          {RIM("ncg-prayer-beads-r", 10, 13)}
+          {GLASS_BODY_0("ncg-prayer-beads-0", 9, 19)}
+          {DARK_ANCHOR("ncg-prayer-beads-1", 11.5, 18.5)}
+          {RIM("ncg-prayer-beads-r", 9, 14)}
           {BLUR_FILTER("ncg-prayer-beads-f")}
           <clipPath id="ncg-prayer-beads-c1">
-            <circle cx="12" cy="13" r="8" />
+            <circle cx="12" cy="14" r="10" />
           </clipPath>
         </defs>
       </g>
@@ -510,47 +510,47 @@ export const CUSTOM_GLASS_ICONS: Record<string, React.ReactNode> = {
   quran: (
     <>
       <g fill="none">
-        {/* open book body — glass */}
+        {/* open book body — glass (wider, fills viewBox) */}
         <path
-          d="M5 7.5L12 9l7-1.5v9.5l-7 1.5-7-1.5Z"
+          d="M3.2 6L12 8l8.8-2v11.5l-8.8 2-8.8-2Z"
           fill="url(#ncg-quran-0)"
           data-glass="origin"
         />
         <path
-          d="M5 7.5L12 9l7-1.5v9.5l-7 1.5-7-1.5Z"
+          d="M3.2 6L12 8l8.8-2v11.5l-8.8 2-8.8-2Z"
           fill="url(#ncg-quran-0)"
           data-glass="clone"
           filter="url(#ncg-quran-f)"
           clipPath="url(#ncg-quran-c1)"
         />
         <path
-          d="M5 7.5L12 9l7-1.5v9.5l-7 1.5-7-1.5Z"
+          d="M3.2 6L12 8l8.8-2v11.5l-8.8 2-8.8-2Z"
           stroke="url(#ncg-quran-r)"
           strokeWidth=".75"
           data-glass="edge"
         />
         {/* spine line — dark anchor */}
-        <line x1="12" y1="9" x2="12" y2="18.5" stroke="url(#ncg-quran-1)" strokeWidth="0.6" />
+        <line x1="12" y1="8" x2="12" y2="19.5" stroke="url(#ncg-quran-1)" strokeWidth="0.7" />
         {/* text lines on left page — dark anchor */}
-        <line x1="7" y1="10.8" x2="10.5" y2="11.4" stroke="url(#ncg-quran-1)" strokeWidth="0.45" opacity="0.7" />
-        <line x1="7" y1="12.2" x2="10.5" y2="12.8" stroke="url(#ncg-quran-1)" strokeWidth="0.45" opacity="0.7" />
-        <line x1="7" y1="13.6" x2="10.5" y2="14.2" stroke="url(#ncg-quran-1)" strokeWidth="0.45" opacity="0.7" />
+        <line x1="5" y1="10" x2="10" y2="10.8" stroke="url(#ncg-quran-1)" strokeWidth="0.5" opacity="0.7" />
+        <line x1="5" y1="11.8" x2="10" y2="12.6" stroke="url(#ncg-quran-1)" strokeWidth="0.5" opacity="0.7" />
+        <line x1="5" y1="13.6" x2="10" y2="14.4" stroke="url(#ncg-quran-1)" strokeWidth="0.5" opacity="0.7" />
         {/* text lines on right page — dark anchor */}
-        <line x1="13.5" y1="11.4" x2="17" y2="10.8" stroke="url(#ncg-quran-1)" strokeWidth="0.45" opacity="0.7" />
-        <line x1="13.5" y1="12.8" x2="17" y2="12.2" stroke="url(#ncg-quran-1)" strokeWidth="0.45" opacity="0.7" />
-        <line x1="13.5" y1="14.2" x2="17" y2="13.6" stroke="url(#ncg-quran-1)" strokeWidth="0.45" opacity="0.7" />
+        <line x1="14" y1="10.8" x2="19" y2="10" stroke="url(#ncg-quran-1)" strokeWidth="0.5" opacity="0.7" />
+        <line x1="14" y1="12.6" x2="19" y2="11.8" stroke="url(#ncg-quran-1)" strokeWidth="0.5" opacity="0.7" />
+        <line x1="14" y1="14.4" x2="19" y2="13.6" stroke="url(#ncg-quran-1)" strokeWidth="0.5" opacity="0.7" />
         {/* bookmark ribbon — dark anchor (gold accent) */}
         <path
-          d="M14 6.5h1.6v3.2l-.8-.6-.8.6Z"
+          d="M13.5 4.5h2v4l-1-.75-1 .75Z"
           fill="url(#ncg-quran-1)"
         />
         <defs>
-          {GLASS_BODY_0("ncg-quran-0", 7.5, 18)}
-          {DARK_ANCHOR("ncg-quran-1", 6.5, 18.5)}
-          {RIM("ncg-quran-r", 7.5, 13)}
+          {GLASS_BODY_0("ncg-quran-0", 6, 19.5)}
+          {DARK_ANCHOR("ncg-quran-1", 4.5, 19.5)}
+          {RIM("ncg-quran-r", 6, 12)}
           {BLUR_FILTER("ncg-quran-f")}
           <clipPath id="ncg-quran-c1">
-            <path d="M5 7.5L12 9l7-1.5v9.5l-7 1.5-7-1.5Z" />
+            <path d="M3.2 6L12 8l8.8-2v11.5l-8.8 2-8.8-2Z" />
           </clipPath>
         </defs>
       </g>
