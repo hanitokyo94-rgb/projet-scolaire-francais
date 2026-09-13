@@ -133,8 +133,9 @@ export function HeaderBannerOverlay() {
         backgroundSize: "cover",
         backgroundPosition: "center",
         cursor: banner.clickUrl ? "pointer" : "default",
+        flexShrink: 0,
       }}
-      className={`fixed top-0 inset-x-0 z-[9999] flex items-center px-4 ${alignClass} transition-all hover:brightness-110`}
+      className={`relative inset-x-0 top-0 z-30 flex items-center px-4 ${alignClass} transition-all hover:brightness-110`}
     >
       <div
         className="min-w-0 flex flex-col gap-0.5"

@@ -495,16 +495,19 @@ export function AppContent() {
   const isDocsPage = location === "/docs" || location.startsWith("/docs/");
   if (isLoginPage || isPricingPage || isAuthPage || isDocsPage || isBlogPage) {
     return (
-      <>
+      <div className="flex flex-col min-h-screen">
         <HeaderBannerOverlay />
-        <AppRouter />
-      </>
+        <div className="flex-1">
+          <AppRouter />
+        </div>
+      </div>
     );
   }
   return (
-    <div className="dashboard-ui relative flex h-screen w-full overflow-hidden" style={{ background: colors.bg }}>
-      {" "}
+    <div className="flex flex-col h-screen w-full">
       <HeaderBannerOverlay />
+      <div className="dashboard-ui relative flex flex-1 w-full overflow-hidden" style={{ background: colors.bg }}>
+        {" "}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 md:hidden"
@@ -574,6 +577,7 @@ export function AppContent() {
           />
         ) : null;
       })()}{" "}
+      </div>
     </div>
   );
 }
