@@ -1,5 +1,11 @@
-// Single source for the brand orange accent.
-// Mirrors the `--brand` CSS token (hsl(18 88% 47%) === #E8380D).
-// Prefer the `brand` Tailwind color in className; use this constant only
-// for inline styles where a raw hex is required.
-export const BRAND_ORANGE = "#ffffff";
+// Single source for the brand accent color.
+//
+// The dashboard uses a monochrome `--brand` CSS token (HSL 0 0% 10% in light
+// theme, 0 0% 92% in dark theme). This constant mirrors the light-theme value
+// for cases where a raw hex is required (e.g. SVG presentation attributes
+// that don't resolve `var()`).
+//
+// For CSS-via-Tailwind, prefer `bg-brand` / `text-brand-foreground` — those
+// flip with the theme automatically. For inline styles, prefer
+// `hsl(var(--brand))` over this constant.
+export const BRAND_ORANGE = "#1a1a1a";

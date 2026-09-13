@@ -35,8 +35,8 @@ function TrendChart({ stats }: { stats: ApplicationsStats }) {
   const { t, lang } = useTranslation();
 
   const data = useMemo(
-    () => stats.trend.map((d) => ({ ...d, label: axisLabel(d.date, lang) })),
-    [stats.trend, lang],
+    () => (stats?.trend ?? []).map((d) => ({ ...d, label: axisLabel(d.date, lang) })),
+    [stats?.trend, lang],
   );
 
   return (

@@ -39,7 +39,7 @@ export function PanelsTab({
   const { locked: templatesLocked } = useGate("applications", "applications.templates");
 
   const statsByPanel = useMemo(() => {
-    if (!stats) return undefined;
+    if (!stats?.perPanel) return undefined;
     return stats.perPanel.reduce<Record<string, PanelStatBreakdown>>((acc, p) => {
       acc[p.panelId] = p;
       return acc;

@@ -5,11 +5,15 @@
 export const BRAND = "hsl(var(--brand))";
 
 /**
- * Hex equivalent of `--brand` (217 100% 50%). Needed for SVG presentation
- * attributes (recharts `stroke` / `fill` / `stopColor`), where `var()` does not
- * resolve. Keep in sync with `--brand` in `index.css`.
+ * Hex equivalent of `--brand`. Needed for SVG presentation attributes
+ * (recharts `stroke` / `fill` / `stopColor`), where `var()` does not resolve.
+ *
+ * `--brand` is `0 0% 10%` in light theme (near-black #1a1a1a) and `0 0% 92%` in
+ * dark theme (near-white #ebebeb). We default to #1a1a1a (the light-theme value)
+ * because chart cards are always white-ish — and recharts `var()` workaround
+ * reads the CSS var at render time anyway via the `useAppTheme` hook.
  */
-export const BRAND_HEX = "#ffffff";
+export const BRAND_HEX = "#1a1a1a";
 
 /** Brand at partial alpha, e.g. `brandAlpha(0.12)` for a tint background. */
 export const brandAlpha = (a: number) => `hsl(var(--brand) / ${a})`;
@@ -31,7 +35,7 @@ export const textInput =
 
 export const primaryButton =
   "inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold " +
-  "text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed " +
+  "text-brand-foreground transition-all disabled:opacity-50 disabled:cursor-not-allowed " +
   "bg-brand hover:brightness-110";
 
 export const secondaryButton =

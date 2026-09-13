@@ -96,12 +96,12 @@
   --popover-foreground: 0 0% 92%;
   --popover-border: 240 5% 15%;
 
-  --primary: 0 0% 70%;
-  --primary-foreground: 0 0% 100%;
-  --primary-border: #999;
+  --primary: 0 0% 92%;
+  --primary-foreground: 0 0% 8%;
+  --primary-border: #555;
 
-  --brand: 0 0% 70%;
-  --brand-foreground: 0 0% 100%;
+  --brand: 0 0% 92%;
+  --brand-foreground: 0 0% 8%;
 
   --secondary: 240 5% 14%;
   --secondary-foreground: 0 0% 80%;
@@ -111,9 +111,9 @@
   --muted-foreground: 240 4% 55%;
   --muted-border: 240 5% 18%;
 
-  --accent: 0 0% 70%;
-  --accent-foreground: 0 0% 100%;
-  --accent-border: #999;
+  --accent: 0 0% 92%;
+  --accent-foreground: 0 0% 8%;
+  --accent-border: #555;
 
   --destructive: 0 0% 72%;
   --destructive-foreground: 0 0% 8%;
@@ -121,7 +121,7 @@
 
   --border: 240 5% 15%;
   --input: 240 6% 7%;
-  --ring: 0 0% 70%;
+  --ring: 0 0% 92%;
 
   --chart-1: 0 0% 72%;
   --chart-2: 0 0% 62%;
