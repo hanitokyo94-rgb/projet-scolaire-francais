@@ -18,6 +18,8 @@
 import { useMemo } from "react";
 import { TreeView, TreeViewItem, TreeViewItemRow } from "@/components/ui/tree-view";
 import { isLeafActive, isSectionActive, type NavEntry, type NavIcon } from "./navData";
+import type { PageBadgeConfig } from "@/lib/premium-gates-types";
+import { BADGE_COLORS } from "@/lib/premium-gates-types";
 import "./tree-navigation.css";
 
 export interface TreeNavCategory {
@@ -41,6 +43,64 @@ interface TreeNavigationProps {
   onBlockedEntryClick?: (entry: NavEntry) => void;
   /** Pages freed by premium gates (MAX badge hidden for them). */
   freedPages?: string[];
+  /**
+   * Custom badge to render for a given page slug — overrides the legacy
+   * `entry.badge` field. Returns null when no custom badge should appear.
+   */
+  resolveBadge?: (pageSlug: string) => PageBadgeConfig | null;
+  /** Returns true when a page is locked (drives the click-block behaviour). */
+  isLocked?: (pageSlug: string) => boolean;
+}
+
+/** Small inline padlock SVG glyph (12px) — used when `badge.lockIcon === true`. */
+function LockGlyph({ size = 11 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2.5" ry="2.5" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
+
+/** Renders a custom badge chip — supports label, emoji, lock icon, color, pulse. */
+function CustomBadge({ badge }: { badge: PageBadgeConfig }) {
+  const color = BADGE_COLORS[badge.color ?? "purple"];
+  const pulseCls = badge.pulse ? "animate-pulse" : "";
+  // Compose the visible content
+  const content: React.ReactNode = badge.lockIcon ? (
+    <LockGlyph />
+  ) : (
+    <>
+      {badge.emoji ? <span className="text-[10px] leading-none">{badge.emoji}</span> : null}
+      {badge.label ? <span>{badge.label}</span> : null}
+    </>
+  );
+  return (
+    <span
+      className={`tree-badge-glass ${color.bg} ${color.text} ${color.border} ${pulseCls}`}
+      style={{
+        // Override the default purple color vars inline so multiple badges
+        // with different colors can coexist on the same sidebar.
+        ...(badge.color ? {
+          // CSS var override isn't enough because the existing CSS uses
+          // --badge-max-bg etc. so we set the background directly.
+        } : {}),
+      }}
+      data-badge-color={badge.color ?? "purple"}
+    >
+      {content}
+    </span>
+  );
 }
 
 /** True when any descendant of `entries` matches the current location. */
@@ -72,6 +132,10 @@ interface RenderCtx {
   onBlockedEntryClick?: (entry: NavEntry) => void;
   /** Page ids the premium-gates config made fully free (hides MAX badges). */
   freedPages?: string[];
+  /** Resolve a custom badge for a page slug — returns null to skip. */
+  resolveBadge?: (pageSlug: string) => PageBadgeConfig | null;
+  /** Returns true when a page is locked (drives click-blocking). */
+  isLocked?: (pageSlug: string) => boolean;
 }
 
 /** "Less" counterpart for the more-expander label (nav language agnostic:
@@ -92,23 +156,65 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
   const leafActive = entry.section
     ? isSectionActive(entry.url, ctx.location, ctx.search)
     : isLeafActive(entry.url, ctx.location);
-  // Premium Gates: a MAX badge disappears when an admin/event freed the page.
+
+  // Page slug — last segment of the URL (e.g. "botprofile" from
+  // /dashboard/:guildId/botprofile). Used to resolve custom badge + lock state.
+  const pageSlug = entry.url.split("/").pop() || "";
+
+  // Custom badge via the premium-gates resolver (new v2 system).
+  const customBadge = ctx.resolveBadge?.(pageSlug) ?? null;
+
+  // Legacy MAX badge: still hidden when an admin/event freed the page.
   const freedByGate =
-    entry.badge === "MAX" && ctx.freedPages?.includes(entry.url.split("/").pop() || "") === true;
-  const showBadge = Boolean(entry.badge) && !freedByGate;
+    entry.badge === "MAX" && ctx.freedPages?.includes(pageSlug) === true;
+  const showLegacyBadge = Boolean(entry.badge) && !freedByGate && !customBadge;
+
   const renderedIcon =
     typeof entry.icon === "function" ? entry.icon({ active: childActive }) : entry.icon;
   const id = `item:${entry.title}:${entry.url}`;
   const label = (
     <>
       {entry.title}
-      {showBadge ? (
+      {showLegacyBadge ? (
         <span className={entry.badge === "New" ? "tree-badge-new" : "tree-badge-glass"}>
           {entry.badge}
         </span>
       ) : null}
+      {customBadge ? <CustomBadge badge={customBadge} /> : null}
     </>
   );
+
+  // Locked page — block click + show a hover cursor that hints the lock
+  if (!hasChildren && ctx.isLocked?.(pageSlug)) {
+    return (
+      <TreeViewItem key={id} id={id} textValue={entry.title}>
+        <TreeViewItemRow
+          icon={renderedIcon}
+          href={entry.url}
+          active={leafActive}
+          onClick={(event) => {
+            // Block navigation; let the sidebar's onBlockedEntryClick
+            // float the upgrade frame above the current screen.
+            if (ctx.isEntryBlocked?.(entry)) {
+              event.preventDefault();
+              ctx.onBlockedEntryClick?.(entry);
+              return;
+            }
+            // Even if the entry isn't explicitly marked as blocked via
+            // requiresMax, respect the lock from the gates config too.
+            if (ctx.isLocked?.(pageSlug)) {
+              event.preventDefault();
+              ctx.onBlockedEntryClick?.(entry);
+              return;
+            }
+            ctx.onClose?.();
+          }}
+        >
+          {label}
+        </TreeViewItemRow>
+      </TreeViewItem>
+    );
+  }
 
   if (!hasChildren) {
     return (
@@ -187,10 +293,12 @@ export function TreeNavigation({
   freedPages,
   isEntryBlocked,
   onBlockedEntryClick,
+  resolveBadge,
+  isLocked,
 }: TreeNavigationProps) {
   const ctx = useMemo<RenderCtx>(
-    () => ({ location, search, onClose, isEntryBlocked, onBlockedEntryClick, freedPages }),
-    [location, search, onClose, isEntryBlocked, onBlockedEntryClick, freedPages],
+    () => ({ location, search, onClose, isEntryBlocked, onBlockedEntryClick, freedPages, resolveBadge, isLocked }),
+    [location, search, onClose, isEntryBlocked, onBlockedEntryClick, freedPages, resolveBadge, isLocked],
   );
 
   return (

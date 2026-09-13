@@ -480,12 +480,9 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
     return () => { cancelled = true; };
   }, [renderTick]);
 
-  // On mobile, close settings when admin option is hidden (non-admin user)
-  useEffect(() => {
-    if (!isAdmin && showSettings && isMobile) {
-      setShowSettings(false);
-    }
-  }, [isAdmin, showSettings, isMobile]);
+  // Settings modal is closed by its own backdrop/X handlers — do NOT auto-close
+  // it for non-admin users on mobile. Personal settings (theme, language,
+  // billing) are available to every authenticated user regardless of role.
 
   // Extract guildId from the URL path — this is the source of truth
   const urlGuildId = (() => {
@@ -792,6 +789,31 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
               isEntryBlocked={isEntryBlocked}
               onBlockedEntryClick={onBlockedEntryClick}
               freedPages={freedMaxPages}
+              resolveBadge={(pageSlug) => {
+                // Resolve a custom badge from the premium-gates config.
+                // Falls back to null when no custom badge exists (the legacy
+                // entry.badge rendering kicks in for "New" etc.).
+                if (!sidebarGates || !pageSlug) return null;
+                const mode = (sidebarGates as any).pages?.[pageSlug] ?? "default";
+                if (mode !== "max") return null;
+                const lockEntry = (sidebarGates as any).locks?.find?.(
+                  (l: any) => l.pageId === pageSlug,
+                );
+                if (lockEntry?.badge) return { ...(sidebarGates as any).defaultMaxBadge ?? {}, ...lockEntry.badge };
+                return (sidebarGates as any).defaultMaxBadge ?? null;
+              }}
+              isLocked={(pageSlug) => {
+                // Page is locked when an explicit lock entry says so OR the
+                // page's mode is "max" and not freed.
+                if (!sidebarGates || !pageSlug) return false;
+                const lockEntry = (sidebarGates as any).locks?.find?.(
+                  (l: any) => l.pageId === pageSlug,
+                );
+                if (lockEntry) return !!lockEntry.locked;
+                const mode = (sidebarGates as any).pages?.[pageSlug];
+                if (mode === "free") return false;
+                return mode === "max";
+              }}
             />
         </div>
       </nav>

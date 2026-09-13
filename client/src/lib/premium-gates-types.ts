@@ -11,12 +11,56 @@ export interface PremiumEvent {
   enabled: boolean;
 }
 
+/**
+ * Custom badge styling per page — replaces the default "MAX" chip with a
+ * user-defined label / emoji / icon / color. Saved alongside the gates config
+ * so admins can brand locked pages however they want.
+ */
+export interface PageBadgeConfig {
+  /** Custom text label (e.g. "PRO", "VIP", "MAX UPDATE"). Empty = use tier default. */
+  label?: string;
+  /** Single emoji or short unicode glyph rendered before the label. */
+  emoji?: string;
+  /** Show a padlock icon (🔒) instead of the label. */
+  lockIcon?: boolean;
+  /** Tailwind color hint — purple/amber/emerald/sky/rose. Defaults to purple (MAX). */
+  color?: "purple" | "amber" | "emerald" | "sky" | "rose";
+  /** Pulse animation on the badge (draws attention). */
+  pulse?: boolean;
+}
+
+/**
+ * Per-page lock state — when a page is "max-locked", non-MAX users see the lock
+ * icon in the sidebar and the page is blocked when they click it.
+ */
+export interface PageLockState {
+  /** Page id (matches GATE_PAGES[].id). */
+  pageId: string;
+  /** When true, sidebar shows a purple lock badge before the page label. */
+  locked: boolean;
+  /** Custom badge styling — overrides the default "MAX" chip. */
+  badge?: PageBadgeConfig;
+  /** Custom tooltip / message shown when hovering the lock. */
+  hint?: string;
+}
+
 export interface PremiumGatesConfig {
-  version: 1;
+  version: 2;
   pages: Record<string, GateMode>;
   features: Record<string, GateMode>;
   limits: Record<string, number>;
   events: PremiumEvent[];
+  /**
+   * Per-page lock configuration — drives the sidebar lock badge.
+   * Added in v2; older configs without this field fall back to the legacy
+   * "badge: MAX" + "requiresMax" hard-coded navData behavior.
+   */
+  locks?: PageLockState[];
+  /**
+   * Global default badge for any page whose mode is "max" but no explicit
+   * lock entry exists. Lets admins rebrand every MAX page at once.
+   */
+  defaultMaxBadge?: PageBadgeConfig;
 }
 
 /** Full inventory sweep of every server-management page — nothing left out. */
@@ -147,9 +191,93 @@ export const GATE_LIMITS: { key: string; pageId: string; ar: string; en: string;
 ];
 
 export const EMPTY_GATES_CONFIG: PremiumGatesConfig = {
-  version: 1,
+  version: 2,
   pages: {},
   features: {},
   limits: {},
   events: [],
+  locks: [],
+  defaultMaxBadge: { label: "MAX", color: "purple", lockIcon: false, pulse: false },
+};
+
+/**
+ * Resolve the effective badge for a page — merges per-page lock config with
+ * the global defaultMaxBadge. Used by both the sidebar renderer and the
+ * premium-gates admin tab preview.
+ */
+export function resolvePageBadge(
+  pageId: string,
+  cfg: PremiumGatesConfig | undefined | null,
+  mode: GateMode,
+): PageBadgeConfig | null {
+  if (!cfg) return null;
+  // Only pages with mode === "max" get a badge by default
+  const effectiveMode = cfg.pages[pageId] ?? mode;
+  if (effectiveMode !== "max") return null;
+
+  // Look for an explicit per-page lock entry
+  const lockEntry = cfg.locks?.find((l) => l.pageId === pageId);
+  if (lockEntry?.badge) return { ...cfg.defaultMaxBadge, ...lockEntry.badge };
+  if (lockEntry?.locked === false) return null;
+
+  // Fall back to the global default
+  return cfg.defaultMaxBadge ?? null;
+}
+
+/**
+ * Is a given page locked for non-MAX users? Resolves the lock state from the
+ * gates config + the page mode. Pages with `pages[pageId] === "free"` are
+ * always unlocked (admin freed them).
+ */
+export function isPageLocked(
+  pageId: string,
+  cfg: PremiumGatesConfig | undefined | null,
+): boolean {
+  if (!cfg) return false;
+  // Explicit lock entry overrides everything
+  const lockEntry = cfg.locks?.find((l) => l.pageId === pageId);
+  if (lockEntry) return lockEntry.locked;
+  // Else: locked when page mode === "max" (and not freed by admin/event)
+  const mode = cfg.pages[pageId];
+  if (mode === "free") return false;
+  return mode === "max";
+}
+
+/** Badge color → tailwind classes (purple is the MAX default). */
+export const BADGE_COLORS: Record<NonNullable<PageBadgeConfig["color"]>, { bg: string; text: string; border: string; ring: string; dot: string }> = {
+  purple: {
+    bg: "bg-fuchsia-500/15",
+    text: "text-fuchsia-400",
+    border: "border-fuchsia-500/40",
+    ring: "ring-fuchsia-500/30",
+    dot: "bg-fuchsia-400",
+  },
+  amber: {
+    bg: "bg-amber-500/15",
+    text: "text-amber-400",
+    border: "border-amber-500/40",
+    ring: "ring-amber-500/30",
+    dot: "bg-amber-400",
+  },
+  emerald: {
+    bg: "bg-emerald-500/15",
+    text: "text-emerald-400",
+    border: "border-emerald-500/40",
+    ring: "ring-emerald-500/30",
+    dot: "bg-emerald-400",
+  },
+  sky: {
+    bg: "bg-sky-500/15",
+    text: "text-sky-400",
+    border: "border-sky-500/40",
+    ring: "ring-sky-500/30",
+    dot: "bg-sky-400",
+  },
+  rose: {
+    bg: "bg-rose-500/15",
+    text: "text-rose-400",
+    border: "border-rose-500/40",
+    ring: "ring-rose-500/30",
+    dot: "bg-rose-400",
+  },
 };
