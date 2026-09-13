@@ -1,16 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
-import { useLocation } from "wouter";
-
-interface QuranConfig {
-  reciter: string;
-  showTafsir: boolean;
-  tafsirEdition: string;
-  showTranslation: boolean;
-  translationLang: string;
-  autoPostAyah: boolean;
-  autoPostChannel: string;
-  readingReminder: boolean;
-}
+import { useParams } from "wouter";
+import { useAppTheme } from "@/lib/use-app-theme";
+import { useTranslation } from "@/hooks/use-translation";
+import { PageShell, PageHeader, SectionCard, SubTabs } from "@/components/dashboard";
+import { Switch } from "@/components/ui/switch";
+import { ArrowLeft, Play, Star, Search, Settings } from "lucide-react";
 
 interface Surah {
   number: number;
@@ -40,57 +34,43 @@ const TAFSIR_EDITIONS = [
 ];
 
 export default function QuranPage() {
-  const [location] = useLocation();
-  const guildId = location.split("/")[2];
+  const { colors } = useAppTheme();
+  const { guildId } = useParams<{ guildId: string }>();
+  const { isAr, t } = useTranslation();
   const [surahs, setSurahs] = useState<Surah[]>([]);
   const [selectedSurah, setSelectedSurah] = useState<number | null>(null);
   const [ayahs, setAyahs] = useState<any[]>([]);
   const [tafsir, setTafsir] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
-  const [currentAyah, setCurrentAyah] = useState<number>(0);
   const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
-  const [cfg, setCfg] = useState<QuranConfig>({
-    reciter: "ar.alafasy",
-    showTafsir: false,
-    tafsirEdition: "ar.muyassar",
-    showTranslation: false,
-    translationLang: "en.sahih",
-    autoPostAyah: false,
-    autoPostChannel: "",
-    readingReminder: false,
-  });
   const [showSettings, setShowSettings] = useState(false);
+  const [reciter, setReciter] = useState("ar.alafasy");
+  const [showTafsir, setShowTafsir] = useState(false);
+  const [tafsirEdition, setTafsirEdition] = useState("ar.muyassar");
+  const [autoPost, setAutoPost] = useState(false);
+  const [autoPostChannel, setAutoPostChannel] = useState("");
 
-  // Load surah list on mount
   useEffect(() => {
     fetch("https://api.alquran.cloud/v1/surah")
       .then((r) => r.json())
-      .then((d) => {
-        if (d?.data) setSurahs(d.data);
-      })
+      .then((d) => { if (d?.data) setSurahs(d.data); })
       .catch(() => {});
   }, []);
 
-  // Load ayahs when a surah is selected
   useEffect(() => {
     if (!selectedSurah) return;
     setLoading(true);
-    setAyahs([]);
-    setTafsir({});
+    setAyahs([]); setTafsir({});
     fetch(`https://api.alquran.cloud/v1/surah/${selectedSurah}/quran-uthmani`)
       .then((r) => r.json())
-      .then((d) => {
-        if (d?.data?.ayahs) setAyahs(d.data.ayahs);
-        setLoading(false);
-      })
+      .then((d) => { if (d?.data?.ayahs) setAyahs(d.data.ayahs); setLoading(false); })
       .catch(() => setLoading(false));
   }, [selectedSurah]);
 
-  // Load tafsir when toggled
   useEffect(() => {
-    if (!selectedSurah || !cfg.showTafsir) return;
-    fetch(`https://api.alquran.cloud/v1/surah/${selectedSurah}/${cfg.tafsirEdition}`)
+    if (!selectedSurah || !showTafsir) return;
+    fetch(`https://api.alquran.cloud/v1/surah/${selectedSurah}/${tafsirEdition}`)
       .then((r) => r.json())
       .then((d) => {
         if (d?.data?.ayahs) {
@@ -100,168 +80,134 @@ export default function QuranPage() {
         }
       })
       .catch(() => {});
-  }, [selectedSurah, cfg.showTafsir, cfg.tafsirEdition]);
+  }, [selectedSurah, showTafsir, tafsirEdition]);
 
   const filteredSurahs = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return surahs;
-    return surahs.filter(
-      (s) => s.name.includes(q) || s.englishName.toLowerCase().includes(q) || s.englishNameTranslation.toLowerCase().includes(q) || String(s.number) === q
-    );
+    return surahs.filter((s) => s.name.includes(q) || s.englishName.toLowerCase().includes(q) || String(s.number) === q);
   }, [surahs, search]);
 
-  const toggleBookmark = (surahNum: number, ayahNum: number) => {
-    const key = `${surahNum}:${ayahNum}`;
-    setBookmarks((b) => {
-      const next = new Set(b);
-      if (next.has(key)) next.delete(key); else next.add(key);
-      return next;
-    });
+  const toggleBookmark = (sn: number, an: number) => {
+    const key = `${sn}:${an}`;
+    setBookmarks((b) => { const n = new Set(b); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   };
 
-  const playAyah = (surahNum: number, ayahNum: number) => {
-    const audioUrl = `https://cdn.islamic.network/quran/audio/128/${cfg.reciter}/${surahNum}${ayahNum.toString().padStart(3, "0")}.mp3`;
-    const audio = new Audio(audioUrl);
+  const playAyah = (sn: number, an: number) => {
+    const audio = new Audio(`https://cdn.islamic.network/quran/audio/128/${reciter}/${sn}${an.toString().padStart(3, "0")}.mp3`);
     audio.play().catch(() => {});
   };
 
   const currentSurah = surahs.find((s) => s.number === selectedSurah);
 
   return (
-    <div className="p-4 sm:p-6 space-y-6" dir="rtl" style={{ background: "var(--ap-bg)", color: "var(--ap-text)", minHeight: "100vh" }}>
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-[var(--ap-text)]">📖 المصحف الشريف</h2>
-          <p className="text-sm text-[var(--ap-muted)] mt-1">قراءة واستماع للقرآن الكريم مع التفسير والترجمة والإشارات.</p>
-        </div>
-        <button onClick={() => setShowSettings((s) => !s)} className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold bg-[var(--ap-active-bg)] text-[var(--ap-text)] border border-[var(--ap-border)] hover:bg-[var(--ap-surface-hover)]">
-          ⚙️ إعدادات
-        </button>
-      </div>
+    <PageShell loading={loading && !selectedSurah}>
+      <PageHeader
+        title={isAr ? "المصحف الشريف" : "Holy Quran"}
+        description={isAr ? "قراءة واستماع للقرآن الكريم مع التفسير والترجمة والإشارات." : "Read and listen to the Holy Quran with Tafsir, translation, and bookmarks."}
+        actions={
+          <button onClick={() => setShowSettings((s) => !s)} className="inline-flex items-center gap-2 px-3 h-10 rounded-xl text-sm font-semibold border border-card-border bg-secondary text-foreground hover:border-[hsl(var(--brand)/0.4)] transition-all">
+            <Settings size={14} /> {isAr ? "إعدادات" : "Settings"}
+          </button>
+        }
+      />
 
-      {/* Settings panel */}
+      {/* Settings Panel */}
       {showSettings && (
-        <div className="rounded-2xl border border-[var(--ap-border)] bg-[var(--ap-card)] p-5 space-y-4">
-          <div>
-            <label className="text-[11px] font-semibold text-[var(--ap-muted)] mb-1.5 block">القارئ</label>
-            <select value={cfg.reciter} onChange={(e) => setCfg((c) => ({ ...c, reciter: e.target.value }))} className="w-full min-h-[44px] rounded-xl px-3 py-2.5 text-sm bg-[var(--ap-active-bg)] border border-[var(--ap-border)] text-[var(--ap-text)] cursor-pointer">
-              {RECITERS.map((r) => <option key={r.id} value={r.id}>{r.ar}</option>)}
-            </select>
-          </div>
-          <div className="flex flex-wrap gap-4">
-            <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold">
-              <input type="checkbox" checked={cfg.showTafsir} onChange={(e) => setCfg((c) => ({ ...c, showTafsir: e.target.checked }))} className="accent-emerald-500 w-4 h-4" /> إظهار التفسير
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold">
-              <input type="checkbox" checked={cfg.showTranslation} onChange={(e) => setCfg((c) => ({ ...c, showTranslation: e.target.checked }))} className="accent-emerald-500 w-4 h-4" /> إظهار الترجمة
-            </label>
-          </div>
-          {cfg.showTafsir && (
+        <SectionCard title={isAr ? "الإعدادات" : "Settings"}>
+          <div className="mt-3 space-y-4">
             <div>
-              <label className="text-[11px] font-semibold text-[var(--ap-muted)] mb-1.5 block">تفسير</label>
-              <select value={cfg.tafsirEdition} onChange={(e) => setCfg((c) => ({ ...c, tafsirEdition: e.target.value }))} className="w-full min-h-[44px] rounded-xl px-3 py-2.5 text-sm bg-[var(--ap-active-bg)] border border-[var(--ap-border)] text-[var(--ap-text)] cursor-pointer">
-                {TAFSIR_EDITIONS.map((t) => <option key={t.id} value={t.id}>{t.ar}</option>)}
+              <label className="text-[11px] font-medium mb-1.5 block" style={{ color: colors.sub }}>{isAr ? "القارئ" : "Reciter"}</label>
+              <select value={reciter} onChange={(e) => setReciter(e.target.value)} className="w-full h-10 rounded-xl px-3.5 text-sm outline-none cursor-pointer border bg-secondary text-foreground" style={{ borderColor: colors.border }}>
+                {RECITERS.map((r) => <option key={r.id} value={r.id}>{r.ar}</option>)}
               </select>
             </div>
-          )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-[11px] font-semibold text-[var(--ap-muted)] mb-1.5 block">آية اليوم (قناة النشر)</label>
-              <input type="text" value={cfg.autoPostChannel} onChange={(e) => setCfg((c) => ({ ...c, autoPostChannel: e.target.value }))} placeholder="#قرآن" className="w-full min-h-[44px] rounded-xl px-3 py-2.5 text-sm bg-[var(--ap-active-bg)] border border-[var(--ap-border)] text-[var(--ap-text)] outline-none" />
+            <div className="flex flex-wrap gap-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold mr-3" style={{ color: colors.text }}>{isAr ? "إظهار التفسير" : "Show Tafsir"}</span>
+                <Switch checked={showTafsir} onChange={setShowTafsir} />
+              </div>
             </div>
-            <div className="flex items-center gap-4 pt-4">
-              <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold">
-                <input type="checkbox" checked={cfg.autoPostAyah} onChange={(e) => setCfg((c) => ({ ...c, autoPostAyah: e.target.checked }))} className="accent-emerald-500 w-4 h-4" /> آية يومية
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold">
-                <input type="checkbox" checked={cfg.readingReminder} onChange={(e) => setCfg((c) => ({ ...c, readingReminder: e.target.checked }))} className="accent-emerald-500 w-4 h-4" /> تذكير القراءة
-              </label>
+            {showTafsir && (
+              <div>
+                <label className="text-[11px] font-medium mb-1.5 block" style={{ color: colors.sub }}>{isAr ? "التفسير" : "Tafsir"}</label>
+                <select value={tafsirEdition} onChange={(e) => setTafsirEdition(e.target.value)} className="w-full h-10 rounded-xl px-3.5 text-sm outline-none cursor-pointer border bg-secondary text-foreground" style={{ borderColor: colors.border }}>
+                  {TAFSIR_EDITIONS.map((t2) => <option key={t2.id} value={t2.id}>{t2.ar}</option>)}
+                </select>
+              </div>
+            )}
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold" style={{ color: colors.text }}>{isAr ? "آية اليوم" : "Ayah of the day"}</span>
+              <Switch checked={autoPost} onChange={setAutoPost} />
             </div>
+            {autoPost && (
+              <div>
+                <label className="text-[11px] font-medium mb-1.5 block" style={{ color: colors.sub }}>{isAr ? "قناة النشر" : "Post channel"}</label>
+                <input type="text" value={autoPostChannel} onChange={(e) => setAutoPostChannel(e.target.value)} placeholder="#قرآن" className="w-full h-10 rounded-xl px-3.5 text-sm outline-none border bg-secondary text-foreground" style={{ borderColor: colors.border }} />
+              </div>
+            )}
           </div>
-        </div>
+        </SectionCard>
       )}
 
-      {/* Main content: surah list OR ayah reader */}
+      {/* Surah List or Ayah Reader */}
       {!selectedSurah ? (
-        <div className="space-y-4">
+        <SectionCard>
           {/* Search */}
-          <div className="relative">
-            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث عن سورة بالاسم أو الرقم..." className="w-full min-h-[44px] rounded-xl px-4 py-2.5 text-sm bg-[var(--ap-active-bg)] border border-[var(--ap-border)] text-[var(--ap-text)] outline-none focus:border-[var(--ap-active-border)]" />
+          <div className="relative mb-4">
+            <Search size={14} className="absolute top-1/2 -translate-y-1/2 start-3" style={{ color: colors.sub }} />
+            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={isAr ? "ابحث عن سورة..." : "Search surah..."} className="w-full h-10 rounded-xl ps-9 pe-3 text-sm outline-none border bg-secondary text-foreground" style={{ borderColor: colors.border }} />
           </div>
-          {/* Surah grid */}
+          {/* Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredSurahs.map((s) => (
-              <button
-                key={s.number}
-                onClick={() => setSelectedSurah(s.number)}
-                className="rounded-xl border border-[var(--ap-border)] bg-[var(--ap-card)] p-4 text-start hover:border-[var(--ap-active-border)] transition-all"
-              >
+              <button key={s.number} onClick={() => setSelectedSurah(s.number)} className="p-4 rounded-xl text-start transition-all hover:border-[hsl(var(--brand)/0.4)]" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 text-sm font-bold shrink-0">
-                    {s.number}
-                  </div>
+                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style={{ background: "rgba(16,185,129,0.15)", color: "#10b981", border: "1px solid rgba(16,185,129,0.3)" }}>{s.number}</div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-base font-bold text-[var(--ap-text)]">{s.name}</div>
-                    <div className="text-xs text-[var(--ap-muted)]">{s.englishName} · {s.numberOfAyahs} آية · {s.revelationType === "Meccan" ? "مكية" : "مدنية"}</div>
+                    <div className="text-base font-bold" style={{ color: colors.text }}>{s.name}</div>
+                    <div className="text-xs" style={{ color: colors.sub }}>{s.englishName} · {s.numberOfAyahs} · {s.revelationType === "Meccan" ? "مكية" : "مدنية"}</div>
                   </div>
                 </div>
               </button>
             ))}
           </div>
-        </div>
+        </SectionCard>
       ) : (
-        <div className="space-y-4">
+        <SectionCard>
           {/* Surah header */}
-          <div className="flex items-center justify-between rounded-2xl border border-[var(--ap-border)] bg-[var(--ap-card)] p-4">
-            <button onClick={() => { setSelectedSurah(null); setAyahs([]); }} className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold bg-[var(--ap-active-bg)] text-[var(--ap-text)] border border-[var(--ap-border)] hover:bg-[var(--ap-surface-hover)]">
-              ← رجوع للسور
+          <div className="flex items-center justify-between mb-4">
+            <button onClick={() => { setSelectedSurah(null); setAyahs([]); }} className="inline-flex items-center gap-2 px-3 h-10 rounded-xl text-sm font-semibold border border-card-border bg-secondary text-foreground hover:border-[hsl(var(--brand)/0.4)] transition-all">
+              <ArrowLeft size={14} /> {isAr ? "رجوع" : "Back"}
             </button>
             <div className="text-center">
-              <div className="text-xl font-bold">{currentSurah?.name}</div>
-              <div className="text-xs text-[var(--ap-muted)]">{currentSurah?.numberOfAyahs} آية · {currentSurah?.revelationType === "Meccan" ? "مكية" : "مدنية"}</div>
+              <div className="text-xl font-bold" style={{ color: colors.text }}>{currentSurah?.name}</div>
+              <div className="text-xs" style={{ color: colors.sub }}>{currentSurah?.numberOfAyahs} آية · {currentSurah?.revelationType === "Meccan" ? "مكية" : "مدنية"}</div>
             </div>
             <div className="w-20" />
           </div>
 
           {/* Ayahs */}
           {loading ? (
-            <div className="text-center py-12 text-[var(--ap-muted)]">جاري التحميل...</div>
+            <div className="text-center py-12" style={{ color: colors.sub }}>{isAr ? "جاري التحميل..." : "Loading..."}</div>
           ) : (
-            <div className="rounded-2xl border border-[var(--ap-border)] bg-[var(--ap-card)] p-5">
-              <p className="text-lg leading-loose text-[var(--ap-text)]" style={{ textAlign: "justify" }}>
-                {ayahs.map((a, i) => (
-                  <span key={a.numberInSurah}>
-                    {a.text}{" "}
-                    <button
-                      onClick={() => playAyah(selectedSurah, a.numberInSurah)}
-                      className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-bold mx-1 hover:bg-emerald-500/25 transition-all"
-                      title="استماع"
-                    >
-                      ▶
-                    </button>
-                    <button
-                      onClick={() => toggleBookmark(selectedSurah, a.numberInSurah)}
-                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold mx-0.5 transition-all ${bookmarks.has(`${selectedSurah}:${a.numberInSurah}`) ? "bg-amber-500/20 text-amber-500" : "bg-[var(--ap-active-bg)] text-[var(--ap-muted)]"}`}
-                      title="حفظ"
-                    >
-                      ★
-                    </button>
-                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[var(--ap-active-bg)] text-[var(--ap-muted)] text-[10px] font-bold mx-1">
-                      {a.numberInSurah}
-                    </span>
-                    {" "}
-                    {cfg.showTafsir && tafsir[a.numberInSurah] && (
-                      <span className="block text-xs text-[var(--ap-muted)] leading-relaxed mb-2 mt-1 ps-4 border-s-2 border-[var(--ap-border)]">
-                        📝 {tafsir[a.numberInSurah]}
-                      </span>
-                    )}
-                  </span>
-                ))}
-              </p>
+            <div className="text-lg leading-loose" style={{ color: colors.text, textAlign: "justify" }}>
+              {ayahs.map((a) => (
+                <span key={a.numberInSurah}>
+                  {a.text}{" "}
+                  <button onClick={() => playAyah(selectedSurah!, a.numberInSurah)} className="inline-flex items-center justify-center w-6 h-6 rounded-full mx-1 transition-all" style={{ background: "rgba(16,185,129,0.15)", color: "#10b981" }} title="استماع"><Play size={10} /></button>
+                  <button onClick={() => toggleBookmark(selectedSurah!, a.numberInSurah)} className="inline-flex items-center justify-center w-6 h-6 rounded-full mx-0.5 transition-all" style={{ background: bookmarks.has(`${selectedSurah}:${a.numberInSurah}`) ? "rgba(245,158,11,0.2)" : colors.hoverBg || "var(--ap-active-bg)", color: bookmarks.has(`${selectedSurah}:${a.numberInSurah}`) ? "#f59e0b" : colors.sub }} title="حفظ"><Star size={10} /></button>
+                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-full mx-1 text-[10px] font-bold" style={{ background: colors.hoverBg || "var(--ap-active-bg)", color: colors.sub }}>{a.numberInSurah}</span>
+                  {" "}
+                  {showTafsir && tafsir[a.numberInSurah] && (
+                    <span className="block text-xs leading-relaxed mb-2 mt-1 ps-4 border-s-2" style={{ color: colors.sub, borderColor: colors.border }}>📝 {tafsir[a.numberInSurah]}</span>
+                  )}
+                </span>
+              ))}
             </div>
           )}
-        </div>
+        </SectionCard>
       )}
-    </div>
+    </PageShell>
   );
 }
