@@ -22,6 +22,9 @@ const ServerlevelPage = lazy(() => import("@/pages/Serverlevel"));
 const AutoRolePage = lazy(() => import("@/pages/autorole"));
 const BotProfilePage = lazy(() => import("@/pages/botprofile"));
 const CharacterAIPage = lazy(() => import("@/pages/character-ai"));
+const AdanPage = lazy(() => import("@/pages/Adan"));
+const AdkarPage = lazy(() => import("@/pages/Adkar"));
+const QuranPage = lazy(() => import("@/pages/Quran"));
 const CustomActionsPage = lazy(() => import("@/pages/custom-actions"));
 const AutoSystemsPage = lazy(() => import("@/pages/AutoSystems"));
 const CustomizeMsgPage = lazy(() => import("@/pages/CustomizeMsg"));
@@ -175,7 +178,15 @@ export function AppRouter() {
         </Route>{" "}
         <Route path="/dashboard/:guildId/adan">
           {" "}
-          <GuildProtectedRoute component={CharacterAIPage} />{" "}
+          <GuildProtectedRoute component={AdanPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/adkar">
+          {" "}
+          <GuildProtectedRoute component={AdkarPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/quran">
+          {" "}
+          <GuildProtectedRoute component={QuranPage} />{" "}
         </Route>{" "}
         <Route path="/dashboard/:guildId/youtube">
           {" "}

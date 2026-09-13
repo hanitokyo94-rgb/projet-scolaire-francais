@@ -436,27 +436,14 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI, requiredPerm: "manage_character", badge: "MAX", requiresMax: true },
         ],
       },
-      // Islamic features category — rooted tree-lines with three leaves:
-      // Adan (prayer times notifications), Adkar (morning/evening
-      // supplications), Quran (Mushaf reader). All marked MAX-locked.
+      // Islamic features category — three direct leaves (no nested group)
       {
         category: lang === "ar" ? "إسلامي" : "ISLAMIC",
         icon: IconCategoryIslamic,
         items: [
-          {
-            title: lang === "ar" ? "الأذان" : "Adan",
-            url: `/dashboard/${guildId}/adan`,
-            icon: IconAdan,
-            requiredPerm: "manage_adan",
-            badge: "MAX",
-            requiresMax: true,
-            treeLines: true,
-            children: [
-              { title: lang === "ar" ? "الأذان" : "Adan",       url: `/dashboard/${guildId}/adan`,               icon: IconAdan,        section: true, requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },
-              { title: lang === "ar" ? "الأذكار" : "Adkar",      url: `/dashboard/${guildId}/adan?tab=adkar`,     icon: IconAdkar,       section: true, requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },
-              { title: lang === "ar" ? "المصحف" : "Quran",       url: `/dashboard/${guildId}/adan?tab=quran`,     icon: IconQuran,       section: true, requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },
-            ],
-          },
+          { title: lang === "ar" ? "الأذان" : "Adan",   url: `/dashboard/${guildId}/adan`,   icon: IconAdan,   requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },
+          { title: lang === "ar" ? "الأذكار" : "Adkar", url: `/dashboard/${guildId}/adkar`,  icon: IconAdkar, requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },
+          { title: lang === "ar" ? "المصحف" : "Quran",   url: `/dashboard/${guildId}/quran`,  icon: IconQuran, requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },
         ],
       },
       // Applications is its own top-level category: one page, three sub-pages
