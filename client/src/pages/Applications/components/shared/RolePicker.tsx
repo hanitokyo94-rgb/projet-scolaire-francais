@@ -85,7 +85,7 @@ export function MultiRolePicker({
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {selected.map((rId) => {
-            const r = roles.find((x) => x.id === rId);
+            const r = (roles ?? []).find((x) => x.id === rId);
             return (
               <RolePill
                 key={rId}

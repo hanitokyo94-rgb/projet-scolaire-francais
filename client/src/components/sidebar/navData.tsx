@@ -368,15 +368,19 @@ export function buildNavData(opts: BuildNavDataOpts): {
             url: `/dashboard/${guildId}/welcome`,
             icon: IconWelcome,
             requiredPerm: "manage_welcome",
+            // Admin-locked: visible MAX badge + requiresMax flag so non-MAX
+            // users see the lock and bounce when clicking any welcome leaf.
+            badge: "MAX",
+            requiresMax: true,
             // Rooted group (├─ ├─ ╰─): one of the four tree-lined groups,
             // and it starts expanded (the user collapses it if wanted).
             treeLines: true,
             children: [
-              { title: lang === "ar" ? "الترحيب" : "Welcome",   url: `/dashboard/${guildId}/welcome`,               icon: IconWelcomeMember,  section: true, requiredPerm: "manage_welcome" },
-              { title: lang === "ar" ? "الصورة" : "Image",       url: `/dashboard/${guildId}/welcome?tab=image`,    icon: IconWelcomeImage, section: true, requiredPerm: "manage_welcome" },
-              { title: lang === "ar" ? "المغادرة" : "Goodbye",   url: `/dashboard/${guildId}/welcome?tab=goodbye`,  icon: IconWelcomeGoodbye,    section: true, requiredPerm: "manage_welcome" },
-              { title: "Greet",                                   url: `/dashboard/${guildId}/welcome?tab=greet`,    icon: IconWelcomeGreet,      section: true, requiredPerm: "manage_welcome" },
-              { title: "Boost",                                   url: `/dashboard/${guildId}/welcome?tab=boost`,    icon: IconWelcomeBoost,       section: true, requiredPerm: "manage_welcome" },
+              { title: lang === "ar" ? "الترحيب" : "Welcome",   url: `/dashboard/${guildId}/welcome`,               icon: IconWelcomeMember,  section: true, requiredPerm: "manage_welcome", badge: "MAX", requiresMax: true },
+              { title: lang === "ar" ? "الصورة" : "Image",       url: `/dashboard/${guildId}/welcome?tab=image`,    icon: IconWelcomeImage, section: true, requiredPerm: "manage_welcome", badge: "MAX", requiresMax: true },
+              { title: lang === "ar" ? "المغادرة" : "Goodbye",   url: `/dashboard/${guildId}/welcome?tab=goodbye`,  icon: IconWelcomeGoodbye,    section: true, requiredPerm: "manage_welcome", badge: "MAX", requiresMax: true },
+              { title: "Greet",                                   url: `/dashboard/${guildId}/welcome?tab=greet`,    icon: IconWelcomeGreet,      section: true, requiredPerm: "manage_welcome", badge: "MAX", requiresMax: true },
+              { title: "Boost",                                   url: `/dashboard/${guildId}/welcome?tab=boost`,    icon: IconWelcomeBoost,       section: true, requiredPerm: "manage_welcome", badge: "MAX", requiresMax: true },
             ],
           },
           { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole, requiredPerm: "manage_autorole" },
@@ -416,7 +420,7 @@ export function buildNavData(opts: BuildNavDataOpts): {
             // page's default list view).
             treeLines: true,
             children: [
-              { title: lang === "ar" ? "نظرة عامة" : "Overview", url: `/dashboard/${guildId}/tickets?tab=overview`, icon: nuc("square-chart-line"), section: true, requiredPerm: "manage_tickets" },
+              { title: lang === "ar" ? "نظرة عامة" : "Overview", url: `/dashboard/${guildId}/tickets?tab=overview`, icon: nuc("square-chart-line"), section: true, requiredPerm: "manage_tickets", badge: "MAX", requiresMax: true },
               { title: lang === "ar" ? "الإعداد" : "Setup",       url: `/dashboard/${guildId}/tickets`,               icon: nuc("gear"), section: true, requiredPerm: "manage_tickets" },
             ],
           },
@@ -424,6 +428,29 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "جدولة المهام" : "Task Scheduler",         url: `/dashboard/${guildId}/scheduler`,        icon: IconScheduler, requiredPerm: "manage_scheduler" },
           { title: lang === "ar" ? "الإجراءات المخصصة" : "Custom Actions",  url: `/dashboard/${guildId}/custom-actions`,   icon: IconCustomActions, requiredPerm: "manage_custom_actions" },
           { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI, requiredPerm: "manage_character", badge: "MAX", requiresMax: true },
+        ],
+      },
+      // Islamic features category — rooted tree-lines with three leaves:
+      // Adan (prayer times notifications), Adkar (morning/evening
+      // supplications), Quran (Mushaf reader). All marked MAX-locked.
+      {
+        category: lang === "ar" ? "إسلامي" : "ISLAMIC",
+        icon: IconCategoryApplications,
+        items: [
+          {
+            title: lang === "ar" ? "الأذان" : "Adan",
+            url: `/dashboard/${guildId}/adan`,
+            icon: nuc("moon"),
+            requiredPerm: "manage_adan",
+            badge: "MAX",
+            requiresMax: true,
+            treeLines: true,
+            children: [
+              { title: lang === "ar" ? "الأذان" : "Adan",       url: `/dashboard/${guildId}/adan`,               icon: nuc("moon"),        section: true, requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },
+              { title: lang === "ar" ? "الأذكار" : "Adkar",      url: `/dashboard/${guildId}/adan?tab=adkar`,     icon: nuc("leaf"),        section: true, requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },
+              { title: lang === "ar" ? "المصحف" : "Quran",       url: `/dashboard/${guildId}/adan?tab=quran`,     icon: nuc("book"),        section: true, requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },
+            ],
+          },
         ],
       },
       // Applications is its own top-level category: one page, three sub-pages

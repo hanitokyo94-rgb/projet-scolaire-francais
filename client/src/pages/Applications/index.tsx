@@ -176,12 +176,12 @@ export default function ApplicationsPage() {
     setUpgradeRequest({ feature, plan });
 
   const selectedPanel = useMemo(
-    () => panels.find((p) => p.id === selectedPanelId) ?? null,
+    () => (panels ?? []).find((p) => p.id === selectedPanelId) ?? null,
     [panels, selectedPanelId],
   );
 
   const openButton = useMemo(
-    () => selectedPanel?.buttons.find((b) => b.id === openButtonId) ?? null,
+    () => selectedPanel?.buttons?.find((b) => b.id === openButtonId) ?? null,
     [selectedPanel, openButtonId],
   );
 
@@ -302,7 +302,7 @@ export default function ApplicationsPage() {
         return;
       }
       setConfig((prev) => {
-        const source = prev.panels.find((p) => p.id === panelId);
+        const source = (prev.panels ?? []).find((p) => p.id === panelId);
         if (!source) return prev;
         // `newPanel`/`newButton` mint the fresh ids; the spreads must not carry
         // the source's over them, and every question needs its own new id too.

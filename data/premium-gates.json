@@ -1,0 +1,67 @@
+{
+  "version": 2,
+  "pages": {
+    "welcome": "max",
+    "welcome.goodbye": "max",
+    "welcome.greet": "max",
+    "welcome.boost": "max",
+    "tickets": "free",
+    "characterai": "free",
+    "tickets.overview": "max"
+  },
+  "features": {
+    "welcome.post": "max",
+    "welcome.image": "max",
+    "welcome.image.background": "max",
+    "welcome.goodbye": "max",
+    "welcome.greet": "max",
+    "welcome.boost": "max",
+    "characterai.page": "free"
+  },
+  "limits": {},
+  "events": [],
+  "locks": [
+    {
+      "pageId": "welcome",
+      "locked": true
+    },
+    {
+      "pageId": "welcome.boost",
+      "locked": true
+    },
+    {
+      "pageId": "welcome.greet",
+      "locked": true
+    },
+    {
+      "pageId": "welcome.goodbye",
+      "locked": true
+    },
+    {
+      "pageId": "welcome.image",
+      "locked": true
+    },
+    {
+      "pageId": "tickets",
+      "locked": true,
+      "badge": {
+        "lockIcon": false,
+        "pulse": false
+      }
+    },
+    {
+      "pageId": "tickets.overview",
+      "locked": true
+    },
+    {
+      "pageId": "tickets.setup",
+      "locked": true
+    }
+  ],
+  "defaultMaxBadge": {
+    "label": "MAX",
+    "color": "purple",
+    "lockIcon": false,
+    "pulse": false
+  }
+}

@@ -28,7 +28,7 @@ export function PanelsTable({
   readOnly,
 }: PanelsTableProps) {
   const { t } = useTranslation();
-  const channelName = (id: string) => channels.find((c) => c.id === id)?.name;
+  const channelName = (id: string) => (channels ?? []).find((c) => c.id === id)?.name;
 
   const columns: Column<Panel>[] = [
     {
@@ -41,7 +41,7 @@ export function PanelsTable({
             className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-sm"
             style={{ background: brandAlpha(0.12), color: BRAND }}
           >
-            {p.buttons.find((b) => b.emoji)?.emoji || <FileText className="w-4 h-4" />}
+            {(p.buttons ?? []).find((b) => b.emoji)?.emoji || <FileText className="w-4 h-4" />}
           </span>
           <span className="font-semibold text-foreground truncate">
             {p.name.trim() || t("app_untitled_panel")}

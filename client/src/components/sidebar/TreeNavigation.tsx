@@ -72,10 +72,26 @@ function LockGlyph({ size = 11 }: { size?: number }) {
   );
 }
 
-/** Renders a custom badge chip — supports label, emoji, lock icon, color, pulse. */
+/** Renders a custom badge chip — supports label, emoji, lock icon, color, pulse.
+ *
+ * Uses INLINE STYLES for color (not Tailwind utility classes) so it survives
+ * the dashboard-ui color-neutralizer in index.css that force-rewrites every
+ * Tailwind color utility (bg-violet-*, bg-amber-*, etc.) to grayscale.
+ */
+const BADGE_HEX: Record<NonNullable<PageBadgeConfig["color"]>, { bg: string; text: string; border: string }> = {
+  purple: { bg: "rgba(139, 92, 246, 0.18)", text: "#A78BFA", border: "rgba(139, 92, 246, 0.45)" }, // violet-500/400 — cold purple
+  amber:  { bg: "rgba(245, 158, 11, 0.18)", text: "#F59E0B", border: "rgba(245, 158, 11, 0.45)" },
+  emerald:{ bg: "rgba(16, 185, 129, 0.18)", text: "#10B981", border: "rgba(16, 185, 129, 0.45)" },
+  sky:    { bg: "rgba(14, 165, 233, 0.18)", text: "#0EA5E9", border: "rgba(14, 165, 233, 0.45)" },
+  rose:   { bg: "rgba(244, 63, 94, 0.18)", text: "#F43F5E", border: "rgba(244, 63, 94, 0.45)" },
+};
+
 function CustomBadge({ badge }: { badge: PageBadgeConfig }) {
-  const color = BADGE_COLORS[badge.color ?? "purple"];
-  const pulseCls = badge.pulse ? "animate-pulse" : "";
+  const colorKey = badge.color ?? "purple";
+  const hex = BADGE_HEX[colorKey];
+  const pulseStyle = badge.pulse
+    ? { animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite" }
+    : {};
   // Compose the visible content
   const content: React.ReactNode = badge.lockIcon ? (
     <LockGlyph />
@@ -87,16 +103,15 @@ function CustomBadge({ badge }: { badge: PageBadgeConfig }) {
   );
   return (
     <span
-      className={`tree-badge-glass ${color.bg} ${color.text} ${color.border} ${pulseCls}`}
+      className="tree-badge-glass"
       style={{
-        // Override the default purple color vars inline so multiple badges
-        // with different colors can coexist on the same sidebar.
-        ...(badge.color ? {
-          // CSS var override isn't enough because the existing CSS uses
-          // --badge-max-bg etc. so we set the background directly.
-        } : {}),
+        background: hex.bg,
+        color: hex.text,
+        borderColor: hex.border,
+        boxShadow: `inset 0 0.5px 0 rgba(255,255,255,0.28), 0 1px 6px ${hex.bg}`,
+        ...pulseStyle,
       }}
-      data-badge-color={badge.color ?? "purple"}
+      data-badge-color={colorKey}
     >
       {content}
     </span>
