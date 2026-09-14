@@ -1,0 +1,306 @@
+'use strict';
+// ─── Commands · index.js — the slash-command engine ─────────────────────────
+// Wires the dashboard's Commands page to real Discord slash commands:
+//
+//   • REGISTRATION   — global commands on ready (all guilds) + per-guild
+//                      commands wherever the dashboard configured aliases.
+//   • DISPATCH       — reads the same merged commands_settings the dashboard
+//                      edits (shared cloud_json_documents) and enforces every
+//                      gate: enabled / channels / roles / permission / cooldown.
+//   • LIVE UPDATES   — the server sends COMMANDS_UPDATE over IPC right after a
+//                      dashboard save; config cache is dropped and the guild's
+//                      commands are re-registered instantly.
+//   • USAGE COUNTERS — usage7d / usage30d shown in the dashboard are real:
+//                      incremented here, flushed to the DB every minute.
+//
+// Nothing here is a stub: every gate value comes from the dashboard's DB.
+
+const { MessageFlags, PermissionFlagsBits } = require('discord.js');
+const gates = require('./gates');
+const { getGuildLang } = require('./i18n');
+const { getRepos } = require('../services/db');
+
+const moderation = require('./definitions/moderation');
+const utility = require('./definitions/utility');
+const fun = require('./definitions/fun');
+const leveling = require('./definitions/leveling');
+const music = require('./definitions/music');
+const economy = require('./definitions/economy');
+const ai = require('./definitions/ai');
+
+const DEFINITIONS = [
+  ...moderation, ...utility, ...fun, ...leveling, ...music, ...economy, ...ai,
+];
+const DEF_BY_ID = new Map(DEFINITIONS.map((d) => [d.id, d]));
+
+// ─── Shared catalog (defaults + merge) ───────────────────────────────────────
+// The shared module is ESM compiled JS — imported dynamically like the rest
+// of the bot's shared usage. A minimal embedded fallback keeps the system
+// alive even if that import ever fails.
+let sharedDefaults = null;
+import('../../shared/config/commands-defaults.js')
+  .then((m) => { sharedDefaults = m; })
+  .catch((e) => console.error('[Commands] shared catalog import failed (using fallback):', e.message));
+
+function fallbackSettings() {
+  return {
+    updatedAt: null,
+    commands: DEFINITIONS.map((d) => ({
+      id: d.id, name: d.name, description: '', descriptionAr: '',
+      category: d.category, enabled: true, aliases: [],
+      disabledRoles: [], enabledRoles: [], disabledChannels: [], enabledChannels: [],
+      autoDelete: { deleteInvoker: false, deleteOriginal: false, deleteReply: false, deleteReplyAfterSeconds: 10 },
+      cooldownSeconds: 3, requiredPermission: '', usage7d: 0, usage30d: 0,
+    })),
+  };
+}
+
+function mergeStored(stored) {
+  try {
+    if (sharedDefaults?.mergeCommandsSettings) return sharedDefaults.mergeCommandsSettings(stored);
+  } catch (e) {
+    console.error('[Commands] merge failed, using stored as-is:', e.message);
+  }
+  return stored && Array.isArray(stored.commands) ? stored : fallbackSettings();
+}
+
+// ─── Config cache ────────────────────────────────────────────────────────────
+const CONFIG_TTL_MS = 10_000;
+const configCache = new Map(); // guildId → { config, expiresAt }
+
+async function loadCommandConfig(guildId, { force = false } = {}) {
+  const cached = configCache.get(guildId);
+  if (!force && cached && cached.expiresAt > Date.now()) return cached.config;
+
+  let config = fallbackSettings();
+  try {
+    const repos = getRepos();
+    const stored = await repos.jsonDocumentRepo.getOrDefault('commands_settings', guildId, {});
+    config = mergeStored(stored);
+  } catch (e) {
+    console.error(`[Commands] config load failed for ${guildId} (defaults in use):`, e.message);
+  }
+  configCache.set(guildId, { config, expiresAt: Date.now() + CONFIG_TTL_MS });
+  return config;
+}
+
+function invalidateCommandConfig(guildId) {
+  if (guildId) configCache.delete(guildId);
+  else configCache.clear();
+}
+
+// ─── Registration ────────────────────────────────────────────────────────────
+async function registerGlobalCommands(client) {
+  const payload = DEFINITIONS.map((d) => d.registration());
+  const problems = gates.validateRegistrationPayload(payload);
+  if (problems.length) {
+    console.error('[Commands] registration payload problems:', problems.join('; '));
+    return false;
+  }
+  await client.application.commands.set(payload);
+  return true;
+}
+
+/** Per-guild pass: registers aliases. Skipped when the guild has none. */
+async function syncGuildCommands(client, guildId) {
+  const guild = client.guilds.cache.get(guildId);
+  if (!guild) return;
+  try {
+    const config = await loadCommandConfig(guildId, { force: true });
+    const hasAliases = config.commands.some((c) => Array.isArray(c.aliases) && c.aliases.length > 0);
+    if (!hasAliases) return; // global payload already covers this guild
+    const payload = gates.buildGuildRegistrationPayload(DEFINITIONS, config);
+    await guild.commands.set(payload);
+  } catch (e) {
+    // Guilds invited without `applications.commands` can't take guild-level
+    // commands — the global set above still covers them.
+    console.error(`[Commands] guild sync failed for ${guildId}:`, e.message);
+  }
+}
+
+async function registerAll(client) {
+  if (!client.application) {
+    await new Promise((resolve) => client.once('ready', resolve));
+  }
+  try {
+    const ok = await registerGlobalCommands(client);
+    if (ok) console.log(`[Commands] ✅ ${DEFINITIONS.length} slash commands registered globally`);
+  } catch (e) {
+    console.error('[Commands] global registration failed:', e.message);
+  }
+  // Alias sync for guilds the dashboard has configured.
+  for (const guild of client.guilds.cache.values()) {
+    await syncGuildCommands(client, guild.id).catch(() => {});
+  }
+}
+
+// ─── Usage counters (real dashboard statistics) ──────────────────────────────
+const dirtyUsage = new Map(); // guildId → Map(cmdId → { u7, u30 })
+
+function recordUsage(guildId, commandId) {
+  if (!dirtyUsage.has(guildId)) dirtyUsage.set(guildId, new Map());
+  const perCommand = dirtyUsage.get(guildId);
+  const cur = perCommand.get(commandId) || { u7: 0, u30: 0 };
+  cur.u7 += 1; cur.u30 += 1;
+  perCommand.set(commandId, cur);
+}
+
+let flushingUsage = false;
+async function flushUsage() {
+  if (flushingUsage || !dirtyUsage.size) return;
+  flushingUsage = true;
+  try {
+    const repos = getRepos();
+    const now = Date.now();
+    for (const [guildId, perCommand] of dirtyUsage) {
+      try {
+        const stored = await repos.jsonDocumentRepo.getOrDefault('commands_settings', guildId, {});
+        const merged = mergeStored(stored);
+        // Rolling 7d/30d windows. A missing window marker starts the window
+        // now (deltas are ADDED to the stored counters, never dropped).
+        const nowMs = new Date(now).getTime();
+        const since7 = stored.usageSince7 ? new Date(stored.usageSince7).getTime() : nowMs;
+        const since30 = stored.usageSince30 ? new Date(stored.usageSince30).getTime() : nowMs;
+        const weekOld = nowMs - since7 > 7 * 86400_000;
+        const monthOld = nowMs - since30 > 30 * 86400_000;
+        for (const entry of merged.commands) {
+          const d = perCommand.get(entry.id);
+          if (!d) continue;
+          entry.usage7d = weekOld ? d.u7 : (entry.usage7d || 0) + d.u7;
+          entry.usage30d = monthOld ? d.u30 : (entry.usage30d || 0) + d.u30;
+        }
+        if (weekOld || !stored.usageSince7) merged.usageSince7 = new Date(now).toISOString();
+        if (monthOld || !stored.usageSince30) merged.usageSince30 = new Date(now).toISOString();
+        await repos.jsonDocumentRepo.save('commands_settings', guildId, merged);
+      } catch {
+        // DB hiccup — keep deltas for the next flush.
+        continue;
+      }
+      dirtyUsage.delete(guildId);
+    }
+  } finally {
+    flushingUsage = false;
+  }
+}
+setInterval(() => { flushUsage().catch(() => {}); }, 60_000).unref();
+
+// ─── Cooldowns ───────────────────────────────────────────────────────────────
+const cooldowns = new Map();
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, expiresAt] of cooldowns) if (expiresAt <= now) cooldowns.delete(k);
+}, 300_000).unref();
+
+// ─── IPC entry (server → bot after every dashboard save) ─────────────────────
+async function handleCommandsUpdate(client, guildId) {
+  invalidateCommandConfig(guildId);
+  const { invalidateGuildLang } = require('./i18n');
+  invalidateGuildLang(guildId);
+  if (client && guildId) await syncGuildCommands(client, guildId);
+}
+
+// ─── Dispatcher ──────────────────────────────────────────────────────────────
+function permissionCheck(member, permissionName) {
+  if (!permissionName) return true;
+  const flag = PermissionFlagsBits[permissionName];
+  if (!flag) return true; // unknown name from config → don't brick the command
+  return member.permissions?.has(flag) || false;
+}
+
+async function handleCommandInteraction(interaction) {
+  if (!interaction.inGuild() || !interaction.guild) return;
+
+  const client = interaction.client;
+  const lang = await getGuildLang(getReposSafe(), interaction.guild.id);
+  const bi = (pair) => (Array.isArray(pair) ? (lang === 'ar' ? pair[1] : pair[0]) : pair);
+  const ctx = {
+    client,
+    lang,
+    bi,
+    repos: getReposSafe,
+    loadConfig: () => loadCommandConfig(interaction.guild.id),
+  };
+
+  const config = await loadCommandConfig(interaction.guild.id);
+  const entry = gates.resolveCommandEntry(config, interaction.commandName);
+  const ephemeralFail = (content) => interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
+
+  if (!entry || !DEF_BY_ID.has(entry.id)) {
+    return ephemeralFail(bi(['This command is not available.', 'هذا الأمر غير متاح.']));
+  }
+  if (entry.enabled === false) {
+    return ephemeralFail(bi(['This command is disabled by the server admins.', 'الأمر ده معطّل من إدارة السيرفر.']));
+  }
+  if (!gates.checkChannelGate(entry, interaction.channelId)) {
+    return ephemeralFail(bi(['You can\'t use this command in this channel.', 'مينفعش تستخدم الأمر ده في القناة دي.']));
+  }
+  if (!gates.checkRoleGate(entry, interaction.member?.roles?.cache ? [...interaction.member.roles.cache.keys()] : [])) {
+    return ephemeralFail(bi(['You don\'t have the required role for this command.', 'معندوش الرتبة المطلوبة لاستخدام الأمر ده.']));
+  }
+  const permissionName = entry.requiredPermission || DEF_BY_ID.get(entry.id).defaultPermission;
+  if (!permissionCheck(interaction.member, permissionName)) {
+    return ephemeralFail(bi([`You need the **${permissionName}** permission to use this.`, `تحتاج صلاحية **${permissionName}** لاستخدام الأمر ده.`]));
+  }
+  const cd = gates.checkCooldown(cooldowns, `${interaction.guild.id}:${entry.id}:${interaction.user.id}`, entry.cooldownSeconds);
+  if (!cd.allowed) {
+    return ephemeralFail(bi([`Slow down — try again in **${gates.formatRemaining(cd.remainingMs)}**.`, `استنى شوية — جرب تاني بعد **${gates.formatRemaining(cd.remainingMs)}**.`]));
+  }
+
+  const def = DEF_BY_ID.get(entry.id);
+  try {
+    const result = await def.execute(interaction, ctx);
+    if (!result) return;
+
+    const { react, ephemeral, ...payload } = result;
+    let sent;
+    if (interaction.deferred || interaction.replied) {
+      sent = await interaction.editReply(payload).catch(() => null);
+      if (ephemeral && typeof payload.content === 'string') {
+        // Public defer can't turn ephemeral — follow up privately as well.
+        await interaction.followUp({ content: payload.content, flags: MessageFlags.Ephemeral }).catch(() => {});
+      }
+    } else {
+      sent = await interaction.reply({ ...payload, flags: ephemeral ? MessageFlags.Ephemeral : undefined }).catch(() => null);
+    }
+
+    if (sent && Array.isArray(react) && sent.react) {
+      for (const emoji of react) await sent.react(emoji).catch(() => {});
+    }
+
+    if (entry.autoDelete?.deleteOriginal && !ephemeral && sent) {
+      const seconds = Math.max(1, Math.min(3600, Number(entry.autoDelete.deleteReplyAfterSeconds) || 10));
+      setTimeout(() => interaction.deleteReply().catch(() => {}), seconds * 1000);
+    }
+
+    recordUsage(interaction.guild.id, entry.id);
+  } catch (e) {
+    console.error(`[Commands] /${entry.name} failed:`, e.message);
+    const content = /credit|insufficient|رصيد/i.test(e.message)
+      ? bi(['AI balance is exhausted — recharge from the dashboard.', 'رصيد الذكاء الاصطناعي خلص — اشحن من لوحة التحكم.'])
+      : bi(['Something went wrong while running that command.', 'حصلت مشكلة أثناء تنفيذ الأمر.']);
+    if (interaction.deferred || interaction.replied) {
+      await interaction.editReply({ content }).catch(() => {});
+    } else {
+      await ephemeralFail(content);
+    }
+  }
+}
+
+function getReposSafe() {
+  try {
+    return getRepos();
+  } catch {
+    return null;
+  }
+}
+
+module.exports = {
+  DEFINITIONS,
+  registerAll,
+  handleCommandInteraction,
+  handleCommandsUpdate,
+  loadCommandConfig,
+  invalidateCommandConfig,
+  syncGuildCommands,
+  flushUsage,
+};

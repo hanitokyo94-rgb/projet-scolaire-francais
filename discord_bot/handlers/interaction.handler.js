@@ -7,6 +7,20 @@ module.exports = function (client, state) {
   const { conversationHistory, pendingActions } = state;
 
   client.on('interactionCreate', async (interaction) => {
+    // ─── Slash commands (real dashboard-managed commands) ───
+    if (interaction.isChatInputCommand()) {
+      try {
+        const { handleCommandInteraction } = require('../commands');
+        await handleCommandInteraction(interaction);
+      } catch (e) {
+        console.error('[Commands Interaction Error]', e.message);
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({ content: '❌ خطأ غير متوقع أثناء تنفيذ الأمر.', ephemeral: true }).catch(() => {});
+        }
+      }
+      return;
+    }
+
     // Applications actions (buttons, modals). The codec owns the id shapes —
     // current ids are `app|…`-delimited, so a `startsWith('app_')` test would
     // silently drop every one of them.

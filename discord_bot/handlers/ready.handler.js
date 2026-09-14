@@ -7,6 +7,11 @@ module.exports = function (client) {
     console.log(`🚀 Flyt is active as ${client.user.tag}`);
 
     try {
+      const commands = require('../commands');
+      await commands.registerAll(client);
+    } catch (e) { console.error('[Commands] Failed to register slash commands:', e.message); }
+
+    try {
       const security = require('../ActionTools/security');
       if (security && typeof security.init === 'function') security.init(client);
     } catch (e) { console.error('[Error] Initializing security:', e.message); }

@@ -98,6 +98,16 @@ customActionsTool.setup(client);
 
 // ─── IPC handlers ─────────────────────────────────────────────
 process.on('message', async (msg) => {
+  if (msg.type === 'COMMANDS_UPDATE') {
+    // Dashboard just saved command settings — drop the cache and re-sync
+    // the guild's slash commands (aliases etc.) immediately.
+    try {
+      const { handleCommandsUpdate } = require('./commands');
+      handleCommandsUpdate(client, msg.guildId).catch((e) =>
+        console.error('[Bot IPC Commands Update Error]', e.message));
+    } catch (e) { console.error('[Bot IPC Commands Update Error]', e.message); }
+    return;
+  }
   if (msg.type === 'RUN_SCHEDULED_TASK') {
     try {
       const { handleRunScheduledTask } = require('./handlers/scheduler.ipc');

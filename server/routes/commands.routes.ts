@@ -46,6 +46,12 @@ export function registerCommandsRoutes(app: Express): void {
         await auditGuildAction(req, guildId, "Updated commands settings", {
           count: config.commands.length,
         });
+        // Push the update to the live bot process: it drops its config cache
+        // and re-registers the guild's slash commands (aliases included).
+        const botProcess = (global as any).botProcess;
+        if (botProcess) {
+          botProcess.send({ type: "COMMANDS_UPDATE", guildId });
+        }
         res.json({ success: true, config });
       } catch (error: any) {
         res.status(500).json({ error: error.message });
