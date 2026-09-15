@@ -257,6 +257,12 @@ export async function registerRoutes(
     registerSchedulerRoutes(app);
   } catch (err) { console.error("Failed to load scheduler routes:", err); }
 
+  // Islamic system routes (Adan / Adkar / Quran)
+  try {
+    const { registerIslamicRoutes } = await import("./routes/islamic.routes.js");
+    registerIslamicRoutes(app);
+  } catch (err) { console.error("Failed to load islamic routes:", err); }
+
   // Notification routes
   try {
     const { registerNotificationRoutes } = await import("./routes/notification.routes.js");
