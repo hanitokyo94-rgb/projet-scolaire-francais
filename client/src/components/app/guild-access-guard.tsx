@@ -6,6 +6,7 @@ import PageLoadingFallback from "./page-loading-fallback";
 import { usePremiumGates, type EffectiveGates } from "@/hooks/use-premium-gates";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { GATE_PAGES } from "@/lib/premium-gates-types";
+import { cleanGateSlug } from "@/lib/gate-slugs";
 import { openUpgradeGate } from "@/components/dashboard/UpgradeGateOverlay";
 import { GateTierContext } from "@/components/dashboard/ProLocked";
 
@@ -41,14 +42,10 @@ function resolvePageSlugFromPath(fullPath: string): { slug: string; tab: string 
   // Expecting /dashboard/<guildId>/<pageSlug>...
   if (segments.length < 3 || segments[0] !== "dashboard") return null;
   const raw = segments[2];
-  // Some route slugs differ from the GATE_PAGES id — normalize them.
-  const slugAliases: Record<string, string> = {
-    suggestion: "suggestions",
-    levels: "level",
-    "server-logs": "logs",
-    "auto-systems": "autosystems",
-  };
-  const normalized = slugAliases[raw] ?? raw;
+  // Route slugs differ from the GATE_PAGES id — normalize through the SAME
+  // central map the sidebar uses (notifications platforms → notifications,
+  // server-logs → logs while Dashboard Logs /logs stays non-gateable, …).
+  const normalized = cleanGateSlug(raw);
   if (GATE_PAGES.some((p) => p.id === normalized)) {
     const tab = query ? new URLSearchParams(query).get("tab") : null;
     return { slug: normalized, tab };

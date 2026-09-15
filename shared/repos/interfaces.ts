@@ -132,6 +132,8 @@ export interface IUsageRepo {
   get(guildId: GuildId): Promise<unknown | null>;
   save(guildId: GuildId, data: unknown): Promise<void>;
   getByGuild(guildId: GuildId, limit?: number): Promise<unknown[]>;
+  /** Per-user usage events (newest first) — powers the user dashboard. */
+  getByUser(userId: UserId, limit?: number): Promise<unknown[]>;
 }
 
 export interface ITempVoiceConfigRepo {

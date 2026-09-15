@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import crypto from "crypto";
 import { requireAuth, sanitizeUser, getDiscordToken, DISCORD_API_URL } from "./helpers.js";
+import { isGlobalAdmin } from "../middleware/require-admin.js";
 import { getSessionUser, generateSessionToken, storeSession, createUser } from "../lib/auth.js";
 import { deleteSession } from "../db/redis/session-store.js";
 import { repos } from "../../shared/repos/registry.js";
@@ -125,6 +126,9 @@ export function registerAuthRoutes(app: Express): void {
       email: user.email,
       discordToken: token ? !!(await getDiscordToken(token)) : false,
       tokenExpiresAt: user.tokenExpiresAt,
+      // Drives the admin-only "preview gates as Free/Pro/Max" control — the
+      // client must know whether to honor the local preview override.
+      isGlobalAdmin: isGlobalAdmin(user.discordId),
     });
   });
 

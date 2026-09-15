@@ -39,4 +39,11 @@ export class MongoUsageRepo {
         }
         return q.lean();
     }
+    async getByUser(userId, limit) {
+        const q = getUsageEventModel().find({ userId }).sort({ timestamp: -1 });
+        if (limit) {
+            q.limit(limit);
+        }
+        return q.lean();
+    }
 }

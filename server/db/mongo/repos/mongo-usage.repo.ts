@@ -45,4 +45,12 @@ export class MongoUsageRepo implements IUsageRepo {
     }
     return q.lean();
   }
+
+  async getByUser(userId: string, limit?: number): Promise<unknown[]> {
+    const q = getUsageEventModel().find({ userId }).sort({ timestamp: -1 });
+    if (limit) {
+      q.limit(limit);
+    }
+    return q.lean();
+  }
 }

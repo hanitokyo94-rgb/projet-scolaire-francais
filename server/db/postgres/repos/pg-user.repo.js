@@ -17,9 +17,10 @@ export class PgUserRepo {
             username: u.username,
             displayName: u.displayName,
             avatarHash: u.avatarHash,
-            // Canonical `avatar` field the client builds the Discord CDN URL
-            // from — without it sessions had no avatar and UIs fell back to
-            // initials after login. (Keep in sync with pg-user.repo.ts.)
+            // Expose the canonical `avatar` field the client builds the Discord CDN
+            // URL from (cdn.discordapp.com/avatars/<id>/<avatar>.png). Without this
+            // the session payload had only `avatarHash` and every avatar fell back
+            // to initials after login.
             avatar: u.avatarHash,
             emailEnc: u.emailEnc,
             createdAt: u.createdAt,

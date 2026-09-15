@@ -100,8 +100,30 @@ try {
   islamicTool.startIslamic(client);
 } catch (e) { console.error('[Bot] Islamic module failed to start:', e.message); }
 
+// Color Roles — panel buttons, on-join colors and the auto-cleanup interval
+try {
+  const colorRoles = require('./ActionTools/colorroles');
+  colorRoles.startCleanup(client);
+} catch (e) { console.error('[Bot] ColorRoles module failed to start:', e.message); }
+
+// Streak — real daily activity engine (messages / voice / reactions),
+// milestone roles, points and the weekly leaderboard publisher
+try {
+  const streakTool = require('./ActionTools/streak');
+  streakTool.setup(client);
+  streakTool.startLeaderboard(client);
+} catch (e) { console.error('[Bot] Streak module failed to start:', e.message); }
+
 // ─── IPC handlers ─────────────────────────────────────────────
 process.on('message', async (msg) => {
+  if (msg.type === 'STREAK_UPDATE') {
+    // Dashboard just saved streak settings — drop the engine cache instantly.
+    try {
+      const streakTool = require('./ActionTools/streak');
+      streakTool.invalidate(msg.guildId);
+    } catch (e) { console.error('[Bot IPC Streak Error]', e.message); }
+    return;
+  }
   if (msg.type === 'ISLAMIC_UPDATE') {
     // Dashboard just saved Islamic settings — drop the cache instantly.
     try {

@@ -23,6 +23,10 @@ module.exports = function (client, state) {
       const welcomeTool = require('../ActionTools/welcome');
       await welcomeTool.handleMemberAdd(member);
     } catch (e) { console.error('[Welcome] handleMemberAdd failed:', e.message); }
+    try {
+      const colorRoles = require('../ActionTools/colorroles');
+      await colorRoles.handleGuildMemberAdd(member);
+    } catch (e) { console.error('[ColorRoles] handleMemberAdd failed:', e.message); }
   });
 
   client.on('guildMemberRemove', async (member) => {

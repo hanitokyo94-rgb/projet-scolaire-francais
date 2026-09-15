@@ -32,6 +32,13 @@ export class JsonUsageRepo {
         fs.writeFileSync(fp, JSON.stringify(data, null, 2));
     }
     async getByGuild(guildId, limit) {
+        void guildId;
+        void limit;
+        return [];
+    }
+    async getByUser(userId, limit) {
+        void userId;
+        void limit;
         return [];
     }
 }

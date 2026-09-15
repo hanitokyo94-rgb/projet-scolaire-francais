@@ -17,7 +17,7 @@ import type {
 import { COMPONENTS_V2_FLAG } from "@shared/config/components-v2";
 import { EmbedData, EmbedEditorConfig, EmbedEditorLimits, DEFAULT_LIMITS } from "./types";
 import { useBotProfile } from "./hooks/useBotProfile";
-import { insertAtCursor } from "./utils";
+import { insertAtCursor, buildV2MessageFromLegacy } from "./utils";
 import { ImageUrlOrUpload } from "./components/ImageUrlOrUpload";
 import { EmbedToolbar } from "./components/EmbedToolbar";
 import { EmbedHeader } from "./components/EmbedHeader";
@@ -46,48 +46,6 @@ function toColorInt(raw: string | number | undefined) {
 function toHex(raw: number | undefined) {
   const value = Number.isFinite(raw) ? Math.max(0, Math.min(0xffffff, raw as number)) : DEFAULT_ACCENT;
   return `#${value.toString(16).padStart(6, "0")}`;
-}
-
-function legacyMarkdown(value: EmbedData) {
-  const parts: string[] = [];
-  if (value.authorName) parts.push(`-# ${value.authorName}`);
-  if (value.title) parts.push(`## ${value.title}`);
-  if (value.description) parts.push(value.description);
-  for (const field of value.fields || []) {
-    if (field.name || field.value) parts.push(`**${field.name}**\n${field.value}`);
-  }
-  return parts.join("\n\n");
-}
-
-function buildInitialMessage(value: EmbedData): ComponentsV2Message {
-  const text = legacyMarkdown(value) || value.content || "";
-  const textComponent: V2TextDisplay = { type: 10, content: text };
-  const container: V2Container = {
-    type: 17,
-    accent_color: toColorInt(value.color),
-    components: [textComponent],
-  };
-
-  if (value.thumbnailUrl) {
-    const section: V2Section = {
-      type: 9,
-      components: [textComponent],
-      accessory: { type: 11, media: { url: value.thumbnailUrl } },
-    };
-    container.components = [section];
-  }
-  if (value.imageUrl) {
-    const gallery: V2MediaGallery = { type: 12, items: [{ media: { url: value.imageUrl } }] };
-    container.components.push(gallery);
-  }
-  if (value.footerText || value.showTimestamp) {
-    container.components.push({ type: 14, divider: true, spacing: 1 });
-    container.components.push({
-      type: 10,
-      content: `-# ${[value.footerText, value.showTimestamp ? "<t:TIMESTAMP:f>" : ""].filter(Boolean).join(" • ")}`,
-    });
-  }
-  return { version: 2, components: [container] };
 }
 
 function getContainer(message: ComponentsV2Message): V2Container {
@@ -135,7 +93,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
   const activeBotAvatar = botProfile?.avatarUrl || config.botAvatarUrl;
   const [payloadOpen, setPayloadOpen] = useState(false);
 
-  const message = value.componentsV2 || buildInitialMessage(value);
+  const message = value.componentsV2 || buildV2MessageFromLegacy(value);
   const container = getContainer(message);
   const bodyText = getBodyText(container);
   const thumbnailUrl = getThumbnailUrl(container);

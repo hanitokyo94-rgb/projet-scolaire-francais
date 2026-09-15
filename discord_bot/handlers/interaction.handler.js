@@ -48,6 +48,19 @@ module.exports = function (client, state) {
       return;
     }
 
+    // Color Roles panel (cr:pick:<N> color buttons)
+    if (interaction.customId && interaction.customId.startsWith('cr:pick:')) {
+      try {
+        await require('../ActionTools/colorroles').handleInteraction(interaction);
+      } catch (e) {
+        console.error('[ColorRoles Interaction Error]', e.message);
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+        }
+      }
+      return;
+    }
+
     let ticketTool = null;
     try {
       ticketTool = require('../ActionTools/ticket');

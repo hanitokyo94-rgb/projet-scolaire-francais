@@ -539,3 +539,19 @@ body:has(.dashboard-ui) [data-radix-popper-content-wrapper] * {
 .tier-glyph { filter: invert(1); }
 [data-app-theme="dark"] .tier-glyph { filter: none; }
 
+
+/* ── User appearance preferences (Settings → Appearance — REAL effects) ──
+   Applied by lib/ui-prefs.ts: root font-size scaling and the transparent
+   sidebar glass mode. */
+html[data-font-scale="medium"] { font-size: 106.25%; }
+html[data-font-scale="large"] { font-size: 112.5%; }
+
+html.transparent-sidebar aside[data-ui-transparent="true"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+html.transparent-sidebar aside[data-ui-transparent="true"] > nav {
+  background: transparent !important;
+}

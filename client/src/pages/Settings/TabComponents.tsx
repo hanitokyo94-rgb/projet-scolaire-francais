@@ -139,6 +139,22 @@ export function NotificationTab({ isDark }: { isDark: boolean }) {
   useEffect(() => {
     const session = getSession();
     if (session?.user?.email) setEmail(session.user.email);
+    // Load the SERVER-saved notification prefs (source of truth) — the local
+    // copy only seeds the initial state until the request resolves.
+    const token = session?.token;
+    if (token) {
+      fetch("/api/user/preferences", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.notifPrefs && typeof data.notifPrefs === "object") {
+            setNotifs((prev) => ({ ...prev, ...data.notifPrefs }));
+            localStorage.setItem("notif-prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("notif-prefs") || "{}"), ...data.notifPrefs }));
+          }
+        })
+        .catch(() => {});
+    }
   }, []);
   const toggleNotif = (key: string) => {
     const next = { ...notifs, [key]: !notifs[key] };

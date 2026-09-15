@@ -34,6 +34,12 @@ export class JsonUsageRepo implements IUsageRepo {
   }
 
   async getByGuild(guildId: GuildId, limit?: number): Promise<unknown[]> {
+    void guildId; void limit;
+    return [];
+  }
+
+  async getByUser(userId: string, limit?: number): Promise<unknown[]> {
+    void userId; void limit;
     return [];
   }
 }

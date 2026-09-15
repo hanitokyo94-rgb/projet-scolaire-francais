@@ -271,6 +271,9 @@ async function handleMemberAdd(member) {
                             color: accentColor,
                             thumbnail: { url: avatarUrl }
                         }];
+                        if (cfg.welcomeMsg.embedFooter) {
+                            payload.embeds[0].footer = { text: sub(cfg.welcomeMsg.embedFooter, member) };
+                        }
                     } else {
                         const welcomeSection = new SectionBuilder()
                             .addTextDisplayComponents(
@@ -338,6 +341,9 @@ async function handleMemberRemove(member) {
                     description: goodbyeDesc,
                     color: accentColor
                 }];
+                if (cfg.goodbyeMsg.embedFooter) {
+                    payload.embeds[0].footer = { text: sub(cfg.goodbyeMsg.embedFooter, member) };
+                }
             } else {
                 const goodbyeContainer = new ContainerBuilder()
                     .setAccentColor(accentColor)

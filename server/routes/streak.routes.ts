@@ -44,6 +44,12 @@ export function registerStreakRoutes(app: Express): void {
         });
         await repos.jsonDocumentRepo.save(NS, guildId, config);
         await auditGuildAction(req, guildId, "Updated streak settings", config);
+        // Push the fresh settings to the bot process right after a save so
+        // the streak engine picks up changes instantly (no 60s cache lag).
+        try {
+          const botProcess = (global as any).botProcess;
+          if (botProcess) botProcess.send({ type: "STREAK_UPDATE", guildId });
+        } catch { /* IPC is best-effort */ }
         res.json({ success: true, config });
       } catch (error: any) {
         res.status(500).json({ error: error.message });

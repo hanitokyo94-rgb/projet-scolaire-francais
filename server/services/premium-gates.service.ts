@@ -187,13 +187,15 @@ export const GATE_FEATURES: { id: string; pageId: string; ar: string; en: string
 ];
 
 /** Sidebar lock ids beyond GATE_PAGES — admin-tab child entries (welcome tabs,
- *  tickets tabs, suggestions tabs). Locks saved with these ids drive the
- *  sidebar badge for the matching ?tab= URL. */
+ *  tickets tabs, suggestions tabs, applications tabs). Locks saved with these
+ *  ids drive the sidebar badge for the matching ?tab= URL. Must mirror the
+ *  REAL nav tabs: suggestion?tab=overview, tickets?tab=overview,
+ *  applications?tab=submissions|analytics. */
 export const LOCK_CHILD_IDS = new Set<string>([
   "welcome.image", "welcome.goodbye", "welcome.greet", "welcome.boost",
-  "suggestions.statistics", "suggestions.settings",
-  "tickets.overview", "tickets.setup",
-  "applications.staffVoting", "applications.autoDeny",
+  "suggestions.overview", "suggestions.settings",
+  "tickets.overview",
+  "applications.submissions", "applications.analytics",
 ]);
 
 function isLockablePageId(id: unknown): id is string {

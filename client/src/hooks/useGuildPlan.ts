@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
 import { api } from "@/lib/api";
+import { useGatePreview } from "./use-gate-preview";
 
 export type GuildPlanCode = "free" | "pro" | "max";
 
@@ -44,14 +45,29 @@ export function useGuildPlan(guildId?: string): GuildPlanState {
     },
   });
 
+  // Admin-only gate preview (Premium Gates tab) — lets a global admin see the
+  // sidebar badges / locked pages exactly like Free/Pro users do.
+  const preview = useGatePreview();
+
   const sub = subQuery.data;
   const active = sub?.status === "active";
   // Plan aliases: the seeds/FK also accept legacy "max"/"pro" and the billing
   // surfaces use max_monthly/monthly — treat yearly variants of each tier as
   // the same tier so a Max-yearly guild is never wrongly gated.
   const rawPlan = String(sub?.plan ?? "");
-  const isMax = active && ["max_monthly", "max_yearly", "max"].includes(rawPlan);
-  const isPro = active && ["monthly", "yearly", "pro"].includes(rawPlan);
+  let isMax = active && ["max_monthly", "max_yearly", "max"].includes(rawPlan);
+  let isPro = active && ["monthly", "yearly", "pro"].includes(rawPlan);
+
+  if (preview.tier === "max") {
+    isMax = true;
+    isPro = true;
+  } else if (preview.tier === "pro") {
+    isMax = false;
+    isPro = true;
+  } else if (preview.tier === "free") {
+    isMax = false;
+    isPro = false;
+  }
 
   return {
     plan: isMax ? "max" : isPro ? "pro" : "free",

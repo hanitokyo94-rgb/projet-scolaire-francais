@@ -57,20 +57,17 @@ interface UserOverviewProps {
 
 interface Transaction {
   id: string;
-  userId: string;
-  type: "deposit" | "withdrawal" | "refund" | "transfer" | "bonus";
-  amount: number;
-  currency: string;
-  status: "completed" | "pending";
-  timestamp: string;
-  description: string;
+  userId?: string;
+  type: string;
+  amount: string | number;
+  description?: string;
+  createdAt: string;
 }
 
-interface User {
-  id: string;
-  username: string;
-  avatar?: string;
-  balance?: number;
+interface UsageSummary {
+  today: number;
+  total: number;
+  history: { date: string; count: number }[];
 }
 
 export default function UserOverview({ lang }: UserOverviewProps) {
@@ -81,7 +78,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
   const { isDark, colors } = useAppTheme();
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [users, setUsers] = useState<{ [key: string]: User }>({});
+  const [usage, setUsage] = useState<UsageSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [accountBalance, setAccountBalance] = useState<number | null>(null);
 
@@ -91,15 +88,31 @@ export default function UserOverview({ lang }: UserOverviewProps) {
       try {
         const session = getSession();
         const token = session?.token;
-        const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+        const headers: Record<string, string> = {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          "Content-Type": "application/json",
+        };
 
-        const balanceResponse = await fetch("/api/me/balance", { headers });
-        if (balanceResponse.ok) {
-          const balanceData = await balanceResponse.json();
+        const [balanceRes, usageRes, txRes] = await Promise.all([
+          fetch("/api/me/balance", { headers }),
+          fetch("/api/me/usage", { headers }),
+          fetch("/api/transactions", { headers }),
+        ]);
+
+        if (balanceRes.ok) {
+          const balanceData = await balanceRes.json();
           setAccountBalance(typeof balanceData.balance === "number" ? balanceData.balance : 0);
         }
-
-        setTransactions([]);
+        if (usageRes.ok) {
+          const usageData = await usageRes.json();
+          if (usageData && Array.isArray(usageData.history)) setUsage(usageData);
+        }
+        if (txRes.ok) {
+          const txData = await txRes.json();
+          const rows: Transaction[] = Array.isArray(txData) ? txData : [];
+          rows.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+          setTransactions(rows.slice(0, 8));
+        }
       } catch (error) {
         console.error("Error loading data:", error);
         setTransactions([]);
@@ -111,12 +124,19 @@ export default function UserOverview({ lang }: UserOverviewProps) {
   }, [userId]);
 
   const t = {
-    en: { welcome: "Welcome", balance: "Account Balance", requests: "Daily Requests", recentTransactions: "Recent Transactions", type: "Type", amount: "Amount", time: "Time", status: "Status", completed: "Completed", pending: "Pending" },
-    ar: { welcome: "أهلا وسهلا", balance: "رصيد الحساب", requests: "الطلبات اليومية", recentTransactions: "التحويلات الأخيرة", type: "النوع", amount: "المبلغ", time: "الوقت", status: "الحالة", completed: "مكتمل", pending: "قيد الانتظار" },
-    fr: { welcome: "Bienvenue", balance: "Solde du Compte", requests: "Requêtes Quotidiennes", recentTransactions: "Transactions Récentes", type: "Type", amount: "Montant", time: "Temps", status: "Statut", completed: "Terminé", pending: "En attente" }
-  }[(lang as 'en' | 'ar' | 'fr') || 'en'] || { welcome: "Welcome", balance: "Account Balance", requests: "Daily Requests", recentTransactions: "Recent Transactions", type: "Type", amount: "Amount", time: "Time", status: "Status", completed: "Completed", pending: "Pending" };
+    en: { welcome: "Welcome", balance: "Account Balance", requests: "Requests Today", recentTransactions: "Recent Transactions", type: "Type", amount: "Amount", time: "Time", status: "Status", completed: "Completed", pending: "Pending", last14: "last 14 days" },
+    ar: { welcome: "أهلا وسهلا", balance: "رصيد الحساب", requests: "الطلبات اليوم", recentTransactions: "التحويلات الأخيرة", type: "النوع", amount: "المبلغ", time: "الوقت", status: "الحالة", completed: "مكتمل", pending: "قيد الانتظار", last14: "آخر ١٤ يوم" },
+    fr: { welcome: "Bienvenue", balance: "Solde du Compte", requests: "Requêtes Aujourd'hui", recentTransactions: "Transactions Récentes", type: "Type", amount: "Montant", time: "Temps", status: "Statut", completed: "Terminé", pending: "En attente", last14: "14 derniers jours" }
+  }[(lang as 'en' | 'ar' | 'fr') || 'en'] || { welcome: "Welcome", balance: "Account Balance", requests: "Requests Today", recentTransactions: "Recent Transactions", type: "Type", amount: "Amount", time: "Time", status: "Status", completed: "Completed", pending: "Pending", last14: "last 14 days" };
 
-  const requestsData = { today: 2847, limit: 10000, percentUsed: 28.47 };
+  const requestsToday = usage?.today ?? 0;
+  const usageHistory = usage?.history ?? [];
+  const usageTotal14 = usageHistory.reduce((s, h) => s + h.count, 0);
+  // Real sparkline from the 14-day usage history (0 → 32px vertical range).
+  const maxDay = Math.max(1, ...usageHistory.map((h) => h.count));
+  const sparkPoints = usageHistory
+    .map((h, i) => `${10 + i * (180 / Math.max(1, usageHistory.length - 1))},${26 - (h.count / maxDay) * 20}`)
+    .join(" ");
 
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp);
@@ -196,10 +216,12 @@ export default function UserOverview({ lang }: UserOverviewProps) {
             <GlassStatIcon name="wallet-content" size={88} />
           </div>
           
-          {/* Mini Chart */}
+          {/* Mini Chart — real 14-day usage history */}
           <div className="mt-4 h-8 relative">
-            <svg width="100%" height="100%" viewBox="0 0 200 32" className="opacity-30">
-              <polyline points="10,24 40,18 70,20 100,10 130,14 160,8 190,16" fill="none" stroke={isDark ? "#9AA0A6" : "#c0c0c0"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <svg width="100%" height="100%" viewBox="0 0 200 32" className="opacity-40" preserveAspectRatio="none">
+              {sparkPoints ? (
+                <polyline points={sparkPoints} fill="none" stroke={isDark ? "#9AA0A6" : "#8a8a8a"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              ) : null}
             </svg>
           </div>
         </div>
@@ -224,10 +246,10 @@ export default function UserOverview({ lang }: UserOverviewProps) {
                 {t.requests}
               </p>
               <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.text }}>
-                {requestsData.today.toLocaleString()}
+                {requestsToday.toLocaleString()}
               </p>
               <p className={`text-xs ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>
-                {requestsData.percentUsed}% of {requestsData.limit.toLocaleString()}
+                {usageTotal14.toLocaleString()} {t.last14}
               </p>
             </div>
             
@@ -235,12 +257,12 @@ export default function UserOverview({ lang }: UserOverviewProps) {
             <GlassStatIcon name="calendar" size={88} />
           </div>
           
-          {/* Progress Bar */}
+          {/* Progress bar — share of the last-14-day peak day */}
           <div className="mt-4 h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.1)" }}>
             <div 
               className="h-full rounded-full transition-all duration-1000"
               style={{ 
-                width: `${requestsData.percentUsed}%`,
+                width: `${Math.min(100, Math.round((requestsToday / maxDay) * 100))}%`,
                 background: "rgba(255,255,255,0.25)",
               }}
             />
@@ -275,8 +297,8 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         ) : (
           <div className="space-y-2">
             {transactions.map((transaction) => {
-              const user = users[transaction.userId];
-              const isPositive = transaction.type === 'deposit' || transaction.type === 'bonus' || transaction.type === 'refund';
+              const amountNum = Number(transaction.amount) || 0;
+              const isPositive = ["credit", "refund", "gift", "redeem"].includes(transaction.type);
               return (
                 <div
                   key={transaction.id}
@@ -285,25 +307,21 @@ export default function UserOverview({ lang }: UserOverviewProps) {
                   data-testid={`transaction-row-${transaction.id}`}
                 >
                   <div className={`flex items-center gap-3 flex-1 ${isAr ? 'flex-row-reverse' : ''}`}>
-                    {user?.avatar ? (
-                      <img
-                        src={`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`}
-                        alt={user.username}
-                        className="w-8 h-8 rounded-full shrink-0"
-                        style={{ border: `1px solid ${colors.border}` }}
-                        data-testid={`user-avatar-${transaction.userId}`}
-                      />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full shrink-0" style={{ background: skeletonBg, border: `1px solid ${colors.border}` }} />
-                    )}
+                    <div
+                      className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-sm"
+                      style={{ background: skeletonBg, border: `1px solid ${colors.border}` }}
+                      aria-hidden
+                    >
+                      {isPositive ? "↑" : "↓"}
+                    </div>
                     <div className={`flex-1 ${isAr ? 'text-right' : 'text-left'}`}>
-                      <p className="text-sm font-medium" style={{ color: colors.text }} data-testid={`transaction-desc-${transaction.id}`}>
-                        {transaction.description}
+                      <p className="text-sm font-medium capitalize" style={{ color: colors.text }} data-testid={`transaction-desc-${transaction.id}`}>
+                        {transaction.description || transaction.type}
                       </p>
                       <p className="text-[10px] mt-0.5" style={{ color: colors.sub }}>
-                        <span data-testid={`transaction-time-${transaction.id}`}>{formatTime(transaction.timestamp)}</span>
+                        <span data-testid={`transaction-time-${transaction.id}`}>{formatTime(transaction.createdAt)}</span>
                         <span className="mx-1">•</span>
-                        <span>{transaction.status === 'completed' ? t.completed : t.pending}</span>
+                        <span className="capitalize">{transaction.type}</span>
                       </p>
                     </div>
                   </div>
@@ -312,7 +330,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
                     style={{ color: isPositive ? "#10b981" : "#ef4444" }}
                     data-testid={`transaction-amount-${transaction.id}`}
                   >
-                    {isPositive ? '+' : '-'}${transaction.amount.toFixed(2)}
+                    {isPositive ? '+' : '-'}${Math.abs(amountNum).toFixed(2)}
                   </p>
                 </div>
               );

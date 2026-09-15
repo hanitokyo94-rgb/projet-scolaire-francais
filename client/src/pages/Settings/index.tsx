@@ -15,6 +15,7 @@ import {
 } from "./SharedComponents";
 import { ProfileTab, NotificationTab, AccountTab } from "./TabComponents";
 import { BillingTab } from "./BillingTab";
+import { useUiPrefs, setUiPrefs } from "@/lib/ui-prefs";
 function applyTheme(theme: "light" | "dark") {
   if (theme === "dark")
     document.documentElement.setAttribute("data-app-theme", "dark");
@@ -43,16 +44,35 @@ const themeMap: Record<string, "light" | "dark"> = {
   dark: "dark",
   system: "light",
 };
+
+const SWATCHES = [
+  { key: "black", value: "#000000" },
+  { key: "blue", value: "#007AFF" },
+  { key: "purple", value: "#AF52DE" },
+  { key: "pink", value: "#FF2D55" },
+  { key: "red", value: "#FF3B30" },
+  { key: "orange", value: "#FF9500" },
+  { key: "yellow", value: "#FFCC00" },
+  { key: "green", value: "#34C759" },
+];
+
+function swatchKeyForHex(hex: string | null): string | null {
+  if (!hex) return null;
+  return SWATCHES.find((s) => s.value.toLowerCase() === hex.toLowerCase())?.key ?? "custom";
+}
 export default function SettingsPage({ onClose }: { onClose?: () => void }) {
   const [activeTab, setActiveTab] = useState("Appearance");
-  const [selectedColor, setSelectedColor] = useState("orange");
   const [interfaceTheme, setInterfaceTheme] = useState(() => {
     const saved = localStorage.getItem("app-theme");
     return saved === null ? "dark" : saved;
   });
-  const [transparentSidebar, setTransparentSidebar] = useState(false);
-  const [sidebarFeature, setSidebarFeature] = useState("recent");
-  const [fontStyle, setFontStyle] = useState("default");
+  // REAL applied preferences (accent color, transparent sidebar, sidebar
+  // feature, font scale) — stored, synced and applied by lib/ui-prefs.
+  const uiPrefs = useUiPrefs();
+  const transparentSidebar = uiPrefs.transparentSidebar;
+  const sidebarFeature = uiPrefs.sidebarFeature;
+  const fontStyle = uiPrefs.fontScale;
+  const selectedColor = uiPrefs.accentColor ? (swatchKeyForHex(uiPrefs.accentColor) ?? "custom") : "none";
   const [language, setLanguage] = useState(
     () => localStorage.getItem("ui-lang") || "en",
   );
@@ -97,16 +117,7 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
     applyContentWidth(val);
   };
   const tabs = ["Profile", "Appearance", "Notification", "Account", "Billing"];
-  const swatches = [
-    { key: "black", value: "#000000" },
-    { key: "blue", value: "#007AFF" },
-    { key: "purple", value: "#AF52DE" },
-    { key: "pink", value: "#FF2D55" },
-    { key: "red", value: "#FF3B30" },
-    { key: "orange", value: "#FF9500" },
-    { key: "yellow", value: "#FFCC00" },
-    { key: "green", value: "#34C759" },
-  ];
+  const swatches = SWATCHES;
   return (
     <div
       className="flex flex-col h-full w-full"
@@ -196,13 +207,13 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
                     key={c.key}
                     color={c.value}
                     selected={selectedColor === c.key}
-                    onClick={() => setSelectedColor(c.key)}
+                    onClick={() => setUiPrefs({ accentColor: c.value })}
                     isDark={isDark}
                   />
                 ))}{" "}
                 <ColorSwatch
                   selected={false}
-                  onClick={() => {}}
+                  onClick={() => setUiPrefs({ accentColor: null })}
                   custom
                   isDark={isDark}
                 />{" "}
@@ -359,7 +370,7 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
               </div>{" "}
               <ToggleSwitch
                 enabled={transparentSidebar}
-                onChange={setTransparentSidebar}
+                onChange={(v) => setUiPrefs({ transparentSidebar: v })}
                 isDark={isDark}
               />{" "}
             </div>{" "}
@@ -405,12 +416,11 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
               />{" "}
               <Dropdown
                 value={sidebarFeature}
-                onChange={setSidebarFeature}
+                onChange={(v) => setUiPrefs({ sidebarFeature: v as "news" | "hidden" })}
                 isDark={isDark}
                 options={[
-                  { value: "recent", label: "Recent changes" },
-                  { value: "frequent", label: "Most frequent" },
-                  { value: "favorites", label: "Favorites" },
+                  { value: "news", label: "News & announcements" },
+                  { value: "hidden", label: "Hidden" },
                 ]}
               />{" "}
             </div>{" "}
@@ -427,19 +437,19 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
                 <FontToggle
                   label="Aa"
                   selected={fontStyle === "default"}
-                  onClick={() => setFontStyle("default")}
+                  onClick={() => setUiPrefs({ fontScale: "default" })}
                   isDark={isDark}
                 />{" "}
                 <FontToggle
                   label="Aa"
                   selected={fontStyle === "medium"}
-                  onClick={() => setFontStyle("medium")}
+                  onClick={() => setUiPrefs({ fontScale: "medium" })}
                   isDark={isDark}
                 />{" "}
                 <FontToggle
                   label="Aa"
-                  selected={fontStyle === "bold"}
-                  onClick={() => setFontStyle("bold")}
+                  selected={fontStyle === "large"}
+                  onClick={() => setUiPrefs({ fontScale: "large" })}
                   isDark={isDark}
                 />{" "}
               </div>{" "}

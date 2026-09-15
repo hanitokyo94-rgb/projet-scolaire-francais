@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Loader2, Lock, Plus, Search, Sparkles as SparklesIcon, Unlock } from "lucide-react";
+import { ChevronDown, Eye, Loader2, Lock, Plus, Search, Sparkles as SparklesIcon, Unlock } from "lucide-react";
 import {
   Calendar,
   Clock,
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../hooks/useAdminApi";
 import { useToast } from "@/hooks/use-toast";
+import { useGatePreview, setGatePreview } from "@/hooks/use-gate-preview";
 import {
   GATE_PAGES,
   GATE_FEATURES,
@@ -130,9 +131,9 @@ function ModeSegment({ value, onChange, label }: { value: GateMode; onChange: (m
 // that should cascade-locked together when the parent page is locked.
 const PAGE_GROUPS: { parentId: string; childIds: string[]; childLabel: string }[] = [
   { parentId: "welcome", childIds: ["welcome.image", "welcome.goodbye", "welcome.greet", "welcome.boost"], childLabel: "الأقسام الفرعية للترحيب" },
-  { parentId: "suggestions", childIds: ["suggestions.statistics", "suggestions.settings"], childLabel: "أقسام الاقتراحات" },
-  { parentId: "tickets", childIds: ["tickets.overview", "tickets.setup"], childLabel: "أقسام التذاكر" },
-  { parentId: "applications", childIds: ["applications.staffVoting", "applications.autoDeny"], childLabel: "أقسام الطلبات" },
+  { parentId: "suggestions", childIds: ["suggestions.overview", "suggestions.settings"], childLabel: "أقسام الاقتراحات" },
+  { parentId: "tickets", childIds: ["tickets.overview"], childLabel: "أقسام التذاكر" },
+  { parentId: "applications", childIds: ["applications.submissions", "applications.analytics"], childLabel: "أقسام الطلبات" },
 ];
 
 /**
@@ -643,6 +644,7 @@ export function PremiumGatesTab() {
   const api = useAdminApi();
   const { toast } = useToast();
   const { data, isLoading } = api.usePremiumGatesConfig();
+  const { tier: previewTier } = useGatePreview();
 
   const [cfg, setCfg] = useState<PremiumGatesConfig>(EMPTY_GATES_CONFIG);
   const [dirty, setDirty] = useState(false);
@@ -878,6 +880,29 @@ export function PremiumGatesTab() {
           <Lock size={10} /> {cfg.locks?.filter((l) => l.locked).length ?? 0} صفحات مقفولة
         </span>
         <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[var(--ap-muted)]">{cfg.events.filter((e) => e.enabled).length} إيفنتات مفعلة</span>
+      </div>
+
+      {/* ── admin gate preview — see the locks exactly like Free/Pro users ── */}
+      <div className="ap-card p-3 border border-violet-500/20 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <Eye size={14} className="text-violet-400 shrink-0" />
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-[var(--ap-text)]">معاينة القيود</div>
+            <div className="text-[10px] text-[var(--ap-muted)]">شوف السايدبار والبادجات زي ما يشوفها المستخدم — بدون تغيير اشتراكك (لك أنت فقط).</div>
+          </div>
+        </div>
+        <div className="grid grid-cols-4 gap-1 sm:w-auto" role="group">
+          {([null, "free", "pro", "max"] as const).map((t) => (
+            <button key={String(t)} type="button" aria-pressed={previewTier === t}
+              onClick={() => setGatePreview(t)}
+              className={`min-h-[34px] px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
+                previewTier === t
+                  ? "bg-violet-500/15 text-violet-300 border-violet-500/40 ring-1 ring-violet-500/30"
+                  : "bg-white/[0.04] text-[var(--ap-muted)] border-white/10 hover:bg-white/10"}`}>
+              {t === null ? "إيقاف" : t === "free" ? "Free" : t === "pro" ? "PRO" : "MAX"}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* ── search + filters ── */}

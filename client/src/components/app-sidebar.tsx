@@ -6,6 +6,9 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getSession, clearSession } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePremiumGates, type EffectiveGates } from "@/hooks/use-premium-gates";
+import { cleanGateSlug, splitUrlSlug } from "@/lib/gate-slugs";
+import { useGatePreview, setGatePreview } from "@/hooks/use-gate-preview";
+import { useUiPrefs } from "@/lib/ui-prefs";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import type { PageBadgeConfig, GateMode } from "@/lib/premium-gates-types";
 import { ChevronDown, Check } from "lucide-react";
@@ -608,23 +611,17 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
   // as the tickets page — one request, one truth). No duplicate subQuery here.
   const { isMax, isPro, hasProAccess, loading: planLoading } = useGuildPlan(guildId || undefined);
   const { gates: sidebarGates, loading: gatesLoading } = usePremiumGates();
+  const { tier: gatePreviewTier } = useGatePreview();
+  const uiPrefs = useUiPrefs();
 
-  // Route slug → gates page id (route names differ from catalog ids).
-  const SLUG_ALIASES: Record<string, string> = {
-    suggestion: "suggestions",
-    levels: "level",
-    "server-logs": "logs",
-    "auto-systems": "autosystems",
-  };
+  // Route slug → gates page id (centralized so the sidebar, the direct-URL
+  // guard and the admin tab always agree — notifications platforms, logs,
+  // suggestion/levels/auto-systems aliases, etc.).
   const cleanSlug = (url: string): string => {
-    const path = url.split("?")[0];
-    const raw = path.split("/").pop()?.replace(/\/$/, "") || "";
-    return SLUG_ALIASES[raw] ?? raw;
+    const { raw } = splitUrlSlug(url);
+    return cleanGateSlug(raw);
   };
-  const tabOfUrl = (url: string): string | null => {
-    const qs = url.split("?")[1];
-    return qs ? new URLSearchParams(qs).get("tab") : null;
-  };
+  const tabOfUrl = (url: string): string | null => splitUrlSlug(url).tab;
 
   // Lock entries may target the page id OR a tab child id ("welcome.image",
   // "tickets.overview"). Resolve both for the entry.
@@ -691,9 +688,10 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
       if (planLoading || gatesLoading) return null;
       // TreeNavigation passes the RAW url slug — normalize it through the
       // same alias map used by isEntryBlocked, otherwise admin-set locks on
-      // aliased pages (suggestion/levels/server-logs/auto-systems) never
-      // resolve and their lock badge silently disappears.
-      const pageSlug = SLUG_ALIASES[rawSlug] ?? rawSlug;
+      // aliased pages (suggestion/levels/server-logs/auto-systems, the
+      // notifications platforms, …) never resolve and their lock badge
+      // silently disappears.
+      const pageSlug = cleanGateSlug(rawSlug);
       const locks = (sidebarGates as EffectiveGates).locks;
       const lockEntry = Array.isArray(locks)
         ? locks.find((l) => l.pageId === pageSlug || (tab ? l.pageId === `${pageSlug}.${tab}` : false))
@@ -826,11 +824,13 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
   return (
     <>
     <aside
+      data-ui-transparent={uiPrefs.transparentSidebar ? "true" : undefined}
       className="flex flex-col h-full w-64 select-none overflow-hidden my-0 mr-3 rtl:mr-0 rtl:ml-3 rounded-r-3xl rtl:rounded-r-none rtl:rounded-l-3xl"
       style={{
         /* A step darker than the page background — the sidebar recedes toward
            black (dark theme) / a soft gray (light theme) so the content
-           column clearly leads, with the border providing glass separation. */
+           column clearly leads, with the border providing glass separation.
+           The Settings → Transparent Sidebar pref overrides this via CSS. */
         background: theme.isDark ? "#0A0B0D" : "#F1F2F4",
         border: `1px solid ${theme.isDark ? "rgba(255,255,255,0.08)" : "rgba(17,24,39,0.12)"}`,
         borderLeft: lang === "ar" ? undefined : "none",
@@ -880,8 +880,9 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
             />
         </div>
         {/* News widget — at the BOTTOM of the nav, above the footer.
-            iOS frosted-glass cards, no blue, no icons, no borders. */}
-        <SidebarNewsWidget />
+            iOS frosted-glass cards, no blue, no icons, no borders.
+            Hidden when the user picks "Hidden" in Settings → Sidebar Feature. */}
+        {uiPrefs.sidebarFeature === "news" && <SidebarNewsWidget />}
       </nav>
 
       {/* ── Glassmorphism Footer Divider ── */}
@@ -898,6 +899,26 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
       <div
         className="flex-shrink-0 px-2 pb-4 pt-1 transition-colors duration-200"
       >
+        {/* Admin gate-preview indicator — never show when the preview is off. */}
+        {gatePreviewTier && (
+          <button
+            onClick={() => setGatePreview(null)}
+            title={lang === "ar" ? "إيقاف معاينة القيود" : "Turn off gates preview"}
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 mb-2 rounded-xl border text-[11px] font-bold transition-all"
+            style={{
+              background: "rgba(139,92,246,0.12)",
+              borderColor: "rgba(139,92,246,0.4)",
+              color: "#A78BFA",
+            }}
+          >
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#A78BFA" }} />
+              {lang === "ar" ? "معاينة القيود: " : "Gates preview: "}
+              {gatePreviewTier.toUpperCase()}
+            </span>
+            <span aria-hidden>×</span>
+          </button>
+        )}
         <button
           onClick={handleLogout}
           className="w-full flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200"
