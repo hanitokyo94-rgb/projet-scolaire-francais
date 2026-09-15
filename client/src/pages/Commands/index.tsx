@@ -33,11 +33,8 @@ import {
 export const CATEGORY_ICON: Record<CommandCategory, string> = {
   moderation: "shield",
   utility: "nut",
-  fun: "face-grin",
   leveling: "star",
   music: "headphones",
-  economy: "wallet-content",
-  ai: "magic-wand-sparkle",
 };
 
 /* ── i18n ─────────────────────────────────────────────────────────────── */
@@ -59,11 +56,8 @@ const T = {
     categories: {
       moderation: "إشراف",
       utility: "أدوات",
-      fun: "ترفيه",
       leveling: "مستويات",
       music: "موسيقى",
-      economy: "اقتصاد",
-      ai: "ذكاء اصطناعي",
     },
     commandsCount: (n: number, total: number) => `${n} من ${total} أمر`,
   },
@@ -83,11 +77,8 @@ const T = {
     categories: {
       moderation: "Moderation",
       utility: "Utility",
-      fun: "Fun",
       leveling: "Leveling",
       music: "Music",
-      economy: "Economy",
-      ai: "AI",
     },
     commandsCount: (n: number, total: number) => `${n} of ${total} commands`,
   },

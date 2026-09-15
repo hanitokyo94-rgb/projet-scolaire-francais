@@ -250,7 +250,7 @@ module.exports = [
       // Reads the LIVE merged config: what the dashboard enables/disables is
       // exactly what members see here.
       const config = await ctx.loadConfig();
-      const CATEGORY_ICONS = { moderation: '🛡️', utility: '🧰', fun: '🎮', leveling: '🏆', music: '🎵', economy: '💰', ai: '🤖' };
+      const CATEGORY_ICONS = { moderation: '🛡️', utility: '🧰', leveling: '🏆', music: '🎵' };
       const groups = new Map();
       for (const entry of config.commands) {
         if (!groups.has(entry.category)) groups.set(entry.category, []);

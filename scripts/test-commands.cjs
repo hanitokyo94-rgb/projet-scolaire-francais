@@ -48,7 +48,7 @@ const { PermissionFlagsBits } = require('discord.js');
 const commands = require(path.join(ROOT, 'discord_bot/commands/index.js'));
 
 // ─── Fake interaction factory ────────────────────────────────────────────────
-function fakeInteraction({ name = 'coinflip', userId = 'u1', guildId = 'g1', channelId = 'ch1', roles = [], permissions = new Set([PermissionFlagsBits.SendMessages, PermissionFlagsBits.ViewChannel]) } = {}) {
+function fakeInteraction({ name = 'botinfo', userId = 'u1', guildId = 'g1', channelId = 'ch1', roles = [], permissions = new Set([PermissionFlagsBits.SendMessages, PermissionFlagsBits.ViewChannel]) } = {}) {
   const calls = { reply: [], editReply: [], followUp: [] };
   const member = {
     user: { id: userId, tag: 'tester', username: 'tester', displayAvatarURL: () => 'http://x/y.png', createdTimestamp: 0, bot: false },
@@ -64,7 +64,7 @@ function fakeInteraction({ name = 'coinflip', userId = 'u1', guildId = 'g1', cha
     channel: { id: channelId },
     member,
     user: { id: userId, tag: 'tester', username: 'tester' },
-    client: { user: { id: 'bot' } },
+    client: { user: { id: 'bot', displayAvatarURL: () => 'http://x/y.png' }, guilds: { cache: new Map() }, ws: { ping: 42 } },
     options: { getMember: async () => null, getString: () => null, getInteger: () => null },
     inGuild: () => true,
     deferred: false,
@@ -89,14 +89,20 @@ async function main() {
   const shared = await import(path.join(ROOT, 'shared/config/commands-defaults.js'));
   const defaults = shared.defaultCommandsSettings();
 
-  await test('catalog has 34 commands', () => {
-    assert.strictEqual(defaults.commands.length, 34);
+  await test('catalog has 27 commands (simple, administrative and general only)', () => {
+    assert.strictEqual(defaults.commands.length, 27);
   });
   await test('unique ids and names', () => {
     const ids = new Set(defaults.commands.map((c) => c.id));
     const names = new Set(defaults.commands.map((c) => c.name));
-    assert.strictEqual(ids.size, 34);
-    assert.strictEqual(names.size, 34);
+    assert.strictEqual(ids.size, 27);
+    assert.strictEqual(names.size, 27);
+  });
+  await test('novelty/trivial commands removed (ask, fun, economy)', () => {
+    const names = defaults.commands.map((c) => c.name);
+    for (const gone of ['ask', 'meme', '8ball', 'coinflip', 'rps', 'daily', 'balance']) {
+      assert.ok(!names.includes(gone), `should be removed: ${gone}`);
+    }
   });
   await test('renames applied: /server + /user exist, old names gone', () => {
     const names = defaults.commands.map((c) => c.name);
@@ -132,7 +138,7 @@ async function main() {
     // Retry until the engine's ESM dynamic import resolved.
     for (let i = 0; i < 40; i++) {
       const cfg = await commands.loadCommandConfig('warmup');
-      if (cfg.commands.length === 34) return;
+      if (cfg.commands.length === 27) return;
       await new Promise((r) => setTimeout(r, 50));
     }
     throw new Error('engine did not pick up the shared catalog');
@@ -150,7 +156,7 @@ async function main() {
     }
   });
   await test('every definition has execute + valid category', () => {
-    const cats = new Set(['moderation', 'utility', 'fun', 'leveling', 'music', 'economy', 'ai']);
+    const cats = new Set(['moderation', 'utility', 'leveling', 'music']);
     for (const d of commands.DEFINITIONS) {
       assert.strictEqual(typeof d.execute, 'function', `${d.id}.execute missing`);
       assert.ok(cats.has(d.category), `${d.id}: bad category ${d.category}`);
@@ -211,8 +217,8 @@ async function main() {
   mockRepos.__currentDoc = doc;
   const setCmd = (id, patch) => { Object.assign(doc.commands.find((c) => c.id === id), patch); commands.invalidateCommandConfig('g1'); };
 
-  await test('happy path: /coinflip executes and replies with embed', async () => {
-    const { interaction, calls } = fakeInteraction({ name: 'coinflip' });
+  await test('happy path: /botinfo executes and replies with embed', async () => {
+    const { interaction, calls } = fakeInteraction({ name: 'botinfo' });
     await commands.handleCommandInteraction(interaction);
     assert.strictEqual(calls.reply.length, 1);
     assert.ok(calls.reply[0].embeds?.length, 'expected embed reply');
@@ -225,8 +231,8 @@ async function main() {
     assert.ok(/معطّل|disabled/i.test(replyContent(calls)));
   });
   await test('channel blocklist blocks the command', async () => {
-    setCmd('8ball', { enabled: true, disabledChannels: ['ch1'] });
-    const { interaction, calls } = fakeInteraction({ name: '8ball' });
+    setCmd('botinfo', { enabled: true, disabledChannels: ['ch1'] });
+    const { interaction, calls } = fakeInteraction({ name: 'botinfo' });
     await commands.handleCommandInteraction(interaction);
     assert.ok(/القناة|channel/i.test(replyContent(calls)));
   });
@@ -250,29 +256,29 @@ async function main() {
     assert.ok(!/Administrator/.test(replyContent(allowed.calls)));
   });
   await test('cooldown blocks rapid repeat invocations', async () => {
-    setCmd('coinflip', { cooldownSeconds: 60 });
-    const a = fakeInteraction({ name: 'coinflip', userId: 'cool_user' });
+    setCmd('botinfo', { disabledChannels: [], cooldownSeconds: 60 });
+    const a = fakeInteraction({ name: 'botinfo', userId: 'cool_user' });
     await commands.handleCommandInteraction(a.interaction);
     assert.strictEqual(a.calls.reply.length, 1);
-    const b = fakeInteraction({ name: 'coinflip', userId: 'cool_user' });
+    const b = fakeInteraction({ name: 'botinfo', userId: 'cool_user' });
     await commands.handleCommandInteraction(b.interaction);
     assert.ok(/استنى|Slow down/i.test(replyContent(b.calls)));
-    const other = fakeInteraction({ name: 'coinflip', userId: 'another_user' });
+    const other = fakeInteraction({ name: 'botinfo', userId: 'another_user' });
     await commands.handleCommandInteraction(other.interaction);
     assert.strictEqual(other.calls.reply.length, 1);
-    setCmd('coinflip', { cooldownSeconds: 3 });
+    setCmd('botinfo', { cooldownSeconds: 3 });
   });
   await test('usage counters flushed to the dashboard document', async () => {
     // Fresh guild + fresh doc → deterministic counters.
     mockRepos.__currentDoc = { commands: defaults.commands.map((c) => ({ ...c, usage7d: 5, usage30d: 50 })) };
     commands.invalidateCommandConfig('g_usage');
-    const { interaction } = fakeInteraction({ name: 'coinflip', userId: 'usage_user', guildId: 'g_usage' });
+    const { interaction } = fakeInteraction({ name: 'botinfo', userId: 'usage_user', guildId: 'g_usage' });
     await commands.handleCommandInteraction(interaction);
     mockRepos.__saveCalls = 0;
     mockRepos.__saved = null;
     await commands.flushUsage();
     assert.ok(mockRepos.__saveCalls >= 1, 'expected a save');
-    const saved = mockRepos.__saved.commands.find((c) => c.id === 'coinflip');
+    const saved = mockRepos.__saved.commands.find((c) => c.id === 'botinfo');
     assert.strictEqual(saved.usage7d, 6);
     assert.strictEqual(saved.usage30d, 51);
     mockRepos.__currentDoc = doc;

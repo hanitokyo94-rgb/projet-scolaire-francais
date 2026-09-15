@@ -22,14 +22,11 @@ const { getRepos } = require('../services/db');
 
 const moderation = require('./definitions/moderation');
 const utility = require('./definitions/utility');
-const fun = require('./definitions/fun');
 const leveling = require('./definitions/leveling');
 const music = require('./definitions/music');
-const economy = require('./definitions/economy');
-const ai = require('./definitions/ai');
 
 const DEFINITIONS = [
-  ...moderation, ...utility, ...fun, ...leveling, ...music, ...economy, ...ai,
+  ...moderation, ...utility, ...leveling, ...music,
 ];
 const DEF_BY_ID = new Map(DEFINITIONS.map((d) => [d.id, d]));
 

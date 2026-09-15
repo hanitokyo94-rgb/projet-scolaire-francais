@@ -9,11 +9,8 @@
 export type CommandCategory =
   | "moderation"
   | "utility"
-  | "fun"
   | "leveling"
-  | "music"
-  | "economy"
-  | "ai";
+  | "music";
 
 export interface CommandAutoDelete {
   deleteInvoker: boolean;
@@ -61,18 +58,11 @@ const DEFAULT_COMMANDS: Array<
   { id: "poll", name: "poll", description: "Create a reaction poll", descriptionAr: "إنشاء تصويت بالتفاعلات", category: "utility" },
   { id: "remind", name: "remind", description: "Set a personal reminder", descriptionAr: "تعيين تذكير شخصي", category: "utility" },
   { id: "embed", name: "embed", description: "Send a custom embed message", descriptionAr: "إرسال رسالة مدمجة مخصصة", category: "utility" },
-  { id: "meme", name: "meme", description: "Fetch a random meme", descriptionAr: "جلب ميم عشوائي", category: "fun" },
-  { id: "8ball", name: "8ball", description: "Ask the magic 8-ball a question", descriptionAr: "اسأل الكرة السحرية", category: "fun" },
-  { id: "coinflip", name: "coinflip", description: "Flip a coin", descriptionAr: "ارمِ عملة معدنية", category: "fun" },
-  { id: "rps", name: "rps", description: "Play rock-paper-scissors", descriptionAr: "لعبة حجر ورقة مقص", category: "fun" },
   { id: "rank", name: "rank", description: "Show your level card", descriptionAr: "عرض بطاقة المستوى", category: "leveling" },
   { id: "leaderboard", name: "leaderboard", description: "Show the server leaderboard", descriptionAr: "عرض لوحة صدارة السيرفر", category: "leveling" },
   { id: "play", name: "play", description: "Play a track or playlist", descriptionAr: "تشغيل مقطع أو قائمة تشغيل", category: "music" },
   { id: "skip", name: "skip", description: "Skip the current track", descriptionAr: "تخطي المقطع الحالي", category: "music" },
   { id: "queue", name: "queue", description: "Show the music queue", descriptionAr: "عرض قائمة الموسيقى", category: "music" },
-  { id: "daily", name: "daily", description: "Claim your daily reward", descriptionAr: "استلام المكافأة اليومية", category: "economy" },
-  { id: "balance", name: "balance", description: "Show your wallet balance", descriptionAr: "عرض رصيد المحفظة", category: "economy" },
-  { id: "ask", name: "ask", description: "Ask the Drox AI a question", descriptionAr: "اسأل ذكاء دروكس الاصطناعي", category: "ai" },
   { id: "unban", name: "unban", description: "Unban a user by their ID", descriptionAr: "رفع الحظر عن مستخدم بالمعرف", category: "moderation" },
   { id: "untimeout", name: "untimeout", description: "Remove a member's timeout", descriptionAr: "إزالة الكتم المؤقت عن عضو", category: "moderation" },
   { id: "lock", name: "lock", description: "Lock the current channel", descriptionAr: "قفل القناة الحالية", category: "moderation" },
@@ -123,7 +113,7 @@ export function defaultCommandsSettings(): CommandsSettings {
 }
 
 const CATEGORY_SET = new Set([
-  "moderation", "utility", "fun", "leveling", "music", "economy", "ai",
+  "moderation", "utility", "leveling", "music",
 ]);
 
 /** Merge stored overrides over the built-in catalog (order/name stable). */
