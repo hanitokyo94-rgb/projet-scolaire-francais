@@ -37,19 +37,19 @@ interface TreeNavigationProps {
   location: string;
   search: string;
   onClose?: () => void;
-  /** Returns true when clicking this entry must NOT navigate (e.g. MAX-gated). */
+  /** Returns true when clicking this entry must NOT navigate (plan/config-locked).
+   *  This is the SINGLE source of truth for both the click-block AND the
+   *  MAX badge visibility — the badge shows exactly when the page is locked
+   *  for this guild, and disappears the moment the guild has the plan. */
   isEntryBlocked?: (entry: NavEntry) => boolean;
   /** Called instead of navigating when `isEntryBlocked` returns true. */
   onBlockedEntryClick?: (entry: NavEntry) => void;
-  /** Pages freed by premium gates (MAX badge hidden for them). */
-  freedPages?: string[];
   /**
-   * Custom badge to render for a given page slug — overrides the legacy
-   * `entry.badge` field. Returns null when no custom badge should appear.
+   * Custom badge to render for a given page slug (+ optional ?tab= value) —
+   * overrides the legacy `entry.badge` field. Returns null when no custom
+   * badge should appear.
    */
-  resolveBadge?: (pageSlug: string) => PageBadgeConfig | null;
-  /** Returns true when a page is locked (drives the click-block behaviour). */
-  isLocked?: (pageSlug: string) => boolean;
+  resolveBadge?: (pageSlug: string, tab: string | null) => PageBadgeConfig | null;
 }
 
 /** Small inline padlock SVG glyph (12px) — used when `badge.lockIcon === true`. */
@@ -145,12 +145,8 @@ interface RenderCtx {
   onClose?: () => void;
   isEntryBlocked?: (entry: NavEntry) => boolean;
   onBlockedEntryClick?: (entry: NavEntry) => void;
-  /** Page ids the premium-gates config made fully free (hides MAX badges). */
-  freedPages?: string[];
-  /** Resolve a custom badge for a page slug — returns null to skip. */
-  resolveBadge?: (pageSlug: string) => PageBadgeConfig | null;
-  /** Returns true when a page is locked (drives click-blocking). */
-  isLocked?: (pageSlug: string) => boolean;
+  /** Resolve a custom badge for a page slug + tab — returns null to skip. */
+  resolveBadge?: (pageSlug: string, tab: string | null) => PageBadgeConfig | null;
 }
 
 /** "Less" counterpart for the more-expander label (nav language agnostic:
@@ -172,17 +168,28 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
     ? isSectionActive(entry.url, ctx.location, ctx.search)
     : isLeafActive(entry.url, ctx.location);
 
-  // Page slug — last segment of the URL (e.g. "botprofile" from
-  // /dashboard/:guildId/botprofile). Used to resolve custom badge + lock state.
-  const pageSlug = entry.url.split("/").pop() || "";
+  // Page slug + optional tab — the ?tab= query MUST be stripped, otherwise
+  // slug lookups ("welcome?tab=image") never match the gates config / lock
+  // entries and badges/locks silently break for tabbed pages.
+  const [urlPath, urlQs] = entry.url.split("?");
+  const pageSlug = urlPath.split("/").pop()?.replace(/\/$/, "") || "";
+  const tab = urlQs ? new URLSearchParams(urlQs).get("tab") : null;
 
-  // Custom badge via the premium-gates resolver (new v2 system).
-  const customBadge = ctx.resolveBadge?.(pageSlug) ?? null;
+  // The SINGLE effective lock check — plan-aware (guild subscription) AND
+  // config-aware (premium gates admin config). Drives BOTH the click-block
+  // and the MAX badge visibility.
+  const blocked = ctx.isEntryBlocked?.(entry) === true;
 
-  // Legacy MAX badge: still hidden when an admin/event freed the page.
-  const freedByGate =
-    entry.badge === "MAX" && ctx.freedPages?.includes(pageSlug) === true;
-  const showLegacyBadge = Boolean(entry.badge) && !freedByGate && !customBadge;
+  // Custom badge via the premium-gates resolver (v2 config badges).
+  const customBadge = ctx.resolveBadge?.(pageSlug, tab) ?? null;
+
+  // Legacy badge: "New" always renders; the legacy "MAX" chip renders ONLY
+  // while the page is actually blocked for this guild — the moment the guild
+  // has MAX (or an admin/event frees the page), the badge disappears.
+  const showLegacyBadge =
+    Boolean(entry.badge) &&
+    !customBadge &&
+    (entry.badge !== "MAX" || blocked);
 
   const renderedIcon =
     typeof entry.icon === "function" ? entry.icon({ active: childActive }) : entry.icon;
@@ -199,8 +206,10 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
     </>
   );
 
-  // Locked page — block click + show a hover cursor that hints the lock
-  if (!hasChildren && ctx.isLocked?.(pageSlug)) {
+  // Locked page — block click + show a hover cursor that hints the lock.
+  // The blocked state already covers both legacy requiresMax entries AND
+  // premium-gates config locks, plan-aware.
+  if (!hasChildren && blocked) {
     return (
       <TreeViewItem key={id} id={id} textValue={entry.title}>
         <TreeViewItemRow
@@ -208,21 +217,8 @@ function renderNavItem(entry: NavEntry, ctx: RenderCtx) {
           href={entry.url}
           active={leafActive}
           onClick={(event) => {
-            // Block navigation; let the sidebar's onBlockedEntryClick
-            // float the upgrade frame above the current screen.
-            if (ctx.isEntryBlocked?.(entry)) {
-              event.preventDefault();
-              ctx.onBlockedEntryClick?.(entry);
-              return;
-            }
-            // Even if the entry isn't explicitly marked as blocked via
-            // requiresMax, respect the lock from the gates config too.
-            if (ctx.isLocked?.(pageSlug)) {
-              event.preventDefault();
-              ctx.onBlockedEntryClick?.(entry);
-              return;
-            }
-            ctx.onClose?.();
+            event.preventDefault();
+            ctx.onBlockedEntryClick?.(entry);
           }}
         >
           {label}
@@ -305,15 +301,13 @@ export function TreeNavigation({
   location,
   search,
   onClose,
-  freedPages,
   isEntryBlocked,
   onBlockedEntryClick,
   resolveBadge,
-  isLocked,
 }: TreeNavigationProps) {
   const ctx = useMemo<RenderCtx>(
-    () => ({ location, search, onClose, isEntryBlocked, onBlockedEntryClick, freedPages, resolveBadge, isLocked }),
-    [location, search, onClose, isEntryBlocked, onBlockedEntryClick, freedPages, resolveBadge, isLocked],
+    () => ({ location, search, onClose, isEntryBlocked, onBlockedEntryClick, resolveBadge }),
+    [location, search, onClose, isEntryBlocked, onBlockedEntryClick, resolveBadge],
   );
 
   return (

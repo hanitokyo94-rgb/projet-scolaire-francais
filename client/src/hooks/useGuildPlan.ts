@@ -46,8 +46,12 @@ export function useGuildPlan(guildId?: string): GuildPlanState {
 
   const sub = subQuery.data;
   const active = sub?.status === "active";
-  const isMax = active && sub?.plan === "max_monthly";
-  const isPro = active && sub?.plan === "monthly";
+  // Plan aliases: the seeds/FK also accept legacy "max"/"pro" and the billing
+  // surfaces use max_monthly/monthly — treat yearly variants of each tier as
+  // the same tier so a Max-yearly guild is never wrongly gated.
+  const rawPlan = String(sub?.plan ?? "");
+  const isMax = active && ["max_monthly", "max_yearly", "max"].includes(rawPlan);
+  const isPro = active && ["monthly", "yearly", "pro"].includes(rawPlan);
 
   return {
     plan: isMax ? "max" : isPro ? "pro" : "free",

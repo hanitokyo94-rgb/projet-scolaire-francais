@@ -7,7 +7,7 @@ import {
   deleteSession as redisDeleteSession,
 } from "../db/redis/session-store.js";
 
-dotenv.config();
+dotenv.config({ override: true });
 
 export interface User {
   id: string;

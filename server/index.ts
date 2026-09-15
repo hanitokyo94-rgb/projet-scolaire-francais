@@ -1,6 +1,6 @@
 // ── Load .env FIRST — before any other import that reads env vars ──────
 import dotenv from "dotenv";
-dotenv.config();
+dotenv.config({ override: true });
 
 // ── OTel tracing MUST be first ──────────────────────────────────────────
 import { initTracing } from "../shared/observability/tracing.js";

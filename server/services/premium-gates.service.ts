@@ -13,6 +13,23 @@ import { AdminPanelService } from "./admin-panel.service.js";
 
 export type GateMode = "default" | "free" | "pro" | "max";
 
+/** Custom badge styling per page (client mirror: premium-gates-types.ts). */
+export interface PageBadgeConfig {
+  label?: string;
+  emoji?: string;
+  lockIcon?: boolean;
+  color?: "purple" | "amber" | "emerald" | "sky" | "rose";
+  pulse?: boolean;
+}
+
+/** Per-page lock entry — reinforces/hides the sidebar lock badge for a page. */
+export interface PageLockState {
+  pageId: string;
+  locked: boolean;
+  badge?: PageBadgeConfig;
+  hint?: string;
+}
+
 export interface PremiumEvent {
   id: string;
   name: string;
@@ -33,6 +50,10 @@ export interface PremiumGatesConfig {
   /** limitKey → free-tier max (-1 = unlimited for free users too). */
   limits: Record<string, number>;
   events: PremiumEvent[];
+  /** Per-page lock config — drives the sidebar lock badge (v2). */
+  locks?: PageLockState[];
+  /** Global default badge for MAX pages (v2). */
+  defaultMaxBadge?: PageBadgeConfig;
 }
 
 export interface EffectiveGates {
@@ -40,6 +61,10 @@ export interface EffectiveGates {
   features: Record<string, GateMode>;
   limits: Record<string, number>;
   activeEvent: { id: string; name: string; endAt: string } | null;
+  /** Per-page lock config — drives the sidebar lock badge (v2). */
+  locks?: PageLockState[];
+  /** Global default badge for MAX pages (v2). */
+  defaultMaxBadge?: PageBadgeConfig;
 }
 
 /** ── Catalog: every gateable page / feature / limit, with admin-facing labels ──
@@ -68,6 +93,9 @@ export const GATE_PAGES: { id: string; ar: string; en: string }[] = [
   { id: "server-setup",   ar: "إعداد السيرفر",     en: "Server Setup" },
   { id: "botprofile",     ar: "ملف البوت",         en: "Bot Profile" },
   { id: "characterai",    ar: "شخصية الذكاء",      en: "AI Character" },
+  { id: "adan",           ar: "الأذان",             en: "Adan" },
+  { id: "adkar",          ar: "الأذكار",            en: "Adkar" },
+  { id: "quran",          ar: "المصحف",             en: "Quran" },
 ];
 
 export const GATE_FEATURES: { id: string; pageId: string; ar: string; en: string }[] = [
@@ -158,6 +186,51 @@ export const GATE_FEATURES: { id: string; pageId: string; ar: string; en: string
   { id: "characterai.page",         pageId: "characterai",    ar: "شخصية الذكاء",              en: "AI character" },
 ];
 
+/** Sidebar lock ids beyond GATE_PAGES — admin-tab child entries (welcome tabs,
+ *  tickets tabs, suggestions tabs). Locks saved with these ids drive the
+ *  sidebar badge for the matching ?tab= URL. */
+export const LOCK_CHILD_IDS = new Set<string>([
+  "welcome.image", "welcome.goodbye", "welcome.greet", "welcome.boost",
+  "suggestions.statistics", "suggestions.settings",
+  "tickets.overview", "tickets.setup",
+  "applications.staffVoting", "applications.autoDeny",
+]);
+
+function isLockablePageId(id: unknown): id is string {
+  return typeof id === "string" && (GATE_PAGES.some((p) => p.id === id) || LOCK_CHILD_IDS.has(id));
+}
+
+const BADGE_COLORS = new Set(["purple", "amber", "emerald", "sky", "rose"]);
+
+function sanitizeBadge(raw: unknown): PageBadgeConfig | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const b = raw as Partial<PageBadgeConfig>;
+  const out: PageBadgeConfig = {};
+  if (typeof b.label === "string" && b.label.trim()) out.label = b.label.trim().slice(0, 24);
+  if (typeof b.emoji === "string" && b.emoji.trim()) out.emoji = b.emoji.trim().slice(0, 8);
+  if (b.lockIcon === true) out.lockIcon = true;
+  if (typeof b.color === "string" && BADGE_COLORS.has(b.color)) out.color = b.color as PageBadgeConfig["color"];
+  if (b.pulse === true) out.pulse = true;
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function sanitizeLocks(raw: unknown): PageLockState[] {
+  if (!Array.isArray(raw)) return [];
+  const out: PageLockState[] = [];
+  const seen = new Set<string>();
+  for (const l of raw as PageLockState[]) {
+    if (!l || typeof l !== "object") continue;
+    if (!isLockablePageId(l.pageId) || seen.has(l.pageId)) continue;
+    seen.add(l.pageId);
+    const entry: PageLockState = { pageId: l.pageId, locked: l.locked === true };
+    const badge = sanitizeBadge(l.badge);
+    if (badge) entry.badge = badge;
+    if (typeof l.hint === "string" && l.hint.trim()) entry.hint = l.hint.trim().slice(0, 200);
+    out.push(entry);
+  }
+  return out;
+}
+
 export const GATE_LIMITS: { key: string; pageId: string; ar: string; en: string; builtin: number }[] = [
   { key: "notifications.tracks", pageId: "notifications",   ar: "قنوات التتبع لكل منصة",   en: "Tracked channels per platform", builtin: 2 },
   { key: "autosystems.rules", pageId: "autosystems",       ar: "قواعد لكل نظام",          en: "Rules per system",              builtin: 2 },
@@ -181,6 +254,7 @@ export const DEFAULT_GATES_CONFIG: PremiumGatesConfig = {
   features: {},
   limits: {},
   events: [],
+  locks: [],
 };
 
 function isValidMode(m: unknown): m is GateMode {
@@ -189,7 +263,7 @@ function isValidMode(m: unknown): m is GateMode {
 
 function validateConfig(raw: unknown): PremiumGatesConfig {
   const r = (raw ?? {}) as Partial<PremiumGatesConfig>;
-  const cfg: PremiumGatesConfig = { version: 1, pages: {}, features: {}, limits: {}, events: [] };
+  const cfg: PremiumGatesConfig = { version: 1, pages: {}, features: {}, limits: {}, events: [], locks: [] };
 
   const pageIds = new Set(GATE_PAGES.map((p) => p.id));
   if (r.pages && typeof r.pages === "object") {
@@ -211,6 +285,9 @@ function validateConfig(raw: unknown): PremiumGatesConfig {
       }
     }
   }
+  cfg.locks = sanitizeLocks(r.locks);
+  const defaultBadge = sanitizeBadge(r.defaultMaxBadge);
+  if (defaultBadge) cfg.defaultMaxBadge = defaultBadge;
   if (Array.isArray(r.events)) {
     for (const e of r.events as PremiumEvent[]) {
       if (!e || typeof e !== "object") continue;
@@ -293,7 +370,14 @@ export class PremiumGatesService {
       break; // first matching event wins
     }
 
-    return { pages, features, limits: { ...cfg.limits }, activeEvent };
+    return {
+      pages,
+      features,
+      limits: { ...cfg.limits },
+      activeEvent,
+      locks: cfg.locks ?? [],
+      ...(cfg.defaultMaxBadge ? { defaultMaxBadge: cfg.defaultMaxBadge } : {}),
+    };
   }
 
   /**

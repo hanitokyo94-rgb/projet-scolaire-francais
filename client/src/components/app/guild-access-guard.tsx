@@ -3,7 +3,8 @@ import { useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getSession, isAuthenticated } from "@/lib/auth";
 import PageLoadingFallback from "./page-loading-fallback";
-import { useGate } from "@/hooks/use-premium-gates";
+import { usePremiumGates, type EffectiveGates } from "@/hooks/use-premium-gates";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { GATE_PAGES } from "@/lib/premium-gates-types";
 import { openUpgradeGate } from "@/components/dashboard/UpgradeGateOverlay";
 
@@ -25,12 +26,16 @@ export function confirmGuild(guildId: string): void {
  * e.g. /dashboard/123/welcome → "welcome"
  *      /dashboard/123/server-setup → "server-setup"
  *      /dashboard/123/suggestion → "suggestions" (route renamed, gate id stays)
- *      /dashboard/123/welcome?tab=image → "welcome"
+ *      /dashboard/123/welcome?tab=image → "welcome" (query stripped)
+ *
+ * Also returns the ?tab= value so tab-level gates (tickets?tab=overview)
+ * stay enforced on direct URL access.
  *
  * Returns null when the path doesn't map to a gated page (overview, logs,
  * dashboard root, etc.).
  */
-function resolvePageSlugFromPath(pathname: string): string | null {
+function resolvePageSlugFromPath(fullPath: string): { slug: string; tab: string | null } | null {
+  const [pathname, query] = fullPath.split("?");
   const segments = pathname.split("/").filter(Boolean);
   // Expecting /dashboard/<guildId>/<pageSlug>...
   if (segments.length < 3 || segments[0] !== "dashboard") return null;
@@ -43,46 +48,88 @@ function resolvePageSlugFromPath(pathname: string): string | null {
     "auto-systems": "autosystems",
   };
   const normalized = slugAliases[raw] ?? raw;
-  if (GATE_PAGES.some((p) => p.id === normalized)) return normalized;
+  if (GATE_PAGES.some((p) => p.id === normalized)) {
+    const tab = query ? new URLSearchParams(query).get("tab") : null;
+    return { slug: normalized, tab };
+  }
   return null;
+}
+
+/** Pages hard-coded as MAX-gated (mirrors navData requiresMax entries).
+ *  All ?tab= children of these pages are MAX too. */
+const HARDCODED_MAX_PAGES = new Set(["botprofile", "characterai", "welcome", "adan", "adkar", "quran"]);
+/** Per-tab MAX gates: only these tabs of the page are MAX (other tabs stay free). */
+const HARDCODED_MAX_TABS: Record<string, string[]> = {
+  tickets: ["overview"],
+};
+
+function isHardcodedMaxPage(slug: string, tab: string | null): boolean {
+  if (HARDCODED_MAX_PAGES.has(slug)) return true;
+  const tabs = HARDCODED_MAX_TABS[slug];
+  return Array.isArray(tabs) && tab !== null && tabs.includes(tab);
 }
 
 /**
  * PremiumGateWrapper — wraps the page component and bounces the user to the
- * overview page + opens the upgrade modal when the gates config marks this
- * page as MAX-locked and the user isn't a MAX subscriber.
+ * overview page + opens the upgrade modal when this page is locked for the
+ * guild's plan. CENTRAL enforcement point for direct-URL access — every
+ * GuildProtectedRoute passes through here.
  *
- * This is the CENTRAL enforcement point — every GuildProtectedRoute passes
- * through here, so adding the check once fixes all 22 gated pages.
+ * Lock resolution (mirrors the sidebar's isEntryBlocked exactly):
+ *   1. Admin/event freed the page (mode "free", or lock entry locked=false) → open.
+ *   2. Config mode "pro" → locked unless PRO/MAX.
+ *   3. Config mode "max", a lock entry, or the hard-coded MAX pages/tabs
+ *      → locked unless the guild has an active MAX subscription.
  */
 function PremiumGateWrapper({
   pageSlug,
+  tab,
   guildId,
   component: Component,
 }: {
   pageSlug: string;
+  tab: string | null;
   guildId: string;
   component: React.ElementType;
 }) {
   const [, navigate] = useLocation();
-  // useGate with the page-level mode + a fallback that's only true for the
-  // hard-coded MAX pages (botprofile, characterai) — they were already
-  // locked before the gates config existed.
-  const isHardCodedMax = pageSlug === "botprofile" || pageSlug === "characterai";
-  const { locked, loading } = useGate(pageSlug, undefined, isHardCodedMax);
+  const { gates, loading: gatesLoading } = usePremiumGates();
+  const { isMax, hasProAccess, loading: planLoading } = useGuildPlan(guildId);
+
+  const loading = gatesLoading || planLoading;
+
+  const lockEntry = useMemo(() => {
+    const locks = (gates as EffectiveGates).locks;
+    if (!Array.isArray(locks)) return undefined;
+    return locks.find(
+      (l) => l.pageId === pageSlug || (tab ? l.pageId === `${pageSlug}.${tab}` : false),
+    );
+  }, [gates, pageSlug, tab]);
+
+  const hardcoded = isHardcodedMaxPage(pageSlug, tab);
+  const mode =
+    lockEntry?.locked === false
+      ? "free"
+      : (gates.pages?.[pageSlug] ?? (lockEntry?.locked === true || hardcoded ? "max" : "default"));
+
+  let locked: boolean;
+  if (mode === "free") locked = false;
+  else if (mode === "pro") locked = !hasProAccess;
+  else if (mode === "max") locked = !isMax;
+  else locked = lockEntry?.locked === true ? !isMax : false;
 
   useEffect(() => {
     if (loading) return;
     if (locked) {
       // Fire the upgrade modal once
       openUpgradeGate({
-        plan: "MAX",
+        plan: mode === "pro" ? "PRO" : "MAX",
         feature: GATE_PAGES.find((p) => p.id === pageSlug)?.ar ?? pageSlug,
       });
       // Bounce back to the overview page so the user doesn't see a frozen page
       navigate(`/dashboard/${guildId}/overview`);
     }
-  }, [locked, loading, pageSlug, guildId, navigate]);
+  }, [locked, loading, pageSlug, guildId, navigate, mode]);
 
   if (loading) {
     return <PageLoadingFallback />;
@@ -179,18 +226,19 @@ export function GuildAccessGuard({
 
   // Resolve the page slug from the current location — used to consult the
   // premium-gates config before rendering the page.
-  const pageSlug = useMemo(
+  const pageGate = useMemo(
     () => resolvePageSlugFromPath(location),
     [location],
   );
 
   if (isAllowed === true) {
     // If this route maps to a gated page, run it through the PremiumGateWrapper
-    // so non-MAX users get bounced when the gates config marks it MAX.
-    if (pageSlug && guildId) {
+    // so users without the required plan get bounced (direct URL access too).
+    if (pageGate && guildId) {
       return (
         <PremiumGateWrapper
-          pageSlug={pageSlug}
+          pageSlug={pageGate.slug}
+          tab={pageGate.tab}
           guildId={guildId}
           component={Component}
         />

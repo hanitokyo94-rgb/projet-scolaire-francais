@@ -2,11 +2,12 @@ import { useLocation, useSearch, Link } from "wouter";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getSession, clearSession } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { usePremiumGates } from "@/hooks/use-premium-gates";
+import { usePremiumGates, type EffectiveGates } from "@/hooks/use-premium-gates";
+import { useGuildPlan } from "@/hooks/useGuildPlan";
+import type { PageBadgeConfig, GateMode } from "@/lib/premium-gates-types";
 import { ChevronDown, Check } from "lucide-react";
 import { SlidersHorizontal } from "@/components/ui/glass-icons";
 import SettingsPage from "@/pages/Settings";
@@ -602,38 +603,105 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
 
   const { isFullAccess, canView, canManage, isLoading: permsLoading } = usePermissions(guildId || undefined);
 
-  // ── MAX subscription (for gating sidebar entries like Bot Profile / AI Character) ──
-  const subQuery = useQuery<any>({
-    queryKey: [`/api/subscriptions/${guildId}`],
-    enabled: !!guildId,
-    staleTime: 5 * 60_000,
-  });
-  const sub = subQuery.data?.subscription;
-  const sidebarIsMax = !!sub && sub.status === "active" && sub.plan === "max_monthly";
-  // Premium Gates override: an admin/event freeing a MAX-only page unblocks
-  // its sidebar entry (and strips the MAX badge) for everyone.
-  const { gates: sidebarGates } = usePremiumGates();
-  const freedMaxPages = useMemo(
-    () => Object.entries(sidebarGates.pages).filter(([, m]) => m === "free").map(([id]) => id),
+  // ── Premium Gates: plan + admin config drive sidebar locks & MAX badges ──
+  // useGuildPlan is the SINGLE subscription source (same react-query cache key
+  // as the tickets page — one request, one truth). No duplicate subQuery here.
+  const { isMax, isPro, hasProAccess, loading: planLoading } = useGuildPlan(guildId || undefined);
+  const { gates: sidebarGates, loading: gatesLoading } = usePremiumGates();
+
+  // Route slug → gates page id (route names differ from catalog ids).
+  const SLUG_ALIASES: Record<string, string> = {
+    suggestion: "suggestions",
+    levels: "level",
+    "server-logs": "logs",
+    "auto-systems": "autosystems",
+  };
+  const cleanSlug = (url: string): string => {
+    const path = url.split("?")[0];
+    const raw = path.split("/").pop()?.replace(/\/$/, "") || "";
+    return SLUG_ALIASES[raw] ?? raw;
+  };
+  const tabOfUrl = (url: string): string | null => {
+    const qs = url.split("?")[1];
+    return qs ? new URLSearchParams(qs).get("tab") : null;
+  };
+
+  // Lock entries may target the page id OR a tab child id ("welcome.image",
+  // "tickets.overview"). Resolve both for the entry.
+  const findLockEntry = useCallback(
+    (entry: NavEntry) => {
+      const locks = (sidebarGates as EffectiveGates).locks;
+      if (!Array.isArray(locks) || locks.length === 0) return undefined;
+      const slug = cleanSlug(entry.url);
+      const tab = tabOfUrl(entry.url);
+      return locks.find((l) => l.pageId === slug || (tab ? l.pageId === `${slug}.${tab}` : false));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [sidebarGates],
   );
 
-  // Blocked MAX entries NEVER navigate — the upgrade frame floats above the
-  // current screen instead. Only blocks when the subscription is CONFIRMED
-  // non-MAX; while unknown, the click passes through (the gated page itself
-  // bounces back with the same frame as a fallback).
+  /**
+   * Effective, plan-aware lock for a nav entry — the SINGLE source of truth
+   * for click-blocking AND MAX badge visibility:
+   *   1. While plan/gates are loading → unlocked (no lock flash for MAX users).
+   *   2. Admin/event freed the page (mode "free", or lock entry locked=false) → open.
+   *   3. Config mode "pro" → locked unless PRO/MAX.
+   *   4. Config mode "max", or a lock entry, or the built-in requiresMax flag
+   *      → locked unless the guild has an active MAX subscription.
+   */
   const isEntryBlocked = useCallback(
-    (entry: NavEntry) => {
-      if (entry.requiresMax !== true) return false;
-      const slug = entry.url.split("/").pop();
-      if (slug && sidebarGates.pages[slug] === "free") return false;
-      return subQuery.isSuccess && !sidebarIsMax;
+    (entry: NavEntry): boolean => {
+      if (planLoading || gatesLoading) return false;
+      const slug = cleanSlug(entry.url);
+      if (!slug) return false;
+      const lockEntry = findLockEntry(entry);
+      if (lockEntry?.locked === false) return false;
+      const mode = sidebarGates.pages?.[slug] ?? (entry.requiresMax === true ? "max" : "default");
+      if (mode === "free") return false;
+      if (mode === "pro") return !hasProAccess;
+      if (mode === "max") return !isMax;
+      // Built-in default: an explicit admin lock entry on an otherwise-open page
+      // behaves as a MAX-tier lock.
+      if (lockEntry?.locked === true) return !isMax;
+      return false;
     },
-    [subQuery.isSuccess, sidebarIsMax, sidebarGates],
+    [planLoading, gatesLoading, sidebarGates, hasProAccess, isMax, isPro, findLockEntry],
   );
   const onBlockedEntryClick = useCallback(
     (entry: NavEntry) => openUpgradeGate({ plan: "MAX", feature: entry.title }),
     [],
+  );
+
+  // Config-driven badge resolver — shows a badge ONLY while the entry is
+  // actually locked for this guild. Badge styling: per-page lock badge →
+  // server defaultMaxBadge → tier default (MAX purple / PRO amber).
+  const resolveBadge = useCallback(
+    (pageSlug: string, tab: string | null): PageBadgeConfig | null => {
+      if (planLoading || gatesLoading) return null;
+      const locks = (sidebarGates as EffectiveGates).locks;
+      const lockEntry = Array.isArray(locks)
+        ? locks.find((l) => l.pageId === pageSlug || (tab ? l.pageId === `${pageSlug}.${tab}` : false))
+        : undefined;
+      // Determine the effective mode for THIS entry (tab child ids may lock
+      // an individual tab even when the page mode is default).
+      const pageMode = sidebarGates.pages?.[pageSlug] ?? "default";
+      const tabMode = tab
+        ? (sidebarGates.pages?.[`${pageSlug}.${tab}`] as GateMode | undefined) ?? (lockEntry?.locked === true ? "max" : undefined)
+        : undefined;
+      const mode = lockEntry?.locked === false
+        ? "free"
+        : (tabMode ?? pageMode);
+      if (mode !== "max" && mode !== "pro" && lockEntry?.locked !== true) return null;
+      const locked = mode === "free" ? false
+        : mode === "pro" ? !hasProAccess
+        : !isMax;
+      if (!locked) return null;
+      const defaultBadge = (sidebarGates as EffectiveGates).defaultMaxBadge
+        ?? { label: mode === "pro" ? "PRO" : "MAX", color: mode === "pro" ? "amber" : "purple" };
+      if (lockEntry?.badge) return { ...defaultBadge, ...lockEntry.badge };
+      return defaultBadge;
+    },
+    [planLoading, gatesLoading, sidebarGates, hasProAccess, isMax],
   );
 
   const selectedGuild = guildId ? guilds.find(g => g.id === guildId) : undefined;
@@ -789,32 +857,7 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
               onClose={onCloseSidebar}
               isEntryBlocked={isEntryBlocked}
               onBlockedEntryClick={onBlockedEntryClick}
-              freedPages={freedMaxPages}
-              resolveBadge={(pageSlug) => {
-                // Resolve a custom badge from the premium-gates config.
-                // Falls back to null when no custom badge exists (the legacy
-                // entry.badge rendering kicks in for "New" etc.).
-                if (!sidebarGates || !pageSlug) return null;
-                const mode = (sidebarGates as any).pages?.[pageSlug] ?? "default";
-                if (mode !== "max") return null;
-                const lockEntry = (sidebarGates as any).locks?.find?.(
-                  (l: any) => l.pageId === pageSlug,
-                );
-                if (lockEntry?.badge) return { ...(sidebarGates as any).defaultMaxBadge ?? {}, ...lockEntry.badge };
-                return (sidebarGates as any).defaultMaxBadge ?? null;
-              }}
-              isLocked={(pageSlug) => {
-                // Page is locked when an explicit lock entry says so OR the
-                // page's mode is "max" and not freed.
-                if (!sidebarGates || !pageSlug) return false;
-                const lockEntry = (sidebarGates as any).locks?.find?.(
-                  (l: any) => l.pageId === pageSlug,
-                );
-                if (lockEntry) return !!lockEntry.locked;
-                const mode = (sidebarGates as any).pages?.[pageSlug];
-                if (mode === "free") return false;
-                return mode === "max";
-              }}
+              resolveBadge={resolveBadge}
             />
         </div>
         {/* News widget — at the BOTTOM of the nav, above the footer.
