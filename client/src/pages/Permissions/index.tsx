@@ -10,7 +10,7 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { usePermissions } from "@/hooks/use-permissions";
 import MaskedAvatars from "@/components/ui/masked-avatars";
 import { useTranslation } from "@/hooks/use-translation";
-import { PageShell, PageHeader, ProLockedControl } from "@/components/dashboard";
+import { PageShell, PageHeader, ProLockedControl, ProLockedTitle } from "@/components/dashboard";
 import { useGate } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { Role, Assignment } from "./types";
@@ -206,10 +206,14 @@ export default function PermissionsPage() {
               className="text-[10px] font-bold uppercase tracking-widest text-right"
               style={{ color: colors.sub }}
             >
-              {isAr ? "أدوار لوحة التحكم" : "Dashboard Roles"}
+              <ProLockedTitle
+                locked={rolesLocked}
+                feature="أدوار لوحة مخصصة"
+                title={isAr ? "أدوار لوحة التحكم" : "Dashboard Roles"}
+              />
             </p>
             {!readOnly && (
-              <ProLockedControl locked={rolesLocked} plan="PRO" feature="أدوار لوحة مخصصة">
+              <ProLockedControl locked={rolesLocked}>
                 <button
                   type="button"
                   onClick={() => setRoleModal("new")}

@@ -1,4 +1,11 @@
 // Default Auto Systems configuration (Auto Line, Auto Reaction, Auto Reply) — shared by server, bot, and dashboard
+import type { ComponentsV2Message } from "./components-v2";
+import { normalizeComponentsV2Message } from "./components-v2";
+
+/** Pass-through for a stored V2 tree — undefined when absent/invalid. */
+function v2Tree(value: unknown): ComponentsV2Message | undefined {
+  return normalizeComponentsV2Message(value);
+}
 
 export interface AutoLineRule {
   id: string;
@@ -10,6 +17,8 @@ export interface AutoLineRule {
   embedTitle?: string;
   embedDescription?: string;
   embedColor?: string;
+  isComponentsV2?: boolean;
+  componentsV2?: ComponentsV2Message;
   triggerType: "all" | "keyword" | "counter";
   keywords?: string[];
   counterLimit?: number;
@@ -40,6 +49,8 @@ export interface AutoReplyRule {
   embedTitle?: string;
   embedDescription?: string;
   embedColor?: string;
+  isComponentsV2?: boolean;
+  componentsV2?: ComponentsV2Message;
   keywords: string[];
   deleteTrigger?: boolean;
   ignoredRoles?: string[];
@@ -86,6 +97,8 @@ export function mergeAutoSystemsConfig(stored: unknown): AutoSystemsConfig {
       embedTitle: r.embedTitle || "",
       embedDescription: r.embedDescription || "",
       embedColor: r.embedColor || "#5865F2",
+      isComponentsV2: r.isComponentsV2 !== false,
+      ...(v2Tree(r.componentsV2) ? { componentsV2: v2Tree(r.componentsV2) } : {}),
       triggerType: ["all", "keyword", "counter"].includes(r.triggerType) ? r.triggerType : "all",
       keywords: Array.isArray(r.keywords) ? r.keywords : [],
       counterLimit: typeof r.counterLimit === "number" ? r.counterLimit : 20,
@@ -122,6 +135,8 @@ export function mergeAutoSystemsConfig(stored: unknown): AutoSystemsConfig {
       embedTitle: r.embedTitle || "",
       embedDescription: r.embedDescription || "",
       embedColor: r.embedColor || "#5865F2",
+      isComponentsV2: r.isComponentsV2 !== false,
+      ...(v2Tree(r.componentsV2) ? { componentsV2: v2Tree(r.componentsV2) } : {}),
       keywords: Array.isArray(r.keywords) ? r.keywords : [],
       deleteTrigger: typeof r.deleteTrigger === "boolean" ? r.deleteTrigger : false,
       ignoredRoles: Array.isArray(r.ignoredRoles) ? r.ignoredRoles : [],

@@ -1,3 +1,4 @@
+import type { ComponentsV2Message } from "@shared/config/components-v2";
 export interface TVButton {
   enabled: boolean;
   label: string;
@@ -25,6 +26,7 @@ export interface TVConfig {
     fields?: any[];
     showTimestamp?: boolean;
     isComponentsV2?: boolean;
+    componentsV2?: ComponentsV2Message;
   };
   buttons: Record<string, TVButton>;
   messages: { created: string; deleted: string; noPermission: string; transferred: string; limitChanged: string };

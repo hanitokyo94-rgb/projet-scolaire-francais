@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select";
 import { CustomActionConfig } from "../types";
 import { BUTTON_STYLES, ACTION_TYPES, mkButton } from "../constants";
-import { ProLockedControl } from "@/components/dashboard";
+import { ProLockedControl, ProLockedTitle } from "@/components/dashboard";
 import { useGate } from "@/hooks/use-premium-gates";
 import React from "react";
 export function ButtonsStep({
@@ -285,7 +285,11 @@ export function ButtonsStep({
                     {" "}
                     <Label className="text-[10px]" style={subColor}>
                       {" "}
-                      {isAr ? "نوع الإجراء" : "Action Type"}{" "}
+                      <ProLockedTitle
+                        locked={roleActionsLocked}
+                        feature="أكشنات إعطاء الرتب"
+                        title={isAr ? "نوع الإجراء" : "Action Type"}
+                      />{" "}
                     </Label>{" "}
                     <div className="grid grid-cols-2 gap-2">
                       {" "}
@@ -293,7 +297,6 @@ export function ButtonsStep({
                         <ProLockedControl
                           key={a.id}
                           locked={["give_role", "remove_role", "toggle_role"].includes(a.id) && roleActionsLocked}
-                          feature="أكشنات إعطاء الرتب"
                         >
                         <button
                           onClick={() =>

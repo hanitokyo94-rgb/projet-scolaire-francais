@@ -112,7 +112,7 @@ export function MessagesTab({ settings, setNotif, channels, cardStyle }: any) {
                   }}
                 >
                   {" "}
-                  {item === "text" ? t("text") : "Container V2"}{" "}
+                  {item === "text" ? t("text") : "Embed"}{" "}
                 </button>
               ))}{" "}
             </div>{" "}

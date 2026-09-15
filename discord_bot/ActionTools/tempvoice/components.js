@@ -5,6 +5,7 @@ const {
     MessageFlags,
 } = require('discord.js');
 const { resolveEmoji } = require('../ticket/utils');
+const { buildComponentsV2Payload, appendToContainer } = require('../components-v2-renderer');
 
 // Control-panel buttons in display order. Each maps to a `tv_<key>` customId.
 // Music keys are last and only render when explicitly enabled.
@@ -80,6 +81,26 @@ function buildControlPanel(config, channel, ownerId) {
 // The persistent "info" panel posted in panelChannelId explaining how to create a room.
 function buildInfoPanel(config) {
     const embed = config.embed || {};
+
+    // Control buttons (routed as 'fixed') — appended to either the stored
+    // Components V2 tree or the legacy container built below.
+    const buttons = config.buttons || {};
+    const enabledControl = CONTROL_KEYS.filter(k => buttons[k]?.enabled);
+    const enabledMusic = MUSIC_CONTROL_KEYS.filter(k => buttons[k]?.enabled);
+    const allBtns = [
+        ...enabledControl.map(k => makeButton(k, buttons[k], 'fixed')),
+        ...enabledMusic.map(k => makeButton(k, buttons[k], 'fixed')),
+    ];
+    const rows = chunkRows(allBtns);
+
+    // Dashboard-authored Components V2 tree takes precedence.
+    if (embed.componentsV2) {
+        const payload = buildComponentsV2Payload(embed.componentsV2, {
+            joinChannel: config.joinToCreateChannelId ? `<#${config.joinToCreateChannelId}>` : '',
+        });
+        return appendToContainer(payload, rows);
+    }
+
     const container = new ContainerBuilder().setAccentColor(hexToInt(embed.color));
 
     const title = embed.title || '🎤 الرومات الصوتية المؤقتة';
@@ -109,15 +130,7 @@ function buildInfoPanel(config) {
     }
 
     // Add control buttons directly to the info panel (routed as 'fixed')
-    const buttons = config.buttons || {};
-    const enabledControl = CONTROL_KEYS.filter(k => buttons[k]?.enabled);
-    const enabledMusic = MUSIC_CONTROL_KEYS.filter(k => buttons[k]?.enabled);
-    const allBtns = [
-        ...enabledControl.map(k => makeButton(k, buttons[k], 'fixed')),
-        ...enabledMusic.map(k => makeButton(k, buttons[k], 'fixed')),
-    ];
-
-    for (const row of chunkRows(allBtns)) {
+    for (const row of rows) {
         container.addActionRowComponents(row);
     }
 

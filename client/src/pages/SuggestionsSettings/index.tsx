@@ -583,9 +583,12 @@ function FeaturesCard({ config, set, readOnly, t }: CardCtx) {
   // Admin-overridable gates (dormant while mode === "default").
   const { locked: anonymousLocked } = useGate("suggestions", "suggestions.anonymous", false);
   const { locked: threadsLocked } = useGate("suggestions", "suggestions.threads", false);
+  const featuresLocked = anonymousLocked || threadsLocked;
   return (
     <SectionCard
-      title={t.features.title}
+      title={
+        <ProLockedTitle locked={featuresLocked} feature={t.features.title} title={t.features.title} />
+      }
       description={t.features.desc}
       icon={<NucleoIcon name="toggle" size={20} />}
       iconColor={CARD_ICON_COLOR}

@@ -165,6 +165,7 @@ export default function TempVoicePage() {
       fields: s.embed?.fields || [],
       showTimestamp: s.embed?.showTimestamp || false,
       isComponentsV2: s.embed?.isComponentsV2 !== false,
+      componentsV2: s.embed?.componentsV2,
     }),
     [s.embed]
   );
@@ -187,6 +188,7 @@ export default function TempVoicePage() {
         fields: newEmbed.fields || [],
         showTimestamp: newEmbed.showTimestamp,
         isComponentsV2: newEmbed.isComponentsV2,
+        componentsV2: newEmbed.componentsV2,
       },
     }));
   };

@@ -9,13 +9,19 @@ import { Plus, Loader2, ChevronLeft, ChevronRight, ChevronDown } from "lucide-re
 import { Trash2 } from "@/components/ui/glass-icons";
 import { Award, Clock, FileText, Hash, ImageIcon, ImagePlus, Layout, List, Lock, MessageSquare, PowerOff, Radio, Shield, SlidersHorizontal, Sparkles, Star, Trophy, Type, Zap } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
-import { EmojiPicker } from "@/components/ui/emoji-picker";
-import { SmartTextarea } from "@/components/ui/smart-textarea";
+import { EmojiPicker, EmojiPickerModal } from "@/components/ui/emoji-picker";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/ui/image-uploader";
+import { EmbedEditor } from "@/components/embed-editor/EmbedEditor";
+import {
+  ticketEmbedToEmbed,
+  applyEmbedToTicketEmbed,
+  welcomeEmbedToEmbed,
+  applyEmbedToWelcomeEmbed,
+} from "./constants";
 import { ProLockedArea } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
@@ -228,17 +234,6 @@ export default function TicketPanel({
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const updateEmbed = (index: number, field: string, value: any) => {
-    const newEmbeds = [...config.embeds];
-    if (field.includes('.')) {
-      const [parent, child] = field.split('.');
-      newEmbeds[index][parent] = { ...newEmbeds[index][parent], [child]: value };
-    } else {
-      newEmbeds[index][field] = value;
-    }
-    setConfig({ ...config, embeds: newEmbeds });
   };
 
   const uploadFile = async (file: File): Promise<string> => {
@@ -469,7 +464,7 @@ export default function TicketPanel({
                     </div>
                   )}
 
-                  {/* Embeds */}
+                  {/* Embeds — real Components V2 editor (shared across the dashboard) */}
                   {config.type === 'embed' && config.embeds.map((emb: any, i: number) => (
                     <div key={i} className="p-6 rounded-2xl space-y-5" style={cardStyle}>
                       <div className="flex items-center justify-between">
@@ -485,69 +480,25 @@ export default function TicketPanel({
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label className="text-[10px]" style={subColor}>{isAr ? "العنوان" : "Title"}</Label>
-                          <Input value={emb.title || ""} onChange={(e) => updateEmbed(i, 'title', e.target.value)} className={inputClass} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px]" style={subColor}>{isAr ? "اللون" : "Color"}</Label>
-                          <div className="flex gap-2">
-                            <Input type="color" value={emb.color || "#5865f2"} onChange={(e) => updateEmbed(i, 'color', e.target.value)} className="h-10 w-10 p-1 rounded-lg cursor-pointer" style={{ border: `1px solid ${colors.border}` }} />
-                            <Input value={emb.color || ""} onChange={(e) => updateEmbed(i, 'color', e.target.value)} placeholder="#5865f2" className={inputClass + " flex-1"} />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label className="text-[10px]" style={subColor}>{isAr ? "الوصف" : "Description"}</Label>
-                        <textarea value={emb.description || ""} onChange={(e) => updateEmbed(i, 'description', e.target.value)}
-                          className="w-full min-h-[80px] rounded-xl p-3 text-xs focus:outline-none resize-none"
-                          style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9", border: `1px solid ${colors.border}`, color: colors.text }} />
-                      </div>
-
-                      {[
-                        { label: isAr ? "المؤلف" : "Author", nameField: "author.name", fileField: "author.icon_url" },
-                        { label: isAr ? "الفوتر" : "Footer", nameField: "footer.text", fileField: "footer.icon_url" },
-                      ].map(row => (
-                        <div key={row.label} className="space-y-2">
-                          <Label className="text-[10px]" style={subColor}>{row.label}</Label>
-                          <div className="flex gap-2">
-                            <Input value={(row.nameField.includes("author") ? emb.author?.name : emb.footer?.text) || ""}
-                              onChange={(e) => updateEmbed(i, row.nameField, e.target.value)} className={inputClass + " flex-1 h-9"} />
-                            <ImageUploader
-                              guildId={guildId}
-                              isInline
-                              value={(row.fileField.includes("author") ? emb.author?.icon_url : emb.footer?.icon_url) || ""}
-                              onChange={(url) => updateEmbed(i, row.fileField, url)}
-                              category="tickets"
-                              className="h-9 w-9"
-                            />
-                          </div>
-                        </div>
-                      ))}
-
-                      <div className="grid grid-cols-2 gap-4">
-                        {[
-                          { label: isAr ? "صورة كبيرة" : "Large Image", field: "image" },
-                          { label: isAr ? "صورة مصغرة" : "Thumbnail", field: "thumbnail" },
-                        ].map(img => (
-                          <div key={img.field} className="space-y-2">
-                            <Label className="text-[10px]" style={subColor}>{img.label}</Label>
-                            <div className="flex gap-1.5">
-                              <Input value={emb[img.field] || ""} onChange={(e) => updateEmbed(i, img.field, e.target.value)} className={inputClass + " flex-1 h-9"} />
-                              <ImageUploader
-                              guildId={guildId}
-                                isInline
-                                value={emb[img.field] || ""}
-                                onChange={(url) => updateEmbed(i, img.field, url)}
-                                category="tickets"
-                                className="h-9 w-9"
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                      <EmbedEditor
+                        value={ticketEmbedToEmbed(emb)}
+                        onChange={(next) => {
+                          const e = [...config.embeds];
+                          e[i] = applyEmbedToTicketEmbed(e[i], next);
+                          setConfig({ ...config, embeds: e });
+                        }}
+                        config={{
+                          isAr,
+                          botName: "Dorx Bot",
+                          showContent: false,
+                          showAuthor: true,
+                          showThumbnail: true,
+                          showImage: true,
+                          showFooter: true,
+                          showFields: false,
+                          showTimestampToggle: true,
+                        }}
+                      />
                     </div>
                   ))}
 
@@ -922,73 +873,28 @@ export default function TicketPanel({
                     {showGlobalWelcome && (
                       <div className="px-5 pb-5 space-y-4" style={{ borderTop: `1px solid ${colors.border}` }}>
                         <div className="h-3" />
-                        {/* Title + Color */}
-                        <div className="grid grid-cols-2 gap-3">
-                          <div className="space-y-1.5">
-                            <Label className="text-[10px]" style={subColor}>{isAr ? "العنوان" : "Title"}</Label>
-                            <Input value={config.welcomeEmbed?.title || ""} onChange={(e) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), title: e.target.value } })} placeholder="🎫 تذكرة جديدة" className={inputClass} />
-                          </div>
-                          <div className="space-y-1.5">
-                            <Label className="text-[10px]" style={subColor}>{isAr ? "اللون" : "Color"}</Label>
-                            <div className="flex gap-2">
-                              <input type="color" value={config.welcomeEmbed?.color || "#5865f2"} onChange={(e) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), color: e.target.value } })} className="h-10 w-10 p-1 rounded-lg cursor-pointer" style={{ border: `1px solid ${colors.border}` }} />
-                              <Input value={config.welcomeEmbed?.color || "#5865f2"} onChange={(e) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), color: e.target.value } })} className={inputClass + " flex-1"} />
-                            </div>
-                          </div>
-                        </div>
-                        {/* Description */}
-                        <div className="space-y-1.5">
-                          <Label className="text-[10px]" style={subColor}>{isAr ? "النص (متغيرات: {user} {username} {label})" : "Text (vars: {user} {username} {label})"}</Label>
-                          <SmartTextarea
-                            value={config.welcomeEmbed?.description || ""}
-                            onChange={(val) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), description: val } })}
-                            placeholder={isAr ? "مرحباً بك {user} في تذكرتك..." : "Welcome {user} to your ticket..."}
-                            rows={3}
-                            placeholders={TICKET_PLACEHOLDERS}
-                            isAr={isAr}
-                          />
-                        </div>
-                        {/* Thumbnail + Image */}
-                        {[
-                          { labelAr: "صورة مصغرة (Thumbnail)", labelEn: "Thumbnail", field: "thumbnail" },
-                          { labelAr: "صورة كبيرة (Image)",     labelEn: "Image",     field: "image" },
-                        ].map(img => (
-                          <div key={img.field} className="space-y-1.5">
-                            <Label className="text-[10px]" style={subColor}>{isAr ? img.labelAr : img.labelEn}</Label>
-                            <div className="flex gap-2">
-                              <Input value={config.welcomeEmbed?.[img.field] || ""} onChange={(e) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), [img.field]: e.target.value } })} placeholder="https://..." className={inputClass + " flex-1 h-9"} />
-                              <ImageUploader
-                              guildId={guildId}
-                                isInline
-                                value={config.welcomeEmbed?.[img.field] || ""}
-                                onChange={(url) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), [img.field]: url } })}
-                                category="tickets"
-                                className="h-9 w-9"
-                              />
-                            </div>
-                          </div>
-                        ))}
-                        {/* Footer */}
-                        <div className="grid grid-cols-2 gap-3">
-                          <div className="space-y-1.5">
-                            <Label className="text-[10px]" style={subColor}>{isAr ? "نص الفوتر" : "Footer Text"}</Label>
-                            <Input value={config.welcomeEmbed?.footer || ""} onChange={(e) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), footer: e.target.value } })} placeholder={isAr ? "نص الفوتر..." : "Footer text..."} className={inputClass} />
-                          </div>
-                          <div className="space-y-1.5">
-                            <Label className="text-[10px]" style={subColor}>{isAr ? "صورة الفوتر" : "Footer Image"}</Label>
-                            <div className="flex gap-2">
-                              <Input value={config.welcomeEmbed?.footerIconUrl || ""} onChange={(e) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), footerIconUrl: e.target.value } })} placeholder="https://..." className={inputClass + " flex-1 h-9"} />
-                              <ImageUploader
-                              guildId={guildId}
-                                isInline
-                                value={config.welcomeEmbed?.footerIconUrl || ""}
-                                onChange={(url) => setConfig({ ...config, welcomeEmbed: { ...(config.welcomeEmbed || {}), footerIconUrl: url } })}
-                                category="tickets"
-                                className="h-9 w-9"
-                              />
-                            </div>
-                          </div>
-                        </div>
+                        <EmbedEditor
+                          value={welcomeEmbedToEmbed(config.welcomeEmbed)}
+                          onChange={(next) => setConfig({
+                            ...config,
+                            welcomeEmbed: applyEmbedToWelcomeEmbed(
+                              config.welcomeEmbed || { title: "", description: "", color: "#5865f2", image: "", thumbnail: "", footer: "" },
+                              next,
+                            ),
+                          })}
+                          config={{
+                            isAr,
+                            botName: "Dorx Bot",
+                            placeholders: TICKET_PLACEHOLDERS,
+                            showContent: false,
+                            showAuthor: false,
+                            showThumbnail: true,
+                            showImage: true,
+                            showFooter: true,
+                            showFields: false,
+                            showTimestampToggle: true,
+                          }}
+                        />
                       </div>
                     )}
                   </div>
@@ -1332,21 +1238,18 @@ export default function TicketPanel({
 
                   {/* Feature Emoji Picker */}
                   {featureEmojiPicker !== null && (
-                    <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}
-                      onClick={() => setFeatureEmojiPicker(null)}>
-                      <div style={{ width: "100%", maxWidth: "352px", borderRadius: "16px", overflow: "hidden" }} onClick={(e) => e.stopPropagation()}>
-                        <Picker data={data} custom={customEmojis}
-                          onEmojiSelect={(emoji: any) => {
-                            const emojiStr = emoji.src ? `<${serverEmojis.find((e: any) => e.id === emoji.id)?.animated ? "a" : ""}:${emoji.name}:${emoji.id}>` : emoji.native;
-                            const idx = featureEmojiPicker!;
-                            const opts = [...(config.featuresMenu?.options || [])];
-                            opts[idx] = { ...opts[idx], emoji: emojiStr };
-                            setConfig({ ...config, featuresMenu: { ...(config.featuresMenu || {}), options: opts } });
-                            setFeatureEmojiPicker(null);
-                          }}
-                          theme={isDark ? "dark" : "light"} perLine={8} />
-                      </div>
-                    </div>
+                    <EmojiPickerModal
+                      open
+                      onClose={() => setFeatureEmojiPicker(null)}
+                      guildId={guildId}
+                      onSelect={(emojiStr) => {
+                        const idx = featureEmojiPicker!;
+                        const opts = [...(config.featuresMenu?.options || [])];
+                        opts[idx] = { ...opts[idx], emoji: emojiStr };
+                        setConfig({ ...config, featuresMenu: { ...(config.featuresMenu || {}), options: opts } });
+                        setFeatureEmojiPicker(null);
+                      }}
+                    />
                   )}
 
                   {/* Feedback Channel */}
@@ -1418,20 +1321,16 @@ export default function TicketPanel({
 
                   {/* Rating Emoji Picker */}
                   {ratingEmojiPicker !== null && (
-                    <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}
-                      onClick={() => setRatingEmojiPicker(null)}>
-                      <div style={{ width: "100%", maxWidth: "352px", borderRadius: "16px", overflow: "hidden" }} onClick={(e) => e.stopPropagation()}>
-                        <Picker data={data} custom={customEmojis}
-                          categories={serverEmojis.length > 0 ? ["server", "frequent", "people", "nature", "foods", "activity", "places", "objects", "symbols", "flags"] : undefined}
-                          onEmojiSelect={(emoji: any) => {
-                            const star = ratingEmojiPicker;
-                            const emojiStr = emoji.src ? `<${serverEmojis.find((e: any) => e.id === emoji.id)?.animated ? "a" : ""}:${emoji.name}:${emoji.id}>` : emoji.native;
-                            setConfig({ ...config, ratingReactions: { ...(config.ratingReactions || {}), [star]: emojiStr } });
-                            setRatingEmojiPicker(null);
-                          }}
-                          theme={isDark ? "dark" : "light"} perLine={8} />
-                      </div>
-                    </div>
+                    <EmojiPickerModal
+                      open
+                      onClose={() => setRatingEmojiPicker(null)}
+                      guildId={guildId}
+                      onSelect={(emojiStr) => {
+                        const star = ratingEmojiPicker;
+                        setConfig({ ...config, ratingReactions: { ...(config.ratingReactions || {}), [star]: emojiStr } });
+                        setRatingEmojiPicker(null);
+                      }}
+                    />
                   )}
                 </div>
               )}

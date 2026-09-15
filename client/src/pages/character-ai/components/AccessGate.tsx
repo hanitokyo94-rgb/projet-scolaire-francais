@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Lock } from "@/components/ui/glass-icons";
+import { GoldenDroxBadge } from "@/components/dashboard";
 interface AccessGateProps {
   isAr: boolean;
   colors: any;
@@ -22,16 +22,7 @@ export default function AccessGate({
       {" "}
       <div className="flex justify-center">
         {" "}
-        <div
-          className="w-16 h-16 rounded-2xl flex items-center justify-center"
-          style={{
-            background: "rgba(124,58,237,0.1)",
-            border: "1px solid rgba(124,58,237,0.2)",
-          }}
-        >
-          {" "}
-          <Lock className="w-8 h-8" style={{ color: "#7c3aed" }} />{" "}
-        </div>{" "}
+        <GoldenDroxBadge plan="MAX" feature={isAr ? "شخصية الذكاء" : "AI Character"} size={48} onClick={() => setShowProModal(true)} />
       </div>{" "}
       <div>
         {" "}

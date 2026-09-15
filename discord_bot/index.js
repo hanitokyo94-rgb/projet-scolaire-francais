@@ -94,10 +94,22 @@ welcomeTool.startMonitor(client);
 const customActionsTool = require('./ActionTools/custom-actions');
 customActionsTool.setup(client);
 
-
+// Islamic system — Adan / Adkar / Quran scheduler (dashboard-driven)
+try {
+  const islamicTool = require('./ActionTools/islamic');
+  islamicTool.startIslamic(client);
+} catch (e) { console.error('[Bot] Islamic module failed to start:', e.message); }
 
 // ─── IPC handlers ─────────────────────────────────────────────
 process.on('message', async (msg) => {
+  if (msg.type === 'ISLAMIC_UPDATE') {
+    // Dashboard just saved Islamic settings — drop the cache instantly.
+    try {
+      const islamicTool = require('./ActionTools/islamic');
+      islamicTool.invalidate(msg.guildId);
+    } catch (e) { console.error('[Bot IPC Islamic Error]', e.message); }
+    return;
+  }
   if (msg.type === 'COMMANDS_UPDATE') {
     // Dashboard just saved command settings — drop the cache and re-sync
     // the guild's slash commands (aliases etc.) immediately.

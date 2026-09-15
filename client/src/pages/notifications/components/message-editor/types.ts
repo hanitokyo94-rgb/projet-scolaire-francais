@@ -27,4 +27,8 @@ export interface MessageConfig {
 
   fields?: EmbedField[];
   buttons?: MessageButton[];
+
+  /** Real Components V2 tree authored by the shared EmbedEditor. */
+  isComponentsV2?: boolean;
+  componentsV2?: import("@shared/config/components-v2").ComponentsV2Message;
 }

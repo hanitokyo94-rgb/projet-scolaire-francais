@@ -16,6 +16,8 @@ const msgToEmbed = (msg: Partial<Msg>): EmbedData => ({
   thumbnailUrl: (msg as { embedThumbnail?: string }).embedThumbnail || "",
   footerText: (msg as { embedFooter?: string }).embedFooter || "",
   fields: [],
+  isComponentsV2: (msg as { isComponentsV2?: boolean }).isComponentsV2 !== false,
+  componentsV2: (msg as { componentsV2?: EmbedData["componentsV2"] }).componentsV2,
 });
 
 const applyEmbedToMsg = <T extends Msg>(msg: T, emb: EmbedData): T => ({
@@ -25,7 +27,10 @@ const applyEmbedToMsg = <T extends Msg>(msg: T, emb: EmbedData): T => ({
   embedColor: emb.color || "#8E8E93",
   embedThumbnail: emb.thumbnailUrl || "",
   embedFooter: emb.footerText || "",
-});
+  // Persist the real Components V2 tree so the bot sends it as-is.
+  isComponentsV2: emb.isComponentsV2 !== false,
+  ...(emb.componentsV2 ? { componentsV2: emb.componentsV2 } : {}),
+} as T);
 
 // The shared body for welcome / goodbye / boost — a channel picker, a text vs
 // embed toggle, the matching editor, and the variables strip. Boost passes its
@@ -113,7 +118,6 @@ export function MessageSection<T extends Msg>({
             value={msgToEmbed(msg)}
             onChange={(emb) => onChange(applyEmbedToMsg(msg, emb))}
             config={{
-              mode: "embed",
               isAr,
               botName: "Dorx Bot",
               placeholders: WELCOME_PLACEHOLDERS,

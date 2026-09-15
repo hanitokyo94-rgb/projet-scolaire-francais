@@ -35,7 +35,12 @@ export function useCharacterData(guildId: string | undefined, readOnly: boolean,
   );
   const { dirty, commit: commitDirty } = useDirtyState(current, initial);
 
-  const isMaxSub = !!subscription && subscription.status === "active" && subscription.plan === "max_monthly";
+  // Accept every MAX billing variant (max / max_monthly / max_yearly) —
+  // checking max_monthly only wrongly locked Max-yearly guilds.
+  const isMaxSub =
+    !!subscription &&
+    subscription.status === "active" &&
+    ["max", "max_monthly", "max_yearly"].includes(String(subscription.plan));
   // MAX gate overlaid by the admin premium-gates override: when the global
   // admin frees the page, it opens for everyone (server enforces the same).
   const { locked: charaiLocked } = useGate("characterai", "characterai.page", !isMaxSub);

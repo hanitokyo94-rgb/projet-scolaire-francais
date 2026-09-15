@@ -1,5 +1,6 @@
 // Default Temp Voice (Join-to-Create) config — shared by server, bot, and dashboard
 // so all three agree on shape and defaults.
+import type { ComponentsV2Message } from "./components-v2";
 
 export interface TempVoiceButton {
   enabled: boolean;
@@ -27,6 +28,8 @@ export interface TempVoiceConfig {
     thumbnail: string; // small image url
     banner: string; // large image url (maps to embed image)
     footer: string;
+    isComponentsV2?: boolean;
+    componentsV2?: ComponentsV2Message;
   };
   buttons: Record<string, TempVoiceButton>;
   messages: {

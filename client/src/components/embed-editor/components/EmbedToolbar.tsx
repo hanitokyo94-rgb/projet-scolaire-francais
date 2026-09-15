@@ -11,16 +11,12 @@ import { PlaceholderPopover } from "./PlaceholderPopover";
 import { EmbedPlaceholder } from "../types";
 
 export function EmbedToolbar({
-  isV2,
   isAr,
   placeholders,
-  onSetV2,
   onPickPlaceholder,
 }: {
-  isV2: boolean;
   isAr: boolean;
   placeholders?: EmbedPlaceholder[];
-  onSetV2: (v: boolean) => void;
   onPickPlaceholder: (val: string) => void;
 }) {
   const { colors } = useAppTheme();

@@ -4,7 +4,7 @@ import { Bot, Clock, Hash, MessageSquare, Play, Save, Zap } from "@/components/u
 import { Switch } from "@/components/ui/switch";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Card, Hdr, Inp, TA } from "../../Welcome/components/UI";
-import { ProLockedArea, ProLockedControl } from "@/components/dashboard";
+import { ProLockedArea, ProLockedControl, ProLockedTitle } from "@/components/dashboard";
 import { useGate } from "@/hooks/use-premium-gates";
 import type { AppColors } from "@/lib/use-app-theme";
 import type { Task, Schedule, Kind, Preset } from "../types";
@@ -88,7 +88,13 @@ export function TaskEditor({
             {/* Kind toggle */}{" "}
             <div>
               {" "}
-              <label className={labelCls}>{t("task_kind")}</label>{" "}
+              <label className={labelCls}>
+                <ProLockedTitle
+                  locked={agentTasksLocked}
+                  feature="مهام الوكيل الذكي"
+                  title={t("task_kind")}
+                />
+              </label>{" "}
               <div
                 className="flex rounded-xl overflow-hidden p-0.5"
                 style={{
@@ -101,8 +107,7 @@ export function TaskEditor({
                   <ProLockedControl
                     key={k}
                     locked={k === "agent" && agentTasksLocked}
-                    feature="مهام الوكيل الذكي"
-                    className="gap-2 flex-1"
+                    className="flex-1"
                   >
                   <button
                     onClick={() => upd({ kind: k })}

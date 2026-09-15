@@ -668,16 +668,32 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
     [planLoading, gatesLoading, sidebarGates, hasProAccess, isMax, isPro, findLockEntry],
   );
   const onBlockedEntryClick = useCallback(
-    (entry: NavEntry) => openUpgradeGate({ plan: "MAX", feature: entry.title }),
-    [],
+    (entry: NavEntry) => {
+      // Open the upgrade frame for the tier the page actually requires —
+      // a PRO-locked page must not advertise MAX (and vice-versa).
+      const slug = cleanSlug(entry.url);
+      const lockEntry = findLockEntry(entry);
+      const mode =
+        lockEntry?.locked === false
+          ? "free"
+          : (sidebarGates.pages?.[slug] ?? (entry.requiresMax === true || lockEntry?.locked === true ? "max" : "default"));
+      openUpgradeGate({ plan: mode === "pro" ? "PRO" : "MAX", feature: entry.title });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sidebarGates],
   );
 
   // Config-driven badge resolver — shows a badge ONLY while the entry is
   // actually locked for this guild. Badge styling: per-page lock badge →
   // server defaultMaxBadge → tier default (MAX purple / PRO amber).
   const resolveBadge = useCallback(
-    (pageSlug: string, tab: string | null): PageBadgeConfig | null => {
+    (rawSlug: string, tab: string | null): PageBadgeConfig | null => {
       if (planLoading || gatesLoading) return null;
+      // TreeNavigation passes the RAW url slug — normalize it through the
+      // same alias map used by isEntryBlocked, otherwise admin-set locks on
+      // aliased pages (suggestion/levels/server-logs/auto-systems) never
+      // resolve and their lock badge silently disappears.
+      const pageSlug = SLUG_ALIASES[rawSlug] ?? rawSlug;
       const locks = (sidebarGates as EffectiveGates).locks;
       const lockEntry = Array.isArray(locks)
         ? locks.find((l) => l.pageId === pageSlug || (tab ? l.pageId === `${pageSlug}.${tab}` : false))
@@ -696,8 +712,11 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
         : mode === "pro" ? !hasProAccess
         : !isMax;
       if (!locked) return null;
-      const defaultBadge = (sidebarGates as EffectiveGates).defaultMaxBadge
-        ?? { label: mode === "pro" ? "PRO" : "MAX", color: mode === "pro" ? "amber" : "purple" };
+      // defaultMaxBadge is MAX-branded — only applies to MAX-tier locks.
+      // PRO-locked pages fall back to the PRO default badge.
+      const defaultBadge: PageBadgeConfig = mode === "max"
+        ? ((sidebarGates as EffectiveGates).defaultMaxBadge ?? { label: "MAX", color: "purple" })
+        : { label: "PRO", color: "amber" };
       if (lockEntry?.badge) return { ...defaultBadge, ...lockEntry.badge };
       return defaultBadge;
     },

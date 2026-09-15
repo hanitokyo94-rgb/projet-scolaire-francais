@@ -120,7 +120,7 @@ export function NotifBlock({
             }}
           >
             {" "}
-            {item === "text" ? t("text") : "Container V2"}{" "}
+            {item === "text" ? t("text") : "Embed"}{" "}
           </button>
         ))}{" "}
       </div>{" "}

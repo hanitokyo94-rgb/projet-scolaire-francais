@@ -60,6 +60,7 @@ export function sectionToEmbed(section: any): EmbedData {
         showTimestamp: !!section.showTimestamp,
         fields: section.fields || [],
         isComponentsV2: section.isComponentsV2 !== false,
+        componentsV2: section.componentsV2,
     };
 }
 
@@ -81,5 +82,7 @@ export function applyEmbedToSection<T extends Record<string, any>>(section: T, e
         showTimestamp: embed.showTimestamp,
         fields: embed.fields,
         isComponentsV2: embed.isComponentsV2,
+        // Persist the real Components V2 tree so the bot can send it as-is.
+        componentsV2: embed.componentsV2,
     };
 }

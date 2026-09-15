@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 interface SettingRowProps {
-  label: string;
+  /** Row label — accepts a node so lock badges can ride on the label. */
+  label: ReactNode;
   hint?: string;
   icon?: ReactNode;
   iconColor?: string;

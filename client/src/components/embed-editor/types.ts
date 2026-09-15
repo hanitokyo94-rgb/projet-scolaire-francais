@@ -46,7 +46,8 @@ export interface EmbedEditorLimits {
 }
 
 export interface EmbedEditorConfig {
-    /** Explicit editor mode: classic embed, Container V2, or a flow that supports both. */
+    /** Deprecated — the editor is always Components V2 now. Kept so existing
+     *  call sites compile; the value is ignored. */
     mode?: "embed" | "container-v2" | "both";
     isAr: boolean;
     botName?: string;

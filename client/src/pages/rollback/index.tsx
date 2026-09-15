@@ -16,7 +16,7 @@ import { Plus } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { FileJson, History, Layout, RotateCcw, ShieldCheck, Smile, UserCheck } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
-import { EmptyState, ProLockedControl } from "@/components/dashboard";
+import { EmptyState, ProLockedControl, GoldenDroxBadge } from "@/components/dashboard";
 import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { SkeletonListPage, doneLoading } from "@/components/ui/skeleton";
 import { getT, type RestoreOptions } from "./constants";
@@ -227,7 +227,7 @@ export default function RollbackServer() {
           </Button>{" "}
           <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
             {" "}
-            <ProLockedControl locked={importLocked} plan="PRO" feature="استيراد نسخة">
+            <ProLockedControl locked={importLocked}>
             <Button
               variant="outline"
               onClick={() => setShowImportDialog(true)}
@@ -239,6 +239,7 @@ export default function RollbackServer() {
               {isAr ? "استيراد" : "Import"}{" "}
             </Button>{" "}
             </ProLockedControl>
+            {importLocked && <GoldenDroxBadge feature="استيراد نسخة" />}
             <DialogContent
               className="rounded-3xl"
               style={{
@@ -359,7 +360,7 @@ export default function RollbackServer() {
                       {" "}
                       <FileJson className="w-3.5 h-3.5" />{" "}
                     </Button>{" "}
-                    <ProLockedControl locked={restoreLocked} plan="PRO" feature="استعادة السيرفر">
+                    <ProLockedControl locked={restoreLocked}>
                     <Button
                       onClick={() => {
                         setSelectedBackup(backup);
@@ -378,6 +379,7 @@ export default function RollbackServer() {
                       <RotateCcw className="w-3 h-3" /> {t.restore}{" "}
                     </Button>{" "}
                     </ProLockedControl>
+                    {restoreLocked && <GoldenDroxBadge feature="استعادة السيرفر" size={14} />}
                   </div>{" "}
                   <div className="text-right">
                     {" "}

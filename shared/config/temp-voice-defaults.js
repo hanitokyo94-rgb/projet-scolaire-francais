@@ -1,5 +1,3 @@
-// Default Temp Voice (Join-to-Create) config — shared by server, bot, and dashboard
-// so all three agree on shape and defaults.
 export const TEMP_VOICE_BUTTON_KEYS = [
     "lock",
     "unlock",

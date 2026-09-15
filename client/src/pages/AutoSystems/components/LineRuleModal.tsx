@@ -118,6 +118,7 @@ export function LineRuleModal({
               showTimestamp: false,
               fields: [],
               isComponentsV2: rule.isComponentsV2 !== false,
+              componentsV2: rule.componentsV2,
             }}
             onChange={(v) =>
               patch({
@@ -126,10 +127,10 @@ export function LineRuleModal({
                 embedColor: v.color,
                 imageUrl: v.imageUrl || "",
                 isComponentsV2: v.isComponentsV2,
+                componentsV2: v.componentsV2,
               })
             }
             config={{
-              mode: "container-v2",
               isAr,
               botName: "Dorx Bot",
               showContent: false,

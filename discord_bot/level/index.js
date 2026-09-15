@@ -140,17 +140,35 @@ async function sendLevelUp(client, guild, member, newLevel, type, setup, roleNam
             const finalText = formatMsg(msgTemplate || '', member.user, newLevel, roleName);
 
             if (customLevelType === 'embed') {
-                const { ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MessageFlags } = require('discord.js');
-                const levelContainer = new ContainerBuilder()
-                    .setAccentColor(customLevelColor)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(customLevelTitle)
-                    )
-                    .addSeparatorComponents(s => s.setSpacing(1))
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(finalText)
-                    );
-                ch.send({ components: [levelContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+                let sentV2 = false;
+                // Dashboard-authored Components V2 tree takes precedence.
+                if (customCfg.levelUp.componentsV2) {
+                    try {
+                        const { buildComponentsV2Payload } = require('../ActionTools/components-v2-renderer');
+                        const payload = buildComponentsV2Payload(customCfg.levelUp.componentsV2, {
+                            user: `<@${member.user.id}>`,
+                            username: member.user.username,
+                            server: guild.name,
+                            level: String(newLevel ?? ''),
+                            role: roleName || '',
+                        });
+                        ch.send(payload).catch(() => {});
+                        sentV2 = true;
+                    } catch {}
+                }
+                if (!sentV2) {
+                    const { ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MessageFlags } = require('discord.js');
+                    const levelContainer = new ContainerBuilder()
+                        .setAccentColor(customLevelColor)
+                        .addTextDisplayComponents(
+                            new TextDisplayBuilder().setContent(customLevelTitle)
+                        )
+                        .addSeparatorComponents(s => s.setSpacing(1))
+                        .addTextDisplayComponents(
+                            new TextDisplayBuilder().setContent(finalText)
+                        );
+                    ch.send({ components: [levelContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+                }
             } else {
                 ch.send(finalText).catch(() => {});
             }

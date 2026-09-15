@@ -77,6 +77,32 @@ function buildTicketContainer(config, selectedOption, userMention, answers, clai
     const isV2 = we.isComponentsV2 !== false;
     const rows = buildTicketRows(claimed, null, config);
 
+    // Dashboard-authored Components V2 tree takes precedence — action rows
+    // (claim/close buttons) are appended so the ticket stays functional.
+    if (we.componentsV2) {
+        const vars = {
+            user: userMention,
+            username: userMention,
+            label: selectedOption?.label || 'تذكرة',
+        };
+        let payload;
+        try {
+            payload = buildComponentsV2Payload(we.componentsV2, vars);
+        } catch {
+            payload = null; // invalid stored tree → fall through to legacy builder
+        }
+        if (payload) {
+            if (answers?.length) {
+                const answersText = answers.filter((a) => a.answer?.trim()).map((a) => `**${a.question}**\n${a.answer.slice(0, 512)}`).join('\n\n');
+                if (answersText) appendToContainer(payload, [{ type: 10, content: answersText }]);
+            }
+            appendToContainer(payload, rows);
+            // Consumers expect `container` (plain API JSON works alongside builders).
+            const container = payload.components.find((c) => c?.type === 17) || payload.components[0];
+            return { isComponentsV2: true, container, color };
+        }
+    }
+
     if (!isV2) {
         const embed = { title, description, color };
         if (we.thumbnail) embed.thumbnail = { url: we.thumbnail };

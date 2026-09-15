@@ -233,10 +233,8 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
   return (
     <div className="embed-editor space-y-4 font-sans text-left w-full min-w-0" dir={dir}>
       <EmbedToolbar
-        isV2
         isAr={isAr}
         placeholders={config.placeholders}
-        onSetV2={() => { }}
         onPickPlaceholder={handlePickPlaceholder}
       />
       <div

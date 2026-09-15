@@ -16,6 +16,7 @@ import {
   SaveBar,
   GoldenDroxBadge,
   ProLockedControl,
+  ProLockedTitle,
 } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
@@ -155,11 +156,17 @@ export default function AutoRolePage() {
       <SectionCard accent={cfg.restoreRoles}>
         {" "}
         <SettingRow
-          label={t("restore_roles")}
+          label={
+            <ProLockedTitle
+              locked={restoreLocked}
+              feature="استعادة الأدوار عند العودة"
+              title={t("restore_roles")}
+            />
+          }
           hint={t("members_rejoining_get_their")}
         >
           {" "}
-          <ProLockedControl locked={restoreLocked} plan="PRO" feature="استعادة الأدوار عند العودة">
+          <ProLockedControl locked={restoreLocked}>
           <Switch
             checked={cfg.restoreRoles}
             onCheckedChange={(v) => setCfg((c) => ({ ...c, restoreRoles: v }))}

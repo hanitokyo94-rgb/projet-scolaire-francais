@@ -29,6 +29,9 @@ export interface TicketOptionWelcome {
   image: string;
   thumbnail: string;
   footer: string;
+  footerIconUrl: string;
+  isComponentsV2?: boolean;
+  componentsV2?: ComponentsV2Message;
 }
 
 export interface TicketOption {
@@ -78,7 +81,7 @@ export interface TicketConfig {
   requireRatingFeedback: boolean;
   ratingReactions: Record<string, string>;
   pointsSystem: { enabled: boolean; claimPoints: number; rewards: { points: number; roleId: string }[] };
-  welcomeEmbed: { title: string; description: string; color: string; thumbnail: string; image: string; footer: string; footerIconUrl: string };
+  welcomeEmbed: TicketOptionWelcome;
   ticketButtons: { claim: TicketButton; unclaim: TicketButton; close: TicketButton };
   featuresMenu: { placeholder: string; options: { label: string; value: string; emoji: string; description?: string }[] };
   logChannel: string;
@@ -227,6 +230,8 @@ export const welcomeEmbedToEmbed = (emb: TicketConfig["welcomeEmbed"] | undefine
   footerText: emb?.footer || "",
   footerIconUrl: emb?.footerIconUrl || "",
   fields: [],
+  isComponentsV2: emb?.isComponentsV2 !== false,
+  componentsV2: emb?.componentsV2,
 });
 
 export const applyEmbedToWelcomeEmbed = (emb: TicketConfig["welcomeEmbed"], embed: EmbedData): TicketConfig["welcomeEmbed"] => ({
@@ -238,4 +243,6 @@ export const applyEmbedToWelcomeEmbed = (emb: TicketConfig["welcomeEmbed"], embe
   image: embed.imageUrl || "",
   footer: embed.footerText || "",
   footerIconUrl: embed.footerIconUrl || "",
+  isComponentsV2: embed.isComponentsV2 !== false,
+  ...(embed.componentsV2 ? { componentsV2: embed.componentsV2 } : {}),
 });

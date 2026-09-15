@@ -1,7 +1,20 @@
-import { useState, type ReactNode, type CSSProperties } from "react";
+import { createContext, useContext, useState, type ReactNode, type CSSProperties } from "react";
 import droxButterfly from "@/pages/drox-butterfly-gold.png";
 import { UpgradeRequiredModal, type UpgradePlan } from "./UpgradeRequiredModal";
 import "./pro-locked.css";
+
+/**
+ * The plan tier required by the CURRENT page, provided once per route by
+ * PremiumGateWrapper (guild-access-guard). In-page lock components fall
+ * back to it, so a MAX-locked page shows MAX wording/chips without every
+ * call site having to pass `plan` manually. Explicit props still win.
+ */
+export const GateTierContext = createContext<UpgradePlan | null>(null);
+
+function useGatePlan(explicit?: UpgradePlan): UpgradePlan {
+  const ctx = useContext(GateTierContext);
+  return explicit ?? ctx ?? "PRO";
+}
 
 interface GoldenDroxBadgeProps {
   /** Required plan — used by the upgrade frame opened on click. */
@@ -21,13 +34,14 @@ interface GoldenDroxBadgeProps {
  * breathes on hover and clicking opens the upgrade frame.
  */
 export function GoldenDroxBadge({
-  plan = "PRO",
+  plan,
   feature,
   tip = "Premium only",
   size = 16,
   className = "",
   onClick,
 }: GoldenDroxBadgeProps) {
+  const tier = useGatePlan(plan);
   const [open, setOpen] = useState(false);
 
   return (
@@ -53,7 +67,7 @@ export function GoldenDroxBadge({
         />
       </button>
       {open && (
-        <UpgradeRequiredModal plan={plan} feature={feature} onClose={() => setOpen(false)} />
+        <UpgradeRequiredModal plan={tier} feature={feature} onClose={() => setOpen(false)} />
       )}
     </>
   );
@@ -76,15 +90,16 @@ interface ProLockedTitleProps {
  */
 export function ProLockedTitle({
   locked,
-  plan = "PRO",
+  plan,
   feature,
   title,
 }: ProLockedTitleProps) {
+  const tier = useGatePlan(plan);
   if (!locked) return <>{title}</>;
   return (
     <span className="inline-flex items-center gap-2 align-middle" data-pro-locked="true">
       <span>{title}</span>
-      <GoldenDroxBadge plan={plan} feature={feature} size={13} />
+      <GoldenDroxBadge plan={tier} feature={feature} size={13} />
     </span>
   );
 }
@@ -112,17 +127,18 @@ interface ProLockedAreaProps {
  */
 export function ProLockedArea({
   locked,
-  plan = "PRO",
+  plan,
   feature,
   children,
   className = "",
   style,
 }: ProLockedAreaProps) {
+  const tier = useGatePlan(plan);
   if (!locked) return <>{children}</>;
   return (
     <div className={`relative ${className}`} style={style} data-pro-locked="true">
       <GoldenDroxBadge
-        plan={plan}
+        plan={tier}
         feature={feature}
         className="pro-locked-badge-corner"
       />
@@ -145,23 +161,23 @@ interface ProLockedControlProps {
 
 /**
  * Inline variant for single controls (switches, pickers) inside a
- * SettingRow: the control freezes in place and the golden butterfly sits
- * right next to it (flex direction follows the page dir automatically).
+ * SettingRow: the control freezes in place WITHOUT any inline icon —
+ * the golden butterfly belongs next to the section title (ProLockedTitle)
+ * or in the area corner (ProLockedArea), never squeezed between the
+ * control and its frame. The gate tier is still exposed through
+ * GateTierContext so the enclosing title/area badge shows the right plan.
  */
 export function ProLockedControl({
   locked,
-  plan = "PRO",
-  feature,
   children,
-  className = "gap-2",
+  className = "",
 }: ProLockedControlProps) {
   if (!locked) return <>{children}</>;
   return (
-    <div className={`flex items-center ${className}`} data-pro-locked="true">
+    <div className={className} data-pro-locked="true">
       <div className="pro-locked-content" aria-disabled="true">
         {children}
       </div>
-      <GoldenDroxBadge plan={plan} feature={feature} />
     </div>
   );
 }

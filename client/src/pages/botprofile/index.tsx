@@ -39,10 +39,12 @@ export default function BotProfile() {
     [initialName],
   );
   const { dirty, commit } = useDirtyState(form, initialForm);
+  // Accept every MAX billing variant (max / max_monthly / max_yearly) —
+  // checking max_monthly only wrongly locked Max-yearly guilds.
   const isMaxSub =
     !!subscription &&
     subscription.status === "active" &&
-    subscription.plan === "max_monthly";
+    ["max", "max_monthly", "max_yearly"].includes(String(subscription.plan));
   // MAX gate overlaid by the admin premium-gates override: when the global
   // admin frees the page, it opens for everyone (server enforces the same).
   const { locked: botprofileLocked } = useGate("botprofile", "botprofile.page", !isMaxSub);

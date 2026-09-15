@@ -1,3 +1,4 @@
+import type { ComponentsV2Message } from "@shared/config/components-v2";
 // ─── Rule types ─────────────────────────────────────────────────────────
 export interface LineRule {
   id: string;
@@ -10,6 +11,7 @@ export interface LineRule {
   embedDescription: string;
   embedColor: string;
   isComponentsV2: boolean;
+  componentsV2?: ComponentsV2Message;
   triggerType: "all" | "keyword" | "counter";
   keywords: string[];
   counterLimit: number;
@@ -41,6 +43,7 @@ export interface ReplyRule {
   embedDescription: string;
   embedColor: string;
   isComponentsV2: boolean;
+  componentsV2?: ComponentsV2Message;
   keywords: string[];
   deleteTrigger: boolean;
   ignoredRoles: string[];

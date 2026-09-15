@@ -17,7 +17,24 @@ const {
 } = require('discord.js');
 
 const { getRepos } = require('../services/db');
+const { buildComponentsV2Payload } = require('./components-v2-renderer');
 const IMAGE_DIR    = path.join(global.PROJECT_ROOT || path.join(__dirname, '..', '..'), 'uploads', 'welcome');
+
+/**
+ * Build a Discord send-payload from a stored Components V2 tree.
+ * Legacy `[user]` / `[server]` bracket placeholders are substituted at the
+ * tree level; `{key}` placeholders go through the renderer's vars.
+ */
+function v2Payload(tree, member, vars = {}) {
+    let message = tree;
+    if (member) {
+        const json = JSON.stringify(tree)
+            .replace(/\[user\]/g, `<@${member.user.id}>`)
+            .replace(/\[server\]/g, member.guild.name);
+        message = JSON.parse(json);
+    }
+    return buildComponentsV2Payload(message, vars);
+}
 
 // Ensure directories exist
 if (!fs.existsSync(IMAGE_DIR)) fs.mkdirSync(IMAGE_DIR, { recursive: true });
@@ -240,7 +257,14 @@ async function handleMemberAdd(member) {
                     const welcomeTitle = sub(cfg.welcomeMsg.embedTitle, member);
                     const welcomeDesc  = sub(cfg.welcomeMsg.embedDescription, member);
 
-                    if (cfg.welcomeMsg.isComponentsV2 === false) {
+                    if (cfg.welcomeMsg.componentsV2) {
+                    Object.assign(payload, v2Payload(cfg.welcomeMsg.componentsV2, member, {
+                        user: `<@${member.user.id}>`,
+                        tag: member.user.tag,
+                        server: member.guild.name,
+                        count: member.guild.memberCount.toString(),
+                    }));
+                } else if (cfg.welcomeMsg.isComponentsV2 === false) {
                         payload.embeds = [{
                             title: welcomeTitle,
                             description: welcomeDesc,
@@ -301,7 +325,14 @@ async function handleMemberRemove(member) {
             const goodbyeTitle = sub(cfg.goodbyeMsg.embedTitle, member);
             const goodbyeDesc  = sub(cfg.goodbyeMsg.embedDescription, member);
 
-            if (cfg.goodbyeMsg.isComponentsV2 === false) {
+            if (cfg.goodbyeMsg.componentsV2) {
+                Object.assign(payload, v2Payload(cfg.goodbyeMsg.componentsV2, member, {
+                    user: `<@${member.user.id}>`,
+                    tag: member.user.tag,
+                    server: member.guild.name,
+                    count: member.guild.memberCount.toString(),
+                }));
+            } else if (cfg.goodbyeMsg.isComponentsV2 === false) {
                 payload.embeds = [{
                     title: goodbyeTitle,
                     description: goodbyeDesc,
@@ -348,7 +379,15 @@ async function handleBoost(oldMember, newMember) {
             const boostDesc   = subBoost(bm.embedDescription, newMember);
             const thumbUrl    = bm.embedThumbnail || newMember.user.displayAvatarURL({ size: 128 });
 
-            if (bm.isComponentsV2 === false) {
+            if (bm.componentsV2) {
+                Object.assign(payload, v2Payload(bm.componentsV2, newMember, {
+                    user: `<@${newMember.user.id}>`,
+                    tag: newMember.user.tag,
+                    server: newMember.guild.name,
+                    count: newMember.guild.memberCount.toString(),
+                    boosts: (newMember.guild.premiumSubscriptionCount || 0).toString(),
+                }));
+            } else if (bm.isComponentsV2 === false) {
                 payload.embeds = [{
                     title: boostTitle,
                     description: boostDesc,

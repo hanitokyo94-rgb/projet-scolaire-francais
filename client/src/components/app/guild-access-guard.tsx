@@ -7,6 +7,7 @@ import { usePremiumGates, type EffectiveGates } from "@/hooks/use-premium-gates"
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { GATE_PAGES } from "@/lib/premium-gates-types";
 import { openUpgradeGate } from "@/components/dashboard/UpgradeGateOverlay";
+import { GateTierContext } from "@/components/dashboard/ProLocked";
 
 export function isGuildConfirmed(guildId: string): boolean {
   try {
@@ -139,7 +140,14 @@ function PremiumGateWrapper({
     // page content (which would otherwise render fully unlocked for a frame).
     return <PageLoadingFallback />;
   }
-  return <Component />;
+  // Provide the page's gate tier so every in-page lock component (butterfly
+  // badges, upgrade modals) shows the RIGHT plan (MAX vs PRO) without each
+  // call site having to thread it through.
+  return (
+    <GateTierContext.Provider value={mode === "max" ? "MAX" : "PRO"}>
+      <Component />
+    </GateTierContext.Provider>
+  );
 }
 
 export function GuildAccessGuard({

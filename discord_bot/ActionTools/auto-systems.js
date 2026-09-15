@@ -3,6 +3,7 @@
 const { ContainerBuilder, TextDisplayBuilder, ThumbnailBuilder, SeparatorBuilder, MessageFlags, ChannelType } = require('discord.js');
 const { getRepos } = require('../services/db');
 const { mergeAutoSystemsConfig } = require('../../shared/config/auto-systems-defaults');
+const { buildComponentsV2Payload } = require('./components-v2-renderer');
 
 // Caches for guild configs and volatile message counters
 const configCache = new Map();
@@ -43,7 +44,21 @@ async function sendAutoLine(channel, rule) {
     const payload = {};
 
     if (rule.type === 'embed') {
-      if (rule.embedTitle || rule.embedDescription || rule.imageUrl) {
+      if (rule.componentsV2) {
+        // Stored Components V2 tree authored in the dashboard — placeholders
+        // resolved against the triggering message.
+        const vars = {
+          user: `<@${message.author.id}>`,
+          username: message.author.username,
+          server: message.guild?.name || '',
+          guild: message.guild?.name || '',
+          channel: `<#${message.channel.id}>`,
+          date: new Date().toLocaleDateString(),
+          time: new Date().toLocaleTimeString(),
+          id: message.author.id,
+        };
+        Object.assign(payload, buildComponentsV2Payload(rule.componentsV2, vars));
+      } else if (rule.embedTitle || rule.embedDescription || rule.imageUrl) {
         const colorInt = rule.embedColor ? parseInt(rule.embedColor.replace('#', ''), 16) : 0x5865F2;
         const isV2 = rule.isComponentsV2 !== false;
 
@@ -123,7 +138,18 @@ async function sendAutoReply(message, rule) {
       const title = resolvePlaceholders(rule.embedTitle, message);
       const desc = resolvePlaceholders(rule.embedDescription, message);
 
-      if (title || desc || rule.imageUrl) {
+      if (rule.componentsV2) {
+        Object.assign(payload, buildComponentsV2Payload(rule.componentsV2, {
+          user: `<@${message.author.id}>`,
+          username: message.author.username,
+          server: message.guild?.name || '',
+          guild: message.guild?.name || '',
+          channel: `<#${message.channel.id}>`,
+          date: new Date().toLocaleDateString(),
+          time: new Date().toLocaleTimeString(),
+          id: message.author.id,
+        }));
+      } else if (title || desc || rule.imageUrl) {
         const colorInt = rule.embedColor ? parseInt(rule.embedColor.replace('#', ''), 16) : 0x5865F2;
         const isV2 = rule.isComponentsV2 !== false;
 
