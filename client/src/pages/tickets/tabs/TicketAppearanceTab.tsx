@@ -9,6 +9,7 @@ import { ImageUploader } from "@/components/ui/image-uploader";
 import { Plus, ChevronDown } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { Clock, ImageIcon, Layout, PowerOff, Type } from "@/components/ui/glass-icons";
+import { TimePicker } from "@/components/date-time";
 export function TicketAppearanceTab() {
   const { isDark, colors } = useAppTheme();
   const { config, setConfig, isAr, guildId, updateEmbed } = useTicketConfig();
@@ -588,14 +589,12 @@ export function TicketAppearanceTab() {
                             <Label className="text-[9px]" style={subColor}>
                               {isAr ? "من" : "From"}
                             </Label>{" "}
-                            <Input
-                              type="time"
+                            <TimePicker
                               value={dayData.start || "09:00"}
-                              onChange={(e) =>
-                                updateDay("start", e.target.value)
+                              onChange={(v) =>
+                                updateDay("start", v)
                               }
-                              className={inputClass + " h-8 text-xs"}
-                              data-testid={`input-start-${key}`}
+                              testId={`input-start-${key}`}
                             />{" "}
                           </div>{" "}
                           <div className="flex-1 space-y-1">
@@ -603,12 +602,10 @@ export function TicketAppearanceTab() {
                             <Label className="text-[9px]" style={subColor}>
                               {isAr ? "إلى" : "To"}
                             </Label>{" "}
-                            <Input
-                              type="time"
+                            <TimePicker
                               value={dayData.end || "22:00"}
-                              onChange={(e) => updateDay("end", e.target.value)}
-                              className={inputClass + " h-8 text-xs"}
-                              data-testid={`input-end-${key}`}
+                              onChange={(v) => updateDay("end", v)}
+                              testId={`input-end-${key}`}
                             />{" "}
                           </div>{" "}
                         </div>

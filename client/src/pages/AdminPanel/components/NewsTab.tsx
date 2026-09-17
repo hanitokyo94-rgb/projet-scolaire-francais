@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch, authHeaders } from "../hooks/core";
+import { DateTimePicker } from "@/components/date-time";
 
 /* ───────────────────────────── types ───────────────────────────── */
 
@@ -347,12 +348,10 @@ function NewsSection() {
 
               <div>
                 <FieldLabel>مدة العرض (فارغ = دائم)</FieldLabel>
-                <input
-                  type="datetime-local"
+                <DateTimePicker
                   value={toLocalInput(draft.expiresAt)}
-                  onChange={(e) => setDraft((d) => ({ ...d, expiresAt: e.target.value }))}
-                  className="w-full min-h-[44px] rounded-xl px-3 py-2.5 text-sm bg-[var(--ap-active-bg)] border border-[var(--ap-border)] text-[var(--ap-text)] outline-none focus:border-[var(--ap-active-border)] transition-all"
-                  style={{ colorScheme: "light dark" }}
+                  onChange={(v) => setDraft((d) => ({ ...d, expiresAt: v }))}
+                  placeholder="دائم — بدون انتهاء"
                 />
               </div>
             </div>
@@ -689,12 +688,10 @@ function BannersSection() {
 
               <div>
                 <FieldLabel>مدة العرض (فارغ = دائم)</FieldLabel>
-                <input
-                  type="datetime-local"
+                <DateTimePicker
                   value={toLocalInput(draft.expiresAt)}
-                  onChange={(e) => setDraft((d) => ({ ...d, expiresAt: e.target.value }))}
-                  className="w-full min-h-[44px] rounded-xl px-3 py-2.5 text-sm bg-[var(--ap-active-bg)] border border-[var(--ap-border)] text-[var(--ap-text)] outline-none focus:border-[var(--ap-active-border)] transition-all"
-                  style={{ colorScheme: "light dark" }}
+                  onChange={(v) => setDraft((d) => ({ ...d, expiresAt: v }))}
+                  placeholder="دائم — بدون انتهاء"
                 />
               </div>
             </div>

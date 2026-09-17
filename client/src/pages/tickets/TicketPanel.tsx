@@ -16,6 +16,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { EmbedEditor } from "@/components/embed-editor/EmbedEditor";
+import { TimePicker } from "@/components/date-time";
 import {
   ticketEmbedToEmbed,
   applyEmbedToTicketEmbed,
@@ -606,11 +607,11 @@ export default function TicketPanel({
                                     <div className="flex items-center gap-2">
                                       <div className="flex-1 space-y-1">
                                         <Label className="text-[9px]" style={subColor}>{isAr ? "من" : "From"}</Label>
-                                        <Input type="time" value={dayData.start || "09:00"} onChange={(e) => updateDay("start", e.target.value)} className={inputClass + " h-8 text-xs"} data-testid={`input-start-${key}`} />
+                                        <TimePicker value={dayData.start || "09:00"} onChange={(v) => updateDay("start", v)} testId={`input-start-${key}`} />
                                       </div>
                                       <div className="flex-1 space-y-1">
                                         <Label className="text-[9px]" style={subColor}>{isAr ? "إلى" : "To"}</Label>
-                                        <Input type="time" value={dayData.end || "22:00"} onChange={(e) => updateDay("end", e.target.value)} className={inputClass + " h-8 text-xs"} data-testid={`input-end-${key}`} />
+                                        <TimePicker value={dayData.end || "22:00"} onChange={(v) => updateDay("end", v)} testId={`input-end-${key}`} />
                                       </div>
                                     </div>
                                   )}

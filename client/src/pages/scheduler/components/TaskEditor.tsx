@@ -10,6 +10,7 @@ import type { AppColors } from "@/lib/use-app-theme";
 import type { Task, Schedule, Kind, Preset } from "../types";
 import { COMMON_ACTIONS } from "../constants";
 import { useTranslation } from "@/hooks/use-translation";
+import { TimePicker } from "@/components/date-time";
 export function TaskEditor({
   task,
   channels,
@@ -199,11 +200,9 @@ export function TaskEditor({
                 <div>
                   {" "}
                   <label className={labelCls}>{t("time")}</label>{" "}
-                  <Inp
-                    type="time"
+                  <TimePicker
                     value={taskObj.schedule.time || "21:00"}
-                    style={inpStyle}
-                    onChange={(e: any) => updSched({ time: e.target.value })}
+                    onChange={(v) => updSched({ time: v })}
                   />{" "}
                 </div>{" "}
                 {preset === "weekly" && (

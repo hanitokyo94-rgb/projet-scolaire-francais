@@ -12,6 +12,7 @@ import { SectionCard, SettingRow } from "@/components/dashboard";
 import { Collapsible, FieldLabel } from "../primitives";
 import { ticketEmbedToEmbed, applyEmbedToTicketEmbed, DAYS, type TicketEmbed } from "../../constants";
 import type { StepProps } from "./types";
+import { TimePicker } from "@/components/date-time";
 
 type TicketTemplate = {
   id: string;
@@ -272,11 +273,11 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
                     <div className="flex items-center gap-2">
                       <div className="flex-1 space-y-1">
                         <FieldLabel>{_("من", "From")}</FieldLabel>
-                        <Input type="time" value={dayData.start || "09:00"} disabled={readOnly} onChange={(e) => updateDay("start", e.target.value)} className={inputClass + " h-8 text-xs"} />
+                        <TimePicker value={dayData.start || "09:00"} disabled={readOnly} onChange={(v) => updateDay("start", v)} />
                       </div>
                       <div className="flex-1 space-y-1">
                         <FieldLabel>{_("إلى", "To")}</FieldLabel>
-                        <Input type="time" value={dayData.end || "22:00"} disabled={readOnly} onChange={(e) => updateDay("end", e.target.value)} className={inputClass + " h-8 text-xs"} />
+                        <TimePicker value={dayData.end || "22:00"} disabled={readOnly} onChange={(v) => updateDay("end", v)} />
                       </div>
                     </div>
                   )}

@@ -5,6 +5,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { PageShell, PageHeader, SectionCard, SaveBar } from "@/components/dashboard";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
+import { TimePicker } from "@/components/date-time";
 import { ArrowLeft, Play, Star, Search, Settings } from "lucide-react";
 import { api } from "@/lib/api";
 import { useGuildData } from "@/hooks/useGuildData";
@@ -162,7 +163,7 @@ export default function QuranPage() {
                 </div>
                 <div>
                   <label className="text-[11px] font-medium mb-1.5 block" style={{ color: colors.sub }}>{isAr ? "وقت النشر اليومي" : "Daily post time"}</label>
-                  <input type="time" value={quran.postTime} onChange={(e) => patchQuran({ postTime: e.target.value })} className="w-full h-10 rounded-xl px-3.5 text-sm outline-none border bg-secondary text-foreground" style={{ borderColor: colors.border, colorScheme: "light dark" }} />
+                  <TimePicker value={quran.postTime} onChange={(v) => patchQuran({ postTime: v })} placeholder={isAr ? "اختر الوقت" : "Pick time"} />
                 </div>
               </div>
             )}

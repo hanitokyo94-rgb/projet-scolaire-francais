@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { Save } from "@/components/ui/glass-icons";
+import { DateTimePicker } from "@/components/date-time";
 interface DiscountCodeModalProps {
   editingCode: any;
   setEditingCode: (code: any) => void;
@@ -132,22 +133,19 @@ export function DiscountCodeModal({
               <label className="text-xs text-[var(--ap-muted)] block mb-1">
                 Starts At
               </label>{" "}
-              <input
-                type="datetime-local"
-                className="ap-input w-full text-xs"
+              <DateTimePicker
                 value={
                   editingCode.startsAt
                     ? new Date(editingCode.startsAt).toISOString().slice(0, 16)
                     : ""
                 }
-                onChange={(e) =>
+                onChange={(v) =>
                   setEditingCode({
                     ...editingCode,
-                    startsAt: e.target.value
-                      ? new Date(e.target.value).toISOString()
-                      : null,
+                    startsAt: v ? new Date(v).toISOString() : null,
                   })
                 }
+                placeholder="Not set"
               />{" "}
             </div>{" "}
             <div>
@@ -155,22 +153,19 @@ export function DiscountCodeModal({
               <label className="text-xs text-[var(--ap-muted)] block mb-1">
                 Expires At
               </label>{" "}
-              <input
-                type="datetime-local"
-                className="ap-input w-full text-xs"
+              <DateTimePicker
                 value={
                   editingCode.expiresAt
                     ? new Date(editingCode.expiresAt).toISOString().slice(0, 16)
                     : ""
                 }
-                onChange={(e) =>
+                onChange={(v) =>
                   setEditingCode({
                     ...editingCode,
-                    expiresAt: e.target.value
-                      ? new Date(e.target.value).toISOString()
-                      : null,
+                    expiresAt: v ? new Date(v).toISOString() : null,
                   })
                 }
+                placeholder="Never"
               />{" "}
             </div>{" "}
           </div>{" "}

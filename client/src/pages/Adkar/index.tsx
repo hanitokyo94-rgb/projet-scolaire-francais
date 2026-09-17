@@ -5,6 +5,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { PageShell, PageHeader, SectionCard, SubTabs, SaveBar } from "@/components/dashboard";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
+import { TimePicker } from "@/components/date-time";
 import { Plus, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useGuildData } from "@/hooks/useGuildData";
@@ -184,11 +185,11 @@ export default function AdkarPage() {
               </div>
               <div>
                 <label className="text-[11px] font-medium mb-1.5 block" style={{ color: colors.sub }}>{isAr ? "وقت الصباح" : "Morning time"}</label>
-                <input type="time" value={adkar.morningTime} onChange={(e) => patchAdkar({ morningTime: e.target.value })} className="w-full h-10 rounded-xl px-3.5 text-sm outline-none border bg-secondary text-foreground" style={{ borderColor: colors.border, background: "var(--ap-active-bg)", color: colors.text, colorScheme: "light dark" }} />
+                <TimePicker value={adkar.morningTime} onChange={(v) => patchAdkar({ morningTime: v })} placeholder={isAr ? "اختر الوقت" : "Pick time"} />
               </div>
               <div>
                 <label className="text-[11px] font-medium mb-1.5 block" style={{ color: colors.sub }}>{isAr ? "وقت المساء" : "Evening time"}</label>
-                <input type="time" value={adkar.eveningTime} onChange={(e) => patchAdkar({ eveningTime: e.target.value })} className="w-full h-10 rounded-xl px-3.5 text-sm outline-none border bg-secondary text-foreground" style={{ borderColor: colors.border, background: "var(--ap-active-bg)", color: colors.text, colorScheme: "light dark" }} />
+                <TimePicker value={adkar.eveningTime} onChange={(v) => patchAdkar({ eveningTime: v })} placeholder={isAr ? "اختر الوقت" : "Pick time"} />
               </div>
             </div>
             <div className="flex items-center justify-between">

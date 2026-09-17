@@ -1,5 +1,6 @@
 import React from "react";
 import { Ban, Clock, ShieldCheck } from "@/components/ui/glass-icons";
+import { DateTimePicker } from "@/components/date-time";
 export function UserModModal({
   selectedUser,
   modType,
@@ -94,11 +95,11 @@ export function UserModModal({
                   ))}{" "}
                 </div>{" "}
                 {timeoutDuration === "custom" && (
-                  <input
-                    type="datetime-local"
-                    className="ap-input mt-2 text-xs"
+                  <DateTimePicker
                     value={customExpiry}
-                    onChange={(e) => setCustomExpiry(e.target.value)}
+                    onChange={(v) => setCustomExpiry(v)}
+                    placeholder="Select expiry date & time"
+                    className="mt-2"
                   />
                 )}{" "}
               </div>
