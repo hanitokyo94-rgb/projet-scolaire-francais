@@ -27,7 +27,10 @@ import {
   GLASS_ICON_MAP,
   type NewsFeature,
 } from "@/components/notifications/AnnouncementModal";
-import { Eye, Plus, Trash2 as TrashIcon } from "lucide-react";
+import { renderInlineMarkdown } from "@/components/notifications/NewsMarkdown";
+import { BannerStudioModal } from "./BannerStudioModal";
+import { AdminBanner } from "@/components/ui/AdminBanner";
+import { Eye, Plus, Trash2 as TrashIcon, Sparkles as SparklesIcon, Wand2, Newspaper } from "lucide-react";
 
 /* ───────────────────────────── types ───────────────────────────── */
 
@@ -131,21 +134,19 @@ export function NewsTab() {
   const [mode, setMode] = useState<TabMode>("news");
 
   return (
-    <div className="space-y-5 pb-8" dir="rtl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h3 className="text-2xl font-bold text-[var(--ap-text)] tracking-tight">
-            الأخبار والإعلانات
-          </h3>
-          <p className="text-sm text-[var(--ap-muted)] mt-1">
-            إعلانات SaaS التفاعلية (نوافذ منبثقة وقائمة إشعارات) + لافتات الهيدر.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6 pb-8" dir="rtl">
+      {/* Live 3D Shader Gradient Header Banner */}
+      <AdminBanner
+        title="إدارة ونشر الأخبار والإعلانات"
+        subtitle="نظام إعلانات SaaS الفورية، إشعارات المنصة، واللافتات الترويجية التفاعلية بتقنية Shader Gradient الرسمية."
+        badge="Newsroom v2"
+        badgeIcon={<Newspaper className="w-3.5 h-3.5 text-pink-300" />}
+        initialPreset="sunset"
+        defaultSpeed={0.05}
+      />
 
       {/* Sub-tab toggle */}
-      <div className="inline-flex rounded-xl bg-[var(--ap-active-bg)] border border-[var(--ap-border)] p-1 gap-1">
+      <div className="inline-flex rounded-2xl bg-[var(--ap-active-bg)] border border-[var(--ap-border)] p-1.5 gap-1.5 shadow-sm">
         <SubTabButton active={mode === "news"} onClick={() => setMode("news")}>
           إعلانات الـ SaaS والإشعارات
         </SubTabButton>
@@ -191,6 +192,7 @@ function NewsSection() {
   const [editing, setEditing] = useState<NewsItem | null>(null);
   const [creating, setCreating] = useState(false);
   const [previewItem, setPreviewItem] = useState<NewsItem | null>(null);
+  const [bannerStudioOpen, setBannerStudioOpen] = useState(false);
 
   const emptyDraft: NewsItem = {
     id: "",
@@ -239,6 +241,7 @@ function NewsSection() {
     try {
       const payload = {
         ...draft,
+        active: draft.active !== false,
         expiresAt: draft.expiresAt ? new Date(draft.expiresAt).toISOString() : undefined,
       };
       const id = editing ? editing.id || editing.newsId : null;
@@ -282,6 +285,7 @@ function NewsSection() {
     setCreating(false);
     setDraft({
       ...item,
+      active: item.active !== false,
       deliveryMode: item.deliveryMode || "popup_modal",
       badge: item.badge || "",
       features: Array.isArray(item.features) ? item.features : [],
@@ -408,6 +412,21 @@ function NewsSection() {
               </div>
             </div>
 
+            {/* Active Status Switch */}
+            <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--ap-active-bg)] border border-[var(--ap-border)]">
+              <div>
+                <h5 className="font-bold text-sm text-[var(--ap-text)]">
+                  حالة الإعلان: {draft.active ? "نشط ومفعل" : "معطل (مسودة)"}
+                </h5>
+                <p className="text-xs text-[var(--ap-muted)] mt-0.5">
+                  {draft.active
+                    ? "الإعلان نشط وسيظهر للمستخدمين فور حفظه."
+                    : "الإعلان معطل حالياً ولن يظهر للمستخدمين."}
+                </p>
+              </div>
+              <Toggle on={draft.active} onClick={() => setDraft((d) => ({ ...d, active: !d.active }))} />
+            </div>
+
             {/* Delivery Mode Selector */}
             <div>
               <FieldLabel required>طريقة العرض (Delivery Mode)</FieldLabel>
@@ -492,20 +511,58 @@ function NewsSection() {
                   maxLength={1000}
                   className="w-full min-h-[80px] rounded-xl px-3 py-2.5 text-sm bg-[var(--ap-active-bg)] border border-[var(--ap-border)] text-[var(--ap-text)] placeholder:text-[var(--ap-muted)] outline-none focus:border-[var(--ap-active-border)] transition-all resize-none"
                 />
+                <div className="mt-1.5 flex items-center justify-between text-[11px] text-[var(--ap-muted)]">
+                  <span>يدعم التنسيق الغني (Markdown): **عريض** و *مائل* و - قوائم نقطية و [روابط](url)</span>
+                  <span>{draft.description.length} / 1000</span>
+                </div>
               </div>
 
-              {/* Cover Image */}
-              <div>
-                <FieldLabel>رابط صورة الغلاف (Banner / Artwork)</FieldLabel>
-                <Input
-                  value={draft.imageUrl ?? ""}
-                  onChange={(v) => setDraft((d) => ({ ...d, imageUrl: v }))}
-                  placeholder="https://..."
-                  type="url"
-                />
+              {/* Cover Image & Banner Studio */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <FieldLabel>صورة الغلاف (Banner Artwork)</FieldLabel>
+                  <button
+                    type="button"
+                    onClick={() => setBannerStudioOpen(true)}
+                    className="text-xs font-bold text-blue-400 hover:text-blue-300 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 transition-all cursor-pointer shadow-sm active:scale-95"
+                  >
+                    <Wand2 className="w-3.5 h-3.5 text-blue-400" />
+                    <span>أستوديو توليد البانرات الاحترافي (ElevenLabs Studio)</span>
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Input
+                    value={draft.imageUrl ?? ""}
+                    onChange={(v) => setDraft((d) => ({ ...d, imageUrl: v }))}
+                    placeholder="ضع رابط صورة خارجي أو اضغط على الأستوديو لتوليد بانر فوري..."
+                    type="url"
+                  />
+                  {draft.imageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setDraft((d) => ({ ...d, imageUrl: "" }))}
+                      className="px-3 py-2 text-xs font-bold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl border border-rose-500/20 transition-colors shrink-0 cursor-pointer"
+                      title="مسح صورة الغلاف"
+                    >
+                      مسح
+                    </button>
+                  )}
+                </div>
+
                 {draft.imageUrl && (
-                  <div className="mt-2.5 rounded-2xl overflow-hidden border border-[var(--ap-border)] max-h-[140px] max-w-sm">
+                  <div className="relative mt-2 rounded-2xl overflow-hidden border border-[var(--ap-border)] max-h-[160px] max-w-md shadow-lg group">
                     <img src={draft.imageUrl} alt="preview" className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setBannerStudioOpen(true)}
+                        className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Wand2 className="w-3.5 h-3.5" />
+                        <span>تعديل في الأستوديو</span>
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -689,7 +746,7 @@ function NewsSection() {
 
                     {item.description && (
                       <p className="text-sm text-[var(--ap-muted)] line-clamp-2 leading-relaxed">
-                        {item.description}
+                        {renderInlineMarkdown(item.description)}
                       </p>
                     )}
 
@@ -735,6 +792,17 @@ function NewsSection() {
         open={!!previewItem}
         onOpenChange={(open) => {
           if (!open) setPreviewItem(null);
+        }}
+      />
+
+      {/* ElevenLabs Style Banner Studio Modal */}
+      <BannerStudioModal
+        open={bannerStudioOpen}
+        onOpenChange={setBannerStudioOpen}
+        initialTitle={draft.title || "عنوان الإعلان"}
+        initialBadge={draft.badge || "v2 alpha"}
+        onApply={(imageUrl) => {
+          setDraft((d) => ({ ...d, imageUrl }));
         }}
       />
     </>

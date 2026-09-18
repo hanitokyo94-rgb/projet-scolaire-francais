@@ -2,6 +2,8 @@ import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { useLocation } from 'wouter';
 import { cn } from '@/lib/utils';
 import { BlogHeader, BlogFooter } from './shell';
+import { AdminBanner } from '@/components/ui/AdminBanner';
+import { Sparkles } from 'lucide-react';
 
 /* ────────────────────────────────────────────────────────────────────
    DROX /blog — deliberately plain, Cloudflare-blog style.
@@ -135,12 +137,18 @@ export default function BlogPage() {
     <div dir="rtl" className="min-h-screen bg-background text-foreground">
       <BlogHeader active="blog" />
 
-      {/* ── Content: a quiet list of posts ── */}
-      <main className="mx-auto max-w-3xl px-4 pb-20 pt-14 sm:px-6 md:pt-20">
-        <h1 className="text-4xl font-bold tracking-tight md:text-5xl">المدونة</h1>
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-          تقارير وأدلة في الأتمتة، الذكاء الاصطناعي، وهندسة المجتمعات — نكتبها فرق دروكس ممّن يبنون المنصّة كل يوم.
-        </p>
+      {/* ── Content: a quiet list of posts with ShaderGradient Hero ── */}
+      <main className="mx-auto max-w-3xl px-4 pb-20 pt-10 sm:px-6 md:pt-14">
+        <AdminBanner
+          title="مدونة دروكس الهندسية"
+          subtitle="تقارير وأدلة في الأتمتة، الذكاء الاصطناعي، وهندسة المجتمعات — نكتبها فرق دروكس ممّن يبنون المنصّة كل يوم."
+          badge="Dorx Engineering"
+          badgeIcon={<Sparkles className="w-3.5 h-3.5 text-cyan-300" />}
+          initialPreset="midnight"
+          defaultSpeed={0.05}
+          showControls={false}
+          className="mb-10"
+        />
 
         {/* featured (latest) post */}
         <article className="mt-14">

@@ -1,129 +1,116 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTicketConfig } from "../context/TicketConfigContext";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { ImageUploader } from "@/components/ui/image-uploader";
-import { Plus, ChevronDown } from "lucide-react";
-import { Trash2 } from "@/components/ui/glass-icons";
-import { Clock, ImageIcon, Layout, PowerOff, Type } from "@/components/ui/glass-icons";
+import { ChevronDown } from "lucide-react";
+import { Clock, PowerOff } from "@/components/ui/glass-icons";
 import { TimePicker } from "@/components/date-time";
+import { EmbedEditor } from "@/components/embed-editor/EmbedEditor";
+import type { EmbedData } from "@/components/embed-editor/types";
+import {
+  ticketEmbedToEmbed,
+  applyEmbedToTicketEmbed,
+  defaultTicketConfig,
+} from "../constants";
+
 export function TicketAppearanceTab() {
   const { isDark, colors } = useAppTheme();
-  const { config, setConfig, isAr, guildId, updateEmbed } = useTicketConfig();
+  const { config, setConfig, isAr, guildId } = useTicketConfig();
   const [showSupportHours, setShowSupportHours] = useState(false);
+
   const cardStyle = {
     background: colors.card,
     border: `1px solid ${colors.border}`,
   };
   const subColor = { color: colors.sub };
-  const inputClass = `h-10 rounded-xl text-xs ${isDark ? "bg-black/20 border-white/10" : "bg-background border-background"}`;
+  const inputClass = `h-10 rounded-xl text-xs ${
+    isDark ? "bg-black/20 border-white/10" : "bg-background border-background"
+  }`;
+
+  // ── Unified Message / Embed Sync ──────────────────────────────────────────
+  const firstEmb = config.embeds?.[0] || defaultTicketConfig().embeds[0];
+
+  const embedData = useMemo<EmbedData>(() => {
+    const emb = ticketEmbedToEmbed(firstEmb);
+    // Sync mode with top-level config.type if not explicitly set
+    if (!emb.mode) {
+      if (config.type === "image") emb.mode = "image_only";
+      else if (config.type === "text") emb.mode = "text_only";
+      else if (firstEmb.isComponentsV2 === false) emb.mode = "classic";
+      else emb.mode = "v2";
+    }
+    if (config.content && !emb.content) emb.content = config.content;
+    if (config.imageUrl && !emb.imageUrl) emb.imageUrl = config.imageUrl;
+    return emb;
+  }, [firstEmb, config.type, config.content, config.imageUrl]);
+
+  const handleEmbedChange = (newEmbed: EmbedData) => {
+    const updatedTicketEmb = applyEmbedToTicketEmbed(firstEmb, newEmbed);
+    let nextType = "embed";
+    if (newEmbed.mode === "image_only") nextType = "image";
+    else if (newEmbed.mode === "text_only") nextType = "text";
+    else nextType = "embed";
+
+    setConfig({
+      ...config,
+      type: nextType,
+      content: newEmbed.content || "",
+      imageUrl: newEmbed.imageUrl || "",
+      embeds: [updatedTicketEmb],
+    });
+  };
+
   return (
-    <>
-      {" "}
-      {/* Panel Name */}{" "}
-      <div
-        className="p-6 rounded-2xl space-y-4 transition-all"
-        style={cardStyle}
-      >
-        {" "}
+    <div className="space-y-4">
+      {/* ─── 1. Panel Name ─── */}
+      <div className="p-6 rounded-2xl space-y-4 transition-all" style={cardStyle}>
         <div className={isAr ? "text-right" : "text-left"}>
-          {" "}
           <h3 className="font-medium text-sm">
             {isAr ? "اسم اللوحة" : "Panel Name"}
-          </h3>{" "}
+          </h3>
           <p className="text-xs" style={subColor}>
-            {isAr ? "الاسم الذي يظهر في القائمة" : "Name shown in the list"}
-          </p>{" "}
-        </div>{" "}
+            {isAr ? "الاسم الذي يظهر في قائمة اللوحات" : "Name shown in the list"}
+          </p>
+        </div>
         <Input
-          value={config.name}
+          value={config.name || ""}
           onChange={(e) => setConfig({ ...config, name: e.target.value })}
-          className={`h-12 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
-        />{" "}
-      </div>{" "}
-      {/* Message Type */}{" "}
-      <div
-        className="p-6 rounded-2xl space-y-4 transition-all"
-        style={cardStyle}
-      >
-        {" "}
-        <div className={isAr ? "text-right" : "text-left"}>
-          {" "}
-          <h3 className="font-medium text-sm">
-            {isAr ? "نوع الرسالة" : "Message Type"}
-          </h3>{" "}
-          <p className="text-xs" style={subColor}>
-            {isAr ? "كيف تظهر رسالة اللوحة" : "How the panel message appears"}
-          </p>{" "}
-        </div>{" "}
-        <div className="grid grid-cols-3 gap-3">
-          {" "}
-          {[
-            {
-              id: "embed",
-              icon: <Layout className="w-5 h-5" />,
-              label: "Container V2",
-            },
-            {
-              id: "image",
-              icon: <ImageIcon className="w-5 h-5" />,
-              label: "Image",
-            },
-            { id: "text", icon: <Type className="w-5 h-5" />, label: "Text" },
-          ].map((type) => (
-            <button
-              key={type.id}
-              onClick={() => setConfig({ ...config, type: type.id })}
-              className="h-20 rounded-2xl flex flex-col items-center justify-center gap-2 transition-all text-xs font-semibold"
-              style={
-                config.type === type.id
-                  ? {
-                      border: `1px solid ${isDark ? "rgba(255,255,255,0.3)" : colors.text}`,
-                      background: isDark
-                        ? "rgba(255,255,255,0.08)"
-                        : "rgba(0,0,0,0.06)",
-                      color: colors.text,
-                    }
-                  : {
-                      border: `1px solid ${colors.border}`,
-                      background: isDark
-                        ? "rgba(0,0,0,0.2)"
-                        : "rgba(0,0,0,0.02)",
-                      color: colors.sub,
-                    }
-              }
-            >
-              {" "}
-              {type.icon} {type.label}{" "}
-            </button>
-          ))}{" "}
-        </div>{" "}
-      </div>{" "}
-      {/* Selection Mode */}{" "}
-      <div
-        className="p-6 rounded-2xl space-y-4 transition-all"
-        style={cardStyle}
-      >
-        {" "}
-        <div className="flex items-center justify-between">
-          {" "}
+          className={`h-11 rounded-xl ${
+            isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"
+          }`}
+          placeholder={isAr ? "مثال: لوحة الدعم الفني" : "e.g. Support Ticket Panel"}
+        />
+      </div>
+
+      {/* ─── 2. Selection Mode (Buttons vs Menu) ─── */}
+      <div className="p-5 rounded-2xl space-y-4 transition-all" style={cardStyle}>
+        <div className={`flex items-center justify-between gap-4 ${isAr ? "flex-row-reverse" : ""}`}>
+          <div className={isAr ? "text-right" : "text-left"}>
+            <h3 className="font-medium text-sm">
+              {isAr ? "نمط الاختيار" : "Selection Mode"}
+            </h3>
+            <p className="text-xs" style={subColor}>
+              {isAr
+                ? "طريقة عرض خيارات التذاكر في ديسكورد: أزرار أم قائمة منسدلة"
+                : "How ticket options appear in Discord: buttons or dropdown menu"}
+            </p>
+          </div>
           <div
-            className="flex p-1 rounded-xl h-10"
+            className="flex p-1 rounded-xl h-10 shrink-0"
             style={{
               background: isDark ? "rgba(0,0,0,0.4)" : "rgba(0,0,0,0.06)",
               border: `1px solid ${colors.border}`,
             }}
           >
-            {" "}
             {[
               { id: "button", label: isAr ? "أزرار" : "Buttons" },
               { id: "select", label: isAr ? "قائمة" : "Menu" },
             ].map((m) => (
               <button
                 key={m.id}
+                type="button"
                 onClick={() => setConfig({ ...config, mode: m.id })}
                 className="rounded-lg text-xs font-semibold px-4 h-full transition-all"
                 style={
@@ -132,294 +119,45 @@ export function TicketAppearanceTab() {
                     : { color: colors.sub }
                 }
               >
-                {" "}
-                {m.label}{" "}
+                {m.label}
               </button>
-            ))}{" "}
-          </div>{" "}
-          <div className={isAr ? "text-right" : "text-left"}>
-            {" "}
-            <h3 className="font-medium text-sm">
-              {isAr ? "نمط الاختيار" : "Selection Mode"}
-            </h3>{" "}
-            <p className="text-xs" style={subColor}>
-              {isAr ? "أزرار أو قائمة منسدلة" : "Buttons or dropdown menu"}
-            </p>{" "}
-          </div>{" "}
-        </div>{" "}
-      </div>{" "}
-      {/* Image URL */}{" "}
-      {config.type === "image" && (
-        <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
-          {" "}
-          <h3
-            className={`font-medium text-sm ${isAr ? "text-right" : "text-left"}`}
-          >
-            {isAr ? "رابط الصورة" : "Image URL"}
-          </h3>{" "}
-          <div className="flex gap-2">
-            {" "}
-            <Input
-              value={config.imageUrl || ""}
-              onChange={(e) =>
-                setConfig({ ...config, imageUrl: e.target.value })
-              }
-              className={`h-11 rounded-xl ${isDark ? "bg-black/20 border-white/10" : "bg-white border-black/10"}`}
-            />{" "}
-              <ImageUploader
-                isInline
-                guildId={guildId}
-                value={config.imageUrl || ""}
-              onChange={(url) => setConfig({ ...config, imageUrl: url })}
-              category="tickets"
-              className="h-11 w-11"
-            />{" "}
-          </div>{" "}
-        </div>
-      )}{" "}
-      {/* Text Content */}{" "}
-      {config.type === "text" && (
-        <div className="p-6 rounded-2xl space-y-4" style={cardStyle}>
-          {" "}
-          <h3
-            className={`font-medium text-sm ${isAr ? "text-right" : "text-left"}`}
-          >
-            {isAr ? "محتوى الرسالة" : "Message Content"}
-          </h3>{" "}
-          <textarea
-            value={config.content || ""}
-            onChange={(e) => setConfig({ ...config, content: e.target.value })}
-            className="w-full min-h-[100px] rounded-xl p-4 text-sm focus:outline-none resize-none"
-            style={{
-              background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9",
-              border: `1px solid ${colors.border}`,
-              color: colors.text,
-            }}
-          />{" "}
-        </div>
-      )}{" "}
-      {/* Embeds */}{" "}
-      {config.type === "embed" &&
-        config.embeds.map((emb: any, i: number) => (
-          <div key={i} className="p-6 rounded-2xl space-y-5" style={cardStyle}>
-            {" "}
-            <div className="flex items-center justify-between">
-              {" "}
-              <div>
-                {" "}
-                {i > 0 && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-red-500/60 hover:text-red-500 h-8 w-8"
-                    onClick={() => {
-                      const e = [...config.embeds];
-                      e.splice(i, 1);
-                      setConfig({ ...config, embeds: e });
-                    }}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-                )}{" "}
-              </div>{" "}
-              <span
-                className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? "text-right" : "text-left"}`}
-                style={subColor}
-              >
-                {" "}
-                {isAr ? `كونتينر #${i + 1}` : `Container #${i + 1}`}{" "}
-              </span>{" "}
-            </div>{" "}
-            <div className="grid grid-cols-2 gap-4">
-              {" "}
-              <div className="space-y-2">
-                {" "}
-                <Label className="text-[10px]" style={subColor}>
-                  {isAr ? "العنوان" : "Title"}
-                </Label>{" "}
-                <Input
-                  value={emb.title || ""}
-                  onChange={(e) => updateEmbed(i, "title", e.target.value)}
-                  className={inputClass}
-                />{" "}
-              </div>{" "}
-              <div className="space-y-2">
-                {" "}
-                <Label className="text-[10px]" style={subColor}>
-                  {isAr ? "اللون" : "Color"}
-                </Label>{" "}
-                <div className="flex gap-2">
-                  {" "}
-                  <Input
-                    type="color"
-                    value={emb.color || "#5865f2"}
-                    onChange={(e) => updateEmbed(i, "color", e.target.value)}
-                    className="h-10 w-10 p-1 rounded-lg cursor-pointer"
-                    style={{ border: `1px solid ${colors.border}` }}
-                  />{" "}
-                  <Input
-                    value={emb.color || ""}
-                    onChange={(e) => updateEmbed(i, "color", e.target.value)}
-                    placeholder="#5865f2"
-                    className={inputClass + " flex-1"}
-                  />{" "}
-                </div>{" "}
-              </div>{" "}
-            </div>{" "}
-            <div className="space-y-2">
-              {" "}
-              <Label className="text-[10px]" style={subColor}>
-                {isAr ? "الوصف" : "Description"}
-              </Label>{" "}
-              <textarea
-                value={emb.description || ""}
-                onChange={(e) => updateEmbed(i, "description", e.target.value)}
-                className="w-full min-h-[80px] rounded-xl p-3 text-xs focus:outline-none resize-none"
-                style={{
-                  background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9",
-                  border: `1px solid ${colors.border}`,
-                  color: colors.text,
-                }}
-              />{" "}
-            </div>{" "}
-            {[
-              {
-                label: isAr ? "المؤلف" : "Author",
-                nameField: "author.name",
-                fileField: "author.icon_url",
-              },
-              {
-                label: isAr ? "الفوتر" : "Footer",
-                nameField: "footer.text",
-                fileField: "footer.icon_url",
-              },
-            ].map((row) => (
-              <div key={row.label} className="space-y-2">
-                {" "}
-                <Label className="text-[10px]" style={subColor}>
-                  {row.label}
-                </Label>{" "}
-                <div className="flex gap-2">
-                  {" "}
-                  <Input
-                    value={
-                      (row.nameField.includes("author")
-                        ? emb.author?.name
-                        : emb.footer?.text) || ""
-                    }
-                    onChange={(e) =>
-                      updateEmbed(i, row.nameField, e.target.value)
-                    }
-                    className={inputClass + " flex-1 h-9"}
-                  />{" "}
-                  <ImageUploader
-                    isInline
-                    guildId={guildId}
-                    value={
-                      (row.fileField.includes("author")
-                        ? emb.author?.icon_url
-                        : emb.footer?.icon_url) || ""
-                    }
-                    onChange={(url) => updateEmbed(i, row.fileField, url)}
-                    category="tickets"
-                    className="h-9 w-9"
-                  />{" "}
-                </div>{" "}
-              </div>
-            ))}{" "}
-            <div className="grid grid-cols-2 gap-4">
-              {" "}
-              {[
-                { label: isAr ? "صورة كبيرة" : "Large Image", field: "image" },
-                {
-                  label: isAr ? "صورة مصغرة" : "Thumbnail",
-                  field: "thumbnail",
-                },
-              ].map((img) => (
-                <div key={img.field} className="space-y-2">
-                  {" "}
-                  <Label className="text-[10px]" style={subColor}>
-                    {img.label}
-                  </Label>{" "}
-                  <div className="flex gap-1.5">
-                    {" "}
-                    <Input
-                      value={emb[img.field] || ""}
-                      onChange={(e) =>
-                        updateEmbed(i, img.field, e.target.value)
-                      }
-                      className={inputClass + " flex-1 h-9"}
-                    />{" "}
-                    <ImageUploader
-                      isInline
-                      guildId={guildId}
-                      value={emb[img.field] || ""}
-                      onChange={(url) => updateEmbed(i, img.field, url)}
-                      category="tickets"
-                      className="h-9 w-9"
-                    />{" "}
-                  </div>{" "}
-                </div>
-              ))}{" "}
-            </div>{" "}
+            ))}
           </div>
-        ))}{" "}
-      {config.type === "embed" && config.embeds.length < 3 && (
-        <button
-          onClick={() =>
-            setConfig({
-              ...config,
-              embeds: [
-                ...config.embeds,
-                {
-                  title: "",
-                  description: "",
-                  color: "",
-                  author: { name: "", icon_url: "" },
-                  footer: { text: "", icon_url: "" },
-                  thumbnail: "",
-                  image: "",
-                },
-              ],
-            })
-          }
-          className="w-full h-12 rounded-2xl flex items-center justify-center gap-2 text-sm transition-all"
-          style={{ border: `1px dashed ${colors.border}`, color: colors.sub }}
-        >
-          {" "}
-          <Plus className="w-4 h-4" />{" "}
-          {isAr ? "إضافة Container (أقصى 3)" : "Add Container (Max 3)"}{" "}
-        </button>
-      )}{" "}
-      {/* ─── Panel Disabled ─── */}{" "}
+        </div>
+      </div>
+
+      {/* ─── 3. Unified Message Type & Editor (Select Menu with 4 options + Live Editor) ─── */}
+      <EmbedEditor
+        value={embedData}
+        onChange={handleEmbedChange}
+        config={{ isAr, guildId, maxEmbeds: 1 }}
+      />
+
+      {/* ─── 4. Panel Disabled ─── */}
       <div className="p-5 rounded-2xl transition-all" style={cardStyle}>
-        {" "}
         <div className="flex items-center justify-between">
-          {" "}
           <div className="flex items-center gap-3">
-            {" "}
             <PowerOff
               className="w-4 h-4 shrink-0"
               style={{ color: config.disabled ? "#ef4444" : colors.sub }}
-            />{" "}
+            />
             <div>
-              {" "}
               <p className="text-sm font-medium" style={{ color: colors.text }}>
                 {isAr ? "تعطيل اللوحة" : "Disable Panel"}
-              </p>{" "}
+              </p>
               <p className="text-[10px]" style={subColor}>
                 {isAr
                   ? "منع فتح تذاكر جديدة مؤقتاً"
                   : "Temporarily block new tickets"}
-              </p>{" "}
-            </div>{" "}
-          </div>{" "}
+              </p>
+            </div>
+          </div>
           <Switch
             checked={!!config.disabled}
             onCheckedChange={(v) => setConfig({ ...config, disabled: v })}
             data-testid="switch-panel-disabled"
-          />{" "}
-        </div>{" "}
+          />
+        </div>
         {config.disabled && (
           <div
             className="mt-3 px-3 py-2 rounded-xl text-xs font-medium"
@@ -429,42 +167,37 @@ export function TicketAppearanceTab() {
               border: "1px solid rgba(239,68,68,0.2)",
             }}
           >
-            {" "}
             ⛔{" "}
             {isAr
               ? "اللوحة معطلة — لن يتمكن الأعضاء من فتح تذاكر جديدة."
-              : "Panel is disabled — members cannot open new tickets."}{" "}
+              : "Panel is disabled — members cannot open new tickets."}
           </div>
-        )}{" "}
-      </div>{" "}
-      {/* ─── Support Hours ─── */}{" "}
+        )}
+      </div>
+
+      {/* ─── 5. Support Hours ─── */}
       <div
         className="rounded-2xl overflow-hidden transition-all"
         style={cardStyle}
       >
-        {" "}
         <div
           className="p-5 flex items-center justify-between cursor-pointer"
           onClick={() => setShowSupportHours(!showSupportHours)}
         >
-          {" "}
           <div className="flex items-center gap-3">
-            {" "}
-            <Clock className="w-4 h-4 shrink-0" style={subColor} />{" "}
+            <Clock className="w-4 h-4 shrink-0" style={subColor} />
             <div>
-              {" "}
               <p className="text-sm font-medium" style={{ color: colors.text }}>
                 {isAr ? "ساعات الدعم" : "Support Hours"}
-              </p>{" "}
+              </p>
               <p className="text-[10px]" style={subColor}>
                 {isAr
                   ? "قيّد الأوقات التي يمكن فيها فتح تذاكر"
                   : "Restrict when tickets can be opened"}
-              </p>{" "}
-            </div>{" "}
-          </div>{" "}
+              </p>
+            </div>
+          </div>
           <div className="flex items-center gap-2">
-            {" "}
             <Switch
               checked={!!config.supportHours?.enabled}
               onCheckedChange={(v) =>
@@ -475,28 +208,28 @@ export function TicketAppearanceTab() {
               }
               data-testid="switch-support-hours"
               onClick={(e) => e.stopPropagation()}
-            />{" "}
+            />
             <ChevronDown
               className="w-4 h-4 transition-transform"
               style={{
                 color: colors.sub,
                 transform: showSupportHours ? "rotate(180deg)" : "rotate(0deg)",
               }}
-            />{" "}
-          </div>{" "}
-        </div>{" "}
+            />
+          </div>
+        </div>
+
         {showSupportHours && (
           <div
             className="px-5 pb-5 space-y-4"
             style={{ borderTop: `1px solid ${colors.border}` }}
           >
-            {" "}
-            <div className="h-2" /> {/* Timezone */}{" "}
+            <div className="h-2" />
+            {/* Timezone */}
             <div className="space-y-1.5">
-              {" "}
               <Label className="text-[10px]" style={subColor}>
                 {isAr ? "المنطقة الزمنية" : "Timezone"}
-              </Label>{" "}
+              </Label>
               <Input
                 value={config.supportHours?.timezone || "Asia/Riyadh"}
                 onChange={(e) =>
@@ -511,24 +244,24 @@ export function TicketAppearanceTab() {
                 placeholder="Asia/Riyadh"
                 className={inputClass}
                 data-testid="input-timezone"
-              />{" "}
+              />
               <p className="text-[9px]" style={subColor}>
                 {isAr
                   ? "مثال: Asia/Riyadh أو Europe/London"
                   : "Example: Asia/Riyadh or Europe/London"}
-              </p>{" "}
-            </div>{" "}
-            {/* Days */}{" "}
+              </p>
+            </div>
+
+            {/* Days */}
             {!config.supportHours?.enabled ? (
               <p className="text-xs text-center py-4" style={subColor}>
                 {isAr ? "فعّل ساعات الدعم أولاً" : "Enable support hours first"}
               </p>
             ) : (
               <div className="space-y-2">
-                {" "}
                 <Label className="text-[10px]" style={subColor}>
                   {isAr ? "أيام وأوقات الدعم" : "Days & Hours"}
-                </Label>{" "}
+                </Label>
                 {(
                   [
                     { key: "Sun", ar: "الأحد", en: "Sunday" },
@@ -561,12 +294,12 @@ export function TicketAppearanceTab() {
                         background: isDark
                           ? "rgba(0,0,0,0.15)"
                           : "rgba(0,0,0,0.03)",
-                        border: `1px solid ${dayData.active ? colors.text + "30" : colors.border}`,
+                        border: `1px solid ${
+                          dayData.active ? colors.text + "30" : colors.border
+                        }`,
                       }}
                     >
-                      {" "}
                       <div className="flex items-center justify-between">
-                        {" "}
                         <span
                           className="text-xs font-semibold"
                           style={{
@@ -574,50 +307,45 @@ export function TicketAppearanceTab() {
                           }}
                         >
                           {isAr ? ar : en}
-                        </span>{" "}
+                        </span>
                         <Switch
                           checked={!!dayData.active}
                           onCheckedChange={(v) => updateDay("active", v)}
                           data-testid={`switch-day-${key}`}
-                        />{" "}
-                      </div>{" "}
+                        />
+                      </div>
                       {dayData.active && (
                         <div className="flex items-center gap-2">
-                          {" "}
                           <div className="flex-1 space-y-1">
-                            {" "}
                             <Label className="text-[9px]" style={subColor}>
                               {isAr ? "من" : "From"}
-                            </Label>{" "}
+                            </Label>
                             <TimePicker
                               value={dayData.start || "09:00"}
-                              onChange={(v) =>
-                                updateDay("start", v)
-                              }
+                              onChange={(v) => updateDay("start", v)}
                               testId={`input-start-${key}`}
-                            />{" "}
-                          </div>{" "}
+                            />
+                          </div>
                           <div className="flex-1 space-y-1">
-                            {" "}
                             <Label className="text-[9px]" style={subColor}>
                               {isAr ? "إلى" : "To"}
-                            </Label>{" "}
+                            </Label>
                             <TimePicker
                               value={dayData.end || "22:00"}
                               onChange={(v) => updateDay("end", v)}
                               testId={`input-end-${key}`}
-                            />{" "}
-                          </div>{" "}
+                            />
+                          </div>
                         </div>
-                      )}{" "}
+                      )}
                     </div>
                   );
-                })}{" "}
+                })}
               </div>
-            )}{" "}
+            )}
           </div>
-        )}{" "}
-      </div>{" "}
-    </>
+        )}
+      </div>
+    </div>
   );
 }

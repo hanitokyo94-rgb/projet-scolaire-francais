@@ -19,7 +19,7 @@ const MODES: ModeDef[] = [
   {
     id: "classic",
     icon: <LayoutTemplate className="w-4 h-4" />,
-    labelAr: "Embed عادي",
+    labelAr: "إيمبيد عادي",
     labelEn: "Standard Embed",
     descAr: "رسالة إيمبيد كلاسيكية بالحقول والألوان",
     descEn: "Classic embed with fields & color",
@@ -27,7 +27,7 @@ const MODES: ModeDef[] = [
   {
     id: "v2",
     icon: <Sparkles className="w-4 h-4" />,
-    labelAr: "Component v2",
+    labelAr: "إيمبيد v2 (Component v2)",
     labelEn: "Component v2",
     descAr: "نظام الحاويات والأقسام المتطور",
     descEn: "Modern Container & Sections layout",
@@ -43,7 +43,7 @@ const MODES: ModeDef[] = [
   {
     id: "text_only",
     icon: <MessageSquare className="w-4 h-4" />,
-    labelAr: "رسالة عادية",
+    labelAr: "نص فقط (Plain Text)",
     labelEn: "Plain Message",
     descAr: "نص رسالة طبيعي بدون إطار",
     descEn: "Simple text message without embed",

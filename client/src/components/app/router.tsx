@@ -30,6 +30,7 @@ const AutoSystemsPage = lazy(() => import("@/pages/AutoSystems"));
 const CustomizeMsgPage = lazy(() => import("@/pages/CustomizeMsg"));
 const ApplicationsPage = lazy(() => import("@/pages/Applications"));
 const SuggestionsSettingsPage = lazy(() => import("@/pages/SuggestionsSettings"));
+const GiveawaysPage = lazy(() => import("@/pages/Giveaways"));
 const ColorRolesPage = lazy(() => import("@/pages/ColorRoles"));
 const StreakPage = lazy(() => import("@/pages/Streak"));
 const CommandsPage = lazy(() => import("@/pages/Commands"));
@@ -287,6 +288,10 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/suggestion">
           {" "}
           <GuildProtectedRoute component={SuggestionsSettingsPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/giveaways">
+          {" "}
+          <GuildProtectedRoute component={GiveawaysPage} />{" "}
         </Route>{" "}
         {/* old /settings URL → renamed to /suggestion (Task 60) */}
         <Route path="/dashboard/:guildId/settings">

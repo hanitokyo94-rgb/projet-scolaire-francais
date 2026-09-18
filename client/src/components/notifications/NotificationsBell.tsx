@@ -11,30 +11,39 @@ import {
   Inbox,
   CheckCircle2,
 } from "@/components/ui/glass-icons";
-import { Check, Clock, ExternalLink } from "lucide-react";
+import { Check, Clock, ExternalLink, Sparkles as SparklesIcon } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import {
   type NewsItem,
   getVisitorId,
   markNewsItemAsSeen,
   AnnouncementModal,
+  renderGlassIcon,
 } from "./AnnouncementModal";
+import { renderInlineMarkdown, stripMarkdown } from "./NewsMarkdown";
 
 function formatRelativeTime(dateString?: string): string {
   if (!dateString) return "";
   const date = new Date(dateString);
   const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
+  const diffMs = Math.max(0, now.getTime() - date.getTime());
   const diffMinutes = Math.floor(diffMs / (1000 * 60));
   const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  const diffMonths = Math.floor(diffDays / 30);
+  const diffYears = Math.floor(diffDays / 365);
 
   if (diffMinutes < 1) return "الآن";
   if (diffMinutes < 60) return `منذ ${diffMinutes} دقيقة`;
   if (diffHours < 24) return `منذ ${diffHours} ساعة`;
   if (diffDays === 1) return "أمس";
   if (diffDays < 30) return `منذ ${diffDays} يوم`;
-  return date.toLocaleDateString("ar-EG", { month: "short", day: "numeric" });
+  if (diffMonths === 1) return "منذ شهر";
+  if (diffMonths === 2) return "منذ شهرين";
+  if (diffMonths < 12) return `منذ ${diffMonths} أشهر`;
+  if (diffYears === 1) return "منذ سنة";
+  return `منذ ${diffYears} سنوات`;
 }
 
 export function NotificationsBell() {
@@ -46,12 +55,10 @@ export function NotificationsBell() {
     queryKey: ["/api/news"],
     queryFn: async () => {
       const vid = getVisitorId();
-      const res = await fetch("/api/news", {
+      const res = await api.get("/news", {
         headers: { "x-visitor-id": vid },
-        credentials: "include",
       });
-      if (!res.ok) throw new Error("Failed to fetch news");
-      return res.json();
+      return Array.isArray(res.data) ? res.data : [];
     },
     staleTime: 1000 * 60 * 2, // 2 minutes
     refetchOnWindowFocus: true,
@@ -71,7 +78,6 @@ export function NotificationsBell() {
   const handleMarkAllAsRead = async (e: React.MouseEvent) => {
     e.stopPropagation();
     try {
-      // Mark all in local storage
       newsItems.forEach((item) => {
         const id = item.id || item.newsId;
         if (id) {
@@ -79,18 +85,15 @@ export function NotificationsBell() {
         }
       });
 
-      // Call API
       const vid = getVisitorId();
-      await fetch("/api/news/mark-all-read", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-visitor-id": vid,
-        },
-        credentials: "include",
-      });
+      await api.post(
+        "/news/mark-all-read",
+        {},
+        {
+          headers: { "x-visitor-id": vid },
+        }
+      );
 
-      // Optimistically update React Query cache
       queryClient.setQueryData<NewsItem[]>(["/api/news"], (old) => {
         if (!old) return [];
         return old.map((item) => ({ ...item, isSeen: true }));
@@ -104,7 +107,6 @@ export function NotificationsBell() {
     const id = item.id || item.newsId || "";
     markNewsItemAsSeen(id);
 
-    // Optimistically mark this item as seen
     queryClient.setQueryData<NewsItem[]>(["/api/news"], (old) => {
       if (!old) return [];
       return old.map((i) => ((i.id || i.newsId) === id ? { ...i, isSeen: true } : i));
@@ -120,14 +122,14 @@ export function NotificationsBell() {
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="relative p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/10 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="relative p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/10 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
             aria-label="الإشعارات والتحديثات"
           >
             <Bell size={20} />
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500 ring-2 ring-[#0a0c10]" />
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-red-600 text-[10px] font-black text-white ring-2 ring-[#0c0e15] shadow-[0_0_12px_rgba(239,68,68,0.9)]">
+                <span className="animate-ping absolute inset-0 rounded-full bg-red-500 opacity-75 pointer-events-none" />
+                <span className="relative z-10 leading-none">{unreadCount > 9 ? "+9" : unreadCount}</span>
               </span>
             )}
           </button>
@@ -136,16 +138,16 @@ export function NotificationsBell() {
         <PopoverContent
           align="end"
           sideOffset={8}
-          className="w-[360px] sm:w-[410px] p-0 overflow-hidden border border-white/10 bg-[#0c0e14]/95 backdrop-blur-2xl shadow-2xl rounded-2xl text-zinc-100 z-[90]"
+          className="w-[380px] sm:w-[440px] p-0 overflow-hidden border border-white/10 bg-[#0c0e15]/96 backdrop-blur-3xl shadow-[0_20px_50px_rgba(0,0,0,0.7)] rounded-3xl text-zinc-100 z-[90]"
           style={{ direction: "rtl" }}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/5 bg-white/[0.02]">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-sm text-white">الإشعارات والتحديثات</span>
+          <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 bg-white/[0.02]">
+            <div className="flex items-center gap-2.5">
+              <span className="font-bold text-sm text-white tracking-tight">الإشعارات والتحديثات</span>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded-full">
-                  {unreadCount} جديد
+                <span className="px-2.5 py-0.5 text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/30 rounded-full shadow-sm shadow-red-500/20">
+                  {unreadCount} غير مقروء
                 </span>
               )}
             </div>
@@ -154,28 +156,28 @@ export function NotificationsBell() {
               <button
                 type="button"
                 onClick={handleMarkAllAsRead}
-                className="text-xs text-zinc-400 hover:text-blue-400 flex items-center gap-1 transition-colors py-0.5 px-1.5 rounded hover:bg-white/5"
+                className="text-xs text-zinc-400 hover:text-red-400 flex items-center gap-1.5 transition-colors py-1 px-2.5 rounded-lg hover:bg-white/5 cursor-pointer font-medium"
               >
                 <Check className="w-3.5 h-3.5" />
-                <span>تحديد كمقروء</span>
+                <span>تحديد الكل كمقروء</span>
               </button>
             )}
           </div>
 
-          {/* Feed List */}
-          <div className="max-h-[420px] overflow-y-auto divide-y divide-white/[0.04]">
+          {/* Feed List (ElevenLabs style cards) */}
+          <div className="max-h-[460px] overflow-y-auto divide-y divide-white/[0.05] p-1.5">
             {isLoading ? (
-              <div className="p-8 text-center text-xs text-zinc-400 space-y-2">
-                <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto" />
-                <p>جاري تحميل الإشعارات...</p>
+              <div className="p-10 text-center text-xs text-zinc-400 space-y-3">
+                <div className="w-7 h-7 border-2 border-red-500 border-t-transparent rounded-full animate-spin mx-auto" />
+                <p className="font-medium">جاري مزامنة الإشعارات...</p>
               </div>
             ) : newsItems.length === 0 ? (
-              <div className="p-10 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center mx-auto text-zinc-400">
-                  <Inbox size={26} />
+              <div className="p-12 text-center space-y-3.5">
+                <div className="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center mx-auto text-zinc-400 shadow-inner">
+                  <Inbox size={28} />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-medium text-zinc-300">أنت على اطلاع بكل جديد</p>
+                  <p className="text-sm font-semibold text-zinc-200">أنت على اطلاع بكل جديد</p>
                   <p className="text-xs text-zinc-400">لا توجد إشعارات أو تحديثات جديدة حالياً</p>
                 </div>
               </div>
@@ -188,56 +190,69 @@ export function NotificationsBell() {
                     : false;
                 const isRead = item.isSeen || localSeen;
 
+                // Clean snippet without raw bullet prefixes
+                const lines = (item.description || "")
+                  .split("\n")
+                  .map((l) => l.replace(/^[-*•]\s+/, "").replace(/^#{1,6}\s+/, "").trim())
+                  .filter(Boolean);
+                const snippet = lines.slice(0, 2).join(" ");
+
                 return (
                   <button
                     key={id}
                     type="button"
                     onClick={() => handleItemClick(item)}
-                    className={`w-full text-right p-3.5 flex items-start gap-3 transition-colors hover:bg-white/[0.04] ${
-                      !isRead ? "bg-blue-950/15" : "bg-transparent"
+                    className={`w-full text-right p-3.5 sm:p-4 rounded-2xl transition-all cursor-pointer flex items-start gap-3.5 group hover:bg-white/[0.04] ${
+                      !isRead ? "bg-red-500/[0.06] border border-red-500/15" : "bg-transparent border border-transparent"
                     }`}
                   >
-                    {/* Thumbnail / Glass Icon */}
-                    <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center relative">
+                    {/* Content Details */}
+                    <div className="flex-1 min-w-0 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <h4 className="text-sm font-bold text-zinc-100 group-hover:text-red-300 transition-colors truncate">
+                            {item.title}
+                          </h4>
+                          {item.badge && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/30 shrink-0">
+                              {item.badge}
+                            </span>
+                          )}
+                        </div>
+
+                        {!isRead && (
+                          <span className="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0 ring-4 ring-red-500/20 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+                        )}
+                      </div>
+
+                      {snippet && (
+                        <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">
+                          {renderInlineMarkdown(snippet)}
+                        </p>
+                      )}
+
+                      <div className="flex items-center gap-2 pt-0.5 text-[11px] text-zinc-500 font-medium">
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-zinc-500" />
+                          {formatRelativeTime(item.createdAt)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Side Thumbnail / Artwork (ElevenLabs Style) */}
+                    <div className="w-16 h-16 sm:w-20 sm:h-16 rounded-2xl bg-zinc-950 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center relative shadow-sm group-hover:border-white/20 transition-colors">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
                           alt={item.title}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                           loading="lazy"
                         />
                       ) : (
-                        <Sparkles size={22} />
+                        <div className="w-full h-full bg-gradient-to-br from-indigo-950/60 via-slate-900 to-blue-950/80 flex items-center justify-center text-blue-400">
+                          <Sparkles size={24} />
+                        </div>
                       )}
-                    </div>
-
-                    {/* Content Details */}
-                    <div className="flex-1 min-w-0 space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <h4 className="text-xs sm:text-sm font-semibold text-zinc-100 truncate">
-                          {item.title}
-                        </h4>
-                        {!isRead && (
-                          <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0 ring-2 ring-blue-500/20" />
-                        )}
-                      </div>
-
-                      <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
-
-                      <div className="flex items-center gap-2 pt-0.5 text-[11px] text-zinc-400">
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-zinc-400" />
-                          {formatRelativeTime(item.createdAt)}
-                        </span>
-                        {item.badge && (
-                          <>
-                            <span className="text-zinc-600">•</span>
-                            <span className="text-blue-400 font-medium">{item.badge}</span>
-                          </>
-                        )}
-                      </div>
                     </div>
                   </button>
                 );

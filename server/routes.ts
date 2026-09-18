@@ -215,6 +215,13 @@ export async function registerRoutes(
     registerSuggestionsRoutes(app);
   } catch (err) { console.error("Failed to load suggestions settings routes:", err); }
 
+  // Giveaways system routes
+  try {
+    const { registerGiveawaysRoutes } = await import("./routes/giveaways.routes.js");
+    registerGiveawaysRoutes(app);
+  } catch (err) { console.error("Failed to load giveaways routes:", err); }
+
+
   // Color Roles system routes
   try {
     const { registerColorsRoutes } = await import("./routes/colors.routes.js");

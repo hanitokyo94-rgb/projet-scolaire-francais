@@ -18,7 +18,7 @@ function getNewsViewModel(): Model<INewsView> {
 }
 
 const REDIS_FEED_KEY = "news:feed:active";
-const REDIS_FEED_TTL = 300; // 5 minutes
+const REDIS_FEED_TTL = 60; // 1 minute
 const REDIS_SEEN_PREFIX = "news:user_seen:";
 const REDIS_SEEN_TTL = 86400; // 24 hours
 

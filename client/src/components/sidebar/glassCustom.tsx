@@ -556,4 +556,85 @@ export const CUSTOM_GLASS_ICONS: Record<string, React.ReactNode> = {
       </g>
     </>
   ),
+
+  /* ── giveaway ─ festive 3D gift box with ribbon & bow ── */
+  giveaway: (
+    <>
+      <g fill="none">
+        {/* gift box body (lower section) — glass */}
+        <path
+          d="M4.5 10.5h15v8a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4.5 18.5v-8Z"
+          fill="url(#ncg-giveaway-0)"
+          data-glass="origin"
+        />
+        <path
+          d="M4.5 10.5h15v8a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4.5 18.5v-8Z"
+          fill="url(#ncg-giveaway-0)"
+          data-glass="clone"
+          filter="url(#ncg-giveaway-f)"
+          clipPath="url(#ncg-giveaway-c1)"
+        />
+        <path
+          d="M4.5 10.5h15v8a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4.5 18.5v-8Z"
+          stroke="url(#ncg-giveaway-r)"
+          strokeWidth=".75"
+          data-glass="edge"
+        />
+
+        {/* lid (upper overlapping section) — glass */}
+        <path
+          d="M3.2 7a1.5 1.5 0 0 1 1.5-1.5h14.6A1.5 1.5 0 0 1 20.8 7v3.5H3.2V7Z"
+          fill="url(#ncg-giveaway-0)"
+          data-glass="origin"
+        />
+        <path
+          d="M3.2 7a1.5 1.5 0 0 1 1.5-1.5h14.6A1.5 1.5 0 0 1 20.8 7v3.5H3.2V7Z"
+          fill="url(#ncg-giveaway-0)"
+          data-glass="clone"
+          filter="url(#ncg-giveaway-f)"
+          clipPath="url(#ncg-giveaway-c2)"
+        />
+        <path
+          d="M3.2 7a1.5 1.5 0 0 1 1.5-1.5h14.6A1.5 1.5 0 0 1 20.8 7v3.5H3.2V7Z"
+          stroke="url(#ncg-giveaway-r)"
+          strokeWidth=".75"
+          data-glass="edge"
+        />
+
+        {/* vertical ribbon down the center — dark anchor */}
+        <path
+          d="M10.8 5.5h2.4V21h-2.4V5.5Z"
+          fill="url(#ncg-giveaway-1)"
+        />
+
+        {/* top bow loops and knot — dark anchor */}
+        <path
+          d="M12 5.5c-1.8-2-5.5-2.8-5.5-.8 0 1.8 3.5 1.6 5.5.8Zm0 0c1.8-2 5.5-2.8 5.5-.8 0 1.8-3.5 1.6-5.5.8Z"
+          fill="url(#ncg-giveaway-1)"
+        />
+        <circle cx="12" cy="5.5" r="1.2" fill="url(#ncg-giveaway-1)" />
+
+        {/* sparkle star at top right — crisp white glass accent */}
+        <path
+          d="M19.5 2.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z"
+          fill="url(#ncg-giveaway-r)"
+          opacity=".9"
+        />
+
+        <defs>
+          {GLASS_BODY_0("ncg-giveaway-0", 5.5, 21)}
+          {DARK_ANCHOR("ncg-giveaway-1", 2, 21)}
+          {RIM("ncg-giveaway-r", 2.5, 12)}
+          {BLUR_FILTER("ncg-giveaway-f")}
+          <clipPath id="ncg-giveaway-c1">
+            <path d="M4.5 10.5h15v8a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4.5 18.5v-8Z" />
+          </clipPath>
+          <clipPath id="ncg-giveaway-c2">
+            <path d="M3.2 7a1.5 1.5 0 0 1 1.5-1.5h14.6A1.5 1.5 0 0 1 20.8 7v3.5H3.2V7Z" />
+          </clipPath>
+        </defs>
+      </g>
+    </>
+  ),
 };
+

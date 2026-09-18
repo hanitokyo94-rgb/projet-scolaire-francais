@@ -12,7 +12,18 @@ export type { INewsFeature, INewsItem };
  * 2. `x-visitor-id` header or `visitorId` query/body for guest visitors.
  * 3. Session ID as fallback.
  */
-function resolveUserId(req: any): string | null {
+async function resolveUserIdAsync(req: any): Promise<string | null> {
+  const authHeader = req.headers.authorization;
+  if (authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
+    try {
+      const { getSessionUser } = await import("../lib/auth.js");
+      const token = authHeader.split(" ")[1];
+      const user = await getSessionUser(token);
+      if (user?.discordId) return String(user.discordId);
+      if (user?.id) return String(user.id);
+    } catch {}
+  }
+
   if (req.user?.id) return String(req.user.id);
   if (req.user?.discordId) return String(req.user.discordId);
 
@@ -38,7 +49,7 @@ export function registerNewsRoutes(app: Express): void {
   app.get("/api/news", async (req: Request, res: Response) => {
     try {
       const activeItems = await mongoNewsRepo.getActiveNews();
-      const userId = resolveUserId(req);
+      const userId = await resolveUserIdAsync(req);
       const seenSet = userId ? await mongoNewsRepo.getUserSeenIds(userId) : new Set<string>();
 
       const enriched = activeItems.map((item: any) => {
@@ -60,7 +71,7 @@ export function registerNewsRoutes(app: Express): void {
   app.post("/api/news/:id/view", async (req: Request, res: Response) => {
     try {
       const newsId = req.params.id;
-      const userId = resolveUserId(req);
+      const userId = await resolveUserIdAsync(req);
 
       if (!userId || !newsId) {
         return res.status(400).json({ error: "Missing user identifier or newsId" });
@@ -76,7 +87,7 @@ export function registerNewsRoutes(app: Express): void {
   // ── POST /api/news/mark-all-read — Mark all active news as seen ────────────
   app.post("/api/news/mark-all-read", async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req);
+      const userId = await resolveUserIdAsync(req);
       if (!userId) {
         return res.status(400).json({ error: "Missing user identifier" });
       }

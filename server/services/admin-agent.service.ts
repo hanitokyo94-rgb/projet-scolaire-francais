@@ -31,6 +31,7 @@ import {
   canvaExportDesign,
 } from "./canva.service.js";
 import { mongoNewsRepo } from "../db/mongo/repos/mongo-news.repo.js";
+import { generateGradientBannerSvg } from "../lib/gradient-banner-generator.js";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -59,6 +60,7 @@ const SYSTEM_PROMPT = `أنت "وكيل دروكس الإداري" — وكيل 
 - المدونة العامة /blog: list_blog_posts، add_blog_post (مقال كامل بمحتوى وغلاف وخلفية — لكل مقال صفحة قراءة خاصة /blog/<slug>)، get_blog_post، update_blog_post، delete_blog_post، وأدوات التجميل add_blog_* (إحصائيات، أسئلة، تنبيه، كروت، خطوات، صورة داخل المقال، رسم بياني، رسم SVG).
 - مستندات الدليل /docs: list_doc_articles, add_doc_article, update_doc_article, delete_doc_article.
 - توليد الصور: generate_image — توليد صورة حقيقية (بنر للمقال، خلفية، أو صورة توضيحية/شرح).
+- توليد البانرات الشفقية: generate_gradient_banner — توليد بنر شفقي أو غلاف احترافي فوري بتدرجات عصرية (Shader Gradient) بمظهر ElevenLabs بدون الحاجة لمزود خارجي، لاستخدامه كغلاف مقال مدونة (image)، خلفية مقال (background)، أو إعلان في المنصة (News imageUrl). استخدمه عندما يطلب المدير كتابة مقال أو إعلان مع بنر شفقي أو متدرج!
 - إعلانات المنصة (News): list_news (جميع الإعلانات بما فيها المعطّلة)، create_news (أنشئ إعلاناً جديداً بعنوان ووصف وطريقة توصيل)، update_news (عدّل إعلاناً موجوداً بمعرّفه newsId)، delete_news (احذف إعلاناً)، get_news_analytics (إحصائيات مشاهدات إعلان معين). الإعلانات تظهر للمستخدمين كموديال لمرة واحدة عند الدخول، وتُحفظ في نافذة الإشعارات.
 - المستخدمون المسجلون في المنصة: list_users (قراءة فقط).
 
@@ -560,6 +562,50 @@ const TOOLS: ToolDef[] = [
         required: ["prompt"],
       },
     },
+  },
+  {
+    type: "function",
+    function: {
+      name: "generate_gradient_banner",
+      description: "ولّد بنر شفقي أو غلاف احترافي فوري بتدرجات عصرية (Shader Gradient) بمظهر ElevenLabs بدون الحاجة لمزودات خارجية، لاستخدامه كغلاف مقال مدونة (image)، خلفية مقال (background)، أو إعلان في المنصة (News imageUrl).",
+      parameters: {
+        type: "object",
+        properties: {
+          title: { type: "string", description: "العنوان الرئيسي المكتوب على البانر (مثلاً عنوان المقال أو الإعلان)" },
+          badge: { type: "string", description: "شارة النسخة أو التصنيف مثل v2 alpha أو حصري أو جديد" },
+          brand: { type: "string", description: "اسم العلامة أو التصنيف العلوي مثل Dorx Creative" },
+          theme: {
+            type: "string",
+            enum: ["sunset", "emerald", "cosmic", "midnight", "crimson", "cyber", "aurora", "obsidian"],
+            description: "نمط الألوان (sunset للغروب البرتقالي/البنفسجي، emerald للأخضر الزمردي، cosmic للأرجواني الكوني، midnight للأزرق الملكي، aurora للشفق الأخضر، obsidian للأسود الفاخر)"
+          },
+          colors: {
+            type: "array",
+            items: { type: "string" },
+            description: "ألوان مخصصة (مصفوفة من 2 إلى 4 ألوان هيكس مثل [\"#ea580c\", \"#f43f5e\", \"#9333ea\", \"#3b82f6\"])"
+          },
+          emblem: {
+            type: "string",
+            enum: ["sparkles", "voice", "rocket", "flame", "zap", "bot", "crown", "shield", "star", "news", "blog"],
+            description: "أيقونة مرافقة للعلامة"
+          },
+          mode: {
+            type: "string",
+            enum: ["cover", "background"],
+            description: "cover = بنر كامل بنصوص وشارة (لغلاف المقال أو الإعلان)، background = تدرج هادئ بدون نصوص (لخلفية صفحة القراءة)"
+          },
+          useForBlogId: {
+            type: "string",
+            description: "معرف مقال المدونة id أو slug إذا أردت تطبيق البانر كغلاف للمقال مباشرة وتحديثه تلقائياً"
+          },
+          useForNewsId: {
+            type: "string",
+            description: "معرف الإعلان newsId إذا أردت تطبيق البانر على الإعلان مباشرة وتحديثه تلقائياً"
+          }
+        },
+        required: ["title"]
+      }
+    }
   },
   /* ── Canva connector (user agent, personal designs) ──────────────────── */
   {
@@ -2301,8 +2347,23 @@ async function callImageModel(
     const item = json?.data?.[0] ?? {};
     if (item.url) return { imageUrl: String(item.url) };
     if (item.b64_json) {
-      fs.mkdirSync(GENERATED_IMAGES_DIR, { recursive: true });
       const fileName = `img-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.png`;
+      const key = `generated-images/${fileName}`;
+      const isS3Configured = !!(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY && process.env.S3_SECRET_KEY);
+      if (isS3Configured) {
+        try {
+          const { getObjectStorage } = await import("../lib/object-storage.js");
+          const storage = getObjectStorage();
+          await storage.put(key, Buffer.from(item.b64_json, "base64"), "image/png");
+          if (process.env.S3_PUBLIC_URL) {
+            return { imageUrl: `${process.env.S3_PUBLIC_URL.replace(/\/$/, "")}/${key}` };
+          }
+          return { imageUrl: await storage.presignGet(key, 604800) };
+        } catch (err: any) {
+          console.warn("[callImageModel] R2 upload failed, falling back to local:", err?.message);
+        }
+      }
+      fs.mkdirSync(GENERATED_IMAGES_DIR, { recursive: true });
       fs.writeFileSync(path.join(GENERATED_IMAGES_DIR, fileName), Buffer.from(item.b64_json, "base64"));
       return { imageUrl: `/api/generated-images/${fileName}` };
     }
@@ -2653,6 +2714,27 @@ async function runTool(fnName: string, args: any, ctx?: { discordId?: string }):
       return siteContentService.deleteDocArticle(String(args.slug));
     case "generate_image":
       return generateImage(args);
+    case "generate_gradient_banner": {
+      const banner = await generateGradientBannerSvg(args);
+      let updatedBlog: any = null;
+      let updatedNews: any = null;
+
+      if (args.useForBlogId) {
+        const field = args.mode === "background" ? { background: banner.imageUrl } : { image: banner.imageUrl };
+        updatedBlog = await siteContentService.updateBlogPost(String(args.useForBlogId), field).catch(() => null);
+      }
+
+      if (args.useForNewsId) {
+        updatedNews = await mongoNewsRepo.update(String(args.useForNewsId), { imageUrl: banner.imageUrl }).catch(() => null);
+      }
+
+      return {
+        success: true,
+        imageUrl: banner.imageUrl,
+        appliedToBlog: Boolean(updatedBlog),
+        appliedToNews: Boolean(updatedNews),
+      };
+    }
     /* ── Canva connector — personal designs for the requesting user ── */
     case "canva_create_design":
       return canvaCreateDesign(requireAgentDiscordId(ctx), {

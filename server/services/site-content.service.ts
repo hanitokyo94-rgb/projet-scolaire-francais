@@ -1,5 +1,5 @@
-import fs from "node:fs";
-import path from "node:path";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
 /* ── Site Content Store ──────────────────────────────────────────────────
    Agent-managed public content (blog posts + docs articles) persisted to a
@@ -128,43 +128,82 @@ function slugifySlug(input: string): string {
   return base;
 }
 
+import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
+
+/* ── Site Content Store (Cloud-persisted via PostgreSQL) ────────────────────
+   Persisted to PostgreSQL (cloud_json_documents: site_content / global)
+   so the blog posts & docs articles are instantly synced across all cloud
+   servers / multi-instance clusters, surviving restarts without local files. */
+
+const SITE_CONTENT_NS = "site_content";
+const SITE_CONTENT_KEY = "global";
+
+let memoryCache: SiteContentFile | null = null;
 let writeQueue: Promise<unknown> = Promise.resolve();
 
-function readFileSync_(): SiteContentFile {
+async function readStore_(): Promise<SiteContentFile> {
+  if (memoryCache) return memoryCache;
+  try {
+    const doc = await pgJsonDocuments.getOrDefault<SiteContentFile>(
+      SITE_CONTENT_NS,
+      SITE_CONTENT_KEY,
+      EMPTY_FILE
+    );
+    if (Array.isArray(doc?.blogPosts) && doc.blogPosts.length > 0) {
+      memoryCache = doc;
+      return doc;
+    }
+  } catch (err: any) {
+    console.warn("[SiteContentService] Failed to load from PostgreSQL, falling back:", err?.message);
+  }
+
+  // Fallback to local file if available or default seed
   try {
     const raw = fs.readFileSync(filePath(), "utf8");
     const parsed = JSON.parse(raw);
-    return {
+    const result: SiteContentFile = {
       blogPosts: Array.isArray(parsed.blogPosts) ? parsed.blogPosts : DEFAULT_POSTS,
       docArticles: Array.isArray(parsed.docArticles) ? parsed.docArticles : [],
     };
+    memoryCache = result;
+    // Auto-seed to Postgres asynchronously
+    pgJsonDocuments.save(SITE_CONTENT_NS, SITE_CONTENT_KEY, result).catch(() => {});
+    return result;
   } catch {
-    return { ...EMPTY_FILE };
+    memoryCache = { ...EMPTY_FILE };
+    return memoryCache;
   }
 }
 
-function writeFileSync_(data: SiteContentFile): void {
-  const fp = filePath();
-  fs.mkdirSync(path.dirname(fp), { recursive: true });
-  const tmp = `${fp}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), "utf8");
-  fs.renameSync(tmp, fp);
+async function writeStore_(data: SiteContentFile): Promise<void> {
+  memoryCache = data;
+  try {
+    await pgJsonDocuments.save(SITE_CONTENT_NS, SITE_CONTENT_KEY, data);
+  } catch (err: any) {
+    console.error("[SiteContentService] Failed to persist to PostgreSQL:", err?.message);
+    // Local backup fallback
+    try {
+      const fp = filePath();
+      fs.mkdirSync(path.dirname(fp), { recursive: true });
+      fs.writeFileSync(fp, JSON.stringify(data, null, 2), "utf8");
+    } catch {}
+  }
 }
 
-// Serialize writes so concurrent agent tool calls never clobber each other.
 function queuedWrite(data: SiteContentFile): Promise<void> {
-  writeQueue = writeQueue.then(() => writeFileSync_(data)).catch(() => {});
-  return writeQueue;
+  writeQueue = writeQueue.then(() => writeStore_(data)).catch(() => {});
+  return writeQueue as Promise<void>;
 }
 
 export class SiteContentService {
   // ── Blog ────────────────────────────────────────────────────────────────
   async listBlogPosts(): Promise<SiteBlogPost[]> {
-    return readFileSync_().blogPosts;
+    const store = await readStore_();
+    return store.blogPosts;
   }
 
   async addBlogPost(data: Partial<SiteBlogPost> & { title: string }): Promise<SiteBlogPost> {
-    const store = readFileSync_();
+    const store = await readStore_();
     const maxId = store.blogPosts.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0);
     let slug = data.slug ? slugifySlug(data.slug) : slugifySlug(data.title);
     if (store.blogPosts.some((p) => p.slug === slug)) slug = `${slug}-${maxId + 1}`;
@@ -187,13 +226,13 @@ export class SiteContentService {
   }
 
   async updateBlogPost(id: string, updates: Partial<SiteBlogPost>): Promise<SiteBlogPost> {
-    const store = readFileSync_();
+    const store = await readStore_();
     const idx = store.blogPosts.findIndex((p) => p.id === id);
     if (idx === -1) throw new Error(`Blog post not found: ${id}`);
     const allowed: (keyof SiteBlogPost)[] = ["title", "excerpt", "date", "read", "author", "featured", "image", "slug", "content", "background"];
     for (const k of allowed) {
       if ((updates as Record<string, unknown>)[k] !== undefined) {
-        (store.blogPosts[idx] as Record<string, unknown>)[k] = (updates as Record<string, unknown>)[k];
+        (store.blogPosts[idx] as unknown as Record<string, unknown>)[k] = (updates as Record<string, unknown>)[k];
       }
     }
     if ((updates as Record<string, unknown>).slug !== undefined) {
@@ -208,12 +247,12 @@ export class SiteContentService {
   async getBlogPost(key: string): Promise<SiteBlogPost | undefined> {
     const k = String(key ?? "").trim();
     if (!k) return undefined;
-    const posts = readFileSync_().blogPosts;
-    return posts.find((p) => p.slug === k) ?? posts.find((p) => p.id === k);
+    const store = await readStore_();
+    return store.blogPosts.find((p) => p.slug === k) ?? store.blogPosts.find((p) => p.id === k);
   }
 
   async deleteBlogPost(id: string): Promise<{ success: true }> {
-    const store = readFileSync_();
+    const store = await readStore_();
     const before = store.blogPosts.length;
     store.blogPosts = store.blogPosts.filter((p) => p.id !== id);
     if (store.blogPosts.length === before) throw new Error(`Blog post not found: ${id}`);
@@ -223,7 +262,8 @@ export class SiteContentService {
 
   // ── Docs articles ───────────────────────────────────────────────────────
   async listDocArticles(): Promise<SiteDocArticle[]> {
-    return readFileSync_().docArticles;
+    const store = await readStore_();
+    return store.docArticles;
   }
 
   private slugify(input: string): string {
@@ -236,7 +276,7 @@ export class SiteContentService {
   }
 
   async addDocArticle(data: { title: string; content: string; slug?: string; image?: string; fontSize?: string }): Promise<SiteDocArticle> {
-    const store = readFileSync_();
+    const store = await readStore_();
     let slug = data.slug ? this.slugify(data.slug) : this.slugify(data.title);
     if (store.docArticles.some((a) => a.slug === slug)) slug = `${slug}-${Date.now().toString(36)}`;
     const font = data.fontSize && ["sm", "lg", "xl"].includes(String(data.fontSize)) ? String(data.fontSize) : undefined;
@@ -254,7 +294,7 @@ export class SiteContentService {
   }
 
   async updateDocArticle(slug: string, updates: { title?: string; content?: string; image?: string; fontSize?: string }): Promise<SiteDocArticle> {
-    const store = readFileSync_();
+    const store = await readStore_();
     const idx = store.docArticles.findIndex((a) => a.slug === slug);
     if (idx === -1) throw new Error(`Doc article not found: ${slug}`);
     if (updates.title !== undefined) store.docArticles[idx].title = String(updates.title);
@@ -273,7 +313,7 @@ export class SiteContentService {
   }
 
   async deleteDocArticle(slug: string): Promise<{ success: true }> {
-    const store = readFileSync_();
+    const store = await readStore_();
     const before = store.docArticles.length;
     store.docArticles = store.docArticles.filter((a) => a.slug !== slug);
     if (store.docArticles.length === before) throw new Error(`Doc article not found: ${slug}`);
@@ -283,3 +323,4 @@ export class SiteContentService {
 }
 
 export const siteContentService = new SiteContentService();
+

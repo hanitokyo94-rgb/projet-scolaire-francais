@@ -48,6 +48,7 @@ export function useNavigationConfig(lang: string, guildId: string | null, isAdmi
         { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role", url: `/dashboard/${guildId}/autorole`, icon: IconAutoRole, requiredPerm: "manage_autorole" },
         { title: lang === "ar" ? "الأنظمة التلقائية" : "Auto Systems", url: `/dashboard/${guildId}/auto-systems`, icon: IconAutoSystems, requiredPerm: "manage_auto_systems" },
         { title: lang === "ar" ? "تخصيص الرسائل" : "Customize Messages", url: `/dashboard/${guildId}/customize-msg`, icon: IconCustomizeMsg, requiredPerm: "manage_custom_messages" },
+        { title: lang === "ar" ? "الجيف اواي" : "Giveaways", url: `/dashboard/${guildId}/giveaways`, icon: IconCustomActions, requiredPerm: "manage_giveaways" },
       ],
     },
     {

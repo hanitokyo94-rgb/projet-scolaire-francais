@@ -11,6 +11,15 @@ import { getLogger } from "../../shared/log/index.js";
 
 const log = getLogger();
 
+import {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+  DeleteObjectCommand,
+  ListObjectsV2Command,
+} from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
 export interface ObjectStorage {
   /** Upload a buffer/string under key. */
   put(key: string, body: Buffer | string, contentType?: string): Promise<void>;
@@ -27,27 +36,21 @@ export interface ObjectStorage {
 let _instance: ObjectStorage | null = null;
 
 function makeS3Storage(): ObjectStorage | null {
-  const endpoint = process.env.S3_ENDPOINT;
+  const rawEndpoint = process.env.S3_ENDPOINT;
   const bucket   = process.env.S3_BUCKET;
   const accessKey = process.env.S3_ACCESS_KEY;
   const secretKey = process.env.S3_SECRET_KEY;
 
   if (!bucket || !accessKey || !secretKey) return null;
 
-  // Dynamically import to avoid hard dep if not installed
-  let S3Client: any, PutObjectCommand: any, GetObjectCommand: any,
-    DeleteObjectCommand: any, ListObjectsV2Command: any, getSignedUrl: any;
-
-  try {
-    ({ S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, ListObjectsV2Command }
-      = require("@aws-sdk/client-s3"));
-    ({ getSignedUrl } = require("@aws-sdk/s3-request-presigner"));
-  } catch {
-    return null; // SDK not installed yet
+  // Clean endpoint if user provided bucket suffix (e.g. https://<id>.r2.cloudflarestorage.com/dorx-bot)
+  let endpoint = rawEndpoint;
+  if (endpoint && bucket && endpoint.endsWith(`/${bucket}`)) {
+    endpoint = endpoint.slice(0, -(bucket.length + 1));
   }
 
   const client = new S3Client({
-    region: process.env.S3_REGION || "us-east-1",
+    region: process.env.S3_REGION || "auto",
     ...(endpoint ? { endpoint, forcePathStyle: true } : {}),
     credentials: { accessKeyId: accessKey, secretAccessKey: secretKey },
   });

@@ -1,47 +1,60 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Sparkles, Copy, Check } from "lucide-react";
 import { Hash } from "@/components/ui/glass-icons";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
-import { SmartTextarea } from "@/components/ui/smart-textarea";
 import { EmbedEditor, type EmbedData } from "@/components/embed-editor/EmbedEditor";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
+import { useToast } from "@/hooks/use-toast";
 import { EnableCard } from "./EnableCard";
 import { WELCOME_PLACEHOLDERS } from "../constants";
 import type { Msg } from "../constants";
 
-const msgToEmbed = (msg: Partial<Msg>): EmbedData => ({
-  mode: (msg as { mode?: EmbedData["mode"] }).mode,
-  content: msg.content || "",
-  title: msg.embedTitle || "",
-  description: msg.embedDescription || "",
-  color: msg.embedColor || "#8E8E93",
-  thumbnailUrl: (msg as { embedThumbnail?: string }).embedThumbnail || "",
-  imageUrl: (msg as { imageUrl?: string }).imageUrl || "",
-  footerText: (msg as { embedFooter?: string }).embedFooter || "",
-  fields: [],
-  isComponentsV2: (msg as { isComponentsV2?: boolean }).isComponentsV2 !== false,
-  componentsV2: (msg as { componentsV2?: EmbedData["componentsV2"] }).componentsV2,
-});
+const TEMPLATE_VARS = [
+  { key: "{user}", labelAr: "منشن العضو", labelEn: "User Mention" },
+  { key: "{server}", labelAr: "اسم السيرفر", labelEn: "Server Name" },
+  { key: "{tag}", labelAr: "اسم المستخدم", labelEn: "Username Tag" },
+  { key: "{count}", labelAr: "عدد الأعضاء", labelEn: "Member Count" },
+];
+
+const msgToEmbed = (msg: Partial<Msg>): EmbedData => {
+  let mode = (msg as any).mode;
+  if (!mode) {
+    if ((msg as any).type === "text") mode = "text_only";
+    else if ((msg as any).type === "image") mode = "image_only";
+    else if ((msg as any).isComponentsV2) mode = "v2";
+    else mode = "classic";
+  }
+  return {
+    mode,
+    content: msg.content || "",
+    title: msg.embedTitle || "",
+    description: msg.embedDescription || "",
+    color: msg.embedColor || "#8E8E93",
+    thumbnailUrl: (msg as { embedThumbnail?: string }).embedThumbnail || "",
+    imageUrl: (msg as { imageUrl?: string }).imageUrl || "",
+    footerText: (msg as { embedFooter?: string }).embedFooter || "",
+    fields: [],
+    isComponentsV2: mode === "v2" || (msg as { isComponentsV2?: boolean }).isComponentsV2 !== false,
+    componentsV2: (msg as { componentsV2?: EmbedData["componentsV2"] }).componentsV2,
+  };
+};
 
 const applyEmbedToMsg = <T extends Msg>(msg: T, emb: EmbedData): T => ({
   ...msg,
   mode: emb.mode,
-  content: emb.content || msg.content || "",
+  type: emb.mode === "text_only" ? "text" : "embed",
+  content: emb.content || (emb.mode === "text_only" ? (emb.description || msg.content || "") : msg.content || ""),
   embedTitle: emb.title || "",
   embedDescription: emb.description || "",
   embedColor: emb.color || "#8E8E93",
   embedThumbnail: emb.thumbnailUrl || "",
   imageUrl: emb.imageUrl || "",
   embedFooter: emb.footerText || "",
-  // Persist the real Components V2 tree so the bot sends it as-is.
-  isComponentsV2: emb.isComponentsV2 !== false,
+  isComponentsV2: emb.mode === "v2" || (emb.mode !== "classic" && emb.isComponentsV2 !== false),
   ...(emb.componentsV2 ? { componentsV2: emb.componentsV2 } : {}),
 } as T);
 
-// The shared body for welcome / goodbye / boost — a channel picker, a text vs
-// embed toggle, the matching editor, and the variables strip. Boost passes its
-// reactions UI via `extra`, and embed capabilities differ via showThumbnail /
-// showFooter.
 export function MessageSection<T extends Msg>({
   icon,
   accentColor,
@@ -71,8 +84,20 @@ export function MessageSection<T extends Msg>({
   showFooter?: boolean;
   extra?: ReactNode;
 }) {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const { isAr, _ } = useTranslation();
+  const { toast } = useToast();
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const handleCopyVar = (key: string) => {
+    navigator.clipboard.writeText(key);
+    setCopiedKey(key);
+    toast({
+      title: isAr ? "تم نسخ المتغير" : "Variable copied",
+      description: key,
+    });
+    setTimeout(() => setCopiedKey(null), 1500);
+  };
 
   return (
     <EnableCard
@@ -84,42 +109,65 @@ export function MessageSection<T extends Msg>({
       onEnabledChange={(v) => onChange({ enabled: v } as Partial<T>)}
       disabled={readOnly}
     >
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold flex items-center gap-1.5" style={{ color: colors.sub }}>
-          <Hash className="w-3.5 h-3.5" style={{ color: accentColor }} />
-          {channelLabel}
-        </label>
-        <CustomSelect
-          value={msg.channelId || ""}
-          onChange={(v) => onChange({ channelId: v } as Partial<T>)}
-          placeholder={channelPlaceholder}
-          options={channels}
-          disabled={readOnly}
-        />
-      </div>
-
-      <TypeToggle
-        value={msg.type}
-        color={accentColor}
-        disabled={readOnly}
-        onChange={(t) => onChange({ type: t } as Partial<T>)}
-      />
-
-      {msg.type === "text" ? (
+      <div className="space-y-4">
+        {/* Channel Selection */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold" style={{ color: colors.sub }}>{_("نص الرسالة", "Message Text", "Texte du message")}</label>
-          <SmartTextarea
-            value={msg.content}
-            onChange={(val) => onChange({ content: val } as Partial<T>)}
-            rows={3}
-            placeholder="{user} {server} {tag} {count}"
-            placeholders={WELCOME_PLACEHOLDERS}
-            isAr={isAr}
+          <label className="text-xs font-semibold flex items-center gap-1.5" style={{ color: colors.sub }}>
+            <Hash className="w-3.5 h-3.5" style={{ color: accentColor }} />
+            {channelLabel}
+          </label>
+          <CustomSelect
+            value={msg.channelId || ""}
+            onChange={(v) => onChange({ channelId: v } as Partial<T>)}
+            placeholder={channelPlaceholder}
+            options={channels}
             disabled={readOnly}
           />
         </div>
-      ) : (
-        <div className="pt-2">
+
+        {/* Template Variables Chip Bar */}
+        <div
+          className="rounded-2xl border p-3.5"
+          style={{ background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.015)", borderColor: colors.border }}
+        >
+          <div className="flex items-center gap-2 mb-2.5">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span className="text-xs font-bold" style={{ color: colors.text }}>
+              {isAr ? "متغيرات الرسالة القابلة للاستخدام" : "Available Template Variables"}
+            </span>
+            <span className="text-[10px] text-muted-foreground">
+              {isAr ? "(اضغط للنسخ السريع)" : "(Click to copy)"}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {TEMPLATE_VARS.map((v) => (
+              <button
+                key={v.key}
+                type="button"
+                onClick={() => handleCopyVar(v.key)}
+                className="group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono transition-all border hover:scale-105 active:scale-95"
+                style={{
+                  background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
+                  borderColor: colors.border,
+                  color: colors.text,
+                }}
+              >
+                <span className="text-primary font-bold">{v.key}</span>
+                <span className="text-[11px] text-muted-foreground font-sans">
+                  • {isAr ? v.labelAr : v.labelEn}
+                </span>
+                {copiedKey === v.key ? (
+                  <Check className="w-3 h-3 text-emerald-400" />
+                ) : (
+                  <Copy className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Unified 4-Mode Embed & Message Editor */}
+        <div className="pt-1">
           <EmbedEditor
             value={msgToEmbed(msg)}
             onChange={(emb) => onChange(applyEmbedToMsg(msg, emb))}
@@ -127,39 +175,19 @@ export function MessageSection<T extends Msg>({
               isAr,
               botName: "Dorx Bot",
               placeholders: WELCOME_PLACEHOLDERS,
-              showContent: false,
+              showContent: true,
               showAuthor: false,
               showThumbnail,
-              showImage: false,
+              showImage: true,
               showFooter,
               showFields: false,
               showTimestampToggle: false,
             }}
           />
         </div>
-      )}
 
-      {extra}
+        {extra}
+      </div>
     </EnableCard>
-  );
-}
-
-function TypeToggle({ value, onChange, color, disabled }: { value: "text" | "embed"; onChange: (v: "text" | "embed") => void; color: string; disabled?: boolean }) {
-  const { _ } = useTranslation();
-  return (
-    <div className="flex rounded-xl overflow-hidden p-0.5" style={{ background: "hsl(var(--background))", border: "1px solid hsl(var(--card-border))", opacity: disabled ? 0.6 : 1 }}>
-      {(["text", "embed"] as const).map((t) => (
-        <button
-          key={t}
-          type="button"
-          disabled={disabled}
-          onClick={() => onChange(t)}
-          className="flex-1 py-2 text-xs font-semibold transition-all rounded-[10px]"
-          style={{ background: value === t ? color : "transparent", color: value === t ? "white" : "hsl(var(--muted-foreground))", cursor: disabled ? "default" : "pointer" }}
-        >
-          {t === "text" ? _("نصي", "Text", "Texte") : _("مضمّن", "Embed", "Embed")}
-        </button>
-      ))}
-    </div>
   );
 }

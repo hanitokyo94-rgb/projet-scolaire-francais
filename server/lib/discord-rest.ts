@@ -252,3 +252,23 @@ export function fetchGuild(guildId: string) {
 export function fetchMessage(channelId: string, messageId: string) {
   return discordFetch<any>(`/channels/${channelId}/messages/${messageId}`);
 }
+
+export function deleteMessage(channelId: string, messageId: string) {
+  return discordFetch(`/channels/${channelId}/messages/${messageId}`, {
+    method: "DELETE",
+  });
+}
+
+export function fetchReactionUsers(
+  channelId: string,
+  messageId: string,
+  emoji: string,
+  limit = 100,
+) {
+  return discordFetch<
+    Array<{ id: string; username: string; discriminator?: string; avatar?: string; bot?: boolean }>
+  >(
+    `/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(emoji)}?limit=${limit}`,
+  );
+}
+

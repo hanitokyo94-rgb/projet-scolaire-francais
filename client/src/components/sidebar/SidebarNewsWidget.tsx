@@ -58,35 +58,7 @@ async function markNewsSeen(newsId: string): Promise<void> {
 /* ─────────────────── desktop sidebar widget ─────────────────── */
 
 export function SidebarNewsWidget() {
-  const qc = useQueryClient();
-  const { data: newsItems = [] } = useQuery<NewsItem[]>({
-    queryKey: ["sidebar-news"],
-    queryFn: fetchNews,
-    staleTime: 60_000,
-    refetchOnMount: true,
-  });
-
-  const handleDismiss = useCallback(
-    async (newsId: string) => {
-      qc.setQueryData<NewsItem[]>(["sidebar-news"], (old) => (old || []).filter((n) => n.id !== newsId));
-      await markNewsSeen(newsId);
-      setTimeout(() => qc.invalidateQueries({ queryKey: ["sidebar-news"] }), 500);
-    },
-    [qc],
-  );
-
-  if (newsItems.length === 0) return null;
-
-  return (
-    <div className="px-2 pt-3 pb-2 mt-2 space-y-2 border-t border-[var(--ap-border)]">
-      <div className="text-[9px] font-bold uppercase tracking-[0.15em] text-[var(--ap-muted)] px-2 mb-1">
-        الأخبار
-      </div>
-      {newsItems.slice(0, 3).map((item) => (
-        <SidebarNewsCard key={item.id} item={item} onDismiss={() => handleDismiss(item.id)} />
-      ))}
-    </div>
-  );
+  return null;
 }
 
 /**

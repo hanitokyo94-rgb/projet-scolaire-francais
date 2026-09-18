@@ -1,7 +1,10 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { siteContentService } from "../services/site-content.service.js";
+import { requireAuth } from "../middleware/auth.js";
+import { requireGlobalAdmin } from "../middleware/require-admin.js";
+import { generateGradientBannerSvg } from "../lib/gradient-banner-generator.js";
 
 /* Public endpoints feeding the /blog and /docs pages with agent-managed
    content. No auth: same content a visitor sees in the browser. */
@@ -36,6 +39,82 @@ export function registerContentRoutes(app: Express): void {
     }
   });
 
+  /* ── Admin Blog Endpoints (Admin-only) ─────────────────────────────────── */
+  app.get(
+    "/api/admin/blog/posts",
+    requireAuth as any,
+    requireGlobalAdmin as any,
+    async (_req: Request, res: Response) => {
+      try {
+        const posts = await siteContentService.listBlogPosts();
+        res.json({ posts });
+      } catch (err: any) {
+        res.status(500).json({ error: err?.message || "Failed to load admin blog posts" });
+      }
+    }
+  );
+
+  app.post(
+    "/api/admin/blog/posts",
+    requireAuth as any,
+    requireGlobalAdmin as any,
+    async (req: Request, res: Response) => {
+      try {
+        const body = req.body || {};
+        if (!body.title || !String(body.title).trim()) {
+          return res.status(400).json({ error: "Title is required" });
+        }
+        const post = await siteContentService.addBlogPost(body);
+        res.status(201).json({ success: true, post });
+      } catch (err: any) {
+        res.status(500).json({ error: err?.message || "Failed to create blog post" });
+      }
+    }
+  );
+
+  app.put(
+    "/api/admin/blog/posts/:id",
+    requireAuth as any,
+    requireGlobalAdmin as any,
+    async (req: Request, res: Response) => {
+      try {
+        const post = await siteContentService.updateBlogPost(String(req.params.id), req.body || {});
+        res.json({ success: true, post });
+      } catch (err: any) {
+        res.status(500).json({ error: err?.message || "Failed to update blog post" });
+      }
+    }
+  );
+
+  app.delete(
+    "/api/admin/blog/posts/:id",
+    requireAuth as any,
+    requireGlobalAdmin as any,
+    async (req: Request, res: Response) => {
+      try {
+        await siteContentService.deleteBlogPost(String(req.params.id));
+        res.json({ success: true, id: req.params.id });
+      } catch (err: any) {
+        res.status(500).json({ error: err?.message || "Failed to delete blog post" });
+      }
+    }
+  );
+
+  /* ── Fast Static Gradient Banner Generator ────────────────────────────── */
+  app.post(
+    "/api/admin/generate-gradient-banner",
+    requireAuth as any,
+    requireGlobalAdmin as any,
+    async (req: Request, res: Response) => {
+      try {
+        const result = await generateGradientBannerSvg(req.body || {});
+        res.json({ success: true, ...result });
+      } catch (err: any) {
+        res.status(500).json({ error: err?.message || "Failed to generate gradient banner" });
+      }
+    }
+  );
+
   /* Generated + uploaded images (base64 results saved by the admin agent's
      generate_image tool and device uploads are written to
      server/data/generated-images). */
@@ -45,6 +124,7 @@ export function registerContentRoutes(app: Express): void {
     ".jpeg": "image/jpeg",
     ".webp": "image/webp",
     ".gif": "image/gif",
+    ".svg": "image/svg+xml",
   };
   app.get("/api/generated-images/:file", (req, res) => {
     const file = String(req.params.file || "");
@@ -61,3 +141,4 @@ export function registerContentRoutes(app: Express): void {
     res.sendFile(fp);
   });
 }
+

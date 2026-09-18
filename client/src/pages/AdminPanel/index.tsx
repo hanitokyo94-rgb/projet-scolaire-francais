@@ -19,6 +19,7 @@ import { DiscountCodesTab } from "./components/DiscountCodesTab";
 import { BillingConfigTab } from "./components/BillingConfigTab";
 import { PremiumGatesTab } from "./components/PremiumGatesTab";
 import { NewsTab } from "./components/NewsTab";
+import { BlogTab } from "./components/BlogTab";
 import "./admin-panel.css";
 
 const VALID_TABS = [
@@ -40,6 +41,7 @@ const VALID_TABS = [
   "billing-config",
   "premium-gates",
   "news",
+  "blog",
 ] as const;
 
 type TabId = (typeof VALID_TABS)[number];
@@ -120,6 +122,7 @@ export default function AdminPanelPage() {
       {activeTab === "billing-config" && <BillingConfigTab />}
       {activeTab === "premium-gates" && <PremiumGatesTab />}
       {activeTab === "news" && <NewsTab />}
+      {activeTab === "blog" && <BlogTab />}
     </div>
   );
 }

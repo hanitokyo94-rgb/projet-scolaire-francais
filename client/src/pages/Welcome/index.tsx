@@ -91,7 +91,7 @@ export default function WelcomePage() {
     }
   };
 
-  if (isLoading) return <PageShell maxWidth="xl" loading />;
+  if (isLoading) return <PageShell loading />;
 
   const SECTIONS: { key: SectionId; label: string; icon: React.ReactNode; on: boolean }[] = [
     {
@@ -120,26 +120,56 @@ export default function WelcomePage() {
   const patchBoost = (patch: Partial<WS["boostMsg"]>) => setS((p) => ({ ...p, boostMsg: { ...p.boostMsg, ...patch } }));
 
   return (
-    <PageShell maxWidth="xl">
+    <PageShell>
       <PageHeader
         title={_("رسائل الأعضاء", "Member Messages", "Messages des Membres")}
         description={_("الترحيب والمغادرة والصور والداعمين", "Welcome, goodbye, images and boosts", "Bienvenue, au revoir, images et boosts")}
+        actions={
+          <div className="flex items-center gap-2">
+            <span
+              className="font-semibold text-xs"
+              style={{ color: s.enabled ? colors.text : colors.sub }}
+            >
+              {s.enabled ? (isAr ? "النظام نشط" : "Active") : (isAr ? "معطل" : "Disabled")}
+            </span>
+            <Switch
+              checked={s.enabled}
+              disabled={readOnly}
+              onCheckedChange={(v) => setS((p) => ({ ...p, enabled: v }))}
+              className="data-[state=checked]:bg-[#5865F2]"
+            />
+          </div>
+        }
       />
 
       {readOnly && <ReadOnlyBanner />}
 
-      <SectionCard>
-        <SettingRow
-          label={_("تفعيل نظام رسائل الأعضاء", "Enable Member Messages", "Activer les messages")}
-          hint={_("تشغيل أو إيقاف النظام بالكامل في السيرفر", "Turn the entire system on or off", "Activer/désactiver tout le système")}
-          icon={<Sparkles className="w-[18px] h-[18px]" style={{ color: s.enabled ? O : colors.sub }} />}
-          iconColor={s.enabled ? O : colors.sub}
+      {!s.enabled ? (
+        <div
+          className="p-10 rounded-2xl border text-center space-y-3"
+          style={{
+            background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.015)",
+            borderColor: colors.border,
+          }}
         >
-          <Switch checked={s.enabled} onCheckedChange={(v) => setS((p) => ({ ...p, enabled: v }))} disabled={readOnly} />
-        </SettingRow>
-      </SectionCard>
-
-      {s.enabled && (
+          <div
+            className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center"
+            style={{ background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)" }}
+          >
+            <Sparkles className="w-6 h-6 text-zinc-400" />
+          </div>
+          <div>
+            <h3 className="font-bold text-base" style={{ color: colors.text }}>
+              {isAr ? "نظام رسائل الأعضاء معطل" : "Member Messages is Disabled"}
+            </h3>
+            <p className="text-xs max-w-md mx-auto mt-1" style={{ color: colors.sub }}>
+              {isAr
+                ? "قم بتفعيل المفتاح في أعلى الصفحة لتشغيل رسائل الترحيب والمغادرة وبطاقات الصور."
+                : "Enable the switch in the header above to activate welcome messages, goodbye notifications, and image cards."}
+            </p>
+          </div>
+        </div>
+      ) : (
         <>
           <SubTabs tabs={SECTIONS} active={section} onChange={(k) => setSection(k as SectionId)} />
 
@@ -326,7 +356,14 @@ export default function WelcomePage() {
         </>
       )}
 
-      {!readOnly && <SaveBar dirty={changed} saving={saving} onSave={handleSave} />}
+      {!readOnly && (
+        <SaveBar
+          dirty={changed}
+          saving={saving}
+          onSave={handleSave}
+          onReset={() => initialS && setS(() => initialS)}
+        />
+      )}
     </PageShell>
   );
 }

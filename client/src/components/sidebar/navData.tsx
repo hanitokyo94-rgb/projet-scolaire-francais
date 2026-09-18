@@ -240,6 +240,7 @@ const IconSetup = nuc("nut");                   // Server Setup / Model Registry
 const IconUsage = nuc("gauge");                 // Usage
 const IconSettings = nuc("gear");               // user personal settings
 const IconSuggestions = nuc("thumbs-up");       // Suggestions system (new section)
+const IconGiveaways = nuc("giveaway");          // Giveaways custom glass icon
 const IconColors = nuc("color-palette");        // Color Roles system (new section)
 const IconCommands = nuc("button");             // Commands manager (new section)
 const IconStreak = nuc("flame");               // Streak & points economy (new section)
@@ -406,6 +407,20 @@ export function buildNavData(opts: BuildNavDataOpts): {
               { title: lang === "ar" ? "الإعدادات" : "Settings", url: `/dashboard/${guildId}/suggestion?tab=settings`, icon: nuc("gear"), section: true, requiredPerm: "manage_suggestions" },
             ],
           },
+          // Giveaways system — rooted section (الإحصائيات والسحوبات + إعدادات النظام + تخصيص الرسالة)
+          {
+            title: lang === "ar" ? "الجيف اواي" : "Giveaways",
+            url: `/dashboard/${guildId}/giveaways`,
+            icon: IconGiveaways,
+            requiredPerm: "manage_giveaways",
+            badge: "New",
+            treeLines: true,
+            children: [
+              { title: lang === "ar" ? "الإحصائيات والسحوبات" : "Overview & Draws", url: `/dashboard/${guildId}/giveaways?tab=overview`, icon: nuc("square-chart-line"), section: true, requiredPerm: "manage_giveaways" },
+              { title: lang === "ar" ? "إعدادات النظام" : "Setup",                 url: `/dashboard/${guildId}/giveaways?tab=setup`,    icon: nuc("gear"),              section: true, requiredPerm: "manage_giveaways" },
+              { title: lang === "ar" ? "تخصيص الرسالة" : "Customize Message",     url: `/dashboard/${guildId}/giveaways?tab=message`,  icon: nuc("pen"),               section: true, requiredPerm: "manage_giveaways" },
+            ],
+          },
           // Color Roles — brand-new /colors section (dark card style).
           { title: lang === "ar" ? "ألوان الرتب" : "Color Roles",       url: `/dashboard/${guildId}/colors`,      icon: IconColors, requiredPerm: "manage_colors", badge: "New" },
           // Streak & points economy — brand-new /streak section (same dark card style).
@@ -538,6 +553,7 @@ export function buildPersonalCategories(opts: BuildNavDataOpts): NavCategory[] {
           { title: lang === "ar" ? "التسعير" : "Pricing",            url: "/admin?tab=pricing",        icon: IconBilling,      section: true },
           { title: lang === "ar" ? "المزايا المدفوعة" : "Premium Gates", url: "/admin?tab=premium-gates", icon: IconLevels,    section: true },
           { title: lang === "ar" ? "الأخبار والإعلانات" : "News & Announcements", url: "/admin?tab=news", icon: IconLogs,    section: true, badge: "New" },
+          { title: lang === "ar" ? "إدارة المدونة" : "Blog Management", url: "/admin?tab=blog", icon: IconSetup,   section: true },
           { title: lang === "ar" ? "أكواد الخصم" : "Discount Codes",url: "/admin?tab=discounts",      icon: IconTickets,      section: true },
           { title: lang === "ar" ? "تكوين الفوترة" : "Billing Config",url: "/admin?tab=billing-config", icon: IconHome,         section: true },
           { title: lang === "ar" ? "السيرفرات" : "Guilds",          url: "/admin?tab=guilds",         icon: IconGuilds,       section: true },

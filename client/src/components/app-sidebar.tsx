@@ -17,7 +17,6 @@ import SettingsPage from "@/pages/Settings";
 import { usePermissions } from "@/hooks/use-permissions";
 
 import { TreeNavigation } from "./sidebar/TreeNavigation";
-import { SidebarNewsWidget } from "./sidebar/SidebarNewsWidget";
 import { buildNavData, filterNavByPermissions, ORANGE, IconLogout } from "./sidebar/navData";
 import { useAgentChatsVersion } from "@/pages/AdminPanel/agent-chats";
 import { useUserAgentChatsVersion } from "@/pages/Agent/user-agent-chats";
@@ -879,10 +878,6 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
               resolveBadge={resolveBadge}
             />
         </div>
-        {/* News widget — at the BOTTOM of the nav, above the footer.
-            iOS frosted-glass cards, no blue, no icons, no borders.
-            Hidden when the user picks "Hidden" in Settings → Sidebar Feature. */}
-        {uiPrefs.sidebarFeature === "news" && <SidebarNewsWidget />}
       </nav>
 
       {/* ── Glassmorphism Footer Divider ── */}

@@ -25,7 +25,7 @@ const CHANGE_EVENT = "ui-prefs-changed";
 const DEFAULTS: UiPrefs = {
   accentColor: null,
   transparentSidebar: false,
-  sidebarFeature: "news",
+  sidebarFeature: "hidden",
   fontScale: "default",
 };
 
@@ -40,7 +40,7 @@ function readStore(): UiPrefs {
           ? parsed.accentColor
           : null,
       transparentSidebar: parsed.transparentSidebar === true,
-      sidebarFeature: parsed.sidebarFeature === "hidden" ? "hidden" : "news",
+      sidebarFeature: parsed.sidebarFeature === "news" ? "news" : "hidden",
       fontScale: ["default", "medium", "large"].includes(parsed.fontScale)
         ? parsed.fontScale
         : "default",
