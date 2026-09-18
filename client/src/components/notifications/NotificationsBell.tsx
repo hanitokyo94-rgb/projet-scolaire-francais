@@ -7,11 +7,9 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Bell,
-  Sparkles,
   Inbox,
-  CheckCircle2,
 } from "@/components/ui/glass-icons";
-import { Check, Clock, ExternalLink, Sparkles as SparklesIcon } from "lucide-react";
+import { Check, Clock, ExternalLink } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import {
@@ -19,7 +17,7 @@ import {
   getVisitorId,
   markNewsItemAsSeen,
   AnnouncementModal,
-  renderGlassIcon,
+  NEWSROOM_V2_SHADER,
 } from "./AnnouncementModal";
 import { renderInlineMarkdown, stripMarkdown } from "./NewsMarkdown";
 
@@ -239,8 +237,8 @@ export function NotificationsBell() {
                       </div>
                     </div>
 
-                    {/* Side Thumbnail / Artwork (ElevenLabs Style) */}
-                    <div className="w-16 h-16 sm:w-20 sm:h-16 rounded-2xl bg-zinc-950 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center relative shadow-sm group-hover:border-white/20 transition-colors">
+                    {/* Side Thumbnail — Newsroom v2 shader tint (NO glass icon) */}
+                    <div className="w-16 h-16 sm:w-20 sm:h-16 rounded-2xl bg-zinc-950 border border-white/10 overflow-hidden shrink-0 relative shadow-sm group-hover:border-white/20 transition-colors">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
@@ -249,8 +247,19 @@ export function NotificationsBell() {
                           loading="lazy"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-indigo-950/60 via-slate-900 to-blue-950/80 flex items-center justify-center text-blue-400">
-                          <Sparkles size={24} />
+                        <div
+                          className="w-full h-full"
+                          style={{
+                            background: `linear-gradient(135deg, ${NEWSROOM_V2_SHADER.color1} 0%, ${NEWSROOM_V2_SHADER.color2} 55%, ${NEWSROOM_V2_SHADER.color3} 140%)`,
+                          }}
+                        >
+                          <div
+                            className="w-full h-full"
+                            style={{
+                              background:
+                                "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 55%)",
+                            }}
+                          />
                         </div>
                       )}
                     </div>

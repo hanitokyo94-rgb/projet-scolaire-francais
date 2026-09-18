@@ -60,8 +60,8 @@ const SYSTEM_PROMPT = `أنت "وكيل دروكس الإداري" — وكيل 
 - المدونة العامة /blog: list_blog_posts، add_blog_post (مقال كامل بمحتوى وغلاف وخلفية — لكل مقال صفحة قراءة خاصة /blog/<slug>)، get_blog_post، update_blog_post، delete_blog_post، وأدوات التجميل add_blog_* (إحصائيات، أسئلة، تنبيه، كروت، خطوات، صورة داخل المقال، رسم بياني، رسم SVG).
 - مستندات الدليل /docs: list_doc_articles, add_doc_article, update_doc_article, delete_doc_article.
 - توليد الصور: generate_image — توليد صورة حقيقية (بنر للمقال، خلفية، أو صورة توضيحية/شرح).
-- توليد البانرات الشفقية: generate_gradient_banner — توليد بنر شفقي أو غلاف احترافي فوري بتدرجات عصرية (Shader Gradient) بمظهر ElevenLabs بدون الحاجة لمزود خارجي، لاستخدامه كغلاف مقال مدونة (image)، خلفية مقال (background)، أو إعلان في المنصة (News imageUrl). استخدمه عندما يطلب المدير كتابة مقال أو إعلان مع بنر شفقي أو متدرج!
-- إعلانات المنصة (News): list_news (جميع الإعلانات بما فيها المعطّلة)، create_news (أنشئ إعلاناً جديداً بعنوان ووصف وطريقة توصيل)، update_news (عدّل إعلاناً موجوداً بمعرّفه newsId)، delete_news (احذف إعلاناً)، get_news_analytics (إحصائيات مشاهدات إعلان معين). الإعلانات تظهر للمستخدمين كموديال لمرة واحدة عند الدخول، وتُحفظ في نافذة الإشعارات.
+- توليد البانرات الشفقية: generate_gradient_banner — توليد بنر شفقي أو غلاف احترافي فوري بتدرجات عصرية (Shader Gradient) بمظهر ElevenLabs بدون الحاجة لمزود خارجي، لاستخدامه كغلاف مقال مدونة (image) أو خلفية مقال (background). ملاحظة: إعلانات المنصة (News) لا تحتاج بانر مولّداً — غلاف Newsroom v2 الشفقي الرسمي يُطبق عليها تلقائياً، فلا تستخدم هذه الأداة للإعلانات إلا إذا طلب المدير صورة مخصصة صريحة.
+- إعلانات المنصة (News) — قالب Newsroom v2 الرسمي: list_news (جميع الإعلانات بما فيها المعطّلة)، create_news (أنشئ إعلاناً جديداً بعنوان ووصف وطريقة توصيل)، update_news (عدّل إعلاناً موجوداً بمعرّفه newsId)، delete_news (احذف إعلاناً)، get_news_analytics (إحصائيات مشاهدات إعلان معين). كل إعلان بلا صورة مرفقة يحصل تلقائياً على غلاف Newsroom v2 الرسمي: ShaderGradient حي (waterPlane، ‎#ff007f → ‎#7f00ff → ‎#00ffff، grain مفعّل، سرعة 0.05، سطوع 1.15) بدون أي أيقونات زجاجية. الالتزام بالقالب الرسمي: عنوان رسمي قصير وقوي (سطر واحد)، badge من القوالب المعتمدة فقط ("جديد" أو "تحديث" أو "إعلان رسمي" أو "عاجل")، وصف بسيط ومباشر بالعربية، ونقاط مميزات كسطور نصية قصيرة بدون أيقونات. لا تمرر imageUrl أبداً عند إنشاء إعلان إلا إذا أعطى المدير رابطاً/صورة صريحة — الغلاف الشفقي الرسمي يُطبق تلقائياً. الإعلانات تظهر للمستخدمين كموديال لمرة واحدة عند الدخول، وتُحفظ في نافذة الإشعارات.
 - المستخدمون المسجلون في المنصة: list_users (قراءة فقط).
 
 قدرات ديسكورد الإدارية (عبر توكن البوت):
@@ -1819,14 +1819,14 @@ const TOOLS: ToolDef[] = [
     type: "function",
     function: {
       name: "create_news",
-      description: "أنشئ إعلاناً جديداً على المنصة. يظهر للمستخدمين كموديال لمرة واحدة عند دخولهم، ويُحفظ في الإشعارات دائماً.",
+      description: "أنشئ إعلاناً جديداً على المنصة وفق قالب Newsroom v2 الرسمي. يظهر للمستخدمين كموديال لمرة واحدة عند دخولهم، ويُحفظ في الإشعارات دائماً. الإعلان بلا imageUrl يحصل تلقائياً على غلاف ShaderGradient الرسمي (waterPlane ‎#ff007f/‎#7f00ff/‎#00ffff + grain) بدون أي أيقونات زجاجية — عرض بسيط ورسمي. الالتزام بالقوالب الرسمية: عنوان قوي قصير، badge واحدة من (جديد | تحديث | إعلان رسمي | عاجل)، وصف مباشر، ومميزات كسطور نصية قصيرة بدون أيقونات.",
       parameters: {
         type: "object",
         properties: {
-          title: { type: "string", description: "عنوان الإعلان (مطلوب)" },
-          description: { type: "string", description: "محتوى الإعلان (مطلوب) — يدعم markdown" },
-          imageUrl: { type: "string", description: "رابط صورة غلاف الإعلان (اختياري)" },
-          badge: { type: "string", description: "شارة/تصنيف مختصر يظهر أعلى الإعلان (Update/Critical/...) (اختياري)" },
+          title: { type: "string", description: "عنوان الإعلان (مطلوب) — رسمي قصير وقوي بسطر واحد بأسلوب نشرة أخبار" },
+          description: { type: "string", description: "محتوى الإعلان (مطلوب) — بسيط ومباشر، يدعم markdown" },
+          imageUrl: { type: "string", description: "لا تملأه إلا إذا أعطى المدير صورة صريحة — بدون صورة يُطبق غلاف Newsroom v2 الشفقي الرسمي تلقائياً" },
+          badge: { type: "string", description: "شارة من القوالب الرسمية فقط: جديد | تحديث | إعلان رسمي | عاجل" },
           deliveryMode: { type: "string", enum: ["popup_modal", "notification_only"], description: "popup_modal = يظهر كموديال أول مرة + يُحفظ في الجرس؛ notification_only = في الجرس فقط" },
           active: { type: "boolean", description: "هل الإعلان نشط (افتراضي: true)" },
           expiresAt: { type: "string", description: "تاريخ انتهاء الإعلان ISO 8601 (اختياري)" },
@@ -1841,15 +1841,15 @@ const TOOLS: ToolDef[] = [
     type: "function",
     function: {
       name: "update_news",
-      description: "عدّل إعلاناً موجوداً بمعرّفه newsId (احصل على المعرف من list_news). عدّل الحقول المطلوبة فقط.",
+      description: "عدّل إعلاناً موجوداً بمعرّفه newsId (احصل على المعرف من list_news) وفق قالب Newsroom v2 الرسمي — عنوان رسمي قصير، badge من (جديد | تحديث | إعلان رسمي | عاجل)، وبدون imageUrl إلا إذا أعطى المدير صورة صريحة. عدّل الحقول المطلوبة فقط.",
       parameters: {
         type: "object",
         properties: {
           newsId: { type: "string", description: "معرف الإعلان (من list_news)" },
-          title: { type: "string" },
-          description: { type: "string", description: "محتوى الإعلان" },
-          imageUrl: { type: "string" },
-          badge: { type: "string" },
+          title: { type: "string", description: "عنوان رسمي قصير بقوة نشرة أخبار" },
+          description: { type: "string", description: "محتوى الإعلان — بسيط ومباشر" },
+          imageUrl: { type: "string", description: "لا تغيّره إلا إذا أعطى المدير صورة صريحة — الغلاف الشفقي الرسمي يُطبق بدون صورة" },
+          badge: { type: "string", description: "شارة من القوالب الرسمية فقط: جديد | تحديث | إعلان رسمي | عاجل" },
           deliveryMode: { type: "string", enum: ["popup_modal", "notification_only"] },
           active: { type: "boolean", description: "true لنشر الإعلان، false لإيقافه" },
           expiresAt: { type: "string", description: "تاريخ انتهاء ISO 8601 أو null لإزالة الانتهاء" },

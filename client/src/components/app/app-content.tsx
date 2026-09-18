@@ -385,9 +385,14 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
           onConfirm={handleAgentDelete}
         />
       ) : null}{" "}
-      <div className="pointer-events-auto flex items-center gap-2 mr-3">
-        <NotificationsBell />
-      </div>
+      {/* Notifications live in the PERSONAL account area only — never in
+          guild (server management) mode, where the header shows the
+          guild identity + admins strip instead. */}
+      {!guildId && (
+        <div className="pointer-events-auto flex items-center gap-2 mr-3">
+          <NotificationsBell />
+        </div>
+      )}{" "}
       {adminsAvatars.length > 0 && (
         <div className="pointer-events-auto flex items-center gap-2 mr-4 overflow-visible relative">
           {" "}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -6,6 +6,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { ShaderGradientView } from "@/components/ui/ShaderGradientView";
 import {
   Sparkles,
   Zap,
@@ -34,8 +35,8 @@ import {
   Terminal,
   Workflow,
 } from "@/components/ui/glass-icons";
-import { ArrowRight, ExternalLink, X } from "lucide-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { NewsMarkdown, renderInlineMarkdown } from "./NewsMarkdown";
 
@@ -86,7 +87,8 @@ export function markNewsItemAsSeen(newsId: string) {
   }
 }
 
-// Map icon names to Nucleo 3D Glass Icons
+/* Legacy icon-name table — kept ONLY as data for the NewsTab editor.
+   The Newsroom v2 announcement display itself renders NO glass icons. */
 export const GLASS_ICON_MAP: Record<string, React.ComponentType<any>> = {
   Sparkles,
   Zap,
@@ -120,6 +122,37 @@ export const GLASS_ICON_MAP: Record<string, React.ComponentType<any>> = {
 export function renderGlassIcon(iconName?: string, size = 20, className = "") {
   const IconComp = (iconName && GLASS_ICON_MAP[iconName]) || Sparkles;
   return <IconComp size={size} className={className} />;
+}
+
+/* ── Newsroom v2 — the official announcement template ────────────────
+   · Cover: the LIVE official ShaderGradient (waterPlane, #ff007f →
+     #7f00ff → #00ffff, grain on, speed 0.05, brightness 1.15) with the
+     newsroom masthead laid over it — badge, bold title, date line.
+     A custom image replaces the shader ONLY when the admin explicitly
+     attached artwork (imageUrl).
+   · NO glass icons anywhere — feature highlights are plain hairline rows.
+   · Simple body: markdown description + one quiet primary CTA. */
+export const NEWSROOM_V2_SHADER = {
+  type: "waterPlane" as const,
+  uSpeed: 0.05,
+  color1: "#ff007f",
+  color2: "#7f00ff",
+  color3: "#00ffff",
+  grain: "on" as const,
+  brightness: 1.15,
+};
+
+function formatNewsroomDate(dateString?: string): string {
+  try {
+    if (!dateString) return "";
+    return new Intl.DateTimeFormat("ar", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date(dateString));
+  } catch {
+    return "";
+  }
 }
 
 interface AnnouncementModalProps {
@@ -169,131 +202,150 @@ export function AnnouncementModal({
     onDismiss?.();
   };
 
-  const features = item.features || [];
+  const features = (item.features || []).filter((f) => f.text?.trim());
+  const dateLabel = formatNewsroomDate(item.createdAt);
+
+  /* ── Cover: official Newsroom shader (or custom artwork if attached) ── */
+  const cover = item.imageUrl ? (
+    <div className="relative w-full aspect-[16/9] max-h-[220px] overflow-hidden bg-zinc-950">
+      <img
+        src={item.imageUrl}
+        alt=""
+        className="w-full h-full object-cover"
+        loading="lazy"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0c0e15] via-[#0c0e15]/25 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-right">
+        {item.badge && (
+          <span className="mb-2 inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold bg-white/15 text-white border border-white/25 backdrop-blur-sm">
+            {item.badge}
+          </span>
+        )}
+        <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-snug [text-shadow:0_2px_14px_rgba(0,0,0,0.45)]">
+          {item.title}
+        </h2>
+      </div>
+    </div>
+  ) : (
+    <div className="relative w-full h-[185px] sm:h-[205px] overflow-hidden bg-[#12041d]">
+      {/* Official DROX Newsroom v2 shader — live, no glass icon, no emblem */}
+      <div className="absolute inset-0">
+        <ShaderGradientView
+          className="w-full h-full"
+          pointerEvents="none"
+          {...NEWSROOM_V2_SHADER}
+        />
+      </div>
+      {/* Readability scrim for the masthead */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0c0e15] via-[#0c0e15]/20 to-transparent pointer-events-none" />
+      {/* Newsroom masthead */}
+      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-right pointer-events-none">
+        <div className="mb-2 flex items-center justify-end gap-2">
+          {item.badge && (
+            <span className="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold bg-white/15 text-white border border-white/25 backdrop-blur-sm">
+              {item.badge}
+            </span>
+          )}
+          <span className="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold bg-black/25 text-white/85 border border-white/15 backdrop-blur-sm">
+            إعلان رسمي
+          </span>
+        </div>
+        <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-snug [text-shadow:0_2px_14px_rgba(0,0,0,0.45)]">
+          {item.title}
+        </h2>
+        {dateLabel && (
+          <p className="mt-1.5 text-[11px] font-semibold text-white/70">
+            {dateLabel}
+          </p>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <Dialog open={open} onOpenChange={(v) => (!v ? handleClose() : onOpenChange(v))}>
       <DialogContent
-        className="w-[94vw] max-w-[500px] p-0 overflow-hidden border border-white/10 bg-[#0c0e15]/96 backdrop-blur-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] rounded-3xl z-[100] text-zinc-100"
+        className="w-[94vw] max-w-[500px] p-0 overflow-hidden border border-white/10 bg-[#0c0e15]/97 backdrop-blur-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] rounded-3xl z-[100] text-zinc-100 [&>button:last-of-type]:hidden"
         style={{ direction: "rtl" }}
       >
         <DialogTitle className="sr-only">{item.title}</DialogTitle>
         <DialogDescription className="sr-only">{item.description}</DialogDescription>
 
+        {cover}
+
         {/* Close Button */}
         <button
           onClick={handleClose}
           type="button"
-          className="absolute top-3.5 left-3.5 z-30 w-8 h-8 rounded-full bg-black/50 hover:bg-white/15 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition-all cursor-pointer shadow-md"
+          className="absolute top-3.5 left-3.5 z-30 w-8 h-8 rounded-full bg-black/45 hover:bg-white/15 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition-all cursor-pointer shadow-md"
           aria-label="إغلاق"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* Top Cover / Header Artwork (ElevenLabs Aurora Style) */}
-        {item.imageUrl ? (
-          <div className="relative w-full aspect-[16/9] max-h-[220px] overflow-hidden bg-zinc-950 border-b border-white/5">
-            <img
-              src={item.imageUrl}
-              alt={item.title}
-              className="w-full h-full object-cover"
-              loading="lazy"
+        {/* Body — simple: description, plain feature rows, one quiet CTA */}
+        <div className="p-6 sm:p-7 pt-5 space-y-5 max-h-[70vh] overflow-y-auto">
+          {item.description && (
+            <NewsMarkdown
+              content={item.description}
+              className="text-sm text-zinc-300 leading-relaxed"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0c0e15] via-transparent to-black/30" />
-            {item.badge && (
-              <div className="absolute top-4 right-4 z-10">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/25 text-blue-200 border border-blue-400/40 backdrop-blur-md shadow-lg shadow-blue-500/20">
-                  <Sparkles size={13} />
-                  {item.badge}
-                </span>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="relative w-full h-36 overflow-hidden bg-gradient-to-br from-indigo-950/70 via-slate-900/90 to-blue-950/80 border-b border-white/5 flex items-center justify-center">
-            {/* Atmospheric Glow Orbs */}
-            <div className="absolute -top-12 -left-12 w-44 h-44 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-10 -right-10 w-48 h-48 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(59,130,246,0.18),transparent_70%)]" />
-
-            <div className="relative z-10 flex flex-col items-center text-center p-4">
-              <div className="w-13 h-13 rounded-2xl bg-white/[0.08] border border-white/15 shadow-xl backdrop-blur-md flex items-center justify-center mb-2.5 text-blue-400">
-                <Sparkles size={26} />
-              </div>
-              {item.badge && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-blue-500/25 text-blue-200 border border-blue-400/35 backdrop-blur-md shadow-md shadow-blue-500/10">
-                  <Sparkles size={12} />
-                  {item.badge}
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Modal Body */}
-        <div className="p-6 sm:p-7 pt-4 space-y-5 max-h-[75vh] overflow-y-auto">
-          {/* Header Title & Markdown Description */}
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-snug">
-              {item.title}
-            </h2>
-            {item.description && (
-              <NewsMarkdown
-                content={item.description}
-                className="mt-2.5 text-sm text-zinc-300 leading-relaxed"
-              />
-            )}
-          </div>
-
-          {/* Feature Highlights with 3D Glass Icons (ElevenLabs clean row style) */}
-          {features.length > 0 && (
-            <div className="space-y-2.5 py-1">
-              {features.map((feat) => (
-                <div
-                  key={feat.id}
-                  className="flex items-start gap-3.5 p-3 rounded-2xl bg-white/[0.025] border border-white/[0.07] hover:bg-white/[0.05] transition-all"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-white/10 to-white/[0.02] border border-white/10 flex items-center justify-center shrink-0 shadow-inner mt-0.5">
-                    {renderGlassIcon(feat.icon, 20)}
-                  </div>
-                  <div className="flex-1 min-w-0 pt-1 text-sm font-medium text-zinc-200 leading-relaxed">
-                    {renderInlineMarkdown(feat.text)}
-                  </div>
-                </div>
-              ))}
-            </div>
           )}
 
-          {/* Action Buttons */}
-          <div className="pt-2 space-y-2.5">
-            <Button
-              onClick={handlePrimaryCta}
-              type="button"
-              className="w-full h-12 rounded-2xl font-bold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 hover:from-blue-500 hover:to-indigo-500 shadow-xl shadow-blue-500/25 border border-blue-400/30 transition-all flex items-center justify-center gap-2 group text-sm sm:text-base cursor-pointer"
-            >
-              <span>{item.ctaLabel || "البدء الآن"}</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            </Button>
+          {/* Feature highlights — plain rows, NO glass icons */}
+          {features.length > 0 && (
+            <ul className="space-y-2.5">
+              {features.map((feat) => (
+                <li
+                  key={feat.id}
+                  className="flex items-start gap-3 text-sm text-zinc-200 leading-relaxed"
+                >
+                  <span
+                    aria-hidden
+                    className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{
+                      background: "linear-gradient(135deg, #ff007f 0%, #7f00ff 100%)",
+                    }}
+                  />
+                  <span className="flex-1 min-w-0">
+                    {renderInlineMarkdown(feat.text)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
 
-            {item.secondaryCtaLabel ? (
+          {/* Actions — one quiet primary button, skip as plain text */}
+          {(item.ctaLabel || item.ctaUrl) && (
+            <div className="pt-1">
               <Button
-                variant="ghost"
-                onClick={handleSecondaryCta}
+                onClick={handlePrimaryCta}
                 type="button"
-                className="w-full h-10 rounded-xl text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+                className="w-full h-11 rounded-2xl font-bold text-zinc-900 bg-white hover:bg-zinc-200 shadow-lg transition-all flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer border-0"
               >
-                {item.secondaryCtaLabel}
+                <span>{item.ctaLabel || "البدء الآن"}</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
               </Button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleClose}
-                className="w-full text-center text-xs text-zinc-400 hover:text-zinc-200 py-1 transition-colors cursor-pointer"
-              >
-                تخطي في الوقت الحالي
-              </button>
-            )}
-          </div>
+
+              {item.secondaryCtaLabel ? (
+                <button
+                  type="button"
+                  onClick={handleSecondaryCta}
+                  className="mt-2.5 w-full text-center text-xs text-zinc-400 hover:text-zinc-200 py-1 transition-colors cursor-pointer"
+                >
+                  {item.secondaryCtaLabel}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="mt-2.5 w-full text-center text-xs text-zinc-400 hover:text-zinc-200 py-1 transition-colors cursor-pointer"
+                >
+                  تخطي في الوقت الحالي
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
