@@ -63,7 +63,7 @@ export default function DashboardPage() {
         <ProModal lang={lang} onClose={() => setShowProModal(false)} />
       )}
       <div
-        className="flex flex-col gap-8 p-6 md:p-12 min-h-screen w-full"
+        className="flex flex-col gap-8 px-4 pb-8 pt-3 w-full md:px-6 md:pb-10 md:pt-4"
         dir={lang === "ar" ? "rtl" : "ltr"}
       >
         <div className="space-y-12">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { MessageSquarePlus, Trash2 } from "lucide-react";
@@ -227,7 +227,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
   return (
     <header
       aria-hidden={sidebarOpen}
-      className={`dashboard-header absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-3 overflow-hidden px-5 pointer-events-none transition-opacity duration-150 ${headerGlassDown ? "dashboard-header-scrolling-down" : ""} ${sidebarOpen ? "invisible opacity-0 md:visible md:opacity-100" : "visible opacity-100"}`}
+      className={`dashboard-header relative z-30 flex h-14 shrink-0 items-center gap-3 overflow-hidden px-5 pointer-events-none transition-opacity duration-150 ${headerGlassDown ? "dashboard-header-scrolling-down" : ""} ${sidebarOpen ? "invisible opacity-0 md:visible md:opacity-100" : "visible opacity-100"}`}
     >
       {" "}
       <button
@@ -417,8 +417,6 @@ export function AppContent() {
   const [location] = useLocation();
   const { colors } = useAppTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [headerScrollingDown, setHeaderScrollingDown] = useState(false);
-  const headerScrollTop = useRef(0);
   const [aiChatOpen, setAiChatOpen] = useState(false);
   const [isAr, setIsAr] = useState(() => (localStorage.getItem("ui-lang") || "en") === "ar");
   useEffect(() => {
@@ -540,26 +538,21 @@ export function AppContent() {
           background: colors.bg,
         }}
       >
-        <Header onToggleSidebar={() => { if (!sidebarLockedByUpgrade) setSidebarOpen((o) => !o); }} scrollingDown={headerScrollingDown} sidebarOpen={sidebarOpen} />
         <main
-          className="flex-1 overflow-auto pt-20 md:pt-24"
+          className="flex-1 overflow-auto"
           style={{ background: colors.bg }}
-          onScroll={(event) => {
-            const nextScrollTop = event.currentTarget.scrollTop;
-            const delta = nextScrollTop - headerScrollTop.current;
-            headerScrollTop.current = nextScrollTop;
-            if (nextScrollTop <= 8 || delta < -1) {
-              setHeaderScrollingDown(false);
-            } else if (delta > 1) {
-              setHeaderScrollingDown(true);
-            }
-          }}
         >
-          {" "}
-          <PageErrorBoundary location={location}>
+          {/* The dashboard header lives INSIDE the scroll flow now: it scrolls
+              away with the content instead of staying glued to the top (per
+              user), and the gap between it and the page is kept small. */}
+          <Header onToggleSidebar={() => { if (!sidebarLockedByUpgrade) setSidebarOpen((o) => !o); }} sidebarOpen={sidebarOpen} />
+          <div className="pt-1.5">
             {" "}
-            <AppRouter />{" "}
-          </PageErrorBoundary>{" "}
+            <PageErrorBoundary location={location}>
+              {" "}
+              <AppRouter />{" "}
+            </PageErrorBoundary>{" "}
+          </div>
         </main>{" "}
       </div>{" "}
       <TourManager />{" "}

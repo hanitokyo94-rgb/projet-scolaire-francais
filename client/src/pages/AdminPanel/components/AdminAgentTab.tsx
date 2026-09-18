@@ -548,7 +548,7 @@ export function AdminAgentTab() {
   return (
     <div
       dir="ltr"
-      className="flex h-[calc(100dvh-80px)] flex-col md:h-[calc(100dvh-96px)]"
+      className="flex h-[calc(100dvh-64px)] flex-col"
     >
       <DrawScreen open={drawOpen} onClose={() => setDrawOpen(false)} />
       {isEmpty ? (

@@ -10,7 +10,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useDragControls } from "framer-motion";
 import { MessageSquarePlus, PanelLeft, X } from "lucide-react";
-import { Sparkles } from "@/components/ui/glass-icons";
 import droxLogo from "../pages/drox.png";
 import { ChatProvider, useChat } from "./chat-assistant/chat-context";
 import { ChatMessagesList } from "./chat-assistant/ChatMessagesList";
@@ -139,7 +138,6 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
   } = useChat();
   const dragControls = useDragControls();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const [flipIdx, setFlipIdx] = useState(0);
   const lang = isArLang() ? "ar" : "en";
   const [dark, setDark] = useState(
     () =>
@@ -152,36 +150,8 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
     window.addEventListener("app-theme-change", h);
     return () => window.removeEventListener("app-theme-change", h);
   }, []);
-  const flipTexts =
-    lang === "ar"
-      ? [
-          "اسأل الذكاء أي شيء...",
-          "🎫 إنشاء لوحة تذاكر",
-          "🛡️ إعداد الحماية",
-          "👋 ضبط الترحيب",
-          "🔧 تشخيص مشاكل البوت",
-          "📊 فحص الاشتراك",
-          "🤖 إدارة السيرفر",
-        ]
-      : [
-          "Ask AI anything...",
-          "🎫 Create a ticket panel",
-          "🛡️ Setup protection",
-          "👋 Configure welcome",
-          "🔧 Diagnose bot issues",
-          "📊 Check subscription",
-          "🤖 Manage your server",
-        ];
   useEffect(() => {
     if (isOpen) setTimeout(() => textareaRef.current?.focus(), 320);
-  }, [isOpen]);
-  useEffect(() => {
-    if (isOpen) return;
-    const t = setInterval(
-      () => setFlipIdx((i) => (i + 1) % flipTexts.length),
-      3200,
-    );
-    return () => clearInterval(t);
   }, [isOpen]);
   const toggleOpen = () => onOpenChange(!isOpen);
 
@@ -204,21 +174,16 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
 
   return (
     <>
-      {/* Launcher — rotating suggestion pill that shrinks to the round icon */}
+      {/* Launcher — the approved white floating CTA pill */}
       {!isOpen && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.8 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
+          initial={{ opacity: 0, y: 14, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.9 }}
+          transition={{ type: "spring", stiffness: 320, damping: 26 }}
           className={`fixed bottom-5 z-[100] ${lang === "ar" ? "left-5" : "right-5"}`}
         >
-          <PillLauncher
-            flipTexts={flipTexts}
-            flipIdx={flipIdx}
-            onToggle={toggleOpen}
-            dark={dark}
-          />
+          <ChatLauncher onToggle={toggleOpen} ar={lang === "ar"} />
         </motion.div>
       )}
       <AnimatePresence>
@@ -361,60 +326,32 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
   );
 }
 
-/* Launcher visuals split out so the theme flip stays readable. */
-function PillLauncher({
-  flipTexts,
-  flipIdx,
-  onToggle,
-  dark,
-}: {
-  flipTexts: string[];
-  flipIdx: number;
-  onToggle: () => void;
-  dark: boolean;
-}) {
-  const [isExpanded, setIsExpanded] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => setIsExpanded(false), 3000);
-    return () => clearTimeout(timer);
-  }, []);
-  const shell = dark
-    ? "border border-card-border/60 bg-card"
-    : "border border-black/10 bg-card shadow-[0_4px_18px_rgba(0,0,0,0.1)]";
-  if (isExpanded) {
-    return (
-      <motion.div
-        initial={{ width: "auto" }}
-        animate={{ width: "auto" }}
-        onClick={onToggle}
-        className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 transition-all hover:border-card-border ${shell}`}
-      >
-        <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <AnimatePresence mode="wait">
-          <motion.span
-            key={flipIdx}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="whitespace-nowrap text-xs text-muted-foreground"
-          >
-            {flipTexts[flipIdx]}
-          </motion.span>
-        </AnimatePresence>
-      </motion.div>
-    );
-  }
+/* Launcher — the approved floating CTA: a slim white pill with a soft
+   float shadow and a small orange→purple gradient orb on the LEFT (no
+   glyph inside). Label: "Chat" / "ابدأ المحادثة". Always white. */
+function ChatLauncher({ onToggle, ar }: { onToggle: () => void; ar: boolean }) {
   return (
     <motion.button
-      initial={{ scale: 0.8 }}
-      animate={{ scale: 1 }}
-      whileHover={{ scale: 1.1 }}
+      whileHover={{ y: -2, scale: 1.03 }}
       whileTap={{ scale: 0.95 }}
+      transition={{ type: "spring", stiffness: 320, damping: 24 }}
       onClick={onToggle}
-      className={`flex h-11 w-11 items-center justify-center rounded-full transition-all hover:border-card-border ${shell}`}
+      dir="ltr"
+      aria-label={ar ? "ابدأ المحادثة" : "Chat"}
+      className="flex cursor-pointer items-center gap-2 rounded-full border border-black/[0.06] bg-white py-1.5 pe-4 ps-1.5 shadow-[0_6px_22px_rgba(0,0,0,0.13)] transition-shadow duration-200 hover:shadow-[0_10px_30px_rgba(0,0,0,0.18)]"
     >
-      <Sparkles className="h-5 w-5 text-muted-foreground" />
+      <span
+        className="h-7 w-7 shrink-0 rounded-full"
+        style={{
+          background:
+            "linear-gradient(135deg, #F97316 0%, #C263E8 55%, #A855F7 100%)",
+          boxShadow:
+            "inset 0 1px 1px rgba(255,255,255,0.35), 0 2px 8px rgba(249,115,22,0.28), 0 2px 8px rgba(168,85,247,0.28)",
+        }}
+      />
+      <span className="whitespace-nowrap text-[13px] font-semibold text-neutral-900">
+        {ar ? "ابدأ المحادثة" : "Chat"}
+      </span>
     </motion.button>
   );
 }

@@ -563,7 +563,7 @@ export default function UserAgentPage() {
   // call anyway — show a quiet locked state instead of the console.
   if (!allowed) {
     return (
-      <div dir="ltr" className="flex h-[calc(100dvh-80px)] flex-col items-center justify-center gap-3 md:h-[calc(100dvh-96px)]">
+      <div dir="ltr" className="flex h-[calc(100dvh-64px)] flex-col items-center justify-center gap-3">
         <ShieldAlert className="h-8 w-8 text-muted-foreground/60" />
         <p className="text-[14px] font-light text-muted-foreground">
           This agent is private.
@@ -575,7 +575,7 @@ export default function UserAgentPage() {
   return (
     <div
       dir="ltr"
-      className="flex h-[calc(100dvh-80px)] flex-col md:h-[calc(100dvh-96px)]"
+      className="flex h-[calc(100dvh-64px)] flex-col"
     >
       {drawScreen}
       {/* OAuth return toast (Canva connected / failed) */}

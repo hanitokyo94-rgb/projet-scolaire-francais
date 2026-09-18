@@ -36,7 +36,7 @@ export function PageShell({
         dir={lang === "ar" ? "rtl" : "ltr"}
       >
         {" "}
-        <div className="px-4 md:px-6 lg:px-8 py-6">
+        <div className="px-4 pt-2 pb-6 md:px-6 lg:px-8">
           {" "}
           <div className={widthClass}>
             {" "}
@@ -53,7 +53,7 @@ export function PageShell({
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       {" "}
-      <div className="px-4 md:px-6 lg:px-8 py-6 pb-32">
+      <div className="px-4 pt-2 pb-32 md:px-6 lg:px-8">
         {" "}
         <div className={`${widthClass} space-y-6`}> {children} </div>{" "}
       </div>{" "}
