@@ -149,9 +149,14 @@ export default function UserOverview({ lang }: UserOverviewProps) {
 
   return (
     <div className="space-y-6" dir={isAr ? 'rtl' : 'ltr'}>
-      <SunsetFilterDefs />
-      {/* Welcome - Decorated Style */}
-      <div className="flex items-center gap-2 py-2 flex-wrap">
+      {/* Welcome - Decorated Style (no top padding: keeps the header-to-page
+          gap as tight as the rest of the dashboard) */}
+      <div className="flex items-center gap-2 pb-2 flex-wrap">
+        {/* SVG defs live INSIDE the flex row: absolute + 0x0 = zero layout
+            impact, and crucially NOT a direct child of a space-y container
+            (a hidden svg child there turns the next sibling into "* + *" and
+            its margin collapses through, pushing the whole page down). */}
+        <SunsetFilterDefs />
         <h1 
           className={`text-3xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`}
           style={{ 

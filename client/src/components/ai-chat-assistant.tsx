@@ -183,7 +183,7 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
           transition={{ type: "spring", stiffness: 320, damping: 26 }}
           className={`fixed bottom-5 z-[100] ${lang === "ar" ? "left-5" : "right-5"}`}
         >
-          <ChatLauncher onToggle={toggleOpen} ar={lang === "ar"} />
+          <ChatLauncher onToggle={toggleOpen} ar={lang === "ar"} dark={dark} />
         </motion.div>
       )}
       <AnimatePresence>
@@ -326,10 +326,22 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
   );
 }
 
-/* Launcher — the approved floating CTA: a slim white pill with a soft
-   float shadow and a small orange→purple gradient orb on the LEFT (no
-   glyph inside). Label: "Chat" / "ابدأ المحادثة". Always white. */
-function ChatLauncher({ onToggle, ar }: { onToggle: () => void; ar: boolean }) {
+/* Launcher — the approved floating CTA: a slim pill with a soft float
+   shadow and a small orange→purple gradient orb on the LEFT (no glyph
+   inside). Label: "Chat" / "ابدأ المحادثة". Theme-aware: white pill in
+   light mode, dark charcoal pill in dark mode (per user). */
+function ChatLauncher({
+  onToggle,
+  ar,
+  dark,
+}: {
+  onToggle: () => void;
+  ar: boolean;
+  dark: boolean;
+}) {
+  const shell = dark
+    ? "border border-white/10 bg-[#1C1C1E] shadow-[0_6px_22px_rgba(0,0,0,0.45)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+    : "border border-black/[0.06] bg-white shadow-[0_6px_22px_rgba(0,0,0,0.13)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.18)]";
   return (
     <motion.button
       whileHover={{ y: -2, scale: 1.03 }}
@@ -338,7 +350,7 @@ function ChatLauncher({ onToggle, ar }: { onToggle: () => void; ar: boolean }) {
       onClick={onToggle}
       dir="ltr"
       aria-label={ar ? "ابدأ المحادثة" : "Chat"}
-      className="flex cursor-pointer items-center gap-2 rounded-full border border-black/[0.06] bg-white py-1.5 pe-4 ps-1.5 shadow-[0_6px_22px_rgba(0,0,0,0.13)] transition-shadow duration-200 hover:shadow-[0_10px_30px_rgba(0,0,0,0.18)]"
+      className={`flex cursor-pointer items-center gap-2 rounded-full py-1.5 pe-4 ps-1.5 transition-shadow duration-200 ${shell}`}
     >
       <span
         className="h-7 w-7 shrink-0 rounded-full"
@@ -349,7 +361,9 @@ function ChatLauncher({ onToggle, ar }: { onToggle: () => void; ar: boolean }) {
             "inset 0 1px 1px rgba(255,255,255,0.35), 0 2px 8px rgba(249,115,22,0.28), 0 2px 8px rgba(168,85,247,0.28)",
         }}
       />
-      <span className="whitespace-nowrap text-[13px] font-semibold text-neutral-900">
+      <span
+        className={`whitespace-nowrap text-[13px] font-semibold ${dark ? "text-white" : "text-neutral-900"}`}
+      >
         {ar ? "ابدأ المحادثة" : "Chat"}
       </span>
     </motion.button>

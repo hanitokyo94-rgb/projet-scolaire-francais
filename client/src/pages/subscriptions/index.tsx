@@ -196,7 +196,7 @@ export default function Credits({ agentData, lang }: CreditsProps) {
   const hairline = isDark ? "#3a3a3c" : "#d2d2d7";       // borders
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-8" dir={isAr ? "rtl" : "ltr"}>
+    <div className="max-w-xl mx-auto px-4 pt-2 pb-8" dir={isAr ? "rtl" : "ltr"}>
       {/* ── Breadcrumb ── */}
       <div className="flex items-center gap-2 text-xs mb-2" style={{ color: inkSoft }}>
         {breadcrumb().map((c, i) => (
