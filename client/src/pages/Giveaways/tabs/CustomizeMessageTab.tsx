@@ -136,8 +136,8 @@ export function CustomizeMessageTab({
         title={isAr ? "محرر رسالة السحب" : "Giveaway Message Editor"}
         description={
           isAr
-            ? "اختر نمط الرسالة (ايمبيد عادي، ايمبيد V2، نص فقط، أو صورة فقط) وقم بتخصيص المحتوى والمظهر"
-            : "Choose message type (Classic, V2, Text only, Image only) and customize content & preview"
+            ? "اختر نمط الرسالة (ايمبيد عادي أو Component v2) وقم بتخصيص المحتوى والمظهر"
+            : "Choose message type (Standard Embed or Component v2) and customize content & preview"
         }
       >
         <div className="py-2">
@@ -145,6 +145,7 @@ export function CustomizeMessageTab({
             value={embedData}
             onChange={handleEmbedChange}
             config={editorConfig}
+            supportedModes={["classic", "v2"]}
           />
         </div>
       </SectionCard>

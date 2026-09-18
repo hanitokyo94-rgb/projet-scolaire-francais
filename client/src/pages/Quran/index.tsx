@@ -1004,6 +1004,7 @@ export default function QuranPage() {
                   mode={(quran.embedStyle as any) || "classic"}
                   onChange={(m) => patchQuran({ embedStyle: m })}
                   isAr={isAr}
+                  supported={["classic"]}
                 />
               </div>
 

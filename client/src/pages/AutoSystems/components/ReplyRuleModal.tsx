@@ -106,6 +106,7 @@ export function ReplyRuleModal({ initial, channels, roles, onSave, onCancel }: {
             value={{ content: "", authorName: "", title: rule.embedTitle || "", description: rule.embedDescription || "", color: rule.embedColor || "#5865F2", thumbnailUrl: "", imageUrl: rule.imageUrl || "", footerText: "", showTimestamp: false, fields: [], isComponentsV2: rule.isComponentsV2 !== false, componentsV2: rule.componentsV2 }}
             onChange={(v) => patch({ embedTitle: v.title || "", embedDescription: v.description || "", embedColor: v.color, imageUrl: v.imageUrl || "", isComponentsV2: v.isComponentsV2, componentsV2: v.componentsV2 })}
             config={{ isAr, botName: "Dorx Bot", showContent: false, showAuthor: false, showThumbnail: false, showImage: true, showFooter: false, showFields: false }}
+            supportedModes={["classic", "v2"]}
           />
         </div>
       ) : (

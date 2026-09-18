@@ -1062,6 +1062,7 @@ export default function AdkarPage() {
                 mode={(adkar.embedStyle as any) || "classic"}
                 onChange={(m) => patchAdkar({ embedStyle: m })}
                 isAr={isAr}
+                supported={["classic"]}
               />
             </div>
           </SectionCard>

@@ -1080,6 +1080,7 @@ export default function AdanPage() {
                 mode={(adan.embedStyle as any) || "classic"}
                 onChange={(m) => patchAdan({ embedStyle: m })}
                 isAr={isAr}
+                supported={["classic"]}
               />
             </div>
           </SectionCard>

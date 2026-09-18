@@ -24,9 +24,12 @@ export function EmbedEditor(props: {
   value: EmbedData;
   onChange: (v: EmbedData) => void;
   config: EmbedEditorConfig;
+  /** Message formats this feature actually supports — the mode dropdown only
+   *  lists these (e.g. giveaways: classic + v2 only). Defaults to all 4. */
+  supportedModes?: EmbedEditorMode[];
   children?: React.ReactNode;
 }) {
-  const { value, onChange, config } = props;
+  const { value, onChange, config, supportedModes } = props;
 
   const hasV2Tree = !!(value.componentsV2?.components?.length);
 
@@ -109,7 +112,7 @@ export function EmbedEditor(props: {
 
   return (
     <div className="space-y-3 w-full min-w-0">
-      <EmbedModeSelector mode={mode} onChange={switchMode} isAr={config.isAr} />
+      <EmbedModeSelector mode={mode} onChange={switchMode} isAr={config.isAr} supported={supportedModes} />
 
       {mode === "v2" && <ContainerV2Editor {...props} />}
       {mode === "classic" && <ClassicEmbedEditor {...props} />}

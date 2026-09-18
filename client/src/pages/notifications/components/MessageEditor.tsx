@@ -164,6 +164,7 @@ export default function MessageEditor({
               footer: isAr ? "نص التذييل" : "Footer text",
             },
           }}
+          supportedModes={["classic", "v2"]}
         >
           {/* Link buttons stay under the container, like other pages */}
           <ButtonsEditor

@@ -140,6 +140,7 @@ export function LineRuleModal({
               showFooter: false,
               showFields: false,
             }}
+            supportedModes={["classic", "v2"]}
           />{" "}
         </div>
       ) : (
