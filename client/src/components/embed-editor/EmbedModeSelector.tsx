@@ -1,118 +1,55 @@
 import React from "react";
-import { Check, LayoutTemplate, Sparkles } from "lucide-react";
+import { Check, LayoutTemplate, Sparkles, Image as ImageIcon, MessageSquare } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
+import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+import type { EmbedEditorMode } from "./types";
 
-export type EmbedEditorMode = "classic" | "v2";
+export type { EmbedEditorMode };
 
-const IDENTITY: Record<
-  EmbedEditorMode,
-  { color: string; soft: string }
-> = {
-  classic: { color: "#5865F2", soft: "rgba(88,101,242,0.14)" },
-  v2: { color: "#F0B232", soft: "rgba(240,178,50,0.16)" },
-};
-
-function ModeCard({
-  mode,
-  active,
-  isAr,
-  icon,
-  title,
-  subtitle,
-  chips,
-  onSelect,
-}: {
-  mode: EmbedEditorMode;
-  active: boolean;
-  isAr: boolean;
+interface ModeDef {
+  id: EmbedEditorMode;
   icon: React.ReactNode;
-  title: string;
-  subtitle: string;
-  chips: string[];
-  onSelect: () => void;
-}) {
-  const { isDark } = useAppTheme();
-  const { color, soft } = IDENTITY[mode];
-
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={active}
-      className="group relative flex-1 min-w-0 text-start rounded-xl px-3 py-2.5 outline-none cursor-pointer transition-all duration-200 active:scale-[0.985] select-none"
-      style={{
-        border: `1px solid ${active ? color : "transparent"}`,
-        boxShadow: active
-          ? `0 0 0 1px ${color}, 0 6px 20px -8px ${color}66`
-          : `0 0 0 1px ${isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.08)"}`,
-        background: active
-          ? `linear-gradient(135deg, ${soft} 0%, transparent 55%)`
-          : isDark
-            ? "rgba(255,255,255,0.03)"
-            : "rgba(0,0,0,0.02)",
-      }}
-    >
-      {active && (
-        <span
-          className="absolute flex items-center justify-center rounded-full"
-          style={{
-            top: -7,
-            insetInlineEnd: -6,
-            width: 18,
-            height: 18,
-            background: color,
-            boxShadow: `0 2px 8px -2px ${color}99`,
-          }}
-        >
-          <Check className="w-3 h-3" style={{ color: "#fff" }} strokeWidth={3.2} />
-        </span>
-      )}
-      <div className="flex items-center gap-2.5">
-        <span
-          className="flex items-center justify-center shrink-0 rounded-lg transition-colors"
-          style={{
-            width: 32,
-            height: 32,
-            background: active ? color : soft,
-            color: active ? "#fff" : color,
-          }}
-        >
-          {icon}
-        </span>
-        <span className="min-w-0">
-          <span
-            className="block text-[12px] font-extrabold leading-tight truncate"
-            style={{ color: active ? color : undefined }}
-          >
-            {title}
-          </span>
-          <span className="block text-[10px] font-medium leading-tight text-zinc-500 truncate">
-            {subtitle}
-          </span>
-        </span>
-      </div>
-      <div className="mt-2 flex flex-wrap gap-1" dir={isAr ? "rtl" : "ltr"}>
-        {chips.map((chip) => (
-          <span
-            key={chip}
-            className="px-1.5 py-0.5 rounded-md text-[9px] font-bold"
-            style={{
-              background: active ? soft : isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
-              color: active ? color : "rgb(113 113 122)",
-            }}
-          >
-            {chip}
-          </span>
-        ))}
-      </div>
-    </button>
-  );
+  labelAr: string;
+  labelEn: string;
+  descAr: string;
+  descEn: string;
 }
 
-/**
- * Distinctive identity switcher between the Classic embed editor and the
- * Components V2 editor. Rendered above whichever editor is active.
- */
+const MODES: ModeDef[] = [
+  {
+    id: "classic",
+    icon: <LayoutTemplate className="w-4 h-4" />,
+    labelAr: "Embed عادي",
+    labelEn: "Standard Embed",
+    descAr: "رسالة إيمبيد كلاسيكية بالحقول والألوان",
+    descEn: "Classic embed with fields & color",
+  },
+  {
+    id: "v2",
+    icon: <Sparkles className="w-4 h-4" />,
+    labelAr: "Component v2",
+    labelEn: "Component v2",
+    descAr: "نظام الحاويات والأقسام المتطور",
+    descEn: "Modern Container & Sections layout",
+  },
+  {
+    id: "image_only",
+    icon: <ImageIcon className="w-4 h-4" />,
+    labelAr: "صورة فقط",
+    labelEn: "Image Only",
+    descAr: "عرض صورة فقط بدون إطار إيمبيد",
+    descEn: "Direct image display without embed",
+  },
+  {
+    id: "text_only",
+    icon: <MessageSquare className="w-4 h-4" />,
+    labelAr: "رسالة عادية",
+    labelEn: "Plain Message",
+    descAr: "نص رسالة طبيعي بدون إطار",
+    descEn: "Simple text message without embed",
+  },
+];
+
 export function EmbedModeSelector({
   mode,
   onChange,
@@ -124,48 +61,101 @@ export function EmbedModeSelector({
 }) {
   const { isDark, colors } = useAppTheme();
 
+  const selectOptions: SelectOption[] = MODES.map((m) => ({
+    value: m.id,
+    label: isAr ? m.labelAr : m.labelEn,
+    icon: m.icon,
+  }));
+
   return (
     <div
-      className="rounded-2xl border p-2.5 w-full min-w-0"
+      className="rounded-2xl border p-3 w-full min-w-0 transition-all space-y-3"
       style={{ background: colors.card, borderColor: colors.border }}
     >
-      <div className="flex items-center justify-between gap-2 px-1 pb-2">
-        <span
-          className="text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1.5"
-          style={{ color: colors.sub }}
-        >
-          <Sparkles className="w-3 h-3" style={{ color: IDENTITY.v2.color }} />
-          {isAr ? "نمط الإيمبيد" : "Embed style"}
-        </span>
-        <span className="text-[9px] font-semibold text-zinc-500 select-none">
-          {isAr ? "التبديل ينقل المحتوى تلقائياً" : "Switching carries your content over"}
-        </span>
+      {/* Header bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <div className="flex items-center gap-2">
+          <span className="w-6 h-6 rounded-lg flex items-center justify-center bg-emerald-500/10 text-emerald-500">
+            <Sparkles className="w-3.5 h-3.5" />
+          </span>
+          <div>
+            <span className="text-xs font-bold block leading-tight" style={{ color: colors.text }}>
+              {isAr ? "تحديد شكل الرسالة" : "Message Format & Style"}
+            </span>
+            <span className="text-[10px] text-muted-foreground block">
+              {isAr ? "التبديل ينقل المحتوى تلقائياً دون فقدانه" : "Switching automatically carries over your content"}
+            </span>
+          </div>
+        </div>
+
+        {/* Dropdown Select Menu (سيليكت) */}
+        <div className="w-48 sm:w-56 shrink-0">
+          <CustomSelect
+            value={mode}
+            onChange={(val) => onChange(val as EmbedEditorMode)}
+            options={selectOptions}
+            placeholder={isAr ? "اختر النمط..." : "Select style..."}
+            searchable={false}
+          />
+        </div>
       </div>
-      <div className="flex items-stretch gap-2" dir={isAr ? "rtl" : "ltr"}>
-        <ModeCard
-          mode="classic"
-          active={mode === "classic"}
-          isAr={isAr}
-          icon={<LayoutTemplate className="w-4 h-4" />}
-          title={isAr ? "كلاسيكي" : "Classic"}
-          subtitle={isAr ? "الشكل التقليدي المألوف" : "The traditional Discord embed"}
-          chips={
-            isAr ? ["عنوان", "وصف", "حقول", "فوتر"] : ["Title", "Description", "Fields", "Footer"]
-          }
-          onSelect={() => onChange("classic")}
-        />
-        <ModeCard
-          mode="v2"
-          active={mode === "v2"}
-          isAr={isAr}
-          icon={<Sparkles className="w-4 h-4" />}
-          title={isAr ? "Components V2" : "Components V2"}
-          subtitle={isAr ? "تخطيط متقدم بحاويات" : "Advanced container layouts"}
-          chips={
-            isAr ? ["حاويات", "أقسام", "معرض صور"] : ["Containers", "Sections", "Gallery"]
-          }
-          onSelect={() => onChange("v2")}
-        />
+
+      {/* Segmented Choice Buttons (أزرار الاختيار) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" dir={isAr ? "rtl" : "ltr"}>
+        {MODES.map((item) => {
+          const active = mode === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onChange(item.id)}
+              aria-pressed={active}
+              className="relative flex flex-col items-start p-2.5 rounded-xl border transition-all text-start outline-none cursor-pointer group"
+              style={{
+                borderColor: active ? "#10b981" : colors.border,
+                background: active
+                  ? isDark
+                    ? "rgba(16,185,129,0.08)"
+                    : "rgba(16,185,129,0.04)"
+                  : isDark
+                  ? "rgba(255,255,255,0.02)"
+                  : "rgba(0,0,0,0.01)",
+              }}
+            >
+              {active && (
+                <span className="absolute top-2 inset-inline-end-2 w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center">
+                  <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                </span>
+              )}
+
+              <div className="flex items-center gap-2 mb-1">
+                <span
+                  className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors"
+                  style={{
+                    background: active
+                      ? "rgba(16,185,129,0.2)"
+                      : isDark
+                      ? "rgba(255,255,255,0.05)"
+                      : "rgba(0,0,0,0.04)",
+                    color: active ? "#10b981" : colors.sub,
+                  }}
+                >
+                  {item.icon}
+                </span>
+                <span
+                  className="text-xs font-bold leading-tight"
+                  style={{ color: active ? "#10b981" : colors.text }}
+                >
+                  {isAr ? item.labelAr : item.labelEn}
+                </span>
+              </div>
+
+              <span className="text-[10px] text-muted-foreground line-clamp-1 leading-normal">
+                {isAr ? item.descAr : item.descEn}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

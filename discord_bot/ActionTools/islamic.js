@@ -11,7 +11,7 @@
 
 const { EmbedBuilder, MessageFlags, ContainerBuilder, TextDisplayBuilder, SeparatorBuilder } = require('discord.js');
 const { getRepos } = require('../services/db');
-const { mergeIslamicConfig } = require('../../shared/config/islamic-defaults');
+const { mergeIslamicConfig, PRAYER_IDS_NOTIFICATION } = require('../../shared/config/islamic-defaults');
 
 const PRAYER_AR = {
     fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء',
@@ -140,15 +140,18 @@ function cleanTime(t) {
 
 async function sendAdan(guild, cfg, prayerId, timeStr) {
     const { adan } = cfg;
+    // notificationMode: 'none' = no Discord notification at all
+    if (adan.notificationMode === 'none') return;
     const channel = guild.channels.cache.get(adan.channelId);
     if (!channel?.isTextBased()) return;
-    const roleId = adan.prayerRoleIds?.[prayerId] || '';
+    // Role mention only when notificationMode === 'with_roles'
+    const roleId = adan.notificationMode === 'with_roles' ? (adan.prayerRoleIds?.[prayerId] || '') : '';
     const mention = roleId ? `<@&${roleId}> ` : '';
     const embed = new EmbedBuilder()
         .setColor(0x10b981)
         .setTitle(`${PRAYER_EMOJI[prayerId]} حان الآن وقت صلاة ${PRAYER_AR[prayerId]}`)
-        .setDescription(`${mention}**${timeStr}** — ${guild.name}\nحَيِّ عَلَى الصَّلَاةِ، حَيِّ عَلَى الْفَلَاحِ`)
-        .setFooter({ text: `حسب موقع: ${adan.city || `${adan.lat.toFixed(2)}, ${adan.lng.toFixed(2)}`}` })
+        .setDescription(`${mention}**${timeStr}** — ${guild.name}\nحَيَّ عَلى الصَّلاة، حَيَّ عَلى الفَلاح`)
+        .setFooter({ text: `حسب موقع: ${adan.city || adan.cityName || `${adan.lat.toFixed(2)}, ${adan.lng.toFixed(2)}`}` })
         .setTimestamp();
     if (adan.qiblaDirection) {
         embed.addFields({ name: '🧭 اتجاه القبلة', value: `${qiblaBearing(adan.lat, adan.lng).toFixed(0)}° من الشمال`, inline: true });
@@ -240,18 +243,23 @@ async function tick() {
 
             // ── Adan ──
             if (adan.enabled && adan.channelId && adan.lat && adan.lng) {
+                // Skip if notificationMode is 'none'
+                if (adan.notificationMode !== 'none') {
                 try {
                     const timings = await fetchTimings(guild.id, cfg);
-                    for (const prayerId of Object.keys(PRAYER_AR)) {
-                        const t = cleanTime(timings[ALADHAN_KEY[prayerId]]);
-                        if (t === hm && !alreadySent(`adan:${guild.id}:${prayerId}:${day}:${t}`)) {
+                    for (const prayerId of (PRAYER_IDS_NOTIFICATION || Object.keys(PRAYER_AR))) {
+                        // Use manualOverride if set, otherwise use API time
+                        const apiTime = cleanTime(timings[ALADHAN_KEY[prayerId]]);
+                        const t = (adan.manualOverrides?.[prayerId]) || apiTime;
+                        if (t && t === hm && !alreadySent(`adan:${guild.id}:${prayerId}:${day}:${t}`)) {
                             await sendAdan(guild, cfg, prayerId, t);
                         }
                     }
                     // Jumu'ah reminder — Friday ~ Duhr time
                     if (adan.jumuahReminder) {
                         const friday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: adan.timezone || undefined }).format(new Date()) === 'Fri';
-                        const duhr = cleanTime(timings.Dhuhr);
+                        const duhrOverride = adan.manualOverrides?.dhuhr;
+                        const duhr = duhrOverride || cleanTime(timings.Dhuhr);
                         if (friday && duhr === hm && !alreadySent(`jumuah:${guild.id}:${day}`)) {
                             await sendJumuah(guild, cfg);
                         }
@@ -259,6 +267,7 @@ async function tick() {
                 } catch (e) {
                     console.error(`[Islamic] adan tick failed (${guild.id}):`, e.message);
                 }
+                } // end notificationMode check
             }
 
             // ── Adkar auto-post ──

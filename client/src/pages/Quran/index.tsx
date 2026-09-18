@@ -1,233 +1,1128 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "wouter";
+import {
+  BookOpen,
+  Headphones,
+  Sparkles,
+  Terminal,
+  Search,
+  Bookmark,
+  Copy,
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
+  ChevronLeft,
+  ChevronRight,
+  Send,
+  Loader2,
+  Settings,
+  Radio,
+  FileText,
+} from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
-import { PageShell, PageHeader, SectionCard, SaveBar } from "@/components/dashboard";
+import { useGuildData } from "@/hooks/useGuildData";
+import { api } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast";
+import {
+  PageShell,
+  PageHeader,
+  SectionCard,
+  SubTabs,
+  SaveBar,
+  SettingRow,
+} from "@/components/dashboard";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
 import { TimePicker } from "@/components/date-time";
-import { ArrowLeft, Play, Star, Search, Settings } from "lucide-react";
-import { api } from "@/lib/api";
-import { useGuildData } from "@/hooks/useGuildData";
+import { Button } from "@/components/ui/button";
+import { EmbedModeSelector } from "@/components/embed-editor/EmbedModeSelector";
 import type { IslamicConfig } from "@shared/config/islamic-defaults";
+import {
+  ALL_SURAHS,
+  FAMOUS_RECITERS,
+  FALLBACK_FATIHA_AYAHS,
+  type SurahMeta,
+} from "./surahs-data";
 
-interface Surah {
-  number: number;
-  name: string;
-  englishName: string;
-  englishNameTranslation: string;
-  numberOfAyahs: number;
-  revelationType: string;
+// ─── Local Storage Keys ─────────────────────────────────────────────────────
+
+const BOOKMARK_KEY = "drox_quran_bookmarks";
+const LAST_RECITER_KEY = "drox_quran_reciter";
+
+function loadBookmarks(): Set<string> {
+  try {
+    const raw = localStorage.getItem(BOOKMARK_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch {
+    return new Set();
+  }
 }
 
-interface Ayah {
+function saveBookmarks(b: Set<string>) {
+  try {
+    localStorage.setItem(BOOKMARK_KEY, JSON.stringify([...b]));
+  } catch {}
+}
+
+const QURAN_TABS = ["mushaf", "audio", "discord"] as const;
+type QuranTab = (typeof QURAN_TABS)[number];
+
+interface AyahItem {
   numberInSurah: number;
   text: string;
   number: number;
 }
 
-const RECITERS = [
-  { id: "ar.alafasy", ar: "مشاري العفاسي", en: "Mishary Alafasy" },
-  { id: "ar.abdurrahmaansudais", ar: "عبد الرحمن السديس", en: "Abdurrahmaan Sudais" },
-  { id: "ar.minshawi", ar: "محمد المنشاوي", en: "Mohamed Minshawi" },
-  { id: "ar.abdulbasitmurattal", ar: "عبد الباسط (مرتل)", en: "Abdul Basit (Murattal)" },
-  { id: "ar.husary", ar: "محمود الحصري", en: "Mahmoud Husary" },
-  { id: "ar.mahermuaiqly", ar: "ماهر المعيقلي", en: "Maher Al Muaiqly" },
-  { id: "ar.ahmedajamy", ar: "أحمد العجمي", en: "Ahmed Al Ajamy" },
-  { id: "ar.hanirifai", ar: "هاني الرفاعي", en: "Hani Ar-Rifai" },
-];
+interface TafsirAyah {
+  aya: number;
+  translation: string;
+}
+
+interface ReciterItem {
+  id: number;
+  reciter_name: string;
+  style: string | null;
+}
 
 export default function QuranPage() {
   const { colors, isDark } = useAppTheme();
   const { guildId } = useParams<{ guildId: string }>();
   const { isAr } = useTranslation();
   const { channels } = useGuildData(guildId);
+  const { toast } = useToast();
+
+  // ── Tab State ─────────────────────────────────────────────────────────────
+  const [activeTab, setActiveTab] = useState<QuranTab>("mushaf");
+
+  // ── Guild Config State ────────────────────────────────────────────────────
   const [cfg, setCfg] = useState<IslamicConfig | null>(null);
+  const [initialCfg, setInitialCfg] = useState<IslamicConfig | null>(null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [testingAyah, setTestingAyah] = useState(false);
 
-  const [surahs, setSurahs] = useState<Surah[]>([]);
-  const [selectedSurah, setSelectedSurah] = useState<number | null>(null);
-  const [ayahs, setAyahs] = useState<Ayah[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState("");
-  const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
-  const [showSettings, setShowSettings] = useState(false);
-  const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
+  // ── Surahs and Ayahs State ────────────────────────────────────────────────
+  // Initialized with authenticated bundled dataset: ZERO LATENCY, NEVER EMPTY
+  const [surahs, setSurahs] = useState<SurahMeta[]>(ALL_SURAHS);
+  const [selectedSurahNumber, setSelectedSurahNumber] = useState<number>(1);
+  const [ayahs, setAyahs] = useState<AyahItem[]>(FALLBACK_FATIHA_AYAHS);
+  const [ayahsLoading, setAyahsLoading] = useState(false);
+  const [ayahsError, setAyahsError] = useState("");
+  const [surahSearch, setSurahSearch] = useState("");
+  const [bookmarks, setBookmarks] = useState<Set<string>>(loadBookmarks);
 
-  // Load live config
+  // ── Reader Preferences ────────────────────────────────────────────────────
+  const [fontSize, setFontSize] = useState<"sm" | "md" | "lg" | "xl">("md");
+  const [showTafsir, setShowTafsir] = useState(false);
+
+  // ── Tafsir State ──────────────────────────────────────────────────────────
+  const [tafsirData, setTafsirData] = useState<TafsirAyah[]>([]);
+  const [tafsirLoading, setTafsirLoading] = useState(false);
+  const [activeTafsirAyah, setActiveTafsirAyah] = useState<number | null>(null);
+
+  // ── Reciters ──────────────────────────────────────────────────────────────
+  // Initialized with famous authenticated reciters: ZERO DELAY
+  const [reciters, setReciters] = useState<ReciterItem[]>(
+    FAMOUS_RECITERS.map((r) => ({
+      id: r.id,
+      reciter_name: r.name,
+      style: r.style,
+    }))
+  );
+  const [selectedReciterId, setSelectedReciterId] = useState<number>(() => {
+    const saved = localStorage.getItem(LAST_RECITER_KEY);
+    return saved ? parseInt(saved, 10) : 7; // Default: Mishary Rashid Alafasy
+  });
+
+  // ── Audio Player State ────────────────────────────────────────────────────
+  const [audioUrl, setAudioUrl] = useState<string>("");
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const [isMuted, setIsMuted] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Load config on mount
   useEffect(() => {
     if (!guildId) return;
-    api.get(`/islamic/${guildId}`).then((res) => setCfg(res.data)).catch(() => {});
+    api.get(`/islamic/${guildId}`)
+      .then((res) => {
+        setCfg(res.data);
+        setInitialCfg(res.data);
+        if (res.data?.quran?.fontSize) setFontSize(res.data.quran.fontSize);
+        if (typeof res.data?.quran?.showTranslation === "boolean") {
+          setShowTafsir(res.data.quran.showTranslation);
+        }
+        if (res.data?.quran?.reciter) {
+          const rId = parseInt(res.data.quran.reciter, 10);
+          if (!isNaN(rId)) setSelectedReciterId(rId);
+        }
+      })
+      .catch(() => {});
   }, [guildId]);
 
-  useEffect(() => {
-    fetch("https://api.alquran.cloud/v1/surah")
-      .then((r) => r.json())
-      .then((d) => { if (d?.data) setSurahs(d.data); })
-      .catch(() => {});
+  const quran = cfg?.quran;
+
+  const patchQuran = useCallback((patch: Partial<NonNullable<typeof quran>>) => {
+    setCfg((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        quran: {
+          ...prev.quran,
+          ...patch,
+        },
+      };
+    });
+    setDirty(true);
   }, []);
 
+  // Fetch full dynamic reciters in background (cached via proxy)
   useEffect(() => {
-    if (!selectedSurah) return;
-    setLoading(true);
-    setAyahs([]);
-    fetch(`https://api.alquran.cloud/v1/surah/${selectedSurah}/quran-uthmani`)
-      .then((r) => r.json())
-      .then((d) => { if (d?.data?.ayahs) setAyahs(d.data.ayahs); setLoading(false); })
-      .catch(() => setLoading(false));
-  }, [selectedSurah]);
+    api.get("/islamic/proxy/reciters")
+      .then((res) => {
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          setReciters(
+            res.data.map((r: any) => ({
+              id: r.id,
+              reciter_name: r.reciter_name,
+              style: r.style || null,
+            }))
+          );
+        }
+      })
+      .catch(() => {
+        // Fallback to public endpoint
+        fetch("https://api.quran.com/api/v4/resources/recitations")
+          .then((r) => r.json())
+          .then((d) => {
+            if (Array.isArray(d?.recitations)) {
+              setReciters(
+                d.recitations.map((r: any) => ({
+                  id: r.id,
+                  reciter_name: r.reciter_name,
+                  style: r.style || null,
+                }))
+              );
+            }
+          })
+          .catch(() => {});
+      });
+  }, []);
 
-  // stop audio when leaving the reader
-  useEffect(() => () => { audio?.pause(); }, [audio]);
+  // Load Ayahs when Surah changes (Proxy first -> Public API -> Fallback)
+  useEffect(() => {
+    if (!selectedSurahNumber) return;
+    setAyahsLoading(true);
+    setAyahsError("");
 
-  const filteredSurahs = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return surahs;
-    return surahs.filter((s) => s.name.includes(q) || s.englishName.toLowerCase().includes(q) || String(s.number) === q);
-  }, [surahs, search]);
+    api.get(`/islamic/proxy/surah/${selectedSurahNumber}`)
+      .then((res) => {
+        if (res.data?.ayahs && Array.isArray(res.data.ayahs)) {
+          setAyahs(res.data.ayahs);
+        } else {
+          throw new Error("Invalid ayahs payload");
+        }
+      })
+      .catch(() => {
+        fetch(`https://api.alquran.cloud/v1/surah/${selectedSurahNumber}/quran-uthmani`)
+          .then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+          })
+          .then((d) => {
+            if (d?.data?.ayahs) {
+              setAyahs(d.data.ayahs);
+            } else {
+              throw new Error("No ayahs");
+            }
+          })
+          .catch((e) => {
+            if (selectedSurahNumber === 1) {
+              setAyahs(FALLBACK_FATIHA_AYAHS);
+            } else {
+              setAyahsError(e.message || "Failed to load ayahs");
+            }
+          });
+      })
+      .finally(() => setAyahsLoading(false));
+  }, [selectedSurahNumber]);
 
-  const quran = cfg?.quran;
-  const patchQuran = (patch: Partial<NonNullable<typeof quran>>) => {
-    if (!cfg) return;
-    setCfg({ ...cfg, quran: { ...cfg.quran, ...patch } });
-    setDirty(true);
+  // Load Tafsir when toggled (Proxy first -> Public API)
+  useEffect(() => {
+    if (!showTafsir || !selectedSurahNumber) return;
+    setTafsirLoading(true);
+
+    api.get(`/islamic/proxy/tafsir/${selectedSurahNumber}`)
+      .then((res) => {
+        if (Array.isArray(res.data)) {
+          setTafsirData(res.data);
+        } else {
+          throw new Error("Invalid tafsir format");
+        }
+      })
+      .catch(() => {
+        fetch(`https://quranenc.com/api/v1/translation/sura/arabic_moyassar/${selectedSurahNumber}`)
+          .then((r) => {
+            if (!r.ok) throw new Error("Failed to load tafsir");
+            return r.json();
+          })
+          .then((d) => {
+            if (Array.isArray(d?.result)) setTafsirData(d.result);
+          })
+          .catch(() => {});
+      })
+      .finally(() => setTafsirLoading(false));
+  }, [showTafsir, selectedSurahNumber]);
+
+  // Load Audio Chapter Stream (Proxy first -> Public API)
+  useEffect(() => {
+    if (!selectedSurahNumber || !selectedReciterId) return;
+
+    api.get(`/islamic/proxy/audio/${selectedReciterId}/${selectedSurahNumber}`)
+      .then((res) => {
+        if (res.data?.audio_url) {
+          setAudioUrl(res.data.audio_url);
+        }
+      })
+      .catch(() => {
+        fetch(`https://api.quran.com/api/v4/chapter_recitations/${selectedReciterId}/${selectedSurahNumber}`)
+          .then((r) => r.json())
+          .then((d) => {
+            if (d?.audio_file?.audio_url) {
+              setAudioUrl(d.audio_file.audio_url);
+            }
+          })
+          .catch(() => {});
+      });
+  }, [selectedSurahNumber, selectedReciterId]);
+
+  // Handle Audio playback
+  const togglePlayAudio = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+    }
   };
 
-  const save = async () => {
+  const handleAudioSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = parseFloat(e.target.value);
+    setCurrentTime(val);
+    if (audioRef.current) {
+      audioRef.current.currentTime = val;
+    }
+  };
+
+  const formatSeconds = (sec: number) => {
+    if (isNaN(sec)) return "00:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  };
+
+  // Bookmark Toggle
+  const toggleBookmark = (surahNum: number, ayahNum: number) => {
+    const key = `${surahNum}:${ayahNum}`;
+    const next = new Set(bookmarks);
+    if (next.has(key)) {
+      next.delete(key);
+      toast({ title: isAr ? "تمت إزالة العلامة المرجعية" : "Bookmark removed" });
+    } else {
+      next.add(key);
+      toast({ title: isAr ? "تم حفظ الآية في العلامات المرجعية" : "Ayah bookmarked" });
+    }
+    setBookmarks(next);
+    saveBookmarks(next);
+  };
+
+  const copyAyahText = (text: string, ayahNum: number) => {
+    navigator.clipboard.writeText(`${text} ﴿${ayahNum}﴾`);
+    toast({
+      title: isAr ? "تم نسخ الآية الكريمة" : "Ayah copied to clipboard",
+    });
+  };
+
+  // Selected Surah Details
+  const activeSurah = useMemo(() => {
+    return surahs.find((s) => s.number === selectedSurahNumber) || surahs[0];
+  }, [surahs, selectedSurahNumber]);
+
+  // Save Settings
+  const handleSave = async () => {
     if (!guildId || !cfg) return;
     setSaving(true);
     try {
       const res = await api.post(`/islamic/${guildId}/update`, { settings: cfg });
-      setCfg(res.data.config);
+      if (res.data?.config) {
+        setCfg(res.data.config);
+        setInitialCfg(res.data.config);
+      }
       setDirty(false);
-    } catch {} finally { setSaving(false); }
+      toast({
+        title: isAr ? "تم حفظ إعدادات القرآن بنجاح" : "Quran settings saved successfully",
+      });
+    } catch {
+      toast({
+        title: isAr ? "فشل حفظ الإعدادات" : "Save failed",
+        variant: "destructive",
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const toggleBookmark = (sn: number, an: number) => {
-    const key = `${sn}:${an}`;
-    setBookmarks((b) => { const n = new Set(b); if (n.has(key)) n.delete(key); else n.add(key); return n; });
+  const handleReset = () => {
+    if (initialCfg) {
+      setCfg(JSON.parse(JSON.stringify(initialCfg)));
+      setDirty(false);
+    }
   };
 
-  const playAyah = (sn: number, an: number) => {
-    audio?.pause();
-    const a = new Audio(`https://cdn.islamic.network/quran/audio/128/${cfg?.quran.reciter || "ar.alafasy"}/${sn}${an.toString().padStart(3, "0")}.mp3`);
-    a.play().catch(() => {});
-    setAudio(a);
+  const handleTestAyah = async () => {
+    if (!guildId) return;
+    setTestingAyah(true);
+    try {
+      await api.post(`/islamic/${guildId}/test-ayah`);
+      toast({
+        title: isAr ? "تم إرسال الآية التجريبية إلى القناة بنجاح" : "Test Ayah sent successfully",
+      });
+    } catch {
+      toast({
+        title: isAr ? "فشل إرسال الآية التجريبية" : "Failed to send test Ayah",
+        variant: "destructive",
+      });
+    } finally {
+      setTestingAyah(false);
+    }
   };
 
-  const channelOptions: SelectOption[] = channels
-    .filter((c) => c.type === 0 || c.type === "GUILD_TEXT" || c.type === "text")
-    .map((c) => ({ value: c.id, label: `#${c.name}` }));
+  const channelOptions: SelectOption[] = useMemo(
+    () =>
+      channels
+        .filter((c) => c.type === 0 || c.type === "GUILD_TEXT" || c.type === "text")
+        .map((c) => ({ value: c.id, label: `# ${c.name}` })),
+    [channels]
+  );
 
-  const currentSurah = surahs.find((s) => s.number === selectedSurah);
+  // Guaranteed instant 114 options on mount
+  const surahSelectOptions: SelectOption[] = useMemo(
+    () =>
+      surahs.map((s) => ({
+        value: String(s.number),
+        label: `${s.number}. ${s.name} (${s.englishName} - ${s.numberOfAyahs} آية)`,
+      })),
+    [surahs]
+  );
+
+  const reciterSelectOptions: SelectOption[] = useMemo(
+    () =>
+      reciters.map((r) => ({
+        value: String(r.id),
+        label: `${r.reciter_name} ${r.style ? `(${r.style})` : ""}`,
+      })),
+    [reciters]
+  );
+
+  if (!cfg || !quran) {
+    return <PageShell loading />;
+  }
+
+  const tabs = [
+    { key: "mushaf", label: isAr ? "المصحف والقراءة" : "Mushaf & Reader" },
+    { key: "audio", label: isAr ? "الاستماع والتلاوات" : "Audio Studio" },
+    { key: "discord", label: isAr ? "إعدادات ديسكورد والنشر" : "Discord & Automation" },
+  ];
 
   return (
-    <PageShell loading={loading && !selectedSurah}>
+    <PageShell>
+      {/* Audio Element */}
+      {audioUrl && (
+        <audio
+          ref={audioRef}
+          src={audioUrl}
+          onTimeUpdate={() => {
+            if (audioRef.current) {
+              setCurrentTime(audioRef.current.currentTime);
+              setDuration(audioRef.current.duration || 0);
+            }
+          }}
+          onEnded={() => {
+            setIsPlaying(false);
+          }}
+        />
+      )}
+
+      {/* Page Header with Master Switch matching Reference Pages */}
       <PageHeader
-        title={isAr ? "المصحف الشريف" : "Holy Quran"}
-        description={isAr ? "قراءة واستماع للقرآن الكريم مع التفسير وإشارات المرجعية وآية اليوم." : "Read and listen to the Holy Quran with bookmarks and Ayah of the day."}
+        title={isAr ? "القرآن الكريم والتلاوات" : "The Holy Quran"}
+        description={
+          isAr
+            ? "قراءة المصحف الشريف بالرسم العثماني، التفسير الميسر المعتمد، والتلاوات الصوتية لكبار القراء عبر APIs موثقة."
+            : "Explore authentic Uthmani scripture, certified Moyassar Tafsir, and high-fidelity recitations via official APIs."
+        }
         actions={
-          <button onClick={() => setShowSettings((s) => !s)} className="inline-flex items-center gap-2 px-3 h-10 rounded-xl text-sm font-semibold border border-card-border bg-secondary text-foreground hover:border-[hsl(var(--brand)/0.4)] transition-all">
-            <Settings size={14} /> {isAr ? "إعدادات" : "Settings"}
-          </button>
+          <div className="flex items-center gap-3 bg-secondary/40 px-3 py-1.5 rounded-xl border border-border/60">
+            <span
+              className="text-xs font-semibold"
+              style={{ color: quran.ayahOfDayEnabled ? "#10b981" : colors.sub }}
+            >
+              {quran.ayahOfDayEnabled
+                ? isAr
+                  ? "نشر الآية نشط"
+                  : "Daily Ayah Active"
+                : isAr
+                ? "معطل"
+                : "Disabled"}
+            </span>
+            <Switch
+              checked={quran.ayahOfDayEnabled}
+              onCheckedChange={(v) => patchQuran({ ayahOfDayEnabled: v })}
+              className="data-[state=checked]:bg-emerald-500"
+            />
+          </div>
         }
       />
 
-      {/* Settings Panel — real, saved config */}
-      {showSettings && cfg && quran && (
-        <SectionCard title={isAr ? "الإعدادات" : "Settings"}>
-          <div className="mt-3 space-y-4">
-            <div>
-              <label className="text-[11px] font-medium mb-1.5 block" style={{ color: colors.sub }}>{isAr ? "القارئ" : "Reciter"}</label>
-              <CustomSelect
-                value={quran.reciter}
-                onChange={(v) => patchQuran({ reciter: v })}
-                options={RECITERS.map((r) => ({ value: r.id, label: isAr ? r.ar : r.en }))}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold" style={{ color: colors.text }}>{isAr ? "آية اليوم" : "Ayah of the day"}</span>
-              <Switch checked={quran.ayahOfDayEnabled} onCheckedChange={(v) => patchQuran({ ayahOfDayEnabled: v })} />
-            </div>
-            {quran.ayahOfDayEnabled && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] font-medium mb-1.5 block" style={{ color: colors.sub }}>{isAr ? "قناة النشر" : "Post channel"}</label>
-                  <CustomSelect
-                    value={quran.channelId}
-                    onChange={(v) => patchQuran({ channelId: v })}
-                    placeholder={isAr ? "اختر قناة..." : "Select a channel..."}
-                    options={channelOptions}
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-medium mb-1.5 block" style={{ color: colors.sub }}>{isAr ? "وقت النشر اليومي" : "Daily post time"}</label>
-                  <TimePicker value={quran.postTime} onChange={(v) => patchQuran({ postTime: v })} placeholder={isAr ? "اختر الوقت" : "Pick time"} />
-                </div>
+      {/* Navigation SubTabs */}
+      <SubTabs
+        tabs={tabs}
+        active={activeTab}
+        onChange={(k) => setActiveTab(k as QuranTab)}
+      />
+
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {/* TAB 1: MUSHAF & READER                                              */}
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {activeTab === "mushaf" && (
+        <div className="space-y-4">
+          {/* Reader Top Controls Toolbar */}
+          <SectionCard>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {/* Surah Switcher: 114 Surahs Guaranteed */}
+              <div className="w-full sm:w-80">
+                <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                  {isAr ? "السورة الحالية:" : "Current Surah:"}
+                </label>
+                <CustomSelect
+                  value={String(selectedSurahNumber)}
+                  onChange={(v) => {
+                    setSelectedSurahNumber(Number(v));
+                    setIsPlaying(false);
+                  }}
+                  options={surahSelectOptions}
+                  placeholder={isAr ? "اختر سورة..." : "Select Surah..."}
+                />
               </div>
-            )}
-          </div>
-        </SectionCard>
-      )}
 
-      {/* Surah List or Ayah Reader */}
-      {!selectedSurah ? (
-        <SectionCard>
-          {/* Search */}
-          <div className="relative mb-4">
-            <Search size={14} className="absolute top-1/2 -translate-y-1/2 start-3" style={{ color: colors.sub }} />
-            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={isAr ? "ابحث عن سورة..." : "Search surah..."} className="w-full h-10 rounded-xl ps-9 pe-3 text-sm outline-none border bg-secondary text-foreground" style={{ borderColor: colors.border }} />
-          </div>
-          {/* Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {filteredSurahs.map((s) => (
-              <button key={s.number} onClick={() => setSelectedSurah(s.number)} className="p-4 rounded-xl text-start transition-all hover:border-[hsl(var(--brand)/0.4)]" style={{ background: colors.card, border: `1px solid ${colors.border}` }}>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style={{ background: "rgba(16,185,129,0.15)", color: "#10b981", border: "1px solid rgba(16,185,129,0.3)" }}>{s.number}</div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-base font-bold" style={{ color: colors.text }}>{s.name}</div>
-                    <div className="text-xs" style={{ color: colors.sub }}>{s.englishName} · {s.numberOfAyahs} · {s.revelationType === "Meccan" ? "مكية" : "مدنية"}</div>
-                  </div>
+              {/* Prev / Next Surah navigation */}
+              <div className="flex items-center gap-1.5 self-end">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={selectedSurahNumber <= 1}
+                  onClick={() => setSelectedSurahNumber((n) => Math.max(1, n - 1))}
+                  className="h-9 px-2.5"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                  <span className="hidden sm:inline text-xs">{isAr ? "السابقة" : "Prev"}</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={selectedSurahNumber >= 114}
+                  onClick={() => setSelectedSurahNumber((n) => Math.min(114, n + 1))}
+                  className="h-9 px-2.5"
+                >
+                  <span className="hidden sm:inline text-xs">{isAr ? "التالية" : "Next"}</span>
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Font Size & Tafsir Controls */}
+              <div className="flex items-center gap-2 self-end">
+                {/* Font Size */}
+                <div className="flex bg-secondary/50 p-0.5 rounded-xl border border-border/60">
+                  {(["sm", "md", "lg", "xl"] as const).map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => {
+                        setFontSize(sz);
+                        patchQuran({ fontSize: sz });
+                      }}
+                      className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
+                        fontSize === sz
+                          ? "bg-primary text-primary-foreground shadow"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {sz.toUpperCase()}
+                    </button>
+                  ))}
                 </div>
-              </button>
-            ))}
-          </div>
-        </SectionCard>
-      ) : (
-        <SectionCard>
-          {/* Surah header */}
-          <div className="flex items-center justify-between mb-4">
-            <button onClick={() => { setSelectedSurah(null); setAyahs([]); }} className="inline-flex items-center gap-2 px-3 h-10 rounded-xl text-sm font-semibold border border-card-border bg-secondary text-foreground hover:border-[hsl(var(--brand)/0.4)] transition-all">
-              <ArrowLeft size={14} /> {isAr ? "رجوع" : "Back"}
-            </button>
-            <div className="text-center">
-              <div className="text-xl font-bold" style={{ color: colors.text }}>{currentSurah?.name}</div>
-              <div className="text-xs" style={{ color: colors.sub }}>{currentSurah?.numberOfAyahs} {isAr ? "آية" : "ayahs"} · {currentSurah?.revelationType === "Meccan" ? "مكية" : "مدنية"}</div>
-            </div>
-            <div className="w-20" />
-          </div>
 
-          {/* Ayahs */}
-          {loading ? (
-            <div className="text-center py-12" style={{ color: colors.sub }}>{isAr ? "جاري التحميل..." : "Loading..."}</div>
-          ) : (
-            <div className="text-lg leading-loose" style={{ color: colors.text, textAlign: "justify" }}>
-              {ayahs.map((a) => (
-                <span key={a.numberInSurah}>
-                  {a.text}{" "}
-                  <button onClick={() => playAyah(selectedSurah!, a.numberInSurah)} className="inline-flex items-center justify-center w-6 h-6 rounded-full mx-1 transition-all" style={{ background: "rgba(16,185,129,0.15)", color: "#10b981" }} title="استماع"><Play size={10} /></button>
-                  <button onClick={() => toggleBookmark(selectedSurah!, a.numberInSurah)} className="inline-flex items-center justify-center w-6 h-6 rounded-full mx-0.5 transition-all" style={{ background: bookmarks.has(`${selectedSurah}:${a.numberInSurah}`) ? "rgba(245,158,11,0.2)" : "var(--ap-active-bg)", color: bookmarks.has(`${selectedSurah}:${a.numberInSurah}`) ? "#f59e0b" : colors.sub }} title="حفظ"><Star size={10} /></button>
-                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-full mx-1 text-[10px] font-bold" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)", color: colors.sub }}>{a.numberInSurah}</span>
-                  {" "}
+                {/* Tafsir Toggle */}
+                <Button
+                  variant={showTafsir ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => {
+                    const next = !showTafsir;
+                    setShowTafsir(next);
+                    patchQuran({ showTranslation: next });
+                  }}
+                  className="h-9 text-xs flex items-center gap-1.5"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>{isAr ? "التفسير الميسر" : "Tafsir"}</span>
+                </Button>
+              </div>
+            </div>
+          </SectionCard>
+
+          {/* Surah Calligraphy Banner */}
+          {activeSurah && (
+            <div className="relative p-6 rounded-2xl bg-secondary/25 border border-border/60 overflow-hidden text-center">
+              <div className="relative z-10 max-w-xl mx-auto">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 inline-block mb-2">
+                  {isAr ? "سورة رقم" : "Surah #"} {activeSurah.number} ·{" "}
+                  {activeSurah.revelationType === "Meccan"
+                    ? isAr
+                      ? "مكية"
+                      : "Meccan"
+                    : isAr
+                    ? "مدنية"
+                    : "Medinan"}{" "}
+                  · {activeSurah.numberOfAyahs} {isAr ? "آية" : "Ayahs"}
                 </span>
-              ))}
+                <h2 className="text-3xl sm:text-4xl font-black font-serif text-foreground mt-1 mb-2">
+                  {activeSurah.name}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {activeSurah.englishName} — {activeSurah.englishNameTranslation}
+                </p>
+
+                {/* Basmalah (unless Surah At-Tawbah #9) */}
+                {activeSurah.number !== 9 && (
+                  <div className="mt-4 pt-4 border-t border-border/40 font-serif text-xl sm:text-2xl text-emerald-400">
+                    بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                  </div>
+                )}
+              </div>
             </div>
           )}
-        </SectionCard>
+
+          {/* Ayahs Stream */}
+          <SectionCard>
+            {ayahsLoading ? (
+              <div className="py-16 text-center">
+                <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
+                <p className="text-xs text-muted-foreground">
+                  {isAr
+                    ? "جارٍ جلب الآيات الكريمة بالرسم العثماني المعتمد..."
+                    : "Loading certified Uthmani script..."}
+                </p>
+              </div>
+            ) : ayahsError ? (
+              <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center justify-between">
+                <span>{ayahsError}</span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSelectedSurahNumber(selectedSurahNumber)}
+                >
+                  {isAr ? "إعادة المحاولة" : "Retry"}
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {ayahs.map((ayah) => {
+                  const isBookmarked = bookmarks.has(
+                    `${selectedSurahNumber}:${ayah.numberInSurah}`
+                  );
+                  const isTafsirOpen = activeTafsirAyah === ayah.numberInSurah;
+                  const matchingTafsir = tafsirData.find(
+                    (t) => t.aya === ayah.numberInSurah
+                  );
+
+                  let displayText = ayah.text;
+                  if (selectedSurahNumber !== 1 && ayah.numberInSurah === 1) {
+                    displayText = displayText.replace(
+                      /^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/,
+                      ""
+                    );
+                  }
+
+                  const fontClasses = {
+                    sm: "text-lg leading-loose",
+                    md: "text-xl sm:text-2xl leading-[2.2]",
+                    lg: "text-2xl sm:text-3xl leading-[2.4]",
+                    xl: "text-3xl sm:text-4xl leading-[2.6]",
+                  }[fontSize];
+
+                  return (
+                    <div
+                      key={ayah.numberInSurah}
+                      className={`p-4 sm:p-5 rounded-2xl border transition-all ${
+                        isBookmarked
+                          ? "bg-amber-500/5 border-amber-500/30"
+                          : "bg-secondary/20 border-border/50 hover:border-border"
+                      }`}
+                    >
+                      {/* Ayah Header Actions */}
+                      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-border/40 text-xs">
+                        <span className="font-mono text-xs font-bold text-muted-foreground px-2 py-0.5 rounded-md bg-secondary">
+                          {selectedSurahNumber}:{ayah.numberInSurah}
+                        </span>
+
+                        <div className="flex items-center gap-1">
+                          {/* Copy */}
+                          <button
+                            type="button"
+                            onClick={() => copyAyahText(displayText, ayah.numberInSurah)}
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+                            title={isAr ? "نسخ الآية" : "Copy Ayah"}
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* Bookmark */}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              toggleBookmark(selectedSurahNumber, ayah.numberInSurah)
+                            }
+                            className={`p-1.5 rounded-lg transition-all ${
+                              isBookmarked
+                                ? "text-amber-400 bg-amber-500/15"
+                                : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                            }`}
+                            title={isAr ? "علامة مرجعية" : "Bookmark"}
+                          >
+                            <Bookmark className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* Toggle Tafsir */}
+                          {showTafsir && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveTafsirAyah(
+                                  isTafsirOpen ? null : ayah.numberInSurah
+                                )
+                              }
+                              className={`p-1.5 rounded-lg transition-all ${
+                                isTafsirOpen
+                                  ? "text-primary bg-primary/15"
+                                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                              }`}
+                              title={isAr ? "التفسير الميسر" : "Tafsir"}
+                            >
+                              <BookOpen className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Ayah Text in Uthmani Script */}
+                      <p
+                        className={`text-right font-serif text-foreground select-text ${fontClasses}`}
+                        dir="rtl"
+                      >
+                        {displayText}
+                        <span className="inline-flex items-center justify-center w-7 h-7 mx-2 rounded-full border border-primary/40 bg-primary/10 text-primary text-xs font-sans font-bold select-none">
+                          {ayah.numberInSurah}
+                        </span>
+                      </p>
+
+                      {/* Collapsible Tafsir Box */}
+                      {showTafsir && (isTafsirOpen || tafsirData.length > 0) && matchingTafsir && (
+                        <div
+                          className="mt-4 p-3.5 rounded-xl bg-secondary/40 border border-border/60 text-xs leading-relaxed text-muted-foreground text-right"
+                          dir="rtl"
+                        >
+                          <span className="font-bold text-primary block mb-1">
+                            {isAr ? "التفسير الميسر:" : "Al-Tafsir Al-Moyassar:"}
+                          </span>
+                          {matchingTafsir.translation}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </SectionCard>
+        </div>
       )}
 
-      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={() => setDirty(false)} />
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {/* TAB 2: AUDIO STUDIO & RECITATIONS                                   */}
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {activeTab === "audio" && (
+        <div className="space-y-4">
+          <SectionCard
+            icon={<Headphones className="w-4 h-4" />}
+            iconColor="#3b82f6"
+            title={isAr ? "مشغل التلاوات والاستماع" : "Recitations & Audio Player"}
+            description={
+              isAr
+                ? "استمع لتلاوة القرآن الكريم كاملاً بصوت مشاهير القراء بجودة عالية من مصادر Quran.com المعتمدة."
+                : "Listen to complete Surah recitations by world-renowned Qaris powered by Quran.com official APIs."
+            }
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+              {/* Reciter Select */}
+              <div>
+                <label className="text-xs font-semibold mb-1.5 block text-muted-foreground">
+                  {isAr ? "القارئ المعتمَد" : "Select Reciter"}
+                </label>
+                <CustomSelect
+                  value={String(selectedReciterId)}
+                  onChange={(v) => {
+                    const id = Number(v);
+                    setSelectedReciterId(id);
+                    localStorage.setItem(LAST_RECITER_KEY, String(id));
+                    patchQuran({ reciter: String(id) });
+                    setIsPlaying(false);
+                  }}
+                  options={reciterSelectOptions}
+                  placeholder={isAr ? "اختر القارئ..." : "Select reciter..."}
+                />
+              </div>
+
+              {/* Surah Select */}
+              <div>
+                <label className="text-xs font-semibold mb-1.5 block text-muted-foreground">
+                  {isAr ? "السورة" : "Surah"}
+                </label>
+                <CustomSelect
+                  value={String(selectedSurahNumber)}
+                  onChange={(v) => {
+                    setSelectedSurahNumber(Number(v));
+                    setIsPlaying(false);
+                  }}
+                  options={surahSelectOptions}
+                  placeholder={isAr ? "اختر السورة..." : "Select Surah..."}
+                />
+              </div>
+            </div>
+
+            {/* Audio Console Card */}
+            <div className="mt-6 p-6 rounded-2xl bg-secondary/30 border border-border/60 flex flex-col items-center text-center">
+              <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mb-3 shadow-sm">
+                <Headphones className="w-8 h-8" />
+              </div>
+
+              <h3 className="text-lg font-bold text-foreground font-serif">
+                {activeSurah ? `سورة ${activeSurah.name}` : "القرآن الكريم"}
+              </h3>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {reciters.find((r) => r.id === selectedReciterId)?.reciter_name ||
+                  "القارئ المختار"}
+              </p>
+
+              {/* Progress Bar & Timers */}
+              <div className="w-full max-w-md mt-6">
+                <input
+                  type="range"
+                  min={0}
+                  max={duration || 100}
+                  value={currentTime}
+                  onChange={handleAudioSeek}
+                  className="w-full h-1.5 bg-secondary rounded-lg appearance-none cursor-pointer accent-primary"
+                />
+                <div
+                  className="flex items-center justify-between text-[11px] font-mono text-muted-foreground mt-1.5"
+                  dir="ltr"
+                >
+                  <span>{formatSeconds(currentTime)}</span>
+                  <span>{formatSeconds(duration)}</span>
+                </div>
+              </div>
+
+              {/* Playback Controls */}
+              <div className="flex items-center gap-3 mt-4">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full w-9 h-9"
+                  onClick={() => {
+                    if (audioRef.current)
+                      audioRef.current.currentTime = Math.max(0, currentTime - 10);
+                  }}
+                  title={isAr ? "تأخير 10 ثوانٍ" : "Rewind 10s"}
+                >
+                  <SkipBack className="w-4 h-4" />
+                </Button>
+
+                <Button
+                  size="icon"
+                  className="rounded-full w-14 h-14 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
+                  onClick={togglePlayAudio}
+                  disabled={!audioUrl}
+                >
+                  {isPlaying ? (
+                    <Pause className="w-6 h-6" />
+                  ) : (
+                    <Play className="w-6 h-6 ms-0.5" />
+                  )}
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full w-9 h-9"
+                  onClick={() => {
+                    if (audioRef.current)
+                      audioRef.current.currentTime = Math.min(
+                        duration,
+                        currentTime + 10
+                      );
+                  }}
+                  title={isAr ? "تقديم 10 ثوانٍ" : "Forward 10s"}
+                >
+                  <SkipForward className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Volume Slider */}
+              <div className="flex items-center gap-2 mt-5 text-muted-foreground">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (audioRef.current) {
+                      const nextMute = !isMuted;
+                      setIsMuted(nextMute);
+                      audioRef.current.muted = nextMute;
+                    }
+                  }}
+                >
+                  {isMuted || volume === 0 ? (
+                    <VolumeX className="w-4 h-4" />
+                  ) : (
+                    <Volume2 className="w-4 h-4" />
+                  )}
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={isMuted ? 0 : volume}
+                  onChange={(e) => {
+                    const v = parseFloat(e.target.value);
+                    setVolume(v);
+                    setIsMuted(false);
+                    if (audioRef.current) {
+                      audioRef.current.volume = v;
+                      audioRef.current.muted = false;
+                    }
+                  }}
+                  className="w-24 h-1 bg-secondary rounded appearance-none accent-primary cursor-pointer"
+                />
+              </div>
+            </div>
+          </SectionCard>
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {/* TAB 3: DISCORD & AUTOMATION (Unified 2-Column Dashboard Layout)       */}
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {activeTab === "discord" && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Card 1: Daily Ayah Auto-Post */}
+          <SectionCard
+            icon={<Sparkles className="w-4 h-4" />}
+            iconColor="#10b981"
+            title={isAr ? "آية اليوم التلقائية" : "Ayah of the Day Auto-Poster"}
+            description={
+              isAr
+                ? "نشر آية كريمة يومياً في موعد محدد داخل سيرفرك مع التفسير الميسر وروابط الاستماع."
+                : "Automatically broadcasts a daily inspirational Ayah with certified Tafsir and audio links."
+            }
+            actions={
+              <Switch
+                checked={quran.ayahOfDayEnabled}
+                onCheckedChange={(v) => patchQuran({ ayahOfDayEnabled: v })}
+                className="data-[state=checked]:bg-emerald-500"
+              />
+            }
+          >
+            <div className="space-y-4 mt-2">
+              <SettingRow
+                label={isAr ? "قناة النشر اليومي" : "Broadcast Channel"}
+                hint={isAr ? "اختر الروم المخصصة لنشر الآية اليومية" : "Select Discord channel for daily Ayah"}
+              >
+                <div className="w-52">
+                  <CustomSelect
+                    value={quran.channelId || ""}
+                    onChange={(v) => patchQuran({ channelId: v })}
+                    options={channelOptions}
+                    placeholder={isAr ? "اختر القناة..." : "Select channel..."}
+                  />
+                </div>
+              </SettingRow>
+
+              <SettingRow
+                label={isAr ? "موعد النشر اليومي" : "Daily Broadcast Time"}
+                hint={isAr ? "التوقيت اليومي لنشر الآية تلقائياً" : "Daily schedule time for posting"}
+              >
+                <div className="w-40">
+                  <TimePicker
+                    value={quran.postTime || "08:00"}
+                    onChange={(v) => patchQuran({ postTime: v })}
+                    placeholder={isAr ? "حدد الوقت" : "Pick time"}
+                  />
+                </div>
+              </SettingRow>
+
+              <SettingRow
+                label={isAr ? "إرفاق التفسير الميسر" : "Include Moyassar Tafsir"}
+                hint={isAr ? "إظهار التفسير المعتمد مباشرة أسفل نص الآية" : "Append certified Tafsir directly below Ayah"}
+              >
+                <Switch
+                  checked={quran.showTranslation}
+                  onCheckedChange={(v) => patchQuran({ showTranslation: v })}
+                />
+              </SettingRow>
+
+              {/* Message Format / Embed Style Selector */}
+              <div className="pt-2 border-t border-border/50">
+                <label className="text-xs font-semibold mb-2 block" style={{ color: colors.text }}>
+                  {isAr ? "شكل الرسالة في ديسكورد:" : "Discord Message Style:"}
+                </label>
+                <EmbedModeSelector
+                  mode={(quran.embedStyle as any) || "classic"}
+                  onChange={(m) => patchQuran({ embedStyle: m })}
+                  isAr={isAr}
+                />
+              </div>
+
+              {/* Test Broadcast Button */}
+              <div className="pt-2 border-t border-border/50 flex justify-end">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleTestAyah}
+                  disabled={testingAyah || !quran.channelId}
+                  className="gap-2 text-xs"
+                >
+                  {testingAyah ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Send className="w-3.5 h-3.5 text-emerald-500" />
+                  )}
+                  <span>{isAr ? "إرسال آية تجريبية للقناة" : "Send Test Ayah"}</span>
+                </Button>
+              </div>
+            </div>
+          </SectionCard>
+
+          {/* Card 2: Discord /quran Command Settings */}
+          <SectionCard
+            icon={<Terminal className="w-4 h-4" />}
+            iconColor="#f59e0b"
+            title={isAr ? "أمر ديسكورد (/quran)" : "Discord /quran Slash Command"}
+            description={
+              isAr
+                ? "تخصيص سلوك أمر البحث والتلاوة في ديسكورد والسورة الافتراضية."
+                : "Customize default surah, verses per message, and audio mode for the /quran command."
+            }
+          >
+            <div className="space-y-4 mt-2">
+              <SettingRow
+                label={isAr ? "السورة الافتراضية" : "Default Surah"}
+                hint={isAr ? "السورة التي تعرض تلقائياً إذا لم يحدد المستخدم سورة" : "Default surah loaded if none specified"}
+              >
+                <div className="w-52">
+                  <CustomSelect
+                    value={String(quran.defaultSurah || 1)}
+                    onChange={(v) => patchQuran({ defaultSurah: Number(v) })}
+                    options={surahSelectOptions}
+                    placeholder={isAr ? "اختر السورة..." : "Select surah..."}
+                  />
+                </div>
+              </SettingRow>
+
+              <SettingRow
+                label={isAr ? "الحد الأقصى للآيات (1–15)" : "Max Verses per Page"}
+                hint={isAr ? "عدد الآيات المعروضة في صفحة الرسالة الواحدة" : "Verses shown in each Discord message"}
+              >
+                <input
+                  type="number"
+                  min={1}
+                  max={15}
+                  value={quran.ayahsPerPage || 5}
+                  onChange={(e) =>
+                    patchQuran({
+                      ayahsPerPage: Math.max(1, Math.min(15, Number(e.target.value))),
+                    })
+                  }
+                  className="w-24 h-10 px-3 rounded-xl bg-secondary/50 border border-border text-sm font-mono text-foreground text-center outline-none"
+                  dir="ltr"
+                />
+              </SettingRow>
+
+              <SettingRow
+                label={isAr ? "زر التفسير التفاعلي" : "Interactive Tafsir Button"}
+                hint={isAr ? "إرفاق زر تحت رسالة ديسكورد لعرض التفسير بنقرة واحدة" : "Attach a button to view Tafsir on click"}
+              >
+                <Switch
+                  checked={quran.showTafsirButton !== false}
+                  onCheckedChange={(v) => patchQuran({ showTafsirButton: v })}
+                />
+              </SettingRow>
+
+              <SettingRow
+                label={isAr ? "نمط الاستماع الصوتي" : "Audio Playback Mode"}
+                hint={isAr ? "توفير رابط مباشر للاستماع أو البث الصوتي" : "Direct web listening link or voice stream"}
+              >
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => patchQuran({ discordAudioMode: "link" })}
+                    className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
+                      (quran.discordAudioMode || "link") === "link"
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-secondary text-muted-foreground border-border"
+                    }`}
+                  >
+                    {isAr ? "رابط استماع" : "Web Link"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => patchQuran({ discordAudioMode: "voice" })}
+                    className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
+                      quran.discordAudioMode === "voice"
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-secondary text-muted-foreground border-border"
+                    }`}
+                  >
+                    {isAr ? "روم صوتي" : "Voice Channel"}
+                  </button>
+                </div>
+              </SettingRow>
+            </div>
+          </SectionCard>
+        </div>
+      )}
+
+      {/* Fixed SaveBar when changes exist */}
+      <SaveBar
+        dirty={dirty}
+        saving={saving}
+        onSave={handleSave}
+        onReset={handleReset}
+      />
     </PageShell>
   );
 }

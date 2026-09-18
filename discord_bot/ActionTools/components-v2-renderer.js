@@ -112,9 +112,105 @@ function appendToContainer(payload, extraComponents) {
   if (container) {
     container.components = Array.isArray(container.components) ? [...container.components, ...additions] : additions;
   } else {
-    payload.components = [...payload.components, ...additions];
+    // For non-container messages (classic embed, text_only, image_only), Discord only accepts Action Rows
+    const actionRows = additions.filter((c) => c && (c.type === 1 || c.type === 'ACTION_ROW' || (Array.isArray(c.components) && c.type !== 17 && c.type !== 14 && c.type !== 10)));
+    payload.components = [...(payload.components || []), ...actionRows];
   }
   return payload;
+}
+
+/**
+ * Universal Discord message payload builder supporting all 4 modes:
+ * - "text_only": Standard Discord plain text message (content only, no embeds).
+ * - "image_only": Direct image message without embed frame.
+ * - "classic": Traditional Discord embed with title/description/fields/color/author/footer.
+ * - "v2": Discord Components V2 container.
+ */
+function buildDiscordMessagePayload(messageData, vars = {}, fallbackTitle = '') {
+  if (!messageData) {
+    return { content: fallbackTitle || undefined };
+  }
+
+  const mode = messageData.mode || (
+    messageData.type === 'image' ? 'image_only' :
+    messageData.type === 'text' ? 'text_only' :
+    messageData.isComponentsV2 === false ? 'classic' :
+    (messageData.isComponentsV2 === true || messageData.componentsV2?.components?.length) ? 'v2' : 'v2'
+  );
+
+  // 1. Text Only (Plain message)
+  if (mode === 'text_only') {
+    const raw = messageData.content || messageData.description || fallbackTitle || '';
+    const content = applyPlaceholders(raw, vars);
+    return {
+      content: content.slice(0, 2000) || ' ',
+      embeds: [],
+      components: [],
+    };
+  }
+
+  // 2. Image Only
+  if (mode === 'image_only') {
+    const rawUrl = messageData.imageUrl || messageData.image || messageData.thumbnailUrl || '';
+    const imageUrl = applyPlaceholders(rawUrl, vars);
+    const rawContent = messageData.content || '';
+    const content = rawContent ? applyPlaceholders(rawContent, vars).slice(0, 2000) : undefined;
+    if (imageUrl) {
+      return {
+        content,
+        embeds: [{ image: { url: imageUrl } }],
+        components: [],
+      };
+    }
+    return {
+      content: content || fallbackTitle || ' ',
+      embeds: [],
+      components: [],
+    };
+  }
+
+  // 3. Classic Embed
+  if (mode === 'classic') {
+    const accentColor = toColorInt(messageData.color);
+    const title = messageData.title ? applyPlaceholders(messageData.title, vars).slice(0, 256) : undefined;
+    const description = messageData.description ? applyPlaceholders(messageData.description, vars).slice(0, 4096) : undefined;
+    const content = messageData.content ? applyPlaceholders(messageData.content, vars).slice(0, 2000) : undefined;
+    const embed = { color: accentColor };
+    if (title) embed.title = title;
+    if (description) embed.description = description;
+    if (messageData.titleUrl) embed.url = messageData.titleUrl;
+    if (messageData.authorName) {
+      embed.author = {
+        name: applyPlaceholders(messageData.authorName, vars).slice(0, 256),
+        icon_url: messageData.authorIconUrl || undefined,
+        url: messageData.authorUrl || undefined,
+      };
+    }
+    if (messageData.thumbnailUrl) embed.thumbnail = { url: applyPlaceholders(messageData.thumbnailUrl, vars) };
+    if (messageData.imageUrl) embed.image = { url: applyPlaceholders(messageData.imageUrl, vars) };
+    if (messageData.footerText) {
+      embed.footer = {
+        text: applyPlaceholders(messageData.footerText, vars).slice(0, 2048),
+        icon_url: messageData.footerIconUrl || undefined,
+      };
+    }
+    if (messageData.showTimestamp) embed.timestamp = new Date().toISOString();
+    if (Array.isArray(messageData.fields) && messageData.fields.length > 0) {
+      embed.fields = messageData.fields.slice(0, 25).map((f) => ({
+        name: applyPlaceholders(f.name || '', vars).slice(0, 256) || '\u200B',
+        value: applyPlaceholders(f.value || '', vars).slice(0, 1024) || '\u200B',
+        inline: !!f.inline,
+      }));
+    }
+    return {
+      content,
+      embeds: [embed],
+      components: [],
+    };
+  }
+
+  // 4. Components V2 (Default)
+  return buildComponentsV2Payload(messageData.componentsV2 || messageData, vars, fallbackTitle);
 }
 
 module.exports = {
@@ -124,6 +220,7 @@ module.exports = {
   legacyToComponentsV2,
   getMessageTree,
   buildComponentsV2Payload,
+  buildDiscordMessagePayload,
   appendToContainer,
   toColorInt,
 };

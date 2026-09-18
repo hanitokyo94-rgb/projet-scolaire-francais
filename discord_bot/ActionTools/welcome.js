@@ -250,7 +250,30 @@ async function handleMemberAdd(member) {
                     }
                 }
 
-                if (cfg.welcomeMsg.type === 'embed') {
+                const msgMode = cfg.welcomeMsg.mode || (cfg.welcomeMsg.type === 'text' ? 'text_only' : cfg.welcomeMsg.type === 'image' ? 'image_only' : (cfg.welcomeMsg.isComponentsV2 === false ? 'classic' : 'v2'));
+
+                if (msgMode === 'text_only') {
+                    payload.content = sub(cfg.welcomeMsg.content || cfg.welcomeMsg.embedDescription, member);
+                } else if (msgMode === 'image_only') {
+                    const imageUrl = cfg.welcomeMsg.imageUrl || cfg.welcomeMsg.image || member.user.displayAvatarURL({ size: 512 });
+                    payload.embeds = [{ image: { url: imageUrl } }];
+                    if (cfg.welcomeMsg.content) payload.content = sub(cfg.welcomeMsg.content, member);
+                } else if (msgMode === 'classic') {
+                    const rawColor = cfg.welcomeMsg.embedColor || '#5865F2';
+                    const accentColor = parseInt(rawColor.replace('#', ''), 16) || 0x5865F2;
+                    const avatarUrl = member.user.displayAvatarURL({ size: 128 });
+                    const welcomeTitle = sub(cfg.welcomeMsg.embedTitle, member);
+                    const welcomeDesc  = sub(cfg.welcomeMsg.embedDescription, member);
+                    payload.embeds = [{
+                        title: welcomeTitle,
+                        description: welcomeDesc,
+                        color: accentColor,
+                        thumbnail: { url: avatarUrl }
+                    }];
+                    if (cfg.welcomeMsg.embedFooter) {
+                        payload.embeds[0].footer = { text: sub(cfg.welcomeMsg.embedFooter, member) };
+                    }
+                } else {
                     const rawColor = cfg.welcomeMsg.embedColor || '#5865F2';
                     const accentColor = parseInt(rawColor.replace('#', ''), 16) || 0x5865F2;
                     const avatarUrl = member.user.displayAvatarURL({ size: 128 });
@@ -258,22 +281,12 @@ async function handleMemberAdd(member) {
                     const welcomeDesc  = sub(cfg.welcomeMsg.embedDescription, member);
 
                     if (cfg.welcomeMsg.componentsV2) {
-                    Object.assign(payload, v2Payload(cfg.welcomeMsg.componentsV2, member, {
-                        user: `<@${member.user.id}>`,
-                        tag: member.user.tag,
-                        server: member.guild.name,
-                        count: member.guild.memberCount.toString(),
-                    }));
-                } else if (cfg.welcomeMsg.isComponentsV2 === false) {
-                        payload.embeds = [{
-                            title: welcomeTitle,
-                            description: welcomeDesc,
-                            color: accentColor,
-                            thumbnail: { url: avatarUrl }
-                        }];
-                        if (cfg.welcomeMsg.embedFooter) {
-                            payload.embeds[0].footer = { text: sub(cfg.welcomeMsg.embedFooter, member) };
-                        }
+                        Object.assign(payload, v2Payload(cfg.welcomeMsg.componentsV2, member, {
+                            user: `<@${member.user.id}>`,
+                            tag: member.user.tag,
+                            server: member.guild.name,
+                            count: member.guild.memberCount.toString(),
+                        }));
                     } else {
                         const welcomeSection = new SectionBuilder()
                             .addTextDisplayComponents(
@@ -290,8 +303,6 @@ async function handleMemberAdd(member) {
                         payload.components = [welcomeContainer];
                         payload.flags = MessageFlags.IsComponentsV2;
                     }
-                } else {
-                    payload.content = sub(cfg.welcomeMsg.content, member);
                 }
 
                 channel.send(payload).catch(console.error);
@@ -322,7 +333,28 @@ async function handleMemberRemove(member) {
 
     try {
         let payload = {};
-        if (cfg.goodbyeMsg.type === 'embed') {
+        const msgMode = cfg.goodbyeMsg.mode || (cfg.goodbyeMsg.type === 'text' ? 'text_only' : cfg.goodbyeMsg.type === 'image' ? 'image_only' : (cfg.goodbyeMsg.isComponentsV2 === false ? 'classic' : 'v2'));
+
+        if (msgMode === 'text_only') {
+            payload.content = sub(cfg.goodbyeMsg.content || cfg.goodbyeMsg.embedDescription, member);
+        } else if (msgMode === 'image_only') {
+            const imageUrl = cfg.goodbyeMsg.imageUrl || cfg.goodbyeMsg.image || member.user.displayAvatarURL({ size: 512 });
+            payload.embeds = [{ image: { url: imageUrl } }];
+            if (cfg.goodbyeMsg.content) payload.content = sub(cfg.goodbyeMsg.content, member);
+        } else if (msgMode === 'classic') {
+            const rawColor = cfg.goodbyeMsg.embedColor || '#ED4245';
+            const accentColor = parseInt(rawColor.replace('#', ''), 16) || 0xED4245;
+            const goodbyeTitle = sub(cfg.goodbyeMsg.embedTitle, member);
+            const goodbyeDesc  = sub(cfg.goodbyeMsg.embedDescription, member);
+            payload.embeds = [{
+                title: goodbyeTitle,
+                description: goodbyeDesc,
+                color: accentColor
+            }];
+            if (cfg.goodbyeMsg.embedFooter) {
+                payload.embeds[0].footer = { text: sub(cfg.goodbyeMsg.embedFooter, member) };
+            }
+        } else {
             const rawColor = cfg.goodbyeMsg.embedColor || '#ED4245';
             const accentColor = parseInt(rawColor.replace('#', ''), 16) || 0xED4245;
             const goodbyeTitle = sub(cfg.goodbyeMsg.embedTitle, member);
@@ -335,15 +367,6 @@ async function handleMemberRemove(member) {
                     server: member.guild.name,
                     count: member.guild.memberCount.toString(),
                 }));
-            } else if (cfg.goodbyeMsg.isComponentsV2 === false) {
-                payload.embeds = [{
-                    title: goodbyeTitle,
-                    description: goodbyeDesc,
-                    color: accentColor
-                }];
-                if (cfg.goodbyeMsg.embedFooter) {
-                    payload.embeds[0].footer = { text: sub(cfg.goodbyeMsg.embedFooter, member) };
-                }
             } else {
                 const goodbyeContainer = new ContainerBuilder()
                     .setAccentColor(accentColor)
@@ -354,8 +377,6 @@ async function handleMemberRemove(member) {
                 payload.components = [goodbyeContainer];
                 payload.flags = MessageFlags.IsComponentsV2;
             }
-        } else {
-            payload.content = sub(cfg.goodbyeMsg.content, member);
         }
         channel.send(payload).catch(console.error);
     } catch (e) { console.error('[Welcome] handleMemberRemove error:', e.message); }
@@ -377,8 +398,30 @@ async function handleBoost(oldMember, newMember) {
     try {
         const bm = cfg.boostMsg;
         let payload = {};
+        const msgMode = bm.mode || (bm.type === 'text' ? 'text_only' : bm.type === 'image' ? 'image_only' : (bm.isComponentsV2 === false ? 'classic' : 'v2'));
 
-        if (bm.type === 'embed') {
+        if (msgMode === 'text_only') {
+            payload.content = subBoost(bm.content || bm.embedDescription, newMember);
+        } else if (msgMode === 'image_only') {
+            const imageUrl = bm.imageUrl || bm.image || newMember.user.displayAvatarURL({ size: 512 });
+            payload.embeds = [{ image: { url: imageUrl } }];
+            if (bm.content) payload.content = subBoost(bm.content, newMember);
+        } else if (msgMode === 'classic') {
+            const rawColor = bm.embedColor || '#FF73FA';
+            const accentColor = parseInt(rawColor.replace('#', ''), 16) || 0xFF73FA;
+            const boostTitle  = subBoost(bm.embedTitle, newMember);
+            const boostDesc   = subBoost(bm.embedDescription, newMember);
+            const thumbUrl    = bm.embedThumbnail || newMember.user.displayAvatarURL({ size: 128 });
+            payload.embeds = [{
+                title: boostTitle,
+                description: boostDesc,
+                color: accentColor,
+                thumbnail: { url: thumbUrl }
+            }];
+            if (bm.embedFooter) {
+                payload.embeds[0].footer = { text: subBoost(bm.embedFooter, newMember) };
+            }
+        } else {
             const rawColor = bm.embedColor || '#FF73FA';
             const accentColor = parseInt(rawColor.replace('#', ''), 16) || 0xFF73FA;
             const boostTitle  = subBoost(bm.embedTitle, newMember);
@@ -393,16 +436,6 @@ async function handleBoost(oldMember, newMember) {
                     count: newMember.guild.memberCount.toString(),
                     boosts: (newMember.guild.premiumSubscriptionCount || 0).toString(),
                 }));
-            } else if (bm.isComponentsV2 === false) {
-                payload.embeds = [{
-                    title: boostTitle,
-                    description: boostDesc,
-                    color: accentColor,
-                    thumbnail: { url: thumbUrl }
-                }];
-                if (bm.embedFooter) {
-                    payload.embeds[0].footer = { text: subBoost(bm.embedFooter, newMember) };
-                }
             } else {
                 const boostSection = new SectionBuilder()
                     .addTextDisplayComponents(
@@ -425,8 +458,6 @@ async function handleBoost(oldMember, newMember) {
                 payload.components = [boostContainer];
                 payload.flags = MessageFlags.IsComponentsV2;
             }
-        } else {
-            payload.content = subBoost(bm.content, newMember);
         }
 
         const msg = await channel.send(payload);

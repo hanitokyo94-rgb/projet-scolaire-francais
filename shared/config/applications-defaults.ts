@@ -90,6 +90,8 @@ export interface PanelMessage {
   isComponentsV2: boolean;
   /** Real Discord Components V2 tree. Optional for legacy records. */
   componentsV2?: ComponentsV2Message;
+  /** Visual message format: classic, v2, image_only, text_only */
+  mode?: "classic" | "v2" | "image_only" | "text_only";
 }
 
 export interface DmMessage {
@@ -243,6 +245,9 @@ export function normalizePanelMessage(raw: unknown): PanelMessage {
       : [],
     isComponentsV2: m.isComponentsV2 !== false,
     ...(componentsV2 ? { componentsV2 } : {}),
+    ...(typeof m.mode === "string" && ["classic", "v2", "image_only", "text_only"].includes(m.mode)
+      ? { mode: m.mode as "classic" | "v2" | "image_only" | "text_only" }
+      : {}),
   };
 }
 

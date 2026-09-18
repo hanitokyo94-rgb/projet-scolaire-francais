@@ -3,7 +3,8 @@ import { useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { MessageSquarePlus, Trash2 } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
-import { MobileNewsOverlay } from "@/components/sidebar/SidebarNewsWidget";
+import { NotificationsBell } from "@/components/notifications/NotificationsBell";
+import { AnnouncementModalWatcher } from "@/components/notifications/AnnouncementModal";
 import { HeaderBannerOverlay } from "@/components/dashboard/HeaderBannerOverlay";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { getSession } from "@/lib/auth";
@@ -384,6 +385,9 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
           onConfirm={handleAgentDelete}
         />
       ) : null}{" "}
+      <div className="pointer-events-auto flex items-center gap-2 mr-3">
+        <NotificationsBell />
+      </div>
       {adminsAvatars.length > 0 && (
         <div className="pointer-events-auto flex items-center gap-2 mr-4 overflow-visible relative">
           {" "}
@@ -500,6 +504,7 @@ export function AppContent() {
         <div className="flex-1">
           <AppRouter />
         </div>
+        <AnnouncementModalWatcher />
       </div>
     );
   }
@@ -559,9 +564,8 @@ export function AppContent() {
       </div>{" "}
       <TourManager />{" "}
       <UpgradeGateOverlay />{" "}
-      {/* News overlay — shows active unseen announcements as full-screen
-          cards on mobile (centered modal with backdrop). */}
-      <MobileNewsOverlay />
+      {/* SaaS Announcement Modal Watcher — displays important announcements on entry once, persists seen status */}
+      <AnnouncementModalWatcher />
       {/* The floating "Dorx AI Assistant / Ask AI" widget lives ONLY inside
           the guild management area — a server must be selected. User pages
           (membership, settings, home, pricing…) and the admin panel never

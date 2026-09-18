@@ -88,6 +88,7 @@ export function normalizePanelMessage(raw) {
             : [],
         isComponentsV2: m.isComponentsV2 !== false,
         ...(componentsV2 ? { componentsV2 } : {}),
+        ...(m.mode ? { mode: m.mode } : {}),
     };
 }
 export function defaultDmMessage(text = "") {

@@ -30,6 +30,8 @@ const BUTTON_STYLES: {
 
 /** MessageConfig (flat embed fields) → shared EmbedEditor value. */
 const cfgToEmbed = (cfg: MessageConfig): EmbedData => ({
+  mode: (cfg as any).mode,
+  content: (cfg as any).content || "",
   title: cfg.embedTitle || "",
   description: cfg.embedDescription || "",
   color: cfg.embedColor || "",
@@ -47,6 +49,8 @@ const cfgToEmbed = (cfg: MessageConfig): EmbedData => ({
  *  legacy renderer keeps working, and the real V2 tree rides along. */
 const applyEmbedToCfg = (cfg: MessageConfig, emb: EmbedData): MessageConfig => ({
   ...cfg,
+  ...((emb.mode ? { mode: emb.mode } : {}) as any),
+  ...((emb.content !== undefined ? { content: emb.content } : {}) as any),
   embedTitle: emb.title || "",
   embedDescription: emb.description || "",
   embedColor: emb.color || cfg.embedColor,
@@ -55,7 +59,7 @@ const applyEmbedToCfg = (cfg: MessageConfig, emb: EmbedData): MessageConfig => (
   embedFooterText: emb.footerText || "",
   embedFooterIcon: emb.footerIconUrl || undefined,
   fields: (emb.fields || []).map((f) => ({ name: f.name, value: f.value, inline: !!f.inline })),
-  isComponentsV2: true,
+  isComponentsV2: emb.isComponentsV2 !== false,
   ...(emb.componentsV2 ? { componentsV2: emb.componentsV2 } : {}),
 });
 

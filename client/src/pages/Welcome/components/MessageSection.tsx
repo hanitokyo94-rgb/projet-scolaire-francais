@@ -10,10 +10,13 @@ import { WELCOME_PLACEHOLDERS } from "../constants";
 import type { Msg } from "../constants";
 
 const msgToEmbed = (msg: Partial<Msg>): EmbedData => ({
+  mode: (msg as { mode?: EmbedData["mode"] }).mode,
+  content: msg.content || "",
   title: msg.embedTitle || "",
   description: msg.embedDescription || "",
   color: msg.embedColor || "#8E8E93",
   thumbnailUrl: (msg as { embedThumbnail?: string }).embedThumbnail || "",
+  imageUrl: (msg as { imageUrl?: string }).imageUrl || "",
   footerText: (msg as { embedFooter?: string }).embedFooter || "",
   fields: [],
   isComponentsV2: (msg as { isComponentsV2?: boolean }).isComponentsV2 !== false,
@@ -22,10 +25,13 @@ const msgToEmbed = (msg: Partial<Msg>): EmbedData => ({
 
 const applyEmbedToMsg = <T extends Msg>(msg: T, emb: EmbedData): T => ({
   ...msg,
+  mode: emb.mode,
+  content: emb.content || msg.content || "",
   embedTitle: emb.title || "",
   embedDescription: emb.description || "",
   embedColor: emb.color || "#8E8E93",
   embedThumbnail: emb.thumbnailUrl || "",
+  imageUrl: emb.imageUrl || "",
   embedFooter: emb.footerText || "",
   // Persist the real Components V2 tree so the bot sends it as-is.
   isComponentsV2: emb.isComponentsV2 !== false,

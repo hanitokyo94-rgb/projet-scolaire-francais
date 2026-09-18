@@ -368,6 +368,247 @@ export default function CommandManagePage() {
         </ProLockedArea>
       </SectionCard>
 
+      {/* Quran Command Specific Settings */}
+      {cmd.id === "quran" && (
+        <SectionCard
+          title={isAr ? "إعدادات أمر القرآن الخاصة (/quran)" : "Quran Command Settings (/quran)"}
+          description={
+            isAr
+              ? "تخصيص مظهر ورسائل أمر /quran في ديسكورد، الأزرار التفاعلية، والسورة الافتراضية"
+              : "Customize Discord /quran embed appearance, interactive action buttons, and defaults"
+          }
+        >
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Embed Color */}
+              <div>
+                <label className="text-xs font-semibold block mb-1.5" style={{ color: colors.text }}>
+                  {isAr ? "لون الـ Embed الافتراضي" : "Default Embed Color"}
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={cmd.islamicSettings?.embedColor || "#10b981"}
+                    disabled={readOnly}
+                    onChange={(e) =>
+                      patchCmd({
+                        islamicSettings: {
+                          ...(cmd.islamicSettings || {
+                            embedColor: "#10b981",
+                            defaultSurah: 1,
+                            showTafsirButton: true,
+                            showReciterButton: true,
+                            maxAyahsPerMessage: 5,
+                            discordAudioMode: "link",
+                          }),
+                          embedColor: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-10 h-10 rounded-xl cursor-pointer border p-0.5 bg-transparent"
+                    style={{ borderColor: colors.border }}
+                  />
+                  <input
+                    type="text"
+                    value={cmd.islamicSettings?.embedColor || "#10b981"}
+                    disabled={readOnly}
+                    onChange={(e) =>
+                      patchCmd({
+                        islamicSettings: {
+                          ...(cmd.islamicSettings || {
+                            embedColor: "#10b981",
+                            defaultSurah: 1,
+                            showTafsirButton: true,
+                            showReciterButton: true,
+                            maxAyahsPerMessage: 5,
+                            discordAudioMode: "link",
+                          }),
+                          embedColor: e.target.value,
+                        },
+                      })
+                    }
+                    dir="ltr"
+                    className="h-10 flex-1 rounded-xl px-3 text-xs font-mono outline-none border transition-all"
+                    style={{
+                      background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.02)",
+                      borderColor: colors.border,
+                      color: colors.text,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Default Surah */}
+              <div>
+                <label className="text-xs font-semibold block mb-1.5" style={{ color: colors.text }}>
+                  {isAr ? "السورة الافتراضية (رقم السورة 1 - 114)" : "Default Surah (Number 1 - 114)"}
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={114}
+                  value={cmd.islamicSettings?.defaultSurah ?? 1}
+                  disabled={readOnly}
+                  onChange={(e) => {
+                    const val = Math.max(1, Math.min(114, parseInt(e.target.value, 10) || 1));
+                    patchCmd({
+                      islamicSettings: {
+                        ...(cmd.islamicSettings || {
+                          embedColor: "#10b981",
+                          defaultSurah: 1,
+                          showTafsirButton: true,
+                          showReciterButton: true,
+                          maxAyahsPerMessage: 5,
+                          discordAudioMode: "link",
+                        }),
+                        defaultSurah: val,
+                      },
+                    });
+                  }}
+                  className="w-full h-10 rounded-xl px-3.5 text-xs outline-none border transition-all font-mono"
+                  style={{
+                    background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.02)",
+                    borderColor: colors.border,
+                    color: colors.text,
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Max Ayahs per Message */}
+              <div>
+                <label className="text-xs font-semibold block mb-1.5" style={{ color: colors.text }}>
+                  {isAr ? "الحد الأقصى للآيات في الرسالة الواحدة (1 - 15)" : "Max Ayahs per Message (1 - 15)"}
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={15}
+                  value={cmd.islamicSettings?.maxAyahsPerMessage ?? 5}
+                  disabled={readOnly}
+                  onChange={(e) => {
+                    const val = Math.max(1, Math.min(15, parseInt(e.target.value, 10) || 5));
+                    patchCmd({
+                      islamicSettings: {
+                        ...(cmd.islamicSettings || {
+                          embedColor: "#10b981",
+                          defaultSurah: 1,
+                          showTafsirButton: true,
+                          showReciterButton: true,
+                          maxAyahsPerMessage: 5,
+                          discordAudioMode: "link",
+                        }),
+                        maxAyahsPerMessage: val,
+                      },
+                    });
+                  }}
+                  className="w-full h-10 rounded-xl px-3.5 text-xs outline-none border transition-all font-mono"
+                  style={{
+                    background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.02)",
+                    borderColor: colors.border,
+                    color: colors.text,
+                  }}
+                />
+              </div>
+
+              {/* Audio Mode */}
+              <div>
+                <label className="text-xs font-semibold block mb-1.5" style={{ color: colors.text }}>
+                  {isAr ? "طريقة تشغيل الصوت" : "Audio Delivery Mode"}
+                </label>
+                <CustomSelect
+                  value={cmd.islamicSettings?.discordAudioMode || "link"}
+                  onChange={(val) =>
+                    patchCmd({
+                      islamicSettings: {
+                        ...(cmd.islamicSettings || {
+                          embedColor: "#10b981",
+                          defaultSurah: 1,
+                          showTafsirButton: true,
+                          showReciterButton: true,
+                          maxAyahsPerMessage: 5,
+                          discordAudioMode: "link",
+                        }),
+                        discordAudioMode: val as "link" | "voice",
+                      },
+                    })
+                  }
+                  options={[
+                    { value: "link", label: isAr ? "زر رابط الاستماع المباشر (Link Button)" : "Direct Web Audio Link" },
+                    { value: "voice", label: isAr ? "التشغيل في الروم الصوتي (Voice Channel)" : "Stream in Voice Channel" },
+                  ]}
+                  disabled={readOnly}
+                />
+              </div>
+            </div>
+
+            {/* Buttons Toggles */}
+            <div className="space-y-3 pt-3 border-t" style={{ borderColor: colors.border }}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-semibold block" style={{ color: colors.text }}>
+                    {isAr ? "إظهار زر التفسير الميسر" : "Show Tafsir Button"}
+                  </span>
+                  <p className="text-[11px]" style={{ color: colors.sub }}>
+                    {isAr ? "يسمح للأعضاء بقراءة تفسير الميسر المعتمد بضغطة زر واحدة" : "Allows members to view QuranEnc tafsir on click"}
+                  </p>
+                </div>
+                <Switch
+                  checked={cmd.islamicSettings?.showTafsirButton !== false}
+                  disabled={readOnly}
+                  onCheckedChange={(checked) =>
+                    patchCmd({
+                      islamicSettings: {
+                        ...(cmd.islamicSettings || {
+                          embedColor: "#10b981",
+                          defaultSurah: 1,
+                          showTafsirButton: true,
+                          showReciterButton: true,
+                          maxAyahsPerMessage: 5,
+                          discordAudioMode: "link",
+                        }),
+                        showTafsirButton: checked,
+                      },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t" style={{ borderColor: colors.border }}>
+                <div>
+                  <span className="text-xs font-semibold block" style={{ color: colors.text }}>
+                    {isAr ? "إظهار زر اختيار القارئ والصوت" : "Show Reciter / Audio Button"}
+                  </span>
+                  <p className="text-[11px]" style={{ color: colors.sub }}>
+                    {isAr ? "إتاحة زر في رسالة القرآن لاختيار القارئ أو الاستماع المباشر" : "Interactive button to select reciter and listen"}
+                  </p>
+                </div>
+                <Switch
+                  checked={cmd.islamicSettings?.showReciterButton !== false}
+                  disabled={readOnly}
+                  onCheckedChange={(checked) =>
+                    patchCmd({
+                      islamicSettings: {
+                        ...(cmd.islamicSettings || {
+                          embedColor: "#10b981",
+                          defaultSurah: 1,
+                          showTafsirButton: true,
+                          showReciterButton: true,
+                          maxAyahsPerMessage: 5,
+                          discordAudioMode: "link",
+                        }),
+                        showReciterButton: checked,
+                      },
+                    })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+        </SectionCard>
+      )}
+
       {/* creative extras: cooldown + required permission + usage stats */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <SectionCard

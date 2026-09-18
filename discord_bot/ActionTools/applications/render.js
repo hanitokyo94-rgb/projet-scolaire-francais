@@ -18,7 +18,7 @@ const {
 } = require('discord.js');
 const { MAX_BUTTONS_PER_PANEL } = require('../../../shared/config/applications-defaults');
 const { buildCustomId } = require('./ids');
-const { buildComponentsV2Payload, appendToContainer } = require('../components-v2-renderer');
+const { buildComponentsV2Payload, buildDiscordMessagePayload, appendToContainer } = require('../components-v2-renderer');
 
 /** A Components V2 container's total text budget. Discord rejects more. */
 const CONTAINER_TEXT_LIMIT = 3900;
@@ -202,15 +202,19 @@ function buildPanelRows(panel) {
  * the Container so the persisted tree remains reusable for preview and edits.
  */
 function buildPanelMessage(panel, vars) {
-  const payload = buildComponentsV2Payload(
+  const payload = buildDiscordMessagePayload(
     panel.message?.componentsV2 || panel.message,
     vars,
     `📝 ${panel.name || 'Application'}`,
   );
   const rows = buildPanelRows(panel);
   if (rows.length) {
-    const separator = { type: 14, divider: true, spacing: 1 };
-    appendToContainer(payload, [separator, ...rows]);
+    if (payload.flags === MessageFlags.IsComponentsV2) {
+      const separator = { type: 14, divider: true, spacing: 1 };
+      appendToContainer(payload, [separator, ...rows]);
+    } else {
+      payload.components = [...(payload.components || []), ...rows];
+    }
   }
   return payload;
 }
@@ -411,9 +415,8 @@ function buildDecisionContainer(message, { accepted, deciderId, reason, locale }
 async function sendDmMessage(user, dm, vars) {
   if (!user || !dm || dm.enabled === false) return false;
   try {
-    if (dm.mode === 'embed') {
-      // A V2-authored DM must use the same real component tree as the panel.
-      const payload = buildComponentsV2Payload(
+    if (dm.mode === 'embed' && dm.embed) {
+      const payload = buildDiscordMessagePayload(
         dm.embed?.componentsV2 || dm.embed,
         vars,
         '## Drox',

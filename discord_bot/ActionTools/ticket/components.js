@@ -103,9 +103,33 @@ function buildTicketContainer(config, selectedOption, userMention, answers, clai
         }
     }
 
-    if (!isV2) {
+    // Check explicit message mode
+    const mode = we.mode || (we.type === 'image' ? 'image_only' : we.type === 'text' ? 'text_only' : (isV2 ? 'v2' : 'classic'));
+
+    if (mode === 'text_only') {
+        let textContent = description;
+        if (answers?.length) {
+            const answersText = answers.filter((a) => a.answer?.trim()).map((a) => `**${a.question}**\n${a.answer.slice(0, 512)}`).join('\n\n');
+            if (answersText) textContent += `\n\n${answersText}`;
+        }
+        return { isComponentsV2: false, content: textContent, embeds: [], components: rows, color };
+    }
+
+    if (mode === 'image_only') {
+        const imageUrl = we.image || we.imageUrl || we.thumbnail || '';
+        const embed = { color };
+        if (imageUrl) embed.image = { url: imageUrl };
+        if (answers?.length) {
+            const answersText = answers.filter((a) => a.answer?.trim()).map((a) => `**${a.question}**\n${a.answer.slice(0, 512)}`).join('\n\n');
+            if (answersText) embed.description = answersText;
+        }
+        return { isComponentsV2: false, embeds: imageUrl || embed.description ? [embed] : [], components: rows, color };
+    }
+
+    if (!isV2 || mode === 'classic') {
         const embed = { title, description, color };
         if (we.thumbnail) embed.thumbnail = { url: we.thumbnail };
+        if (we.image || we.imageUrl) embed.image = { url: we.image || we.imageUrl };
         if (answers?.length) {
             const answersText = answers.filter((a) => a.answer?.trim()).map((a) => `**${a.question}**\n${a.answer.slice(0, 512)}`).join('\n\n');
             if (answersText) embed.description += `\n\n${answersText}`;
@@ -155,40 +179,48 @@ async function generateMessageOptions(guild, config) {
         fields: [],
     });
 
-    if (config.type === 'embed' || !config.type) {
-        const embedConfigs = config.embeds || [];
-        const isV2 = embedConfigs.length === 0 || embedConfigs[0].isComponentsV2 !== false;
-        if (!isV2) {
-            messageOptions.embeds = embedConfigs.map((emb) => {
-                const accentColor = typeof emb.color === 'number' ? emb.color : (emb.color ? parseInt(String(emb.color).replace('#', ''), 16) : 0x5865F2);
-                const embed = { title: emb.title || '', description: emb.description || '', color: Number.isNaN(accentColor) ? 0x5865F2 : accentColor };
-                if (emb.author?.name) embed.author = { name: emb.author.name, icon_url: emb.author.icon_url };
-                if (emb.footer?.text) embed.footer = { text: emb.footer.text, icon_url: emb.footer.icon_url };
-                if (emb.thumbnail) embed.thumbnail = { url: emb.thumbnail };
-                if (emb.image) embed.image = { url: emb.image };
-                return embed;
-            });
-            if (!messageOptions.embeds.length) messageOptions.embeds.push({ title: '🎫 نظام التذاكر', description: 'اضغط الزر لفتح تذكرة', color: 0x5865F2 });
-        } else {
-            const sources = embedConfigs.length ? embedConfigs : [{ title: '🎫 نظام التذاكر', description: 'اضغط الزر لفتح تذكرة', color: '#5865F2' }];
-            messageOptions = { flags: MessageFlags.IsComponentsV2, components: [] };
-            for (const emb of sources) {
-                const rendered = buildComponentsV2Payload(emb.componentsV2 || legacyTicketMessage(emb), {}, emb.title || '🎫 نظام التذاكر');
-                messageOptions.components.push(...rendered.components);
-            }
-        }
-    } else if (config.type === 'image') {
-        const imageUrl = config.imageUrl || config.embeds?.[0]?.image;
+    const firstEmb = config.embeds?.[0] || {};
+    const effectiveMode = firstEmb.mode || (
+        config.type === 'image' ? 'image_only' :
+        config.type === 'text' ? 'text_only' :
+        firstEmb.isComponentsV2 === false ? 'classic' : 'v2'
+    );
+
+    if (effectiveMode === 'text_only') {
+        messageOptions.content = config.content || firstEmb.content || firstEmb.description || '🎫 نظام التذاكر';
+    } else if (effectiveMode === 'image_only') {
+        const imageUrl = config.imageUrl || firstEmb.image || firstEmb.imageUrl || firstEmb.thumbnail;
         if (imageUrl) {
             const resolvedUrl = imageUrl.startsWith('http') ? imageUrl : `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co/${imageUrl}`;
             const imgContainer = new ContainerBuilder().addMediaGalleryComponents((mg) => mg.addItems({ media: { url: resolvedUrl } }));
             messageOptions.components = [imgContainer];
             messageOptions.flags = MessageFlags.IsComponentsV2;
+            if (config.content || firstEmb.content) messageOptions.content = config.content || firstEmb.content;
         } else {
             messageOptions.content = '🎫 نظام التذاكر';
         }
-    } else if (config.type === 'text') {
-        messageOptions.content = config.content || config.embeds?.[0]?.description || '🎫 نظام التذاكر';
+    } else if (effectiveMode === 'classic') {
+        const embedConfigs = config.embeds || [];
+        messageOptions.embeds = embedConfigs.map((emb) => {
+            const accentColor = typeof emb.color === 'number' ? emb.color : (emb.color ? parseInt(String(emb.color).replace('#', ''), 16) : 0x5865F2);
+            const embed = { title: emb.title || '', description: emb.description || '', color: Number.isNaN(accentColor) ? 0x5865F2 : accentColor };
+            if (emb.author?.name) embed.author = { name: emb.author.name, icon_url: emb.author.icon_url };
+            if (emb.footer?.text) embed.footer = { text: emb.footer.text, icon_url: emb.footer.icon_url };
+            if (emb.thumbnail) embed.thumbnail = { url: emb.thumbnail };
+            if (emb.image || emb.imageUrl) embed.image = { url: emb.image || emb.imageUrl };
+            return embed;
+        });
+        if (!messageOptions.embeds.length) messageOptions.embeds.push({ title: '🎫 نظام التذاكر', description: 'اضغط الزر لفتح تذكرة', color: 0x5865F2 });
+        if (config.content || firstEmb.content) messageOptions.content = config.content || firstEmb.content;
+    } else {
+        // v2 mode
+        const embedConfigs = config.embeds || [];
+        const sources = embedConfigs.length ? embedConfigs : [{ title: '🎫 نظام التذاكر', description: 'اضغط الزر لفتح تذكرة', color: '#5865F2' }];
+        messageOptions = { flags: MessageFlags.IsComponentsV2, components: [] };
+        for (const emb of sources) {
+            const rendered = buildComponentsV2Payload(emb.componentsV2 || legacyTicketMessage(emb), {}, emb.title || '🎫 نظام التذاكر');
+            messageOptions.components.push(...rendered.components);
+        }
     }
 
     const panelId = config.id || 'default';

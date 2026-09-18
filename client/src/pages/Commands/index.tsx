@@ -35,6 +35,7 @@ export const CATEGORY_ICON: Record<CommandCategory, string> = {
   utility: "nut",
   leveling: "star",
   music: "headphones",
+  islamic: "book-open",
 };
 
 /* ── i18n ─────────────────────────────────────────────────────────────── */
@@ -58,6 +59,7 @@ const T = {
       utility: "أدوات",
       leveling: "مستويات",
       music: "موسيقى",
+      islamic: "إسلامي",
     },
     commandsCount: (n: number, total: number) => `${n} من ${total} أمر`,
   },
@@ -79,6 +81,7 @@ const T = {
       utility: "Utility",
       leveling: "Leveling",
       music: "Music",
+      islamic: "Islamic",
     },
     commandsCount: (n: number, total: number) => `${n} of ${total} commands`,
   },

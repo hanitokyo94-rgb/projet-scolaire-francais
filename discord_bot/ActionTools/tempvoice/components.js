@@ -5,7 +5,7 @@ const {
     MessageFlags,
 } = require('discord.js');
 const { resolveEmoji } = require('../ticket/utils');
-const { buildComponentsV2Payload, appendToContainer } = require('../components-v2-renderer');
+const { buildDiscordMessagePayload, appendToContainer } = require('../components-v2-renderer');
 
 // Control-panel buttons in display order. Each maps to a `tv_<key>` customId.
 // Music keys are last and only render when explicitly enabled.
@@ -93,48 +93,32 @@ function buildInfoPanel(config) {
     ];
     const rows = chunkRows(allBtns);
 
-    // Dashboard-authored Components V2 tree takes precedence.
-    if (embed.componentsV2) {
-        const payload = buildComponentsV2Payload(embed.componentsV2, {
-            joinChannel: config.joinToCreateChannelId ? `<#${config.joinToCreateChannelId}>` : '',
-        });
-        return appendToContainer(payload, rows);
-    }
-
-    const container = new ContainerBuilder().setAccentColor(hexToInt(embed.color));
-
     const title = embed.title || '🎤 الرومات الصوتية المؤقتة';
     let desc = embed.description || 'ادخل القناة الصوتية لإنشاء روم خاص بك، ثم تحكم به من اللوحة بالأسفل.';
     if (config.joinToCreateChannelId) {
         desc += `\n\n**قناة الانضمام:** <#${config.joinToCreateChannelId}>`;
     }
-    const body = `## ${title}\n${desc}`;
 
-    if (embed.thumbnail) {
-        container.addSectionComponents(
-            new SectionBuilder()
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent(body))
-                .setThumbnailAccessory(new ThumbnailBuilder().setURL(embed.thumbnail))
-        );
-    } else {
-        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(body));
+    const vars = {
+        joinChannel: config.joinToCreateChannelId ? `<#${config.joinToCreateChannelId}>` : '',
+    };
+
+    const messageData = embed.componentsV2 || {
+        mode: embed.mode || (embed.isComponentsV2 === false ? 'classic' : 'v2'),
+        title: title,
+        description: desc,
+        content: embed.content,
+        color: embed.color,
+        thumbnailUrl: embed.thumbnail,
+        imageUrl: embed.banner || embed.image,
+        footerText: embed.footer,
+    };
+    if (embed.mode && !messageData.mode) {
+        messageData.mode = embed.mode;
     }
 
-    if (embed.banner) {
-        try { container.addMediaGalleryComponents(mg => mg.addItems({ media: { url: embed.banner } })); } catch (e) {}
-    }
-
-    if (embed.footer) {
-        container.addSeparatorComponents(s => s.setSpacing(1));
-        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${embed.footer}`));
-    }
-
-    // Add control buttons directly to the info panel (routed as 'fixed')
-    for (const row of rows) {
-        container.addActionRowComponents(row);
-    }
-
-    return { components: [container], flags: MessageFlags.IsComponentsV2 };
+    const payload = buildDiscordMessagePayload(messageData, vars, title);
+    return appendToContainer(payload, rows);
 }
 
 module.exports = { buildControlPanel, buildInfoPanel, hexToInt, CONTROL_KEYS, MUSIC_CONTROL_KEYS };

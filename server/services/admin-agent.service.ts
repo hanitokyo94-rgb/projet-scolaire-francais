@@ -30,6 +30,7 @@ import {
   canvaUploadAssetFromUrl,
   canvaExportDesign,
 } from "./canva.service.js";
+import { mongoNewsRepo } from "../db/mongo/repos/mongo-news.repo.js";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -58,6 +59,7 @@ const SYSTEM_PROMPT = `أنت "وكيل دروكس الإداري" — وكيل 
 - المدونة العامة /blog: list_blog_posts، add_blog_post (مقال كامل بمحتوى وغلاف وخلفية — لكل مقال صفحة قراءة خاصة /blog/<slug>)، get_blog_post، update_blog_post، delete_blog_post، وأدوات التجميل add_blog_* (إحصائيات، أسئلة، تنبيه، كروت، خطوات، صورة داخل المقال، رسم بياني، رسم SVG).
 - مستندات الدليل /docs: list_doc_articles, add_doc_article, update_doc_article, delete_doc_article.
 - توليد الصور: generate_image — توليد صورة حقيقية (بنر للمقال، خلفية، أو صورة توضيحية/شرح).
+- إعلانات المنصة (News): list_news (جميع الإعلانات بما فيها المعطّلة)، create_news (أنشئ إعلاناً جديداً بعنوان ووصف وطريقة توصيل)، update_news (عدّل إعلاناً موجوداً بمعرّفه newsId)، delete_news (احذف إعلاناً)، get_news_analytics (إحصائيات مشاهدات إعلان معين). الإعلانات تظهر للمستخدمين كموديال لمرة واحدة عند الدخول، وتُحفظ في نافذة الإشعارات.
 - المستخدمون المسجلون في المنصة: list_users (قراءة فقط).
 
 قدرات ديسكورد الإدارية (عبر توكن البوت):
@@ -1758,6 +1760,76 @@ const TOOLS: ToolDef[] = [
       },
     },
   },
+  // ── News / Announcements ──
+  {
+    type: "function",
+    function: {
+      name: "list_news",
+      description: "اعرض جميع إعلانات المنصة (نشطة ومعطّلة ومنتهية الصلاحية). يعيد: newsId, title, active, deliveryMode, viewCount, createdAt, expiresAt.",
+      parameters: { type: "object", properties: {}, required: [] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "create_news",
+      description: "أنشئ إعلاناً جديداً على المنصة. يظهر للمستخدمين كموديال لمرة واحدة عند دخولهم، ويُحفظ في الإشعارات دائماً.",
+      parameters: {
+        type: "object",
+        properties: {
+          title: { type: "string", description: "عنوان الإعلان (مطلوب)" },
+          description: { type: "string", description: "محتوى الإعلان (مطلوب) — يدعم markdown" },
+          imageUrl: { type: "string", description: "رابط صورة غلاف الإعلان (اختياري)" },
+          badge: { type: "string", description: "شارة/تصنيف مختصر يظهر أعلى الإعلان (Update/Critical/...) (اختياري)" },
+          deliveryMode: { type: "string", enum: ["popup_modal", "notification_only"], description: "popup_modal = يظهر كموديال أول مرة + يُحفظ في الجرس؛ notification_only = في الجرس فقط" },
+          active: { type: "boolean", description: "هل الإعلان نشط (افتراضي: true)" },
+          expiresAt: { type: "string", description: "تاريخ انتهاء الإعلان ISO 8601 (اختياري)" },
+          ctaLabel: { type: "string", description: "نص زر الإجراء (اختياري)" },
+          ctaUrl: { type: "string", description: "رابط زر الإجراء (اختياري)" },
+        },
+        required: ["title", "description"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "update_news",
+      description: "عدّل إعلاناً موجوداً بمعرّفه newsId (احصل على المعرف من list_news). عدّل الحقول المطلوبة فقط.",
+      parameters: {
+        type: "object",
+        properties: {
+          newsId: { type: "string", description: "معرف الإعلان (من list_news)" },
+          title: { type: "string" },
+          description: { type: "string", description: "محتوى الإعلان" },
+          imageUrl: { type: "string" },
+          badge: { type: "string" },
+          deliveryMode: { type: "string", enum: ["popup_modal", "notification_only"] },
+          active: { type: "boolean", description: "true لنشر الإعلان، false لإيقافه" },
+          expiresAt: { type: "string", description: "تاريخ انتهاء ISO 8601 أو null لإزالة الانتهاء" },
+          ctaLabel: { type: "string" },
+          ctaUrl: { type: "string" },
+        },
+        required: ["newsId"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "delete_news",
+      description: "احذف إعلاناً نهائياً بمعرّفه newsId.",
+      parameters: { type: "object", properties: { newsId: { type: "string" } }, required: ["newsId"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_news_analytics",
+      description: "اعرض إحصائيات مشاهدات إعلان معين: عدد المشاهدات، المشاهدون الفريدون، آخر 100 مشاهدة.",
+      parameters: { type: "object", properties: { newsId: { type: "string" } }, required: ["newsId"] },
+    },
+  },
 ];
 
 type Step = {
@@ -2100,6 +2172,12 @@ function describeStep(fn: string, args: any): string {
     case "add_doc_steps": return "تمت إضافة خطوات مرقّمة للمستند";
     case "add_doc_image": return "تمت إضافة صورة داخل المستند";
     case "set_doc_font_size": return `تم ضبط حجم خط المستند (${t(args?.size ?? "md")})`;
+    // ── News ──
+    case "list_news": return "تم فتح قائمة إعلانات المنصة للقراءة";
+    case "create_news": return `تم إنشاء إعلان «${t(args?.title)}» ونشره`;
+    case "update_news": return `تم تعديل الإعلان وحفظ التغييرات`;
+    case "delete_news": return `تم حذف الإعلان نهائياً`;
+    case "get_news_analytics": return `تم فتح إحصائيات الإعلان للقراءة`;
     default: return `تم تنفيذ ${fn.replace(/_/g, " ")}`;
   }
 }
@@ -3562,6 +3640,62 @@ async function runTool(fnName: string, args: any, ctx?: { discordId?: string }):
       if (!art) throw new Error("لم أجد المستند — اعرض المستندات بـ list_doc_articles");
       const updated = await siteContentService.updateDocArticle(art.slug, { fontSize: size });
       return { set: true, fontSize: size, article: updated };
+    }
+
+    // ── News / Announcements ──
+    case "list_news":
+      return mongoNewsRepo.getAllForAdmin();
+
+    case "create_news": {
+      const { title, description: newsDesc, imageUrl, badge, deliveryMode, active, expiresAt, ctaLabel, ctaUrl } = args ?? {};
+      if (!title || !newsDesc) throw new Error("title و description مطلوبان لإنشاء إعلان");
+      return mongoNewsRepo.create({
+        title: String(title),
+        description: String(newsDesc),
+        imageUrl: imageUrl ? String(imageUrl) : undefined,
+        badge: badge ? String(badge) : undefined,
+        deliveryMode: (deliveryMode as any) ?? "popup_modal",
+        active: active !== false,
+        expiresAt: expiresAt ? new Date(String(expiresAt)) : undefined,
+        ctaLabel: ctaLabel ? String(ctaLabel) : undefined,
+        ctaUrl: ctaUrl ? String(ctaUrl) : undefined,
+      });
+    }
+
+    case "update_news": {
+      const { newsId: updNewsId, ...updFields } = args ?? {};
+      if (!updNewsId) throw new Error("newsId مطلوب لتعديل الإعلان");
+      const updates: Record<string, any> = {};
+      if (updFields.title !== undefined) updates.title = String(updFields.title);
+      if (updFields.description !== undefined) updates.description = String(updFields.description);
+      if (updFields.imageUrl !== undefined) updates.imageUrl = String(updFields.imageUrl);
+      if (updFields.badge !== undefined) updates.badge = String(updFields.badge);
+      if (updFields.deliveryMode !== undefined) updates.deliveryMode = updFields.deliveryMode;
+      if (updFields.active !== undefined) updates.active = Boolean(updFields.active);
+      if (updFields.expiresAt !== undefined) {
+        updates.expiresAt = updFields.expiresAt ? new Date(String(updFields.expiresAt)) : null;
+      }
+      if (updFields.ctaLabel !== undefined) updates.ctaLabel = String(updFields.ctaLabel);
+      if (updFields.ctaUrl !== undefined) updates.ctaUrl = String(updFields.ctaUrl);
+      const result = await mongoNewsRepo.update(String(updNewsId), updates);
+      if (!result) throw new Error(`لم أجد إعلاناً بالمعرف ${updNewsId} — استخدم list_news لمعرفة المعرّفات الصحيحة`);
+      return result;
+    }
+
+    case "delete_news": {
+      const { newsId: delNewsId } = args ?? {};
+      if (!delNewsId) throw new Error("newsId مطلوب لحذف الإعلان");
+      const deleted = await mongoNewsRepo.delete(String(delNewsId));
+      if (!deleted) throw new Error(`لم أجد إعلاناً بالمعرف ${delNewsId}`);
+      return { deleted: true, newsId: delNewsId };
+    }
+
+    case "get_news_analytics": {
+      const { newsId: analyticsId } = args ?? {};
+      if (!analyticsId) throw new Error("newsId مطلوب");
+      const analytics = await mongoNewsRepo.getAnalytics(String(analyticsId));
+      if (!analytics) throw new Error(`لم أجد إعلاناً بالمعرف ${analyticsId}`);
+      return analytics;
     }
 
     default:

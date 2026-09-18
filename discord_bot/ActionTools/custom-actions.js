@@ -6,7 +6,7 @@ const {
     ButtonStyle,
     StringSelectMenuBuilder,
 } = require("discord.js");
-const { buildComponentsV2Payload, appendToContainer } = require('./components-v2-renderer');
+const { buildDiscordMessagePayload, appendToContainer } = require('./components-v2-renderer');
 
 function normalizeAction(action) {
     const config = action?.config || action || {};
@@ -60,7 +60,10 @@ function legacyMessage(panel) {
 
 function buildMessage(panel) {
     const authored = panel.componentsV2 || legacyMessage(panel);
-    const payload = buildComponentsV2Payload(authored, {}, panel.name || "Custom Action");
+    if (panel.mode && !authored.mode) {
+        authored.mode = panel.mode;
+    }
+    const payload = buildDiscordMessagePayload(authored, {}, panel.name || "Custom Action");
     const additions = [];
 
     const buttons = panel.buttons || [];

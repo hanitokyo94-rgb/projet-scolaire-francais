@@ -294,6 +294,12 @@ export async function registerRoutes(
     registerAdminPanelRoutes(app);
   } catch (err) { console.error("Failed to load admin panel routes:", err); }
 
+  // News & Announcements routes (/api/news, /api/admin/news)
+  try {
+    const { registerNewsRoutes } = await import("./routes/news.routes.js");
+    registerNewsRoutes(app);
+  } catch (err) { console.error("Failed to load news routes:", err); }
+
   // Admin AI routes
   try {
     const { registerAdminAiRoutes } = await import("./routes/admin-ai.routes.js");

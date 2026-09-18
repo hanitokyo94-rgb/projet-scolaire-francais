@@ -1,6 +1,7 @@
 'use strict';
 
 const { ContainerBuilder, TextDisplayBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('discord.js');
+const { buildDiscordMessagePayload, appendToContainer } = require('./components-v2-renderer');
 
 function mapButtonStyle(styleStr) {
   switch (styleStr) {
@@ -28,9 +29,6 @@ async function sendVerificationPanel(client, guildId, config) {
       return;
     }
 
-    const colorInt = config.verify.embedColor ? parseInt(config.verify.embedColor.replace('#', ''), 16) : 0x5865F2;
-    const isV2 = config.verify.isComponentsV2 !== false;
-
     const button = new ButtonBuilder()
       .setCustomId('verify_me')
       .setLabel(config.verify.buttonLabel || 'تفعيل الحساب')
@@ -42,47 +40,23 @@ async function sendVerificationPanel(client, guildId, config) {
 
     const row = new ActionRowBuilder().addComponents(button);
 
-    if (!isV2) {
-      const embed = {
-        title: config.verify.embedTitle || '',
-        description: config.verify.embedDescription || '',
-        color: isNaN(colorInt) ? 0x5865F2 : colorInt
-      };
-      if (config.verify.imageUrl) {
-        embed.thumbnail = { url: config.verify.imageUrl };
-      }
-      await channel.send({
-        embeds: [embed],
-        components: [row]
-      });
-    } else {
-      const container = new ContainerBuilder()
-        .setAccentColor(isNaN(colorInt) ? 0x5865F2 : colorInt);
-
-      if (config.verify.embedTitle) {
-        container.addTextDisplayComponents(
-          new TextDisplayBuilder().setContent(config.verify.embedTitle)
-        );
-        container.addSeparatorComponents(s => s.setSpacing(1));
-      }
-
-      if (config.verify.embedDescription) {
-        container.addTextDisplayComponents(
-          new TextDisplayBuilder().setContent(config.verify.embedDescription)
-        );
-      }
-
-      if (config.verify.imageUrl) {
-        const { ThumbnailBuilder } = require('discord.js');
-        container.setThumbnailAccessory(new ThumbnailBuilder().setURL(config.verify.imageUrl));
-      }
-
-      // Send the verification message
-      await channel.send({
-        components: [container, row],
-        flags: MessageFlags.IsComponentsV2
-      });
+    const verifyData = config.verify.componentsV2 || {
+      mode: config.verify.mode || (config.verify.type === 'text' ? 'text_only' : config.verify.type === 'image' ? 'image_only' : (config.verify.isComponentsV2 === false ? 'classic' : 'v2')),
+      title: config.verify.embedTitle || '',
+      description: config.verify.embedDescription || '',
+      content: config.verify.content,
+      color: config.verify.embedColor || '#5865F2',
+      thumbnailUrl: config.verify.imageUrl,
+      imageUrl: config.verify.bannerUrl || config.verify.imageUrl,
+    };
+    if (config.verify.mode && !verifyData.mode) {
+      verifyData.mode = config.verify.mode;
     }
+
+    const payload = buildDiscordMessagePayload(verifyData, {}, config.verify.embedTitle || 'تفعيل الحساب');
+    appendToContainer(payload, [row]);
+
+    await channel.send(payload);
 
     console.log(`[VerificationDispatcher] Successfully dispatched verify panel to guild ${guildId} channel ${channelId}`);
   } catch (e) {

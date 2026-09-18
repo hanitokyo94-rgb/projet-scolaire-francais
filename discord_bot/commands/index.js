@@ -24,9 +24,10 @@ const moderation = require('./definitions/moderation');
 const utility = require('./definitions/utility');
 const leveling = require('./definitions/leveling');
 const music = require('./definitions/music');
+const islamic = require('./definitions/islamic');
 
 const DEFINITIONS = [
-  ...moderation, ...utility, ...leveling, ...music,
+  ...moderation, ...utility, ...leveling, ...music, ...islamic,
 ];
 const DEF_BY_ID = new Map(DEFINITIONS.map((d) => [d.id, d]));
 

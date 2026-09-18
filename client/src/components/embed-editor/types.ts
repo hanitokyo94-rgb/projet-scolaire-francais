@@ -9,6 +9,8 @@ export interface EmbedFieldData {
     inline: boolean;
 }
 
+export type EmbedEditorMode = "classic" | "v2" | "image_only" | "text_only";
+
 export interface EmbedData {
     content?: string;
     authorName?: string;
@@ -27,6 +29,8 @@ export interface EmbedData {
     isComponentsV2?: boolean;
     /** Real persisted Discord Components V2 tree. Legacy fields remain for migration only. */
     componentsV2?: ComponentsV2Message;
+    /** Message visual format: classic embed, Component V2 container, image only, or plain text */
+    mode?: EmbedEditorMode;
 }
 
 export interface EmbedPlaceholder {

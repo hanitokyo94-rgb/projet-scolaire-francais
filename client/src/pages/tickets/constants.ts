@@ -13,6 +13,8 @@ export interface TicketEmbed {
   color: string;
   isComponentsV2?: boolean;
   componentsV2?: ComponentsV2Message;
+  mode?: "classic" | "v2" | "image_only" | "text_only";
+  content?: string;
 }
 
 export interface TicketQuestion {
@@ -32,6 +34,8 @@ export interface TicketOptionWelcome {
   footerIconUrl: string;
   isComponentsV2?: boolean;
   componentsV2?: ComponentsV2Message;
+  mode?: "classic" | "v2" | "image_only" | "text_only";
+  content?: string;
 }
 
 export interface TicketOption {
@@ -194,6 +198,7 @@ export function normalizeTicketConfig(panel: Partial<TicketConfig> | null | unde
 
 // ─── Embed adapters (config embed shape <-> EmbedEditor's EmbedData) ─────
 export const ticketEmbedToEmbed = (emb: Partial<TicketEmbed> | undefined): EmbedData => ({
+  content: emb?.content || "",
   title: emb?.title || "",
   description: emb?.description || "",
   color: emb?.color || "#5865f2",
@@ -206,10 +211,12 @@ export const ticketEmbedToEmbed = (emb: Partial<TicketEmbed> | undefined): Embed
   fields: [],
   isComponentsV2: emb?.isComponentsV2 !== false,
   componentsV2: emb?.componentsV2,
+  mode: emb?.mode,
 });
 
 export const applyEmbedToTicketEmbed = (emb: TicketEmbed, embed: EmbedData): TicketEmbed => ({
   ...emb,
+  content: embed.content || "",
   title: embed.title || "",
   description: embed.description || "",
   color: embed.color || "#5865f2",
@@ -217,11 +224,13 @@ export const applyEmbedToTicketEmbed = (emb: TicketEmbed, embed: EmbedData): Tic
   footer: { text: embed.footerText || "", icon_url: embed.footerIconUrl || "" },
   image: embed.imageUrl || "",
   thumbnail: embed.thumbnailUrl || "",
-  isComponentsV2: true,
-  ...(embed.componentsV2 ? { componentsV2: embed.componentsV2 } : {}),
+  isComponentsV2: embed.isComponentsV2 !== false,
+  componentsV2: embed.componentsV2,
+  mode: embed.mode,
 });
 
 export const welcomeEmbedToEmbed = (emb: TicketConfig["welcomeEmbed"] | undefined): EmbedData => ({
+  content: emb?.content || "",
   title: emb?.title || "",
   description: emb?.description || "",
   color: emb?.color || "#5865f2",
@@ -232,10 +241,12 @@ export const welcomeEmbedToEmbed = (emb: TicketConfig["welcomeEmbed"] | undefine
   fields: [],
   isComponentsV2: emb?.isComponentsV2 !== false,
   componentsV2: emb?.componentsV2,
+  mode: emb?.mode,
 });
 
 export const applyEmbedToWelcomeEmbed = (emb: TicketConfig["welcomeEmbed"], embed: EmbedData): TicketConfig["welcomeEmbed"] => ({
   ...emb,
+  content: embed.content || "",
   title: embed.title || "",
   description: embed.description || "",
   color: embed.color || "#5865f2",
@@ -244,5 +255,6 @@ export const applyEmbedToWelcomeEmbed = (emb: TicketConfig["welcomeEmbed"], embe
   footer: embed.footerText || "",
   footerIconUrl: embed.footerIconUrl || "",
   isComponentsV2: embed.isComponentsV2 !== false,
-  ...(embed.componentsV2 ? { componentsV2: embed.componentsV2 } : {}),
+  componentsV2: embed.componentsV2,
+  mode: embed.mode,
 });

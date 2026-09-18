@@ -19,6 +19,8 @@ export interface TVConfig {
     thumbnail: string;
     banner: string;
     footer: string;
+    content?: string;
+    mode?: "classic" | "v2" | "image_only" | "text_only";
     authorName?: string;
     authorIconUrl?: string;
     authorUrl?: string;

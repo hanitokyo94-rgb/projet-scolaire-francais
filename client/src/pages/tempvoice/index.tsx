@@ -150,6 +150,8 @@ export default function TempVoicePage() {
   // EmbedData adapter for EmbedEditor component
   const embedData: EmbedData = useMemo(
     () => ({
+      mode: s.embed?.mode,
+      content: s.embed?.content || "",
       title: s.embed?.title ?? "Temp Voice Control Panel",
       description:
         s.embed?.description ??
@@ -175,6 +177,8 @@ export default function TempVoicePage() {
       ...d,
       embed: {
         ...d.embed,
+        mode: newEmbed.mode,
+        content: newEmbed.content || "",
         title: newEmbed.title || "",
         description: newEmbed.description || "",
         color: newEmbed.color || "#5865F2",

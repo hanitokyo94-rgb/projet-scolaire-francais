@@ -52,6 +52,7 @@ export function insertAtCursor(
 
 export function sectionToEmbed(section: any): EmbedData {
     return {
+        mode: section.mode,
         content: section.content || "",
         authorName: section.authorName || "",
         authorIconUrl: section.authorIconUrl || "",
@@ -74,6 +75,7 @@ export function sectionToEmbed(section: any): EmbedData {
 export function applyEmbedToSection<T extends Record<string, any>>(section: T, embed: EmbedData): T {
     return {
         ...section,
+        mode: embed.mode,
         content: embed.content,
         authorName: embed.authorName,
         authorIconUrl: embed.authorIconUrl,

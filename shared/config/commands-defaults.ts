@@ -10,13 +10,23 @@ export type CommandCategory =
   | "moderation"
   | "utility"
   | "leveling"
-  | "music";
+  | "music"
+  | "islamic";
 
 export interface CommandAutoDelete {
   deleteInvoker: boolean;
   deleteOriginal: boolean;
   deleteReply: boolean;
   deleteReplyAfterSeconds: number;
+}
+
+export interface QuranCommandSettings {
+  embedColor: string;
+  defaultSurah: number;
+  showTafsirButton: boolean;
+  showReciterButton: boolean;
+  maxAyahsPerMessage: number;
+  discordAudioMode: "link" | "voice";
 }
 
 export interface CommandSettingsEntry {
@@ -36,6 +46,7 @@ export interface CommandSettingsEntry {
   requiredPermission: string; // "" = none
   usage7d: number;
   usage30d: number;
+  islamicSettings?: QuranCommandSettings;
 }
 
 export interface CommandsSettings {
@@ -73,6 +84,7 @@ const DEFAULT_COMMANDS: Array<
   { id: "say", name: "say", description: "Send a message as the bot", descriptionAr: "إرسال رسالة بوصف البوت", category: "utility" },
   { id: "botinfo", name: "botinfo", description: "Show bot information", descriptionAr: "عرض معلومات البوت", category: "utility" },
   { id: "help", name: "help", description: "List available commands", descriptionAr: "عرض الأوامر المتاحة", category: "utility" },
+  { id: "quran", name: "quran", description: "Read and listen to the Holy Quran with navigation, audio, tafsir and bookmarks", descriptionAr: "قراءة واستماع للقرآن الكريم مع التفسير والتنقل بين السور", category: "islamic" },
 ];
 
 export const DEFAULT_PERMISSION_OPTIONS = [
@@ -108,6 +120,15 @@ export function defaultCommandsSettings(): CommandsSettings {
       requiredPermission: "",
       usage7d: 0,
       usage30d: 0,
+      // Islamic command extra settings (only relevant for id === "quran")
+      islamicSettings: c.category === "islamic" ? {
+        embedColor: "#10b981",
+        defaultSurah: 1,
+        showTafsirButton: true,
+        showReciterButton: true,
+        maxAyahsPerMessage: 5,
+        discordAudioMode: "link" as "link" | "voice",
+      } : undefined,
     })),
   };
 }
@@ -142,6 +163,14 @@ export function mergeCommandsSettings(stored: any): CommandsSettings {
       requiredPermission: typeof over.requiredPermission === "string" && (CATEGORY_SET.has(over.requiredPermission) ? "" : over.requiredPermission) || "",
       usage7d: Math.max(0, Number(over.usage7d) || 0),
       usage30d: Math.max(0, Number(over.usage30d) || 0),
+      islamicSettings: def.islamicSettings ? {
+        embedColor: typeof over.islamicSettings?.embedColor === "string" ? over.islamicSettings.embedColor : def.islamicSettings.embedColor,
+        defaultSurah: Number(over.islamicSettings?.defaultSurah) || def.islamicSettings.defaultSurah,
+        showTafsirButton: typeof over.islamicSettings?.showTafsirButton === "boolean" ? over.islamicSettings.showTafsirButton : def.islamicSettings.showTafsirButton,
+        showReciterButton: typeof over.islamicSettings?.showReciterButton === "boolean" ? over.islamicSettings.showReciterButton : def.islamicSettings.showReciterButton,
+        maxAyahsPerMessage: Number(over.islamicSettings?.maxAyahsPerMessage) || def.islamicSettings.maxAyahsPerMessage,
+        discordAudioMode: (over.islamicSettings?.discordAudioMode === "voice" ? "voice" : "link") as "link" | "voice",
+      } : undefined,
     };
   });
   return { updatedAt: stored?.updatedAt, commands };
