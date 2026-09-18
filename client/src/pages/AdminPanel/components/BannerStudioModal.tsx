@@ -222,41 +222,63 @@ function drawProceduralMesh(
   c3: string,
   withGrain: boolean
 ) {
-  // Dark deep base
-  ctx.fillStyle = "#080914";
+  // 1. Pure dominant base (e.g. #ff5005 for 00 Halo) - Vibrant and radiant!
+  ctx.fillStyle = c1;
   ctx.fillRect(0, 0, width, height);
 
-  // Dominant wave 1 (c1)
-  const g1 = ctx.createRadialGradient(width * 0.28, height * 0.38, 30, width * 0.28, height * 0.38, width * 0.72);
-  g1.addColorStop(0, c1);
-  g1.addColorStop(0.55, `${c1}99`);
-  g1.addColorStop(1, "transparent");
-  ctx.fillStyle = g1;
+  // 2. Left / Top-Left vibrant wave (c3 - violet/pink/lavender highlight)
+  const gLeft = ctx.createRadialGradient(
+    width * 0.16, height * 0.35, 20,
+    width * 0.22, height * 0.35, width * 0.70
+  );
+  gLeft.addColorStop(0, c3);
+  gLeft.addColorStop(0.42, `${c3}dd`);
+  gLeft.addColorStop(0.70, `${c3}55`);
+  gLeft.addColorStop(1, "transparent");
+  ctx.fillStyle = gLeft;
   ctx.fillRect(0, 0, width, height);
 
-  // Wave 2 (c2)
-  const g2 = ctx.createRadialGradient(width * 0.74, height * 0.62, 25, width * 0.74, height * 0.62, width * 0.65);
-  g2.addColorStop(0, c2);
-  g2.addColorStop(0.5, `${c2}88`);
-  g2.addColorStop(1, "transparent");
-  ctx.fillStyle = g2;
+  // 3. Center-right warm peach wave (c2)
+  const gCenter = ctx.createRadialGradient(
+    width * 0.68, height * 0.58, 25,
+    width * 0.68, height * 0.58, width * 0.62
+  );
+  gCenter.addColorStop(0, c2);
+  gCenter.addColorStop(0.55, `${c2}bb`);
+  gCenter.addColorStop(1, "transparent");
+  ctx.fillStyle = gCenter;
   ctx.fillRect(0, 0, width, height);
 
-  // Wave 3 (c3 - accent light)
-  const g3 = ctx.createRadialGradient(width * 0.5, height * 0.18, 15, width * 0.5, height * 0.18, width * 0.5);
-  g3.addColorStop(0, c3);
-  g3.addColorStop(0.45, `${c3}77`);
-  g3.addColorStop(1, "transparent");
-  ctx.fillStyle = g3;
+  // 4. Luminous 3D specular highlight (emulates WebGL light reflection)
+  const gSpec = ctx.createRadialGradient(
+    width * 0.45, height * 0.28, 10,
+    width * 0.45, height * 0.28, width * 0.50
+  );
+  gSpec.addColorStop(0, "rgba(255, 255, 255, 0.40)");
+  gSpec.addColorStop(0.35, "rgba(255, 255, 255, 0.12)");
+  gSpec.addColorStop(1, "transparent");
+  ctx.fillStyle = gSpec;
   ctx.fillRect(0, 0, width, height);
 
-  // Digital noise / grain simulation
+  // 5. Dense tactile film grain / stippled shader noise matching WebGL
   if (withGrain) {
-    ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
-    for (let i = 0; i < 3000; i++) {
-      const rx = Math.random() * width;
-      const ry = Math.random() * height;
-      ctx.fillRect(rx, ry, 1.5, 1.5);
+    try {
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        // Fine-grained tactile noise (-22 to +22)
+        const noise = (Math.random() - 0.5) * 44;
+        data[i] = Math.min(255, Math.max(0, data[i] + noise));
+        data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + noise));
+        data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + noise));
+      }
+      ctx.putImageData(imgData, 0, 0);
+    } catch {
+      // Fallback in case of context security restriction
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      for (let i = 0; i < 25000; i++) {
+        ctx.fillRect(Math.random() * width, Math.random() * height, 1.5, 1.5);
+      }
     }
   }
 }
@@ -272,23 +294,21 @@ function drawProceduralMesh(
     // 1. Try to copy live 3D Shader WebGL Canvas if rendered and available
     let webglCaptured = false;
     try {
-      const container = previewContainerRef.current;
-      if (container) {
-        const webglCanvas = container.querySelector("canvas");
-        if (webglCanvas && webglCanvas.width > 0 && webglCanvas.height > 0) {
-          ctx.drawImage(webglCanvas, 0, 0, 1280, 720);
-          const pixel = ctx.getImageData(640, 360, 1, 1).data;
-          if (pixel[3] > 0 && (pixel[0] > 0 || pixel[1] > 0 || pixel[2] > 0)) {
-            webglCaptured = true;
-          }
-        }
+      const webglCanvas = (
+        previewContainerRef.current?.querySelector("canvas") ||
+        document.getElementById("gradientCanvas")
+      ) as HTMLCanvasElement | null;
+
+      if (webglCanvas && webglCanvas.width > 0 && webglCanvas.height > 0) {
+        ctx.drawImage(webglCanvas, 0, 0, 1280, 720);
+        webglCaptured = true;
       }
     } catch (e) {
       console.warn("Direct WebGL canvas copy unavailable, using procedural mesh:", e);
       webglCaptured = false;
     }
 
-    // 2. If WebGL was not ready or buffer was cleared, render procedural organic mesh
+    // 2. If WebGL was not ready or buffer was cleared, render procedural organic mesh matching Image 2
     if (!webglCaptured) {
       drawProceduralMesh(ctx, 1280, 720, color1, color2, color3, grain);
     }
@@ -328,10 +348,10 @@ function drawProceduralMesh(
       // Brand line
       if (showBrand && brandText.trim()) {
         ctx.font = "600 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-        ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
-        ctx.shadowBlur = 18;
-        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
         const selectedEmblem = AVAILABLE_EMBLEMS.find((e) => e.id === emblem);
         const brandStr = selectedEmblem?.symbol
           ? `${selectedEmblem.symbol}  ${brandText}`
@@ -342,7 +362,7 @@ function drawProceduralMesh(
         currentY += 20;
       }
 
-      // Main Title
+      // Main Title (Crisp, clean white with subtle soft shadow - zero dark smudging!)
       const fontSize = titleSize === "xl" ? 64 : titleSize === "lg" ? 54 : 44;
       const fontFamily =
         fontStyle === "serif"
@@ -353,9 +373,9 @@ function drawProceduralMesh(
 
       ctx.font = `${fontStyle === "serif" ? "700" : "800"} ${fontSize}px ${fontFamily}`;
       ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
-      ctx.shadowBlur = 28;
-      ctx.shadowOffsetY = 8;
+      ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 3;
 
       const maxTextWidth = 1280 * 0.82;
       const words = titleText.split(" ");
@@ -383,8 +403,8 @@ function drawProceduralMesh(
         currentY += 10;
         ctx.font = "400 32px Georgia, serif";
         ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-        ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
-        ctx.shadowBlur = 12;
+        ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
+        ctx.shadowBlur = 6;
         ctx.fillText("↓  ↑", startX, currentY);
         currentY += 36;
       }
@@ -401,15 +421,19 @@ function drawProceduralMesh(
         const pillX = isCenter ? startX - pillW / 2 : startX;
         const pillY = currentY - 24;
 
-        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
         ctx.lineWidth = 1.5;
+        ctx.shadowColor = "rgba(0, 0, 0, 0.25)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
 
         ctx.beginPath();
         ctx.roundRect(pillX, pillY, pillW, pillH, 999);
         ctx.fill();
         ctx.stroke();
 
+        ctx.shadowColor = "transparent";
         ctx.fillStyle = "#ffffff";
         ctx.textAlign = "center";
         ctx.fillText(badgeText, pillX + pillW / 2, pillY + 26);
@@ -1077,7 +1101,8 @@ function drawProceduralMesh(
               >
                 {/* Real @shadergradient/react Canvas */}
                 <ShaderGradientCanvas
-                  pixelDensity={1.5}
+                  lazyLoad={false}
+                  pixelDensity={2}
                   fov={45}
                   pointerEvents="none"
                   preserveDrawingBuffer={true}

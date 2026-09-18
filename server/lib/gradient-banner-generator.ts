@@ -15,36 +15,40 @@ export interface BannerOptions {
 }
 
 export const PRESET_THEMES: Record<string, { base: string; colors: string[] }> = {
+  halo: {
+    base: "#ff5005",
+    colors: ["#ff5005", "#dbba95", "#d0bce1", "#ff7330"],
+  },
   sunset: {
-    base: "#10061e",
+    base: "#ff007f",
     colors: ["#ff007f", "#7f00ff", "#00ffff", "#3b82f6"],
   },
   emerald: {
-    base: "#03140e",
+    base: "#059669",
     colors: ["#059669", "#14b8a6", "#d97706", "#10b981"],
   },
   cosmic: {
-    base: "#0c061e",
+    base: "#8b5cf6",
     colors: ["#8b5cf6", "#ec4899", "#3b82f6", "#06b6d4"],
   },
   midnight: {
-    base: "#040b1e",
+    base: "#1d4ed8",
     colors: ["#1d4ed8", "#4338ca", "#0284c7", "#38bdf8"],
   },
   crimson: {
-    base: "#190306",
+    base: "#ef4444",
     colors: ["#ef4444", "#b91c1c", "#f97316", "#fbbf24"],
   },
   cyber: {
-    base: "#020713",
+    base: "#06b6d4",
     colors: ["#06b6d4", "#a855f7", "#10b981", "#f43f5e"],
   },
   aurora: {
-    base: "#031618",
+    base: "#10b981",
     colors: ["#10b981", "#06b6d4", "#8b5cf6", "#3b82f6"],
   },
   obsidian: {
-    base: "#09090b",
+    base: "#18181b",
     colors: ["#27272a", "#18181b", "#3f3f46", "#52525b"],
   },
 };
@@ -76,60 +80,61 @@ export async function generateGradientBannerSvg(opts: BannerOptions): Promise<{ 
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
 
-  const themeKey = (opts.theme || "sunset").toLowerCase();
-  const theme = PRESET_THEMES[themeKey] || PRESET_THEMES.sunset;
+  const themeKey = (opts.theme || "halo").toLowerCase();
+  const theme = PRESET_THEMES[themeKey] || PRESET_THEMES.halo || PRESET_THEMES.sunset;
   const colors = Array.isArray(opts.colors) && opts.colors.length >= 2 ? opts.colors : theme.colors;
-  const baseColor = theme.base;
+  const baseColor = colors[0] || theme.base || "#ff5005";
 
-  const c1 = colors[0] || "#ff007f";
-  const c2 = colors[1] || "#7f00ff";
-  const c3 = colors[2] || "#00ffff";
-  const c4 = colors[3] || colors[0] || "#3b82f6";
+  const c1 = colors[0] || "#ff5005";
+  const c2 = colors[1] || "#dbba95";
+  const c3 = colors[2] || "#d0bce1";
+  const c4 = colors[3] || colors[0] || "#ff7330";
 
   const isBackgroundOnly = opts.mode === "background";
 
-  // 1. Dark Base
+  // 1. Pure Vibrant Base
   ctx.fillStyle = baseColor;
   ctx.fillRect(0, 0, width, height);
 
   // 2. Multi-point organic shader mesh gradient simulation
-  // Blob 1: Top Left / Center
-  const g1 = ctx.createRadialGradient(width * 0.25, height * 0.35, 20, width * 0.25, height * 0.35, width * 0.65);
-  g1.addColorStop(0, c1);
-  g1.addColorStop(0.5, `${c1}88`);
+  // Blob 1: Left / Top-Left Wave (c3 - lavender/violet)
+  const g1 = ctx.createRadialGradient(width * 0.18, height * 0.35, 20, width * 0.22, height * 0.35, width * 0.70);
+  g1.addColorStop(0, c3);
+  g1.addColorStop(0.45, `${c3}dd`);
+  g1.addColorStop(0.72, `${c3}55`);
   g1.addColorStop(1, "transparent");
   ctx.fillStyle = g1;
   ctx.fillRect(0, 0, width, height);
 
-  // Blob 2: Top Right
-  const g2 = ctx.createRadialGradient(width * 0.78, height * 0.25, 20, width * 0.78, height * 0.25, width * 0.6);
+  // Blob 2: Center-Right Wave (c2 - warm peach/wheat)
+  const g2 = ctx.createRadialGradient(width * 0.68, height * 0.58, 25, width * 0.68, height * 0.58, width * 0.62);
   g2.addColorStop(0, c2);
-  g2.addColorStop(0.5, `${c2}88`);
+  g2.addColorStop(0.55, `${c2}bb`);
   g2.addColorStop(1, "transparent");
   ctx.fillStyle = g2;
   ctx.fillRect(0, 0, width, height);
 
-  // Blob 3: Bottom Center
-  const g3 = ctx.createRadialGradient(width * 0.5, height * 0.85, 30, width * 0.5, height * 0.85, width * 0.65);
-  g3.addColorStop(0, c3);
-  g3.addColorStop(0.6, `${c3}66`);
+  // Blob 3: Bottom Edge Flow
+  const g3 = ctx.createRadialGradient(width * 0.85, height * 0.75, 20, width * 0.85, height * 0.75, width * 0.55);
+  g3.addColorStop(0, c1);
+  g3.addColorStop(0.6, `${c1}88`);
   g3.addColorStop(1, "transparent");
   ctx.fillStyle = g3;
   ctx.fillRect(0, 0, width, height);
 
-  // Blob 4: Bottom Right Counter-flow
-  const g4 = ctx.createRadialGradient(width * 0.85, height * 0.75, 10, width * 0.85, height * 0.75, width * 0.5);
+  // Blob 4: Counter-glow
+  const g4 = ctx.createRadialGradient(width * 0.5, height * 0.85, 20, width * 0.5, height * 0.85, width * 0.5);
   g4.addColorStop(0, c4);
-  g4.addColorStop(0.6, `${c4}55`);
+  g4.addColorStop(0.5, `${c4}66`);
   g4.addColorStop(1, "transparent");
   ctx.fillStyle = g4;
   ctx.fillRect(0, 0, width, height);
 
-  // Center Ambient Glow Wash
-  const centerGlow = ctx.createRadialGradient(width * 0.5, height * 0.5, 0, width * 0.5, height * 0.5, width * 0.75);
-  centerGlow.addColorStop(0, "rgba(255, 255, 255, 0.08)");
-  centerGlow.addColorStop(0.7, "rgba(0, 0, 0, 0.3)");
-  centerGlow.addColorStop(1, "rgba(0, 0, 0, 0.75)");
+  // Luminous 3D specular highlight (emulates WebGL light reflection)
+  const centerGlow = ctx.createRadialGradient(width * 0.45, height * 0.28, 10, width * 0.45, height * 0.28, width * 0.50);
+  centerGlow.addColorStop(0, "rgba(255, 255, 255, 0.40)");
+  centerGlow.addColorStop(0.35, "rgba(255, 255, 255, 0.12)");
+  centerGlow.addColorStop(1, "transparent");
   ctx.fillStyle = centerGlow;
   ctx.fillRect(0, 0, width, height);
 
@@ -205,9 +210,9 @@ export async function generateGradientBannerSvg(opts: BannerOptions): Promise<{ 
     ctx.save();
     ctx.font = "bold 50px 'Segoe UI', Roboto, 'Cairo', sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
-    ctx.shadowBlur = 20;
-    ctx.shadowOffsetY = 4;
+    ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 3;
 
     // Word wrap if title is long
     const words = title.split(" ");
