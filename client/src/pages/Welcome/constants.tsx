@@ -51,7 +51,13 @@ export function normalizeWS(raw: Partial<WS> | null | undefined): WS {
     ...raw,
     welcomeMsg: { ...DEF.welcomeMsg, channelId: raw.welcomeMsg?.channelId || legacyChannel, ...(raw.welcomeMsg || {}) },
     goodbyeMsg: { ...DEF.goodbyeMsg, channelId: raw.goodbyeMsg?.channelId || legacyChannel, ...(raw.goodbyeMsg || {}) },
-    boostMsg: { ...DEF.boostMsg, ...(raw.boostMsg || {}) },
+    boostMsg: {
+      ...DEF.boostMsg,
+      ...(raw.boostMsg || {}),
+      // Stored payloads may carry `reactions: null` (legacy saves) — a spread
+      // alone would drop the default array and crash `.map/.filter/.length`.
+      reactions: Array.isArray(raw.boostMsg?.reactions) ? raw.boostMsg.reactions : DEF.boostMsg.reactions,
+    },
     greet: { ...DEF.greet, ...(raw.greet || {}) },
     image: { ...DEF.image, ...(raw.image || {}) },
   };

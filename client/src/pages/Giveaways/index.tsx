@@ -180,11 +180,13 @@ export default function GiveawaysPage() {
       </div>
 
       {/* ── Save Bar for changes in Setup / Message tabs ── */}
+      {/* SaveBar's prop is `dirty` (not `open`) — `open` was silently ignored
+          so the floating save/discard bar never appeared on this page. */}
       <SaveBar
-        open={dirty && !readOnly}
+        dirty={dirty && !readOnly}
         saving={isSaving}
         onSave={handleSave}
-        onDiscard={handleReset}
+        onReset={handleReset}
       />
     </PageShell>
   );

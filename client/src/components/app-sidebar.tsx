@@ -440,7 +440,9 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
       const s = getSession();
       if (!s?.token) return [];
       const cached = localStorage.getItem(`guilds_cache_${s.token}`);
-      return cached ? JSON.parse(cached) : [];
+      if (!cached) return [];
+      const parsed = JSON.parse(cached);
+      return Array.isArray(parsed) ? parsed : [];
     } catch { return []; }
   });
 
@@ -549,7 +551,12 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
       const cached = localStorage.getItem(cacheKey);
       const cachedTime = localStorage.getItem(cacheTimeKey);
       if (cached && cachedTime && Date.now() - Number(cachedTime) < 15_000) {
-        setGuilds(JSON.parse(cached));
+        try {
+          const parsed = JSON.parse(cached);
+          setGuilds(Array.isArray(parsed) ? parsed : []);
+        } catch {
+          setGuilds([]);
+        }
         return;
       }
     }

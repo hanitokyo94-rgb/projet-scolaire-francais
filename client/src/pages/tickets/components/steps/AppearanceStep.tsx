@@ -175,7 +175,7 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
 
       {config.type === "embed" && (
         <>
-          {config.embeds.map((emb, i) => (
+          {(config.embeds || []).map((emb, i) => (
             <SectionCard key={i} title={_(`كونتينر #${i + 1}`, `Container #${i + 1}`)} actions={i > 0 && !readOnly ? (
               <button type="button" className="text-red-500/60 hover:text-red-500" onClick={() => setConfig((c) => ({ ...c, embeds: c.embeds.filter((_e, idx) => idx !== i) }))}>
                 <Trash2 className="w-3.5 h-3.5" />
@@ -188,7 +188,7 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
               />
             </SectionCard>
           ))}
-          {config.embeds.length < 3 && !readOnly && (
+          {(config.embeds?.length || 0) < 3 && !readOnly && (
             <button
               type="button"
               onClick={() => setConfig((c) => ({ ...c, embeds: [...c.embeds, { title: "", description: "", color: "", author: { name: "", icon_url: "" }, footer: { text: "", icon_url: "" }, thumbnail: "", image: "" } as TicketEmbed] }))}
@@ -217,7 +217,7 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
               if (!template || readOnly) return;
               setConfig((current) => ({
                 ...current,
-                embeds: current.embeds.length > 0
+                embeds: (current.embeds?.length || 0) > 0
                   ? current.embeds.map((embed, index) => index === 0 ? { ...template.embed } : embed)
                   : [{ ...template.embed }],
               }));

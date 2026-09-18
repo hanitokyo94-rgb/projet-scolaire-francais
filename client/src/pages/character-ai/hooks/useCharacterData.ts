@@ -69,7 +69,12 @@ export function useCharacterData(guildId: string | undefined, readOnly: boolean,
       api.get(`/character/${guildId}/stats`),
       api.get(`/guilds/${guildId}/channels`),
     ]).then(([mRes, cRes, sRes, chRes]) => {
-      setModels(mRes.data);
+      // Guard the /modalai payload shape — a bare array or null would poison
+      // `models` and crash ModelSelect's `.find/.filter` on first render.
+      setModels({
+        chatModels: Array.isArray(mRes.data?.chatModels) ? mRes.data.chatModels : [],
+        imageModels: Array.isArray(mRes.data?.imageModels) ? mRes.data.imageModels : [],
+      });
       const c = cRes.data.character;
       const loaded = {
         name: c?.name || "Assistant",

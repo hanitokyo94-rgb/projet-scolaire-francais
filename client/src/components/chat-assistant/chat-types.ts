@@ -26,8 +26,6 @@ export interface ChatSession {
   messages: Message[];
 }
 
-import { StreamEvent } from "./chat-types";
-
 export interface StreamEvent {
   type: "thinking" | "step" | "tool_result" | "token" | "summary" | "round_done" | "error" | "done" | "question_flow" | "checkpoint";
   content?: string;

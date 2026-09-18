@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   RotateCcw,
   Clock,
-  LayoutTemplate,
   MessageSquare,
   Volume2,
   Loader2,
@@ -21,6 +20,7 @@ import {
 } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
+import { LayoutTemplate } from "@/components/ui/glass-icons";
 import { useGuildData } from "@/hooks/useGuildData";
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";

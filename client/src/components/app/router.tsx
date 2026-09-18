@@ -81,6 +81,9 @@ export function AppRouter() {
         {" "}
         <Route path="/" component={LoginPage} />{" "}
         <Route path="/home" component={LoginPage} />{" "}
+        {/* Session-expiry / 401 interceptor redirects here — previously this
+            route was missing, so expired sessions landed on "404 Not Found". */}
+        <Route path="/login" component={LoginPage} />{" "}
         <Route path="/pricing" component={PricingPage} />{" "}
         <Route path="/blog" component={BlogPage} />{" "}
         <Route path="/blog/:slug" component={BlogPostPage} />{" "}

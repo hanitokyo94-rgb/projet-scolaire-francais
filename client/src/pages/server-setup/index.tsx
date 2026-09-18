@@ -635,7 +635,7 @@ export default function ServerSetup() {
           <button
             onClick={() => setIsTransferOpen(true)}
             className="px-4 py-2.5 rounded-xl text-xs font-bold text-white transition-all hover:opacity-90 flex items-center gap-2 shrink-0 shadow-sm"
-            style={{ background: colors.primary }}
+            style={{ background: "hsl(var(--brand))" }}
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
             <span>{isAr ? "نقل البيانات" : "Transfer Data"}</span>

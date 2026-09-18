@@ -89,7 +89,9 @@ export default function NotificationPage({ platform }: { platform: string }) {
         api.get(`/notifications/${guildId}/${platform}`).catch(() => ({ data: [] })),
         api.get(`/guilds/${guildId}/channels`).catch(() => ({ data: [] })),
       ]);
-      const loaded = entriesRes.data || [];
+      // Shape-check: a non-array envelope would poison state and crash
+      // `entries.filter/map` during render (|| [] only fixes null/undefined).
+      const loaded = Array.isArray(entriesRes.data) ? entriesRes.data : [];
       setEntries(loaded);
       setIsDirty(false);
       originalIds.current = new Set(loaded.map((e: StreamerEntry) => e.id));

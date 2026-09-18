@@ -111,14 +111,21 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       fetchMessages();
     }
   }, [currentId, guildId, sessions]);
+  // Guarded guilds-cache read: parse failures / non-array payloads must not
+  // break session creation (the parse previously sat outside the try blocks).
+  function getCachedGuilds(token: string): any[] {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(`guilds_cache_${token}`) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
   async function ensureSession(): Promise<string | null> {
     if (currentId && sessions.find((s) => s.id === currentId)) return currentId;
     const token = getToken();
     if (!token || !guildId) return null;
-    const cachedGuilds = JSON.parse(
-      localStorage.getItem(`guilds_cache_${token}`) || "[]",
-    );
-    const guild = cachedGuilds.find((g: any) => g.id === guildId);
+    const guild = getCachedGuilds(token).find((g: any) => g.id === guildId);
     const id = newSessionId();
     try {
       const res = await fetch("/api/ai/conversations", {
@@ -143,10 +150,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   async function newSession() {
     const token = getToken();
     if (!token || !guildId) return;
-    const cachedGuilds = JSON.parse(
-      localStorage.getItem(`guilds_cache_${token}`) || "[]",
-    );
-    const guild = cachedGuilds.find((g: any) => g.id === guildId);
+    const guild = getCachedGuilds(token).find((g: any) => g.id === guildId);
     const id = newSessionId();
     try {
       const res = await fetch("/api/ai/conversations", {

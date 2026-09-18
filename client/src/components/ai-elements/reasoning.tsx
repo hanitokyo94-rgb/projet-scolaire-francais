@@ -84,6 +84,8 @@ export interface ReasoningTriggerProps
   title?: string;
   thinkingTitle?: string;
   icon?: LucideIcon;
+  /** Seconds this reasoning step took (rendered next to the title when idle). */
+  duration?: number;
   className?: string;
 }
 
@@ -91,6 +93,7 @@ export function ReasoningTrigger({
   title = "Thinking",
   thinkingTitle = "Thinking...",
   icon: Icon = Brain,
+  duration,
   className,
   ...props
 }: ReasoningTriggerProps) {

@@ -28,7 +28,12 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
     if (!guildId) return;
     try {
       const stored = localStorage.getItem(`dorx_wizard_${guildId}`);
-      if (stored) setCompletedSteps(JSON.parse(stored));
+      if (stored) {
+        // Legacy/ corrupt values may parse to a non-array — shape-check before
+        // storing or `.includes()` below throws on every overview render.
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) setCompletedSteps(parsed);
+      }
     } catch (err) {
       console.error(err);
     }

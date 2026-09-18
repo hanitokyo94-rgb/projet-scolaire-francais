@@ -39,9 +39,16 @@ export function normalizeServerLevel(raw: Partial<ServerLevelConfig> | null | un
     ...DEFAULT_SETTINGS,
     ...r,
     notifications: { ...DEFAULT_SETTINGS.notifications, ...(r.notifications ?? {}) },
-    exclusions: { ...DEFAULT_SETTINGS.exclusions, ...(r.exclusions ?? {}) },
-    rewardRoles: r.rewardRoles ?? [],
-    roleMultipliers: r.roleMultipliers ?? [],
-    channelMultipliers: r.channelMultipliers ?? [],
+    // Normalize exclusions per-key: legacy payloads can carry
+    // `exclusions: { roles: null }` which would survive the spread and crash
+    // `.length` reads in MainTab / ExclusionsTab.
+    exclusions: {
+      roles: Array.isArray(r.exclusions?.roles) ? r.exclusions.roles : [],
+      channels: Array.isArray(r.exclusions?.channels) ? r.exclusions.channels : [],
+      voiceChannels: Array.isArray(r.exclusions?.voiceChannels) ? r.exclusions.voiceChannels : [],
+    },
+    rewardRoles: Array.isArray(r.rewardRoles) ? r.rewardRoles : [],
+    roleMultipliers: Array.isArray(r.roleMultipliers) ? r.roleMultipliers : [],
+    channelMultipliers: Array.isArray(r.channelMultipliers) ? r.channelMultipliers : [],
   };
 }

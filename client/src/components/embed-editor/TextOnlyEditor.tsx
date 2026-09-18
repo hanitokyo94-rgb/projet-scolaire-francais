@@ -102,7 +102,10 @@ export function TextOnlyEditor({
             <span className="text-[11px] text-muted-foreground">
               {isAr ? "يدعم الرموز التعبيرية والمتغيرات التلقائية" : "Supports emojis & dynamic variables"}
             </span>
-            <CharCounter current={contentText.length} max={2000} />
+            {/* CharCounter takes the raw string (it counts internally) — passing
+                a number as `current` left `value` undefined and crashed on
+                value.length when the Plain Message mode rendered. */}
+            <CharCounter value={contentText} max={2000} />
           </div>
 
           {/* Interactive Components (Buttons / Select Menus) */}

@@ -95,7 +95,7 @@ export default function UsagePage() {
       data = rawChart.filter((x) => new Date(x.date) >= from);
     }
     return data.map((x: any) => ({
-      name: x.date.slice(5),
+      name: typeof x?.date === "string" ? x.date.slice(5) : "",
       actions: x.agent_uses || 0,
       joins: x.joins || 0,
       leaves: x.leaves || 0,

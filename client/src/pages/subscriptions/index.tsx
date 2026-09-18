@@ -39,9 +39,16 @@ export default function Credits({ agentData, lang }: CreditsProps) {
   const [trialError, setTrialError] = useState("");
 
   useEffect(() => {
-    const stored = session?.token
-      ? JSON.parse(localStorage.getItem(`guilds_cache_${session.token}`) || "[]")
-      : [];
+    let stored: any[] = [];
+    if (session?.token) {
+      // Corrupt/ truncated cache must never blank the Membership page.
+      try {
+        const parsed = JSON.parse(localStorage.getItem(`guilds_cache_${session.token}`) || "[]");
+        stored = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        stored = [];
+      }
+    }
     setGuilds(stored);
     if (!stored.length && session?.token) {
       api.get("/guilds")

@@ -105,6 +105,15 @@ export function TicketConfigProvider({
       ...def,
       ...panelToEdit,
       id: panelToEdit.id,
+      // Legacy panels saved before these fields existed may come back from the
+      // API without them (or null) — normalizing here prevents
+      // "Cannot read properties of undefined (reading 'length')" downstream.
+      embeds: Array.isArray(panelToEdit.embeds) && panelToEdit.embeds.length
+        ? panelToEdit.embeds
+        : def.embeds,
+      options: Array.isArray(panelToEdit.options) ? panelToEdit.options : def.options,
+      features: Array.isArray(panelToEdit.features) ? panelToEdit.features : def.features,
+      claimRoles: Array.isArray(panelToEdit.claimRoles) ? panelToEdit.claimRoles : def.claimRoles,
       welcomeEmbed: panelToEdit.welcomeEmbed || def.welcomeEmbed,
       ticketButtons: panelToEdit.ticketButtons || def.ticketButtons,
       featuresMenu: panelToEdit.featuresMenu || def.featuresMenu,
@@ -150,7 +159,8 @@ export function TicketConfigProvider({
   }, [guildId]);
 
   const updateEmbed = (index: number, field: string, value: any) => {
-    const newEmbeds = [...config.embeds];
+    const newEmbeds = [...(config.embeds || [])];
+    if (!newEmbeds[index]) newEmbeds[index] = { title: "", description: "", color: "" };
     if (field.includes('.')) {
       const [parent, child] = field.split('.');
       newEmbeds[index][parent] = { ...newEmbeds[index][parent], [child]: value };
@@ -190,6 +200,8 @@ export function TicketConfigProvider({
 
   const removeQuestion = (optIdx: number, qIdx: number) => {
     const o = [...config.options];
+    if (!o[optIdx].modal) o[optIdx].modal = { enabled: true, questions: [] };
+    if (!o[optIdx].modal.questions) o[optIdx].modal.questions = [];
     o[optIdx].modal.questions.splice(qIdx, 1);
     setConfig({ ...config, options: o });
   };

@@ -12,6 +12,7 @@ import {
   Users,
   BookOpen,
   Newspaper,
+  LayoutDashboard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isAuthenticated, getSession } from '@/lib/auth';
