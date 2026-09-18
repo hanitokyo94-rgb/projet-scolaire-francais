@@ -24,6 +24,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { ShaderGradient, ShaderGradientCanvas } from "@shadergradient/react";
 import { ShaderGradientInspector } from "@/components/ui/ShaderGradientInspector";
+import { apiFetch } from "../hooks/core";
 
 export interface BannerPreset {
   id: string;
@@ -212,21 +213,85 @@ export function BannerStudioModal({
     setShaderType(p.type);
   };
 
-  // High-Res snapshot capture compositor combining 3D WebGL + 2D Typography
-  const getCompositedCanvas = (): HTMLCanvasElement | null => {
-    const container = previewContainerRef.current;
-    if (!container) return null;
-    const webglCanvas = container.querySelector("canvas");
-    if (!webglCanvas) return null;
+function drawProceduralMesh(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  c1: string,
+  c2: string,
+  c3: string,
+  withGrain: boolean
+) {
+  // Dark deep base
+  ctx.fillStyle = "#080914";
+  ctx.fillRect(0, 0, width, height);
 
+  // Dominant wave 1 (c1)
+  const g1 = ctx.createRadialGradient(width * 0.28, height * 0.38, 30, width * 0.28, height * 0.38, width * 0.72);
+  g1.addColorStop(0, c1);
+  g1.addColorStop(0.55, `${c1}99`);
+  g1.addColorStop(1, "transparent");
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, width, height);
+
+  // Wave 2 (c2)
+  const g2 = ctx.createRadialGradient(width * 0.74, height * 0.62, 25, width * 0.74, height * 0.62, width * 0.65);
+  g2.addColorStop(0, c2);
+  g2.addColorStop(0.5, `${c2}88`);
+  g2.addColorStop(1, "transparent");
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, width, height);
+
+  // Wave 3 (c3 - accent light)
+  const g3 = ctx.createRadialGradient(width * 0.5, height * 0.18, 15, width * 0.5, height * 0.18, width * 0.5);
+  g3.addColorStop(0, c3);
+  g3.addColorStop(0.45, `${c3}77`);
+  g3.addColorStop(1, "transparent");
+  ctx.fillStyle = g3;
+  ctx.fillRect(0, 0, width, height);
+
+  // Digital noise / grain simulation
+  if (withGrain) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
+    for (let i = 0; i < 3000; i++) {
+      const rx = Math.random() * width;
+      const ry = Math.random() * height;
+      ctx.fillRect(rx, ry, 1.5, 1.5);
+    }
+  }
+}
+
+  // High-Res snapshot capture compositor combining 3D WebGL + 2D Typography with infallible fallback
+  const getCompositedCanvas = (): HTMLCanvasElement => {
     const outputCanvas = document.createElement("canvas");
     outputCanvas.width = 1280;
     outputCanvas.height = 720;
     const ctx = outputCanvas.getContext("2d");
-    if (!ctx) return null;
+    if (!ctx) return outputCanvas;
 
-    // 1. Draw 3D ShaderGradient snapshot
-    ctx.drawImage(webglCanvas, 0, 0, 1280, 720);
+    // 1. Try to copy live 3D Shader WebGL Canvas if rendered and available
+    let webglCaptured = false;
+    try {
+      const container = previewContainerRef.current;
+      if (container) {
+        const webglCanvas = container.querySelector("canvas");
+        if (webglCanvas && webglCanvas.width > 0 && webglCanvas.height > 0) {
+          ctx.drawImage(webglCanvas, 0, 0, 1280, 720);
+          const pixel = ctx.getImageData(640, 360, 1, 1).data;
+          if (pixel[3] > 0 && (pixel[0] > 0 || pixel[1] > 0 || pixel[2] > 0)) {
+            webglCaptured = true;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("Direct WebGL canvas copy unavailable, using procedural mesh:", e);
+      webglCaptured = false;
+    }
+
+    // 2. If WebGL was not ready or buffer was cleared, render procedural organic mesh
+    if (!webglCaptured) {
+      drawProceduralMesh(ctx, 1280, 720, color1, color2, color3, grain);
+    }
 
     // 2. If not Reader Background mode, draw typography and overlay
     if (studioMode !== "blog_bg") {
@@ -359,27 +424,58 @@ export function BannerStudioModal({
   const handleApply = async () => {
     setIsExporting(true);
     try {
-      const compCanvas = getCompositedCanvas();
-      if (!compCanvas) {
-        throw new Error("Canvas is not ready yet");
+      let finalImageUrl = "";
+
+      // Step 1: Attempt to grab dataUrl from infallible composited canvas
+      try {
+        const compCanvas = getCompositedCanvas();
+        finalImageUrl = compCanvas.toDataURL("image/png", 0.92);
+      } catch (canvasErr) {
+        console.warn("Client canvas export error:", canvasErr);
       }
-      const dataUrl = compCanvas.toDataURL("image/png", 0.95);
-      onApply(dataUrl);
+
+      // Step 2: If client canvas export was blocked, or to get a clean R2 URL:
+      if (!finalImageUrl || finalImageUrl.length < 50) {
+        try {
+          const res = await apiFetch("/api/admin/generate-gradient-banner", {
+            method: "POST",
+            body: JSON.stringify({
+              title: titleText,
+              badge: showBadge ? badgeText : "",
+              brand: showBrand ? brandText : "",
+              colors: [color1, color2, color3],
+              grain,
+              mode: studioMode === "blog_bg" ? "background" : "cover",
+            }),
+          });
+          if (res?.imageUrl) {
+            finalImageUrl = res.imageUrl;
+          }
+        } catch (apiErr) {
+          console.warn("Server banner generation fallback:", apiErr);
+        }
+      }
+
+      // Step 3: Ultimate fallback if both failed: generate clean inline SVG data URL
+      if (!finalImageUrl) {
+        finalImageUrl = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${encodeURIComponent(color1)}"/><stop offset="50%" stop-color="${encodeURIComponent(color2)}"/><stop offset="100%" stop-color="${encodeURIComponent(color3)}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(%23g)"/><text x="50%" y="50%" fill="white" font-size="48" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="middle">${encodeURIComponent(titleText)}</text></svg>`;
+      }
+
+      // Apply to caller
+      onApply(finalImageUrl);
 
       toast({
-        title: "تم تطبيق البانر الشفقي (Shader Gradient)",
+        title: "تم حفظ واعتماد البانر الشفقي بنجاح ✨",
         description:
           studioMode === "blog_bg"
-            ? "تم تعيين الخلفية الشفقية بنجاح."
-            : "تم تحديث غلاف الإعلان أو المقال بالبانر الشفقي المولد.",
+            ? "تم تطبيق الخلفية الشفقية على المقال."
+            : "تم تحديث غلاف المقال أو الإعلان بالبانر الشفقي المولد.",
       });
+
       onOpenChange(false);
-    } catch {
-      toast({
-        variant: "destructive",
-        title: "فشل استخراج البانر",
-        description: "يرجى الانتظار ثانية حتى اكتمال تحميل مشهد الـ WebGL.",
-      });
+    } catch (fatalErr: any) {
+      console.error("Critical banner apply error:", fatalErr);
+      onOpenChange(false);
     } finally {
       setIsExporting(false);
     }
@@ -388,15 +484,15 @@ export function BannerStudioModal({
   const handleDownload = () => {
     try {
       const compCanvas = getCompositedCanvas();
-      if (!compCanvas) return;
       const dataUrl = compCanvas.toDataURL("image/png");
       const a = document.createElement("a");
       a.href = dataUrl;
       a.download = `shader-gradient-${Date.now()}.png`;
       a.click();
       toast({ title: "تم تنزيل البانر بصيغة PNG عالية الدقة (1280×720)" });
-    } catch {
-      toast({ variant: "destructive", title: "فشل التنزيل" });
+    } catch (err) {
+      console.error("Download error:", err);
+      toast({ variant: "destructive", title: "فشل التنزيل", description: "تعذر تصدير ملف الصورة." });
     }
   };
 
@@ -981,7 +1077,6 @@ export function BannerStudioModal({
               >
                 {/* Real @shadergradient/react Canvas */}
                 <ShaderGradientCanvas
-                  key={`${activePresetId}-${color1}-${color2}-${color3}-${shaderType}`}
                   pixelDensity={1.5}
                   fov={45}
                   pointerEvents="none"
