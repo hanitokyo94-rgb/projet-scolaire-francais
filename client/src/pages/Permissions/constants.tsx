@@ -1,4 +1,4 @@
-import { BarChart3, Bell, Bot, Clock, Code, Cpu, FileSpreadsheet, FileText, LayoutDashboard, List, Lock, MessageSquare, Mic, Plug, RotateCcw, Shield, Sparkles, Star, Ticket, UserCheck, UserPlus } from "@/components/ui/glass-icons";
+import { Award, BarChart3, Bell, Bot, Braces, Clock, Code, Cpu, FileSpreadsheet, FileText, Flame, Gift, LayoutDashboard, List, Lock, MessageSquare, Mic, Palette, Plug, RotateCcw, ScrollText, Shield, Sparkles, Star, Ticket, UserCheck, UserPlus } from "@/components/ui/glass-icons";
 
 export const SCOPE_LABELS: Record<string, { ar: string; en: string }> = {
   manage_permissions: { ar: "إدارة الصلاحيات", en: "Manage Permissions" },
@@ -21,6 +21,15 @@ export const SCOPE_LABELS: Record<string, { ar: string; en: string }> = {
   view_logs: { ar: "عرض السجلات", en: "View Logs" },
   view_usage: { ar: "عرض الاستخدام", en: "View Usage" },
   view_overview: { ar: "عرض النظرة العامة", en: "View Overview" },
+  // Pages that previously could NOT be granted (missing from the registry):
+  manage_commands: { ar: "الأوامر", en: "Commands" },
+  manage_suggestions: { ar: "الاقتراحات", en: "Suggestions" },
+  manage_giveaways: { ar: "الجيف اواي", en: "Giveaways" },
+  manage_colors: { ar: "ألوان الرتب", en: "Color Roles" },
+  manage_streak: { ar: "الستريك", en: "Streak" },
+  manage_adan: { ar: "القسم الإسلامي", en: "Islamic Section" },
+  // Was grouped but unlabeled (rendered without a name):
+  manage_applications: { ar: "التقديمات", en: "Applications" },
 };
 
 export const ALL_SCOPES = Object.keys(SCOPE_LABELS);
@@ -52,6 +61,7 @@ export const SCOPE_GROUPS = [
       { id: "manage_server_setup", icon: "Plug" },
       { id: "manage_botprofile", icon: "Bot" },
       { id: "view_usage", icon: "BarChart3" },
+      { id: "manage_commands", icon: "Braces" },
       { id: "manage_permissions", icon: "Lock" },
     ],
   },
@@ -76,7 +86,15 @@ export const SCOPE_GROUPS = [
       { id: "manage_levels", icon: "Star" },
       { id: "manage_autorole", icon: "UserCheck" },
       { id: "manage_custom_messages", icon: "MessageSquare" },
+      { id: "manage_suggestions", icon: "Award" },
+      { id: "manage_giveaways", icon: "Gift" },
+      { id: "manage_colors", icon: "Palette" },
+      { id: "manage_streak", icon: "Flame" },
     ],
+  },
+  {
+    title: { ar: "إسلامي", en: "ISLAMIC" },
+    scopes: [{ id: "manage_adan", icon: "ScrollText" }],
   },
   {
     title: { ar: "الأدوات والخدمات", en: "UTILITIES" },
@@ -115,6 +133,12 @@ export function getScopeIcon(name: string, className?: string) {
     Code: <Code {...props} />,
     FileSpreadsheet: <FileSpreadsheet {...props} />,
     Bell: <Bell {...props} />,
+    Braces: <Braces {...props} />,
+    Award: <Award {...props} />,
+    Gift: <Gift {...props} />,
+    Palette: <Palette {...props} />,
+    Flame: <Flame {...props} />,
+    ScrollText: <ScrollText {...props} />,
   };
   return icons[name] || <Lock {...props} />;
 }

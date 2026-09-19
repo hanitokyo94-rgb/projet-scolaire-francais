@@ -22,6 +22,14 @@ export const PERMISSION_SCOPES = [
   "manage_auto_systems",
   "manage_custom_messages",
   "manage_applications",
+  // Pages that were previously ungrantable (their routes enforced the scope
+  // but the registry rejected it, so no dashboard role could ever hold them).
+  "manage_commands",
+  "manage_suggestions",
+  "manage_giveaways",
+  "manage_colors",
+  "manage_streak",
+  "manage_adan",
 ] as const;
 
 export type PermissionScope = (typeof PERMISSION_SCOPES)[number];

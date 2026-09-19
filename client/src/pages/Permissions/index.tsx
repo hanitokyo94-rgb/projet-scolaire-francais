@@ -28,6 +28,11 @@ export default function PermissionsPage() {
   const { isDark, colors } = useAppTheme();
   const { toast } = useToast();
   const perms = usePermissions(guildId);
+  // Owner-only surface (per product spec): the server owner — plus the
+  // platform-level global admin — manages dashboard permissions. Everyone
+  // else (Discord admins, delegated managers) gets a locked state, and the
+  // server enforces the same rule with 403 OWNER_ONLY.
+  const ownerAccess = perms.isOwner || perms.isGlobalAdmin;
   const readOnly = !perms.canManage("manage_permissions");
   const { isAr } = useTranslation();
   // Creating custom dashboard roles is admin-gated (dormant in default mode).
@@ -117,9 +122,11 @@ export default function PermissionsPage() {
   };
 
   useEffect(() => {
-    loadData();
+    // Owner-only page: fetch roles only for owner-level viewers — everyone
+    // else never hits the API (the server would 403 OWNER_ONLY anyway).
+    if (ownerAccess) loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [guildId]);
+  }, [guildId, ownerAccess]);
 
   const allowedScopes = useMemo(
     () => (grantable === null ? null : new Set(grantable)),
@@ -161,7 +168,42 @@ export default function PermissionsPage() {
     }
   };
 
-  if (isLoading || perms.isLoading) return <PageShell loading />;
+  if (perms.isLoading) return <PageShell loading />;
+
+  // Owner-only gate — mirrors the server's 403 OWNER_ONLY on every
+  // /permissions management route.
+  if (!ownerAccess) {
+    return (
+      <PageShell>
+        <PageHeader
+          title={isAr ? "إدارة الصلاحيات" : "Permissions"}
+          description={
+            isAr
+              ? "تحكّم في وصول الأعضاء لأقسام لوحة التحكم عبر أدوار مخصصة."
+              : "Control member access to dashboard sections via custom roles."
+          }
+          icon={<Shield className="w-5 h-5 text-orange-500" />}
+        />
+        <div
+          className="flex flex-col items-center justify-center gap-3 py-16 rounded-2xl text-center"
+          style={{ background: colors.card, border: `1px solid ${colors.border}` }}
+          dir={isAr ? "rtl" : "ltr"}
+        >
+          <Crown className="w-10 h-10 opacity-40 text-orange-500" />
+          <h3 className="font-semibold text-sm" style={{ color: colors.text }}>
+            {isAr ? "هذه الصفحة لصاحب السيرفر فقط" : "Server owner only"}
+          </h3>
+          <p className="text-xs max-w-xs leading-relaxed" style={{ color: colors.sub }}>
+            {isAr
+              ? "فقط مالك السيرفر يمكنه إدارة أدوار وصلاحيات لوحة التحكم. إذا كنت تعتقد أن هذا خطأ، تواصل مع مالك السيرفر."
+              : "Only the server owner can manage dashboard roles and permissions. If you think this is a mistake, contact the server owner."}
+          </p>
+        </div>
+      </PageShell>
+    );
+  }
+
+  if (isLoading) return <PageShell loading />;
 
   return (
     <PageShell>

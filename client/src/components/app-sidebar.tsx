@@ -614,7 +614,7 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
   // guildId is STRICTLY derived from the URL (no stale session fallback)
   const guildId = urlGuildId;
 
-  const { isFullAccess, canView, canManage, isLoading: permsLoading } = usePermissions(guildId || undefined);
+  const { isFullAccess, canView, canManage, isOwner, isGlobalAdmin, isLoading: permsLoading } = usePermissions(guildId || undefined);
 
   // ── Premium Gates: plan + admin config drive sidebar locks & MAX badges ──
   // useGuildPlan is the SINGLE subscription source (same react-query cache key
@@ -797,6 +797,8 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
     permsLoading,
     canView,
     canManage,
+    // The Permissions page is owner-only (server owner or platform admin).
+    isOwner: isOwner || isGlobalAdmin,
   });
   const personalCategories = built.personalCategories;
 

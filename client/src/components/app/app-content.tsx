@@ -3,6 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { MessageSquarePlus, Trash2 } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
+import { buildNavData, isLeafActive, isSectionActive } from "@/components/sidebar/navData";
 import { NotificationsBell } from "@/components/notifications/NotificationsBell";
 import { AnnouncementModalWatcher } from "@/components/notifications/AnnouncementModal";
 import { HeaderBannerOverlay } from "@/components/dashboard/HeaderBannerOverlay";
@@ -52,10 +53,41 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
     rawGuildId && !["membership", "settings"].includes(rawGuildId)
       ? rawGuildId
       : undefined;
+  // Which dashboard page is open right now → its permission scope. The
+  // header admins strip then shows ONLY the humans who can actually view
+  // THIS page (owner / Discord admins / delegated scope holders), per page.
+  const navLang = (localStorage.getItem("ui-lang") || "en") === "ar" ? "ar" : "en";
+  const navScope = useMemo(() => {
+    if (!guildId) return null;
+    try {
+      const built = buildNavData({
+        lang: navLang,
+        guildId,
+        isAdminMode: false,
+        isAdmin: false,
+        adminCheckDone: false,
+      });
+      for (const cat of built.discordCategories) {
+        for (const entry of cat.items) {
+          const active = entry.section
+            ? isSectionActive(entry.url, location, search)
+            : isLeafActive(entry.url, location);
+          if (active) return entry.requiredPerm ?? null;
+        }
+      }
+    } catch {
+      // Nav data is unavailable — fall back to the unscoped admins list.
+    }
+    return null;
+  }, [guildId, location, search, navLang]);
+
+  const adminsQueryUrl = guildId
+    ? `/api/guilds/${guildId}/admins${navScope ? `?scope=${navScope}` : ""}`
+    : "/api/guilds/none/admins";
   const { data: admins } = useQuery<
     Array<{ id: string; username: string; avatar: string | null }>
   >({
-    queryKey: [`/api/guilds/${guildId}/admins`],
+    queryKey: [adminsQueryUrl],
     enabled: !!guildId,
     staleTime: 5 * 60_000,
   });

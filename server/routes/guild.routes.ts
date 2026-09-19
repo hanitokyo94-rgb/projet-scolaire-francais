@@ -3,6 +3,7 @@ import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
 import { getDiscordToken, fetchUserGuilds, fetchBotGuildIds } from "../lib/auth.js";
 import { rateLimiter } from "../middleware/rate-limiter.js";
 import { fetchGuildOwnerId } from "../lib/dashboard-permissions.js";
+import { dashboardPermissionsRepo } from "../db/postgres/repos/pg-dashboard-permissions.repo.js";
 
 const guildDetailLimiter = rateLimiter({ windowMs: 60_000, maxRequests: 60, keyPrefix: "guild-detail" });
 
@@ -111,9 +112,15 @@ export function registerGuildRoutes(app: Express): void {
     }
   });
 
+  // Header "Admins" strip data source. Accepts an optional ?scope=<perm> —
+  // when present, ONLY users who can actually view that dashboard page are
+  // returned (guild owner + Discord administrators + members granted the
+  // scope through dashboard roles, directly or via a Discord role). Bots are
+  // always excluded — the strip shows humans only.
   app.get("/api/guilds/:guildId/admins", requireAuth, requireGuildAccess, async (req: any, res: Response) => {
     try {
       const { guildId } = req.params;
+      const scope = typeof req.query.scope === "string" && req.query.scope ? req.query.scope : null;
       if (guildId === "default_server") {
         return res.json([
           { id: "1", username: "AdminUser1", avatar: null },
@@ -142,9 +149,44 @@ export function registerGuildRoutes(app: Express): void {
           .map((r: any) => r.id)
       );
 
+      // Scope-mode: resolve which Discord users / roles hold the requested
+      // dashboard scope through the delegated permission system.
+      let scopeUserIds = new Set<string>();
+      let scopeDiscordRoleIds = new Set<string>();
+      if (scope) {
+        try {
+          const [dashRoles, assignments] = await Promise.all([
+            dashboardPermissionsRepo.getRolesForGuild(guildId),
+            dashboardPermissionsRepo.getAssignmentsForGuild(guildId),
+          ]);
+          const dashRoleIds = new Set(
+            dashRoles.filter((r) => r.permissions.includes(scope)).map((r) => r.id)
+          );
+          for (const a of assignments) {
+            if (!dashRoleIds.has(a.dashboardRoleId)) continue;
+            if (a.discordUserId) scopeUserIds.add(a.discordUserId);
+            if (a.discordRoleId) scopeDiscordRoleIds.add(a.discordRoleId);
+          }
+        } catch (scopeErr) {
+          // Delegated lookup is an enhancement — fall back to the plain
+          // owner/admin list rather than failing the whole request.
+          console.error(`[GuildAdmins] scope lookup failed for ${guildId}:`, scopeErr);
+        }
+      }
+
       const adminsList = Array.isArray(members) ? members.filter((m: any) => {
+        // Bots (and system users) never appear in the admins strip.
+        if (!m.user || m.user.bot || m.user.system) return false;
         const isOwner = ownerId && m.user.id === ownerId;
         const hasAdminRole = Array.isArray(m.roles) && m.roles.some((roleId: string) => adminRoleIds.has(roleId));
+        if (scope) {
+          const hasScopeAccess =
+            scopeUserIds.has(m.user.id) ||
+            (Array.isArray(m.roles) && m.roles.some((roleId: string) => scopeDiscordRoleIds.has(roleId)));
+          // Full-access actors (owner / Discord administrators) can view every
+          // page; delegated members join only when they hold this scope.
+          return isOwner || hasAdminRole || hasScopeAccess;
+        }
         return isOwner || hasAdminRole;
       }).map((m: any) => ({
         id: m.user.id,

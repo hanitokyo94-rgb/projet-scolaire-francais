@@ -1,10 +1,31 @@
 import type { Express, Response } from "express";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
-import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { buildPermissionContext } from "../lib/dashboard-permissions.js";
 import { dashboardPermissionsRepo } from "../db/postgres/repos/pg-dashboard-permissions.repo.js";
 import { isValidScope, DASHBOARD_ROLE_LEVELS } from "../../shared/permissions/scopes.js";
 import { auditGuildAction } from "../lib/audit.js";
+
+// Owner-only gate for the Permissions management surface. Per product spec,
+// ONLY the server owner (plus platform-level global admins) may view or edit
+// who can do what — delegated managers holding "manage_permissions" and
+// Discord administrators are explicitly excluded. Owner-only routes populate
+// req.permissionContext like requireDashboardPermission did.
+async function requireGuildOwner(req: any, res: Response, next: () => void): Promise<void> {
+  const guildId = req.params.guildId;
+  if (!guildId) {
+    res.status(400).json({ error: "Missing guildId" });
+    return;
+  }
+  if (guildId === "default_server") return next();
+  try {
+    const ctx = await buildPermissionContext(req, guildId);
+    req.permissionContext = ctx;
+    if (ctx.isOwner || ctx.isGlobalAdmin) return next();
+    res.status(403).json({ error: "OWNER_ONLY" });
+  } catch (err: any) {
+    res.status(500).json({ error: "Permission check failed", message: err?.message });
+  }
+}
 
 // Returns the set of scopes the actor is allowed to grant. Full-access users
 // (owner / Discord admin) may grant anything; delegated managers may only grant
@@ -45,12 +66,12 @@ export function registerPermissionRoutes(app: Express): void {
     }
   );
 
-  // Full roles + assignments listing — managers only.
+  // Full roles + assignments listing — server owner only.
   app.get(
     "/api/guilds/:guildId/permissions",
     requireAuth,
     requireGuildAccess,
-    requireDashboardPermission("manage_permissions"),
+    requireGuildOwner,
     async (req: any, res: Response) => {
       try {
         const { guildId } = req.params;
@@ -75,7 +96,7 @@ export function registerPermissionRoutes(app: Express): void {
     "/api/guilds/:guildId/permissions/roles",
     requireAuth,
     requireGuildAccess,
-    requireDashboardPermission("manage_permissions"),
+    requireGuildOwner,
     async (req: any, res: Response) => {
       try {
         const { guildId } = req.params;
@@ -115,7 +136,7 @@ export function registerPermissionRoutes(app: Express): void {
     "/api/guilds/:guildId/permissions/roles/:id",
     requireAuth,
     requireGuildAccess,
-    requireDashboardPermission("manage_permissions"),
+    requireGuildOwner,
     async (req: any, res: Response) => {
       try {
         const { guildId, id } = req.params;
@@ -160,7 +181,7 @@ export function registerPermissionRoutes(app: Express): void {
     "/api/guilds/:guildId/permissions/roles/:id",
     requireAuth,
     requireGuildAccess,
-    requireDashboardPermission("manage_permissions"),
+    requireGuildOwner,
     async (req: any, res: Response) => {
       try {
         const { guildId, id } = req.params;
@@ -180,7 +201,7 @@ export function registerPermissionRoutes(app: Express): void {
     "/api/guilds/:guildId/permissions/assign",
     requireAuth,
     requireGuildAccess,
-    requireDashboardPermission("manage_permissions"),
+    requireGuildOwner,
     async (req: any, res: Response) => {
       try {
         const { guildId } = req.params;
@@ -227,7 +248,7 @@ export function registerPermissionRoutes(app: Express): void {
     "/api/guilds/:guildId/permissions/assign/:id",
     requireAuth,
     requireGuildAccess,
-    requireDashboardPermission("manage_permissions"),
+    requireGuildOwner,
     async (req: any, res: Response) => {
       try {
         const { guildId, id } = req.params;

@@ -326,6 +326,9 @@ export interface NavPerms {
   permsLoading: boolean;
   canView: (perm?: string) => boolean;
   canManage: (perm?: string) => boolean;
+  /** Owner-level access (server owner OR platform global admin) — gates the
+   *  owner-only Permissions entry; undefined hides nothing while loading. */
+  isOwner?: boolean;
 }
 
 export interface BuildNavDataOpts {
@@ -628,8 +631,14 @@ export function filterNavByPermissions(
       if (item.children && item.children.length > 0) {
         const kids = filterEntries(item.children);
         if (kids.length > 0) acc.push({ ...item, children: kids });
-      } else if (canSee(item.requiredPerm)) {
-        acc.push(item);
+      } else {
+        // Owner-only surface: the Permissions page disappears for everyone
+        // except the server owner / global admin (once perms have loaded).
+        const ownerOnlyPage = item.url.endsWith("/permissions");
+        if (ownerOnlyPage && !perms.permsLoading && perms.isOwner !== true) return acc;
+        if (canSee(item.requiredPerm)) {
+          acc.push(item);
+        }
       }
       return acc;
     }, []);
