@@ -94,13 +94,10 @@ export function EmbedModeSelector({
   const current = visible.find((m) => m.id === mode) || visible[0];
 
   return (
-    <div
-      className="rounded-2xl border p-3 w-full min-w-0 transition-all"
-      style={{ background: colors.card, borderColor: colors.border }}
-    >
+    <div className="w-full min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-[hsl(var(--brand)/0.1)] shrink-0">
+          <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-[hsl(var(--brand)/0.08)] shrink-0">
             <NucleoIcon name="magic-wand-sparkle" size={16} />
           </span>
           <div className="min-w-0">
@@ -115,9 +112,10 @@ export function EmbedModeSelector({
           </div>
         </div>
 
-        {/* Dropdown-only selector (سيليكت) */}
-        <div className="w-52 sm:w-64 shrink-0">
+        {/* Frameless dropdown selector (سيليكت بدون إطار) */}
+        <div className="w-48 sm:w-56 shrink-0">
           <CustomSelect
+            variant="ghost"
             value={current?.id}
             onChange={(val) => onChange(val as EmbedEditorMode)}
             options={selectOptions}
@@ -129,7 +127,7 @@ export function EmbedModeSelector({
 
       {/* Selected mode hint */}
       {current && (
-        <div className="mt-2 px-1 text-[11px] text-muted-foreground flex items-center gap-1.5">
+        <div className="mt-1 px-1 text-[11px] text-muted-foreground flex items-center gap-1.5">
           <NucleoIcon name={current.glassIcon} size={13} />
           <span>{isAr ? current.descAr : current.descEn}</span>
         </div>

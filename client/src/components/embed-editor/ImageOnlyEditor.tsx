@@ -117,7 +117,7 @@ export function ImageOnlyEditor({
                 }}
               />
               {/* Overlay controls */}
-              <div className="absolute top-2 inset-inline-end-2 flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+              <div className="absolute top-2 end-2 flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
                 <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                   <PopoverTrigger asChild>
                     <button

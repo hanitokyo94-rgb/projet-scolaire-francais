@@ -209,7 +209,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
             V2
           </span>
         </div>
-        <div className="pl-12 space-y-3">
+        <div className="ps-12 space-y-3">
           <div className="flex items-start gap-3">
             <EmbedColor
               color={accent}
@@ -270,7 +270,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
                       onChange={(e) => updateFooter(e.target.value)}
                       onFocus={(e) => registerFocus(e.target, (v) => updateFooter(v))}
                       placeholder={config.emptyLabels?.footer || (isAr ? "نص الفوتر" : "Footer text")}
-                      className="flex-1 bg-transparent outline-none text-[11px] text-[#949BA4] placeholder:text-white/20 font-medium"
+                      className="flex-1 min-w-0 bg-transparent outline-none text-[11px] text-[#949BA4] placeholder:text-white/20 font-medium"
                     />
                     <div className="opacity-0 group-focus-within/footer:opacity-100 group-hover/footer:opacity-100 transition-opacity flex items-center gap-1.5 select-none">
                       <CharCounter value={footerText} max={footerLimit} />
@@ -287,7 +287,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
                     </div>
                   </div>
                   {showTimestamp && (
-                    <div className="text-[10px] text-zinc-500 font-semibold pl-7 select-none">
+                    <div className="text-[10px] text-zinc-500 font-semibold ps-7 select-none">
                       {isAr ? "اليوم في 5:56 م" : "Today at 5:56 PM"}
                     </div>
                   )}

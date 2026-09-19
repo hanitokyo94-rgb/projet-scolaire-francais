@@ -5,6 +5,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { ColorPickerButton } from "@/components/ui/color-picker";
 import { Button } from "@/components/ui/button";
 import {
   Sparkles,
@@ -682,18 +683,14 @@ function drawProceduralMesh(
                   <span className="text-xs font-bold text-white block">لون 1</span>
                   <span className="text-[9px] text-purple-300 block font-semibold">(المسيطر)</span>
                 </div>
-                <label
-                  className="flex-1 h-8 rounded-xl cursor-pointer shadow-inner border border-white/20 relative overflow-hidden transition-transform active:scale-95"
-                  style={{ backgroundColor: color1 }}
+                <ColorPickerButton
+                  value={color1.startsWith("#") ? color1 : "#ff007f"}
+                  onChange={setColor1}
+                  compact
+                  align="start"
+                  className="flex-1 h-8"
                   title="اضغط لاختيار اللون الأول (المسيطر)"
-                >
-                  <input
-                    type="color"
-                    value={color1.startsWith("#") ? color1 : "#ff007f"}
-                    onChange={(e) => setColor1(e.target.value)}
-                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                  />
-                </label>
+                />
                 <input
                   type="text"
                   value={color1}
@@ -710,18 +707,14 @@ function drawProceduralMesh(
                   <span className="text-xs font-bold text-white block">لون 2</span>
                   <span className="text-[9px] text-zinc-400 block font-normal">ثانوي</span>
                 </div>
-                <label
-                  className="flex-1 h-8 rounded-xl cursor-pointer shadow-inner border border-white/20 relative overflow-hidden transition-transform active:scale-95"
-                  style={{ backgroundColor: color2 }}
+                <ColorPickerButton
+                  value={color2.startsWith("#") ? color2 : "#7f00ff"}
+                  onChange={setColor2}
+                  compact
+                  align="start"
+                  className="flex-1 h-8"
                   title="اضغط لاختيار اللون الثاني"
-                >
-                  <input
-                    type="color"
-                    value={color2.startsWith("#") ? color2 : "#7f00ff"}
-                    onChange={(e) => setColor2(e.target.value)}
-                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                  />
-                </label>
+                />
                 <input
                   type="text"
                   value={color2}
@@ -738,18 +731,14 @@ function drawProceduralMesh(
                   <span className="text-xs font-bold text-white block">لون 3</span>
                   <span className="text-[9px] text-zinc-400 block font-normal">إضاءة</span>
                 </div>
-                <label
-                  className="flex-1 h-8 rounded-xl cursor-pointer shadow-inner border border-white/20 relative overflow-hidden transition-transform active:scale-95"
-                  style={{ backgroundColor: color3 }}
+                <ColorPickerButton
+                  value={color3.startsWith("#") ? color3 : "#00ffff"}
+                  onChange={setColor3}
+                  compact
+                  align="start"
+                  className="flex-1 h-8"
                   title="اضغط لاختيار اللون الثالث"
-                >
-                  <input
-                    type="color"
-                    value={color3.startsWith("#") ? color3 : "#00ffff"}
-                    onChange={(e) => setColor3(e.target.value)}
-                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                  />
-                </label>
+                />
                 <input
                   type="text"
                   value={color3}

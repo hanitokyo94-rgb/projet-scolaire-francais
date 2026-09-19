@@ -23,15 +23,15 @@ export function EmbedHeader({ avatarUrl, botName }: EmbedHeaderProps) {
           {botName.slice(0, 4).toUpperCase()}{" "}
         </div>
       )}{" "}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 min-w-0">
         {" "}
-        <span className="text-sm font-semibold" style={{ color: colors.text }}>
+        <span className="text-sm font-semibold truncate min-w-0" style={{ color: colors.text }}>
           {botName}
         </span>{" "}
-        <span className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider" style={{ background: isDark ? "#d1d1d6" : "#5f6066", color: isDark ? "#111113" : "#ffffff" }}>
+        <span className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0" style={{ background: isDark ? "#d1d1d6" : "#5f6066", color: isDark ? "#111113" : "#ffffff" }}>
           APP
         </span>{" "}
-        <span className="text-[10px] font-medium ml-1" style={{ color: colors.sub }}>
+        <span className="text-[10px] font-medium ml-1 shrink-0 hidden sm:inline" style={{ color: colors.sub }}>
           Today at 5:56 PM
         </span>{" "}
       </div>{" "}

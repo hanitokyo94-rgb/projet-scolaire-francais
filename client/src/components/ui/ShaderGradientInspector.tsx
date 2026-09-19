@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ColorPickerButton } from "@/components/ui/color-picker";
 import {
   RotateCcw,
   Code,
@@ -297,18 +298,14 @@ export function ShaderGradientInspector({
                 <span className="text-[10px] text-zinc-400 block font-normal">المسيطر</span>
               </div>
               {/* Wide Color Preview Bar (opens native color picker on click) */}
-              <label
-                className="relative flex-1 h-8 rounded-xl cursor-pointer shadow-inner border border-black/5 overflow-hidden group transition-transform active:scale-[0.98]"
-                style={{ backgroundColor: state.color1 }}
+              <ColorPickerButton
+                value={state.color1.startsWith("#") ? state.color1 : "#ff5005"}
+                onChange={(c) => onChange({ color1: c })}
+                compact
+                align="start"
+                className="flex-1 h-8"
                 title="اضغط لتغيير اللون الأول (المسيطر)"
-              >
-                <input
-                  type="color"
-                  value={state.color1.startsWith("#") ? state.color1 : "#ff5005"}
-                  onChange={(e) => onChange({ color1: e.target.value })}
-                  className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                />
-              </label>
+              />
               {/* Hex Input */}
               <input
                 type="text"
@@ -323,18 +320,14 @@ export function ShaderGradientInspector({
             {/* Color 2 */}
             <div className="flex items-center justify-between gap-3">
               <span className="w-20 shrink-0 text-zinc-800 font-semibold">Color 2</span>
-              <label
-                className="relative flex-1 h-8 rounded-xl cursor-pointer shadow-inner border border-black/5 overflow-hidden group transition-transform active:scale-[0.98]"
-                style={{ backgroundColor: state.color2 }}
+              <ColorPickerButton
+                value={state.color2.startsWith("#") ? state.color2 : "#dbba95"}
+                onChange={(c) => onChange({ color2: c })}
+                compact
+                align="start"
+                className="flex-1 h-8"
                 title="اضغط لتغيير اللون الثاني"
-              >
-                <input
-                  type="color"
-                  value={state.color2.startsWith("#") ? state.color2 : "#dbba95"}
-                  onChange={(e) => onChange({ color2: e.target.value })}
-                  className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                />
-              </label>
+              />
               <input
                 type="text"
                 value={state.color2}
@@ -348,18 +341,14 @@ export function ShaderGradientInspector({
             {/* Color 3 */}
             <div className="flex items-center justify-between gap-3">
               <span className="w-20 shrink-0 text-zinc-800 font-semibold">Color 3</span>
-              <label
-                className="relative flex-1 h-8 rounded-xl cursor-pointer shadow-inner border border-black/5 overflow-hidden group transition-transform active:scale-[0.98]"
-                style={{ backgroundColor: state.color3 }}
+              <ColorPickerButton
+                value={state.color3.startsWith("#") ? state.color3 : "#d0bce1"}
+                onChange={(c) => onChange({ color3: c })}
+                compact
+                align="start"
+                className="flex-1 h-8"
                 title="اضغط لتغيير اللون الثالث"
-              >
-                <input
-                  type="color"
-                  value={state.color3.startsWith("#") ? state.color3 : "#d0bce1"}
-                  onChange={(e) => onChange({ color3: e.target.value })}
-                  className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                />
-              </label>
+              />
               <input
                 type="text"
                 value={state.color3}

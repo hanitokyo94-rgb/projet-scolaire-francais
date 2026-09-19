@@ -24,6 +24,7 @@ import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+import { ColorPickerButton } from "@/components/ui/color-picker";
 import { Switch } from "@/components/ui/switch";
 import { FieldShell, NumberField } from "../SuggestionsSettings/settings-ui";
 import {
@@ -392,11 +393,10 @@ export default function CommandManagePage() {
                   {isAr ? "لون الـ Embed الافتراضي" : "Default Embed Color"}
                 </label>
                 <div className="flex items-center gap-2">
-                  <input
-                    type="color"
+                  <ColorPickerButton
                     value={cmd.islamicSettings?.embedColor || "#10b981"}
                     disabled={readOnly}
-                    onChange={(e) =>
+                    onChange={(c) =>
                       patchCmd({
                         islamicSettings: {
                           ...(cmd.islamicSettings || {
@@ -407,12 +407,14 @@ export default function CommandManagePage() {
                             maxAyahsPerMessage: 5,
                             discordAudioMode: "link",
                           }),
-                          embedColor: e.target.value,
+                          embedColor: c,
                         },
                       })
                     }
-                    className="w-10 h-10 rounded-xl cursor-pointer border p-0.5 bg-transparent"
-                    style={{ borderColor: colors.border }}
+                    compact
+                    align="start"
+                    isAr={isAr}
+                    className="w-10 h-10 justify-center px-0"
                   />
                   <input
                     type="text"

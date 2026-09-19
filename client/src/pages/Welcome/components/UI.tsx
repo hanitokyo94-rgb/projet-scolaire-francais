@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
+import { ColorPickerButton } from "@/components/ui/color-picker";
 import { MessageSquare, Palette } from "@/components/ui/glass-icons";
 import { O } from "../constants";
 export function Card({
@@ -312,26 +313,12 @@ export function CP({
   onChange: (v: string) => void;
 }) {
   return (
-    <div
-      className="flex items-center gap-2 h-10 px-3 rounded-xl transition-all focus-within:ring-2 focus-within:ring-[#ffffff]/20"
-      style={{
-        background: "hsl(var(--background))",
-        border: "1px solid hsl(var(--card-border))",
-      }}
-    >
-      {" "}
-      <input
-        type="color"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-7 h-7 rounded-lg cursor-pointer border-0 bg-transparent shrink-0 p-0"
-      />{" "}
-      <span
-        className="text-[11px] font-mono"
-        style={{ color: "hsl(var(--muted-foreground))" }}
-      >
-        {value}
-      </span>{" "}
-    </div>
+    <ColorPickerButton
+      value={value}
+      onChange={onChange}
+      align="end"
+      className="h-10 rounded-xl"
+      title="Pick a color"
+    />
   );
 }

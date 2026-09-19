@@ -30,6 +30,7 @@ import {
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { LayoutTemplate } from "@/components/ui/glass-icons";
+import { TimePicker } from "@/components/date-time";
 import { PageShell, PageHeader, SectionCard, SubTabs, SaveBar, SettingRow } from "@/components/dashboard";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
@@ -963,19 +964,20 @@ export default function AdanPage() {
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-                      {/* Effective Time Display / Custom Input */}
-                      <input
-                        type="time"
-                        value={effectiveTime}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          const updated = { ...(adan.manualOverrides || {}) };
-                          if (val) updated[p.id] = val;
-                          else delete updated[p.id];
-                          patchAdan({ manualOverrides: updated });
-                        }}
-                        className="h-8 px-2 rounded-lg bg-secondary border border-border font-mono text-sm font-bold text-foreground outline-none"
-                      />
+                      {/* Effective Time Display / Custom Input — shared TimePicker */}
+                      <div className="w-28 shrink-0">
+                        <TimePicker
+                          value={effectiveTime}
+                          onChange={(val) => {
+                            const updated = { ...(adan.manualOverrides || {}) };
+                            if (val) updated[p.id] = val;
+                            else delete updated[p.id];
+                            patchAdan({ manualOverrides: updated });
+                          }}
+                          className="[&>button]:h-8 [&>button]:rounded-lg [&>button]:px-2.5 [&>button]:font-mono [&>button]:text-sm [&>button]:font-bold"
+                          testId={`adan-time-${p.id}`}
+                        />
+                      </div>
 
                       {/* Minute quick buttons */}
                       <button

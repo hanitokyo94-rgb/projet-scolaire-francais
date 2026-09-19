@@ -4,6 +4,7 @@ import { Shield } from "@/components/ui/glass-icons";
 import { useToast } from "@/hooks/use-toast";
 import { api, getApiErrorCode } from "@/lib/api";
 import { ModalShell } from "./ModalShell";
+import { ColorPickerButton } from "@/components/ui/color-picker";
 import { Role } from "../types";
 import { AppColors } from "@/lib/use-app-theme";
 import {
@@ -219,19 +220,15 @@ export function RoleModal({
                 ))}
               </div>
               <div className="relative shrink-0 flex items-center">
-                <input
-                  type="color"
+                <ColorPickerButton
                   value={color}
-                  onChange={(e) => setColor(e.target.value)}
-                  className="w-6 h-6 rounded-full cursor-pointer opacity-0 absolute inset-0"
+                  onChange={setColor}
+                  compact
+                  align="end"
+                  isAr={isAr}
+                  className="w-8 h-8 rounded-full px-0 justify-center border-0 bg-transparent"
                   title={isAr ? "اختر لوناً مخصصاً" : "Pick custom color"}
                 />
-                <div
-                  className="w-6 h-6 rounded-full border border-white/20 shadow-sm flex items-center justify-center cursor-pointer text-[10px] font-bold"
-                  style={{ background: color }}
-                >
-                  +
-                </div>
               </div>
             </div>
           </div>

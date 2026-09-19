@@ -254,6 +254,28 @@ body:has(.dashboard-ui) [role="dialog"] button:focus-visible {
   color: hsl(var(--foreground)) !important;
 }
 
+/* Colour-picker swatches keep their own paint on hover (they are colour
+   chips, not list rows) — each chip exposes its colour as --swatch. */
+body:has(.dashboard-ui) [role="dialog"] button.color-swatch:hover,
+body:has(.dashboard-ui) [role="dialog"] button.color-swatch:focus-visible {
+  background-color: var(--swatch, transparent) !important;
+}
+
+/* react-colorful polish: rounded picker + pill hue bar inside the panel. */
+.color-picker-root .react-colorful {
+  width: 100%;
+  height: 9rem;
+}
+.color-picker-root .react-colorful__saturation {
+  border-radius: 0.65rem;
+  border-bottom: none;
+}
+.color-picker-root .react-colorful__hue {
+  height: 0.75rem;
+  border-radius: 999px;
+  margin-top: 0.5rem;
+}
+
 /* Dashboard uses one neutral visual language in both themes. */
 .dashboard-ui [class*="bg-orange-"],
 .dashboard-ui [class*="bg-amber-"],

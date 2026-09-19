@@ -24,6 +24,7 @@ import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+import { ColorPickerPanel } from "@/components/ui/color-picker";
 import { Switch } from "@/components/ui/switch";
 import {
   defaultColorRolesSettings,
@@ -910,6 +911,8 @@ function ColorAskButton({
   colors: any;
   isDark: boolean;
 }) {
+  const { lang } = useTranslation();
+  const isAr = lang === "ar";
   const [hex, setHex] = useState("#F59E0B");
   const [open, setOpen] = useState(false);
   return (
@@ -926,29 +929,11 @@ function ColorAskButton({
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div
-            className="absolute z-50 top-11 start-0 p-3 w-[230px] rounded-2xl shadow-2xl space-y-2"
-            style={{ background: isDark ? "#1B1C1F" : "#ffffff", border: `1px solid ${colors.border}` }}
-          >
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg shrink-0" style={{ background: hex, border: `1px solid ${colors.border}` }} />
-              <input
-                dir="ltr"
-                value={hex}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (/^#[0-9A-Fa-f]{6}$/.test(v)) setHex(v.toLowerCase());
-                }}
-                maxLength={7}
-                className="flex-1 h-8 rounded-lg px-2 text-xs font-bold uppercase text-center outline-none"
-                style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", border: `1px solid ${colors.border}`, color: colors.text }}
-              />
-            </div>
-            <input
-              type="color"
+          <div className="absolute z-50 top-11 start-0 w-64 space-y-2">
+            <ColorPickerPanel
               value={hex}
-              onChange={(e) => setHex(e.target.value)}
-              className="w-full h-9 rounded-lg cursor-pointer bg-transparent"
+              onChange={(c) => setHex(c.toLowerCase())}
+              isAr={isAr}
             />
             <button
               type="button"

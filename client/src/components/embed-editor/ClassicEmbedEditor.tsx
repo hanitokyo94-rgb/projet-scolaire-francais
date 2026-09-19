@@ -103,7 +103,7 @@ export function ClassicEmbedEditor({
             isAr={isAr}
           />
         )}
-        <div className="pl-12 space-y-3">
+        <div className="ps-12 space-y-3">
           <div className="flex items-start gap-3">
             <EmbedColor
               color={value.color}

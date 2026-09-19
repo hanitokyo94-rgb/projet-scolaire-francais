@@ -28,7 +28,7 @@ export function EmbedColor({ color, onChange, isAr }: EmbedColorProps) {
         </button>
       </PopoverTrigger>{" "}
       <PopoverContent
-        className="p-0 border-0 bg-transparent shadow-none"
+        className="p-0 border-0 bg-transparent shadow-none rounded-2xl overflow-hidden"
         align="start"
       >
         {" "}

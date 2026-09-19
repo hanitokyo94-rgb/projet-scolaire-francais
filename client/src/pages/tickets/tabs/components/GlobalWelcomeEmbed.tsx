@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { SmartTextarea } from "@/components/ui/smart-textarea";
+import { ColorPickerButton } from "@/components/ui/color-picker";
 import { ChevronRight } from "lucide-react";
 import { Sparkles } from "@/components/ui/glass-icons";
 const TICKET_PLACEHOLDERS = [
@@ -101,22 +102,23 @@ export function GlobalWelcomeEmbed() {
               <Label className="text-[10px]" style={subColor}>
                 {isAr ? "اللون" : "Color"}
               </Label>{" "}
-              <div className="flex gap-2">
+              <div className="flex gap-2 items-center">
                 {" "}
-                <input
-                  type="color"
+                <ColorPickerButton
                   value={config.welcomeEmbed?.color || "#5865f2"}
-                  onChange={(e) =>
+                  onChange={(c) =>
                     setConfig({
                       ...config,
                       welcomeEmbed: {
                         ...(config.welcomeEmbed || {}),
-                        color: e.target.value,
+                        color: c,
                       },
                     })
                   }
-                  className="h-10 w-10 p-1 rounded-lg cursor-pointer"
-                  style={{ border: `1px solid ${colors.border}` }}
+                  compact
+                  align="start"
+                  isAr={isAr}
+                  className="h-10 w-10 justify-center px-0"
                 />{" "}
                 <Input
                   value={config.welcomeEmbed?.color || "#5865f2"}

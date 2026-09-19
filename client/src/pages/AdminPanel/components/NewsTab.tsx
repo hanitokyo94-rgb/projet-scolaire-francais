@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch, authHeaders } from "../hooks/core";
 import { DateTimePicker } from "@/components/date-time";
+import { ColorPickerButton } from "@/components/ui/color-picker";
 
 /* ───────────────────────────── types ───────────────────────────── */
 
@@ -1101,12 +1102,14 @@ function BannersSection() {
                 </div>
                 <div>
                   <FieldLabel>لون النص</FieldLabel>
-                  <input
-                    type="color"
-                    value={draft.textColor}
-                    onChange={(e) => setDraft((d) => ({ ...d, textColor: e.target.value }))}
-                    className="w-full min-h-[44px] rounded-xl bg-[var(--ap-active-bg)] border border-[var(--ap-border)] cursor-pointer"
-                  />
+                  <div className="[&>button]:w-full [&>button]:min-h-[44px]">
+                    <ColorPickerButton
+                      value={draft.textColor}
+                      onChange={(c) => setDraft((d) => ({ ...d, textColor: c }))}
+                      align="end"
+                      className="w-full h-11"
+                    />
+                  </div>
                 </div>
                 <div>
                   <FieldLabel>الارتفاع (px)</FieldLabel>
