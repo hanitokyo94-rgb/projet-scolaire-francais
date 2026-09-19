@@ -366,27 +366,6 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "الحماية" : "Protection",                  url: `/dashboard/${guildId}/protection`,      icon: IconProtection, requiredPerm: "manage_protection" },
         ],
       },
-      // Monitoring & Data — usage analytics, the dashboard audit log and
-      // backups (moved out of GENERAL / SECURITY so both stay lean).
-      {
-        category: lang === "ar" ? "المراقبة والبيانات" : "Monitoring & Data",
-        icon: IconCategoryMonitoring,
-        items: [
-          { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },
-          // The guild's management audit log (سجل لوحة التحكم) — who changed
-          // what on the dashboard.
-          { title: lang === "ar" ? "سجل لوحة التحكم" : "Dashboard Logs", url: `/dashboard/${guildId}/logs`, icon: IconLogs, requiredPerm: "view_logs" },
-          { title: lang === "ar" ? "نسخ احتياطي" : "Rollback",               url: `/dashboard/${guildId}/rollback`,         icon: IconRollback, requiredPerm: "manage_rollback" },
-        ],
-      },
-      // Administration — server permission management.
-      {
-        category: lang === "ar" ? "الإدارة" : "Administration",
-        icon: IconCategoryAdministration,
-        items: [
-          { title: lang === "ar" ? "إدارة الصلاحيات" : "Permissions",       url: `/dashboard/${guildId}/permissions`,      icon: IconPermissions, requiredPerm: "manage_permissions" },
-        ],
-      },
       {
         category: lang === "ar" ? "التفاعل والأنظمة" : "ENGAGEMENT",
         icon: IconCategoryEngagement,
@@ -523,6 +502,28 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: "Steam",     url: `/dashboard/${guildId}/steam`,     icon: IconSteam,     requiredPerm: "manage_notifications" },
           { title: "Bluesky",   url: `/dashboard/${guildId}/bluesky`,   icon: IconBluesky,   requiredPerm: "manage_notifications" },
           { title: "Podcasts",  url: `/dashboard/${guildId}/podcasts`,  icon: IconPodcasts,  requiredPerm: "manage_notifications" },
+        ],
+      },
+      // Monitoring & Data — usage analytics, the dashboard audit log and
+      // backups. Pinned LAST (with Administration) per user preference:
+      // dashboard meta-tools close out the sidebar.
+      {
+        category: lang === "ar" ? "المراقبة والبيانات" : "Monitoring & Data",
+        icon: IconCategoryMonitoring,
+        items: [
+          { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },
+          // The guild's management audit log (سجل لوحة التحكم) — who changed
+          // what on the dashboard.
+          { title: lang === "ar" ? "سجل لوحة التحكم" : "Dashboard Logs", url: `/dashboard/${guildId}/logs`, icon: IconLogs, requiredPerm: "view_logs" },
+          { title: lang === "ar" ? "نسخ احتياطي" : "Rollback",               url: `/dashboard/${guildId}/rollback`,         icon: IconRollback, requiredPerm: "manage_rollback" },
+        ],
+      },
+      // Administration — server permission management.
+      {
+        category: lang === "ar" ? "الإدارة" : "Administration",
+        icon: IconCategoryAdministration,
+        items: [
+          { title: lang === "ar" ? "إدارة الصلاحيات" : "Permissions",       url: `/dashboard/${guildId}/permissions`,      icon: IconPermissions, requiredPerm: "manage_permissions" },
         ],
       },
     ];
