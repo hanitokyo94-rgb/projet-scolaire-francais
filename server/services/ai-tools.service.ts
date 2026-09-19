@@ -6,6 +6,7 @@ import { mergeTempVoiceConfig } from "../../shared/config/temp-voice-defaults.js
 import { normalizeTask as normalizeSchedulerTask } from "../../shared/config/scheduler-defaults.js";
 import { fileRepository, ToolResponse } from "../repositories/file.repository.js";
 import { discordApiService } from "./discord-api.service.js";
+import { dashboardPermissionsRepo } from "../db/postgres/repos/pg-dashboard-permissions.repo.js";
 
 const DISCORD_API_URL = "https://discord.com/api/v10";
 
@@ -414,6 +415,225 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
         botProcess.send({ type: "APPLICATIONS_UPDATE", guildId: g, config });
       }
       return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  /* ── 💡 الاقتراحات (Suggestions) ─────────────────────────────── */
+  get_suggestions_config: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.jsonDocumentRepo.getOrDefault("suggestions_settings", g, {});
+      const { mergeSuggestionSettings } = await import("../../shared/config/suggestions-defaults.js");
+      return { success: true, data: mergeSuggestionSettings(stored) };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_suggestions_config: async (_d: string, g: string, data: any) => {
+    try {
+      const { mergeSuggestionSettings } = await import("../../shared/config/suggestions-defaults.js");
+      const config = mergeSuggestionSettings(data);
+      await repos.jsonDocumentRepo.save("suggestions_settings", g, config);
+      return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  get_suggestions: async (_d: string, g: string) => {
+    try {
+      const data = await repos.jsonDocumentRepo.getOrDefault("suggestions", g, {});
+      return { success: true, data };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  set_suggestion_status: async (_d: string, g: string, data: any) => {
+    try {
+      const id = typeof data === "string" ? data : data?.id;
+      const status = typeof data === "object" ? data?.status : undefined;
+      const VALID = ["pending", "approved", "denied", "implemented", "considering"];
+      if (!id || !status) return { success: false, error: "data = { id, status } مطلوب" };
+      if (!VALID.includes(status)) return { success: false, error: `status يجب أن يكون أحد: ${VALID.join(", ")}` };
+      const raw = await repos.jsonDocumentRepo.getOrDefault<any>("suggestions", g, {});
+      const record = raw?.suggestions?.[id];
+      if (!record) return { success: false, error: `لا يوجد اقتراح بالمعرف ${id} — استخدم get_suggestions أولاً` };
+      record.status = status;
+      await repos.jsonDocumentRepo.save("suggestions", g, raw);
+      return { success: true, data: record };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  delete_suggestion: async (_d: string, g: string, data: any) => {
+    try {
+      const id = typeof data === "string" ? data : data?.id;
+      if (!id) return { success: false, error: "data = { id } مطلوب" };
+      const raw = await repos.jsonDocumentRepo.getOrDefault<any>("suggestions", g, {});
+      if (raw?.suggestions && raw.suggestions[id]) delete raw.suggestions[id];
+      if (raw?.reviews && raw.reviews[id]) delete raw.reviews[id];
+      await repos.jsonDocumentRepo.save("suggestions", g, raw);
+      return { success: true, data: { id } };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  /* ── 🔥 الستريك (Streak) ────────────────────────────────────── */
+  get_streak_config: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.jsonDocumentRepo.getOrDefault("streak_settings", g, {});
+      const { mergeStreakSettings } = await import("../../shared/config/streak-defaults.js");
+      return { success: true, data: mergeStreakSettings(stored) };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_streak_config: async (_d: string, g: string, data: any) => {
+    try {
+      const { mergeStreakSettings } = await import("../../shared/config/streak-defaults.js");
+      const config = mergeStreakSettings(data);
+      await repos.jsonDocumentRepo.save("streak_settings", g, config);
+      const botProcess = (global as any).botProcess;
+      if (botProcess) botProcess.send({ type: "STREAK_UPDATE", guildId: g });
+      return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  /* ── ⌨️ الأوامر (Commands) ─────────────────────────────────── */
+  get_commands_config: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.jsonDocumentRepo.getOrDefault("commands_settings", g, {});
+      const { mergeCommandsSettings } = await import("../../shared/config/commands-defaults.js");
+      return { success: true, data: mergeCommandsSettings(stored) };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_commands_config: async (_d: string, g: string, data: any) => {
+    try {
+      const { mergeCommandsSettings } = await import("../../shared/config/commands-defaults.js");
+      const config = mergeCommandsSettings(data);
+      await repos.jsonDocumentRepo.save("commands_settings", g, config);
+      const botProcess = (global as any).botProcess;
+      if (botProcess) botProcess.send({ type: "COMMANDS_UPDATE", guildId: g });
+      return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  /* ── 🎨 رتب الألوان (Color Roles) ──────────────────────────── */
+  get_color_roles_config: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.jsonDocumentRepo.getOrDefault("color_roles_settings", g, {});
+      const { mergeColorRolesSettings } = await import("../../shared/config/color-roles-defaults.js");
+      return { success: true, data: mergeColorRolesSettings(stored) };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_color_roles_config: async (_d: string, g: string, data: any) => {
+    try {
+      const { mergeColorRolesSettings } = await import("../../shared/config/color-roles-defaults.js");
+      const config = mergeColorRolesSettings(data);
+      await repos.jsonDocumentRepo.save("color_roles_settings", g, config);
+      return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  /* ── 🕌 القسم الإسلامي (قرآن/أذان/أذكار) ───────────────────── */
+  get_islamic_config: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.jsonDocumentRepo.getOrDefault("islamic_settings", g, {});
+      const { mergeIslamicConfig } = await import("../../shared/config/islamic-defaults.js");
+      return { success: true, data: mergeIslamicConfig(stored) };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_islamic_config: async (_d: string, g: string, data: any) => {
+    try {
+      const { mergeIslamicConfig } = await import("../../shared/config/islamic-defaults.js");
+      const config = mergeIslamicConfig(data);
+      await repos.jsonDocumentRepo.save("islamic_settings", g, config);
+      const botProcess = (global as any).botProcess;
+      if (botProcess) botProcess.send({ type: "ISLAMIC_UPDATE", guildId: g });
+      return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  /* ── 🛂 صلاحيات لوحة التحكم (Permissions) ──────────────────── */
+  get_permissions: async (_d: string, g: string) => {
+    try {
+      const [roles, assignments] = await Promise.all([
+        dashboardPermissionsRepo.getRolesForGuild(g),
+        dashboardPermissionsRepo.getAssignmentsForGuild(g),
+      ]);
+      return { success: true, data: { roles, assignments } };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_permissions_role: async (_d: string, g: string, data: any) => {
+    try {
+      const { id, name, level, permissions, color } = data ?? {};
+      if (!name || !level || !Array.isArray(permissions)) {
+        return { success: false, error: "data = { id?, name, level, permissions[], color? } مطلوب" };
+      }
+      if (id) {
+        const existing = await dashboardPermissionsRepo.getRoleById(id);
+        if (!existing || existing.guildId !== g) return { success: false, error: "الرتبة غير موجودة في هذا السيرفر" };
+        const role = await dashboardPermissionsRepo.updateRole(id, { name, level, permissions, color });
+        return { success: true, data: role };
+      }
+      const role = await dashboardPermissionsRepo.createRole(g, {
+        name, level, permissions, color: color ?? null, createdBy: "ai-assistant",
+      });
+      return { success: true, data: role };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  delete_permissions_role: async (_d: string, g: string, data: any) => {
+    try {
+      const id = typeof data === "string" ? data : data?.id;
+      if (!id) return { success: false, error: "data = { id } مطلوب" };
+      const existing = await dashboardPermissionsRepo.getRoleById(id);
+      if (!existing || existing.guildId !== g) return { success: false, error: "الرتبة غير موجودة في هذا السيرفر" };
+      await dashboardPermissionsRepo.deleteRole(id);
+      return { success: true, data: { id } };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  assign_permissions_role: async (_d: string, g: string, data: any) => {
+    try {
+      const { dashboardRoleId, discordUserId, discordRoleId } = data ?? {};
+      if (!dashboardRoleId || (!discordUserId && !discordRoleId)) {
+        return { success: false, error: "data = { dashboardRoleId, discordUserId? أو discordRoleId? } مطلوب" };
+      }
+      const assignment = await dashboardPermissionsRepo.assignRole(g, {
+        dashboardRoleId,
+        discordUserId: discordUserId ?? null,
+        discordRoleId: discordRoleId ?? null,
+        assignedBy: "ai-assistant",
+      });
+      return { success: true, data: assignment };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  unassign_permissions_role: async (_d: string, g: string, data: any) => {
+    try {
+      const id = typeof data === "string" ? data : data?.assignmentId ?? data?.id;
+      if (!id) return { success: false, error: "data = { assignmentId } مطلوب" };
+      const assignments = await dashboardPermissionsRepo.getAssignmentsForGuild(g);
+      if (!assignments.some((a: any) => a?.id === id)) {
+        return { success: false, error: "الإسناد غير موجود في هذا السيرفر — استخدم get_permissions أولاً" };
+      }
+      await dashboardPermissionsRepo.removeAssignment(id);
+      return { success: true, data: { assignmentId: id } };
     } catch (e: any) {
       return { success: false, error: e.message };
     }
@@ -828,6 +1048,10 @@ get_settings • get_welcome • get_tickets • get_levels • get_autorole
 get_protection • get_botprofile • get_characterai • get_notifications
 get_giveaway • get_warns • get_invites • get_playlists
 get_subs • get_codes • get_custom_actions • get_role_backup • get_usage
+get_tempvoice • get_scheduled_tasks • get_logs_config
+get_auto_systems_config • get_custom_messages_config • get_applications_config
+get_suggestions_config • get_suggestions • get_streak_config • get_commands_config
+get_color_roles_config • get_islamic_config • get_permissions
 
 ### 💾 حفظ الإعدادات
 save_settings • save_welcome • save_tickets • save_levels
@@ -835,6 +1059,13 @@ save_autorole • save_protection • save_botprofile • save_characterai
 save_notifications_kick • save_notifications_bluesky • save_notifications_telegram • save_notifications_steam • save_notifications_podcasts
 save_giveaway • save_warns • save_invites • save_playlists
 save_custom_actions • save_role_backup
+save_tempvoice • save_scheduled_task • delete_scheduled_task • save_logs_config
+save_auto_systems_config • save_custom_messages_config • save_applications_config
+save_suggestions_config • save_streak_config • save_commands_config • save_color_roles_config • save_islamic_config
+
+### 🛂 إدارة متقدمة (اقتراحات وصلاحيات)
+set_suggestion_status • delete_suggestion
+save_permissions_role • delete_permissions_role • assign_permissions_role • unassign_permissions_role
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ## 📚 هياكل البيانات الكاملة
@@ -1282,6 +1513,91 @@ save_custom_actions • save_role_backup
 - قارن الخطط (free/pro/ultimate) واقترح الأنسب
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+### 1️⃣9️⃣ 💡 الاقتراحات (Suggestions) — get_suggestions_config / save_suggestions_config
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+نظام اقتراحات الأعضاء. **الإعدادات** عبر get/save_suggestions_config (قنوات: suggestions/logs/review، المنشن، كولداون...).
+
+**الاقتراحات الفعلية** عبر get_suggestions — ترجع:
+\`\`\`json
+{ "counter": 12, "suggestions": { "<id>": { "content": "نص الاقتراح", "authorId": "id", "status": "pending", "messageId": "id", ... } }, "reviews": {}, "cooldowns": {} }
+\`\`\`
+- status أحد: pending / approved / denied / implemented / considering
+- **تغيير حالة اقتراح:** set_suggestion_status — data = \`{ id, status }\`
+- **حذف اقتراح:** delete_suggestion — data = \`{ id }\`
+- ⚠️ دوم اقرأ get_suggestions أولاً عشان تعرف الـ IDs الحقيقية
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+### 2️⃣0️⃣ 🔥 الستريك (Streak) — get_streak_config / save_streak_config
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+نظام ستريك ونقاط الأعضاء. اقرأ get_streak_config أولاً وعدّل على ما ترجع فقط، ثم save_streak_config (يحدّث محرك البوت فوراً).
+
+**أهم الحقول:**
+\`\`\`json
+{
+  "enabled": true,
+  "activeDay": { "message": true, "voice": true, "reaction": true, "presence": false, "minLength": 3, "lengthUnit": "words" },
+  "qualification": { "minActiveDaysPerWeek": 3, "maxMissedDaysPerWeek": 1, "excludedChannels": [], "excludedRoles": [] },
+  "antiFarm": { "maxCountedPerDay": 50, "ignoreEdits": true, "ignoreBots": true },
+  "rewards": [ { "id": "r1", "days": 7, "roleId": "role_id" } ],
+  "freeze": { "starting": 7, "maxHeld": 2, "earnWithPoints": true, "pointsCostPerFreeze": 100 },
+  "alerts": { "onMilestone": true, "onLoss": true, "channelId": "channel_id" },
+  "showInNickname": true
+}
+\`\`\`
+- rewards = مكافآت الميلستون (كل X يوم يعطى رتبة)
+- freeze = تجميد الستريك بالنقاط
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+### 2️⃣1️⃣ ⌨️ الأوامر (Commands) — get_commands_config / save_commands_config
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+التحكم بكل أمر: تفعيل/تعطيل، اختصارات، رتب وقنوات مسموحة/ممنوعة. اقرأ get_commands_config أولاً، عدّل العنصر المطلوب فقط داخل \`commands[]\`، ثم save_commands_config — البوت يعيد تسجيل أوامر السلاش فوراً.
+
+\`\`\`json
+{ "commands": [ { "id": "quran", "name": "quran", "enabled": true, "aliases": ["مصحف"],
+  "disabledRoles": [], "enabledRoles": [], "disabledChannels": [], "enabledChannels": [], "cooldown": 3 } ] }
+\`\`\`
+- ⚠️ لا تحذف id ولا تغيّر name — فقط عدّل enabled/aliases/قوائم الرتب والقنوات
+- الاختصارات: كلمة واحدة بدون مسافات (تقبل العربية والرموز)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+### 2️⃣2️⃣ 🎨 رتب الألوان (Color Roles) — get_color_roles_config / save_color_roles_config
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\`\`\`json
+{ "enabled": true, "colorOnJoin": false, "enabledRoles": ["role_id"],
+  "panel": { "type": "buttons", "message": "اختر لونك" }, "roleNaming": { "prefix": "color・", "suffix": "" } }
+\`\`\`
+- enabledRoles = من يحق له ياخذ لون (فاضية = الكل)
+- اقرأ أولاً ثم عدّل ثم احفظ
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+### 2️⃣3️⃣ 🕌 القسم الإسلامي (قرآن/أذان/أذكار) — get_islamic_config / save_islamic_config
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+\`\`\`json
+{ "quran": { "embedColor": "#5865F2", "defaultSurah": 1, "maxAyahsPerMessage": 5, "discordAudioMode": "link" },
+  "adan": { "enabled": true, "city": "Makkah", "country": "Saudi Arabia", "lat": 21.4, "lng": 39.8,
+    "method": "4", "timezone": "Asia/Riyadh", "channelId": "channel_id", "notificationMode": "with_roles",
+    "prayerRoleIds": { "fajr": "role_id" }, "showSunrise": true }, "adkar": { ... } }
+\`\`\`
+- الحفظ يحدّث جدولة الأذان/الأذكار في البوت فوراً
+- لإرسال اختبار مباشر للقناة استخدم أدوات البوت (TEST broadcasts) أو اطلب من المستخدم يجرّب من الصفحة
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+### 2️⃣4️⃣ 🛂 صلاحيات لوحة التحكم (Permissions) — get_permissions + أدوات الإدارة
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+- **get_permissions** ترجع \`{ roles: [...], assignments: [...] }\` — رتب الداشبورد (name/level/permissions[]) ومن مُنح إياها (discordUserId/discordRoleId → dashboardRoleId)
+- **إنشاء/تعديل رتبة:** save_permissions_role — data = \`{ id?, name, level, permissions[], color? }\` (بدون id = إنشاء)
+- **حذف رتبة:** delete_permissions_role — data = \`{ id }\`
+- **إسناد رتبة لعضو أو رتبة ديسكورد:** assign_permissions_role — data = \`{ dashboardRoleId, discordUserId? }\` أو \`{ dashboardRoleId, discordRoleId? }\`
+- **إزالة إسناد:** unassign_permissions_role — data = \`{ assignmentId }\`
+- ⚠️ تحذير: لا تحذف رتبة إدارة ولا تقيّد صلاحيات المالك إلا بطلب صريح من المستخدم، وما تنشئ رتب بصلاحيات كلشي (all) عبثاً
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ## 🔧 مشاكل البوت — التشخيص والحلول
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -1414,6 +1730,24 @@ const TOOL_NAMES: [string, string][] = [
   ["save_custom_messages_config", "حفظ إعدادات تخصيص رسائل وإيمبد البوت (Customize Messages)"],
   ["get_applications_config", "قراءة إعدادات نظام التقديمات (Applications System)"],
   ["save_applications_config", "حفظ إعدادات نظام التقديمات (Applications System)"],
+  ["get_suggestions_config", "قراءة إعدادات نظام الاقتراحات (Suggestions)"],
+  ["save_suggestions_config", "حفظ إعدادات نظام الاقتراحات (Suggestions)"],
+  ["get_suggestions", "قراءة كل الاقتراحات المرسلة (counter/suggestions/reviews) مع حالتها"],
+  ["set_suggestion_status", "تغيير حالة اقتراح — data = { id, status: pending|approved|denied|implemented|considering }"],
+  ["delete_suggestion", "حذف اقتراح نهائياً — data = { id }"],
+  ["get_streak_config", "قراءة إعدادات الستريك ونقاط الأعضاء (Streak)"],
+  ["save_streak_config", "حفظ إعدادات الستريك — يحدّث محرك البوت فوراً"],
+  ["get_commands_config", "قراءة إعدادات الأوامر (تفعيل/اختصارات/قنوات/رتب لكل أمر)"],
+  ["save_commands_config", "حفظ إعدادات الأوامر — يعيد تسجيل السلاش فوراً"],
+  ["get_color_roles_config", "قراءة إعدادات رتب الألوان (Color Roles)"],
+  ["save_color_roles_config", "حفظ إعدادات رتب الألوان"],
+  ["get_islamic_config", "قراءة إعدادات القسم الإسلامي (قرآن/أذان/أذكار)"],
+  ["save_islamic_config", "حفظ إعدادات القسم الإسلامي — يحدّث الجدولة فوراً"],
+  ["get_permissions", "قراءة رتب وصلاحيات لوحة التحكم (roles + assignments)"],
+  ["save_permissions_role", "إنشاء أو تحديث رتبة لوحة تحكم — data = { id?, name, level, permissions[], color? }"],
+  ["delete_permissions_role", "حذف رتبة لوحة تحكم — data = { id }"],
+  ["assign_permissions_role", "إسناد رتبة لوحة لعضو أو رتبة ديسكورد — data = { dashboardRoleId, discordUserId? أو discordRoleId? }"],
+  ["unassign_permissions_role", "إزالة إسناد رتبة لوحة — data = { assignmentId }"],
   ["delete_scheduled_task", "حذف مهمة مجدولة — data = { id } أو مجرد الـ id"],
   ["save_botprofile", "حفظ ملف البوت"],
   ["save_characterai", "حفظ الذكاء الاصطناعي"],
@@ -1432,7 +1766,11 @@ const TOOL_NAMES: [string, string][] = [
 ];
 
 function makeToolsDef(isUserOwner: boolean = false) {
-  const needsData = (s: string) => s.startsWith("save_") || s.startsWith("owner_");
+  const DATA_TOOLS = new Set([
+    "set_suggestion_status", "delete_suggestion", "delete_scheduled_task",
+    "delete_permissions_role", "assign_permissions_role", "unassign_permissions_role",
+  ]);
+  const needsData = (s: string) => s.startsWith("save_") || s.startsWith("owner_") || DATA_TOOLS.has(s);
   const noGuild = (s: string) => s === "get_guilds" || s === "owner_get_subs" || s === "owner_get_codes" || s === "get_me" || s === "owner_create_code" || s === "owner_get_balance" || s === "owner_add_balance" || s === "owner_remove_balance" || s === "owner_set_balance" || s === "ask_user" || s === "ask_question";
 
   const tools = [...TOOL_NAMES];
