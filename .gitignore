@@ -30,3 +30,6 @@ logs/
 
 # Editor/format scratch backups
 *.backup
+# Stale pnpm artifacts (project is npm-based; CI uses npm ci)
+pnpm-lock.yaml
+pnpm-workspace.yaml
