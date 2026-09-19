@@ -227,6 +227,11 @@ const IconPodcasts = () => (
     {glyph(PODCASTS_GLYPH, 0.66, 4.1, 4.1)}
   </IosAppIcon>
 );
+const IconTelegram = () => (
+  <IosAppIcon from="#5BC8F5" to="#1B86BE" shadow="rgba(34,158,217,0.45)">
+    {glyph(BRAND_PATHS.telegram, 0.62, 4.55, 4.55)}
+  </IosAppIcon>
+);
 const IconRoblox = () => (
   <IosAppIcon from="#4A4A50" to="#17171A" shadow="rgba(0,0,0,0.5)">
     {glyph(BRAND_PATHS.roblox, 0.55, 5.4, 5.4)}
@@ -486,15 +491,11 @@ export function buildNavData(opts: BuildNavDataOpts): {
         defaultOpen: true,
         treeLines: true,
         items: [
-          { title: "YouTube",   url: `/dashboard/${guildId}/youtube`,   icon: IconYouTube,   requiredPerm: "manage_notifications" },
           { title: "Kick",      url: `/dashboard/${guildId}/kick`,      icon: IconKick,      requiredPerm: "manage_notifications" },
-          { title: "TikTok",    url: `/dashboard/${guildId}/tiktok`,    icon: IconTikTok,    requiredPerm: "manage_notifications" },
-          { title: "Twitch",    url: `/dashboard/${guildId}/twitch`,    icon: IconTwitch,    requiredPerm: "manage_notifications" },
-          { title: "Reddit",    url: `/dashboard/${guildId}/reddit`,    icon: IconReddit,    requiredPerm: "manage_notifications" },
-          { title: "Bluesky",   url: `/dashboard/${guildId}/bluesky`,   icon: IconBluesky,   requiredPerm: "manage_notifications" },
+          { title: "Telegram",  url: `/dashboard/${guildId}/telegram`,  icon: IconTelegram,  requiredPerm: "manage_notifications" },
           { title: "Steam",     url: `/dashboard/${guildId}/steam`,     icon: IconSteam,     requiredPerm: "manage_notifications" },
+          { title: "Bluesky",   url: `/dashboard/${guildId}/bluesky`,   icon: IconBluesky,   requiredPerm: "manage_notifications" },
           { title: "Podcasts",  url: `/dashboard/${guildId}/podcasts`,  icon: IconPodcasts,  requiredPerm: "manage_notifications" },
-          { title: "Roblox",    url: `/dashboard/${guildId}/roblox`,    icon: IconRoblox,    requiredPerm: "manage_notifications" },
         ],
       },
     ];
@@ -611,6 +612,6 @@ export function filterNavByPermissions(
 
 export { BRAND, ORANGE, IconLogout };
 // Brand platform marks are re-used by the toast/SaveBar section-icon resolver.
-export { IconYouTube, IconTikTok, IconTwitch, IconKick };
+export { IconYouTube, IconTikTok, IconTwitch, IconKick, IconTelegram };
 export { isLeafActive, isSectionActive, tabOf };
 export type { NavEntry };

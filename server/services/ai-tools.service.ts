@@ -459,10 +459,11 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
     await repos.characterPersonaRepo.save(g, updated);
     return { success: true, data };
   },
-  save_notifications_youtube: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "youtube", data),
-  save_notifications_twitch: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "twitch", data),
-  save_notifications_tiktok: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "tiktok", data),
   save_notifications_kick: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "kick", data),
+  save_notifications_bluesky: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "bluesky", data),
+  save_notifications_telegram: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "telegram", data),
+  save_notifications_steam: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "steam", data),
+  save_notifications_podcasts: (_d: string, g: string, data: any) => saveNotificationsPlatform(g, "podcasts", data),
   save_giveaway: async (_d: string, g: string, data: any) => {
     const res = jsonFile(g, "discord_bot/data/giveaway.json", data);
     const botProcess = (global as any).botProcess;
@@ -831,7 +832,7 @@ get_subs • get_codes • get_custom_actions • get_role_backup • get_usage
 ### 💾 حفظ الإعدادات
 save_settings • save_welcome • save_tickets • save_levels
 save_autorole • save_protection • save_botprofile • save_characterai
-save_notifications_youtube • save_notifications_twitch • save_notifications_tiktok • save_notifications_kick
+save_notifications_kick • save_notifications_bluesky • save_notifications_telegram • save_notifications_steam • save_notifications_podcasts
 save_giveaway • save_warns • save_invites • save_playlists
 save_custom_actions • save_role_backup
 
@@ -1387,7 +1388,7 @@ const TOOL_NAMES: [string, string][] = [
   ["get_logs_config", "قراءة إعدادات سجلات ديسكورد (Server Logs)"],
   ["get_botprofile", "قراءة ملف البوت"],
   ["get_characterai", "قراءة إعدادات الذكاء الاصطناعي"],
-  ["get_notifications", "قراءة كل الإشعارات (يوتيوب, تويتش, تيك توك, كيك)"],
+  ["get_notifications", "قراءة كل الإشعارات (كيك, بلوسكاي, تيليجرام, ستيم, بودكاست)"],
   ["get_giveaway", "قراءة الجيف أواي"],
   ["get_warns", "قراءة الإنذارات"],
   ["get_invites", "قراءة الدعوات"],
@@ -1416,10 +1417,11 @@ const TOOL_NAMES: [string, string][] = [
   ["delete_scheduled_task", "حذف مهمة مجدولة — data = { id } أو مجرد الـ id"],
   ["save_botprofile", "حفظ ملف البوت"],
   ["save_characterai", "حفظ الذكاء الاصطناعي"],
-  ["save_notifications_youtube", "حفظ إشعارات يوتيوب"],
-  ["save_notifications_twitch", "حفظ إشعارات تويتش"],
-  ["save_notifications_tiktok", "حفظ إشعارات تيك توك"],
   ["save_notifications_kick", "حفظ إشعارات كيك"],
+  ["save_notifications_bluesky", "حفظ إشعارات بلوسكاي"],
+  ["save_notifications_telegram", "حفظ إشعارات تيليجرام"],
+  ["save_notifications_steam", "حفظ إشعارات ستيم"],
+  ["save_notifications_podcasts", "حفظ إشعارات بودكاست"],
   ["save_giveaway", "حفظ الجيف أواي"],
   ["save_warns", "حفظ الإنذارات"],
   ["save_invites", "حفظ الدعوات"],

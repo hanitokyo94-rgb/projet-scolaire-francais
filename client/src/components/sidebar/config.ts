@@ -3,7 +3,7 @@ import {
   IconLogs, IconServerLogs, IconProtection, IconRollback, IconPermissions,
   IconLevels, IconWelcome, IconAutoRole, IconAutoSystems,
   IconTickets, IconTempVoice, IconScheduler, IconCustomActions, IconApplications,
-  IconYouTube, IconTikTok, IconTwitch, IconKick, IconHome, IconMembership
+  IconKick, IconHome, IconMembership
 } from "./icons";
 import { NavEntry } from "./types";
 
@@ -63,9 +63,6 @@ export function useNavigationConfig(lang: string, guildId: string | null, isAdmi
     {
       category: lang === "ar" ? "ستريمنغ" : "STREAMING",
       items: [
-        { title: "YouTube", url: `/dashboard/${guildId}/youtube`, icon: IconYouTube, requiredPerm: "manage_notifications" },
-        { title: "TikTok", url: `/dashboard/${guildId}/tiktok`, icon: IconTikTok, requiredPerm: "manage_notifications" },
-        { title: "Twitch", url: `/dashboard/${guildId}/twitch`, icon: IconTwitch, requiredPerm: "manage_notifications" },
         { title: "Kick", url: `/dashboard/${guildId}/kick`, icon: IconKick, requiredPerm: "manage_notifications" },
       ],
     },

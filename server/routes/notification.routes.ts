@@ -14,96 +14,59 @@ export function registerNotificationRoutes(app: Express): void {
     try {
       let results: any[] = [];
 
-      if (platform === "youtube") {
-        const key = process.env.YOUTUBE_API_KEY;
-        if (!key) return res.json({ results: [], error: "YOUTUBE_API_KEY missing — أضف مفتاح YouTube API في .env" });
-        const r = await fetch(
-          `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(query)}&key=${key}&maxResults=6`
-        );
-        if (!r.ok) return res.json({ results: [], error: `YouTube API error: ${r.status}` });
-        const data: any = await r.json();
-        if (data.items) {
-          results = data.items.map((item: any) => ({
-            id: item.snippet.channelId, name: item.snippet.channelTitle,
-            avatar: item.snippet.thumbnails.default.url, handle: item.snippet.channelTitle,
-            followerCount: 0, platform: "youtube",
-          }));
-          if (results.length > 0) {
-            const ids = results.map((r: any) => r.id).join(",");
-            const sr = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${ids}&key=${key}`);
-            const sdata: any = await sr.json();
-            if (sdata.items) {
-              sdata.items.forEach((ch: any, i: number) => {
-                if (results[i]) results[i].followerCount = parseInt(ch.statistics.subscriberCount || "0");
-              });
-            }
-          }
-        }
-      } else if (platform === "twitch") {
-        const clientId = process.env.TWITCH_CLIENT_ID;
-        const token = process.env.TWITCH_ACCESS_TOKEN;
-        if (!clientId || !token) return res.json({ results: [], error: "TWITCH_CLIENT_ID / TWITCH_ACCESS_TOKEN missing" });
-        const r = await fetch(
-          `https://api.twitch.tv/helix/search/channels?query=${encodeURIComponent(query)}&first=6`,
-          { headers: { "Client-ID": clientId, Authorization: `Bearer ${token}` } }
-        );
-        if (!r.ok) return res.json({ results: [], error: `Twitch API error: ${r.status}` });
-        const data: any = await r.json();
-        if (data.data) {
-          results = data.data.map((item: any) => ({
-            id: item.id, name: item.display_name, avatar: item.thumbnail_url,
-            handle: item.broadcaster_login, followerCount: 0, platform: "twitch",
-          }));
-        }
-      } else if (platform === "kick") {
+      // Platforms with a verified live API path. Everything else is rejected —
+      // those providers are closed/blocked from this server and could never
+      // deliver a notification, so we don't let users create dead feeds.
+      if (platform === "kick") {
+        // Kick has no public search API — the UI falls back to manual handle entry.
         return res.json({ results: [], error: "manual_entry", manualPlatform: "kick" });
-      } else if (platform === "reddit") {
-        // Public JSON search API — no key needed (User-Agent required).
-        // Some datacenter IPs get blocked by Reddit; in that case fall back
-        // to manual entry so tracking still works (r/subreddit handles).
+      } else if (platform === "telegram") {
+        // Telegram channel previews come from t.me/s/<channel> — no search API.
+        return res.json({ results: [], error: "manual_entry", manualPlatform: "telegram" });
+      } else if (platform === "bluesky") {
+        // Public Bluesky AppView — keyless actor search.
+        const handle = query.replace(/^@/, "").trim();
         const r = await fetch(
-          `https://www.reddit.com/search.json?q=${encodeURIComponent(query)}&type=sr&limit=6`,
+          `https://public.api.bsky.app/xrpc/app.bsky.actor.searchActors?q=${encodeURIComponent(handle)}&limit=6`,
           { headers: { "User-Agent": "DroxBot/1.0 (Discord notifications)" } },
-        ).catch(() => null);
-        if (!r || !r.ok) return res.json({ results: [], error: "manual_entry", manualPlatform: "reddit" });
-        const data: any = await r.json();
-        if (data?.data?.children) {
-          results = data.data.children.map((c: any) => {
-            const d = c.data || {};
-            return {
-              id: d.display_name ? d.display_name.replace(/^r\//, "") : d.id,
-              name: `r/${(d.display_name || "").replace(/^r\//, "")}`,
-              avatar: d.community_icon || d.icon_img || "",
-              handle: (d.display_name || "").replace(/^r\//, ""),
-              followerCount: d.subscribers || 0,
-              platform: "reddit",
-            };
-          });
-        }
-      } else if (platform === "github") {
-        // Public user/org search — rate-limited but keyless.
-        const r = await fetch(
-          `https://api.github.com/search/users?q=${encodeURIComponent(query)}&per_page=6`,
-          { headers: { "User-Agent": "DroxBot", Accept: "application/vnd.github+json" } },
         );
-        if (!r.ok) return res.json({ results: [], error: `GitHub API error: ${r.status}` });
+        if (!r.ok) return res.json({ results: [], error: `Bluesky API error: ${r.status}` });
         const data: any = await r.json();
-        if (data?.items) {
-          results = data.items.map((item: any) => ({
-            id: item.login, name: item.login, avatar: item.avatar_url || "",
-            handle: item.login, followerCount: 0, platform: "github",
-          }));
-        }
-      } else if ([
-        "tiktok", "x", "instagram", "facebook", "threads", "spotify",
-        "soundcloud", "telegram", "rumble", "vimeo", "steam", "bilibili", "vk",
-        "bluesky", "podcasts", "roblox",
-      ].includes(platform)) {
-        // Closed-API platforms: the UI switches to a manual handle input.
-        return res.json({ results: [], error: "manual_entry", manualPlatform: platform });
+        results = (data.actors || []).map((a: any) => ({
+          id: a.handle, name: a.displayName || a.handle, avatar: a.avatar || "",
+          handle: a.handle, followerCount: a.followersCount || 0, platform: "bluesky",
+        }));
+      } else if (platform === "podcasts") {
+        // iTunes Search API — keyless podcast lookup.
+        const r = await fetch(
+          `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=podcast&limit=6`,
+          { headers: { "User-Agent": "DroxBot/1.0 (Discord notifications)" } },
+        );
+        if (!r.ok) return res.json({ results: [], error: `iTunes API error: ${r.status}` });
+        const data: any = await r.json();
+        results = (data.results || []).map((p: any) => ({
+          id: String(p.collectionId), name: p.collectionName || p.trackName,
+          avatar: (p.artworkUrl100 || "").replace("100x100", "300x300"),
+          handle: p.artistName || "", followerCount: 0, platform: "podcasts",
+        }));
+      } else if (platform === "steam") {
+        // Steam store search — keyless app lookup (checker uses app news RSS).
+        const r = await fetch(
+          `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&cc=us&l=en&limit=6`,
+          { headers: { "User-Agent": "DroxBot/1.0 (Discord notifications)" } },
+        );
+        if (!r.ok) return res.json({ results: [], error: `Steam API error: ${r.status}` });
+        const data: any = await r.json();
+        results = (data.items || []).map((g: any) => ({
+          id: String(g.id), name: g.name, avatar: g.tiny_image || "",
+          handle: String(g.id), followerCount: 0, platform: "steam",
+        }));
+      } else {
+        // Removed closed/blocked platforms (youtube, tiktok, x, instagram,
+        // facebook, threads, reddit, spotify, soundcloud, rumble, vimeo,
+        // github, bilibili, vk, twitch, roblox) can never deliver here.
+        return res.json({ results: [], error: "unsupported_platform", manualPlatform: null });
       }
-
-      res.json({ results, error: null });
     } catch (err: any) {
       res.json({ results: [], error: err?.message || "Search failed" });
     }

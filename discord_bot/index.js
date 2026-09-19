@@ -29,6 +29,7 @@ const { config } = require('./config');
 const state = require('./state');
 const { initDb } = require('./services/db');
 const { checkAndExpireSubscriptions } = require('./services/subscription.service');
+const { startFeedChecker } = require('./services/feed-checker.service');
 
 // Initialize database registry asynchronously
 initDb().then(async () => {
@@ -46,6 +47,9 @@ initDb().then(async () => {
   }
   // Start subscriptions guard after DB load
   checkAndExpireSubscriptions().catch(err => console.error('[SubsGuard] Startup error:', err));
+  // NOTIFICATIONS feed checker: polls kick/bluesky/telegram/steam/podcasts
+  // feeds every 5 min and posts new content to the configured channels.
+  startFeedChecker(client);
   setInterval(() => {
     checkAndExpireSubscriptions().catch(err => console.error('[SubsGuard] Run error:', err));
   }, 30 * 1000);

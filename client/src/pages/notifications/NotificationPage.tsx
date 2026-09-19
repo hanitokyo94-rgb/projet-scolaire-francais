@@ -17,10 +17,7 @@ import { PageShell, GoldenDroxBadge, UpgradeRequiredModal } from "@/components/d
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import {
-  BrandYouTube, BrandTikTok, BrandTwitch, BrandKick, BrandX, BrandInstagram,
-  BrandFacebook, BrandThreads, BrandReddit, BrandSpotify, BrandSoundCloud,
-  BrandTelegram, BrandRumble, BrandVimeo, BrandGitHub, BrandSteam,
-  BrandBilibili, BrandVK, BrandBluesky, BrandApplePodcasts, BrandRoblox,
+  BrandKick, BrandTelegram, BrandSteam, BrandBluesky, BrandApplePodcasts,
 } from "@/components/brand-icons";
 
 interface PlatformInfo {
@@ -30,31 +27,18 @@ interface PlatformInfo {
   icon: React.ReactNode;
 }
 
-// All 21 trackable platforms — official brand marks from shared brand-icons.
-// Colors double as page accents (buttons/badges/glow) so each stays readable
-// on both dark & light themes.
+// Only platforms with a verified live API/feed path (checked from the server:
+// kick.com api/v2, public.api.bsky.app, Steam news RSS, iTunes + podcast RSS,
+// t.me/s public preview). Closed/blocked APIs (YouTube, TikTok, X, Instagram,
+// Facebook, Threads, Reddit, Spotify, SoundCloud, Rumble, Vimeo, GitHub,
+// Bilibili, VK, Twitch, Roblox) are intentionally absent — they can never
+// deliver notifications from the server.
 const platforms: Record<string, PlatformInfo> = {
-  youtube:   { name: "YouTube",    color: "#FF0033", arName: "يوتيوب",       icon: <BrandYouTube /> },
-  tiktok:    { name: "TikTok",     color: "#FE2C55", arName: "تيك توك",      icon: <BrandTikTok /> },
-  twitch:    { name: "Twitch",     color: "#9146FF", arName: "تويتش",        icon: <BrandTwitch /> },
   kick:      { name: "Kick",       color: "#53FC18", arName: "كيك",          icon: <BrandKick /> },
-  x:         { name: "X (Twitter)",color: "#1D9BF0", arName: "إكس",          icon: <BrandX /> },
-  instagram: { name: "Instagram",  color: "#E4405F", arName: "إنستغرام",     icon: <BrandInstagram /> },
-  facebook:  { name: "Facebook",   color: "#1877F2", arName: "فيسبوك",       icon: <BrandFacebook /> },
-  threads:   { name: "Threads",    color: "#8E8E93", arName: "ثريدز",        icon: <BrandThreads /> },
-  reddit:    { name: "Reddit",     color: "#FF4500", arName: "ريديت",        icon: <BrandReddit /> },
-  spotify:   { name: "Spotify",    color: "#1DB954", arName: "سبوتيفاي",     icon: <BrandSpotify /> },
-  soundcloud:{ name: "SoundCloud", color: "#FF5500", arName: "ساوند كلاود",  icon: <BrandSoundCloud /> },
   telegram:  { name: "Telegram",   color: "#229ED9", arName: "تيليجرام",     icon: <BrandTelegram /> },
-  rumble:    { name: "Rumble",     color: "#85C742", arName: "رامبل",        icon: <BrandRumble /> },
-  vimeo:     { name: "Vimeo",      color: "#1AB7EA", arName: "فيميو",        icon: <BrandVimeo /> },
-  github:    { name: "GitHub",     color: "#8B5CF6", arName: "جيت هب",       icon: <BrandGitHub /> },
   steam:     { name: "Steam",      color: "#66C0F4", arName: "ستيم",         icon: <BrandSteam /> },
-  bilibili:  { name: "Bilibili",   color: "#00A1D6", arName: "بيلي بيلي",    icon: <BrandBilibili /> },
-  vk:        { name: "VK",         color: "#0077FF", arName: "في كي",        icon: <BrandVK /> },
   bluesky:   { name: "Bluesky",    color: "#0285FF", arName: "بلوسكاي",      icon: <BrandBluesky /> },
   podcasts:  { name: "Podcasts",   color: "#9933CC", arName: "بودكاست",      icon: <BrandApplePodcasts /> },
-  roblox:    { name: "Roblox",     color: "#E2231A", arName: "روبلوكس",      icon: <BrandRoblox /> },
 };
 
 // Free plan may track up to 2 channels per platform; PRO/MAX are unlimited.
@@ -71,7 +55,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
   const { locked: embedLocked } = useGate("notifications", "notifications.embed", !planLoading && !notifPro);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
-  const info = platforms[platform] || platforms.youtube;
+  const info = platforms[platform] || platforms.kick;
   const [entries, setEntries] = useState<StreamerEntry[]>([]);
   const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
