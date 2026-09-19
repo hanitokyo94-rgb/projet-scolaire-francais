@@ -36,12 +36,15 @@ const CommandsPage = lazy(() => import("@/pages/Commands"));
 const CommandManagePage = lazy(() => import("@/pages/Commands/manage"));
 const ImageLibraryPage = lazy(() => import("@/pages/ImageLibrary"));
 // Notifications: only platforms with a verified live API/feed path are exposed.
-// (kick/telegram/steam/bluesky/podcasts — checked live; closed or blocked APIs removed)
+// (youtube/tiktok/twitch re-enabled with API-key search — see notification.routes)
 const KickNotification = lazy(() => import("@/pages/notifications/kick"));
 const TelegramNotification = lazy(() => import("@/pages/notifications/telegram"));
 const SteamNotification = lazy(() => import("@/pages/notifications/steam"));
 const BlueskyNotification = lazy(() => import("@/pages/notifications/bluesky"));
 const PodcastsNotification = lazy(() => import("@/pages/notifications/podcasts"));
+const YouTubeNotification = lazy(() => import("@/pages/notifications/youtube"));
+const TwitchNotification = lazy(() => import("@/pages/notifications/twitch"));
+const TikTokNotification = lazy(() => import("@/pages/notifications/tiktok"));
 const LoginPage = lazy(() => import("@/pages/Login"));
 const PricingPage = lazy(() => import("@/pages/Pricing"));
 const BlogPage = lazy(() => import("@/pages/Blog"));
@@ -176,6 +179,18 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/kick">
           {" "}
           <GuildProtectedRoute component={KickNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/youtube">
+          {" "}
+          <GuildProtectedRoute component={YouTubeNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/twitch">
+          {" "}
+          <GuildProtectedRoute component={TwitchNotification} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/tiktok">
+          {" "}
+          <GuildProtectedRoute component={TikTokNotification} />{" "}
         </Route>{" "}
         <Route path="/dashboard/:guildId/telegram">
           {" "}

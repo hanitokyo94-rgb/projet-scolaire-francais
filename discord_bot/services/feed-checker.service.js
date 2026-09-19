@@ -10,16 +10,21 @@
  * never double-post.
  *
  * Platforms (each verified live from this server before being shipped):
+ *   youtube  — channel RSS (keyless) + Data API v3 live-check when
+ *              YOUTUBE_API_KEY is set          (new videos + livestreams)
+ *   twitch   — helix/streams with an app-access token (TWITCH_CLIENT_ID +
+ *              TWITCH_CLIENT_SECRET in .env)   (livestreams)
+ *   tiktok   — RapidAPI-compatible user posts (TIKTOK_API_KEY [+_BASE/HOST])
+ *              (new posts)
  *   kick     — kick.com/api/v2/channels/{slug}          (livestream + clips)
  *   bluesky  — public.api.bsky.app getAuthorFeed         (new posts)
  *   telegram — t.me/s/{channel} public preview scrape    (new posts)
  *   steam    — store.steampowered.com/feeds/news/app/{id} (news posts)
  *   podcasts — iTunes lookup → podcast RSS               (new episodes)
  *
- * Everything else (YouTube, TikTok, X, Instagram, Facebook, Threads, Reddit,
- * Spotify, SoundCloud, Rumble, Vimeo, GitHub, Bilibili, VK, Twitch, Roblox)
- * is intentionally unsupported: their APIs are closed or blocked from this
- * server, so a "feed" there could never deliver.
+ * The remaining closed platforms (X, Instagram, Facebook, Threads, Reddit,
+ * Spotify, SoundCloud, Rumble, Vimeo, GitHub, Bilibili, VK, Roblox) stay
+ * intentionally unsupported: their APIs are closed or blocked.
  */
 
 const fs = require('node:fs');
@@ -33,9 +38,12 @@ const SEEN_CAP = 60;
 const UA = 'DroxBot/1.0 (Discord notifications)';
 
 const PLATFORM_LABELS = {
+  youtube: 'YouTube', twitch: 'Twitch', tiktok: 'TikTok',
   kick: 'Kick', bluesky: 'Bluesky', telegram: 'Telegram',
   steam: 'Steam', podcasts: 'Podcasts',
 };
+
+const envKey = (k) => String(process.env[k] || '').trim();
 
 // ─── Dedupe state (persisted) ────────────────────────────────────────────────
 
@@ -131,6 +139,133 @@ function parseRss(xml) {
 }
 
 // ─── Platform fetchers — each returns [{ id, title, url }] newest-first ─────
+
+async function fetchYouTube(entry) {
+  const handle = String(entry.streamerHandle || '').replace(/^@/, '').trim();
+  const key = envKey('YOUTUBE_API_KEY');
+  // 1) Prefer the stored UC… channel id; resolve from a handle otherwise.
+  let channelId = (String(entry.streamerId || '').match(/UC[\w-]{10,}/) || [])[0] || '';
+  if (!channelId && handle && key) {
+    try {
+      const d = await getJson(
+        `https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=${encodeURIComponent(handle)}&key=${key}`,
+      );
+      channelId = (d.items || [])[0]?.id || '';
+    } catch { /* fall through to RSS-by-user */ }
+  }
+  if (!channelId && handle) {
+    // Legacy by-user RSS — still resolves many handles and embeds the id.
+    try {
+      const xml = await getText(`https://www.youtube.com/feeds/videos.xml?user=${encodeURIComponent(handle)}`);
+      channelId = (xml.match(/<yt:channelId>([^<]+)<\/yt:channelId>/) || [])[1] || '';
+      if (!channelId) {
+        return parseRss(xml).map((it) => ({
+          id: it.id.startsWith('http') ? it.id : `yt:${it.id}`,
+          title: it.title,
+          url: it.url || `https://www.youtube.com/@${handle}`,
+        }));
+      }
+    } catch { /* no key + no user RSS → nothing we can do */ }
+  }
+  if (!channelId) return [];
+
+  const xml = await getText(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`);
+  const out = parseRss(xml).map((it) => ({
+    id: it.id.startsWith('http') ? it.id : `yt:${it.id}`,
+    title: it.title,
+    url: it.url || `https://www.youtube.com/channel/${channelId}`,
+  }));
+
+  // 2) Optional live-check — needs the Data API key; dedupe keeps it to one
+  //    notification per live session (id = live:<videoId>).
+  if (key) {
+    try {
+      const d = await getJson(
+        `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&type=video&eventType=live&maxResults=1&key=${key}`,
+      );
+      const v = (d.items || [])[0];
+      const vid = v?.id?.videoId;
+      if (vid) {
+        out.unshift({
+          id: `live:${vid}`,
+          title: `${stripHtml(v.snippet?.title || '') || 'Live now'} — بث مباشر الآن`,
+          url: `https://www.youtube.com/watch?v=${vid}`,
+        });
+      }
+    } catch { /* live-check is best-effort */ }
+  }
+  return out;
+}
+
+// Twitch app-access token (client-credentials) cached in the bot process.
+let twitchAppToken = null;
+async function getTwitchAppToken() {
+  const cid = envKey('TWITCH_CLIENT_ID');
+  const sec = envKey('TWITCH_CLIENT_SECRET');
+  if (!cid || !sec) return null;
+  if (twitchAppToken && twitchAppToken.exp > Date.now() + 60_000) return twitchAppToken.value;
+  const r = await fetch('https://id.twitch.tv/oauth2/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `client_id=${encodeURIComponent(cid)}&client_secret=${encodeURIComponent(sec)}&grant_type=client_credentials`,
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!r.ok) throw new Error(`twitch auth HTTP ${r.status}`);
+  const d = await r.json();
+  twitchAppToken = { value: d.access_token, exp: Date.now() + (d.expires_in || 3600) * 1000 };
+  return twitchAppToken.value;
+}
+
+async function fetchTwitch(entry) {
+  const login = String(entry.streamerHandle || entry.streamerId || '')
+    .replace(/^twitch_/i, '').replace(/^@/, '')
+    .replace(/^https?:\/\/(www\.)?twitch\.tv\//i, '').replace(/\/.*$/, '').trim();
+  if (!login) return [];
+  const token = await getTwitchAppToken();
+  if (!token) return []; // keys not configured yet — silently skip until then
+  const cid = envKey('TWITCH_CLIENT_ID');
+  const data = await getJson(
+    `https://api.twitch.tv/helix/streams?user_login=${encodeURIComponent(login)}`,
+    { 'Client-Id': cid, Authorization: `Bearer ${token}` },
+  );
+  const out = [];
+  for (const s of (data.data || [])) {
+    if (!s.id) continue;
+    out.push({
+      id: `live:${s.id}`,
+      title: `${s.title || 'Live now'} — بث مباشر الآن`,
+      url: `https://twitch.tv/${login}`,
+    });
+  }
+  return out;
+}
+
+async function fetchTikTok(entry) {
+  const handle = String(entry.streamerHandle || entry.streamerId || '')
+    .replace(/^tiktok_/i, '').replace(/^@/, '')
+    .replace(/^https?:\/\/(www\.)?tiktok\.com\/@?/i, '').replace(/\/.*$/, '').trim();
+  if (!handle) return [];
+  const key = envKey('TIKTOK_API_KEY');
+  if (!key) return []; // keys not configured yet — silently skip until then
+  const base = (envKey('TIKTOK_API_BASE') || 'https://tiktok-scraper7.p.rapidapi.com').replace(/\/$/, '');
+  const host = envKey('TIKTOK_API_HOST') || base.replace(/^https?:\/\//, '');
+  const data = await getJson(
+    `${base}/user/posts?unique_id=${encodeURIComponent(handle)}&count=5`,
+    { 'x-rapidapi-key': key, 'x-rapidapi-host': host },
+  );
+  const items = data?.data?.items || data?.items || [];
+  const out = [];
+  for (const it of items) {
+    const id = it?.id || it?.aweme_id || it?.video_id;
+    if (!id) continue;
+    out.push({
+      id: `post:${id}`,
+      title: stripHtml(it.desc || it.title || ''),
+      url: `https://www.tiktok.com/@${handle}/video/${id}`,
+    });
+  }
+  return out;
+}
 
 async function fetchKick(entry) {
   const slug = String(entry.streamerHandle || entry.streamerId || '')
@@ -243,6 +378,9 @@ async function fetchPodcasts(entry) {
 }
 
 const FETCHERS = {
+  youtube: fetchYouTube,
+  twitch: fetchTwitch,
+  tiktok: fetchTikTok,
   kick: fetchKick,
   bluesky: fetchBluesky,
   telegram: fetchTelegram,
@@ -374,7 +512,7 @@ function startFeedChecker(client) {
     setInterval(() => {
       runCheck(client).catch((e) => console.error('[FeedChecker] tick failed:', e.message));
     }, CHECK_INTERVAL_MS);
-    console.log('[FeedChecker] ✅ started (every 5min · kick/bluesky/telegram/steam/podcasts)');
+    console.log('[FeedChecker] ✅ started (every 5min · youtube/twitch/tiktok/kick/bluesky/telegram/steam/podcasts)');
   }, FIRST_RUN_DELAY_MS);
 }
 

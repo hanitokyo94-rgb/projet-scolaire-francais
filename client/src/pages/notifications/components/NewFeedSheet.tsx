@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useDragControls } from "framer-motion";
 import { ChevronDown, Loader2 } from "lucide-react";
 import {
   AtSign, Hash, Globe, Tag, User, Users, Search,
@@ -72,7 +72,10 @@ export default function NewFeedSheet({
   const subColor = isDark ? "#8E8E93" : "#8E8E93";
   const placeholderColor = isDark ? "#636366" : "#AEAEB2";
   const divider = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)";
-  const accent = platformInfo.color;
+  // Monochrome spec: the sheet NEVER takes the platform's brand color —
+  // white accents on dark themes, near-black on light, grays in between.
+  const accent = isDark ? "#FFFFFF" : "#1C1C1E";
+  const onAccent = isDark ? "#0A0A0B" : "#FFFFFF";
 
   /* ── Form state ── */
   const [account, setAccount] = useState("");
@@ -81,6 +84,7 @@ export default function NewFeedSheet({
   const [showResults, setShowResults] = useState(false);
   const [manualMode, setManualMode] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [keyMissing, setKeyMissing] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [channelId, setChannelId] = useState("");
   const [channelOpen, setChannelOpen] = useState(false);
@@ -92,12 +96,13 @@ export default function NewFeedSheet({
   const [mentionMode, setMentionMode] = useState<MentionMode>("everyone");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const searchTimer = useRef<ReturnType<typeof setTimeout>>();
+  const dragControls = useDragControls();
 
   /* Reset each time the sheet opens — the template is stateless per-open. */
   useEffect(() => {
     if (open) {
       setAccount(""); setSelected(null); setResults([]); setShowResults(false);
-      setManualMode(false); setSearchError(null); setChannelId(""); setChannelOpen(false);
+      setManualMode(false); setSearchError(null); setKeyMissing(false); setChannelId(""); setChannelOpen(false);
       setRoleId(""); setRoleOpen(false); setAllowMentions(false);
       setMentionMode("everyone");
       setMessage(
@@ -149,14 +154,23 @@ export default function NewFeedSheet({
         ? data
         : data.results || [];
       setResults(list);
-      if (!Array.isArray(data) && data.error === "manual_entry") {
+      if (!Array.isArray(data) && (data.error === "manual_entry" || data.error === "needs_api_key")) {
+        // No search API (kick/telegram) or the platform key isn't in .env yet —
+        // degrade to exact-handle manual entry with a calm hint, never a red error.
         setManualMode(true);
+        setKeyMissing(data.error === "needs_api_key");
+        setSearchError(null);
         setShowResults(false);
       } else if (!Array.isArray(data) && data.error) {
-        setSearchError(String(data.error));
+        setSearchError(
+          data.error === "api_key_invalid"
+            ? L("مفتاح API غير صالح — تحقق من قيمة المفتاح في إعدادات السيرفر", "Invalid API key — check the key value in the server env")
+            : String(data.error)
+        );
         setShowResults(false);
       } else {
         setManualMode(false);
+        setKeyMissing(false);
         setShowResults(list.length > 0);
       }
     } catch {
@@ -171,6 +185,7 @@ export default function NewFeedSheet({
     setSelected(null);
     setManualMode(false);
     setSearchError(null);
+    setKeyMissing(false);
     clearTimeout(searchTimer.current);
     searchTimer.current = setTimeout(() => doSearch(val), 400);
   };
@@ -268,6 +283,15 @@ export default function NewFeedSheet({
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 320 }}
+            drag="y"
+            dragListener={false}
+            dragControls={dragControls}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.55 }}
+            onDragEnd={(_, info) => {
+              // iOS release-to-close: a flick or a pull past the threshold.
+              if (info.offset.y > 110 || info.velocity.y > 600) onClose();
+            }}
             className="w-full sm:max-w-[440px] max-h-[90vh] flex flex-col overflow-hidden sm:rounded-[28px] rounded-t-[28px]"
             style={{
               background: sheetBg,
@@ -277,8 +301,12 @@ export default function NewFeedSheet({
             onClick={(e) => e.stopPropagation()}
             dir={isAr ? "rtl" : "ltr"}
           >
-            {/* Drag handle */}
-            <div className="flex justify-center pt-3 pb-1 shrink-0">
+            {/* Drag handle — starts the swipe-down-to-close gesture */}
+            <div
+              className="flex justify-center pt-3 pb-2 shrink-0 cursor-grab active:cursor-grabbing"
+              style={{ touchAction: "none" }}
+              onPointerDown={(e) => dragControls.start(e)}
+            >
               <div
                 className="w-9 h-[5px] rounded-full"
                 style={{ background: isDark ? "#3A3A3C" : "#D1D1D6" }}
@@ -286,8 +314,12 @@ export default function NewFeedSheet({
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 pb-4">
-              {/* ── Header ── */}
-              <div className="flex items-start gap-3 pt-2 pb-4">
+              {/* ── Header (also a drag surface for the swipe-down gesture) ── */}
+              <div
+                className="flex items-start gap-3 pt-2 pb-4 cursor-grab active:cursor-grabbing"
+                style={{ touchAction: "none", userSelect: "none", WebkitUserSelect: "none" }}
+                onPointerDown={(e) => dragControls.start(e)}
+              >
                 <span
                   className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
                   style={{
@@ -342,10 +374,15 @@ export default function NewFeedSheet({
                   </div>
                   {manualMode && (
                     <p className="text-[11px] mt-1.5 px-1" style={{ color: subColor }}>
-                      {L(
-                        `${platformInfo.name} لا يوفر بحثاً مباشراً — اكتب الاسم مطابقاً تماماً للحساب`,
-                        `${platformInfo.name} has no search API — type the exact profile name`
-                      )}
+                      {keyMissing
+                        ? L(
+                            `بحث ${platformInfo.name} يشتغل بعد إضافة مفتاح API في إعدادات السيرفر — أو أدخل اسم الحساب بدقة الآن`,
+                            `${platformInfo.name} search activates once its API key is set in the server env — or enter the exact handle now`
+                          )
+                        : L(
+                            `${platformInfo.name} لا يوفر بحثاً مباشراً — اكتب الاسم مطابقاً تماماً للحساب`,
+                            `${platformInfo.name} has no search API — type the exact profile name`
+                          )}
                     </p>
                   )}
                   {searchError && (
@@ -536,7 +573,7 @@ export default function NewFeedSheet({
                                 borderTop: `1px solid ${divider}`,
                               }}
                             >
-                              <Tag className="w-3.5 h-3.5 shrink-0" style={{ color: role.color || subColor }} />
+                              <Tag className="w-3.5 h-3.5 shrink-0" style={{ color: subColor }} />
                               <span className="truncate">{role.name}</span>
                             </button>
                           ))}
@@ -590,7 +627,7 @@ export default function NewFeedSheet({
                       {L("السماح بالمنشن", "Allow Mentions")}
                     </span>
                     <span className="flex items-center gap-2.5">
-                      <span className="text-[12px]" style={{ color: allowMentions ? "#007AFF" : subColor }}>
+                      <span className="text-[12px]" style={{ color: allowMentions ? accent : subColor }}>
                         {allowMentions ? L("مُفعّل", "Enabled") : L("مُعطّل", "Disabled")}
                       </span>
                       <button
@@ -599,7 +636,7 @@ export default function NewFeedSheet({
                         aria-checked={allowMentions}
                         onClick={() => setAllowMentions((v) => !v)}
                         className="relative w-[46px] h-[28px] rounded-full transition-colors duration-200 shrink-0"
-                        style={{ background: allowMentions ? "#007AFF" : isDark ? "#39393D" : "#E9E9EB" }}
+                        style={{ background: allowMentions ? accent : isDark ? "#39393D" : "#E9E9EB" }}
                       >
                         <motion.span
                           layout
@@ -682,10 +719,13 @@ export default function NewFeedSheet({
                 type="button"
                 onClick={handleCreate}
                 disabled={!canCreate}
-                className="w-full h-12 rounded-full text-[15px] font-bold text-white transition-all duration-200 active:scale-[0.98] disabled:opacity-35 disabled:cursor-not-allowed"
+                className="w-full h-12 rounded-full text-[15px] font-bold transition-all duration-200 active:scale-[0.98] disabled:opacity-30 disabled:cursor-not-allowed"
                 style={{
                   background: accent,
-                  boxShadow: canCreate ? `0 8px 24px ${accent}40` : "none",
+                  color: onAccent,
+                  boxShadow: canCreate
+                    ? isDark ? "0 8px 24px rgba(255,255,255,0.14)" : "0 8px 24px rgba(0,0,0,0.22)"
+                    : "none",
                 }}
               >
                 {L("إنشاء الفيد", "Create feed")}

@@ -18,6 +18,7 @@ import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import {
   BrandKick, BrandTelegram, BrandSteam, BrandBluesky, BrandApplePodcasts,
+  BrandYouTube, BrandTwitch, BrandTikTok,
 } from "@/components/brand-icons";
 
 interface PlatformInfo {
@@ -27,13 +28,14 @@ interface PlatformInfo {
   icon: React.ReactNode;
 }
 
-// Only platforms with a verified live API/feed path (checked from the server:
-// kick.com api/v2, public.api.bsky.app, Steam news RSS, iTunes + podcast RSS,
-// t.me/s public preview). Closed/blocked APIs (YouTube, TikTok, X, Instagram,
-// Facebook, Threads, Reddit, Spotify, SoundCloud, Rumble, Vimeo, GitHub,
-// Bilibili, VK, Twitch, Roblox) are intentionally absent — they can never
-// deliver notifications from the server.
+// Platforms with a live API/feed path. YouTube/Twitch/TikTok search activates
+// the moment their API keys are set in .env (see notification.routes.ts);
+// YouTube delivery even works keyless via channel RSS. The remaining closed
+// platforms (X, Instagram, Facebook, Threads, Reddit, …) are absent.
 const platforms: Record<string, PlatformInfo> = {
+  tiktok:    { name: "TikTok",    color: "#FE2C55", arName: "تيك توك",      icon: <BrandTikTok /> },
+  youtube:   { name: "YouTube",   color: "#FF0033", arName: "يوتيوب",       icon: <BrandYouTube /> },
+  twitch:    { name: "Twitch",    color: "#9146FF", arName: "تويتش",        icon: <BrandTwitch /> },
   kick:      { name: "Kick",       color: "#53FC18", arName: "كيك",          icon: <BrandKick /> },
   telegram:  { name: "Telegram",   color: "#229ED9", arName: "تيليجرام",     icon: <BrandTelegram /> },
   steam:     { name: "Steam",      color: "#66C0F4", arName: "ستيم",         icon: <BrandSteam /> },

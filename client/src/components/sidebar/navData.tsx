@@ -491,6 +491,9 @@ export function buildNavData(opts: BuildNavDataOpts): {
         defaultOpen: true,
         treeLines: true,
         items: [
+          { title: "TikTok",    url: `/dashboard/${guildId}/tiktok`,    icon: IconTikTok,    requiredPerm: "manage_notifications" },
+          { title: "YouTube",   url: `/dashboard/${guildId}/youtube`,   icon: IconYouTube,   requiredPerm: "manage_notifications" },
+          { title: "Twitch",    url: `/dashboard/${guildId}/twitch`,    icon: IconTwitch,    requiredPerm: "manage_notifications" },
           { title: "Kick",      url: `/dashboard/${guildId}/kick`,      icon: IconKick,      requiredPerm: "manage_notifications" },
           { title: "Telegram",  url: `/dashboard/${guildId}/telegram`,  icon: IconTelegram,  requiredPerm: "manage_notifications" },
           { title: "Steam",     url: `/dashboard/${guildId}/steam`,     icon: IconSteam,     requiredPerm: "manage_notifications" },
