@@ -14,6 +14,7 @@ export interface INewsItem {
   badge?: string;
   deliveryMode: "popup_modal" | "notification_only";
   features?: INewsFeature[];
+  gradientPreset?: string;
   ctaLabel?: string;
   ctaUrl?: string;
   secondaryCtaLabel?: string;
@@ -51,6 +52,7 @@ export const NewsItemSchema = new Schema<INewsItem>(
         text: { type: String, required: true },
       },
     ],
+    gradientPreset: { type: String, trim: true, maxlength: 30 },
     ctaLabel: { type: String, trim: true, maxlength: 100 },
     ctaUrl: { type: String, trim: true, maxlength: 1000 },
     secondaryCtaLabel: { type: String, trim: true, maxlength: 100 },

@@ -30,7 +30,6 @@ const SECTION_ICONS: Record<string, NavIcon> = {
   levels: nuc("star"),
   autorole: nuc("users"),
   "auto-systems": nuc("toggle"),
-  "customize-msg": nuc("pen"),
   tempvoice: nuc("headphones"),
   scheduler: nuc("calendar"),
   "custom-actions": nuc("button"),

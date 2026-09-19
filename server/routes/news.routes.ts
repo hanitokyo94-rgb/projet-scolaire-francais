@@ -2,9 +2,27 @@ import type { Express, Request, Response } from "express";
 import { requireAuth } from "../middleware/auth.js";
 import { requireGlobalAdmin } from "../middleware/require-admin.js";
 import { mongoNewsRepo } from "../db/mongo/repos/mongo-news.repo.js";
+import { resolveStoredImageUrls, extractR2Key } from "../lib/image-url-resolver.js";
+import { getObjectStorage } from "../lib/object-storage.js";
 import type { INewsFeature, INewsItem } from "../db/mongo/schemas/news.schema.js";
 
 export type { INewsFeature, INewsItem };
+
+/** Official gradient presets — mirrors client/src/components/notifications/NewsGradients.tsx */
+const KNOWN_GRADIENT_PRESETS = new Set([
+  "newsroom",
+  "ember",
+  "moss",
+  "ocean",
+  "citrus",
+  "midnight",
+]);
+
+function sanitizeGradientPreset(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const v = value.trim().toLowerCase();
+  return KNOWN_GRADIENT_PRESETS.has(v) ? v : undefined;
+}
 
 /**
  * Resolves a unique user identifier:
@@ -45,6 +63,36 @@ async function resolveUserIdAsync(req: any): Promise<string | null> {
 }
 
 export function registerNewsRoutes(app: Express): void {
+  // ── GET /api/media/news-image — same-origin artwork stream ────────────────
+  // Serves R2-stored banners through the app itself: no CORS, no expiring
+  // presigned links in the client, works even when outbound client networks
+  // block cloudflarestorage.com. Keys are strictly validated.
+  app.get("/api/media/news-image", async (req: Request, res: Response) => {
+    try {
+      const rawKey = String(req.query.key || "");
+      if (!rawKey) return res.status(400).json({ error: "key is required" });
+
+      // Only R2-backed banner keys are servable through this route.
+      if (!/^[\w.\-/]+$/.test(rawKey) || rawKey.includes("..")) {
+        return res.status(400).json({ error: "invalid key" });
+      }
+      const allowedPrefixes = ["banners/", "generated-images/"];
+      if (!allowedPrefixes.some((p) => rawKey.startsWith(p))) {
+        return res.status(403).json({ error: "key not allowed" });
+      }
+
+      const storage = getObjectStorage();
+      const buffer = await storage.get(rawKey);
+      const ext = rawKey.toLowerCase().endsWith(".jpg") || rawKey.toLowerCase().endsWith(".jpeg") ? "image/jpeg" : "image/png";
+      res.set("Content-Type", ext);
+      res.set("Cache-Control", "public, max-age=86400");
+      res.set("Access-Control-Allow-Origin", "*");
+      return res.send(buffer);
+    } catch (err: any) {
+      return res.status(404).json({ error: err?.message || "image not found" });
+    }
+  });
+
   // ── GET /api/news — Public / Authenticated feed for active announcements ───
   app.get("/api/news", async (req: Request, res: Response) => {
     try {
@@ -52,7 +100,7 @@ export function registerNewsRoutes(app: Express): void {
       const userId = await resolveUserIdAsync(req);
       const seenSet = userId ? await mongoNewsRepo.getUserSeenIds(userId) : new Set<string>();
 
-      const enriched = activeItems.map((item: any) => {
+      const enrichedRaw = activeItems.map((item: any) => {
         const id = item.id || item.newsId;
         return {
           ...item,
@@ -60,6 +108,9 @@ export function registerNewsRoutes(app: Express): void {
           isSeen: userId ? seenSet.has(id) : false,
         };
       });
+
+      // Re-sign R2 artwork fresh on every fetch so stored links never die.
+      const enriched = await resolveStoredImageUrls(enrichedRaw);
 
       res.json(enriched);
     } catch (err: any) {
@@ -107,7 +158,8 @@ export function registerNewsRoutes(app: Express): void {
     async (_req: Request, res: Response) => {
       try {
         const items = await mongoNewsRepo.getAllForAdmin();
-        res.json(items);
+        // Fresh presigned artwork links for admin previews as well.
+        res.json(await resolveStoredImageUrls(items));
       } catch (err: any) {
         res.status(500).json({ error: err.message || "Failed to load admin news" });
       }
@@ -140,6 +192,8 @@ export function registerNewsRoutes(app: Express): void {
         const deliveryMode =
           body.deliveryMode === "notification_only" ? "notification_only" : "popup_modal";
 
+        const gradientPreset = sanitizeGradientPreset(body.gradientPreset);
+
         const newItem = await mongoNewsRepo.create({
           title: String(body.title).trim().slice(0, 250),
           description: String(body.description || "").trim().slice(0, 4000),
@@ -147,6 +201,7 @@ export function registerNewsRoutes(app: Express): void {
           badge: body.badge ? String(body.badge).trim().slice(0, 40) : undefined,
           deliveryMode,
           features,
+          gradientPreset,
           ctaLabel: body.ctaLabel ? String(body.ctaLabel).trim().slice(0, 80) : undefined,
           ctaUrl: body.ctaUrl ? String(body.ctaUrl).trim().slice(0, 1000) : undefined,
           secondaryCtaLabel: body.secondaryCtaLabel
@@ -207,6 +262,9 @@ export function registerNewsRoutes(app: Express): void {
               icon: f.icon ? String(f.icon).slice(0, 50) : "Sparkles",
               text: String(f.text).trim().slice(0, 300),
             }));
+        }
+        if (body.gradientPreset !== undefined) {
+          updates.gradientPreset = sanitizeGradientPreset(body.gradientPreset) ?? "";
         }
         if (body.ctaLabel !== undefined) {
           updates.ctaLabel = body.ctaLabel ? String(body.ctaLabel).trim().slice(0, 80) : "";

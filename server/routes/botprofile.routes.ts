@@ -35,7 +35,7 @@ export function registerBotProfileRoutes(app: Express): void {
   app.post("/api/botprofile/:guildId", requireAuth, requireGuildAccess, requireDashboardPermission("manage_botprofile"), async (req, res) => {
     try {
       const { guildId } = req.params;
-      const { name, avatar, banner } = req.body;
+      const { name, avatar, banner, tagline, description } = req.body;
 
       // Phase 4: gate bot customization on the plan's botCustomization entitlement (dark-launched).
       // Admin premium-gates override (page/feature freed) beats the plan entitlement.
@@ -51,10 +51,16 @@ export function registerBotProfileRoutes(app: Express): void {
 
       const profiles = await loadBotProfiles();
       const existing = profiles[guildId] || {};
+      // "" clears the stored image, a truthy value sets it,
+      // null/undefined leaves the stored value untouched.
+      const resolveImg = (incoming: any, stored: string | null) =>
+        incoming === "" ? null : incoming || stored || null;
       profiles[guildId] = {
         name: name || "Drox",
-        avatar: avatar || existing.avatar || null,
-        banner: banner || existing.banner || null,
+        avatar: resolveImg(avatar, existing.avatar),
+        banner: resolveImg(banner, existing.banner),
+        tagline: typeof tagline === "string" ? tagline : existing.tagline || "",
+        description: typeof description === "string" ? description : existing.description || "",
         savedAt: new Date().toISOString(),
       };
       await saveBotProfiles(profiles);
@@ -74,6 +80,12 @@ export function registerBotProfileRoutes(app: Express): void {
         try { await updateBotGuildAvatar(guildId, avatar); }
         catch { errors.push("avatar"); }
       }
+      // Banner + tagline + description are PER-GUILD only (stored under
+      // profiles[guildId] above): they behave exactly like the per-server
+      // nickname/avatar — editing them in one guild never affects any other
+      // guild. We intentionally do NOT push the banner to Discord's global
+      // user profile (PATCH /users/@me), because that would change the
+      // banner for every server the bot is in.
       res.json({ success: true, errors });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });

@@ -2,7 +2,7 @@ import React from "react";
 import {
   Sparkles, Bot, Settings, Coins, Brain, BarChart3, Star, Lock, CreditCard,
   BadgeCheck, Settings2, ShieldCheck, Gift, Ticket, ClipboardList, UserCheck,
-  Trophy, Workflow, PenLine, Mic, Timer, MousePointerClick, Radio, Key,
+  Trophy, Workflow, Mic, Timer, MousePointerClick, Radio, Key,
   ScrollText, RotateCcw, Crown, HelpCircle, Shield, FileText,
 } from "@/components/ui/glass-icons";
 
@@ -142,7 +142,6 @@ export const NAV: DocCategory[] = [
       { id: "autorole", title: "الرتب التلقائية", icon: UserCheck },
       { id: "levels", title: "نظام المستويات", icon: Trophy },
       { id: "autosystems", title: "الأنظمة التلقائية", icon: Workflow },
-      { id: "customize-msg", title: "تخصيص الرسائل", icon: PenLine },
       { id: "tempvoice", title: "الرومات الصوتية المؤقتة", icon: Mic },
       { id: "scheduler", title: "جدولة المهام", icon: Timer },
       { id: "custom-actions", title: "الإجراءات المخصصة", icon: MousePointerClick },

@@ -5,7 +5,7 @@ import { useLocation, useParams } from "wouter";
 import OverviewServer from "../overviewserver";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { Circle, ArrowRight, ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
-import { CheckCircle, Shield, Sparkles, Trophy, Users } from "@/components/ui/glass-icons";
+import { CheckCircle, Shield, Sparkles, Trophy } from "@/components/ui/glass-icons";
 import { useDragScroll } from "@/hooks/use-drag-scroll";
 
 interface OverviewProps {
@@ -32,7 +32,10 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
         // Legacy/ corrupt values may parse to a non-array — shape-check before
         // storing or `.includes()` below throws on every overview render.
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) setCompletedSteps(parsed);
+        if (Array.isArray(parsed)) {
+          // "verify" belonged to the removed Customize System Messages page.
+          setCompletedSteps(parsed.filter((id) => id !== "verify"));
+        }
       }
     } catch (err) {
       console.error(err);
@@ -233,12 +236,12 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
             {/* Progress bar info */}
             <div className="flex flex-col items-end gap-1.5 w-full md:w-auto">
               <span className="text-xs font-bold text-orange-400">
-                {completedSteps.length} / 4 {lang === "ar" ? "خطوات مكتملة" : "steps completed"} ({Math.round((completedSteps.length / 4) * 100)}%)
+                {completedSteps.length} / 3 {lang === "ar" ? "خطوات مكتملة" : "steps completed"} ({Math.round((completedSteps.length / 3) * 100)}%)
               </span>
               <div className="w-full md:w-48 h-2 rounded-full bg-white/10 overflow-hidden">
                 <div
                   className="h-full bg-orange-600 rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(232,56,13,0.4)]"
-                  style={{ width: `${(completedSteps.length / 4) * 100}%` }}
+                  style={{ width: `${(completedSteps.length / 3) * 100}%` }}
                 />
               </div>
             </div>
@@ -254,15 +257,6 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
                 descEn: "Configure log channels for message edits/deletions, member joins etc.",
                 url: `/dashboard/${guildId}/server-logs`,
                 icon: Shield
-              },
-              {
-                id: "verify",
-                titleAr: "لوحة التفعيل والتحقق (Verification Panel)",
-                titleEn: "Verification Setup",
-                descAr: "إنشاء إمبيد التحقق الذاتي لحماية السيرفر وإعطاء رتبة للعضو المفعل.",
-                descEn: "Create self-verification embed, customized button, and select roles.",
-                url: `/dashboard/${guildId}/customize-msg`,
-                icon: Users
               },
               {
                 id: "welcome",

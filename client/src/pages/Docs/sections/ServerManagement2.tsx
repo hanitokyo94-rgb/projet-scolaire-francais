@@ -3,7 +3,7 @@ import {
   Steps, ProBadge,
 } from "../components/UI";
 import {
-  Workflow, PenLine, Mic, Timer, MousePointerClick, Radio, Key, ScrollText,
+  Workflow, Mic, Timer, MousePointerClick, Radio, Key, ScrollText,
   RotateCcw, Crown, Sparkles, Brain, Video, MusicIcon, UserCog, History,
   Database, Volume2, CalendarCheck, Play, Search,
 } from "@/components/ui/glass-icons";
@@ -36,48 +36,6 @@ export const AutoSystemsContent = () => (
     <InfoBox type="tip">
       ابدأ بأتمتة واحدة صغيرة واختبارها أسبوعاً كاملاً قبل إضافة التالية —
       الأتمتة المتراكمة بلا مراقبة تصبح مصدر مفاجآت بدل راحة.
-    </InfoBox>
-  </div>
-);
-
-/* ── تخصيص الرسائل ──────────────────────────────────────────────── */
-
-export const CustomizeMsgContent = () => (
-  <div>
-    <Lead>
-      حوّل صوت البوت لهوية سيرفرك: عدّل نصوص وردود Drox في كل الأنظمة —
-      التذاكر، الترحيب، الحماية، والوكيل — بلغة ومزاج مجتمعك أنت.
-    </Lead>
-    <Para>
-      كل رسالة يرسلها البوت قابلة للتخصيص: نص الترحيب، رسالة فتح التذكرة،
-      تحذير الحماية، رد نفاد الرصيد، وحتى ردود الخطأ. اكتبها بلهجة مجتمعك —
-      رسمية، عامية، ساخرة، أو هادئة — وسيلتزم البوت بها في كل تفاعل.
-    </Para>
-
-    <SectionTitle>كيف يعمل؟</SectionTitle>
-    <Para>
-      الصفحة تعرض رسائل كل نظام في مجموعات، مع القيمة الافتراضية بجانب
-      القيمة المخصصة إن وجدت. عدّل ما تريد واحفظ — يسري فوراً على الرسائل
-      الجديدة. المتغيرات المدعومة (اسم العضو، السيرفر، التاريخ...) تظهر
-      بجانب كل رسالة لتدرجها بنقرة.
-    </Para>
-    <GridCards
-      items={[
-        {
-          icon: PenLine,
-          title: "قوالب جاهزة",
-          desc: "ابدأ من قالب معدّ لمجتمعات عربية ثم عدّله — لا تبدأ من صفحة بيضاء أبداً.",
-        },
-        {
-          icon: Sparkles,
-          title: "عودة للافتراضي",
-          desc: "زر واحد يعيد أي رسالة لنصها الأصلي إذا جربت ولاعجبك النتيجة.",
-        },
-      ]}
-    />
-    <InfoBox type="info">
-      تخصيص الرسائل لا يستهلك رصيد الذكاء الاصطناعي إطلاقاً — هو ميزة نصية
-      مجانية في كل الباقات.
     </InfoBox>
   </div>
 );

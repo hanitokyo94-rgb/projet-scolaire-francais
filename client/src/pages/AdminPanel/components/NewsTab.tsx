@@ -28,6 +28,10 @@ import {
   type NewsFeature,
 } from "@/components/notifications/AnnouncementModal";
 import { renderInlineMarkdown } from "@/components/notifications/NewsMarkdown";
+import {
+  NEWS_GRADIENT_PRESETS,
+  newsGradientCss,
+} from "@/components/notifications/NewsGradients";
 import { BannerStudioModal } from "./BannerStudioModal";
 import { AdminBanner } from "@/components/ui/AdminBanner";
 import { Eye, Plus, Trash2 as TrashIcon, Sparkles as SparklesIcon, Wand2, Newspaper } from "lucide-react";
@@ -43,6 +47,7 @@ interface NewsItem {
   badge?: string;
   deliveryMode: "popup_modal" | "notification_only";
   features?: NewsFeature[];
+  gradientPreset?: string;
   ctaLabel?: string;
   ctaUrl?: string;
   secondaryCtaLabel?: string;
@@ -201,6 +206,7 @@ function NewsSection() {
     imageUrl: "",
     badge: "ميزة جديدة",
     deliveryMode: "popup_modal",
+    gradientPreset: "newsroom",
     features: [
       { id: "f_1", icon: "Sparkles", text: "تجربة مستخدم محسّنة بالكامل" },
       { id: "f_2", icon: "Zap", text: "سرعة وأداء فائق في المعالجة" },
@@ -287,6 +293,7 @@ function NewsSection() {
       ...item,
       active: item.active !== false,
       deliveryMode: item.deliveryMode || "popup_modal",
+      gradientPreset: item.gradientPreset || "newsroom",
       badge: item.badge || "",
       features: Array.isArray(item.features) ? item.features : [],
       expiresAt: toLocalInput(item.expiresAt),
@@ -497,6 +504,38 @@ function NewsSection() {
                     placeholder="مثال: مرحباً بك في تجربة Dorx الجديدة"
                     maxLength={120}
                   />
+                </div>
+              </div>
+
+              {/* Gradient Preset Picker — official shadergradient-style backdrops */}
+              <div className="space-y-2">
+                <FieldLabel>قالب خلفية الغلاف (Gradient Preset)</FieldLabel>
+                <p className="text-[11px] text-[var(--ap-muted)] -mt-1">
+                  يُستخدم تلقائياً كغلاف شفقي حي في المودال وغلاف mesh متدرج في لوحة الإشعارات — ما لم ترفع صورة غلاف مخصصة.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {Object.values(NEWS_GRADIENT_PRESETS).map((p) => {
+                    const selected = (draft.gradientPreset || "newsroom") === p.key;
+                    return (
+                      <button
+                        key={p.key}
+                        type="button"
+                        onClick={() => setDraft((d) => ({ ...d, gradientPreset: p.key }))}
+                        title={p.hintAr}
+                        className={`group flex items-center gap-2 rounded-full ps-1.5 pe-3 py-1.5 border text-xs font-bold transition-all cursor-pointer ${
+                          selected
+                            ? "border-blue-500/60 bg-blue-500/10 text-blue-300 shadow-sm"
+                            : "border-[var(--ap-border)] bg-[var(--ap-active-bg)] text-[var(--ap-text)] hover:border-[var(--ap-active-border)]"
+                        }`}
+                      >
+                        <span
+                          className="w-6 h-6 rounded-full ring-2 ring-black/20 shadow-sm shrink-0"
+                          style={{ background: newsGradientCss(p) }}
+                        />
+                        <span>{p.labelAr}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

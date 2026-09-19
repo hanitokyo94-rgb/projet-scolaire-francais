@@ -94,47 +94,57 @@ export async function setSession(token: string, record: SessionRecord): Promise<
 }
 
 export async function getSession(token: string): Promise<SessionRecord | undefined> {
-  try {
-    const db = getDb();
-    
-    // Join sessions and users table to get the user's discordId directly
-    const rows = await db
-      .select({
-        sessionId: sessions.id,
-        expiresAt: sessions.expiresAt,
-        accessToken: sessions.accessToken,
-        discordId: users.discordId,
-      })
-      .from(sessions)
-      .innerJoin(users, eq(sessions.userId, users.id))
-      .where(eq(sessions.id, token))
-      .limit(1);
+  // Auth is on the hot path for every dashboard request. Under Postgres
+  // connection contention (small max_connections shared across processes /
+  // deployments) single-shot lookups intermittently fail and would log users
+  // out. Retry once after a short delay before falling back to memory.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const db = getDb();
 
-    const session = rows[0];
-    if (!session) return fallbackGet(token);
-    
-    // Safety check for expired sessions
-    if (session.expiresAt && new Date(session.expiresAt) <= new Date()) {
-      await db.delete(sessions).where(eq(sessions.id, token)).catch(() => {});
-      return fallbackGet(token);
+      // Join sessions and users table to get the user's discordId directly
+      const rows = await db
+        .select({
+          sessionId: sessions.id,
+          expiresAt: sessions.expiresAt,
+          accessToken: sessions.accessToken,
+          discordId: users.discordId,
+        })
+        .from(sessions)
+        .innerJoin(users, eq(sessions.userId, users.id))
+        .where(eq(sessions.id, token))
+        .limit(1);
+
+      const session = rows[0];
+      if (!session) return fallbackGet(token);
+
+      // Safety check for expired sessions
+      if (session.expiresAt && new Date(session.expiresAt) <= new Date()) {
+        await db.delete(sessions).where(eq(sessions.id, token)).catch(() => {});
+        return fallbackGet(token);
+      }
+
+      // Sliding expiration: refresh TTL on access.
+      const newExpiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
+      await db
+        .update(sessions)
+        .set({ expiresAt: newExpiresAt } as any)
+        .where(eq(sessions.id, token))
+        .catch(() => {});
+
+      dbOk = true;
+      return {
+        discordId: session.discordId,
+        accessToken: session.accessToken || undefined,
+      };
+    } catch (err: any) {
+      dbOk = false;
+      log.warn({ err: err?.message, attempt }, "session_store_postgres_failover_memory");
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        continue;
+      }
     }
-    
-    // Sliding expiration: refresh TTL on access.
-    const newExpiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
-    await db
-      .update(sessions)
-      .set({ expiresAt: newExpiresAt } as any)
-      .where(eq(sessions.id, token))
-      .catch(() => {});
-    
-    dbOk = true;
-    return {
-      discordId: session.discordId,
-      accessToken: session.accessToken || undefined,
-    };
-  } catch (err: any) {
-    dbOk = false;
-    log.warn({ err: err?.message }, "session_store_postgres_failover_memory");
   }
   return fallbackGet(token);
 }

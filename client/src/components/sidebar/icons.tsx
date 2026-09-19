@@ -710,18 +710,6 @@ export const IconAutoSystems = ({ active }: { active?: boolean }) => (
     />{" "}
   </svg>
 );
-export const IconCustomizeMsg = ({ active }: { active?: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
-    {" "}
-    <path
-      d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
-      stroke={active ? ORANGE : "currentColor"}
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />{" "}
-  </svg>
-);
 export const IconApplications = ({ active }: { active?: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" className="w-[18px] h-[18px]">
     {" "}

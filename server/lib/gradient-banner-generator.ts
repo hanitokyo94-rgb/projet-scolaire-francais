@@ -279,12 +279,10 @@ export async function generateGradientBannerSvg(opts: BannerOptions): Promise<{ 
     try {
       const storage = getObjectStorage();
       await storage.put(key, pngBuffer, "image/png");
-      let imageUrl = "";
-      if (process.env.S3_PUBLIC_URL) {
-        imageUrl = `${process.env.S3_PUBLIC_URL.replace(/\/$/, "")}/${key}`;
-      } else {
-        imageUrl = await storage.presignGet(key, 604800); // 7 days max safe expiry
-      }
+      // Durable canonical URL (never store expiring presigned links in DB).
+      // Display links are re-signed fresh at read time (image-url-resolver).
+      const { canonicalObjectUrl } = await import("./image-url-resolver.js");
+      const imageUrl = canonicalObjectUrl(key);
       console.log("[GradientBanner] Successfully uploaded high-res PNG to Cloudflare R2:", imageUrl);
       return { imageUrl, fileName };
     } catch (err: any) {

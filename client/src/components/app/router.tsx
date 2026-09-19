@@ -27,7 +27,6 @@ const AdkarPage = lazy(() => import("@/pages/Adkar"));
 const QuranPage = lazy(() => import("@/pages/Quran"));
 const CustomActionsPage = lazy(() => import("@/pages/custom-actions"));
 const AutoSystemsPage = lazy(() => import("@/pages/AutoSystems"));
-const CustomizeMsgPage = lazy(() => import("@/pages/CustomizeMsg"));
 const ApplicationsPage = lazy(() => import("@/pages/Applications"));
 const SuggestionsSettingsPage = lazy(() => import("@/pages/SuggestionsSettings"));
 const GiveawaysPage = lazy(() => import("@/pages/Giveaways"));
@@ -167,10 +166,6 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/auto-systems">
           {" "}
           <GuildProtectedRoute component={AutoSystemsPage} />{" "}
-        </Route>{" "}
-        <Route path="/dashboard/:guildId/customize-msg">
-          {" "}
-          <GuildProtectedRoute component={CustomizeMsgPage} />{" "}
         </Route>{" "}
         <Route path="/dashboard/:guildId/botprofile">
           {" "}

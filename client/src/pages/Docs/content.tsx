@@ -25,7 +25,6 @@ import {
 } from "./sections/ServerManagement";
 import {
   AutoSystemsContent,
-  CustomizeMsgContent,
   TempVoiceContent,
   SchedulerContent,
   CustomActionsContent,
@@ -64,7 +63,6 @@ export const CONTENT: Record<string, JSX.Element> = {
   autorole: <AutoroleContent />,
   levels: <LevelsContent />,
   autosystems: <AutoSystemsContent />,
-  "customize-msg": <CustomizeMsgContent />,
   tempvoice: <TempVoiceContent />,
   scheduler: <SchedulerContent />,
   "custom-actions": <CustomActionsContent />,

@@ -262,7 +262,6 @@ const IconPermissions = nuc("tasks");           // Permissions
 const IconLogs = nuc("file");                   // Dashboard Logs (guild audit) / Admin Audit Logs
 const IconServerLogs = nuc("files");            // Server Logs
 const IconAutoSystems = nuc("toggle");          // Auto Systems
-const IconCustomizeMsg = nuc("pen");            // Customize Messages
 const IconAppPanels = nuc("rect-layout-grid");  // Applications Panels
 const IconAppSubmissions = nuc("inbox");        // Applications Submissions
 const IconAppAnalytics = nuc("square-chart-line"); // Applications Analytics
@@ -392,7 +391,6 @@ export function buildNavData(opts: BuildNavDataOpts): {
           },
           { title: lang === "ar" ? "الرتب التلقائية" : "Auto Role",          url: `/dashboard/${guildId}/autorole`,         icon: IconAutoRole, requiredPerm: "manage_autorole" },
           { title: lang === "ar" ? "الأنظمة التلقائية" : "Auto Systems",    url: `/dashboard/${guildId}/auto-systems`,     icon: IconAutoSystems,   requiredPerm: "manage_auto_systems" },
-          { title: lang === "ar" ? "تخصيص الرسائل" : "Customize Messages", url: `/dashboard/${guildId}/customize-msg`,    icon: IconCustomizeMsg,  requiredPerm: "manage_custom_messages" },
           // Suggestions system — rooted section (الإحصائيات + الإعدادات) with
           // the "New" glass badge; route is /suggestion (renamed from /settings).
           {

@@ -1,5 +1,7 @@
 import React from "react";
 
+export type NewsTone = "dark" | "light";
+
 /**
  * Strips markdown tokens to produce a clean plain-text string (for snippets / alt text).
  */
@@ -24,12 +26,26 @@ export function stripMarkdown(text?: string): string {
  * - `inline code`
  * - [links](url)
  */
-export function renderInlineMarkdown(text: string): React.ReactNode[] {
+export function renderInlineMarkdown(
+  text: string,
+  tone: NewsTone = "dark"
+): React.ReactNode[] {
   if (!text) return [];
 
   // Match: [link](url) | **bold** | *italic* | `code`
   const tokenRegex = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
   const parts = text.split(tokenRegex);
+
+  const strongCls = tone === "dark" ? "text-white" : "text-zinc-900";
+  const emCls = tone === "dark" ? "text-zinc-200" : "text-zinc-600";
+  const codeCls =
+    tone === "dark"
+      ? "bg-white/10 text-blue-300 border border-white/10"
+      : "bg-zinc-900/[0.055] text-blue-700 border border-zinc-900/[0.08]";
+  const linkCls =
+    tone === "dark"
+      ? "text-blue-400 hover:text-blue-300"
+      : "text-blue-600 hover:text-blue-700";
 
   return parts.map((part, index) => {
     if (!part) return null;
@@ -44,7 +60,7 @@ export function renderInlineMarkdown(text: string): React.ReactNode[] {
             href={match[2]}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-400 hover:text-blue-300 underline underline-offset-2 transition-colors inline-flex items-center gap-0.5 font-medium"
+            className={`${linkCls} underline underline-offset-2 transition-colors inline-flex items-center gap-0.5 font-medium`}
           >
             {match[1]}
           </a>
@@ -55,7 +71,7 @@ export function renderInlineMarkdown(text: string): React.ReactNode[] {
     // Bold: **text**
     if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
       return (
-        <strong key={index} className="font-bold text-white">
+        <strong key={index} className={`font-bold ${strongCls}`}>
           {part.slice(2, -2)}
         </strong>
       );
@@ -64,7 +80,7 @@ export function renderInlineMarkdown(text: string): React.ReactNode[] {
     // Italic: *text*
     if (part.startsWith("*") && part.endsWith("*") && part.length >= 2) {
       return (
-        <em key={index} className="italic text-zinc-200">
+        <em key={index} className={`italic ${emCls}`}>
           {part.slice(1, -1)}
         </em>
       );
@@ -75,7 +91,7 @@ export function renderInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <code
           key={index}
-          className="px-1.5 py-0.5 rounded-md bg-white/10 text-blue-300 font-mono text-xs border border-white/10"
+          className={`px-1.5 py-0.5 rounded-md font-mono text-xs ${codeCls}`}
         >
           {part.slice(1, -1)}
         </code>
@@ -93,11 +109,25 @@ export function renderInlineMarkdown(text: string): React.ReactNode[] {
 export function NewsMarkdown({
   content,
   className = "",
+  tone = "dark",
 }: {
   content?: string;
   className?: string;
+  tone?: NewsTone;
 }) {
   if (!content) return null;
+
+  const boxCls =
+    tone === "dark"
+      ? "bg-white/[0.02] border border-white/5"
+      : "bg-zinc-900/[0.025] border border-zinc-900/[0.06]";
+  const bodyCls = tone === "dark" ? "text-zinc-200" : "text-zinc-700";
+  const bodySoftCls = tone === "dark" ? "text-zinc-300" : "text-zinc-600";
+  const headingCls = tone === "dark" ? "text-white" : "text-zinc-900";
+  const numChipCls =
+    tone === "dark"
+      ? "bg-blue-500/20 border border-blue-400/30 text-blue-300"
+      : "bg-blue-500/10 border border-blue-500/25 text-blue-700";
 
   // Split content into paragraph/block chunks by double newlines
   const blocks = content.split(/\n{2,}/);
@@ -113,14 +143,14 @@ export function NewsMarkdown({
         // Check if this block is a bullet list
         if (lines.every((l) => /^[-*•]\s+/.test(l))) {
           return (
-            <div key={blockIdx} className="space-y-2 my-2.5 p-3 rounded-2xl bg-white/[0.02] border border-white/5">
+            <div key={blockIdx} className={`space-y-2 my-2.5 p-3 rounded-2xl ${boxCls}`}>
               {lines.map((line, lineIdx) => {
                 const textWithoutBullet = line.replace(/^[-*•]\s+/, "");
                 return (
                   <div key={lineIdx} className="flex items-start gap-3">
                     <span className="w-2 h-2 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-400 mt-2 shrink-0 shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
-                    <div className="text-sm text-zinc-200 leading-relaxed flex-1">
-                      {renderInlineMarkdown(textWithoutBullet)}
+                    <div className={`text-sm ${bodyCls} leading-relaxed flex-1`}>
+                      {renderInlineMarkdown(textWithoutBullet, tone)}
                     </div>
                   </div>
                 );
@@ -132,18 +162,18 @@ export function NewsMarkdown({
         // Check if this block is a numbered list
         if (lines.every((l) => /^\d+[.)]\s+/.test(l))) {
           return (
-            <div key={blockIdx} className="space-y-2 my-2.5 p-3 rounded-2xl bg-white/[0.02] border border-white/5">
+            <div key={blockIdx} className={`space-y-2 my-2.5 p-3 rounded-2xl ${boxCls}`}>
               {lines.map((line, lineIdx) => {
                 const match = line.match(/^(\d+)[.)]\s+(.*)$/);
                 const num = match ? match[1] : String(lineIdx + 1);
                 const text = match ? match[2] : line;
                 return (
                   <div key={lineIdx} className="flex items-start gap-3">
-                    <span className="w-5 h-5 rounded-lg bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className={`w-5 h-5 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${numChipCls}`}>
                       {num}
                     </span>
-                    <div className="text-sm text-zinc-200 leading-relaxed flex-1">
-                      {renderInlineMarkdown(text)}
+                    <div className={`text-sm ${bodyCls} leading-relaxed flex-1`}>
+                      {renderInlineMarkdown(text, tone)}
                     </div>
                   </div>
                 );
@@ -157,22 +187,22 @@ export function NewsMarkdown({
           const line = lines[0];
           if (line.startsWith("### ")) {
             return (
-              <h5 key={blockIdx} className="text-sm font-bold text-white tracking-tight mt-3">
-                {renderInlineMarkdown(line.replace(/^###\s+/, ""))}
+              <h5 key={blockIdx} className={`text-sm font-bold ${headingCls} tracking-tight mt-3`}>
+                {renderInlineMarkdown(line.replace(/^###\s+/, ""), tone)}
               </h5>
             );
           }
           if (line.startsWith("## ")) {
             return (
-              <h4 key={blockIdx} className="text-base font-bold text-white tracking-tight mt-4">
-                {renderInlineMarkdown(line.replace(/^##\s+/, ""))}
+              <h4 key={blockIdx} className={`text-base font-bold ${headingCls} tracking-tight mt-4`}>
+                {renderInlineMarkdown(line.replace(/^##\s+/, ""), tone)}
               </h4>
             );
           }
           if (line.startsWith("# ")) {
             return (
-              <h3 key={blockIdx} className="text-lg font-black text-white tracking-tight mt-4">
-                {renderInlineMarkdown(line.replace(/^#\s+/, ""))}
+              <h3 key={blockIdx} className={`text-lg font-black ${headingCls} tracking-tight mt-4`}>
+                {renderInlineMarkdown(line.replace(/^#\s+/, ""), tone)}
               </h3>
             );
           }
@@ -186,15 +216,15 @@ export function NewsMarkdown({
                 return (
                   <div key={lineIdx} className="flex items-start gap-2.5 ps-1 my-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 shrink-0 shadow-[0_0_6px_rgba(96,165,250,0.6)]" />
-                    <div className="text-sm text-zinc-300 leading-relaxed flex-1">
-                      {renderInlineMarkdown(line.replace(/^[-*•]\s+/, ""))}
+                    <div className={`text-sm ${bodySoftCls} leading-relaxed flex-1`}>
+                      {renderInlineMarkdown(line.replace(/^[-*•]\s+/, ""), tone)}
                     </div>
                   </div>
                 );
               }
               return (
-                <p key={lineIdx} className="text-sm text-zinc-300 leading-relaxed">
-                  {renderInlineMarkdown(line)}
+                <p key={lineIdx} className={`text-sm ${bodySoftCls} leading-relaxed`}>
+                  {renderInlineMarkdown(line, tone)}
                 </p>
               );
             })}

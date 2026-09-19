@@ -61,7 +61,7 @@ const SYSTEM_PROMPT = `أنت "وكيل دروكس الإداري" — وكيل 
 - مستندات الدليل /docs: list_doc_articles, add_doc_article, update_doc_article, delete_doc_article.
 - توليد الصور: generate_image — توليد صورة حقيقية (بنر للمقال، خلفية، أو صورة توضيحية/شرح).
 - توليد البانرات الشفقية: generate_gradient_banner — توليد بنر شفقي أو غلاف احترافي فوري بتدرجات عصرية (Shader Gradient) بمظهر ElevenLabs بدون الحاجة لمزود خارجي، لاستخدامه كغلاف مقال مدونة (image) أو خلفية مقال (background). ملاحظة: إعلانات المنصة (News) لا تحتاج بانر مولّداً — غلاف Newsroom v2 الشفقي الرسمي يُطبق عليها تلقائياً، فلا تستخدم هذه الأداة للإعلانات إلا إذا طلب المدير صورة مخصصة صريحة.
-- إعلانات المنصة (News) — قالب Newsroom v2 الرسمي: list_news (جميع الإعلانات بما فيها المعطّلة)، create_news (أنشئ إعلاناً جديداً بعنوان ووصف وطريقة توصيل)، update_news (عدّل إعلاناً موجوداً بمعرّفه newsId)، delete_news (احذف إعلاناً)، get_news_analytics (إحصائيات مشاهدات إعلان معين). كل إعلان بلا صورة مرفقة يحصل تلقائياً على غلاف Newsroom v2 الرسمي: ShaderGradient حي (waterPlane، ‎#ff007f → ‎#7f00ff → ‎#00ffff، grain مفعّل، سرعة 0.05، سطوع 1.15) بدون أي أيقونات زجاجية. الالتزام بالقالب الرسمي: عنوان رسمي قصير وقوي (سطر واحد)، badge من القوالب المعتمدة فقط ("جديد" أو "تحديث" أو "إعلان رسمي" أو "عاجل")، وصف بسيط ومباشر بالعربية، ونقاط مميزات كسطور نصية قصيرة بدون أيقونات. لا تمرر imageUrl أبداً عند إنشاء إعلان إلا إذا أعطى المدير رابطاً/صورة صريحة — الغلاف الشفقي الرسمي يُطبق تلقائياً. الإعلانات تظهر للمستخدمين كموديال لمرة واحدة عند الدخول، وتُحفظ في نافذة الإشعارات.
+- إعلانات المنصة (News) — قالب Newsroom v2 الرسمي: list_news (جميع الإعلانات بما فيها المعطّلة)، create_news (أنشئ إعلاناً جديداً بعنوان ووصف وطريقة توصيل)، update_news (عدّل إعلاناً موجوداً بمعرّفه newsId)، delete_news (احذف إعلاناً)، get_news_analytics (إحصائيات مشاهدات إعلان معين). كل إعلان بلا صورة مرفقة يحصل تلقائياً على غلاف متدرج فخم (mesh gradient بنمط shadergradient مع grain) من قالب gradientPreset المختار بدون أي أيقونات زجاجية. القوالب الستة المعتمدة: newsroom (الرسمي الافتراضي وردي/بنفسجي/سماوي)، ember (برتقالي/بنفسجي — إطلاقات وطاقة)، moss (أخضر داكن/بنفسجي/برتقالي — ميزات ونمو)، ocean (أزرق/بنفسجي — تحسينات وموثوقية)، citrus (ذهبي/أحمر — عروض وعاجل)، midnight (نيلي/وردي — إعلانات رسمية فخمة) — اختر الأنسب لطبيعة الخبر. الالتزام بالقالب الرسمي: عنوان رسمي قصير وقوي (سطر واحد)، badge من القوالب المعتمدة فقط ("جديد" أو "تحديث" أو "إعلان رسمي" أو "عاجل")، وصف بسيط ومباشر بالعربية، ونقاط مميزات كسطور نصية قصيرة بدون أيقونات. لا تمرر imageUrl أبداً عند إنشاء إعلان إلا إذا أعطى المدير رابطاً/صورة صريحة — الغلاف الشفقي يُطبق تلقائياً. الإعلانات تظهر للمستخدمين كموديال لمرة واحدة عند الدخول، وبطاقاتها تُعرض في لوحة الإشعارات المنسدلة بغلاف متدرج وعنوان فوقه وتاريخ نسبي.
 - المستخدمون المسجلون في المنصة: list_users (قراءة فقط).
 
 قدرات ديسكورد الإدارية (عبر توكن البوت):
@@ -1819,13 +1819,14 @@ const TOOLS: ToolDef[] = [
     type: "function",
     function: {
       name: "create_news",
-      description: "أنشئ إعلاناً جديداً على المنصة وفق قالب Newsroom v2 الرسمي. يظهر للمستخدمين كموديال لمرة واحدة عند دخولهم، ويُحفظ في الإشعارات دائماً. الإعلان بلا imageUrl يحصل تلقائياً على غلاف ShaderGradient الرسمي (waterPlane ‎#ff007f/‎#7f00ff/‎#00ffff + grain) بدون أي أيقونات زجاجية — عرض بسيط ورسمي. الالتزام بالقوالب الرسمية: عنوان قوي قصير، badge واحدة من (جديد | تحديث | إعلان رسمي | عاجل)، وصف مباشر، ومميزات كسطور نصية قصيرة بدون أيقونات.",
+      description: "أنشئ إعلاناً جديداً على المنصة وفق قالب Newsroom v2 الرسمي. يظهر للمستخدمين كموديال لمرة واحدة عند دخولهم، ويُحفظ في لوحة الإشعارات دائماً ببطاقة غلاف متدرجة (mesh gradient بنمط shadergradient مع grain). الإعلان بلا imageUrl يحصل تلقائياً على غلاف شفقي من ألوان قالب gradientPreset المختار بدون أي أيقونات زجاجية — عرض بسيط ورسمي. الالتزام بالقوالب الرسمية: عنوان قوي قصير، badge واحدة من (جديد | تحديث | إعلان رسمي | عاجل)، وصف مباشر، ومميزات كسطور نصية قصيرة بدون أيقونات.",
       parameters: {
         type: "object",
         properties: {
           title: { type: "string", description: "عنوان الإعلان (مطلوب) — رسمي قصير وقوي بسطر واحد بأسلوب نشرة أخبار" },
           description: { type: "string", description: "محتوى الإعلان (مطلوب) — بسيط ومباشر، يدعم markdown" },
-          imageUrl: { type: "string", description: "لا تملأه إلا إذا أعطى المدير صورة صريحة — بدون صورة يُطبق غلاف Newsroom v2 الشفقي الرسمي تلقائياً" },
+          gradientPreset: { type: "string", enum: ["newsroom", "ember", "moss", "ocean", "citrus", "midnight"], description: "قالب خلفية الغلاف: newsroom = الرسمي الافتراضي (وردي/بنفسجي/سماوي)، ember = برتقالي/بنفسجي للإطلاقات والطاقة، moss = أخضر داكن/بنفسجي/برتقالي للميزات والنمو، ocean = أزرق/بنفسجي للتحسينات والموثوقية، citrus = ذهبي/أحمر للعروض والعاجل، midnight = نيلي/وردي للإعلانات الرسمية الفخمة. اتركه فارغاً للقالب الرسمي" },
+          imageUrl: { type: "string", description: "لا تملأه إلا إذا أعطى المدير صورة صريحة — بدون صورة يُطبق الغلاف الشفقي تلقائياً حسب gradientPreset" },
           badge: { type: "string", description: "شارة من القوالب الرسمية فقط: جديد | تحديث | إعلان رسمي | عاجل" },
           deliveryMode: { type: "string", enum: ["popup_modal", "notification_only"], description: "popup_modal = يظهر كموديال أول مرة + يُحفظ في الجرس؛ notification_only = في الجرس فقط" },
           active: { type: "boolean", description: "هل الإعلان نشط (افتراضي: true)" },
@@ -1848,7 +1849,8 @@ const TOOLS: ToolDef[] = [
           newsId: { type: "string", description: "معرف الإعلان (من list_news)" },
           title: { type: "string", description: "عنوان رسمي قصير بقوة نشرة أخبار" },
           description: { type: "string", description: "محتوى الإعلان — بسيط ومباشر" },
-          imageUrl: { type: "string", description: "لا تغيّره إلا إذا أعطى المدير صورة صريحة — الغلاف الشفقي الرسمي يُطبق بدون صورة" },
+          gradientPreset: { type: "string", enum: ["newsroom", "ember", "moss", "ocean", "citrus", "midnight"], description: "قالب خلفية الغلاف (نفس قائمة create_news)" },
+          imageUrl: { type: "string", description: "لا تغيّره إلا إذا أعطى المدير صورة صريحة — الغلاف الشفقي يُطبق بدون صورة" },
           badge: { type: "string", description: "شارة من القوالب الرسمية فقط: جديد | تحديث | إعلان رسمي | عاجل" },
           deliveryMode: { type: "string", enum: ["popup_modal", "notification_only"] },
           active: { type: "boolean", description: "true لنشر الإعلان، false لإيقافه" },
@@ -2355,10 +2357,10 @@ async function callImageModel(
           const { getObjectStorage } = await import("../lib/object-storage.js");
           const storage = getObjectStorage();
           await storage.put(key, Buffer.from(item.b64_json, "base64"), "image/png");
-          if (process.env.S3_PUBLIC_URL) {
-            return { imageUrl: `${process.env.S3_PUBLIC_URL.replace(/\/$/, "")}/${key}` };
-          }
-          return { imageUrl: await storage.presignGet(key, 604800) };
+          // Durable canonical URL (never persist expiring presigned links).
+          // Fresh signatures are generated at display time (image-url-resolver).
+          const { canonicalObjectUrl } = await import("../lib/image-url-resolver.js");
+          return { imageUrl: canonicalObjectUrl(key) };
         } catch (err: any) {
           console.warn("[callImageModel] R2 upload failed, falling back to local:", err?.message);
         }
@@ -3729,14 +3731,17 @@ async function runTool(fnName: string, args: any, ctx?: { discordId?: string }):
       return mongoNewsRepo.getAllForAdmin();
 
     case "create_news": {
-      const { title, description: newsDesc, imageUrl, badge, deliveryMode, active, expiresAt, ctaLabel, ctaUrl } = args ?? {};
+      const { title, description: newsDesc, imageUrl, badge, deliveryMode, active, expiresAt, ctaLabel, ctaUrl, gradientPreset } = args ?? {};
       if (!title || !newsDesc) throw new Error("title و description مطلوبان لإنشاء إعلان");
+      const VALID_PRESETS = new Set(["newsroom", "ember", "moss", "ocean", "citrus", "midnight"]);
+      const safePreset = gradientPreset && VALID_PRESETS.has(String(gradientPreset)) ? String(gradientPreset) : undefined;
       return mongoNewsRepo.create({
         title: String(title),
         description: String(newsDesc),
         imageUrl: imageUrl ? String(imageUrl) : undefined,
         badge: badge ? String(badge) : undefined,
         deliveryMode: (deliveryMode as any) ?? "popup_modal",
+        gradientPreset: safePreset,
         active: active !== false,
         expiresAt: expiresAt ? new Date(String(expiresAt)) : undefined,
         ctaLabel: ctaLabel ? String(ctaLabel) : undefined,
@@ -3753,6 +3758,7 @@ async function runTool(fnName: string, args: any, ctx?: { discordId?: string }):
       if (updFields.imageUrl !== undefined) updates.imageUrl = String(updFields.imageUrl);
       if (updFields.badge !== undefined) updates.badge = String(updFields.badge);
       if (updFields.deliveryMode !== undefined) updates.deliveryMode = updFields.deliveryMode;
+      if (updFields.gradientPreset !== undefined) updates.gradientPreset = updFields.gradientPreset ? String(updFields.gradientPreset) : "";
       if (updFields.active !== undefined) updates.active = Boolean(updFields.active);
       if (updFields.expiresAt !== undefined) {
         updates.expiresAt = updFields.expiresAt ? new Date(String(updFields.expiresAt)) : null;

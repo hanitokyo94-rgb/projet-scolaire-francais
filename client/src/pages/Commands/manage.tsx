@@ -6,9 +6,9 @@
 // with three thin-divider rows (toggle at the far edge, circular info icon
 // by the label), plus the creative extras: cooldown numeric field, required
 // Discord permission dropdown and 7/30-day usage counters.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useLocation } from "wouter";
-import { ArrowLeft, ArrowRight, Info } from "lucide-react";
+import { ArrowLeft, ArrowRight, Info, Plus } from "lucide-react";
 
 import { NucleoIcon } from "@/components/sidebar/nucleoIcons";
 import { api } from "@/lib/api";
@@ -41,8 +41,13 @@ const T = {
     saveSuccess: "تم حفظ إعدادات الأمر بنجاح",
     saveError: "تعذّر حفظ الإعدادات",
     aliasesTitle: "أسماء بديلة للأمر",
-    aliasesDesc: "أسماء إضافية تستدعي نفس الأمر — افصل بينها بمسافة",
-    aliasesPh: "مثال: حظر بن مساحة ban2",
+    aliasesDesc: "اختصارات إضافية تستدعي نفس الأمر — اكتب الاختصار ثم اضغط Enter أو زر الإضافة (حتى 3)",
+    aliasesPh: "اكتب اختصاراً…",
+    aliasesAdd: "إضافة",
+    aliasesInvalid: "اختصار غير صالح — استخدم أحرفاً إنجليزية أو أرقاماً مع - و _ فقط",
+    aliasesDup: "هذا الاختصار مضاف بالفعل",
+    aliasesMax: "الحد الأقصى 3 اختصارات لكل أمر",
+    aliasesHint: "تُنشر الاختصارات في السيرفر كأوامر مستقلة تستدعي نفس الأمر فوراً بعد الحفظ — لا حاجة لإعادة دعوة البوت.",
     rolesTitle: "الأدوار",
     rolesDisabled: "الأدوار الممنوعة",
     rolesEnabled: "الأدوار المسموحة",
@@ -81,8 +86,13 @@ const T = {
     saveSuccess: "Command settings saved successfully",
     saveError: "Failed to save settings",
     aliasesTitle: "Command Aliases",
-    aliasesDesc: "Extra names that trigger the same command — separate with spaces",
-    aliasesPh: "e.g. ban2 altban",
+    aliasesDesc: "Extra shortcuts that trigger the same command — type one and press Enter or the Add button (up to 3)",
+    aliasesPh: "Type an alias…",
+    aliasesAdd: "Add",
+    aliasesInvalid: "Invalid alias — English letters or numbers with - and _ only",
+    aliasesDup: "Alias already added",
+    aliasesMax: "Maximum of 3 aliases per command",
+    aliasesHint: "Aliases are published to your server as standalone commands that trigger the same command, right after saving — no re-invite needed.",
     rolesTitle: "Roles",
     rolesDisabled: "Disabled Roles",
     rolesEnabled: "Enabled Roles",
@@ -235,23 +245,19 @@ export default function CommandManagePage() {
 
       {readOnly && <ReadOnlyBanner />}
 
-      {/* Command Aliases card */}
+      {/* Command Aliases card — chip input: type + Enter/Add commits a chip, × removes.
+          The old single-input round-tripped join(" ") ↔ split and ate every
+          separator, so a second alias could never be typed. */}
       <SectionCard title={t.aliasesTitle} description={t.aliasesDesc}>
-        <input
-          value={cmd.aliases.join(" ")}
-          onChange={(e) =>
-            patchCmd({ aliases: e.target.value.split(/[\s,]+/).filter(Boolean).slice(0, 20) })
-          }
-          placeholder={t.aliasesPh}
-          disabled={readOnly}
-          dir="ltr"
-          className="h-11 w-full rounded-xl px-3.5 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:opacity-50"
-          style={{
-            background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
-            border: `1px solid ${colors.border}`,
-            color: colors.text,
-          }}
+        <AliasesInput
+          aliases={cmd.aliases}
+          onChange={(aliases) => patchCmd({ aliases })}
+          readOnly={readOnly}
+          isDark={isDark}
+          colors={colors}
+          t={t}
         />
+        <p className="text-[10px] leading-relaxed mt-2" style={{ color: colors.sub }}>{t.aliasesHint}</p>
       </SectionCard>
 
       {/* 2×2 grid: disabled/enabled roles + disabled/enabled channels */}
@@ -668,6 +674,129 @@ export default function CommandManagePage() {
 
       {!readOnly && <SaveBar dirty={dirty} saving={isSaving} onSave={handleSave} onReset={reset} />}
     </PageShell>
+  );
+}
+
+/* ── aliases chip input: type + Enter/Add commits a chip, × removes ────── */
+
+const ALIAS_MAX = 3; // must match the bot's per-command registration cap (gates.js)
+const ALIAS_RE = /^[-a-z0-9_\u00C0-\u024F\u1F00-\u1FFF]{1,32}$/; // Discord slash-name rules
+
+function AliasesInput({
+  aliases,
+  onChange,
+  readOnly,
+  isDark,
+  colors,
+  t,
+}: {
+  aliases: string[];
+  onChange: (aliases: string[]) => void;
+  readOnly?: boolean;
+  isDark: boolean;
+  colors: any;
+  t: (typeof T)["ar"];
+}) {
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  // Auto-clear the validation message shortly after it appears.
+  useEffect(() => {
+    if (!error) return;
+    const id = setTimeout(() => setError(null), 2600);
+    return () => clearTimeout(id);
+  }, [error]);
+
+  /** Commit one or more comma-separated drafts as sanitized alias chips. */
+  const commit = (raw: string) => {
+    const parts = raw
+      .split(",")
+      .map((p) => p.trim().toLowerCase().replace(/^\//, "").replace(/\s+/g, "_"))
+      .filter(Boolean);
+    if (!parts.length) return;
+    let next = [...aliases];
+    for (const name of parts) {
+      if (!ALIAS_RE.test(name)) setError(t.aliasesInvalid);
+      else if (next.includes(name)) setError(t.aliasesDup);
+      else if (next.length >= ALIAS_MAX) { setError(t.aliasesMax); break; }
+      else next = [...next, name];
+    }
+    if (next.length !== aliases.length) onChange(next);
+    setDraft("");
+  };
+
+  const atMax = aliases.length >= ALIAS_MAX;
+
+  return (
+    <div className="space-y-2">
+      <div
+        className="min-h-[46px] p-2 rounded-xl flex flex-wrap items-center gap-1.5 transition-colors focus-within:border-slate-400/60"
+        style={{
+          background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
+          border: `1px solid ${colors.border}`,
+        }}
+        dir="ltr"
+      >
+        {aliases.map((alias) => (
+          <span
+            key={alias}
+            className="h-7 pl-2.5 pr-1 rounded-full flex items-center gap-1 text-[11px] font-semibold"
+            style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", border: `1px solid ${colors.border}`, color: colors.text }}
+          >
+            /{alias}
+            <button
+              type="button"
+              disabled={readOnly}
+              onClick={() => onChange(aliases.filter((x) => x !== alias))}
+              className="w-4 h-4 rounded-full flex items-center justify-center hover:bg-red-500/15 disabled:opacity-30"
+              style={{ color: colors.sub }}
+            >
+              ×
+            </button>
+          </span>
+        ))}
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === ",") {
+              e.preventDefault();
+              commit(draft);
+            } else if (e.key === "Backspace" && !draft && aliases.length) {
+              onChange(aliases.slice(0, -1));
+            }
+          }}
+          onBlur={() => { if (draft.trim()) commit(draft); }}
+          placeholder={aliases.length ? "" : t.aliasesPh}
+          disabled={readOnly || atMax}
+          maxLength={40}
+          className="flex-1 min-w-[110px] h-8 bg-transparent px-1.5 text-sm outline-none disabled:opacity-50"
+          style={{ color: colors.text }}
+        />
+        <span className="text-[10px] font-bold tabular-nums px-1 select-none shrink-0" style={{ color: colors.sub }}>
+          {aliases.length}/{ALIAS_MAX}
+        </span>
+        <button
+          type="button"
+          onClick={() => commit(draft)}
+          disabled={readOnly || atMax || !draft.trim()}
+          className="h-8 px-3 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors hover:brightness-110 disabled:opacity-40 shrink-0"
+          style={{
+            background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)",
+            border: `1px solid ${colors.border}`,
+            color: colors.text,
+          }}
+        >
+          <Plus size={12} />
+          {t.aliasesAdd}
+        </button>
+      </div>
+      {error ? (
+        <p className="text-[11px] font-semibold" style={{ color: "#EF4444" }}>{error}</p>
+      ) : atMax ? (
+        <p className="text-[11px] font-medium" style={{ color: colors.sub }}>{t.aliasesMax}</p>
+      ) : null}
+    </div>
   );
 }
 

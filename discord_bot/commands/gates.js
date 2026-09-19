@@ -7,12 +7,20 @@
 
 const DISCORD_NAME_RE = /^[-a-z0-9_\u00C0-\u024F\u1F00-\u1FFF]{1,32}$/;
 
-/** Resolve the catalog entry for an invoked command name (primary name or alias). */
+/** Resolve the catalog entry for an invoked command name (primary name or alias).
+ *  Case-insensitive on both: Discord registers lowercase names, but aliases
+ *  stored by older dashboard versions may keep their original casing. */
 function resolveCommandEntry(config, invokedName) {
   const commands = Array.isArray(config?.commands) ? config.commands : [];
-  const byName = commands.find((c) => c.name === invokedName);
+  const name = typeof invokedName === 'string' ? invokedName.trim().toLowerCase() : '';
+  if (!name) return null;
+  const byName = commands.find((c) => c.name === name);
   if (byName) return byName;
-  return commands.find((c) => Array.isArray(c.aliases) && c.aliases.includes(invokedName)) || null;
+  return (
+    commands.find(
+      (c) => Array.isArray(c.aliases) && c.aliases.some((a) => typeof a === 'string' && a.toLowerCase() === name),
+    ) || null
+  );
 }
 
 /** Channel gates: enabledChannels (allowlist) wins, then disabledChannels. */
@@ -88,28 +96,38 @@ function sanitizeAlias(raw, takenNames, currentAliases) {
  * the guild's merged dashboard config (primary commands + sanitized aliases).
  * Aliases are separate guild-level slash commands that dispatch to the same
  * definition — they only exist where the dashboard configured them.
+ *
+ * Discord caps guild commands at 100: bases are pushed first (mandatory),
+ * then aliases fill the remaining slots in command order, so the bulk
+ * set() call never fails and never drops a primary command. Aliases are
+ * deduped across commands too — a duplicate name would reject the whole
+ * payload server-side.
  */
 function buildGuildRegistrationPayload(defs, config) {
   const entries = Array.isArray(config?.commands) ? config.commands : [];
   const entryById = new Map(entries.map((e) => [String(e?.id), e]));
   const taken = new Set(defs.map((d) => d.name));
+  const aliasTaken = new Set(); // aliases claimed across ALL commands
   const payloads = [];
 
-  for (const def of defs) {
-    const entry = entryById.get(def.id);
-    const base = def.registration();
-    payloads.push(base);
+  // Bases first — every primary command gets its slot.
+  const bases = defs.map((def) => def.registration());
+  payloads.push(...bases);
 
-    // Up to 3 sanitized aliases per command, as `<alias>` guild commands
-    // reusing the same registration payload but under the alias name.
-    if (entry && Array.isArray(entry.aliases)) {
-      const used = new Set();
-      for (const raw of entry.aliases.slice(0, 3)) {
-        const alias = sanitizeAlias(raw, taken, used);
-        if (!alias) continue;
-        used.add(alias);
-        payloads.push({ ...base, name: alias });
-      }
+  // Up to 3 sanitized aliases per command, as `<alias>` guild commands
+  // reusing the same registration payload but under the alias name.
+  for (let i = 0; i < defs.length; i++) {
+    const def = defs[i];
+    const entry = entryById.get(def.id);
+    if (!entry || !Array.isArray(entry.aliases)) continue;
+    const used = new Set();
+    for (const raw of entry.aliases.slice(0, 3)) {
+      if (payloads.length >= 100) return payloads; // guild slot limit reached
+      const alias = sanitizeAlias(raw, taken, used);
+      if (!alias || aliasTaken.has(alias)) continue;
+      used.add(alias);
+      aliasTaken.add(alias);
+      payloads.push({ ...bases[i], name: alias });
     }
   }
   return payloads;
