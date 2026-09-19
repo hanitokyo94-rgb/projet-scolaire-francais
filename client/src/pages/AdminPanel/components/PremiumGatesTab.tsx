@@ -728,11 +728,24 @@ export function PremiumGatesTab() {
   const applyBulk = (mode: GateMode | "clear") => {
     setCfg((c) => {
       if (mode === "clear") {
-        return { ...c, pages: {}, features: {}, limits: {} };
+        // Reset EVERY customization — pages, features, limits AND lock latches.
+        return { ...c, pages: {}, features: {}, limits: {}, locks: [] };
       }
       const pages: Record<string, GateMode> = {};
-      for (const p of GATE_PAGES) if (mode !== "default") pages[p.id] = mode;
-      return { ...c, pages };
+      if (mode !== "default") {
+        for (const p of GATE_PAGES) pages[p.id] = mode;
+      }
+      // Bulk applies to FEATURES too — freeing all pages while a stale
+      // pro/max feature override survives used to keep features locked
+      // (e.g. welcome.image stuck on PRO after "make everything free").
+      const features: Record<string, GateMode> = { ...c.features };
+      if (mode !== "default") {
+        for (const f of GATE_FEATURES) features[f.id] = mode;
+      }
+      // "free" opens everything — clear the lock latches (and their sidebar
+      // badges) too, otherwise freed pages keep showing locked chips.
+      const locks = mode === "free" ? [] : c.locks;
+      return { ...c, pages, features, locks };
     });
     setBulk(null);
     touch();
@@ -990,7 +1003,7 @@ export function PremiumGatesTab() {
           ) : (
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
               <span className="font-bold text-amber-400">
-                {bulk === "clear" ? "متأكد؟ راح يتمسح كل تخصيص الصفحات والمزايا والحدود" : `متأكد؟ كل الصفحات بتتحول إلى ${bulk === "default" ? "افتراضي" : MODE_META[bulk].short}`}
+                {bulk === "clear" ? "متأكد؟ راح يتمسح كل تخصيص الصفحات والمزايا والحدود والأقفال" : bulk === "free" ? "متأكد؟ كل الصفحات والمزايا بتتحول مجاني وبيتفتح كل الأقفال" : `متأكد؟ كل الصفحات والمزايا بتتحول إلى ${bulk === "default" ? "افتراضي" : MODE_META[bulk].short}`}
               </span>
               <button onClick={() => applyBulk(bulk)} className="px-3 py-1.5 min-h-[32px] rounded-lg bg-red-500 hover:bg-red-400 text-white font-bold transition-all">نعم، تطبيق</button>
               <button onClick={() => setBulk(null)} className="px-3 py-1.5 min-h-[32px] rounded-lg bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] font-semibold transition-all">إلغاء</button>

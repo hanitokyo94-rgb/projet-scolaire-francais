@@ -709,6 +709,11 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
       // Determine the effective mode for THIS entry (tab child ids may lock
       // an individual tab even when the page mode is default).
       const pageMode = sidebarGates.pages?.[pageSlug] ?? "default";
+      // Page freed by an active event / admin override → EVERY badge on the
+      // page and its tab children disappears (lock latches yield to "free").
+      // The server already strips these locks in getEffective(); this guard
+      // also covers cached or previewed gate states.
+      if (pageMode === "free") return null;
       const tabMode = tab
         ? (sidebarGates.pages?.[`${pageSlug}.${tab}`] as GateMode | undefined) ?? (lockEntry?.locked === true ? "max" : undefined)
         : undefined;

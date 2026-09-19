@@ -387,6 +387,7 @@ export class PremiumGatesService {
     const now = Date.now();
     const pages: Record<string, GateMode> = { ...cfg.pages };
     const features: Record<string, GateMode> = { ...cfg.features };
+    let locks: PageLockState[] = (cfg.locks ?? []).map((l) => ({ ...l }));
 
     let activeEvent: EffectiveGates["activeEvent"] = null;
     for (const e of cfg.events) {
@@ -395,12 +396,27 @@ export class PremiumGatesService {
       const end = Date.parse(e.endAt);
       if (!(now >= start && now <= end)) continue;
       activeEvent = { id: e.id, name: e.name, startAt: e.startAt, endAt: e.endAt, ...(e.bannerBg ? { bannerBg: e.bannerBg } : {}) };
+      // An active unlock event WINS over every saved admin override. "Make
+      // everything free" must open every page + feature even when an older
+      // pro/max override (or a sidebar lock latch) is still stored — the
+      // old `if (!pages[p.id])` guard kept stale overrides locked during
+      // events, which left pages gated with badges showing.
       if (e.scope.mode === "all") {
-        for (const p of GATE_PAGES) if (!pages[p.id]) pages[p.id] = "free";
-        for (const f of GATE_FEATURES) if (!features[f.id]) features[f.id] = "free";
+        for (const p of GATE_PAGES) pages[p.id] = "free";
+        for (const f of GATE_FEATURES) features[f.id] = "free";
+        locks = []; // everything is open — lock latches yield to the event
       } else {
+        const freedPages = new Set(e.scope.pages);
         for (const p of e.scope.pages) pages[p] = "free";
         for (const f of e.scope.features) features[f] = "free";
+        // Freeing a page frees every feature that lives on it…
+        for (const f of GATE_FEATURES) if (freedPages.has(f.pageId)) features[f.id] = "free";
+        // …and lifts any lock latches targeting the page or its child tabs.
+        locks = locks.filter((l) => {
+          const dot = l.pageId.indexOf(".");
+          const base = dot > 0 ? l.pageId.slice(0, dot) : l.pageId;
+          return !freedPages.has(l.pageId) && !freedPages.has(base);
+        });
       }
       break; // first matching event wins
     }
@@ -410,7 +426,7 @@ export class PremiumGatesService {
       features,
       limits: { ...cfg.limits },
       activeEvent,
-      locks: cfg.locks ?? [],
+      locks,
       ...(cfg.defaultMaxBadge ? { defaultMaxBadge: cfg.defaultMaxBadge } : {}),
     };
   }
