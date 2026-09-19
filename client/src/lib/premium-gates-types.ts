@@ -2,6 +2,16 @@
 
 export type GateMode = "default" | "free" | "pro" | "max";
 
+/**
+ * Dashboard event-banner background for a live event (client mirror of the
+ * server type): default animated mesh, a ready-made preset template, or an
+ * admin-uploaded image / looping video.
+ */
+export type EventBannerBg =
+  | { type: "default" }
+  | { type: "preset"; id: string }
+  | { type: "media"; url: string; kind: "image" | "video" };
+
 export interface PremiumEvent {
   id: string;
   name: string;
@@ -9,6 +19,8 @@ export interface PremiumEvent {
   endAt: string;
   scope: { mode: "all" } | { mode: "custom"; pages: string[]; features: string[] };
   enabled: boolean;
+  /** Optional custom banner background — falls back to the default mesh. */
+  bannerBg?: EventBannerBg;
 }
 
 /**

@@ -30,6 +30,18 @@ export interface PageLockState {
   hint?: string;
 }
 
+/**
+ * Dashboard event-banner background — the animated promo surface users see
+ * on /dashboard while the event is live.
+ *  - "default": built-in animated blue mesh gradient
+ *  - "preset":  one of the ready-made animated templates (shadergradient-style)
+ *  - "media":   admin-uploaded image (png/jpg/webp/gif) or looping video (mp4/webm)
+ */
+export type EventBannerBg =
+  | { type: "default" }
+  | { type: "preset"; id: string }
+  | { type: "media"; url: string; kind: "image" | "video" };
+
 export interface PremiumEvent {
   id: string;
   name: string;
@@ -39,6 +51,8 @@ export interface PremiumEvent {
   /** "all" unlocks every page+feature; "custom" unlocks only the listed ids. */
   scope: { mode: "all" } | { mode: "custom"; pages: string[]; features: string[] };
   enabled: boolean;
+  /** Optional custom banner background — falls back to the default mesh. */
+  bannerBg?: EventBannerBg;
 }
 
 export interface PremiumGatesConfig {
@@ -60,7 +74,7 @@ export interface EffectiveGates {
   pages: Record<string, GateMode>;
   features: Record<string, GateMode>;
   limits: Record<string, number>;
-  activeEvent: { id: string; name: string; startAt: string; endAt: string } | null;
+  activeEvent: { id: string; name: string; startAt: string; endAt: string; bannerBg?: EventBannerBg } | null;
   /** Per-page lock config — drives the sidebar lock badge (v2). */
   locks?: PageLockState[];
   /** Global default badge for MAX pages (v2). */
@@ -263,6 +277,24 @@ function isValidMode(m: unknown): m is GateMode {
   return m === "default" || m === "free" || m === "pro" || m === "max";
 }
 
+/** Whitelisted ready-made banner templates (client renders matching CSS art). */
+const BANNER_PRESET_IDS = new Set(["aurora", "sunset", "ocean", "candy", "midnight"]);
+
+/** Keep only safe, well-formed banner backgrounds (default / preset / media). */
+function sanitizeBannerBg(bg: unknown): EventBannerBg | undefined {
+  if (!bg || typeof bg !== "object") return undefined;
+  const b = bg as EventBannerBg;
+  if (b.type === "default") return { type: "default" };
+  if (b.type === "preset" && typeof b.id === "string" && BANNER_PRESET_IDS.has(b.id)) {
+    return { type: "preset", id: b.id };
+  }
+  if (b.type === "media" && typeof b.url === "string" && (b.kind === "image" || b.kind === "video")) {
+    const ok = b.url.startsWith("/") || b.url.startsWith("https://");
+    if (ok && b.url.length <= 500) return { type: "media", url: b.url, kind: b.kind };
+  }
+  return undefined;
+}
+
 function validateConfig(raw: unknown): PremiumGatesConfig {
   const r = (raw ?? {}) as Partial<PremiumGatesConfig>;
   const cfg: PremiumGatesConfig = { version: 1, pages: {}, features: {}, limits: {}, events: [], locks: [] };
@@ -312,6 +344,7 @@ function validateConfig(raw: unknown): PremiumGatesConfig {
         endAt: e.endAt,
         scope: cleanScope,
         enabled: e.enabled === true,
+        ...(e.bannerBg ? { bannerBg: sanitizeBannerBg(e.bannerBg) } : {}),
       });
     }
   }
@@ -361,7 +394,7 @@ export class PremiumGatesService {
       const start = Date.parse(e.startAt);
       const end = Date.parse(e.endAt);
       if (!(now >= start && now <= end)) continue;
-      activeEvent = { id: e.id, name: e.name, startAt: e.startAt, endAt: e.endAt };
+      activeEvent = { id: e.id, name: e.name, startAt: e.startAt, endAt: e.endAt, ...(e.bannerBg ? { bannerBg: e.bannerBg } : {}) };
       if (e.scope.mode === "all") {
         for (const p of GATE_PAGES) if (!pages[p.id]) pages[p.id] = "free";
         for (const f of GATE_FEATURES) if (!features[f.id]) features[f.id] = "free";

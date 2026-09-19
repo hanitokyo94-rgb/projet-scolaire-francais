@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useParams } from "wouter";
 import { useGuildPlan } from "./useGuildPlan";
-import type { PageBadgeConfig, PageLockState } from "@/lib/premium-gates-types";
+import type { EventBannerBg, PageBadgeConfig, PageLockState } from "@/lib/premium-gates-types";
 
 /**
  * Premium Gates — admin-controlled overrides delivered by the server,
@@ -21,7 +21,7 @@ export interface EffectiveGates {
   pages: Record<string, GateMode>;
   features: Record<string, GateMode>;
   limits: Record<string, number>;
-  activeEvent: { id: string; name: string; startAt: string; endAt: string } | null;
+  activeEvent: { id: string; name: string; startAt: string; endAt: string; bannerBg?: EventBannerBg } | null;
   /** Per-page lock config — drives the sidebar lock badge (v2). */
   locks?: PageLockState[];
   /** Global default badge for MAX pages (v2). */

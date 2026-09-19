@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/glass-icons";
 import { useAdminApi } from "../hooks/useAdminApi";
 import { useToast } from "@/hooks/use-toast";
+import { getSession } from "@/lib/auth";
 import { useGatePreview, setGatePreview } from "@/hooks/use-gate-preview";
 import { DateTimePicker } from "@/components/date-time";
 import {
@@ -25,6 +26,7 @@ import {
   type GateMode,
   type PageBadgeConfig,
   type PageLockState,
+  type EventBannerBg,
 } from "@/lib/premium-gates-types";
 
 /* ─────────────────────────── helpers ─────────────────────────── */
@@ -641,6 +643,17 @@ function BadgePreview({ badge, fallback }: { badge: PageBadgeConfig | null; fall
   );
 }
 
+/* Ready-made dashboard-banner backgrounds (default mesh + shadergradient-style
+   presets) + admin upload — stored on the event as bannerBg. */
+const BG_OPTIONS: { id: string; label: string; swatch: string; bg: EventBannerBg }[] = [
+  { id: "default",  label: "تلقائي",   swatch: "linear-gradient(128deg,#030B2C,#0B3AA6 60%,#1668FF)", bg: { type: "default" } },
+  { id: "aurora",   label: "Aurora",   swatch: "linear-gradient(128deg,#02120F,#0B5F4A 60%,#12B886)", bg: { type: "preset", id: "aurora" } },
+  { id: "sunset",   label: "Sunset",   swatch: "linear-gradient(128deg,#1B0A2E,#A4267C 60%,#FF6B4A)", bg: { type: "preset", id: "sunset" } },
+  { id: "ocean",    label: "Ocean",    swatch: "linear-gradient(128deg,#020D1F,#075E8A 60%,#0EA5E9)", bg: { type: "preset", id: "ocean" } },
+  { id: "candy",    label: "Candy",    swatch: "linear-gradient(128deg,#2A0A3D,#C23CA0 60%,#FF8FD8)", bg: { type: "preset", id: "candy" } },
+  { id: "midnight", label: "Midnight", swatch: "linear-gradient(128deg,#050526,#35239C 60%,#7C5CFF)", bg: { type: "preset", id: "midnight" } },
+];
+
 export function PremiumGatesTab() {
   const api = useAdminApi();
   const { toast } = useToast();
@@ -661,7 +674,9 @@ export function PremiumGatesTab() {
     scopeMode: "all" as "all" | "custom",
     pages: [] as string[],
     features: [] as string[],
+    bannerBg: undefined as EventBannerBg | undefined,
   });
+  const [uploadingBg, setUploadingBg] = useState(false);
 
   useEffect(() => {
     if (data) { setCfg({ ...EMPTY_GATES_CONFIG, ...data }); setDirty(false); }
@@ -742,11 +757,12 @@ export function PremiumGatesTab() {
         ? { mode: "all" }
         : { mode: "custom", pages: draft.pages, features: draft.features },
       enabled: true,
+      ...(draft.bannerBg ? { bannerBg: draft.bannerBg } : {}),
     };
     setCfg((c) => ({ ...c, events: [...c.events, ev] }));
     setDirty(true);
     setAdding(false);
-    setDraft({ name: "", startAt: "", endAt: "", scopeMode: "all", pages: [], features: [] });
+    setDraft({ name: "", startAt: "", endAt: "", scopeMode: "all", pages: [], features: [], bannerBg: undefined });
   };
 
   const removeEvent = (id: string) => {
@@ -763,6 +779,29 @@ export function PremiumGatesTab() {
     const start = draft.startAt ? new Date(draft.startAt) : new Date();
     const end = new Date(start.getTime() + ms);
     setDraft((d) => ({ ...d, startAt: toLocalInput(start.toISOString()), endAt: toLocalInput(end.toISOString()) }));
+  };
+
+  /** Upload an image/loop-video to use as the event banner background. */
+  const uploadBannerBg = async (file: File) => {
+    setUploadingBg(true);
+    try {
+      const session = getSession();
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/premium-gates/banner-bg", {
+        method: "POST",
+        headers: session?.token ? { Authorization: `Bearer ${session.token}` } : undefined,
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({} as any));
+      if (!res.ok || !data?.url) throw new Error(data?.error || "upload failed");
+      setDraft((d) => ({ ...d, bannerBg: { type: "media", url: data.url, kind: data.kind === "video" ? "video" : "image" } }));
+      toast({ title: "تم رفع الخلفية ✓", description: "اختيار جاهز — اضغط إنشاء الإيفنت وحفظ التغييرات." });
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "فشل رفع الخلفية", description: e?.message || "جرّب صورة أو فيديو أصغر (الحد 40MB)." });
+    } finally {
+      setUploadingBg(false);
+    }
   };
 
   /** Update the custom badge on a per-page lock entry — merges partial config. */
@@ -1152,6 +1191,48 @@ export function PremiumGatesTab() {
                 </div>
               </div>
             )}
+            {/* Dashboard banner background — default mesh, ready presets, or upload */}
+            <div>
+              <div className="text-[11px] font-bold text-[var(--ap-muted)] mb-1.5">خلفية بانر الداشبورد (تظهر للمستخدمين أثناء الإيفنت)</div>
+              <div className="flex flex-wrap gap-1.5">
+                {BG_OPTIONS.map((o) => {
+                  const selected = draft.bannerBg ? (draft.bannerBg.type === o.bg.type && (o.bg.type !== "preset" || (draft.bannerBg.type === "preset" && draft.bannerBg.id === (o.bg as any).id))) : o.id === "default" && !draft.bannerBg;
+                  return (
+                    <button key={o.id} type="button" onClick={() => setDraft((d) => ({ ...d, bannerBg: o.bg }))}
+                      className={`h-9 px-2 rounded-lg border text-[10px] font-bold flex items-center gap-1.5 transition-all ${
+                        selected ? "bg-amber-500/15 text-amber-400 border-amber-500/40" : "bg-white/5 text-[var(--ap-muted)] border-white/10 hover:border-white/20"}`}>
+                      <span className="w-5 h-5 rounded-md shrink-0 border border-white/10" style={{ background: o.swatch }} />
+                      {o.label}
+                    </button>
+                  );
+                })}
+                <label className={`h-9 px-2 rounded-lg border text-[10px] font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+                  draft.bannerBg?.type === "media" ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/40" : "bg-white/5 text-[var(--ap-muted)] border-white/10 hover:border-white/20"}`}>
+                  {uploadingBg ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
+                  {draft.bannerBg?.type === "media" ? (draft.bannerBg.kind === "video" ? "خلفية فيديو ✓" : "خلفية صورة ✓") : "رفع خلفية…"}
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+                    disabled={uploadingBg}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void uploadBannerBg(f);
+                      e.currentTarget.value = "";
+                    }}
+                  />
+                </label>
+                {draft.bannerBg?.type === "media" && (
+                  <button type="button" onClick={() => setDraft((d) => ({ ...d, bannerBg: { type: "default" } }))}
+                    className="h-9 px-2 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-[var(--ap-muted)] hover:text-red-400 hover:border-red-500/30 transition-all">
+                    إزالة
+                  </button>
+                )}
+              </div>
+              {draft.bannerBg?.type === "media" && (
+                <div className="mt-2 text-[10px] text-[var(--ap-muted)] truncate">{draft.bannerBg.url}</div>
+              )}
+            </div>
             <button onClick={addEvent}
               className="px-4 py-2.5 min-h-[40px] text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-black flex items-center gap-1.5 transition-all">
               <Plus size={14} /> إنشاء الإيفنت
