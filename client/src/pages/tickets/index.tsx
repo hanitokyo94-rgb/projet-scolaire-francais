@@ -158,8 +158,12 @@ export default function TicketSettings() {
   // ── Loading ───────────────────────────────────────────────────────────────
   const isEditorOpen = selectedPanelId !== null;
   const isLoading = panelsQuery.isPending || subQuery.isPending;
+  // The overview tab's stats are part of the page's INITIAL load — gate them
+  // here through the ONE shared PageShell skeleton instead of letting the
+  // page frame appear first and then load again with an inner skeleton.
+  const isOverviewLoading = activeTab === "overview" && statsQuery.isPending;
 
-  if (isLoading && !isEditorOpen) return <PageShell loading maxWidth="5xl" />;
+  if ((isLoading || isOverviewLoading) && !isEditorOpen) return <PageShell loading maxWidth="5xl" />;
 
   // The panel being edited: "new" → null baseline, "<id>" → fetch baseline from query cache
   const panelToEdit = selectedPanelId === "new"
@@ -215,10 +219,7 @@ export default function TicketSettings() {
           readOnly={readOnly}
         />
       ) : (
-        <TicketOverview
-          stats={statsQuery.data}
-          loadingStats={statsQuery.isFetching}
-        />
+        <TicketOverview stats={statsQuery.data} />
       )}
 
       {upgradeRequest && (

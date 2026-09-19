@@ -432,7 +432,12 @@ export default function QuranPage() {
     [reciters]
   );
 
-  if (!cfg || !quran) {
+  // Initial page load shows ONE shared skeleton until BOTH the config and the
+  // first surah's ayahs are ready — previously the page frame appeared and
+  // then the ayahs stream loaded again with its own in-page skeleton.
+  // Surah switches keep the inner ayahs skeleton (user-triggered feedback,
+  // not a page load).
+  if (!cfg || !quran || (ayahs.length === 0 && !ayahsError)) {
     return <PageShell loading />;
   }
 

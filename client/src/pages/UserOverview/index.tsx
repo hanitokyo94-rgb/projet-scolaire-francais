@@ -1,7 +1,8 @@
 import { getSession } from "@/lib/auth";
 import { useEffect, useState } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { SkeletonList, doneLoading } from "@/components/ui/skeleton";
+import { PageShell } from "@/components/dashboard";
+import { doneLoading } from "@/components/ui/skeleton";
 import { NucleoIcon } from "@/components/sidebar/nucleoIcons";
 import droxBrandLogo from "@/pages/drox.png";
 
@@ -146,6 +147,13 @@ export default function UserOverview({ lang }: UserOverviewProps) {
   const isAr = lang === 'ar';
   const rowBg = isDark ? "rgba(0,0,0,0.2)" : "#F8F8F8";
   const skeletonBg = isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)";
+
+  // Initial load routes through the shared PageShell skeleton (the ONE loading
+  // component) — the page no longer appears first and then loads again with
+  // an inner skeleton inside the transactions card.
+  if (loading) {
+    return <PageShell loading />;
+  }
 
   return (
     <div className="space-y-6" dir={isAr ? 'rtl' : 'ltr'}>
@@ -293,9 +301,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           {t.recentTransactions}
         </p>
 
-        {loading ? (
-          <SkeletonList items={5} />
-        ) : transactions.length === 0 ? (
+        {transactions.length === 0 ? (
           <p className={`text-sm py-8 text-center`} style={{ color: colors.sub }}>
             {isAr ? 'لا توجد تحويلات بعد' : 'No transactions yet'}
           </p>

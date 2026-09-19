@@ -2,16 +2,14 @@ import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { BarChart3, Ticket, Trophy, Users, Award } from "@/components/ui/glass-icons";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import { SkeletonStats } from "@/components/ui/skeleton";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 
 interface TicketOverviewProps {
   stats: any;
-  loadingStats: boolean;
 }
 
-export default function TicketOverview({ stats, loadingStats }: TicketOverviewProps) {
+export default function TicketOverview({ stats }: TicketOverviewProps) {
   const { colors, isDark } = useAppTheme();
   const { lang, isAr } = useTranslation();
 
@@ -39,13 +37,9 @@ export default function TicketOverview({ stats, loadingStats }: TicketOverviewPr
 
   const COLORS = ["#6366f1", "#8b5cf6", "#a855f7", "#ec4899", "#f43f5e", "#f97316", "#eab308", "#10b981"];
 
-  if (loadingStats) {
-    return (
-      <div className="py-6 w-full">
-        <SkeletonStats />
-      </div>
-    );
-  }
+  // NOTE: initial stats loading is gated by the PARENT (tickets/index.tsx)
+  // through the shared PageShell skeleton — this component renders loaded
+  // content directly, with no second in-page skeleton.
 
   const statCards = [
     {

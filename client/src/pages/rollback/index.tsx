@@ -16,9 +16,9 @@ import { Plus } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { FileJson, History, Layout, RotateCcw, ShieldCheck, Smile, UserCheck } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";
-import { EmptyState, ProLockedControl, GoldenDroxBadge } from "@/components/dashboard";
+import { EmptyState, PageShell, ProLockedControl, GoldenDroxBadge } from "@/components/dashboard";
 import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
-import { SkeletonListPage, doneLoading } from "@/components/ui/skeleton";
+import { doneLoading } from "@/components/ui/skeleton";
 import { getT, type RestoreOptions } from "./constants";
 import { RestoreDialog } from "./components/RestoreDialog";
 export default function RollbackServer() {
@@ -187,15 +187,10 @@ export default function RollbackServer() {
       setRestoreOpen(false);
     }
   };
+  // Initial load routes through the shared PageShell skeleton (the ONE loading
+  // component) — no page-specific skeleton that would flash a second load.
   if (initialLoading) {
-    return (
-      <div className="min-h-screen">
-        {" "}
-        <div className="px-4 md:px-6 lg:px-8 py-6">
-          <SkeletonListPage />
-        </div>{" "}
-      </div>
-    );
+    return <PageShell loading />;
   }
   return (
     <div
