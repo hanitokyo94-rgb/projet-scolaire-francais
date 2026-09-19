@@ -148,7 +148,10 @@ export function SidebarHeader({
               ) : null}{" "}
               <AvatarFallback
                 className="rounded-xl text-base font-bold text-white"
-                style={{ background: isDiscordMode ? "#5865F2" : "hsl(var(--brand))" }}
+                style={{
+                  background: isDiscordMode ? "#5865F2" : "hsl(var(--brand))",
+                  color: isDiscordMode ? "#ffffff" : "hsl(var(--brand-foreground))",
+                }}
               >
                 {" "}
                 {isDiscordMode && selectedGuild

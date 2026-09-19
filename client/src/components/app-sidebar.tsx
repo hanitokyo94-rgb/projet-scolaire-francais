@@ -246,7 +246,11 @@ function ServerSelector({
                     : isDiscordMode
                       ? "#5865F2"
                       : "hsl(var(--brand))",
-                  color: isAdminMode ? (theme.isDark ? "#111111" : "#ffffff") : undefined,
+                  color: isAdminMode
+                    ? (theme.isDark ? "#111111" : "#ffffff")
+                    : isDiscordMode
+                      ? undefined
+                      : "hsl(var(--brand-foreground))",
                 }}
               >
                 {isAdminMode ? (

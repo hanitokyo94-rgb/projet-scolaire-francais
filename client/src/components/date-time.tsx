@@ -185,7 +185,7 @@ export function TimePicker({
                 className={cn(
                   "h-8 rounded-lg text-xs font-medium transition-colors",
                   active
-                    ? "bg-brand text-white"
+                    ? "bg-brand text-brand-foreground"
                     : "text-foreground hover:bg-muted"
                 )}
               >
@@ -356,7 +356,7 @@ export function DateTimePicker({
             type="button"
             onClick={confirm}
             aria-label={_("تأكيد", "Confirm", "Confirmer")}
-            className="h-9 flex-1 rounded-xl text-xs font-semibold bg-brand text-white hover:bg-brand/90 transition-colors flex items-center justify-center gap-1.5"
+            className="h-9 flex-1 rounded-xl text-xs font-semibold bg-brand text-brand-foreground hover:bg-brand/90 transition-colors flex items-center justify-center gap-1.5"
           >
             <Check size={14} />
             {_("تأكيد", "Confirm", "Confirmer")}
