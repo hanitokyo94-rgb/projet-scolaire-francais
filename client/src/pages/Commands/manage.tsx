@@ -44,10 +44,10 @@ const T = {
     aliasesDesc: "اختصارات إضافية تستدعي نفس الأمر — اكتب الاختصار ثم اضغط Enter أو زر الإضافة (حتى 3)",
     aliasesPh: "اكتب اختصاراً…",
     aliasesAdd: "إضافة",
-    aliasesInvalid: "اختصار غير صالح — استخدم أحرفاً إنجليزية أو أرقاماً مع - و _ فقط",
+    aliasesInvalid: "اختصار غير صالح — كلمة واحدة من 1 إلى 32 حرفاً بدون مسافات (عربي أو أي لغة أو رموز أو إيموجي)",
     aliasesDup: "هذا الاختصار مضاف بالفعل",
     aliasesMax: "الحد الأقصى 3 اختصارات لكل أمر",
-    aliasesHint: "تُنشر الاختصارات في السيرفر كأوامر مستقلة تستدعي نفس الأمر فوراً بعد الحفظ — لا حاجة لإعادة دعوة البوت.",
+    aliasesHint: "اكتب الاختصار في أي روم — بدون بريفكس أو معه (@البوت أو !) — وينفّذ الأمر فوراً، ويدعم العربي وأي لغة. الاختصارات اللاتينية الصالحة تنشر إضافةً كأوامر سلاش بعد الحفظ.",
     rolesTitle: "الأدوار",
     rolesDisabled: "الأدوار الممنوعة",
     rolesEnabled: "الأدوار المسموحة",
@@ -89,10 +89,10 @@ const T = {
     aliasesDesc: "Extra shortcuts that trigger the same command — type one and press Enter or the Add button (up to 3)",
     aliasesPh: "Type an alias…",
     aliasesAdd: "Add",
-    aliasesInvalid: "Invalid alias — English letters or numbers with - and _ only",
+    aliasesInvalid: "Invalid alias — one word, 1–32 chars, no spaces (Arabic, any language, symbols or emoji)",
     aliasesDup: "Alias already added",
     aliasesMax: "Maximum of 3 aliases per command",
-    aliasesHint: "Aliases are published to your server as standalone commands that trigger the same command, right after saving — no re-invite needed.",
+    aliasesHint: "Type the alias in any room — no prefix needed (@Bot or ! also work) — and the command runs instantly. Supports Arabic and any language. Valid Latin aliases are additionally published as slash commands after saving.",
     rolesTitle: "Roles",
     rolesDisabled: "Disabled Roles",
     rolesEnabled: "Enabled Roles",
@@ -680,7 +680,10 @@ export default function CommandManagePage() {
 /* ── aliases chip input: type + Enter/Add commits a chip, × removes ────── */
 
 const ALIAS_MAX = 3; // must match the bot's per-command registration cap (gates.js)
-const ALIAS_RE = /^[-a-z0-9_\u00C0-\u024F\u1F00-\u1FFF]{1,32}$/; // Discord slash-name rules
+// Chat-trigger aliases accept ANY language (Arabic, symbols, emoji…).
+// One rule only: a single word, no whitespace, 1–32 chars. Aliases that also
+// match Discord's slash-name rules additionally register as slash commands.
+const ALIAS_RE = /^\S{1,32}$/;
 
 function AliasesInput({
   aliases,
@@ -711,7 +714,7 @@ function AliasesInput({
   const commit = (raw: string) => {
     const parts = raw
       .split(",")
-      .map((p) => p.trim().toLowerCase().replace(/^\//, "").replace(/\s+/g, "_"))
+      .map((p) => p.trim().toLowerCase().replace(/^\//, "").replace(/\s+/g, "_").replace(/^[!\\.]+/, ""))
       .filter(Boolean);
     if (!parts.length) return;
     let next = [...aliases];
@@ -743,7 +746,7 @@ function AliasesInput({
             className="h-7 pl-2.5 pr-1 rounded-full flex items-center gap-1 text-[11px] font-semibold"
             style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", border: `1px solid ${colors.border}`, color: colors.text }}
           >
-            /{alias}
+            {alias}
             <button
               type="button"
               disabled={readOnly}

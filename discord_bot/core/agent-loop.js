@@ -141,7 +141,7 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
           // recharge message instead of the generic connection-error text.
           console.warn(`[AgentLoop] Out of credits at iteration ${iteration}; stopping.`);
           return {
-            finalContent: '⚠️ انتهى رصيد الذكاء الاصطناعي لهذا السيرفر أثناء تنفيذ المهمة. يرجى شحن الرصيد أو ترقية الاشتراك للمتابعة. 🔋',
+            finalContent: require('../lib/error-notes').aiCreditsExhaustedMessage(),
             history: loopHistory,
             report: lastReport,
             executed,

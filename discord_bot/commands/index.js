@@ -15,8 +15,9 @@
 //
 // Nothing here is a stub: every gate value comes from the dashboard's DB.
 
-const { MessageFlags, PermissionFlagsBits } = require('discord.js');
+const { Message, MessageFlags, PermissionFlagsBits } = require('discord.js');
 const gates = require('./gates');
+const bridge = require('./message-bridge');
 const { getGuildLang } = require('./i18n');
 const { getRepos } = require('../services/db');
 
@@ -284,6 +285,101 @@ async function handleCommandInteraction(interaction) {
   }
 }
 
+// ─── Message bridge dispatcher ───────────────────────────────────────────────
+// Plain chat messages trigger commands by alias (or base name) — no slash and
+// no prefix needed: "مصحف", "!مصحف" and "@Bot مصحف" all run `quran`.
+// Works for ANY language/symbol because matching is plain text (Discord's
+// slash-name rules only gate whether an alias ALSO registers as a slash
+// command — Arabic/symbol aliases work here regardless).
+async function handleMessageCommand(message) {
+  try {
+    if (!message?.guild || message.author?.bot) return false;
+    const trigger = bridge.extractTrigger(message);
+    if (!trigger) return false;
+
+    const config = await loadCommandConfig(message.guild.id);
+    const entry = gates.resolveCommandEntry(config, trigger.token);
+    if (!entry || !DEF_BY_ID.has(entry.id)) return false;
+    const def = DEF_BY_ID.get(entry.id);
+
+    const lang = await getGuildLang(getReposSafe(), message.guild.id);
+    const bi = (pair) => (Array.isArray(pair) ? (lang === 'ar' ? pair[1] : pair[0]) : pair);
+    const reply = (content) => message.reply({ content }).catch(() => {});
+
+    // Same gates as the slash dispatcher.
+    if (entry.enabled === false) {
+      await reply(bi(['This command is disabled by the server admins.', 'الأمر ده معطّل من إدارة السيرفر.']));
+      return true;
+    }
+    if (!gates.checkChannelGate(entry, message.channel.id)) {
+      await reply(bi(["You can't use this command in this channel.", 'مينفعش تستخدم الأمر ده في القناة دي.']));
+      return true;
+    }
+    if (!gates.checkRoleGate(entry, message.member?.roles?.cache ? [...message.member.roles.cache.keys()] : [])) {
+      await reply(bi(["You don't have the required role for this command.", 'معندوش الرتبة المطلوبة لاستخدام الأمر ده.']));
+      return true;
+    }
+    const permissionName = entry.requiredPermission || def.defaultPermission;
+    if (!permissionCheck(message.member, permissionName)) {
+      await reply(bi([`You need the **${permissionName}** permission to use this.`, `تحتاج صلاحية **${permissionName}** لاستخدام الأمر ده.`]));
+      return true;
+    }
+    const cd = gates.checkCooldown(cooldowns, `${message.guild.id}:${entry.id}:${message.author.id}`, entry.cooldownSeconds);
+    if (!cd.allowed) {
+      await reply(bi([`Slow down — try again in **${gates.formatRemaining(cd.remainingMs)}**.`, `استنى شوية — جرب تاني بعد **${gates.formatRemaining(cd.remainingMs)}**.`]));
+      return true;
+    }
+
+    const interaction = bridge.createMessageInteraction(message, def, trigger.argsStr);
+    try {
+      const result = await def.execute(interaction, {
+        client: message.client,
+        lang,
+        bi,
+        repos: getReposSafe,
+        loadConfig: () => loadCommandConfig(message.guild.id),
+      });
+
+      let sent = null;
+      if (result) {
+        if (result instanceof Message) {
+          // Definitions that self-send (defer → editReply) return the sent
+          // Message — already delivered, nothing more to send.
+          sent = result;
+        } else {
+          const { react, ephemeral, ...payload } = result;
+          sent = interaction.deferred || interaction.replied
+            ? await interaction.editReply(payload).catch(() => null)
+            : await message.reply(bridge.normalizePayload(payload)).catch(() => null);
+
+          if (sent && Array.isArray(react) && sent.react) {
+            for (const emoji of react) await sent.react(emoji).catch(() => {});
+          }
+        }
+      }
+
+      // Mirror the dashboard's auto-delete gates.
+      if (entry.autoDelete?.deleteInvoker) await message.delete().catch(() => {});
+      if (entry.autoDelete?.deleteOriginal && sent) {
+        const seconds = Math.max(1, Math.min(3600, Number(entry.autoDelete.deleteReplyAfterSeconds) || 10));
+        setTimeout(() => sent.delete().catch(() => {}), seconds * 1000);
+      }
+
+      recordUsage(message.guild.id, entry.id);
+    } catch (e) {
+      console.error(`[Commands] alias "${trigger.token}" → /${entry.name} failed:`, e.message);
+      const content = /credit|insufficient|رصيد/i.test(e.message)
+        ? bi(['AI balance is exhausted — recharge from the dashboard.', 'رصيد الذكاء الاصطناعي خلص — اشحن من لوحة التحكم.'])
+        : bi(['Something went wrong while running that command.', 'حصلت مشكلة أثناء تنفيذ الأمر.']);
+      await reply(content);
+    }
+    return true;
+  } catch (e) {
+    console.error('[Commands] message bridge error:', e.message);
+    return false; // never break the main message flow
+  }
+}
+
 function getReposSafe() {
   try {
     return getRepos();
@@ -296,6 +392,7 @@ module.exports = {
   DEFINITIONS,
   registerAll,
   handleCommandInteraction,
+  handleMessageCommand,
   handleCommandsUpdate,
   loadCommandConfig,
   invalidateCommandConfig,

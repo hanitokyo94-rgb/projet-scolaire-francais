@@ -3,7 +3,7 @@ import {
   Sparkles, Bot, Settings, Coins, Brain, BarChart3, Star, Lock, CreditCard,
   BadgeCheck, Settings2, ShieldCheck, Gift, Ticket, ClipboardList, UserCheck,
   Trophy, Workflow, Mic, Timer, MousePointerClick, Radio, Key,
-  ScrollText, RotateCcw, Crown, HelpCircle, Shield, FileText,
+  ScrollText, RotateCcw, Crown, HelpCircle, Shield, FileText, AlertTriangle,
 } from "@/components/ui/glass-icons";
 
 /* ── Theme tokens ────────────────────────────────────────────────
@@ -155,6 +155,7 @@ export const NAV: DocCategory[] = [
   {
     label: "المساعدة",
     sections: [
+      { id: "errors", title: "الأخطاء والمشاكل", icon: AlertTriangle },
       { id: "faq", title: "الأسئلة الشائعة", icon: HelpCircle },
     ],
   },

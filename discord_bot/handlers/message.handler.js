@@ -692,6 +692,17 @@ module.exports = function (client, state) {
       await security.checkMessage(message);
     } catch {}
 
+    // ── Command aliases: chat triggers with/without any prefix ──────────
+    // Typing a configured alias (e.g. "مصحف" for /quran) — with or without
+    // a prefix — runs the command right here. Runs BEFORE the AI response
+    // gates so aliases work in every response mode (mention/channel/nickname).
+    try {
+      const handled = await require('../commands').handleMessageCommand(message);
+      if (handled) return;
+    } catch (e) {
+      console.error('[messageCreate] command alias bridge error:', e.message);
+    }
+
     const serverSettings = await repos.guildSettingsRepo.getByGuildId(message.guild.id) || { enabled: true, Response: 'mention', plan: 'free' };
     // Only an explicit `false` disables the bot. A missing field (e.g. a row created
     // by a plan grant before response settings were ever saved) must fall back to the
@@ -770,7 +781,7 @@ module.exports = function (client, state) {
       if (enforced) {
         const ok = await pricing.hasCredit(message.guild.id, 'ai_message');
         if (!ok) {
-          return await message.reply('⚠️ **انتهى رصيد الذكاء الاصطناعي لهذا السيرفر** 🔋\nيرجى شحن الرصيد (Top-Up) أو ترقية الاشتراك للمتابعة في استخدام الذكاء الاصطناعي. 🚀');
+          return await message.reply(require('../lib/error-notes').aiCreditsExhaustedMessage());
         }
       } else if (serverSettings.plan !== 'MAX') {
         const limitStatus = await getDailyLimitStatus(message.guild.id, serverSettings.plan);

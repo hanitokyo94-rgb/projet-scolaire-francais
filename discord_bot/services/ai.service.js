@@ -615,7 +615,7 @@ async function handleCharacterAI(message, charConfig) {
     } catch (e) {
       const { isInsufficientCreditsError } = require('./pricing.service');
       if (isInsufficientCreditsError(e)) {
-        await message.reply('⚠️ انتهى رصيد الذكاء الاصطناعي لهذا السيرفر. يرجى شحن الرصيد أو ترقية الاشتراك للمتابعة. 🔋');
+        await message.reply(require('../lib/error-notes').aiCreditsExhaustedMessage());
         return;
       }
       console.error('[CharAI] AI request failed:', e.message);

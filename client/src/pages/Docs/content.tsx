@@ -39,6 +39,7 @@ import {
   PrivacyContent,
   TermsContent,
 } from "./sections/FaqLegal";
+import { ErrorsContent } from "./sections/ErrorsDocs";
 
 export const CONTENT: Record<string, JSX.Element> = {
   // البداية
@@ -73,6 +74,7 @@ export const CONTENT: Record<string, JSX.Element> = {
   "max-features": <MaxFeaturesContent />,
   // المساعدة
   faq: <FaqContent />,
+  errors: <ErrorsContent />,
   // القانونية
   privacy: <PrivacyContent />,
   terms: <TermsContent />,
