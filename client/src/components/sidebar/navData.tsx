@@ -454,10 +454,16 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "شخصية الذكاء" : "AI Character",    url: `/dashboard/${guildId}/characterai`, icon: IconCharacterAI, requiredPerm: "manage_character", badge: "MAX", requiresMax: true },
         ],
       },
-      // Islamic features category — three direct leaves (no nested group)
+      // Islamic features category — rooted tree-lines with its three leaf
+      // options hanging off the branches (same pattern as APPLICATIONS):
+      // Adan (prayer times), Adkar (supplications), Quran (Mushaf reader).
       {
         category: lang === "ar" ? "إسلامي" : "ISLAMIC",
         icon: IconCategoryIslamic,
+        // Rooted group (├─ ├─ ╰─): starts expanded — the user collapses it
+        // if wanted. Auto-opens whenever one of its options is active.
+        defaultOpen: true,
+        treeLines: true,
         items: [
           { title: lang === "ar" ? "الأذان" : "Adan",   url: `/dashboard/${guildId}/adan`,   icon: IconAdan,   requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },
           { title: lang === "ar" ? "الأذكار" : "Adkar", url: `/dashboard/${guildId}/adkar`,  icon: IconAdkar, requiredPerm: "manage_adan", badge: "MAX", requiresMax: true },

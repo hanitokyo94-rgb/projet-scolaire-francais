@@ -1,8 +1,9 @@
 /* tree-navigation.css — Tree-view sidebar styles.
  *
  * Tree lines are OPT-IN: only groups rendered with the extra `tree-lined`
- * class draw the branching silhouette (├─ ├─ ╰─). Currently that is exactly
- * four groups — Welcome Settings, Tickets, APPLICATIONS, NOTIFICATIONS.
+ * class draw the branching silhouette (├─ ├─ ╰─). Rooted groups: Welcome
+ * Settings, Suggestions, Giveaways, Tickets, APPLICATIONS, NOTIFICATIONS,
+ * ISLAMIC.
  * Every other group gets `tree-plain` (same indent, no lines).
  *
  * Geometry contract (classic branching silhouette  ├─ ├─ ╰─):

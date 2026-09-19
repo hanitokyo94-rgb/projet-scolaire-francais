@@ -10,10 +10,11 @@
 // opt out of the default expanded state via `defaultOpen: false` — they then
 // open automatically whenever one of their children becomes active.
 //
-// Tree lines (├─ ├─ ╰─ roots) are OPT-IN via `treeLines: true` — only four
-// groups are rooted: Welcome Settings, Tickets, APPLICATIONS, NOTIFICATIONS.
-// Every other group renders plain (indent, no lines). Rooted groups always
-// start expanded; the user may collapse them (a stale hint never re-opens).
+// Tree lines (├─ ├─ ╰─ roots) are OPT-IN via `treeLines: true` — rooted
+// groups: Welcome Settings, Suggestions, Giveaways, Tickets, APPLICATIONS,
+// NOTIFICATIONS, ISLAMIC. Every other group renders plain (indent, no
+// lines). Rooted groups always start expanded; the user may collapse them
+// (a stale hint never re-opens).
 // Group headers never take an active state — only inner leaf rows do.
 import { useMemo } from "react";
 import { TreeView, TreeViewItem, TreeViewItemRow } from "@/components/ui/tree-view";
