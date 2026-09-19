@@ -5,16 +5,22 @@
 //
 // Flow: a member posts in the configured suggestions channel → validations
 // (blacklist, submission role, length, images, cooldown) → either a staff
-// review card (features.review) or a public suggestion embed with voting
-// (reactions or buttons) + an optional discussion thread. Staff change the
-// status from the select menu on the embed; the system re-colors the embed,
-// re-renders the configured template, DMs the author, writes the log channel,
-// and locks the thread per auto-actions.
+// review card (features.review) or a public Components V2 card. The public
+// card NEVER carries the status select — the select lives on the staff
+// mirror card posted to the review channel (withSelect). Both formats
+// ("normal" and "threads") render as Components V2; "threads" additionally
+// opens a discussion thread per suggestion (staff accept/reject buttons +
+// the author can talk) and always votes through the configured reactions.
+// Status changes re-color/re-render both cards, DM the author, write the
+// log channel, and lock the thread per auto-actions.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const {
   EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle,
   StringSelectMenuBuilder, PermissionFlagsBits,
+  ContainerBuilder, TextDisplayBuilder, SectionBuilder, ThumbnailBuilder,
+  SeparatorBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder,
+  SeparatorSpacingSize, MessageFlags,
 } = require('discord.js');
 
 const SETTINGS_NS = 'suggestions_settings'; // shared with the dashboard
@@ -42,13 +48,14 @@ function defaultSettings() {
   return {
     version: 1,
     enabled: false,
+    type: 'normal',
     channels: { suggestions: null, logs: null, review: null },
     permissions: { management: null, submission: null, voting: null },
     features: {
       review: false, anonymous: false, images: true,
       threads: true, dmUpdates: true, forwarding: false,
     },
-    voting: { method: 'reactions', emojis: ['👍', '👎'] },
+    voting: { method: 'reactions', preset: 'like', emojis: ['👍', '👎'] },
     limits: { cooldownHours: 12, minLength: 10, maxLength: 1000 },
     colors: {
       pending: '#F59E0B', approved: '#22C55E', denied: '#EF4444',
@@ -80,9 +87,17 @@ const list = (v, f) =>
 function mergeSettings(stored) {
   const d = defaultSettings();
   const s = stored && typeof stored === 'object' ? stored : {};
+  const preset = ['correct', 'like', 'custom'].includes(s.voting?.preset)
+    ? s.voting.preset
+    : d.voting.preset;
+  const presetEmojis = preset === 'custom'
+    ? list(s.voting?.emojis, d.voting.emojis)
+    : (preset === 'correct' ? ['✅', '❌'] : ['👍', '👎']);
+
   return {
     version: 1,
     enabled: bool(s.enabled, d.enabled),
+    type: s.type === 'threads' ? 'threads' : 'normal',
     channels: {
       suggestions: str(s.channels?.suggestions),
       logs: str(s.channels?.logs),
@@ -103,7 +118,8 @@ function mergeSettings(stored) {
     },
     voting: {
       method: s.voting?.method === 'buttons' ? 'buttons' : 'reactions',
-      emojis: list(s.voting?.emojis, d.voting.emojis).slice(0, 5),
+      preset,
+      emojis: presetEmojis.slice(0, 5),
     },
     limits: {
       cooldownHours: num(s.limits?.cooldownHours, d.limits.cooldownHours),
@@ -282,70 +298,216 @@ function buildSuggestionEmbed(guild, settings, record) {
 // Voting buttons (buttons mode) — labels carry the live counts.
 // customIds are STATIC: the record is resolved from interaction.message.id
 // (the suggestion embed itself), so rows build fine before the message exists.
+function voteButtonsRow(settings, record) {
+  const up = record.votes?.up?.length || 0;
+  const down = record.votes?.down?.length || 0;
+  const [upEmoji, downEmoji] = settings.voting.emojis;
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId('sg:vote:up')
+      .setLabel(`أوافق ${up}`)
+      .setEmoji(upEmoji || '👍')
+      .setStyle(ButtonStyle.Success),
+    new ButtonBuilder()
+      .setCustomId('sg:vote:down')
+      .setLabel(`أعارض ${down}`)
+      .setEmoji(downEmoji || '👎')
+      .setStyle(ButtonStyle.Danger),
+  );
+}
+
+// Status select — management changes the suggestion state from it.
+// Lives ONLY on the staff mirror card in the review channel; the public
+// card in the suggestions channel never carries it.
+function statusSelectRow(settings, record) {
+  return new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId('sg:status')
+      .setPlaceholder('تغيير حالة الاقتراح (للإدارة)')
+      .addOptions(
+        STATUSES.map((s) => ({
+          label: STATUS_AR[s],
+          value: s,
+          emoji: STATUS_EMOJI[s],
+          default: record.status === s,
+        })),
+      ),
+  );
+}
+
+// Legacy (pre-V2) rows kept for old embed-based cards.
 function voteRows(settings, record) {
   const rows = [];
-  if (settings.voting.method === 'buttons') {
-    const up = record.votes?.up?.length || 0;
-    const down = record.votes?.down?.length || 0;
-    rows.push(
-      new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId('sg:vote:up')
-          .setLabel(`أوافق ${up}`)
-          .setEmoji('👍')
-          .setStyle(ButtonStyle.Success),
-        new ButtonBuilder()
-          .setCustomId('sg:vote:down')
-          .setLabel(`أعارض ${down}`)
-          .setEmoji('👎')
-          .setStyle(ButtonStyle.Danger),
-      ),
-    );
-  }
-  // Status select — everyone sees it, the handler gates it to management
-  rows.push(
-    new ActionRowBuilder().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId('sg:status')
-        .setPlaceholder('تغيير حالة الاقتراح (للإدارة)')
-        .addOptions(
-          STATUSES.map((s) => ({
-            label: STATUS_AR[s],
-            value: s,
-            emoji: STATUS_EMOJI[s],
-            default: record.status === s,
-          })),
-        ),
-    ),
-  );
+  if (settings.voting.method === 'buttons') rows.push(voteButtonsRow(settings, record));
+  rows.push(statusSelectRow(settings, record));
   return rows;
 }
 
+// ── Components V2 card builders ──────────────────────────────────────────────
+// Both suggestion formats (normal + threads) render as a V2 container:
+// header section (author + number) / separator / body / image / separator /
+// footer, plus the action rows requested for that surface.
+function isV2Message(msg) {
+  try {
+    return !!msg?.flags?.has?.(MessageFlags.IsComponentsV2);
+  } catch {
+    return false;
+  }
+}
+
+function suggestionBodyText(guild, settings, record) {
+  const votes = record.votes?.up?.length || 0;
+  return (
+    renderTemplate(settings.templates[record.status] || '', {
+      user: record.anonymous ? 'مجهول' : `<@${record.authorId}>`,
+      number: record.id,
+      content: record.content,
+      server: guild.name,
+      votes,
+    }) || record.content
+  );
+}
+
+function buildSuggestionContainer(guild, settings, record, { withSelect = false, withVoteButtons = false } = {}) {
+  const method = settings.type === 'threads' ? 'reactions' : settings.voting.method;
+  const body = suggestionBodyText(guild, settings, record);
+  const container = new ContainerBuilder().setAccentColor(hexColor(settings.colors[record.status]));
+
+  // header — author + suggestion number, avatar thumbnail on the side
+  const header = record.anonymous
+    ? `### ${STATUS_EMOJI[record.status] || ''} اقتراح #${record.id}\n**اقتراح مجهول**`
+    : `### ${STATUS_EMOJI[record.status] || ''} اقتراح #${record.id}\n**${record.authorTag || 'عضو'}**`;
+  const section = new SectionBuilder().addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(header),
+  );
+  const thumbUrl = record.anonymous ? null : record.avatar;
+  if (thumbUrl) section.setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbUrl));
+  container.addSectionComponents(section);
+
+  container.addSeparatorComponents(
+    new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+  );
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(body));
+
+  if (record.imageUrl) {
+    container.addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(record.imageUrl)),
+    );
+  }
+
+  container.addSeparatorComponents(
+    new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+  );
+  const footer = [
+    `${STATUS_EMOJI[record.status] || ''} الحالة: **${STATUS_AR[record.status]}**`,
+    `👍 **${record.votes?.up?.length || 0}**`,
+    `<t:${Math.floor(new Date(record.createdAt || Date.now()).getTime() / 1000)}:R>`,
+  ].join(' • ');
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${footer} • Dorx Suggestions`));
+
+  const rows = [];
+  if (withVoteButtons && method === 'buttons') rows.push(voteButtonsRow(settings, record));
+  if (withSelect) rows.push(statusSelectRow(settings, record));
+  for (const row of rows) container.addActionRowComponents(row);
+
+  return container;
+}
+
+// V2 send/edit payloads for the two card surfaces.
+function publicCardPayload(guild, settings, record) {
+  return {
+    flags: MessageFlags.IsComponentsV2,
+    components: [buildSuggestionContainer(guild, settings, record, {
+      withVoteButtons: true,
+    })],
+  };
+}
+
+function staffCardPayload(guild, settings, record) {
+  return {
+    flags: MessageFlags.IsComponentsV2,
+    components: [buildSuggestionContainer(guild, settings, record, {
+      withSelect: true,
+    })],
+  };
+}
+
+// Edit any suggestion card to its newest state — V2 cards get a V2 payload,
+// legacy embed cards keep the old embed shape.
+async function editSuggestionCard(msg, guild, settings, record, { staff = false } = {}) {
+  if (!msg) return false;
+  try {
+    if (isV2Message(msg)) {
+      await msg.edit(staff ? staffCardPayload(guild, settings, record) : publicCardPayload(guild, settings, record));
+    } else {
+      await msg.edit({ embeds: [buildSuggestionEmbed(guild, settings, record)], components: voteRows(settings, record) });
+    }
+    return true;
+  } catch (err) {
+    console.error('[Suggestions] card edit failed:', err.message);
+    return false;
+  }
+}
+
 async function addReactions(msg, settings) {
-  if (settings.voting.method !== 'reactions') return;
+  if (settings.type !== 'threads' && settings.voting.method !== 'reactions') return;
   for (const emoji of settings.voting.emojis.slice(0, 5)) {
     await msg.react(emoji).catch(() => {});
   }
 }
 
-async function startThread(msg, record) {
+// Discussion thread. In the "threads" format every suggestion opens its own
+// thread where the staff (suggestion managers) and the author discuss —
+// staff accept/reject with the buttons in the intro message.
+async function startThread(msg, record, guild, settings) {
   try {
     const thread = await msg.startThread({
       name: `اقتراح #${record.id}`,
       autoArchiveDuration: 1440,
     });
     record.threadId = thread.id;
+
+    if (settings.type === 'threads') {
+      const mentions = [
+        record.anonymous ? '' : `<@${record.authorId}>`,
+        settings.permissions.management ? `<@&${settings.permissions.management}>` : '',
+      ].filter(Boolean).join(' ');
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId('sg:decide:approved')
+          .setLabel('قبول')
+          .setEmoji('✅')
+          .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+          .setCustomId('sg:decide:denied')
+          .setLabel('رفض')
+          .setEmoji('❌')
+          .setStyle(ButtonStyle.Danger),
+      );
+      await thread
+        .send({
+          content:
+            `${mentions ? mentions + ' ' : ''}📋 مناقشة الاقتراح **#${record.id}** — يمكنك التحدث هنا مع فريق الاقتراحات.\n` +
+            `فريق الاقتراحات يقبّل أو يرفض من الأزرار أدناه.`,
+          components: [row],
+        })
+        .catch(() => {});
+    }
   } catch {
     record.threadId = null;
   }
 }
 
-// Publish a suggestion (from a direct submission or an approved review)
+// Publish a suggestion (from a direct submission or an approved review):
+// V2 public card in the suggestions channel (NO status select there) + a
+// staff mirror card in the review channel carrying the ONLY status select
+// + optional discussion thread per the "threads" format.
 async function postSuggestion(guild, settings, data, { authorId, authorTag, avatar, content, imageUrl }) {
   data.counter += 1;
   const record = {
     id: data.counter,
     messageId: null,
+    staffMessageId: null,
     threadId: null,
     authorId,
     authorTag,
@@ -363,10 +525,7 @@ async function postSuggestion(guild, settings, data, { authorId, authorTag, avat
   if (!channel || !channel.isTextBased()) return null;
 
   const msg = await channel
-    .send({
-      embeds: [buildSuggestionEmbed(guild, settings, record)],
-      components: voteRows(settings, record),
-    })
+    .send(publicCardPayload(guild, settings, record))
     .catch((err) => {
       console.error('[Suggestions] post failed:', err.message);
       return null;
@@ -377,7 +536,22 @@ async function postSuggestion(guild, settings, data, { authorId, authorTag, avat
   data.suggestions[msg.id] = record;
   data.cooldowns[authorId] = Date.now();
 
-  if (settings.features.threads) await startThread(msg, record);
+  // staff mirror — the only surface with the status-change select
+  const reviewChannel = settings.channels.review
+    ? guild.channels.cache.get(settings.channels.review)
+    : null;
+  if (reviewChannel?.isTextBased?.()) {
+    const staffMsg = await reviewChannel
+      .send(staffCardPayload(guild, settings, record))
+      .catch((err) => {
+        console.error('[Suggestions] staff mirror failed:', err.message);
+        return null;
+      });
+    record.staffMessageId = staffMsg?.id || null;
+  }
+
+  const wantThread = settings.type === 'threads' || settings.features.threads;
+  if (wantThread) await startThread(msg, record, guild, settings);
   await addReactions(msg, settings);
 
   logEmbed(guild, settings, {
@@ -392,7 +566,59 @@ async function postSuggestion(guild, settings, data, { authorId, authorTag, avat
   return record;
 }
 
-// Review-card mode: park the suggestion in the review channel first
+// Review-card mode: park the suggestion in the review channel first —
+// Components V2 card with approve/deny buttons for the suggestion staff.
+function buildReviewContainer(settings, review, { resolvedTitle = null, resolvedColor = null } = {}) {
+  const color = resolvedColor ?? settings.colors.pending;
+  const container = new ContainerBuilder().setAccentColor(hexColor(color));
+  const section = new SectionBuilder().addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `### ${resolvedTitle || '🔎 اقتراح بانتظار المراجعة'}\n**${review.authorTag || 'عضو'}**`,
+    ),
+  );
+  if (review.avatar) section.setThumbnailAccessory(new ThumbnailBuilder().setURL(review.avatar));
+  container.addSectionComponents(section);
+
+  container.addSeparatorComponents(
+    new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+  );
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(review.content.slice(0, 4000)));
+
+  if (review.imageUrl) {
+    container.addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(review.imageUrl)),
+    );
+  }
+
+  container.addSeparatorComponents(
+    new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+  );
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `-# صاحب الاقتراح: ${review.authorTag || 'عضو'} • <t:${Math.floor(new Date(review.createdAt || Date.now()).getTime() / 1000)}:R>`,
+    ),
+  );
+  return container;
+}
+
+function reviewActionRows(review, { resolved = false } = {}) {
+  if (resolved) return [];
+  return [
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`sg:review:approve:${review.reviewId}`)
+        .setLabel('نشر الاقتراح')
+        .setEmoji('✅')
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId(`sg:review:deny:${review.reviewId}`)
+        .setLabel('رفض')
+        .setEmoji('❌')
+        .setStyle(ButtonStyle.Danger),
+    ),
+  ];
+}
+
 async function startReview(guild, settings, data, { authorId, authorTag, avatar, content, imageUrl }) {
   const reviewId = `r${Date.now()}${Math.floor(Math.random() * 1e4)}`;
   const record = {
@@ -412,33 +638,11 @@ async function startReview(guild, settings, data, { authorId, authorTag, avatar,
     return false;
   }
 
-  const embed = new EmbedBuilder()
-    .setColor(hexColor(settings.colors.pending))
-    .setTitle('🔎 اقتراح بانتظار المراجعة')
-    .setDescription(content.slice(0, 4000))
-    .setAuthor({ name: authorTag || 'عضو', iconURL: avatar || undefined })
-    .setFooter({ text: `صاحب الاقتراح: ${authorTag} • ${authorId}` })
-    .setTimestamp();
-  if (imageUrl) embed.setImage(imageUrl);
+  const container = buildReviewContainer(settings, record);
+  container.addActionRowComponents(...reviewActionRows(record));
 
   await reviewChannel
-    .send({
-      embeds: [embed],
-      components: [
-        new ActionRowBuilder().addComponents(
-          new ButtonBuilder()
-            .setCustomId(`sg:review:approve:${reviewId}`)
-            .setLabel('نشر الاقتراح')
-            .setEmoji('✅')
-            .setStyle(ButtonStyle.Success),
-          new ButtonBuilder()
-            .setCustomId(`sg:review:deny:${reviewId}`)
-            .setLabel('رفض')
-            .setEmoji('❌')
-            .setStyle(ButtonStyle.Danger),
-        ),
-      ],
-    })
+    .send({ flags: MessageFlags.IsComponentsV2, components: [container] })
     .then((msg) => {
       // remember the card id so the DASHBOARD can resolve this review too
       // (it PATCHes this message when approving/denying remotely)
@@ -454,7 +658,21 @@ async function startReview(guild, settings, data, { authorId, authorTag, avatar,
   return true;
 }
 
-function finishReview(interaction, colorHex, text) {
+// Recolor + retitle the review card after a decision. V2 cards are rebuilt
+// from the stored review content; legacy embed cards keep the old path.
+function finishReview(interaction, colorHex, text, bodyContent) {
+  if (isV2Message(interaction.message)) {
+    const container = new ContainerBuilder().setAccentColor(hexColor(colorHex));
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`### ${text}`));
+    if (bodyContent) {
+      container.addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(String(bodyContent).slice(0, 3500)),
+      );
+    }
+    return interaction
+      .update({ flags: MessageFlags.IsComponentsV2, components: [container] })
+      .catch(() => {});
+  }
   const embed = EmbedBuilder.from(interaction.message.embeds[0])
     .setColor(hexColor(colorHex))
     .setTitle(text)
@@ -464,7 +682,8 @@ function finishReview(interaction, colorHex, text) {
     .catch(() => {});
 }
 
-// Status change pipeline: recolor + re-render, lock, DM, log
+// Status change pipeline: recolor + re-render BOTH cards (public + staff
+// mirror), lock, DM, log
 async function changeStatus(interaction, guild, settings, data, record, newStatus) {
   const oldStatus = record.status;
   if (oldStatus === newStatus) {
@@ -472,18 +691,21 @@ async function changeStatus(interaction, guild, settings, data, record, newStatu
   }
   record.status = newStatus;
 
+  // public card in the suggestions channel
   const channel = guild.channels.cache.get(settings.channels.suggestions);
   const msg = record.messageId && channel
     ? await channel.messages.fetch(record.messageId).catch(() => null)
     : null;
-  if (msg) {
-    await msg
-      .edit({
-        embeds: [buildSuggestionEmbed(guild, settings, record)],
-        components: voteRows(settings, record),
-      })
-      .catch(() => {});
-  }
+  if (msg) await editSuggestionCard(msg, guild, settings, record);
+
+  // staff mirror card in the review channel
+  const reviewChannel = settings.channels.review
+    ? await guild.channels.fetch(settings.channels.review).catch(() => null)
+    : null;
+  const staffMsg = record.staffMessageId && reviewChannel?.isTextBased?.()
+    ? await reviewChannel.messages.fetch(record.staffMessageId).catch(() => null)
+    : null;
+  if (staffMsg) await editSuggestionCard(staffMsg, guild, settings, record, { staff: true });
 
   // Auto-locks
   const thread = record.threadId
@@ -649,7 +871,18 @@ async function handleMessage(message) {
   }
 }
 
-// ── interactionCreate hook (customIds: sg:vote / sg:status / sg:review) ─────
+// Resolve a suggestion record from any of its message surfaces:
+// public card id, staff mirror id, or (legacy) the map key itself.
+function findRecord(data, messageId) {
+  const direct = data.suggestions[messageId];
+  if (direct) return direct;
+  for (const rec of Object.values(data.suggestions)) {
+    if (rec && rec.staffMessageId === messageId) return rec;
+  }
+  return null;
+}
+
+// ── interactionCreate hook (customIds: sg:vote / sg:status / sg:review / sg:decide) ──
 async function handleInteraction(interaction) {
   if (!interaction.inGuild()) return;
   const [ns, action, arg, arg2] = interaction.customId.split(':');
@@ -678,8 +911,8 @@ async function handleInteraction(interaction) {
     ) {
       return interaction.reply({ content: '⛔ ليس لديك صلاحية التصويت.', ephemeral: true }).catch(() => {});
     }
-    // The suggestion embed IS the interaction message — resolve by its id
-    const record = data.suggestions[interaction.message.id];
+    // The public card IS the interaction message — resolve by its id
+    const record = findRecord(data, interaction.message.id);
     if (!record) {
       return interaction.reply({ content: '⚠️ لم يتم العثور على هذا الاقتراح.', ephemeral: true }).catch(() => {});
     }
@@ -693,12 +926,7 @@ async function handleInteraction(interaction) {
       record.votes[other] = record.votes[other].filter((id) => id !== interaction.user.id);
     }
     await saveData(guild.id, data);
-    await interaction
-      .update({
-        embeds: [buildSuggestionEmbed(guild, settings, record)],
-        components: voteRows(settings, record),
-      })
-      .catch(() => {});
+    await editSuggestionCard(interaction.message, guild, settings, record);
     await checkVoteThreshold(guild, settings, data, record);
     return;
   }
@@ -714,9 +942,29 @@ async function handleInteraction(interaction) {
     if (!STATUSES.includes(newStatus)) {
       return interaction.reply({ content: '⚠️ حالة غير معروفة.', ephemeral: true }).catch(() => {});
     }
-    const record = data.suggestions[interaction.message.id];
+    const record = findRecord(data, interaction.message.id);
     if (!record) {
       return interaction.reply({ content: '⚠️ لم يتم العثور على هذا الاقتراح.', ephemeral: true }).catch(() => {});
+    }
+    return changeStatus(interaction, guild, settings, data, record, newStatus);
+  }
+
+  // ── Accept/reject from the suggestion thread (management only, "threads" format) ──
+  if (action === 'decide') {
+    if (!isStaff(member, settings)) {
+      return interaction
+        .reply({ content: '⛔ قرارات الاقتراحات متاحة لفريق الاقتراحات فقط.', ephemeral: true })
+        .catch(() => {});
+    }
+    const newStatus = arg;
+    if (!['approved', 'denied'].includes(newStatus)) {
+      return interaction.reply({ content: '⚠️ قرار غير معروف.', ephemeral: true }).catch(() => {});
+    }
+    const record = Object.values(data.suggestions).find((r) => r && r.threadId === interaction.channelId);
+    if (!record) {
+      return interaction
+        .reply({ content: '⚠️ لم يتم العثور على الاقتراح المرتبط بهذا الثريد.', ephemeral: true })
+        .catch(() => {});
     }
     return changeStatus(interaction, guild, settings, data, record, newStatus);
   }
@@ -751,7 +999,7 @@ async function handleInteraction(interaction) {
         description: `بواسطة <@${interaction.user.id}>`,
         color: settings.colors.denied,
       });
-      return finishReview(interaction, settings.colors.denied, '❌ تم رفض الاقتراح');
+      return finishReview(interaction, settings.colors.denied, '❌ تم رفض الاقتراح', review.content);
     }
 
     // approve → publish
@@ -774,6 +1022,15 @@ async function handleInteraction(interaction) {
       description: `بواسطة <@${interaction.user.id}>`,
       color: settings.colors.approved,
     });
+    if (isV2Message(interaction.message)) {
+      const container = buildReviewContainer(settings, review, {
+        resolvedTitle: `✅ تم نشر الاقتراح كاقتراح #${record.id}`,
+        resolvedColor: settings.colors.approved,
+      });
+      return interaction
+        .update({ flags: MessageFlags.IsComponentsV2, components: [container] })
+        .catch(() => {});
+    }
     const embed = EmbedBuilder.from(interaction.message.embeds[0])
       .setColor(hexColor(settings.colors.approved))
       .setTitle(`✅ تم نشر الاقتراح كاقتراح #${record.id}`)
@@ -782,7 +1039,7 @@ async function handleInteraction(interaction) {
   }
 }
 
-// ── messageReactionAdd hook (reactions voting mode: permission + threshold) ──
+// ── messageReactionAdd hook (reactions voting: permission + threshold) ──────
 async function handleReactionAdd(reaction, user) {
   try {
     if (user?.bot) return;
@@ -791,7 +1048,7 @@ async function handleReactionAdd(reaction, user) {
     const guild = reaction.message.guild;
     const settings = await loadSettings(guild.id);
     if (!settings || !settings.enabled) return;
-    if (settings.voting.method !== 'reactions') return;
+    if (settings.type !== 'threads' && settings.voting.method !== 'reactions') return;
     const record = (await loadData(guild.id)).suggestions[reaction.message.id];
     if (!record) return;
 

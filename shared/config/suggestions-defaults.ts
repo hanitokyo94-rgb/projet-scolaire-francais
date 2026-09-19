@@ -8,6 +8,26 @@ export type SuggestionStatus =
   | "implemented"
   | "considering";
 
+// Suggestion display format:
+// - "normal"  → Components V2 card in the suggestions channel (no status
+//   select there — the select lives on the staff mirror in the review
+//   channel), voting via the configured method.
+// - "threads" → same V2 card, but voting is always the configured
+//   reactions and every suggestion opens its own discussion thread where
+//   staff (accept/reject buttons) and the author can talk.
+export type SuggestionFormat = "normal" | "threads";
+
+// Reaction presets for the reactions-based voting ("الرياكشنات المحددة"):
+// - "correct" → صحيح / خطأ (✅ ❌)
+// - "like"    → لايك / ديسلايك (👍 👎)
+// - "custom"  → server emojis picked in the dashboard (voting.emojis)
+export type ReactionPreset = "correct" | "like" | "custom";
+
+export const REACTION_PRESETS: Record<Exclude<ReactionPreset, "custom">, string[]> = {
+  correct: ["✅", "❌"],
+  like: ["👍", "👎"],
+};
+
 export const SUGGESTION_STATUSES: SuggestionStatus[] = [
   "pending",
   "approved",
@@ -28,6 +48,8 @@ export const SUGGESTION_TEMPLATE_VARS = [
 export interface SuggestionSettings {
   version: number;
   enabled: boolean;
+
+  type: SuggestionFormat; // suggestion display format (normal / threads)
 
   channels: {
     suggestions: string | null; // where new suggestions are posted
@@ -52,7 +74,8 @@ export interface SuggestionSettings {
 
   voting: {
     method: "reactions" | "buttons";
-    emojis: string[];
+    preset: ReactionPreset; // which reaction pair to use
+    emojis: string[];       // resolved emojis (from preset or custom list)
   };
 
   limits: {
@@ -97,6 +120,8 @@ export function defaultSuggestionSettings(): SuggestionSettings {
     version: 1,
     enabled: false,
 
+    type: "normal" as SuggestionFormat,
+
     channels: { suggestions: null, logs: null, review: null },
 
     permissions: { management: null, submission: null, voting: null },
@@ -110,7 +135,7 @@ export function defaultSuggestionSettings(): SuggestionSettings {
       forwarding: false,
     },
 
-    voting: { method: "reactions", emojis: ["👍", "👎"] },
+    voting: { method: "reactions", preset: "like" as ReactionPreset, emojis: ["👍", "👎"] },
 
     limits: { cooldownHours: 12, minLength: 10, maxLength: 1000 },
 
@@ -166,9 +191,20 @@ export function mergeSuggestionSettings(stored: unknown): SuggestionSettings {
   const d = defaultSuggestionSettings();
   const s = (stored ?? {}) as Partial<SuggestionSettings>;
 
+  const preset: ReactionPreset =
+    s.voting?.preset === "correct" || s.voting?.preset === "like" || s.voting?.preset === "custom"
+      ? s.voting.preset
+      : d.voting.preset;
+  const presetEmojis =
+    preset === "custom"
+      ? asStrList(s.voting?.emojis, d.voting.emojis)
+      : REACTION_PRESETS[preset];
+
   return {
     version: 1,
     enabled: asBool(s.enabled, d.enabled),
+
+    type: s.type === "threads" ? ("threads" as SuggestionFormat) : ("normal" as SuggestionFormat),
 
     channels: {
       suggestions: asStr(s.channels?.suggestions),
@@ -196,7 +232,8 @@ export function mergeSuggestionSettings(stored: unknown): SuggestionSettings {
         s.voting?.method === "buttons" || s.voting?.method === "reactions"
           ? s.voting.method
           : d.voting.method,
-      emojis: asStrList(s.voting?.emojis, d.voting.emojis),
+      preset,
+      emojis: presetEmojis.slice(0, 5),
     },
 
     limits: {

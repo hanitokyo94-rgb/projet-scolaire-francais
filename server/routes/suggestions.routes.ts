@@ -8,6 +8,9 @@ import type { SuggestionSettings, SuggestionStatus } from "../../shared/config/s
 import {
   buildSuggestionEmbedJson,
   voteRowsJson,
+  buildPublicCardV2Json,
+  buildStaffCardV2Json,
+  buildReviewCardV2Json,
   renderTemplate,
   editMessage,
   sendMessage,
@@ -16,7 +19,6 @@ import {
   lockThread,
   sendDm,
   fetchGuild,
-  fetchMessage,
   STATUS_AR,
   STATUS_EMOJI,
   type SuggestionRecord,
@@ -29,6 +31,92 @@ import {
 // "suggestions" key (written by the bot); the dashboard reads them here.
 const SETTINGS_NS = "suggestions_settings";
 const DATA_NS = "suggestions";
+
+// Edit a suggestion card. New cards are Components V2 containers — edits
+// must keep the V2 flag + components shape. Legacy (pre-V2) embed cards
+// cannot be converted, so fall back to the old embed payload on failure.
+async function editCardBestEffort(
+  channelId: string,
+  messageId: string,
+  v2Payload: Record<string, any>,
+  legacyPayload: Record<string, any> | null,
+): Promise<boolean> {
+  try {
+    await editMessage(channelId, messageId, v2Payload);
+    return true;
+  } catch {
+    if (!legacyPayload) return false;
+    try {
+      await editMessage(channelId, messageId, legacyPayload);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+// The staff mirror card in the review channel is the ONLY surface carrying
+// the status-change select (the public card never does).
+async function postStaffMirror(
+  settings: SuggestionSettings,
+  record: SuggestionRecord,
+): Promise<string | null> {
+  if (!settings.channels.review) return null;
+  try {
+    const msg = await sendMessage(settings.channels.review, {
+      flags: 1 << 15,
+      components: buildStaffCardV2Json("", settings, record).components,
+    });
+    return msg?.id || null;
+  } catch {
+    return null;
+  }
+}
+
+// "threads" format intro — discussion opener mentioning the author and the
+// suggestion staff, with the accept/reject buttons (sg:decide:*).
+async function sendThreadIntro(
+  threadId: string,
+  settings: SuggestionSettings,
+  record: SuggestionRecord,
+): Promise<void> {
+  const mentions = [
+    record.anonymous ? "" : `<@${record.authorId}>`,
+    settings.permissions?.management ? `<@&${settings.permissions.management}>` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  try {
+    await sendMessage(threadId, {
+      content:
+        `${mentions ? mentions + " " : ""}📋 مناقشة الاقتراح **#${record.id}** — يمكنك التحدث هنا مع فريق الاقتراحات.\n` +
+        `فريق الاقتراحات يقبّل أو يرفض من الأزرار أدناه.`,
+      components: [
+        {
+          type: 1,
+          components: [
+            {
+              type: 2,
+              style: 3,
+              custom_id: "sg:decide:approved",
+              label: "قبول",
+              emoji: { name: "✅" },
+            },
+            {
+              type: 2,
+              style: 4,
+              custom_id: "sg:decide:denied",
+              label: "رفض",
+              emoji: { name: "❌" },
+            },
+          ],
+        },
+      ],
+    });
+  } catch {
+    /* intro is cosmetic — never fail the publish over it */
+  }
+}
 
 const VALID_STATUSES: SuggestionStatus[] = [
   "pending",
@@ -193,6 +281,7 @@ export function registerSuggestionsRoutes(app: Express): void {
         // Discord pipeline — each step best-effort, reported per-step.
         const discord = {
           embedEdited: false,
+          staffEdited: false,
           threadLocked: false,
           dmSent: false,
           logged: false,
@@ -203,17 +292,25 @@ export function registerSuggestionsRoutes(app: Express): void {
         } catch { /* embed renders fine without the guild name */ }
 
         if (record.messageId && settings.channels.suggestions) {
-          try {
-            await editMessage(
-              settings.channels.suggestions,
-              record.messageId,
-              {
-                embeds: [buildSuggestionEmbedJson(guildName, settings, record)],
-                components: voteRowsJson(settings, record),
-              },
-            );
-            discord.embedEdited = true;
-          } catch { /* reported below */ }
+          discord.embedEdited = await editCardBestEffort(
+            settings.channels.suggestions,
+            record.messageId,
+            buildPublicCardV2Json(guildName, settings, record),
+            // legacy fallback for pre-V2 embed cards
+            {
+              embeds: [buildSuggestionEmbedJson(guildName, settings, record)],
+              components: voteRowsJson(settings, record),
+            },
+          );
+        }
+
+        if (record.staffMessageId && settings.channels.review) {
+          discord.staffEdited = await editCardBestEffort(
+            settings.channels.review,
+            record.staffMessageId,
+            buildStaffCardV2Json(guildName, settings, record),
+            null,
+          );
         }
 
         if (record.threadId) {
@@ -324,25 +421,28 @@ export function registerSuggestionsRoutes(app: Express): void {
           await repos.jsonDocumentRepo.save(DATA_NS, guildId, pruneData(data as any));
 
           if (review.messageId && settings.channels.review) {
-            try {
-              const original = await fetchMessage(
-                settings.channels.review,
-                review.messageId,
-              ).catch(() => null);
-              await editMessage(settings.channels.review, review.messageId, {
+            await editCardBestEffort(
+              settings.channels.review,
+              review.messageId,
+              buildReviewCardV2Json(settings, review, {
+                resolvedTitle: "❌ تم رفض الاقتراح",
+                resolvedColor: settings.colors?.denied || "#EF4444",
+              }),
+              // legacy fallback for pre-V2 embed cards
+              {
                 embeds: [
                   {
                     color: parseInt(String(settings.colors?.denied || "#EF4444").replace("#", ""), 16),
                     title: "❌ تم رفض الاقتراح",
-                    description: original?.embeds?.[0]?.description || review.content.slice(0, 4000),
-                    footer: { text: `بواسطة ${actorId ? "لوحة التحكم" : "لوحة التحكم"}` },
+                    description: review.content.slice(0, 4000),
+                    footer: { text: "بواسطة لوحة التحكم" },
                     timestamp: new Date().toISOString(),
                   },
                 ],
                 components: [],
-              });
-              discord.cardUpdated = true;
-            } catch { /* reported below */ }
+              },
+            );
+            discord.cardUpdated = true;
           }
 
           if (settings.features.dmUpdates) {
@@ -380,6 +480,7 @@ export function registerSuggestionsRoutes(app: Express): void {
         const record: SuggestionRecord = {
           id: data.counter,
           messageId: null,
+          staffMessageId: null,
           threadId: null,
           authorId: review.authorId,
           authorTag: review.authorTag,
@@ -397,14 +498,18 @@ export function registerSuggestionsRoutes(app: Express): void {
         if (settings.channels.suggestions) {
           try {
             const msg = await sendMessage(settings.channels.suggestions, {
-              embeds: [buildSuggestionEmbedJson(guildName, settings, record)],
-              components: voteRowsJson(settings, record),
+              flags: 1 << 15,
+              components: buildPublicCardV2Json(guildName, settings, record).components,
             });
             record.messageId = msg.id;
             published = true;
             discord.published = true;
 
-            if (settings.features.threads) {
+            // staff mirror — the only surface with the status-change select
+            record.staffMessageId = await postStaffMirror(settings, record);
+
+            const wantThread = settings.type === "threads" || settings.features.threads;
+            if (wantThread) {
               try {
                 const thread = await startThreadFromMessage(
                   settings.channels.suggestions,
@@ -412,11 +517,15 @@ export function registerSuggestionsRoutes(app: Express): void {
                   `اقتراح #${record.id}`,
                 );
                 record.threadId = thread?.id || null;
+                if (record.threadId && settings.type === "threads") {
+                  await sendThreadIntro(record.threadId, settings, record);
+                }
               } catch {
                 record.threadId = null;
               }
             }
-            if (settings.voting.method === "reactions") {
+            // reactions (threads format always; reactions mode otherwise)
+            if (settings.type === "threads" || settings.voting.method === "reactions") {
               for (const emoji of (settings.voting.emojis || []).slice(0, 5)) {
                 await addReaction(settings.channels.suggestions, msg.id, emoji).catch(() => {});
               }
@@ -438,25 +547,27 @@ export function registerSuggestionsRoutes(app: Express): void {
         await repos.jsonDocumentRepo.save(DATA_NS, guildId, pruneData(data as any));
 
         if (review.messageId && settings.channels.review) {
-          try {
-            const original = await fetchMessage(
-              settings.channels.review,
-              review.messageId,
-            ).catch(() => null);
-            await editMessage(settings.channels.review, review.messageId, {
+          await editCardBestEffort(
+            settings.channels.review,
+            review.messageId,
+            buildReviewCardV2Json(settings, review, {
+              resolvedTitle: `✅ تم نشر الاقتراح كاقتراح #${record.id}`,
+              resolvedColor: settings.colors?.approved || "#22C55E",
+            }),
+            {
               embeds: [
                 {
                   color: parseInt(String(settings.colors?.approved || "#22C55E").replace("#", ""), 16),
                   title: `✅ تم نشر الاقتراح كاقتراح #${record.id}`,
-                  description: original?.embeds?.[0]?.description || review.content.slice(0, 4000),
+                  description: review.content.slice(0, 4000),
                   footer: { text: "بواسطة لوحة التحكم" },
                   timestamp: new Date().toISOString(),
                 },
               ],
               components: [],
-            });
-            discord.cardUpdated = true;
-          } catch { /* ok */ }
+            },
+          );
+          discord.cardUpdated = true;
         }
 
         if (settings.channels.logs) {

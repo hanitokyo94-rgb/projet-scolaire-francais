@@ -75,6 +75,10 @@ const T = {
     features: {
       title: "الميزات",
       desc: "مفاتيح تفعيل وتعطيل سلوكيات النظام",
+      type: "نوع الاقتراحات",
+      typeHint: "عادي: بطاقة اقتراح مع التصويت — ثريدات: بطاقة مع رياكشنات محددة وثريد نقاش خاص لكل اقتراح يتكلم فيه صاحب الاقتراح مع مسؤولي الاقتراحات",
+      typeNormal: "عادي",
+      typeThreads: "ثريدات",
       review: "المراجعة",
       reviewHint: "مراجعة الاقتراح من قبل الفريق قبل نشره",
       anonymous: "عدم الكشف عن الهوية",
@@ -95,8 +99,13 @@ const T = {
       methodHint: "التصويت عبر تفاعلات الرسائل أو عبر أزرار",
       reactions: "التفاعلات",
       buttons: "الأزرار",
-      emojis: "الرموز التعبيرية",
-      emojisHint: "الرموز المستخدمة للتصويت عند اختيار التفاعلات",
+      preset: "نمط التفاعلات",
+      presetHint: "صحيح/خطأ (✅ ❌) أو لايك/ديسلايك (👍 👎) أو إيموجيات السيرفر المخصصة",
+      presetCorrect: "صحيح / خطأ",
+      presetLike: "لايك / ديسلايك",
+      presetCustom: "مخصص",
+      emojis: "الرموز التعبيرية المخصصة",
+      emojisHint: "إيموجيات السيرفر المستخدمة عند اختيار مخصص — الإيموجي الأول هو تصويت المؤيد",
     },
     limits: {
       title: "الحدود",
@@ -216,6 +225,10 @@ const T = {
     features: {
       title: "Features",
       desc: "Toggles to enable or disable system behaviors",
+      type: "Suggestion format",
+      typeHint: "Normal: suggestion card with voting — Threads: card with preset reactions plus a dedicated discussion thread per suggestion where the author and suggestion staff can talk",
+      typeNormal: "Normal",
+      typeThreads: "Threads",
       review: "Review",
       reviewHint: "Suggestions require staff approval before going public",
       anonymous: "Anonymity",
@@ -236,8 +249,13 @@ const T = {
       methodHint: "Vote through message reactions or through buttons",
       reactions: "Reactions",
       buttons: "Buttons",
-      emojis: "Emojis",
-      emojisHint: "Emojis used for voting when reactions are selected",
+      preset: "Reaction preset",
+      presetHint: "Correct/Incorrect (✅ ❌), Like/Dislike (👍 👎), or custom server emojis",
+      presetCorrect: "Correct / Incorrect",
+      presetLike: "Like / Dislike",
+      presetCustom: "Custom",
+      emojis: "Custom emojis",
+      emojisHint: "Server emojis used when Custom is selected — the first emoji counts as the upvote",
     },
     limits: {
       title: "Limits",
@@ -593,6 +611,19 @@ function FeaturesCard({ config, set, readOnly, t }: CardCtx) {
       icon={<NucleoIcon name="toggle" size={20} />}
       iconColor={CARD_ICON_COLOR}
     >
+      <div className="mb-4 pb-3 border-b border-dashed" style={{ borderColor: "rgba(128,128,128,0.18)" }}>
+        <FieldShell label={t.features.type} hint={t.features.typeHint}>
+          <Segmented
+            value={config.type === "threads" ? "threads" : "normal"}
+            onChange={(v) => set((c) => ({ ...c, type: v }))}
+            disabled={readOnly}
+            options={[
+              { value: "normal" as const, label: t.features.typeNormal, icon: <NucleoIcon name="msgs" size={14} /> },
+              { value: "threads" as const, label: t.features.typeThreads, icon: <NucleoIcon name="users" size={14} /> },
+            ]}
+          />
+        </FieldShell>
+      </div>
       <ToggleRow
         label={t.features.review}
         hint={t.features.reviewHint}
@@ -616,15 +647,17 @@ function FeaturesCard({ config, set, readOnly, t }: CardCtx) {
         onChange={(v) => set((c) => ({ ...c, features: { ...c.features, images: v } }))}
         disabled={readOnly}
       />
-      <ProLockedControl locked={threadsLocked} feature="مناقشة بالثريدات">
-        <ToggleRow
-          label={t.features.threads}
-          hint={t.features.threadsHint}
-          checked={f.threads}
-          onChange={(v) => set((c) => ({ ...c, features: { ...c.features, threads: v } }))}
-          disabled={readOnly}
-        />
-      </ProLockedControl>
+      {config.type !== "threads" && (
+        <ProLockedControl locked={threadsLocked} feature="مناقشة بالثريدات">
+          <ToggleRow
+            label={t.features.threads}
+            hint={t.features.threadsHint}
+            checked={f.threads}
+            onChange={(v) => set((c) => ({ ...c, features: { ...c.features, threads: v } }))}
+            disabled={readOnly}
+          />
+        </ProLockedControl>
+      )}
       <ToggleRow
         label={t.features.dmUpdates}
         hint={t.features.dmUpdatesHint}
@@ -659,20 +692,36 @@ function VotingCard({ config, set, readOnly, t }: CardCtx) {
           <Segmented
             value={config.voting.method}
             onChange={(v) => set((c) => ({ ...c, voting: { ...c.voting, method: v } }))}
-            disabled={readOnly}
+            disabled={readOnly || config.type === "threads"}
             options={[
               { value: "reactions" as const, label: t.voting.reactions, icon: <NucleoIcon name="thumbs-up" size={14} /> },
               { value: "buttons" as const, label: t.voting.buttons, icon: <NucleoIcon name="button" size={14} /> },
             ]}
           />
         </FieldShell>
-        <FieldShell label={t.voting.emojis} hint={t.voting.emojisHint}>
-          <EmojiChips
-            emojis={config.voting.emojis}
-            onChange={(next) => set((c) => ({ ...c, voting: { ...c.voting, emojis: next } }))}
+        <FieldShell label={t.voting.preset} hint={t.voting.presetHint}>
+          <Segmented
+            value={config.voting.preset ?? "like"}
+            onChange={(v) => set((c) => ({ ...c, voting: { ...c.voting, preset: v } }))}
             disabled={readOnly}
+            options={[
+              { value: "correct" as const, label: t.voting.presetCorrect, icon: <NucleoIcon name="clipboard-check" size={14} /> },
+              { value: "like" as const, label: t.voting.presetLike, icon: <NucleoIcon name="thumbs-up" size={14} /> },
+              { value: "custom" as const, label: t.voting.presetCustom, icon: <NucleoIcon name="face-grin" size={14} /> },
+            ]}
           />
         </FieldShell>
+        {config.voting.preset === "custom" && (
+          <div className="md:col-span-2">
+            <FieldShell label={t.voting.emojis} hint={t.voting.emojisHint}>
+              <EmojiChips
+                emojis={config.voting.emojis}
+                onChange={(next) => set((c) => ({ ...c, voting: { ...c.voting, emojis: next } }))}
+                disabled={readOnly}
+              />
+            </FieldShell>
+          </div>
+        )}
       </div>
     </SectionCard>
   );

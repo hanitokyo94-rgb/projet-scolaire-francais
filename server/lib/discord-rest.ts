@@ -14,6 +14,7 @@ const API = "https://discord.com/api/v10";
 export interface SuggestionRecord {
   id: number;
   messageId: string | null;
+  staffMessageId?: string | null; // staff mirror card in the review channel
   threadId: string | null;
   authorId: string;
   authorTag: string;
@@ -187,6 +188,210 @@ export function voteRowsJson(settings: SuggestionSettings, record: SuggestionRec
     ],
   });
   return rows;
+}
+
+/* ── Components V2 JSON (raw REST form of the bot's containers) ──────────
+   The bot posts suggestion cards as Components V2 containers; REST edits
+   from the dashboard must send the same shape. IS_COMPONENTS_V2 = 1 << 15. */
+export const IS_COMPONENTS_V2_FLAG = 1 << 15;
+
+const V2_SEPARATOR = { type: 14, divider: true, spacing: 1 };
+
+function v2HeaderSection(record: SuggestionRecord, header: string): Record<string, any> {
+  const section: Record<string, any> = {
+    type: 9,
+    components: [{ type: 10, content: header }],
+  };
+  if (!record.anonymous && record.avatar) {
+    section.accessory = { type: 11, media: { url: record.avatar } };
+  }
+  return section;
+}
+
+function v2SuggestionContainer(
+  guildName: string,
+  settings: SuggestionSettings,
+  record: SuggestionRecord,
+  header: string,
+  opts: { withSelect?: boolean; withVoteButtons?: boolean } = {},
+): Record<string, any> {
+  const votes = record.votes?.up?.length || 0;
+  const body =
+    renderTemplate(settings.templates?.[record.status] || "", {
+      user: record.anonymous ? "مجهول" : `<@${record.authorId}>`,
+      number: record.id,
+      content: record.content,
+      server: guildName,
+      votes,
+    }) || record.content;
+
+  const children: Record<string, any>[] = [
+    v2HeaderSection(record, header),
+    V2_SEPARATOR,
+    { type: 10, content: body },
+  ];
+  if (record.imageUrl) {
+    children.push({ type: 12, items: [{ media: { url: record.imageUrl } }] });
+  }
+  children.push(V2_SEPARATOR);
+  children.push({
+    type: 10,
+    content: `-# ${STATUS_EMOJI[record.status] || ""} الحالة: **${STATUS_AR[record.status]}** • 👍 **${votes}** • <t:${Math.floor(new Date(record.createdAt || Date.now()).getTime() / 1000)}:R> • Dorx Suggestions`,
+  });
+
+  const method = (settings as any).type === "threads" ? "reactions" : settings.voting?.method;
+  if (opts.withVoteButtons && method === "buttons") {
+    children.push(voteButtonsRowJson(settings, record));
+  }
+  if (opts.withSelect) {
+    children.push(statusSelectRowJson(record));
+  }
+
+  return {
+    type: 17,
+    accent_color: hexColor(settings.colors?.[record.status]),
+    components: children,
+  };
+}
+
+function voteButtonsRowJson(settings: SuggestionSettings, record: SuggestionRecord) {
+  const [upEmoji, downEmoji] = settings.voting?.emojis || ["👍", "👎"];
+  return {
+    type: 1,
+    components: [
+      {
+        type: 2,
+        style: 3,
+        custom_id: "sg:vote:up",
+        label: `أوافق ${record.votes?.up?.length || 0}`,
+        emoji: { name: upEmoji || "👍" },
+      },
+      {
+        type: 2,
+        style: 4,
+        custom_id: "sg:vote:down",
+        label: `أعارض ${record.votes?.down?.length || 0}`,
+        emoji: { name: downEmoji || "👎" },
+      },
+    ],
+  };
+}
+
+function statusSelectRowJson(record: SuggestionRecord) {
+  const statuses = Object.keys(STATUS_AR) as SuggestionStatus[];
+  return {
+    type: 1,
+    components: [
+      {
+        type: 3,
+        custom_id: "sg:status",
+        placeholder: "تغيير حالة الاقتراح (للإدارة)",
+        options: statuses.map((s) => ({
+          label: STATUS_AR[s],
+          value: s,
+          emoji: { name: STATUS_EMOJI[s] },
+          default: record.status === s,
+        })),
+      },
+    ],
+  };
+}
+
+/** Public card (suggestions channel, NO status select) as a V2 PATCH payload. */
+export function buildPublicCardV2Json(
+  guildName: string,
+  settings: SuggestionSettings,
+  record: SuggestionRecord,
+) {
+  const header = record.anonymous
+    ? `### ${STATUS_EMOJI[record.status] || ""} اقتراح #${record.id}\n**اقتراح مجهول**`
+    : `### ${STATUS_EMOJI[record.status] || ""} اقتراح #${record.id}\n**${record.authorTag || "عضو"}**`;
+  return {
+    flags: IS_COMPONENTS_V2_FLAG,
+    components: [
+      v2SuggestionContainer(guildName, settings, record, header, { withVoteButtons: true }),
+    ],
+  };
+}
+
+/** Staff mirror card (review channel, carries the ONLY status select). */
+export function buildStaffCardV2Json(
+  guildName: string,
+  settings: SuggestionSettings,
+  record: SuggestionRecord,
+) {
+  const header = record.anonymous
+    ? `### ${STATUS_EMOJI[record.status] || ""} اقتراح #${record.id}\n**اقتراح مجهول**`
+    : `### ${STATUS_EMOJI[record.status] || ""} اقتراح #${record.id}\n**${record.authorTag || "عضو"}**`;
+  return {
+    flags: IS_COMPONENTS_V2_FLAG,
+    components: [
+      v2SuggestionContainer(guildName, settings, record, header, { withSelect: true }),
+    ],
+  };
+}
+
+/** Pending/resolved review-queue card as a V2 payload. */
+export function buildReviewCardV2Json(
+  settings: SuggestionSettings,
+  review: {
+    authorTag?: string | null;
+    avatar?: string | null;
+    content: string;
+    imageUrl?: string | null;
+    createdAt?: string;
+    reviewId: string;
+  },
+  opts: { resolvedTitle?: string; resolvedColor?: string } = {},
+) {
+  const color = opts.resolvedColor ?? settings.colors?.pending ?? "#F59E0B";
+  const children: Record<string, any>[] = [
+    {
+      type: 9,
+      components: [
+        {
+          type: 10,
+          content: `### ${opts.resolvedTitle || "🔎 اقتراح بانتظار المراجعة"}\n**${review.authorTag || "عضو"}**`,
+        },
+      ],
+      ...(review.avatar ? { accessory: { type: 11, media: { url: review.avatar } } } : {}),
+    },
+    V2_SEPARATOR,
+    { type: 10, content: String(review.content || "").slice(0, 4000) },
+  ];
+  if (review.imageUrl) {
+    children.push({ type: 12, items: [{ media: { url: review.imageUrl } }] });
+  }
+  children.push(V2_SEPARATOR);
+  children.push({
+    type: 10,
+    content: `-# صاحب الاقتراح: ${review.authorTag || "عضو"} • <t:${Math.floor(new Date(review.createdAt || Date.now()).getTime() / 1000)}:R>`,
+  });
+  if (!opts.resolvedTitle) {
+    children.push({
+      type: 1,
+      components: [
+        {
+          type: 2,
+          style: 3,
+          custom_id: `sg:review:approve:${review.reviewId}`,
+          label: "نشر الاقتراح",
+          emoji: { name: "✅" },
+        },
+        {
+          type: 2,
+          style: 4,
+          custom_id: `sg:review:deny:${review.reviewId}`,
+          label: "رفض",
+          emoji: { name: "❌" },
+        },
+      ],
+    });
+  }
+  return {
+    flags: IS_COMPONENTS_V2_FLAG,
+    components: [{ type: 17, accent_color: hexColor(color), components: children }],
+  };
 }
 
 /* ── high-level actions (each is best-effort at call sites) ──────────── */
