@@ -22,6 +22,8 @@ export interface StreamerEntry {
   discordChannelName: string | null;
   roleIds: string[];
   message: MessageConfig;
+  /** Mention target chosen in the New Feed sheet: everyone / roles (roleIds) / users. */
+  mentionMode?: "everyone" | "roles" | "users" | "none";
 }
 interface Props {
   entry: StreamerEntry;

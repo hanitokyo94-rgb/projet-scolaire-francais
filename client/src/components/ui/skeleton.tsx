@@ -1,16 +1,36 @@
 import { cn } from "@/lib/utils"
 import { useState, useEffect, useRef } from "react";
 
+/**
+ * Skeleton base: uses a smooth shimmer sweep (CSS class) instead of the old
+ * `animate-pulse` opacity blink — no layout-affecting animation, no jitter.
+ */
 function Skeleton({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("animate-pulse rounded-md bg-muted", className)}
+      className={cn("skeleton-shimmer rounded-md bg-muted", className)}
       {...props}
     />
   )
+}
+
+/**
+ * Stable pseudo-random pick: derives a deterministic value from a seed string
+ * + index, so widths/heights NEVER change between re-renders (the old
+ * `Math.random()`-in-render approach re-randomized on every render and made
+ * skeletons visibly shake/jitter).
+ */
+function seededPick(seed: string, index: number, pool: number[]): number {
+  let h = 2166136261;
+  const str = `${seed}:${index}`;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return pool[Math.abs(h) % pool.length];
 }
 
 /**
@@ -42,19 +62,28 @@ function SkeletonWrapper({ loading, skeleton, children, minMs = 200 }: {
   return children;
 }
 
-/* ── Text lines with varied widths ── */
+/* ── Text lines with varied widths (stable per instance) ── */
 const LINE_WIDTHS = [52, 68, 75, 82, 90, 100]
+let skeletonSeedCounter = 0
+
+function useStableSeed(): string {
+  // One seed per component instance — keeps widths stable across re-renders
+  // while still varying between different skeletons on the same page.
+  const [seed] = useState(() => `sk-${skeletonSeedCounter++}`);
+  return seed;
+}
 
 function SkeletonText({ lines = 3, lastLineWidth = 40, className }: {
   lines?: number
   lastLineWidth?: number
   className?: string
 }) {
+  const seed = useStableSeed();
   return (
     <div className={cn("space-y-2.5", className)}>
       {Array.from({ length: lines }).map((_, i) => {
         const isLast = i === lines - 1
-        const w = isLast ? lastLineWidth : LINE_WIDTHS[Math.floor(Math.random() * LINE_WIDTHS.length)]
+        const w = isLast ? lastLineWidth : seededPick(seed, i, LINE_WIDTHS)
         return (
           <Skeleton
             key={i}
@@ -73,17 +102,21 @@ function SkeletonAvatar({ size = "md", lines = 2, className }: {
   lines?: number
   className?: string
 }) {
-  const dims = { sm: 8, md: 10, lg: 14, xl: 18 }
-  const dim = dims[size]
+  const seed = useStableSeed();
+  const dims = { sm: 8, md: 10, lg: 14, xl: 18 } as const;
+  const dim = dims[size];
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      <Skeleton className={`w-${dim} h-${dim} rounded-full shrink-0`} />
+      <Skeleton
+        className="rounded-full shrink-0"
+        style={{ width: `${dim * 4}px`, height: `${dim * 4}px` }}
+      />
       <div className="flex-1 min-w-0 space-y-2">
         {Array.from({ length: lines }).map((_, i) => (
           <Skeleton
             key={i}
             className="h-3"
-            style={{ width: `${i === lines - 1 ? 40 : LINE_WIDTHS[Math.floor(Math.random() * LINE_WIDTHS.length)]}%` }}
+            style={{ width: `${i === lines - 1 ? 40 : seededPick(seed, i, LINE_WIDTHS)}%` }}
           />
         ))}
       </div>
@@ -139,6 +172,7 @@ function SkeletonForm({ fields = 4, withSubmit = true, className }: {
   withSubmit?: boolean
   className?: string
 }) {
+  const seed = useStableSeed();
   return (
     <div className={cn("space-y-5", className)}>
       {Array.from({ length: fields }).map((_, i) => (
@@ -146,7 +180,7 @@ function SkeletonForm({ fields = 4, withSubmit = true, className }: {
           <Skeleton className="h-3 w-20 rounded" />
           <Skeleton
             className="h-10 rounded-lg"
-            style={{ width: `${Math.random() > 0.5 ? 100 : LINE_WIDTHS[Math.floor(Math.random() * LINE_WIDTHS.length)]}%` }}
+            style={{ width: `${i % 2 === 0 ? 100 : seededPick(seed, i, LINE_WIDTHS)}%` }}
           />
           {i % 2 === 0 && <Skeleton className="h-2.5 w-32 rounded" />}
         </div>
@@ -162,15 +196,18 @@ function SkeletonForm({ fields = 4, withSubmit = true, className }: {
 }
 
 /* ── Bar chart skeleton ── */
+const BAR_HEIGHTS = [22, 35, 48, 60, 72, 85, 95, 40, 55, 68, 30, 78]
+
 function SkeletonChart({ bars = 6, height = "h-32", className }: {
   bars?: number
   height?: string
   className?: string
 }) {
+  const seed = useStableSeed();
   return (
     <div className={cn("flex items-end gap-2", height, className)}>
       {Array.from({ length: bars }).map((_, i) => {
-        const h = 20 + Math.floor(Math.random() * 80)
+        const h = seededPick(seed, i, BAR_HEIGHTS)
         return (
           <Skeleton
             key={i}

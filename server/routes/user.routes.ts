@@ -66,8 +66,27 @@ export function registerUserRoutes(app: Express): void {
   app.get("/api/transactions", requireAuth, async (req: Request, res: Response) => {
     try {
       const user = (req as any).user;
-      const txns = await repos.transactionRepo.getByUserId(user.discordId);
-      res.json(txns);
+      // Transactions have historically been recorded under BOTH id formats
+      // (PayPal flow saves user.id, other flows save discordId). Query both and
+      // merge so "My payments" reflects every real transaction.
+      const ids = new Set<string>([user.discordId, user.id].filter(Boolean));
+      const merged: Array<Record<string, unknown>> = [];
+      const seen = new Set<string>();
+      for (const id of ids) {
+        try {
+          const rows = (await repos.transactionRepo.getByUserId(id)) as Array<Record<string, unknown>>;
+          for (const row of rows || []) {
+            const key = String(row.id ?? row.reference ?? row.idempotencyKey ?? `${row.type}:${row.amount}:${row.createdAt}`);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            merged.push(row);
+          }
+        } catch { /* keep other id results */ }
+      }
+      merged.sort((a, b) =>
+        String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+      );
+      res.json(merged);
     } catch {
       res.status(500).json({ message: "Failed to load transactions" });
     }

@@ -36,6 +36,7 @@ import {
   SettingRow,
 } from "@/components/dashboard";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { TimePicker } from "@/components/date-time";
 import { Button } from "@/components/ui/button";
@@ -622,9 +623,14 @@ export default function QuranPage() {
           {/* Ayahs Stream */}
           <SectionCard>
             {ayahsLoading ? (
-              <div className="py-16 text-center">
-                <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
-                <p className="text-xs text-muted-foreground">
+              <div className="py-10 space-y-4" aria-busy="true">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="space-y-2">
+                    <Skeleton className="h-4 w-[92%] rounded-md" />
+                    <Skeleton className="h-4 w-[70%] rounded-md" />
+                  </div>
+                ))}
+                <p className="text-xs text-muted-foreground text-center pt-2">
                   {isAr
                     ? "جارٍ جلب الآيات الكريمة بالرسم العثماني المعتمد..."
                     : "Loading certified Uthmani script..."}

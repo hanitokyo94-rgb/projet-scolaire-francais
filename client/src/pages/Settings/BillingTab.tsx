@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Loader2 } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Calendar, CreditCard, Crown, InfinityIcon, Receipt, Sparkles } from "@/components/ui/glass-icons";
+import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { toast } from "@/hooks/use-toast";
 import { usePlans } from "@/hooks/usePlans";
@@ -258,8 +259,16 @@ function BillingModal({
               isDark={isDark}
             />
             {subsLoading ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-5 h-5 animate-spin" style={{ color: "#8E8E93" }} />
+              <div className="space-y-2" aria-busy="true">
+                {[0, 1].map((i) => (
+                  <div key={i} className="rounded-2xl p-3.5 flex items-center gap-3" style={{ background: cl(isDark, "rgba(0,0,0,0.03)", "rgba(255,255,255,0.05)") }}>
+                    <Skeleton className="w-9 h-9 rounded-full shrink-0" />
+                    <div className="flex-1 space-y-1.5">
+                      <Skeleton className="h-3 w-2/3 rounded-md" />
+                      <Skeleton className="h-2.5 w-1/3 rounded-md" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : subs.length === 0 ? (
               <p className="text-[13px] py-4 text-center" style={{ color: "#8E8E93" }}>
@@ -278,7 +287,7 @@ function BillingModal({
                     ? L("تجربة", "Trial")
                     : isMax
                     ? "MAX"
-                    : meta?.name || meta?.displayName || "PRO";
+                    : meta?.name || (meta as any)?.displayName || "PRO";
                   const price = meta ? (isYearly ? meta.yearlyPrice : meta.monthlyPrice) : 0;
 
                   return (
@@ -390,7 +399,7 @@ function BillingModal({
                                 {L("تجديد تلقائي", "Auto-renew")}
                               </span>
                               {busyGuild === sub.guildId ? (
-                                <Loader2 className="w-4 h-4 animate-spin" style={{ color: "#8E8E93" }} />
+                                <Skeleton className="w-8 h-4.5 rounded-full" />
                               ) : (
                                 <ToggleSwitch
                                   enabled={autoRenew}
@@ -418,8 +427,17 @@ function BillingModal({
               isDark={isDark}
             />
             {txnsLoading ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-5 h-5 animate-spin" style={{ color: "#8E8E93" }} />
+              <div className="space-y-2" aria-busy="true">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="flex items-center gap-3 px-2 py-2">
+                    <Skeleton className="w-8 h-8 rounded-full shrink-0" />
+                    <div className="flex-1 space-y-1.5">
+                      <Skeleton className="h-3 w-1/2 rounded-md" />
+                      <Skeleton className="h-2.5 w-1/4 rounded-md" />
+                    </div>
+                    <Skeleton className="h-3.5 w-14 rounded-md shrink-0" />
+                  </div>
+                ))}
               </div>
             ) : txns.length === 0 ? (
               <p className="text-[13px] py-4 text-center" style={{ color: "#8E8E93" }}>

@@ -9,8 +9,8 @@ import { doneLoading } from "@/components/ui/skeleton";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "@/lib/api";
 import { Search, Radio } from "@/components/ui/glass-icons";
-import StreamerSearch from "./components/StreamerSearch";
 import TrackedStreamerCard, { type StreamerEntry } from "./components/TrackedStreamerCard";
+import NewFeedSheet from "./components/NewFeedSheet";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { PageShell, GoldenDroxBadge, UpgradeRequiredModal } from "@/components/dashboard";
@@ -101,31 +101,16 @@ export default function NotificationPage({ platform }: { platform: string }) {
 
   useEffect(() => { loadData(); }, [loadData]);
 
-  const handleSelect = (streamer: any) => {
+  /* Sheet-driven creation: the New Feed bottom sheet builds a fully-configured entry. */
+  const handleCreateFromSheet = (entry: StreamerEntry) => {
     if (atTrackLimit) { setUpgradeOpen(true); return; }
-    const exists = entries.find((e) => e.streamerId === streamer.id);
+    const exists = entries.find((e) => e.streamerId === entry.streamerId);
     if (exists) {
       toast({ title: _("موجود", "Already added"), description: _("هذه القناة مضافة مسبقاً", "This channel is already tracked") });
       return;
     }
-    const newEntry: StreamerEntry = {
-      id: "new_" + Date.now() + "_" + streamer.id,
-      streamerId: streamer.id,
-      streamerName: streamer.name,
-      streamerAvatar: streamer.avatar,
-      streamerHandle: streamer.handle,
-      followerCount: streamer.followerCount || 0,
-      platform,
-      enabled: true,
-      discordChannelId: null,
-      discordChannelName: null,
-      roleIds: [],
-      message: { type: notifPro ? "embed" : "plain", embedTitle: "", embedDescription: "", embedColor: info.color, embedColorEnabled: true, embedThumbnail: "", embedFooterText: "", embedFooterIcon: "", embedImage: "", fields: [], buttons: [] },
-    };
-    setEntries((prev) => [...prev, newEntry]);
+    setEntries((prev) => [...prev, entry]);
     setIsDirty(true);
-    setFilter("");
-    setShowAdd(false);
   };
 
   const handleUpdate = (id: string, patch: Partial<StreamerEntry>) => {
@@ -238,7 +223,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
                 />
               )}
               <Button
-                onClick={() => (atTrackLimit ? setUpgradeOpen(true) : setShowAdd((o) => !o))}
+                onClick={() => (atTrackLimit ? setUpgradeOpen(true) : setShowAdd(true))}
                 disabled={atTrackLimit}
                 className="h-9 px-4 rounded-full text-white text-[13px] font-semibold shrink-0 border-0 disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{
@@ -246,29 +231,25 @@ export default function NotificationPage({ platform }: { platform: string }) {
                   boxShadow: `0 6px 18px ${info.color}3d`,
                 }}
               >
-                {showAdd ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                {showAdd ? _("إغلاق", "Close") : _("إضافة قناة", "Add")}
+                <Plus className="w-4 h-4" />
+                {_("إضافة قناة", "Add")}
               </Button>
             </>
           )}
         </div>
 
-        {/* ── Search panel (add flow) ── */}
-        <AnimatePresence initial={false}>
-          {showAdd && !readOnly && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="overflow-hidden"
-            >
-              <div className="mb-5">
-                <StreamerSearch platform={platform} onSelect={handleSelect} isDark={isDark} lang={lang} accentColor={info.color} platformName={info.name} />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* ── iOS Bottom Sheet: New Feed creation flow ── */}
+        <NewFeedSheet
+          open={showAdd && !readOnly}
+          onClose={() => setShowAdd(false)}
+          platform={platform}
+          platformInfo={info}
+          channels={channels}
+          guildId={guildId || ""}
+          isDark={isDark}
+          lang={lang}
+          onCreate={handleCreateFromSheet}
+        />
 
         {/* ── Filter search input (always visible when tracking) ── */}
         {entries.length >= 3 && (

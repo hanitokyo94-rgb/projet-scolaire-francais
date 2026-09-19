@@ -4,6 +4,7 @@ import { repos } from "../../shared/repos/registry.js";
 import { SubscriptionService } from "../services/subscription.service.js";
 import { fetchGuildOwnerId } from "../lib/dashboard-permissions.js";
 import { cancelPaypalSubscription, isPaypalConfigured } from "../lib/paypal.js";
+import { getDiscordToken, fetchUserGuilds } from "../lib/auth.js";
 import { pgJsonDocuments } from "../db/postgres/repos/pg-json-document.repo.js";
 
 export class SubscriptionController {
@@ -157,9 +158,42 @@ export class SubscriptionController {
     try {
       await SubscriptionService.checkExpiredSubs();
       const all = await repos.subscriptionRepo.getAll();
-      const userId = (req as any).user?.discordId || (req as any).user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      const userSubs = (all.subscriptions as Array<Record<string, unknown>>).filter((s) => s.userId === userId);
+      const user = (req as any).user;
+      const discordId = user?.discordId || user?.id;
+      if (!discordId) return res.status(401).json({ error: "Unauthorized" });
+
+      /*
+       * "My subscriptions" = every active plan on servers the user actually owns/admins,
+       * not only rows whose stored userId matches. Admin-granted subscriptions
+       * (source: "admin_grant") carry no userId at all, and some legacy rows were
+       * created under a different id format — filtering by userId alone made the
+       * Settings → Billing sheet show "No subscriptions yet" despite real plans.
+       */
+      const ownedGuildIds = new Set<string>();
+      try {
+        const sessionToken = String(req.headers.authorization || "").replace(/^Bearer /i, "");
+        const discordToken = sessionToken ? await getDiscordToken(sessionToken) : undefined;
+        if (discordToken) {
+          const guilds = await fetchUserGuilds(discordToken);
+          for (const g of guilds || []) {
+            const MANAGE_GUILD = 0x20;
+            const ADMIN = 0x8;
+            const perms = BigInt(g.permissions || "0");
+            if (g.owner || (perms & BigInt(ADMIN)) === BigInt(ADMIN) || (perms & BigInt(MANAGE_GUILD)) === BigInt(MANAGE_GUILD)) {
+              ownedGuildIds.add(g.id);
+            }
+          }
+        }
+      } catch { /* OAuth guild list unavailable — fall back to userId matching only */ }
+
+      const idsToMatch = new Set<string>([discordId]);
+      if (user?.id && user.id !== discordId) idsToMatch.add(user.id);
+
+      const userSubs = ((all.subscriptions || []) as Array<Record<string, unknown>>).filter((s) => {
+        if (idsToMatch.has(String(s.userId || ""))) return true;
+        return ownedGuildIds.has(String(s.guildId || ""));
+      });
+
       const botToken = process.env.DISCORD_BOT_TOKEN;
       const enriched = await Promise.all(userSubs.map(async (sub: any) => {
         let guildIcon: string | null = null;
@@ -178,6 +212,8 @@ export class SubscriptionController {
         } catch {}
         return { ...sub, guildName, guildIcon };
       }));
+      // Newest activations first so the user's current plans read top-down.
+      enriched.sort((a: any, b: any) => String(b.activatedAt || "").localeCompare(String(a.activatedAt || "")));
       res.json({ subscriptions: enriched });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   }
