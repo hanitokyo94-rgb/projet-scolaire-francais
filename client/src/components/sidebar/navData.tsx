@@ -285,6 +285,9 @@ const IconCategoryApplications = nuc("clipboard-check");
 const IconCategoryNotifications = nuc("bell");
 const IconCategoryAdmin = nuc("gauge");
 const IconCategoryMain = nuc("app-stack");
+// Monitoring & Data + Administration categories (dashboard meta tools)
+const IconCategoryMonitoring = nuc("square-chart-line");
+const IconCategoryAdministration = nuc("slider");
 // Islamic section — Nucleo glass glyphs (no squircle background, matches
 // every other sidebar icon: bot profile, tickets, applications, etc.)
 const IconCategoryIslamic = nuc("mosque");
@@ -313,7 +316,7 @@ export interface NavCategory {
   /** Categories start expanded unless they opt out (tree-view groups). */
   defaultOpen?: boolean;
   /** Draws the branching roots (├─ ├─ ╰─) under this category header.
-   *  Only the four rooted groups use it; other categories render plain. */
+   *  Only rooted groups use it; other categories render plain. */
   treeLines?: boolean;
   items: NavEntry[];
 }
@@ -350,7 +353,6 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "نظرة عامة" : "Overview",         url: `/dashboard/${guildId}/overview`,    icon: IconDashboard, requiredPerm: "view_overview" },
           { title: lang === "ar" ? "إعداد السيرفر" : "Server Setup", url: `/dashboard/${guildId}/server-setup`, icon: IconSetup, requiredPerm: "manage_server_setup" },
           { title: lang === "ar" ? "ملف البوت" : "Bot Profile",           url: `/dashboard/${guildId}/botprofile`,  icon: IconBotProfile, requiredPerm: "manage_botprofile", badge: "MAX", requiresMax: true },
-          { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },
           { title: lang === "ar" ? "الأوامر" : "Commands",             url: `/dashboard/${guildId}/commands`,    icon: IconCommands, requiredPerm: "manage_commands", badge: "New" },
         ],
       },
@@ -358,14 +360,30 @@ export function buildNavData(opts: BuildNavDataOpts): {
         category: lang === "ar" ? "الأمن والحماية" : "SECURITY",
         icon: IconCategorySecurity,
         items: [
-          // Restored from the old sidebar config: the guild's management audit
-          // log (سجل لوحة التحكم) — who changed what on the dashboard.
-          { title: lang === "ar" ? "سجل لوحة التحكم" : "Dashboard Logs", url: `/dashboard/${guildId}/logs`, icon: IconLogs, requiredPerm: "view_logs" },
           // Single, flat log entry — the page itself provides the tab navigation
           // (General / Channels / Events / Ignores / Presets / Diagnostics).
           { title: lang === "ar" ? "سجلات السيرفر" : "Server Logs", url: `/dashboard/${guildId}/server-logs`, icon: IconServerLogs, requiredPerm: "manage_logs" },
           { title: lang === "ar" ? "الحماية" : "Protection",                  url: `/dashboard/${guildId}/protection`,      icon: IconProtection, requiredPerm: "manage_protection" },
+        ],
+      },
+      // Monitoring & Data — usage analytics, the dashboard audit log and
+      // backups (moved out of GENERAL / SECURITY so both stay lean).
+      {
+        category: lang === "ar" ? "المراقبة والبيانات" : "Monitoring & Data",
+        icon: IconCategoryMonitoring,
+        items: [
+          { title: lang === "ar" ? "الاستخدام" : "Usage",              url: `/dashboard/${guildId}/usage`,       icon: IconUsage, requiredPerm: "view_usage" },
+          // The guild's management audit log (سجل لوحة التحكم) — who changed
+          // what on the dashboard.
+          { title: lang === "ar" ? "سجل لوحة التحكم" : "Dashboard Logs", url: `/dashboard/${guildId}/logs`, icon: IconLogs, requiredPerm: "view_logs" },
           { title: lang === "ar" ? "نسخ احتياطي" : "Rollback",               url: `/dashboard/${guildId}/rollback`,         icon: IconRollback, requiredPerm: "manage_rollback" },
+        ],
+      },
+      // Administration — server permission management.
+      {
+        category: lang === "ar" ? "الإدارة" : "Administration",
+        icon: IconCategoryAdministration,
+        items: [
           { title: lang === "ar" ? "إدارة الصلاحيات" : "Permissions",       url: `/dashboard/${guildId}/permissions`,      icon: IconPermissions, requiredPerm: "manage_permissions" },
         ],
       },
