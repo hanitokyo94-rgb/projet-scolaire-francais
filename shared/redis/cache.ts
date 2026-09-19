@@ -27,7 +27,16 @@ export async function cacheGet<T>(key: string, fallback: () => Promise<T>, ttlSe
   if (local !== undefined) return local;
 
   const redis = getRedis();
-  const raw = await redis.get(`cache:${key}`);
+  // Redis may be unreachable or over quota (e.g. Upstash max-requests limit,
+  // which makes EVERY command reply with an error). Reads must degrade to the
+  // fallback source (Postgres) instead of failing the whole request — this is
+  // the same degradation contract as the cache_set write below.
+  let raw: string | null = null;
+  try {
+    raw = await redis.get(`cache:${key}`);
+  } catch (err) {
+    getLogger().warn({ err, key }, "cache_get_error");
+  }
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as T;
@@ -51,7 +60,15 @@ export async function cacheGet<T>(key: string, fallback: () => Promise<T>, ttlSe
 export async function cacheDel(key: string): Promise<void> {
   localLRU.delete(key);
   const redis = getRedis();
-  await redis.del(`cache:${key}`);
+  // Same degradation contract: the caller has ALREADY persisted the change
+  // (Postgres) before invalidating, so a failing Redis (quota/connection)
+  // must never bubble up and turn a successful save into a 500 — it only
+  // costs cache freshness, which self-heals via the 60s TTL.
+  try {
+    await redis.del(`cache:${key}`);
+  } catch (err) {
+    getLogger().warn({ err, key }, "cache_del_error");
+  }
   try {
     await redis.publish(INVALIDATE_CHANNEL, key);
   } catch (err) {

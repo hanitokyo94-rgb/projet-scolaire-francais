@@ -24,7 +24,15 @@ export async function cacheGet(key, fallback, ttlSec = 300) {
     if (local !== undefined)
         return local;
     const redis = getRedis();
-    const raw = await redis.get(`cache:${key}`);
+    // Redis may be unreachable or over quota (Upstash max-requests) — reads
+    // must degrade to the fallback source instead of failing the request.
+    let raw = null;
+    try {
+        raw = await redis.get(`cache:${key}`);
+    }
+    catch (err) {
+        getLogger().warn({ err, key }, "cache_get_error");
+    }
     if (raw) {
         try {
             const parsed = JSON.parse(raw);
@@ -48,7 +56,14 @@ export async function cacheGet(key, fallback, ttlSec = 300) {
 export async function cacheDel(key) {
     localLRU.delete(key);
     const redis = getRedis();
-    await redis.del(`cache:${key}`);
+    // The caller has already persisted the change before invalidating — a
+    // failing Redis must never turn a successful save into a 500.
+    try {
+        await redis.del(`cache:${key}`);
+    }
+    catch (err) {
+        getLogger().warn({ err, key }, "cache_del_error");
+    }
     try {
         await redis.publish(INVALIDATE_CHANNEL, key);
     }
