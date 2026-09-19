@@ -21,7 +21,7 @@ export interface EffectiveGates {
   pages: Record<string, GateMode>;
   features: Record<string, GateMode>;
   limits: Record<string, number>;
-  activeEvent: { id: string; name: string; endAt: string } | null;
+  activeEvent: { id: string; name: string; startAt: string; endAt: string } | null;
   /** Per-page lock config — drives the sidebar lock badge (v2). */
   locks?: PageLockState[];
   /** Global default badge for MAX pages (v2). */

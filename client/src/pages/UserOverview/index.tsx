@@ -4,6 +4,8 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { PageShell } from "@/components/dashboard";
 import { doneLoading } from "@/components/ui/skeleton";
 import { NucleoIcon } from "@/components/sidebar/nucleoIcons";
+import { usePremiumGates } from "@/hooks/use-premium-gates";
+import EventBanner from "@/components/dashboard/EventBanner";
 import droxBrandLogo from "@/pages/drox.png";
 
 /* Sunset glass — the dashboard glyphs are recolored through ONE SVG
@@ -82,6 +84,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
   const [usage, setUsage] = useState<UsageSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [accountBalance, setAccountBalance] = useState<number | null>(null);
+  const { gates } = usePremiumGates();
 
   useEffect(() => {
     const loadData = async () => {
@@ -196,6 +199,18 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           </h1>
         )}
       </div>
+
+      {/* Premium Gates live event — promotional banner with flip-clock countdown.
+          Renders only while an enabled event window is active; hides itself
+          the second the countdown reaches zero. */}
+      {gates.activeEvent && (
+        <EventBanner
+          name={gates.activeEvent.name}
+          startAt={gates.activeEvent.startAt}
+          endAt={gates.activeEvent.endAt}
+          lang={(lang as "en" | "ar" | "fr") || "en"}
+        />
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Balance Card - Liquid Glass */}

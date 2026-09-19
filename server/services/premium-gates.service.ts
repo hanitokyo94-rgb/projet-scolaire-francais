@@ -60,7 +60,7 @@ export interface EffectiveGates {
   pages: Record<string, GateMode>;
   features: Record<string, GateMode>;
   limits: Record<string, number>;
-  activeEvent: { id: string; name: string; endAt: string } | null;
+  activeEvent: { id: string; name: string; startAt: string; endAt: string } | null;
   /** Per-page lock config — drives the sidebar lock badge (v2). */
   locks?: PageLockState[];
   /** Global default badge for MAX pages (v2). */
@@ -361,7 +361,7 @@ export class PremiumGatesService {
       const start = Date.parse(e.startAt);
       const end = Date.parse(e.endAt);
       if (!(now >= start && now <= end)) continue;
-      activeEvent = { id: e.id, name: e.name, endAt: e.endAt };
+      activeEvent = { id: e.id, name: e.name, startAt: e.startAt, endAt: e.endAt };
       if (e.scope.mode === "all") {
         for (const p of GATE_PAGES) if (!pages[p.id]) pages[p.id] = "free";
         for (const f of GATE_FEATURES) if (!features[f.id]) features[f.id] = "free";
