@@ -4,6 +4,7 @@ import { useTicketConfig } from "../../context/TicketConfigContext";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { ChevronRight } from "lucide-react";
 import { SlidersHorizontal } from "@/components/ui/glass-icons";
 export function TicketButtonsConfig() {
@@ -127,7 +128,7 @@ export function TicketButtonsConfig() {
                         placeholderText={isAr ? "اختر إيموجي" : "Select Emoji"}
                       />{" "}
                       {btnCfg.emoji && (
-                        <span className="text-lg shrink-0">{btnCfg.emoji}</span>
+                        <span className="shrink-0"><EmojiBadge value={btnCfg.emoji} size={20} /></span>
                       )}{" "}
                     </div>{" "}
                   </div>{" "}

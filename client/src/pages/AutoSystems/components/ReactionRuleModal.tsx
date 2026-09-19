@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { RuleModal, FieldGroup } from "./RuleModal";
 import { ChannelMultiSelect, ChipInput, ExceptionsBlock } from "./fields";
 import type { ReactionRule } from "../constants";
@@ -10,18 +11,7 @@ interface Entity {
   id: string;
   name: string;
 }
-function renderEmoji(e: string) {
-  const m = e.match(/<a?:\w+:(\d+)>/);
-  if (m)
-    return (
-      <img
-        src={`https://cdn.discordapp.com/emojis/${m[1]}.${e.startsWith("<a:") ? "gif" : "png"}`}
-        alt=""
-        className="w-5 h-5"
-      />
-    );
-  return <span className="text-lg leading-none">{e}</span>;
-}
+
 export function ReactionRuleModal({
   initial,
   channels,
@@ -68,7 +58,7 @@ export function ReactionRuleModal({
               className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10"
             >
               {" "}
-              {renderEmoji(e)}{" "}
+              <EmojiBadge value={e} size={20} />{" "}
               <button
                 type="button"
                 onClick={() =>

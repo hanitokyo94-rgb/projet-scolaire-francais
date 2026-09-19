@@ -1,4 +1,5 @@
 import { EmbedField, MessageButton } from "./types";
+import { EmojiText, EmojiBadge } from "@/components/ui/discord-emoji";
 export function EmbedPreview({
   value,
   fields,
@@ -61,7 +62,7 @@ export function EmbedPreview({
                     }}
                   >
                     {" "}
-                    {value.embedTitle}{" "}
+                    <EmojiText text={value.embedTitle} size={16} />{" "}
                   </span>
                 )}{" "}
                 {value.embedDescription && (
@@ -74,7 +75,7 @@ export function EmbedPreview({
                     }}
                   >
                     {" "}
-                    {value.embedDescription}{" "}
+                    <EmojiText text={value.embedDescription} size={14} />{" "}
                   </p>
                 )}{" "}
               </div>{" "}
@@ -113,7 +114,7 @@ export function EmbedPreview({
                         }}
                       >
                         {" "}
-                        {field.name}{" "}
+                        <EmojiText text={field.name} size={12} />{" "}
                       </p>
                     )}{" "}
                     {field.value && (
@@ -126,7 +127,7 @@ export function EmbedPreview({
                         }}
                       >
                         {" "}
-                        {field.value}{" "}
+                        <EmojiText text={field.value} size={12} />{" "}
                       </p>
                     )}{" "}
                   </div>
@@ -166,7 +167,7 @@ export function EmbedPreview({
                     style={{ color: mutedColor, fontSize: "11px" }}
                   >
                     {" "}
-                    {value.embedFooterText}{" "}
+                    <EmojiText text={value.embedFooterText} size={11} />{" "}
                   </span>
                 )}{" "}
                 <span style={{ color: mutedColor, fontSize: "11px" }}>
@@ -218,7 +219,7 @@ export function EmbedPreview({
                 }}
               >
                 {" "}
-                {btn.emoji && <span>{btn.emoji}</span>} {btn.label}{" "}
+                {btn.emoji && <EmojiBadge value={btn.emoji} size={15} />} {btn.label}{" "}
               </div>
             );
           })}{" "}

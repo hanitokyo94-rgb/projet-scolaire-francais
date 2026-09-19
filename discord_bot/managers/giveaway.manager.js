@@ -42,6 +42,7 @@ async function endGiveaway(client, key) {
     const g = allGiveaways[key];
     if (!g) return;
 
+    let winners = [];
     try {
         const guild = client.guilds.cache.get(g.guildId);
         if (!guild) return;
@@ -54,7 +55,6 @@ async function endGiveaway(client, key) {
         if (!message || typeof message.edit !== 'function') return;
 
         const reaction = message.reactions.cache.find(r => r.emoji.name === '🎉');
-        let winners = [];
         if (reaction) {
             const users = await reaction.users.fetch();
             const filtered = users.filter(u => !u.bot);
@@ -70,14 +70,23 @@ async function endGiveaway(client, key) {
         await message.edit({ content: `🎊 **انتهت السحب!** 🎊\n**الجائزة:** ${g.prize}\n**الفائزون:** ${winnerMentions}`, components: [], embeds: [] });
 
         if (winners.length > 0) {
-            await channel.send(`🎉 مبروك! ${winnerMentons || winnerMentions} لقد فزت بـ **${g.prize}**! 🎉`);
+            await channel.send(`🎉 مبروك! ${winnerMentions} لقد فزت بـ **${g.prize}**! 🎉`);
         } else {
             await channel.send(`😔 لم يتقدم أحد للسحب على **${g.prize}**`);
         }
     } catch (e) { console.error('[Giveaway] endGiveaway error:', e.message); }
 
+    // Remove from the active document and archive into the ended document so
+    // the dashboard's ended list shows the result.
     delete allGiveaways[key];
     await saveGiveaways(allGiveaways);
+    try {
+        const repos = getRepos();
+        const endedKey = key;
+        const allEnded = await repos.jsonDocumentRepo.getOrDefault('giveaways', 'ended', {});
+        allEnded[endedKey] = { ...g, ended: true, endedAt: new Date().toISOString(), winners, participantsCount: (g.participants || []).length };
+        await repos.jsonDocumentRepo.save('giveaways', 'ended', allEnded);
+    } catch (e) { console.error('[Giveaway] failed archiving ended giveaway:', e.message); }
 }
 
 async function handleGiveawayReaction(reaction, user, added) {

@@ -1,3 +1,4 @@
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { useMemo, useState } from "react";
 import { useParams } from "wouter";
 import { Sparkles } from "@/components/ui/glass-icons";
@@ -199,9 +200,7 @@ export default function AutoSystems() {
             <span className="flex items-center gap-1">
               {" "}
               {r.emojis.slice(0, 5).map((e, i) => (
-                <span key={i} className="text-sm leading-none">
-                  {e.match(/<a?:\w+:(\d+)>/) ? "🔸" : e}
-                </span>
+                <EmojiBadge key={i} value={e} size={16} />
               ))}{" "}
             </span>
           )}

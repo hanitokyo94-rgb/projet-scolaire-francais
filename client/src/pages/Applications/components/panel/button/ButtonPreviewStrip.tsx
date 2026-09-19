@@ -1,3 +1,4 @@
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { Plus } from "lucide-react";
 import { Lock } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
@@ -7,18 +8,7 @@ import type { PanelButton } from "../types";
 /** Renders `<:name:id>` / `<a:name:id>` as the CDN image, plain unicode as text. */
 function ButtonEmoji({ emoji }: { emoji: string }) {
   if (!emoji) return null;
-  const match = emoji.match(/^<(a)?:([a-zA-Z0-9_]+):(\d+)>$/);
-  if (match) {
-    const ext = match[1] ? "gif" : "png";
-    return (
-      <img
-        src={`https://cdn.discordapp.com/emojis/${match[3]}.${ext}`}
-        alt={match[2]}
-        className="w-[18px] h-[18px] object-contain shrink-0"
-      />
-    );
-  }
-  return <span className="text-sm leading-none shrink-0">{emoji}</span>;
+  return <EmojiBadge value={emoji} size={16} className="shrink-0" />;
 }
 
 const BUTTON_SHAPE =

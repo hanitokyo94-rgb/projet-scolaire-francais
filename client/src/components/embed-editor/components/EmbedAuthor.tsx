@@ -1,4 +1,5 @@
 import React from "react";
+import { useParams } from "wouter";
 import { ImageIcon, Link2 } from "@/components/ui/glass-icons";
 import {
   Popover,
@@ -37,6 +38,7 @@ export function EmbedAuthor({
   isAr,
   placeholder,
 }: EmbedAuthorProps) {
+  const { guildId } = useParams<{ guildId?: string }>();
   const [showAuthorUrl, setShowAuthorUrl] = React.useState(!!value.url);
   return (
     <div className="space-y-1.5">
@@ -94,6 +96,7 @@ export function EmbedAuthor({
             <Link2 className="w-3.5 h-3.5" />{" "}
           </button>{" "}
           <EmojiPicker
+              guildId={guildId}
             onSelect={(emoji) => {
               const el = activeTarget.current?.el;
               if (el)

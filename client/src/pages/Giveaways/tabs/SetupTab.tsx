@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
 import { SectionCard } from "@/components/dashboard";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { useGuildData } from "@/hooks/useGuildData";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
@@ -187,21 +189,19 @@ export function SetupTab({
             label={isAr ? "رمز التفاعل" : "Entry Emoji"}
             hint={isAr ? "الإيموجي التفاعلي الذي يضغط عليه الأعضاء للمشاركة" : "Reaction emoji members click to enter"}
           >
-            <input
-              type="text"
-              value={config.defaults.emoji}
-              onChange={(e) => {
-                const val = e.target.value.trim();
-                if (val) set((c) => ({ ...c, defaults: { ...c.defaults, emoji: val } }));
-              }}
-              disabled={readOnly}
-              className="w-full h-10 rounded-xl px-3 text-center text-lg font-bold border outline-none transition-colors"
-              style={{
-                background: colors.card,
-                borderColor: colors.border,
-                color: colors.text,
-              }}
-            />
+            <div className="flex items-center justify-center">
+              <EmojiPicker
+                guildId={guildId}
+                isAr={isAr}
+                value={config.defaults.emoji}
+                onSelect={(emoji) => {
+                  if (emoji) set((c) => ({ ...c, defaults: { ...c.defaults, emoji } }));
+                }}
+                placeholderText={isAr ? "اختر رمز التفاعل" : "Pick entry emoji"}
+                align="left"
+                triggerClassName={readOnly ? "opacity-60 pointer-events-none" : ""}
+              />
+            </div>
           </FieldShell>
         </div>
       </SectionCard>

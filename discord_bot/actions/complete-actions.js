@@ -403,7 +403,7 @@ async function endGiveaway(client, key) {
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🎉 انتهت الهدية!\n> 🏆 **الجائزة:** ${g.prize}\n\n❌ **لم يشارك أحد!**`));
             await gMsg.edit({ components: [noWinContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
         }
-        delete data[key]; await saveGiveaways(data);
+        await finishGiveaway(key, g, [], participants.length);
         return;
     }
     if (participants.length < g.winnersCount) {
@@ -421,7 +421,7 @@ async function endGiveaway(client, key) {
             await gMsg.edit({ components: [notEnoughContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
         }
         await channel.send(`❌ **انتهت الهدية بدون فائز!** عدد المشاركين (${participants.length}) أقل من عدد الفائزين المطلوب (${g.winnersCount}).`).catch(() => {});
-        delete data[key]; await saveGiveaways(data);
+        await finishGiveaway(key, g, [], participants.length);
         return;
     }
     const shuffled = [...participants].sort(() => Math.random() - 0.5);
@@ -454,7 +454,23 @@ async function endGiveaway(client, key) {
         await gMsg.edit({ components: [endedContainer], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
     }
     await channel.send(`🎉 مبروك ${winMention}! فزتم بـ **${g.prize}**! 🎊`).catch(() => {});
-    delete data[key]; await saveGiveaways(data);
+    await finishGiveaway(key, g, winners.map(w => ({ id: w })), participants.length);
+}
+
+// Archive a finished giveaway: remove it from the active document and write
+// it into the ended document so the dashboard lists it with its winners.
+async function finishGiveaway(key, g, winners, participantsCount) {
+    const data = await loadGiveaways();
+    delete data[key];
+    await saveGiveaways(data);
+    try {
+        const { getRepos } = require('../services/db');
+        const repos = getRepos();
+        const allEnded = await repos.jsonDocumentRepo.getOrDefault('giveaways', 'ended', {});
+        const k = gKey(g.guildId, g.messageId || key.split('_')[1]);
+        allEnded[k] = { ...g, ended: true, endedAt: new Date().toISOString(), winners: winners || [], participantsCount: participantsCount || 0 };
+        await repos.jsonDocumentRepo.save('giveaways', 'ended', allEnded);
+    } catch (e) { console.error('[Giveaway] failed archiving ended giveaway:', e.message); }
 }
 
 async function handleGiveawayReaction(reaction, user, added) {
@@ -470,9 +486,13 @@ async function handleGiveawayReaction(reaction, user, added) {
 
     if (reaction.emoji.name !== reactionEmoji) return;
 
-    const key  = gKey(guildId, messageId);
     const data = await loadGiveaways();
-    const g    = data[key];
+    // Resolve by messageId — older giveaways use `${guildId}_${timestamp}` keys
+    const key = Object.keys(data).find(k =>
+        k === gKey(guildId, messageId) ||
+        (k.startsWith(`${guildId}_`) && data[k] && data[k].messageId === messageId)
+    ) || gKey(guildId, messageId);
+    const g    = key ? data[key] : undefined;
     if (!g || g.ended) return;
     if (added) { if (!g.participants.includes(user.id)) g.participants.push(user.id); }
     else { g.participants = g.participants.filter(uid => uid !== user.id); }
@@ -1608,7 +1628,6 @@ function buildActions() {
             const durationMs = parseDuration(p.duration || p.time || '1h');
             const winners = parseInt(p.winners || p.winnersCount || '1');
             const prize = p.prize || 'جائزة';
-            const key = gKey(msg.guildId, Date.now().toString());
 
             const g = {
                 guildId: msg.guildId,
@@ -1648,6 +1667,9 @@ function buildActions() {
                 await gMsg.react(emoji).catch((e) => console.error(`[Giveaway] failed to seed ${emoji} reaction:`, e.message));
             }
 
+            // Key by the real message id so the dashboard's delete/end/reroll
+            // (which builds `${guildId}_${messageId}`) always matches.
+            const key = gKey(msg.guildId, gMsg.id);
             const data = await loadGiveaways();
             data[key] = g;
             await saveGiveaways(data);

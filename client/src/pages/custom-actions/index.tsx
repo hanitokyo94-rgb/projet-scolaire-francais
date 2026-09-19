@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { PlusCircle, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReadOnlyBanner } from "@/components/permission-gate";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { PageShell, PageHeader, UpgradeRequiredModal, GoldenDroxBadge } from "@/components/dashboard";
 import { useTranslation } from "@/hooks/use-translation";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
@@ -268,7 +269,7 @@ export default function CustomActions() {
                 isDark={isDark}
                 expandedBtn={expandedBtn}
                 setExpandedBtn={setExpandedBtn}
-                emojiDisplay={(e) => <span>{e}</span>}
+                emojiDisplay={(e) => <EmojiBadge value={e} size={18} />}
                 roles={roles}
               />
             )}{" "}
@@ -284,7 +285,7 @@ export default function CustomActions() {
                 setExpandedSelect={setExpandedSelect}
                 expandedOpt={expandedOpt}
                 setExpandedOpt={setExpandedOpt}
-                emojiDisplay={(e) => <span>{e}</span>}
+                emojiDisplay={(e) => <EmojiBadge value={e} size={18} />}
                 roles={roles}
               />
             )}{" "}

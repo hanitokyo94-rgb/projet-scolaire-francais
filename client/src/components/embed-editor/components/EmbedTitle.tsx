@@ -1,4 +1,5 @@
 import React from "react";
+import { useParams } from "wouter";
 import { Link2 } from "@/components/ui/glass-icons";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { CharCounter } from "./CharCounter";
@@ -27,6 +28,7 @@ export function EmbedTitle({
   isAr,
   placeholder,
 }: EmbedTitleProps) {
+  const { guildId } = useParams<{ guildId?: string }>();
   const [showTitleUrl, setShowTitleUrl] = React.useState(!!value.url);
   return (
     <div className="space-y-1.5">
@@ -56,6 +58,7 @@ export function EmbedTitle({
             <Link2 className="w-3.5 h-3.5" />{" "}
           </button>{" "}
           <EmojiPicker
+              guildId={guildId}
             onSelect={(emoji) => {
               const el = activeTarget.current?.el;
               if (el)

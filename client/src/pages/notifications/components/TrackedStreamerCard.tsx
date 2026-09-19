@@ -223,6 +223,7 @@ export default function TrackedStreamerCard({
           </div>{" "}
           {/* P7: Message editor stays full-width */}{" "}
           <MessageEditor
+            guildId={guildId}
             value={
               entry.message || {
                 type: embedLocked ? "plain" : "embed",

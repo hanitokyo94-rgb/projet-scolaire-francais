@@ -426,7 +426,7 @@ function SuggestionsSettingsTab() {
 
   if (loading || guildDataLoading) return <PageShell loading />;
 
-  const ctx: CardCtx = { config, set, readOnly, t, isAr };
+  const ctx: CardCtx = { config, set, readOnly, t, isAr, guildId };
   const channelSelect: SelectShared = {
     options: channelOptions,
     placeholder: t.chooseChannel,
@@ -499,6 +499,7 @@ interface CardCtx {
   readOnly: boolean;
   t: (typeof T)["en"];
   isAr: boolean;
+  guildId?: string;
 }
 
 /* ── 1. Channels ──────────────────────────────────────────────────────── */
@@ -679,7 +680,7 @@ function FeaturesCard({ config, set, readOnly, t }: CardCtx) {
 
 /* ── 4. Voting ────────────────────────────────────────────────────────── */
 
-function VotingCard({ config, set, readOnly, t }: CardCtx) {
+function VotingCard({ config, set, readOnly, t, guildId }: CardCtx) {
   return (
     <SectionCard
       title={t.voting.title}
@@ -718,6 +719,7 @@ function VotingCard({ config, set, readOnly, t }: CardCtx) {
                 emojis={config.voting.emojis}
                 onChange={(next) => set((c) => ({ ...c, voting: { ...c.voting, emojis: next } }))}
                 disabled={readOnly}
+                guildId={guildId}
               />
             </FieldShell>
           </div>

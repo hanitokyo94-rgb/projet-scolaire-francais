@@ -3,6 +3,7 @@ import { ChevronDown, X } from "lucide-react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { Switch } from "@/components/ui/switch";
 import { BUTTON_STYLES } from "../constants"; // A collapsible sub-panel (replaces the hand-rolled accordion cards). Optional
 // header switch mirrors the original "toggle + expand" pattern.
@@ -228,19 +229,9 @@ export function EmojiGlyph({
   emoji: string;
   size?: number;
 }) {
-  if (emoji && emoji.includes(":")) {
-    const id = emoji.split(":")[2]?.replace(">", "");
-    const ext = emoji.startsWith("<a:") ? "gif" : "png";
-    return (
-      <img
-        src={`https://cdn.discordapp.com/emojis/${id}.${ext}?size=32`}
-        className="object-contain"
-        style={{ width: size, height: size }}
-        alt="emoji"
-      />
-    );
-  }
-  return <span style={{ fontSize: size * 0.9 }}>{emoji || "🎫"}</span>;
+  // Delegates to the central renderer so custom server emojis (static or
+  // animated) always show their real image, consistent across the dashboard.
+  return <EmojiBadge value={emoji} size={size} fallback={<span style={{ fontSize: size * 0.9 }}>🎫</span>} />;
 }
 export function FieldLabel({ children }: { children: ReactNode }) {
   const { colors } = useAppTheme();

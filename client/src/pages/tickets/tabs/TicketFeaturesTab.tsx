@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmojiPickerModal, EmojiPicker } from "@/components/ui/emoji-picker";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { ChevronRight } from "lucide-react";
 import { Hash, List, Lock, MessageSquare, Radio, Shield, Star } from "@/components/ui/glass-icons";
 import { DEFAULT_FEATURE_OPTS } from "../constants";
@@ -386,9 +387,14 @@ export function TicketFeaturesTab() {
                 }}
               >
                 {" "}
-                {config.ratingReactions?.[star] ||
-                  config.ratingReactions?.[String(star)] ||
-                  "➕"}{" "}
+                <EmojiBadge
+                  value={
+                    config.ratingReactions?.[star] ||
+                    config.ratingReactions?.[String(star)] ||
+                    "➕"
+                  }
+                  size={22}
+                />{" "}
               </button>{" "}
             </div>
           ))}{" "}

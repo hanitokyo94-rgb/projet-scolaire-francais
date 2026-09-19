@@ -1,3 +1,4 @@
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { ChevronRight } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { Copy, FileText, Hash, Inbox } from "@/components/ui/glass-icons";
@@ -41,7 +42,10 @@ export function PanelsTable({
             className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-sm"
             style={{ background: brandAlpha(0.12), color: BRAND }}
           >
-            {(p.buttons ?? []).find((b) => b.emoji)?.emoji || <FileText className="w-4 h-4" />}
+            {(() => {
+              const emo = (p.buttons ?? []).find((b) => b.emoji)?.emoji;
+              return emo ? <EmojiBadge value={emo} size={18} /> : <FileText className="w-4 h-4" />;
+            })()}
           </span>
           <span className="font-semibold text-foreground truncate">
             {p.name.trim() || t("app_untitled_panel")}

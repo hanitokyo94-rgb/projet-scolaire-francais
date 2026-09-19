@@ -1,8 +1,8 @@
 import { Plus } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { Smile } from "@/components/ui/glass-icons";
-import Picker from "@emoji-mart/react";
-import data from "@emoji-mart/data";
+import { EmojiPickerContent } from "@/components/ui/emoji-picker-content";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { MessageButton } from "./types";
 export function ButtonsEditor({
   buttons,
@@ -11,6 +11,7 @@ export function ButtonsEditor({
   updateButton,
   setEmojiPickerFor,
   emojiPickerFor,
+  guildId,
   isAr,
   isDark,
   inputStyle,
@@ -26,6 +27,7 @@ export function ButtonsEditor({
   updateButton: (i: number, patch: Partial<MessageButton>) => void;
   setEmojiPickerFor: (val: number | null) => void;
   emojiPickerFor: number | null;
+  guildId?: string;
   isAr: boolean;
   isDark: boolean;
   inputStyle: any;
@@ -81,15 +83,7 @@ export function ButtonsEditor({
             >
               {" "}
               {btn.emoji ? (
-                btn.emoji.includes(":") ? (
-                  <img
-                    src={`https://cdn.discordapp.com/emojis/${btn.emoji.split(":")[2]?.replace(">", "")}.${btn.emoji.startsWith("<a:") ? "gif" : "png"}?size=32`}
-                    className="w-5 h-5"
-                    alt=""
-                  />
-                ) : (
-                  <span>{btn.emoji}</span>
-                )
+                <EmojiBadge value={btn.emoji} size={20} />
               ) : (
                 <Smile className="w-4 h-4" style={{ color: mutedColor }} />
               )}{" "}
@@ -109,20 +103,13 @@ export function ButtonsEditor({
                   }}
                 >
                   {" "}
-                  <Picker
-                    data={data}
-                    onEmojiSelect={(emoji: any) => {
-                      const emojiStr = emoji.src
-                        ? `:${emoji.name}:${emoji.id}`
-                        : emoji.native;
+                  <EmojiPickerContent
+                    guildId={guildId}
+                    isAr={isAr}
+                    onSelect={(emojiStr) => {
                       updateButton(i, { emoji: emojiStr });
                       setEmojiPickerFor(null);
                     }}
-                    theme={isDark ? "dark" : "light"}
-                    previewPosition="none"
-                    skinTonePosition="none"
-                    set="native"
-                    maxFrequentRows={2}
                   />{" "}
                 </div>{" "}
               </div>

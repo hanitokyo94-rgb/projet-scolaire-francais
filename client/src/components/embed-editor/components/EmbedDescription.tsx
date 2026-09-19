@@ -1,4 +1,5 @@
 import React from "react";
+import { useParams } from "wouter";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { AutoTextarea } from "./AutoTextarea";
 import { CharCounter } from "./CharCounter";
@@ -27,6 +28,7 @@ export function EmbedDescription({
   isAr,
   placeholder,
 }: EmbedDescriptionProps) {
+  const { guildId } = useParams<{ guildId?: string }>();
   return (
     <div className="relative group/desc">
       {" "}
@@ -41,6 +43,7 @@ export function EmbedDescription({
         {" "}
         <CharCounter value={value || ""} max={max} />{" "}
         <EmojiPicker
+              guildId={guildId}
           onSelect={(emoji) => {
             const el = activeTarget.current?.el;
             if (el) insertAtCursor(el, el.value, onChange, emoji);

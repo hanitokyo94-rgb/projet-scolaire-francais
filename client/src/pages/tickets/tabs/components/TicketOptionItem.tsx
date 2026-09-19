@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { ChevronRight, Plus } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { MessageSquare } from "@/components/ui/glass-icons";
@@ -72,14 +73,10 @@ export function TicketOptionItem({
           >
             <Trash2 className="w-3 h-3" />
           </Button>{" "}
-          {opt.emoji && opt.emoji.includes(":") ? (
-            <img
-              src={`https://cdn.discordapp.com/emojis/${opt.emoji.split(":")[2]?.replace(">", "")}.${opt.emoji.startsWith("<a:") ? "gif" : "png"}?size=32`}
-              className="w-5 h-5"
-              alt="emoji"
-            />
+          {opt.emoji ? (
+            <EmojiBadge value={opt.emoji} size={20} />
           ) : (
-            <span className="text-base">{opt.emoji || "🎫"}</span>
+            <span className="text-base">🎫</span>
           )}{" "}
           <span className="font-medium text-sm">
             {opt.label || (isAr ? `خيار ${i + 1}` : `Option ${i + 1}`)}
@@ -306,7 +303,7 @@ export function TicketOptionItem({
                 placeholderText={isAr ? "اختر إيموجي" : "Select Emoji"}
               />{" "}
               {opt.emoji && (
-                <span className="text-lg shrink-0">{opt.emoji}</span>
+                <span className="shrink-0"><EmojiBadge value={opt.emoji} size={20} /></span>
               )}{" "}
             </div>{" "}
           </div>{" "}

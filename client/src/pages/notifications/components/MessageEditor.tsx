@@ -14,6 +14,7 @@ interface Props {
   brandColor: string;
   isDark: boolean;
   lang?: string;
+  guildId?: string;
   /** Free plan: the Embed format is Premium only — plain text stays free. */
   embedLocked?: boolean;
 }
@@ -69,6 +70,7 @@ export default function MessageEditor({
   brandColor,
   isDark,
   lang = "en",
+  guildId,
   embedLocked = false,
 }: Props) {
   const isAr = lang === "ar";
@@ -174,6 +176,7 @@ export default function MessageEditor({
             updateButton={updateButton}
             setEmojiPickerFor={setEmojiPickerFor}
             emojiPickerFor={emojiPickerFor}
+            guildId={guildId}
             isAr={isAr}
             isDark={isDark}
             inputStyle={inputStyle}

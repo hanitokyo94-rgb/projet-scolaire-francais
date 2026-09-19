@@ -6,6 +6,8 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip
 import { Switch } from "@/components/ui/switch";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
+import { EmojiPickerContent } from "@/components/ui/emoji-picker-content";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 
 /* Shared field kit for the Suggestions Settings page.
    Every control follows the same visual grammar: rounded-xl surfaces,
@@ -278,21 +280,18 @@ export function ColorField({
   );
 }
 
-const EMOJI_PALETTE = [
-  "👍", "👎", "✅", "❌", "🔥", "💯", "🎉", "⭐",
-  "🙌", "🧡", "🤍", "💜", "👀", "😮", "😢", "🚀",
-];
-
 /* EmojiChips — reaction chips (emoji + delete) with a dashed add button
    opening a small emoji palette. */
 export function EmojiChips({
   emojis,
   onChange,
   disabled,
+  guildId,
 }: {
   emojis: string[];
   onChange: (next: string[]) => void;
   disabled?: boolean;
+  guildId?: string;
 }) {
   const { colors, isDark } = useAppTheme();
   const { lang } = useTranslation();
@@ -320,7 +319,7 @@ export function EmojiChips({
             border: `1px solid ${colors.border}`,
           }}
         >
-          <span className="text-base leading-none">{e}</span>
+          <EmojiBadge value={e} size={18} />
           <button
             type="button"
             disabled={disabled}
@@ -345,31 +344,17 @@ export function EmojiChips({
         </button>
         {open && (
           <div
-            className="absolute top-11 z-30 p-2.5 w-[224px] grid grid-cols-8 gap-1 rounded-2xl shadow-2xl"
-            style={{
-              ...(isAr ? { left: 0 } : { right: 0 }),
-              background: isDark ? "#1B1C1F" : "#ffffff",
-              border: `1px solid ${colors.border}`,
-            }}
+            className="absolute top-11 z-30"
+            style={isAr ? { left: 0 } : { right: 0 }}
           >
-            {EMOJI_PALETTE.map((e) => {
-              const taken = emojis.includes(e);
-              return (
-                <button
-                  key={e}
-                  type="button"
-                  disabled={disabled || taken}
-                  title={taken ? (isAr ? "مستخدم بالفعل" : "Already added") : e}
-                  onClick={() => {
-                    onChange([...emojis, e]);
-                    setOpen(false);
-                  }}
-                  className={`w-6 h-6 rounded-md flex items-center justify-center text-base transition-colors disabled:opacity-25 ${taken ? "" : "hover:bg-white/10"}`}
-                >
-                  {e}
-                </button>
-              );
-            })}
+            <EmojiPickerContent
+              guildId={guildId}
+              isAr={isAr}
+              onSelect={(e) => {
+                if (!emojis.includes(e)) onChange([...emojis, e]);
+                setOpen(false);
+              }}
+            />
           </div>
         )}
       </div>

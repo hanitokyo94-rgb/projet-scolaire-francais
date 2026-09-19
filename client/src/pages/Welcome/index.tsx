@@ -18,6 +18,7 @@ import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { O, RED, BP, DEF, normalizeWS, type WS } from "./constants";
 import droxGold from "@/pages/drox-butterfly-gold.png";
 import ImagePreview from "./components/ImagePreview";
@@ -319,7 +320,7 @@ export default function WelcomePage() {
                         className={`flex items-center gap-1 py-1.5 rounded-full text-lg ${isAr ? "pr-3 pl-1.5" : "pl-3 pr-1.5"}`}
                         style={{ background: isDark ? "rgba(255,255,255,0.06)" : "#EBEBEB", border: `1px solid ${colors.border}` }}
                       >
-                        <span>{emoji}</span>
+                        <EmojiBadge value={emoji} size={18} />
                         {!readOnly && (
                           <button
                             type="button"

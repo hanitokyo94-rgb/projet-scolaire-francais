@@ -1,4 +1,5 @@
 import React from "react";
+import { useParams } from "wouter";
 import { Eye, EyeOff, ImageIcon } from "@/components/ui/glass-icons";
 import {
   Popover,
@@ -37,6 +38,7 @@ export function EmbedFooter({
   isAr,
   config,
 }: EmbedFooterProps) {
+  const { guildId } = useParams<{ guildId?: string }>();
   return (
     <div className="space-y-1.5 border-t border-white/5 pt-3.5 mt-2 flex flex-col gap-2">
       {" "}
@@ -101,6 +103,7 @@ export function EmbedFooter({
             </button>
           )}{" "}
           <EmojiPicker
+              guildId={guildId}
             onSelect={(emoji) => {
               const el = activeTarget.current?.el;
               if (el)

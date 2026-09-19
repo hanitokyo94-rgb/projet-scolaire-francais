@@ -1,4 +1,5 @@
 import React from "react";
+import { useParams } from "wouter";
 import { Plus, GripVertical } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
@@ -36,6 +37,7 @@ export function EmbedFields({
   isAr,
   config,
 }: EmbedFieldsProps) {
+  const { guildId } = useParams<{ guildId?: string }>();
   return (
     <div className="space-y-3 pt-2">
       {" "}
@@ -71,6 +73,7 @@ export function EmbedFields({
                   {" "}
                   <CharCounter value={f.name} max={limits.fieldName} />{" "}
                   <EmojiPicker
+              guildId={guildId}
                     onSelect={(emoji) => {
                       const el = activeTarget.current?.el;
                       if (el)
@@ -104,6 +107,7 @@ export function EmbedFields({
                   {" "}
                   <CharCounter value={f.value} max={limits.fieldValue} />{" "}
                   <EmojiPicker
+              guildId={guildId}
                     onSelect={(emoji) => {
                       const el = activeTarget.current?.el;
                       if (el)

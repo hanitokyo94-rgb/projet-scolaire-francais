@@ -56,6 +56,7 @@ export function ButtonGeneralTab({
                 isAr={isAr}
                 onSelect={(emoji: string) => patch("emoji", emoji)}
                 triggerClassName="h-10 w-14 rounded-xl border border-card-border bg-secondary text-base"
+                value={button.emoji || ""}
                 placeholderText={button.emoji || "🎯"}
               />
             </div>

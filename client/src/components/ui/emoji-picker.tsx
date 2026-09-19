@@ -3,12 +3,15 @@ import { Smile } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { Dialog, DialogContent } from "./dialog";
 import { EmojiPickerContent } from "./emoji-picker-content"; // Inline Trigger Popover Mode
+import { EmojiBadge, parseEmoji } from "./discord-emoji";
 export interface EmojiPickerProps {
   guildId?: string;
   onSelect: (emoji: string) => void;
   isAr?: boolean;
   triggerClassName?: string;
   placeholderText?: string;
+  /** Current selected emoji value — rendered as its real image/char in the trigger. */
+  value?: string;
   align?: "left" | "right";
 }
 export function EmojiPicker({
@@ -17,6 +20,7 @@ export function EmojiPicker({
   isAr = false,
   triggerClassName = "",
   placeholderText,
+  value,
   align = "right",
 }: EmojiPickerProps) {
   const [open, setOpen] = useState(false);
@@ -36,6 +40,11 @@ export function EmojiPicker({
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, [open]);
+  // Render the current emoji (real image for server emojis) when known;
+  // fall back to legacy behavior of showing placeholderText as label.
+  const current = value ?? (placeholderText && parseEmoji(placeholderText) ? placeholderText : "");
+  const parsedCurrent = parseEmoji(current);
+  const label = placeholderText || (isAr ? "ايموجي" : "Emoji");
   return (
     <div className="relative inline-block text-right">
       {" "}
@@ -46,8 +55,16 @@ export function EmojiPicker({
         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white font-medium text-xs border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] transition-all cursor-pointer ${triggerClassName}`}
       >
         {" "}
-        <Smile className="w-4 h-4 text-orange-500" />{" "}
-        <span>{placeholderText || (isAr ? "ايموجي" : "Emoji")}</span>{" "}
+        {current ? (
+          <EmojiBadge value={current} size={18} />
+        ) : (
+          <Smile className="w-4 h-4 text-orange-500" />
+        )}{" "}
+        {parsedCurrent ? (
+          <span className="truncate max-w-[120px]">:{parsedCurrent.name}:</span>
+        ) : (
+          !current && <span className="truncate max-w-[120px]">{label}</span>
+        )}{" "}
       </button>{" "}
       {open && (
         <div
@@ -77,12 +94,14 @@ export interface EmojiPickerModalProps {
   onClose: () => void;
   onSelect: (emoji: string) => void;
   guildId?: string;
+  value?: string;
 }
 export function EmojiPickerModal({
   open,
   onClose,
   onSelect,
   guildId,
+  value,
 }: EmojiPickerModalProps) {
   const { lang } = useTranslation();
   const isAr = lang === "ar";

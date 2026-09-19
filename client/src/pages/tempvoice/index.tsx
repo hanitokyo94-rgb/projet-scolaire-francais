@@ -32,6 +32,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { EmojiPickerContent } from "@/components/ui/emoji-picker-content";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
 import {
   EmbedEditor,
   type EmbedData,
@@ -45,24 +46,6 @@ import {
   normalizeTVConfig,
 } from "./constants";
 
-// Helper to render standard unicode emojis or custom Discord server emojis
-function renderEmoji(emojiStr?: string) {
-  if (!emojiStr) return null;
-  const match = emojiStr.match(/^<(a)?:([a-zA-Z0-9_]+):([0-9]+)>$/);
-  if (match) {
-    const isAnimated = Boolean(match[1]);
-    const id = match[3];
-    const ext = isAnimated ? "gif" : "png";
-    return (
-      <img
-        src={`https://cdn.discordapp.com/emojis/${id}.${ext}`}
-        alt={match[2]}
-        className="w-4 h-4 object-contain inline-block"
-      />
-    );
-  }
-  return <span className="text-sm">{emojiStr}</span>;
-}
 
 export default function TempVoicePage() {
   const { isDark, colors } = useAppTheme();
@@ -559,7 +542,7 @@ export default function TempVoicePage() {
                                   : "bg-muted border-border text-muted-foreground opacity-60"
                               }`}
                             >
-                              {renderEmoji(currentEmoji)}
+                              <EmojiBadge value={currentEmoji} size={16} />
                               {showText && (
                                 <span className="truncate">{labelText}</span>
                               )}
@@ -841,10 +824,14 @@ export default function TempVoicePage() {
                   >
                     <div className="flex items-center gap-2.5">
                       <div className="w-7 h-7 rounded-lg bg-secondary border border-border flex items-center justify-center">
-                        {renderEmoji(btnForm.emoji)}
+                        <EmojiBadge value={btnForm.emoji} size={16} />
                       </div>
-                      <span className="text-xs text-muted-foreground font-mono">
-                        {btnForm.emoji || "Select emoji..."}
+                      <span className="text-xs text-muted-foreground">
+                        {btnForm.emoji
+                          ? /^<a?:/.test(btnForm.emoji)
+                            ? ":" + (btnForm.emoji.match(/^<a?:([a-zA-Z0-9_]+):/) || [null, "emoji"])[1] + ":"
+                            : btnForm.emoji
+                          : "Select emoji..."}
                       </span>
                     </div>
                     <Smile className="w-4 h-4 text-muted-foreground" />

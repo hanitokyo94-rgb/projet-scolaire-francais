@@ -30,6 +30,41 @@ function gKey(guildId: string, messageId: string) {
   return `${guildId}_${messageId}`;
 }
 
+/**
+ * Resolve the actual document keys of a giveaway.
+ *
+ * Giveaways created from the bot use `${guildId}_${timestamp}` keys (the
+ * messageId is only stored inside the record), so a key built from the
+ * messageId never matches and deletions silently did nothing. This scans the
+ * record values for a matching messageId instead, with the literal key as a
+ * legacy fallback.
+ */
+async function resolveGiveawayKeys(
+  guildId: string,
+  messageId: string,
+): Promise<{ activeKeys: string[]; endedKeys: string[]; records: Record<string, any>[] }> {
+  const allActive = await loadActiveGiveaways();
+  const allEnded = await loadEndedGiveaways();
+
+  const matches = (v: any) =>
+    v && String(v.messageId || "") === String(messageId) &&
+    (!v.guildId || String(v.guildId) === String(guildId));
+
+  const activeKeys = Object.entries(allActive)
+    .filter(([k, v]) => k === gKey(guildId, messageId) || (k.startsWith(`${guildId}_`) && matches(v)))
+    .map(([k]) => k);
+  const endedKeys = Object.entries(allEnded)
+    .filter(([k, v]) => k === gKey(guildId, messageId) || (k.startsWith(`${guildId}_`) && matches(v)))
+    .map(([k]) => k);
+
+  const records: Record<string, any>[] = [
+    ...activeKeys.map((k) => allActive[k]),
+    ...endedKeys.map((k) => allEnded[k]),
+  ].filter(Boolean);
+
+  return { activeKeys, endedKeys, records };
+}
+
 async function loadActiveGiveaways(): Promise<Record<string, any>> {
   return repos.jsonDocumentRepo.getOrDefault(ACTIVE_DOC_NS, ACTIVE_DOC_ID, {});
 }
@@ -191,24 +226,41 @@ export function registerGiveawaysRoutes(app: Express): void {
         const allActive = await loadActiveGiveaways();
         const allEnded = await loadEndedGiveaways();
 
+        // Normalize a record of either schema (dashboard `endsAt` ISO string
+        // or bot `endTime` ms epoch) into the shape the dashboard expects.
+        const normalize = (v: any, k: string, status: "active" | "ended"): GiveawayRecord => ({
+          id: v.messageId || k.split("_")[1],
+          guildId: v.guildId || guildId,
+          channelId: v.channelId,
+          messageId: v.messageId || k.split("_")[1],
+          prize: v.prize || "جائزة",
+          winnersCount: v.winnersCount || v.winners || 1,
+          endsAt:
+            v.endsAt ||
+            (v.endTime ? new Date(Number(v.endTime)).toISOString() : new Date().toISOString()),
+          createdAt: v.createdAt || new Date().toISOString(),
+          endedAt: v.endedAt,
+          hostId: v.hostId || v.hostedBy,
+          hostTag: v.hostTag,
+          requiredRoleId: v.requiredRoleId || null,
+          status,
+          ...(status === "ended" ? { winners: v.winners || [] } : {}),
+          participantsCount:
+            v.participantsCount ??
+            (Array.isArray(v.participants) ? v.participants.length : 0),
+        });
+
         const activeList: GiveawayRecord[] = [];
+        const driftedEnded: Array<[string, any]> = [];
         for (const [k, v] of Object.entries(allActive)) {
           if (k.startsWith(`${guildId}_`) && v) {
-            activeList.push({
-              id: v.messageId || k.split("_")[1],
-              guildId: v.guildId || guildId,
-              channelId: v.channelId,
-              messageId: v.messageId || k.split("_")[1],
-              prize: v.prize || "جائزة",
-              winnersCount: v.winnersCount || v.winners || 1,
-              endsAt: v.endsAt || new Date().toISOString(),
-              createdAt: v.createdAt || new Date().toISOString(),
-              hostId: v.hostId,
-              hostTag: v.hostTag,
-              requiredRoleId: v.requiredRoleId || null,
-              status: "active",
-              participantsCount: v.participantsCount || 0,
-            });
+            // Giveaways the bot ended in place (ended: true, record left in the
+            // active document) belong to the ended list, not the active one.
+            if (v.ended === true) {
+              driftedEnded.push([k, v]);
+              continue;
+            }
+            activeList.push(normalize(v, k, "active"));
           }
         }
         activeList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -216,24 +268,11 @@ export function registerGiveawaysRoutes(app: Express): void {
         const endedList: GiveawayRecord[] = [];
         for (const [k, v] of Object.entries(allEnded)) {
           if (k.startsWith(`${guildId}_`) && v) {
-            endedList.push({
-              id: v.messageId || k.split("_")[1],
-              guildId: v.guildId || guildId,
-              channelId: v.channelId,
-              messageId: v.messageId || k.split("_")[1],
-              prize: v.prize || "جائزة",
-              winnersCount: v.winnersCount || v.winners || 1,
-              endsAt: v.endsAt || new Date().toISOString(),
-              createdAt: v.createdAt || new Date().toISOString(),
-              endedAt: v.endedAt,
-              hostId: v.hostId,
-              hostTag: v.hostTag,
-              requiredRoleId: v.requiredRoleId || null,
-              status: "ended",
-              winners: v.winners || [],
-              participantsCount: v.participantsCount || 0,
-            });
+            endedList.push(normalize(v, k, "ended"));
           }
+        }
+        for (const [k, v] of driftedEnded) {
+          endedList.push(normalize({ ...v, endedAt: v.endedAt || (v.endTime ? new Date(Number(v.endTime)).toISOString() : undefined) }, k, "ended"));
         }
         endedList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
@@ -370,9 +409,8 @@ export function registerGiveawaysRoutes(app: Express): void {
           return res.status(400).json({ error: "Missing guildId or messageId" });
         }
 
-        const key = gKey(guildId, messageId);
-        const allActive = await loadActiveGiveaways();
-        const g = allActive[key];
+        const { activeKeys, records } = await resolveGiveawayKeys(guildId, messageId);
+        const g = records.find((r) => r);
 
         if (!g) {
           return res.status(404).json({ error: "Giveaway not found or already ended" });
@@ -475,6 +513,14 @@ export function registerGiveawaysRoutes(app: Express): void {
           }
         }
 
+        // Remove every matching record from the active document (handles both
+        // dashboard keys and the bot's timestamp keys)
+        const allActive = await loadActiveGiveaways();
+        for (const k of activeKeys) {
+          delete allActive[k];
+        }
+        await saveActiveGiveaways(allActive);
+
         // Move to ended document
         const endedRecord: GiveawayRecord = {
           ...g,
@@ -484,9 +530,7 @@ export function registerGiveawaysRoutes(app: Express): void {
           participantsCount: entries.length,
         };
 
-        delete allActive[key];
-        await saveActiveGiveaways(allActive);
-
+        const key = gKey(guildId, messageId);
         const allEnded = await loadEndedGiveaways();
         allEnded[key] = endedRecord;
         await saveEndedGiveaways(allEnded);
@@ -513,10 +557,8 @@ export function registerGiveawaysRoutes(app: Express): void {
           return res.status(400).json({ error: "Missing guildId or messageId" });
         }
 
-        const key = gKey(guildId, messageId);
-        const allEnded = await loadEndedGiveaways();
-        const allActive = await loadActiveGiveaways();
-        const g = allEnded[key] || allActive[key];
+        const { records } = await resolveGiveawayKeys(guildId, messageId);
+        const g = records.find((r) => r);
 
         if (!g) {
           return res.status(404).json({ error: "Giveaway record not found" });
@@ -552,9 +594,13 @@ export function registerGiveawaysRoutes(app: Express): void {
           console.warn("[Giveaway] Failed to send reroll message:", e.message);
         }
 
-        // Update record if in ended
-        if (allEnded[key]) {
-          allEnded[key].winners = [newWinner];
+        // Update the stored record's winners when it lives in the ended doc
+        const { endedKeys } = await resolveGiveawayKeys(guildId, messageId);
+        if (endedKeys.length > 0) {
+          const allEnded = await loadEndedGiveaways();
+          for (const k of endedKeys) {
+            if (allEnded[k]) allEnded[k].winners = [newWinner];
+          }
           await saveEndedGiveaways(allEnded);
         }
 
@@ -576,28 +622,44 @@ export function registerGiveawaysRoutes(app: Express): void {
     async (req: Request, res: Response) => {
       try {
         const { guildId, messageId } = req.params;
-        const key = gKey(guildId, messageId);
+        const { activeKeys, endedKeys, records } = await resolveGiveawayKeys(
+          guildId,
+          messageId,
+        );
 
-        const allActive = await loadActiveGiveaways();
-        const allEnded = await loadEndedGiveaways();
-        const target = allActive[key] || allEnded[key];
-
-        if (target?.channelId && messageId) {
-          try {
-            await deleteMessage(target.channelId, messageId);
-          } catch (e: any) {
-            console.warn("[Giveaway] Failed to delete Discord message:", e.message);
+        // Delete the Discord message of every matched record (best-effort)
+        for (const r of records) {
+          if (r?.channelId && r?.messageId) {
+            try {
+              await deleteMessage(r.channelId, r.messageId);
+            } catch (e: any) {
+              console.warn("[Giveaway] Failed to delete Discord message:", e.message);
+            }
           }
         }
+        if (records.length === 0) {
+          // Nothing matched in the documents — record it and return success so
+          // the dashboard entry disappears once the lists re-render.
+          console.warn("[Giveaway] Delete: no matching records for", messageId);
+        }
 
-        delete allActive[key];
-        await saveActiveGiveaways(allActive);
+        // Remove every matching record (dashboard keys + bot timestamp keys)
+        if (activeKeys.length > 0) {
+          const allActive = await loadActiveGiveaways();
+          for (const k of activeKeys) delete allActive[k];
+          await saveActiveGiveaways(allActive);
+        }
+        if (endedKeys.length > 0) {
+          const allEnded = await loadEndedGiveaways();
+          for (const k of endedKeys) delete allEnded[k];
+          await saveEndedGiveaways(allEnded);
+        }
 
-        delete allEnded[key];
-        await saveEndedGiveaways(allEnded);
-
-        await auditGuildAction(req, guildId, `Deleted giveaway: ${messageId}`);
-        res.json({ success: true });
+        await auditGuildAction(req, guildId, `Deleted giveaway: ${messageId}`, {
+          activeKeys,
+          endedKeys,
+        });
+        res.json({ success: true, deleted: activeKeys.length + endedKeys.length });
       } catch (error: any) {
         res.status(500).json({ error: error.message });
       }
