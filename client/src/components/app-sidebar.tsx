@@ -951,16 +951,23 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-[70] flex items-end justify-center"
+            transition={{ duration: 0.12 }}
+            /* z-[9996]: sits ABOVE the mobile drawer (z-[9995]) so the sheet
+               never flashes behind the sliding-out sidebar when opened from
+               the gear — that stacking conflict was the visible "glitch".
+               Still below the tour (9998) and toasts (10010). */
+            className="fixed inset-0 z-[9996] flex items-end justify-center"
             style={{ background: "rgba(0,0,0,0.5)" }}
             onClick={(e) => { if (e.target === e.currentTarget) setShowSettings(false); }}
           >
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+              exit={{
+                y: "100%",
+                transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] },
+              }}
+              transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
               className="w-full sm:max-w-[420px] h-[70vh] shadow-2xl flex flex-col"
               style={{
                 background: "hsl(var(--card))",

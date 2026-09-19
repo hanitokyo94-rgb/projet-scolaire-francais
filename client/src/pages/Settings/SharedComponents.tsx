@@ -13,18 +13,25 @@ export function ToggleSwitch({
   onChange: (v: boolean) => void;
   isDark: boolean;
 }) {
+  // Monochrome iOS-style toggle — NO color. On: white track in dark theme,
+  // black track in light theme; the thumb always flips to the contrast color.
+  // Medium-slim proportions (44×26 track, 22 thumb) instead of the chunky
+  // 51×31 default.
+  const onTrack = isDark ? "#FFFFFF" : "#000000";
+  const offTrack = cl(isDark, "#E9E9EA", "#39393D");
+  const thumbOn = isDark ? "#0A0A0A" : "#FFFFFF";
   return (
     <button
       onClick={() => onChange(!enabled)}
-      className="relative w-[51px] h-[31px] rounded-full shrink-0 transition-colors duration-200"
-      style={{
-        background: enabled ? "#34C759" : cl(isDark, "#E9E9EA", "#39393D"),
-      }}
+      className="relative w-[44px] h-[26px] rounded-full shrink-0 transition-colors duration-200"
+      style={{ background: enabled ? onTrack : offTrack }}
+      aria-pressed={enabled}
     >
       {" "}
       <motion.div
-        className="absolute top-[2px] left-[2px] w-[27px] h-[27px] bg-white rounded-full shadow-sm"
-        animate={{ x: enabled ? 20 : 0 }}
+        className="absolute top-[2px] left-[2px] w-[22px] h-[22px] rounded-full shadow-sm"
+        style={{ background: enabled ? thumbOn : "#FFFFFF" }}
+        animate={{ x: enabled ? 18 : 0 }}
         transition={{ type: "spring", stiffness: 500, damping: 30 }}
       />{" "}
     </button>
@@ -119,7 +126,8 @@ export function ThemeCard({
           style={{ background: ACCENT }}
         >
           {" "}
-          <Check className="w-3 h-3 text-white" />{" "}
+          {/* White accent circle → the check itself must be dark to be seen */}
+          <Check className="w-3 h-3" style={{ color: "#000000" }} />{" "}
         </div>
       )}{" "}
       <div className="p-2.5 pb-1.5">{preview}</div>{" "}
@@ -149,7 +157,7 @@ export function FontToggle({
       className="flex-1 py-2 rounded-lg text-xs font-medium transition-all active:scale-95"
       style={{
         background: selected ? ACCENT : cl(isDark, "#F2F2F7", "#3A3A3C"),
-        color: selected ? "#FFFFFF" : cl(isDark, "#3A3A3C", "#EBEBF0"),
+        color: selected ? "#000000" : cl(isDark, "#3A3A3C", "#EBEBF0"),
         fontSize: "15px",
       }}
     >
@@ -257,10 +265,7 @@ export function Dropdown({
                 }}
                 className="w-full text-left px-3.5 py-2.5 text-[13px] transition-colors"
                 style={{
-                  color:
-                    opt.value === value
-                      ? ACCENT
-                      : cl(isDark, "#1C1C1E", "#FFFFFF"),
+                  color: cl(isDark, "#1C1C1E", "#FFFFFF"),
                   fontWeight: opt.value === value ? 600 : 400,
                 }}
                 onMouseEnter={(e) => {

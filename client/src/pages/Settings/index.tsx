@@ -396,7 +396,7 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
                           : cl(isDark, "#F2F2F7", "#3A3A3C"),
                       color:
                         contentWidth === opt.value
-                          ? "#FFFFFF"
+                          ? "#000000"
                           : cl(isDark, "#3A3A3C", "#EBEBF0"),
                     }}
                   >

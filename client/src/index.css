@@ -568,14 +568,22 @@ body:has(.dashboard-ui) [data-radix-popper-content-wrapper] * {
 html[data-font-scale="medium"] { font-size: 106.25%; }
 html[data-font-scale="large"] { font-size: 112.5%; }
 
-html.transparent-sidebar aside[data-ui-transparent="true"] {
-  background: transparent !important;
-  border-color: transparent !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-html.transparent-sidebar aside[data-ui-transparent="true"] > nav {
-  background: transparent !important;
+/* Transparent-sidebar glass is DESKTOP-ONLY (md+): on desktop the sidebar
+   sits inline beside the content, so glass reads as intended. On mobile the
+   sidebar is a sliding drawer OVER the page — with background:transparent +
+   backdrop-filter there the drawer blended into the page and looked broken
+   (menu "unopenable") right after toggling the pref. The mobile drawer now
+   always keeps its solid background. */
+@media (min-width: 768px) {
+  html.transparent-sidebar aside[data-ui-transparent="true"] {
+    background: transparent !important;
+    border-color: transparent !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  html.transparent-sidebar aside[data-ui-transparent="true"] > nav {
+    background: transparent !important;
+  }
 }
 
 /* ── Skeleton shimmer (smooth sweep, replaces jittery pulse) ──
