@@ -18,7 +18,7 @@ export function EmbedImage({ imageUrl, onChange, isAr }: EmbedImageProps) {
       <Popover>
         {" "}
         <PopoverTrigger asChild>
-          <div className="rounded-xl border-2 border-dashed border-white/10 bg-black/15 h-36 flex items-center justify-center cursor-pointer overflow-hidden group hover:border-orange-500/50 transition-all relative">
+          <div className="rounded-xl border-2 border-dashed border-border bg-muted/40 h-36 flex items-center justify-center cursor-pointer overflow-hidden group hover:border-orange-500/50 transition-all relative">
             {imageUrl ? (
               <img
                 src={imageUrl}
@@ -26,7 +26,7 @@ export function EmbedImage({ imageUrl, onChange, isAr }: EmbedImageProps) {
                 alt="embed gallery"
               />
             ) : (
-              <div className="flex flex-col items-center gap-1 text-white/20 group-hover:text-white/40">
+              <div className="flex flex-col items-center gap-1 text-muted-foreground/60 group-hover:text-muted-foreground">
                 <ImageIcon className="w-6 h-6" />
                 <span className="text-[10px] font-bold uppercase">
                   {isAr ? "معرض الصور (Media Gallery)" : "Media Gallery"}

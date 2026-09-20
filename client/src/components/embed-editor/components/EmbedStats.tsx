@@ -14,7 +14,7 @@ export function EmbedStats({
 
   return (
     <div className="flex justify-end gap-3 mt-3 pr-2 select-none text-[10px] font-bold">
-      <span className={isOver ? "text-red-500" : "text-zinc-500"}>
+      <span className={isOver ? "text-red-500" : "text-muted-foreground/80"}>
         SIZE {size}/{max}
       </span>
     </div>

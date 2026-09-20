@@ -29,7 +29,7 @@ export function AutoTextarea({
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
       onFocus={() => ref.current && onFocusTarget(ref.current, onChange)}
-      className={`w-full resize-none overflow-hidden bg-transparent outline-none placeholder:text-white/20 ${className || ""}`}
+      className={`w-full resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted-foreground/50 ${className || ""}`}
     />
   );
 }

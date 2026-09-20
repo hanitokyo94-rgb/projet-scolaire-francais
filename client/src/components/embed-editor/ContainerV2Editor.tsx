@@ -262,7 +262,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
               </div>
               {config.showImage && <EmbedImage imageUrl={imageUrl} onChange={updateImage} isAr={isAr} />}
               {config.showFooter && (
-                <div className="space-y-1.5 border-t border-white/5 pt-3.5 mt-2 flex flex-col gap-2">
+                <div className="space-y-1.5 border-t border-border pt-3.5 mt-2 flex flex-col gap-2">
                   <div className="flex items-center gap-2 group/footer">
                     <input
                       type="text"
@@ -270,7 +270,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
                       onChange={(e) => updateFooter(e.target.value)}
                       onFocus={(e) => registerFocus(e.target, (v) => updateFooter(v))}
                       placeholder={config.emptyLabels?.footer || (isAr ? "نص الفوتر" : "Footer text")}
-                      className="flex-1 min-w-0 bg-transparent outline-none text-[11px] text-[#949BA4] placeholder:text-white/20 font-medium"
+                      className="flex-1 min-w-0 bg-transparent outline-none text-[11px] text-muted-foreground placeholder:text-muted-foreground/50 font-medium"
                     />
                     <div className="opacity-0 group-focus-within/footer:opacity-100 group-hover/footer:opacity-100 transition-opacity flex items-center gap-1.5 select-none">
                       <CharCounter value={footerText} max={footerLimit} />
@@ -278,7 +278,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
                         <button
                           type="button"
                           onClick={() => updateFooter(footerText, !showTimestamp)}
-                          className={`p-1 rounded hover:bg-white/5 transition-all ${showTimestamp ? "text-orange-500" : "text-white/30"}`}
+                          className={`p-1 rounded hover:bg-muted transition-all ${showTimestamp ? "text-orange-500" : "text-muted-foreground/70"}`}
                           title={isAr ? "إظهار/إخفاء التوقيت" : "Toggle timestamp"}
                         >
                           {showTimestamp ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -287,19 +287,19 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
                     </div>
                   </div>
                   {showTimestamp && (
-                    <div className="text-[10px] text-zinc-500 font-semibold ps-7 select-none">
+                    <div className="text-[10px] text-muted-foreground/80 font-semibold ps-7 select-none">
                       {isAr ? "اليوم في 5:56 م" : "Today at 5:56 PM"}
                     </div>
                   )}
                 </div>
               )}
               {config.showFields && (
-                <div className="rounded-xl border border-white/5 bg-black/10 p-3">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#F2F3F5]">
-                    <GripVertical className="h-3.5 w-3.5 text-white/30" />
+                <div className="rounded-xl border border-border bg-muted/40 p-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                    <GripVertical className="h-3.5 w-3.5 text-muted-foreground/70" />
                     {isAr ? "الحقول ليست Embed fields" : "Fields are not Embed fields"}
                   </div>
-                  <p className="mt-1.5 text-[10px] leading-5 text-white/40">
+                  <p className="mt-1.5 text-[10px] leading-5 text-muted-foreground">
                     {isAr
                       ? "في Components V2 استخدم Markdown داخل النص أعلاه بدل الحقول. تُرحَّل الحقول القديمة كنص Markdown تلقائياً."
                       : "Components V2 has no Embed fields — use Markdown in the text above instead. Legacy fields are migrated into Markdown automatically."}

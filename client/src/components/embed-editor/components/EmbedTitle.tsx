@@ -43,7 +43,7 @@ export function EmbedTitle({
             registerFocus(e.target, (v) => onChange({ title: v }))
           }
           placeholder={placeholder}
-          className="flex-1 bg-transparent outline-none text-base font-bold text-white placeholder:text-white/20"
+          className="flex-1 bg-transparent outline-none text-base font-bold text-foreground placeholder:text-muted-foreground/50"
         />{" "}
         <div className="opacity-0 group-focus-within/title:opacity-100 group-hover/title:opacity-100 transition-opacity flex items-center gap-1.5 select-none">
           {" "}
@@ -51,7 +51,7 @@ export function EmbedTitle({
           <button
             type="button"
             onClick={() => setShowTitleUrl(!showTitleUrl)}
-            className={`p-1 rounded hover:bg-white/5 transition-all ${showTitleUrl ? "text-orange-500" : "text-white/40"}`}
+            className={`p-1 rounded hover:bg-muted transition-all ${showTitleUrl ? "text-orange-500" : "text-muted-foreground"}`}
             title={isAr ? "رابط العنوان" : "Title link"}
           >
             {" "}
@@ -71,7 +71,7 @@ export function EmbedTitle({
               else onChange({ title: (value.title || "") + emoji });
             }}
             isAr={isAr}
-            triggerClassName="p-1 border-0 bg-transparent hover:bg-white/5 rounded-lg"
+            triggerClassName="p-1 border-0 bg-transparent hover:bg-muted rounded-lg"
             placeholderText=" "
           />{" "}
         </div>{" "}
@@ -82,7 +82,7 @@ export function EmbedTitle({
           value={value.url || ""}
           onChange={(e) => onChange({ titleUrl: e.target.value })}
           placeholder={isAr ? "رابط العنوان (URL)" : "Title URL..."}
-          className="w-full bg-black/20 border border-white/5 rounded-lg px-2 py-1 text-[10px] text-[#dbdee1] outline-none"
+          className="w-full bg-muted/50 border border-border rounded-lg px-2 py-1 text-[10px] text-foreground outline-none"
         />
       )}{" "}
     </div>

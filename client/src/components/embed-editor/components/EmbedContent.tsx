@@ -30,7 +30,7 @@ export function EmbedContent({
   return (
     <div className="pl-12 pr-2 mb-3 space-y-1">
       {" "}
-      <div className="relative group flex items-center bg-[#383a40] border border-white/5 rounded-xl px-3.5 py-2.5">
+      <div className="relative group flex items-center bg-muted border border-border rounded-xl px-3.5 py-2.5">
         {" "}
         <AutoTextarea
           value={value || ""}
@@ -39,7 +39,7 @@ export function EmbedContent({
           placeholder={
             isAr ? "محتوى الرسالة (اختياري)..." : "Content (optional)..."
           }
-          className="text-sm text-[#dbdee1] pr-10"
+          className="text-sm text-foreground pr-10"
         />{" "}
         <div className="absolute right-3.5 top-2.5 flex items-center gap-2 select-none">
           {" "}
@@ -52,7 +52,7 @@ export function EmbedContent({
               else onChange((value || "") + emoji);
             }}
             isAr={isAr}
-            triggerClassName="p-1 border-0 bg-transparent hover:bg-white/5 rounded-lg"
+            triggerClassName="p-1 border-0 bg-transparent hover:bg-muted rounded-lg"
             placeholderText=" "
           />{" "}
         </div>{" "}

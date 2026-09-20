@@ -71,21 +71,21 @@ export function PanelGeneralTab({
     // fixed at 340px and the whole grid is centred, which keeps the two columns
     // proportioned on a full-bleed page instead of drifting apart.
     <div className="grid gap-6 items-start justify-center xl:grid-cols-[minmax(0,760px)_340px]">
-      {/* The Temp Voice panel card, not a SectionCard: the embed editor renders
-          its own dark Discord chrome, and the light-theme card around it would
-          fight with that. Same border/background/padding as that page. */}
-      <div className="rounded-2xl border border-[#26282e] bg-[#16171a] p-6 shadow-lg min-w-0">
+      {/* Same theme-aware card as the Temp Voice panel page (`bg-card` +
+          `border-border`): the embed editor inside is theme-aware too, so the
+          frame blends into light and dark themes with readable text. */}
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-lg min-w-0">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div className="flex items-start gap-3 min-w-0">
             <MessageSquare className="w-4 h-4 shrink-0" style={{ color: BRAND }} />
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-white tracking-tight">
+              <h2 className="text-base font-semibold text-foreground tracking-tight">
                 {t("app_panel_message")}
               </h2>
-              <p className="text-xs text-zinc-400 mt-0.5">{t("app_panel_message_desc")}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{t("app_panel_message_desc")}</p>
             </div>
           </div>
-          <span className="shrink-0 px-2.5 h-7 inline-flex items-center rounded-full text-[11px] font-bold tabular-nums text-zinc-400 bg-white/[0.06] border border-white/10">
+          <span className="shrink-0 px-2.5 h-7 inline-flex items-center rounded-full text-[11px] font-bold tabular-nums text-muted-foreground bg-muted/60 border border-border">
             <span dir="ltr">
               {panel.buttons.length} / {buttonLimit === null ? "∞" : effectiveLimit}
             </span>
@@ -127,7 +127,7 @@ export function PanelGeneralTab({
             of the Discord message the author is composing. */}
         {panel.buttons.length > 0 && (
           <p
-            className="text-[11px] text-zinc-500 mt-3 pt-3 border-t border-white/[0.06]"
+            className="text-[11px] text-muted-foreground mt-3 pt-3 border-t border-border"
             dir={isAr ? "rtl" : "ltr"}
           >
             {t("app_strip_hint")}

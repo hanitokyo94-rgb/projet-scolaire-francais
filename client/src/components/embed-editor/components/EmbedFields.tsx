@@ -44,12 +44,12 @@ export function EmbedFields({
       {fields.map((f: any) => (
         <div
           key={f.id}
-          className="rounded-xl border border-white/5 bg-black/10 p-3 space-y-2 group/field relative"
+          className="rounded-xl border border-border bg-muted/40 p-3 space-y-2 group/field relative"
         >
           {" "}
           <div className="flex items-start gap-2">
             {" "}
-            <GripVertical className="w-4 h-4 text-white/10 mt-2 flex-shrink-0 cursor-grab active:cursor-grabbing" />{" "}
+            <GripVertical className="w-4 h-4 text-muted-foreground/30 mt-2 flex-shrink-0 cursor-grab active:cursor-grabbing" />{" "}
             <div className="flex-1 space-y-2">
               {" "}
               <div className="flex items-center gap-2 group/fname">
@@ -67,7 +67,7 @@ export function EmbedFields({
                     config.emptyLabels?.fieldName ||
                     (isAr ? "اسم الحقل" : "Field name")
                   }
-                  className="flex-1 bg-transparent outline-none text-xs font-bold text-[#F2F3F5] placeholder:text-white/20"
+                  className="flex-1 bg-transparent outline-none text-xs font-bold text-foreground placeholder:text-muted-foreground/50"
                 />{" "}
                 <div className="opacity-0 group-focus-within/fname:opacity-100 group-hover/fname:opacity-100 transition-opacity flex items-center gap-1 select-none">
                   {" "}
@@ -86,7 +86,7 @@ export function EmbedFields({
                       else updateField(f.id, { name: f.name + emoji });
                     }}
                     isAr={isAr}
-                    triggerClassName="p-0.5 border-0 bg-transparent hover:bg-white/5 rounded"
+                    triggerClassName="p-0.5 border-0 bg-transparent hover:bg-muted rounded"
                     placeholderText=" "
                   />{" "}
                 </div>{" "}
@@ -101,7 +101,7 @@ export function EmbedFields({
                     config.emptyLabels?.fieldValue ||
                     (isAr ? "قيمة الحقل" : "Field value")
                   }
-                  className="text-xs text-[#DBDEE1]"
+                  className="text-xs text-foreground"
                 />{" "}
                 <div className="opacity-0 group-focus-within/fval:opacity-100 group-hover/fval:opacity-100 transition-opacity flex items-center gap-1 select-none">
                   {" "}
@@ -120,7 +120,7 @@ export function EmbedFields({
                       else updateField(f.id, { value: f.value + emoji });
                     }}
                     isAr={isAr}
-                    triggerClassName="p-0.5 border-0 bg-transparent hover:bg-white/5 rounded"
+                    triggerClassName="p-0.5 border-0 bg-transparent hover:bg-muted rounded"
                     placeholderText=" "
                   />{" "}
                 </div>{" "}
@@ -130,13 +130,13 @@ export function EmbedFields({
               {" "}
               <button
                 onClick={() => removeField(f.id)}
-                className="p-1.5 rounded hover:bg-red-500/10 text-white/30 hover:text-red-400 transition-all"
+                className="p-1.5 rounded hover:bg-red-500/10 text-muted-foreground/70 hover:text-red-400 transition-all"
                 title={isAr ? "حذف الحقل" : "Delete field"}
               >
                 {" "}
                 <Trash2 className="w-3.5 h-3.5" />{" "}
               </button>{" "}
-              <label className="flex items-center gap-1 text-[9px] font-bold text-white/30 cursor-pointer select-none">
+              <label className="flex items-center gap-1 text-[9px] font-bold text-muted-foreground/70 cursor-pointer select-none">
                 {" "}
                 <input
                   type="checkbox"
@@ -159,13 +159,13 @@ export function EmbedFields({
           type="button"
           onClick={addField}
           disabled={fields.length >= maxFields}
-          className="flex items-center gap-1.5 text-xs font-bold text-white/60 hover:text-white disabled:opacity-30 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 transition-all border border-white/5"
+          className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground disabled:opacity-30 px-3 py-2 rounded-xl bg-muted/60 hover:bg-muted transition-all border border-border"
         >
           {" "}
           <Plus className="w-3.5 h-3.5" />{" "}
           {isAr ? "إضافة حقل" : "Add Field"}{" "}
         </button>{" "}
-        <span className="text-[10px] font-bold text-zinc-400 bg-white/5 px-2 py-0.5 rounded-lg">
+        <span className="text-[10px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-lg">
           {" "}
           {fields.length}/{maxFields}{" "}
         </span>{" "}

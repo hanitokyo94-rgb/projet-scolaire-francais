@@ -48,7 +48,7 @@ export function EmbedAuthor({
         <Popover>
           {" "}
           <PopoverTrigger asChild>
-            <div className="w-6 h-6 rounded-full bg-white/10 flex-shrink-0 cursor-pointer overflow-hidden flex items-center justify-center hover:bg-white/20 transition-all">
+            <div className="w-6 h-6 rounded-full bg-muted flex-shrink-0 cursor-pointer overflow-hidden flex items-center justify-center hover:bg-muted/80 transition-all">
               {value.iconUrl ? (
                 <img
                   src={value.iconUrl}
@@ -56,7 +56,7 @@ export function EmbedAuthor({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <ImageIcon className="w-3.5 h-3.5 text-white/30" />
+                <ImageIcon className="w-3.5 h-3.5 text-muted-foreground/70" />
               )}
             </div>
           </PopoverTrigger>{" "}
@@ -81,7 +81,7 @@ export function EmbedAuthor({
             registerFocus(e.target, (v) => onChange({ authorName: v }))
           }
           placeholder={placeholder}
-          className="flex-1 bg-transparent outline-none text-xs font-semibold text-[#F2F3F5] placeholder:text-white/20"
+          className="flex-1 bg-transparent outline-none text-xs font-semibold text-foreground placeholder:text-muted-foreground/50"
         />{" "}
         <div className="opacity-0 group-focus-within/author:opacity-100 group-hover/author:opacity-100 transition-opacity flex items-center gap-1.5 select-none">
           {" "}
@@ -89,7 +89,7 @@ export function EmbedAuthor({
           <button
             type="button"
             onClick={() => setShowAuthorUrl(!showAuthorUrl)}
-            className={`p-1 rounded hover:bg-white/5 transition-all ${showAuthorUrl ? "text-orange-500" : "text-white/40"}`}
+            className={`p-1 rounded hover:bg-muted transition-all ${showAuthorUrl ? "text-orange-500" : "text-muted-foreground"}`}
             title={isAr ? "رابط الكاتب" : "Author link"}
           >
             {" "}
@@ -109,7 +109,7 @@ export function EmbedAuthor({
               else onChange({ authorName: (value.name || "") + emoji });
             }}
             isAr={isAr}
-            triggerClassName="p-1 border-0 bg-transparent hover:bg-white/5 rounded-lg"
+            triggerClassName="p-1 border-0 bg-transparent hover:bg-muted rounded-lg"
             placeholderText=" "
           />{" "}
         </div>{" "}
@@ -120,7 +120,7 @@ export function EmbedAuthor({
           value={value.url || ""}
           onChange={(e) => onChange({ authorUrl: e.target.value })}
           placeholder={isAr ? "رابط المؤلف (URL)" : "Author URL..."}
-          className="w-full bg-black/20 border border-white/5 rounded-lg px-2 py-1 text-[10px] text-[#dbdee1] outline-none"
+          className="w-full bg-muted/50 border border-border rounded-lg px-2 py-1 text-[10px] text-foreground outline-none"
         />
       )}{" "}
     </div>

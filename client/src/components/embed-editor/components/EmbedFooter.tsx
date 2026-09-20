@@ -40,14 +40,14 @@ export function EmbedFooter({
 }: EmbedFooterProps) {
   const { guildId } = useParams<{ guildId?: string }>();
   return (
-    <div className="space-y-1.5 border-t border-white/5 pt-3.5 mt-2 flex flex-col gap-2">
+    <div className="space-y-1.5 border-t border-border pt-3.5 mt-2 flex flex-col gap-2">
       {" "}
       <div className="flex items-center gap-2 group/footer">
         {" "}
         <Popover>
           {" "}
           <PopoverTrigger asChild>
-            <div className="w-5 h-5 rounded-full bg-white/10 flex-shrink-0 cursor-pointer overflow-hidden flex items-center justify-center hover:bg-white/20 transition-all">
+            <div className="w-5 h-5 rounded-full bg-muted flex-shrink-0 cursor-pointer overflow-hidden flex items-center justify-center hover:bg-muted/80 transition-all">
               {value.iconUrl ? (
                 <img
                   src={value.iconUrl}
@@ -55,7 +55,7 @@ export function EmbedFooter({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <ImageIcon className="w-3 h-3 text-white/30" />
+                <ImageIcon className="w-3 h-3 text-muted-foreground/70" />
               )}
             </div>
           </PopoverTrigger>{" "}
@@ -82,7 +82,7 @@ export function EmbedFooter({
           placeholder={
             config.emptyLabels?.footer || (isAr ? "نص الفوتر" : "Footer text")
           }
-          className="flex-1 bg-transparent outline-none text-[11px] text-[#949BA4] placeholder:text-white/20 font-medium"
+          className="flex-1 bg-transparent outline-none text-[11px] text-muted-foreground placeholder:text-muted-foreground/50 font-medium"
         />{" "}
         <div className="opacity-0 group-focus-within/footer:opacity-100 group-hover/footer:opacity-100 transition-opacity flex items-center gap-1.5 select-none">
           {" "}
@@ -91,7 +91,7 @@ export function EmbedFooter({
             <button
               type="button"
               onClick={() => onChange({ showTimestamp: !value.showTimestamp })}
-              className={`p-1 rounded hover:bg-white/5 transition-all ${value.showTimestamp ? "text-orange-500" : "text-white/30"}`}
+              className={`p-1 rounded hover:bg-muted transition-all ${value.showTimestamp ? "text-orange-500" : "text-muted-foreground/70"}`}
               title={isAr ? "إظهار/إخفاء التوقيت" : "Toggle timestamp"}
             >
               {" "}
@@ -116,13 +116,13 @@ export function EmbedFooter({
               else onChange({ footerText: (value.text || "") + emoji });
             }}
             isAr={isAr}
-            triggerClassName="p-1 border-0 bg-transparent hover:bg-white/5 rounded-lg"
+            triggerClassName="p-1 border-0 bg-transparent hover:bg-muted rounded-lg"
             placeholderText=" "
           />{" "}
         </div>{" "}
       </div>{" "}
       {value.showTimestamp && (
-        <div className="text-[10px] text-zinc-500 font-semibold pl-7 select-none">
+        <div className="text-[10px] text-muted-foreground/80 font-semibold pl-7 select-none">
           {" "}
           {isAr ? "اليوم في 5:56 م" : "Today at 5:56 PM"}{" "}
         </div>

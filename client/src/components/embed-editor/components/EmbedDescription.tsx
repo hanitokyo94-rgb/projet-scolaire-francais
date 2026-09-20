@@ -37,9 +37,9 @@ export function EmbedDescription({
         onChange={onChange}
         onFocusTarget={registerFocus}
         placeholder={placeholder}
-        className="text-[13px] leading-relaxed text-[#DBDEE1]"
+        className="text-[13px] leading-relaxed text-foreground"
       />{" "}
-      <div className="absolute right-0 bottom-1 opacity-0 group-focus-within/desc:opacity-100 group-hover/desc:opacity-100 transition-opacity flex items-center gap-1.5 select-none bg-[#2B2D31]/90 pl-1 py-0.5 rounded">
+      <div className="absolute right-0 bottom-1 opacity-0 group-focus-within/desc:opacity-100 group-hover/desc:opacity-100 transition-opacity flex items-center gap-1.5 select-none bg-background/80 pl-1 py-0.5 rounded">
         {" "}
         <CharCounter value={value || ""} max={max} />{" "}
         <EmojiPicker
@@ -50,7 +50,7 @@ export function EmbedDescription({
             else onChange((value || "") + emoji);
           }}
           isAr={isAr}
-          triggerClassName="p-1 border-0 bg-transparent hover:bg-white/5 rounded-lg"
+          triggerClassName="p-1 border-0 bg-transparent hover:bg-muted rounded-lg"
           placeholderText=" "
         />{" "}
       </div>{" "}
