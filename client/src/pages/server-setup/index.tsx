@@ -277,6 +277,7 @@ export default function ServerSetup() {
             placeholder="!"
             maxLength={8}
             dir="ltr"
+            style={inputStyle}
             className="w-28 h-10 text-center font-mono text-sm rounded-xl"
           />{" "}
         </SettingRow>{" "}
