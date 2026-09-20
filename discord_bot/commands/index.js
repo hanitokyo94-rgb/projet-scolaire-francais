@@ -90,7 +90,20 @@ function invalidateCommandConfig(guildId) {
 
 // ─── Registration ────────────────────────────────────────────────────────────
 async function registerGlobalCommands(client) {
-  const payload = DEFINITIONS.map((d) => d.registration());
+  // Dedupe by name as a hard guarantee: Discord rejects the WHOLE payload if
+  // two commands share a name, and the picker shows every command once —
+  // duplicated names would mean zero commands or double entries, never either.
+  const seen = new Set();
+  const payload = [];
+  for (const def of DEFINITIONS) {
+    const p = def.registration();
+    if (seen.has(p.name)) {
+      console.error(`[Commands] duplicate definition name skipped: ${p.name}`);
+      continue;
+    }
+    seen.add(p.name);
+    payload.push(p);
+  }
   const problems = gates.validateRegistrationPayload(payload);
   if (problems.length) {
     console.error('[Commands] registration payload problems:', problems.join('; '));

@@ -44,6 +44,24 @@ const guildAccessAfterBody = (req: any, res: any, next: any) => {
   return requireGuildAccess(req, res, next);
 };
 
+// Durable public URL for an uploaded object. Images outlive sessions and get
+// rendered in <img> tags, Discord embeds and Components V2 cards — all of
+// which need a URL that NEVER expires:
+//   · S3_PUBLIC_URL (custom domain / public bucket) wins when configured;
+//   · otherwise the dashboard origin (derived from DISCORD_REDIRECT_URI) —
+//     the public /uploads route in server/index.ts streams the object from
+//     S3/R2 with the right Content-Type and a 7-day cache, no auth.
+// Presigned links are only a last resort (they die after 24h — "dead image").
+function durablePublicUrl(keyOrPath: string): string {
+  const clean = String(keyOrPath || "").replace(/^\/+/, "");
+  const pub = process.env.S3_PUBLIC_URL;
+  if (pub) return `${pub.replace(/\/$/, "")}/${clean}`;
+  const origin = (process.env.DISCORD_REDIRECT_URI || process.env.DASHBOARD_URL || process.env.APP_URL || "")
+    .replace(/\/api\/auth\/discord.*$/i, "")
+    .replace(/\/+$/, "");
+  return origin ? `${origin}/${clean}` : "";
+}
+
 // Order matters: auth → multer (parses form-data incl. guildId) → guild check.
 router.post("/api/upload", requireAuth, uploadSingle, guildAccessAfterBody, async (req, res) => {
   try {
@@ -78,13 +96,9 @@ router.post("/api/upload", requireAuth, uploadSingle, guildAccessAfterBody, asyn
       const storage = getObjectStorage();
       await storage.put(key, r.file.buffer, r.file.mimetype);
 
-      // Prefer a configured public URL; otherwise return a signed URL that the
-      // browser can actually open even when the bucket is private.
-      if (process.env.S3_PUBLIC_URL) {
-        url = `${process.env.S3_PUBLIC_URL.replace(/\/$/, "")}/${key}`;
-      } else {
-        url = await storage.presignGet(key, 60 * 60 * 24);
-      }
+      // Durable canonical URL — never persist expiring presigned links.
+      const durable = durablePublicUrl(key);
+      url = durable || (await storage.presignGet(key, 60 * 60 * 24));
       finalPath = key;
     } else {
       // Local fallback
@@ -95,8 +109,9 @@ router.post("/api/upload", requireAuth, uploadSingle, guildAccessAfterBody, asyn
       const filePath = path.join(fullPath, filename);
       fs.writeFileSync(filePath, r.file.buffer);
 
-      const relativePath = path.relative(process.cwd(), filePath);
-      url = "/" + relativePath.replace(/\\/g, "/");
+      const relativePath = path.relative(process.cwd(), filePath).replace(/\\/g, "/");
+      const durable = durablePublicUrl(relativePath);
+      url = durable || "/" + relativePath;
       finalPath = filePath;
     }
 
