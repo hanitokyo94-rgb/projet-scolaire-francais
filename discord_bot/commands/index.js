@@ -100,19 +100,18 @@ async function registerGlobalCommands(client) {
   return true;
 }
 
-/** Per-guild pass: registers aliases. Skipped when the guild has none. */
+/** Per-guild pass: aliases are chat-text shortcuts ONLY — they are never
+ *  registered as slash commands. This pass now just CLEANS UP guild-level
+ *  slash commands left behind by older versions (global bases cover all
+ *  guilds), so saved aliases stop appearing in the slash picker. */
 async function syncGuildCommands(client, guildId) {
   const guild = client.guilds.cache.get(guildId);
   if (!guild) return;
   try {
-    const config = await loadCommandConfig(guildId, { force: true });
-    const hasAliases = config.commands.some((c) => Array.isArray(c.aliases) && c.aliases.length > 0);
-    if (!hasAliases) return; // global payload already covers this guild
-    const payload = gates.buildGuildRegistrationPayload(DEFINITIONS, config);
-    await guild.commands.set(payload);
+    await guild.commands.set([]);
   } catch (e) {
-    // Guilds invited without `applications.commands` can't take guild-level
-    // commands — the global set above still covers them.
+    // Guilds invited without `applications.commands` have no guild-level
+    // commands to clean — safe to ignore.
     console.error(`[Commands] guild sync failed for ${guildId}:`, e.message);
   }
 }
@@ -251,15 +250,24 @@ async function handleCommandInteraction(interaction) {
     if (!result) return;
 
     const { react, ephemeral, ...payload } = result;
+    const isV2 = typeof payload.flags === 'number' && (payload.flags & MessageFlags.IsComponentsV2);
     let sent;
     if (interaction.deferred || interaction.replied) {
-      sent = await interaction.editReply(payload).catch(() => null);
+      if (isV2) {
+        // A deferred "thinking…" placeholder was created without the V2 flag
+        // and flags can't be added by editing — drop it and send the V2
+        // message fresh instead.
+        await interaction.deleteReply().catch(() => {});
+        sent = await interaction.followUp({ ...payload }).catch(() => null);
+      } else {
+        sent = await interaction.editReply(payload).catch(() => null);
+      }
       if (ephemeral && typeof payload.content === 'string') {
         // Public defer can't turn ephemeral — follow up privately as well.
         await interaction.followUp({ content: payload.content, flags: MessageFlags.Ephemeral }).catch(() => {});
       }
     } else {
-      sent = await interaction.reply({ ...payload, flags: ephemeral ? MessageFlags.Ephemeral : undefined }).catch(() => null);
+      sent = await interaction.reply({ ...payload, flags: ephemeral ? MessageFlags.Ephemeral : payload.flags }).catch(() => null);
     }
 
     if (sent && Array.isArray(react) && sent.react) {
@@ -313,9 +321,10 @@ function invalidateGuildPrefix(guildId) {
 // ─── Message bridge dispatcher ───────────────────────────────────────────────
 // Plain chat messages trigger commands by alias (or base name) — no slash and
 // no prefix needed: "مصحف", "!مصحف" and "@Bot مصحف" all run `quran`.
-// Works for ANY language/symbol because matching is plain text (Discord's
-// slash-name rules only gate whether an alias ALSO registers as a slash
-// command — Arabic/symbol aliases work here regardless).
+// Aliases are plain-text shortcuts ONLY — typing "<alias> args" in a text
+// channel runs the command exactly like a prefixed command would (same
+// gates), without creating any slash command. Works for ANY language/symbol
+// because matching is plain text.
 async function handleMessageCommand(message) {
   try {
     if (!message?.guild || message.author?.bot) return false;

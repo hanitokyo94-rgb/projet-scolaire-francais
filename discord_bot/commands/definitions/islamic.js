@@ -11,13 +11,16 @@
 // Reference: https://github.com/Mohamed20a/Islamic-API
 
 const {
-    EmbedBuilder,
     ButtonBuilder,
     ActionRowBuilder,
     ButtonStyle,
     StringSelectMenuBuilder,
     ComponentType,
     MessageFlags,
+    ContainerBuilder,
+    SeparatorBuilder,
+    SeparatorSpacingSize,
+    TextDisplayBuilder,
 } = require('discord.js');
 const { getRepos } = require('../../services/db');
 const { mergeIslamicConfig } = require('../../../shared/config/islamic-defaults');
@@ -76,7 +79,7 @@ async function fetchAudioUrls(reciterId, surahNum) {
     }
 }
 
-/** Split ayahs into pages respecting Discord embed char limit (4000) */
+/** Split ayahs into pages respecting the V2 char budget (4000) */
 function buildPages(ayahs, perPage) {
     const pages = [];
     for (let i = 0; i < ayahs.length; i += perPage) {
@@ -85,9 +88,9 @@ function buildPages(ayahs, perPage) {
     return pages;
 }
 
-/** Build embed for an ayah page */
-function buildEmbed(ctx, surahData, pageAyahs, page, totalPages, embedColor) {
-    const color = parseInt(String(embedColor).replace('#', ''), 16) || 0x10b981;
+/** Build a Components V2 page container for an ayah page */
+function buildPageContainer(ctx, surahData, pageAyahs, page, totalPages, embedColor) {
+    const accent = parseInt(String(embedColor).replace('#', ''), 16) || 0x10b981;
     const isAr = ctx.lang === 'ar';
     const surahTitle = `📖 ${surahData.surahName} (${surahData.surahEnglishName})`;
     const pageLabel = `${isAr ? 'صفحة' : 'Page'} ${page + 1}/${totalPages}`;
@@ -95,19 +98,21 @@ function buildEmbed(ctx, surahData, pageAyahs, page, totalPages, embedColor) {
         ? (isAr ? 'مكية' : 'Meccan')
         : (isAr ? 'مدنية' : 'Medinan');
 
-    // Build ayah text — keep within 4000 chars
+    // Build ayah text — keep within the 4000-char V2 budget
     let body = '';
     for (const a of pageAyahs) {
         const line = `${a.text} ﴿${a.numberInSurah}﴾\n\n`;
-        if (body.length + line.length > 3900) break;
+        if (body.length + line.length > 3400) break;
         body += line;
     }
 
-    return new EmbedBuilder()
-        .setColor(color)
-        .setTitle(surahTitle)
-        .setDescription(body.trim() || '\u200b')
-        .setFooter({ text: `${pageLabel} · ${revType}` });
+    const container = new ContainerBuilder().setAccentColor(accent);
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${surahTitle}`));
+    container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(body.trim() || '\u200b'));
+    container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${pageLabel} · ${revType}`));
+    return container;
 }
 
 /** Build navigation action rows */
@@ -221,10 +226,21 @@ module.exports = [
             let currentPage = Math.max(0, Math.floor((startAyah - 1) / perPage));
             if (currentPage >= pages.length) currentPage = 0;
 
-            const embed = buildEmbed(ctx, surahData, pages[currentPage], currentPage, pages.length, embedColor);
+            const container = buildPageContainer(ctx, surahData, pages[currentPage], currentPage, pages.length, embedColor);
             const rows = buildNavRows(currentPage, pages.length, surahNum, showTafsirBtn, ctx.lang);
 
-            const msg = await interaction.editReply({ embeds: [embed], components: rows });
+            // The deferred "thinking…" placeholder can't be turned into a V2
+            // message (flags can't be added by editing) — drop it and send
+            // the V2 card fresh, then collect on the real Message.
+            await interaction.deleteReply().catch(() => {});
+            const msg = await interaction.channel.send({
+                components: [container, ...rows],
+                flags: MessageFlags.IsComponentsV2,
+            }).catch(async () => interaction.followUp({
+                components: [container, ...rows],
+                flags: MessageFlags.IsComponentsV2,
+            }));
+            if (!msg) return;
 
             // Collector — runs for 10 minutes
             const collector = msg.createMessageComponentCollector({
@@ -268,14 +284,19 @@ module.exports = [
                             let tafsirBody = '';
                             for (const t of tafsirPage) {
                                 const line = `**﴿${t.aya}﴾** ${t.translation}\n\n`;
-                                if (tafsirBody.length + line.length > 3900) break;
+                                if (tafsirBody.length + line.length > 3400) break;
                                 tafsirBody += line;
                             }
-                            const tafsirEmbed = new EmbedBuilder()
-                                .setColor(parseInt(String(embedColor).replace('#', ''), 16) || 0x10b981)
-                                .setTitle(`📚 ${isAr ? 'التفسير الميسر' : 'Tafsir'} — ${newSurahData.surahName}`)
-                                .setDescription(tafsirBody.trim() || '\u200b');
-                            await i.followUp({ embeds: [tafsirEmbed], ephemeral: true });
+                            const tafsirContainer = new ContainerBuilder()
+                                .setAccentColor(parseInt(String(embedColor).replace('#', ''), 16) || 0x10b981)
+                                .addTextDisplayComponents(
+                                    new TextDisplayBuilder().setContent(`## 📚 ${isAr ? 'التفسير الميسر' : 'Tafsir'} — ${newSurahData.surahName}`),
+                                    new TextDisplayBuilder().setContent(tafsirBody.trim() || '\u200b'),
+                                );
+                            await i.followUp({
+                                components: [tafsirContainer],
+                                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2,
+                            });
                         }
                     } catch {
                         await i.followUp({ content: isAr ? '❌ فشل تحميل التفسير' : '❌ Failed to load tafsir', ephemeral: true });
@@ -283,9 +304,9 @@ module.exports = [
                     return; // don't update main message for tafsir
                 }
 
-                const newEmbed = buildEmbed(ctx, newSurahData, newPages[page] || [], page, newPages.length, embedColor);
+                const newContainer = buildPageContainer(ctx, newSurahData, newPages[page] || [], page, newPages.length, embedColor);
                 const newRows = buildNavRows(page, newPages.length, sNum, showTafsirBtn, ctx.lang);
-                await i.editReply({ embeds: [newEmbed], components: newRows });
+                await i.editReply({ components: [newContainer, ...newRows], flags: MessageFlags.IsComponentsV2 });
             });
 
             collector.on('end', async () => {

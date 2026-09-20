@@ -146,11 +146,17 @@ function buildOptionsShim(def, argsStr, message) {
   };
 }
 
-/* ── Payload normalization: string payloads + strip ephemeral flags ─────── */
+/* ── Payload normalization: string payloads + strip chat-invalid flags ────── */
 function normalizePayload(payload) {
   if (typeof payload === 'string') return { content: payload };
   if (!payload || typeof payload !== 'object') return { content: String(payload ?? '') };
-  const { flags, ...rest } = payload; // ephemeral flags don't exist for plain messages
+  const { flags, ...rest } = payload;
+  // Components V2 MUST keep its flag or Discord rejects the components —
+  // plain messages can carry it (channel.send/reply both accept it).
+  // Everything else (ephemeral etc.) doesn't apply to plain messages.
+  if (typeof flags === 'number' && flags & MessageFlags.IsComponentsV2) {
+    return { ...rest, flags };
+  }
   return rest;
 }
 

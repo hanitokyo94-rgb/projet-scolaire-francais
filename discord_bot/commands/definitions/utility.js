@@ -2,9 +2,14 @@
 // ─── Commands · definitions/utility.js ───────────────────────────────────────
 // Utility slash commands: info cards, polls, reminders, embed builder,
 // bot messaging, help. All read the same dashboard-managed config.
+//
+// Every reply that used to be an embed is now a Components V2 container
+// (see ../v2.js). The `embed` command is the one exception on purpose — its
+// whole point is SENDING a classic embed, and `say` sends plain text.
 
 const { PermissionFlagsBits, ChannelType } = require('discord.js');
-const { droxEmbed, parseHexColor, tsDiscord } = require('../helpers');
+const { parseHexColor, tsDiscord } = require('../helpers');
+const { v2, droxContainer } = require('../v2');
 
 const OPT = { STRING: 3, INTEGER: 4, USER: 6, CHANNEL: 7 };
 
@@ -27,15 +32,20 @@ module.exports = [
       const g = interaction.guild;
       const owner = await g.fetchOwner().catch(() => null);
       const channels = g.channels.cache;
-      const fields = [
-        { name: ctx.bi(['Owner', 'المالك']), value: owner ? `<@${owner.id}>` : '—', inline: true },
-        { name: ctx.bi(['Members', 'الأعضاء']), value: `**${g.memberCount}**`, inline: true },
-        { name: ctx.bi(['Created', 'أنشئ في']), value: tsDiscord(g.createdTimestamp), inline: true },
-        { name: ctx.bi(['Text / Voice channels', 'قنوات نصية / صوتية']), value: `**${channels.filter((c) => c.type === ChannelType.GuildText).size}** / **${channels.filter((c) => c.type === ChannelType.GuildVoice).size}**`, inline: true },
-        { name: ctx.bi(['Roles', 'الرتب']), value: `**${g.roles.cache.size}**`, inline: true },
-        { name: ctx.bi(['Boosts', 'البوستات']), value: `**${g.premiumSubscriptionCount || 0}** (L${g.premiumTier})`, inline: true },
-      ];
-      return { embeds: [droxEmbed(ctx.lang, `🏛️ ${g.name}`, `${g.description ? `${g.description}\n` : ''}${ctx.bi(['Server overview', 'نظرة عامة على السيرفر'])}`).setThumbnail(g.iconURL({ size: 256 })).addFields(fields)] };
+      const row = (label, value) => `**${label}:** ${value}`;
+      const info = [
+        row(ctx.bi(['Owner', 'المالك']), owner ? `<@${owner.id}>` : '—'),
+        row(ctx.bi(['Members', 'الأعضاء']), `**${g.memberCount}**`),
+        row(ctx.bi(['Created', 'أنشئ في']), tsDiscord(g.createdTimestamp)),
+        row(ctx.bi(['Text / Voice channels', 'قنوات نصية / صوتية']), `**${channels.filter((c) => c.type === ChannelType.GuildText).size}** / **${channels.filter((c) => c.type === ChannelType.GuildVoice).size}**`),
+        row(ctx.bi(['Roles', 'الرتب']), `**${g.roles.cache.size}**`),
+        row(ctx.bi(['Boosts', 'البوستات']), `**${g.premiumSubscriptionCount || 0}** (L${g.premiumTier})`),
+      ].join('\n');
+      return v2(droxContainer({
+        title: `🏛️ ${g.name}`,
+        description: `${g.description ? `${g.description}\n` : ''}${ctx.bi(['Server overview', 'نظرة عامة على السيرفر'])}\n\n${info}`,
+        thumbnailUrl: g.iconURL({ size: 256 }) || undefined,
+      }));
     },
   },
 
@@ -55,15 +65,20 @@ module.exports = [
     execute: async (interaction, ctx) => {
       const member = (await interaction.options.getMember('member')) || interaction.member;
       const roles = member.roles.cache.filter((r) => r.id !== interaction.guild.id).sort((a, b) => b.position - a.position);
-      const fields = [
-        { name: ctx.bi(['Joined server', 'دخل السيرفر']), value: tsDiscord(member.joinedTimestamp), inline: true },
-        { name: ctx.bi(['Account created', 'إنشاء الحساب']), value: tsDiscord(member.user.createdTimestamp), inline: true },
-        { name: ctx.bi(['Roles', 'الرتب']), value: roles.size ? roles.map((r) => `<@&${r.id}>`).slice(0, 15).join(' ') : '—', inline: false },
+      const lines = [
+        `**${ctx.bi(['Joined server', 'دخل السيرفر'])}:** ${tsDiscord(member.joinedTimestamp)}`,
+        `**${ctx.bi(['Account created', 'إنشاء الحساب'])}:** ${tsDiscord(member.user.createdTimestamp)}`,
+        `**${ctx.bi(['Roles', 'الرتب'])}:** ${roles.size ? roles.map((r) => `<@&${r.id}>`).slice(0, 15).join(' ') : '—'}`,
       ];
       if (member.isCommunicationDisabled()) {
-        fields.push({ name: ctx.bi(['Muted until', 'مكتوم حتى']), value: tsDiscord(member.communicationDisabledUntilTimestamp), inline: true });
+        lines.push(`**${ctx.bi(['Muted until', 'مكتوم حتى'])}:** ${tsDiscord(member.communicationDisabledUntilTimestamp)}`);
       }
-      return { embeds: [droxEmbed(ctx.lang, `👤 ${member.displayName}`, member.user.bot ? '🤖 Bot' : ctx.bi(['Member overview', 'بطاقة العضو'])).setThumbnail(member.user.displayAvatarURL({ size: 256 })).addFields(fields)] };
+      return v2(droxContainer({
+        title: `👤 ${member.displayName}`,
+        description: member.user.bot ? '🤖 Bot' : ctx.bi(['Member overview', 'بطاقة العضو']),
+        thumbnailUrl: member.user.displayAvatarURL({ size: 256 }) || undefined,
+        lines: [lines.join('\n')],
+      }));
     },
   },
 
@@ -83,7 +98,11 @@ module.exports = [
     execute: async (interaction, ctx) => {
       const member = (await interaction.options.getMember('member')) || interaction.member;
       const url = member.user.displayAvatarURL({ size: 1024 });
-      return { embeds: [droxEmbed(ctx.lang, `🖼️ ${member.displayName}`, `[${ctx.bi(['Open full size', 'افتح الحجم الكامل'])}](${url})`).setImage(url)] };
+      return v2(droxContainer({
+        title: `🖼️ ${member.displayName}`,
+        description: `[${ctx.bi(['Open full size', 'افتح الحجم الكامل'])}](${url})`,
+        imageUrl: url,
+      }));
     },
   },
 
@@ -114,8 +133,12 @@ module.exports = [
       const description = options.length
         ? options.map((o, i) => `${NUMBER_EMOJIS[i]} ${o}`).join('\n')
         : ctx.bi(['React 👍 or 👎', 'تفاعل بـ 👍 أو 👎']);
-      const embed = droxEmbed(ctx.lang, `📊 ${question}`, description).setFooter({ text: `${ctx.bi(['Poll by', 'تصويت بواسطة'])} ${interaction.user.username}` });
-      return { embeds: [embed], react: options.length ? NUMBER_EMOJIS.slice(0, options.length) : ['👍', '👎'] };
+      const payload = v2(droxContainer({
+        title: `📊 ${question}`,
+        description,
+        footer: `${ctx.bi(['Poll by', 'تصويت بواسطة'])} ${interaction.user.username}`,
+      }));
+      return { ...payload, react: options.length ? NUMBER_EMOJIS.slice(0, options.length) : ['👍', '👎'] };
     },
   },
 
@@ -146,11 +169,15 @@ module.exports = [
       const entry = { type: 'remind', channelId: interaction.channel.id, userId: interaction.user.id, message: text, expiresAt: Date.now() + ms };
       timer.addTimer(interaction.guild.id, id, entry);
       timer.scheduleTimerAction(ctx.client, interaction.guild.id, id, entry, ms);
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Reminder set', 'تم تعيين التذكير']), `⏰ <@${interaction.user.id}> — ${text}\n🕒 ${ctx.bi(['In', 'بعد'])} **${timer.formatDuration(ms)}**`)] };
+      return v2(droxContainer({
+        title: ctx.bi(['Reminder set', 'تم تعيين التذكير']),
+        description: `⏰ <@${interaction.user.id}> — ${text}\n🕒 ${ctx.bi(['In', 'بعد'])} **${timer.formatDuration(ms)}**`,
+      }));
     },
   },
 
   // ── embed ──────────────────────────────────────────────────────────────────
+  // NOTE: this command SENDS a classic embed on purpose — it is the feature.
   {
     id: 'embed',
     name: 'embed',
@@ -222,19 +249,25 @@ module.exports = [
       const c = interaction.client;
       const up = process.uptime();
       const fmt = (s) => `${Math.floor(s / 86400)}d ${Math.floor((s % 86400) / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
-      const fields = [
-        { name: ctx.bi(['Servers', 'السيرفرات']), value: `**${c.guilds.cache.size}**`, inline: true },
-        { name: ctx.bi(['Ping', 'البنق']), value: `**${Math.round(c.ws.ping)}ms**`, inline: true },
-        { name: ctx.bi(['Uptime', 'مدة التشغيل']), value: `**${fmt(up)}**`, inline: true },
-        { name: ctx.bi(['Memory', 'الذاكرة']), value: `**${Math.round(process.memoryUsage().heapUsed / 1048576)}MB**`, inline: true },
-        { name: ctx.bi(['Library', 'المكتبة']), value: 'discord.js v14', inline: true },
-        { name: 'Dashboard', value: '**drox dashboard**', inline: true },
-      ];
-      return { embeds: [droxEmbed(ctx.lang, '🤖 Drox Agent', ctx.bi(['Everything you see here is managed live from the dashboard.', 'كل اللي بتشوفه هنا بيتحكم فيه مباشرة من لوحة التحكم.'])).setThumbnail(c.user.displayAvatarURL({ size: 256 })).addFields(fields)] };
+      const info = [
+        `**${ctx.bi(['Servers', 'السيرفرات'])}:** ${c.guilds.cache.size}`,
+        `**${ctx.bi(['Ping', 'البنق'])}:** ${Math.round(c.ws.ping)}ms`,
+        `**${ctx.bi(['Uptime', 'مدة التشغيل'])}:** ${fmt(up)}`,
+        `**${ctx.bi(['Memory', 'الذاكرة'])}:** ${Math.round(process.memoryUsage().heapUsed / 1048576)}MB`,
+        `**${ctx.bi(['Library', 'المكتبة'])}:** discord.js v14`,
+        '**Dashboard:** drox dashboard',
+      ].join('\n');
+      return v2(droxContainer({
+        title: `🤖 ${c.user.username}`,
+        description: ctx.bi(['Everything you see here is managed live from the dashboard.', 'كل اللي بتشوفه هنا بيتحكم فيه مباشرة من لوحة التحكم.']),
+        thumbnailUrl: c.user.displayAvatarURL({ size: 256 }) || undefined,
+        lines: [info],
+      }));
     },
   },
 
   // ── help ───────────────────────────────────────────────────────────────────
+  // Interactive Components V2 card: category select + Support/Invite/Docs links.
   {
     id: 'help',
     name: 'help',
@@ -247,22 +280,8 @@ module.exports = [
       dm_permission: false,
     }),
     execute: async (interaction, ctx) => {
-      // Reads the LIVE merged config: what the dashboard enables/disables is
-      // exactly what members see here.
-      const config = await ctx.loadConfig();
-      const CATEGORY_ICONS = { moderation: '🛡️', utility: '🧰', leveling: '🏆', music: '🎵' };
-      const groups = new Map();
-      for (const entry of config.commands) {
-        if (!groups.has(entry.category)) groups.set(entry.category, []);
-        groups.get(entry.category).push(entry);
-      }
-      const fields = [];
-      for (const [category, list] of groups) {
-        const enabled = list.filter((c) => c.enabled).map((c) => `\`/${c.name}\``);
-        if (!enabled.length) continue;
-        fields.push({ name: `${CATEGORY_ICONS[category] || '•'} ${category}`, value: enabled.join(' '), inline: false });
-      }
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Available commands', 'الأوامر المتاحة']), ctx.bi(['Only enabled commands are listed — managed from the Drox dashboard.', 'الأوامر المعروضة هي المفعّلة فقط — وتتم إدارتها من لوحة تحكم Drox.'])).addFields(fields.slice(0, 10))] };
+      const { buildHelpPayload } = require('../help-handler');
+      return buildHelpPayload(ctx, interaction);
     },
   },
 ];

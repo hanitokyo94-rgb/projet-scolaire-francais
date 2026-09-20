@@ -48,6 +48,32 @@ module.exports = function (client, state) {
       return;
     }
 
+    // /help category select (Components V2 help card)
+    if (interaction.customId && interaction.customId.startsWith('help:cat:')) {
+      try {
+        await require('../commands/help-handler').handleHelpInteraction(interaction);
+      } catch (e) {
+        console.error('[Help Interaction Error]', e.message);
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+        }
+      }
+      return;
+    }
+
+    // /play V2 player card controls (pause/skip/stop/volume/loop)
+    if (interaction.customId && interaction.customId.startsWith('pp_')) {
+      try {
+        await require('../music/player').handlePlayerButton(interaction);
+      } catch (e) {
+        console.error('[Player Interaction Error]', e.message);
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+        }
+      }
+      return;
+    }
+
     // Color Roles panel (cr:pick:<N> color buttons)
     if (interaction.customId && interaction.customId.startsWith('cr:pick:')) {
       try {

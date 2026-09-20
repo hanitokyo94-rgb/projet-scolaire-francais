@@ -3,8 +3,7 @@
 // Leveling commands: rank card + leaderboard. Data comes from the shared
 // levelRepo — the exact same numbers the dashboard Serverlevel page manages.
 
-const { EmbedBuilder } = require('discord.js');
-const { droxEmbed } = require('../helpers');
+const { droxContainer, v2 } = require('../v2');
 
 const OPT = { STRING: 3, USER: 6 };
 
@@ -37,11 +36,15 @@ module.exports = [
         return `**${label}** — LVL **${lvl}** (${xp} XP)\n${progressBar(inLevel, need)} \`${inLevel}/${need}\``;
       };
       const desc = [
-        line(ctx.bi('💬 Text', '💬 النصي'), user.textXp || 0, user.textLevel || 0),
+        line(ctx.bi(['💬 Text', '💬 النصي']), user.textXp || 0, user.textLevel || 0),
         '',
-        line(ctx.bi('🎙️ Voice', '🎙️ الصوتي'), user.voiceXp || 0, user.voiceLevel || 0),
+        line(ctx.bi(['🎙️ Voice', '🎙️ الصوتي']), user.voiceXp || 0, user.voiceLevel || 0),
       ].join('\n');
-      return { embeds: [droxEmbed(ctx.lang, `🏆 ${member.displayName}`, desc).setThumbnail(member.user.displayAvatarURL({ size: 128 }))] };
+      return v2(droxContainer({
+        title: `🏆 ${member.displayName}`,
+        description: desc,
+        thumbnailUrl: member.user.displayAvatarURL({ size: 128 }) || undefined,
+      }));
     },
   },
 
@@ -81,7 +84,10 @@ module.exports = [
         const show = key ? u[key] : u.a + u.b;
         return `${medal} <@${u.uid}> — **${show}** XP`;
       });
-      return { embeds: [new EmbedBuilder().setColor(0xFF6B00).setTitle(`🏆 ${ctx.bi('Server leaderboard', 'صدارة السيرفر')} — ${scope === 'text' ? '💬' : scope === 'voice' ? '🎙️' : '🌐'}`).setDescription(lines.join('\n')).setTimestamp()] };
+      return v2(droxContainer({
+        title: `🏆 ${ctx.bi(['Server leaderboard', 'صدارة السيرفر'])} — ${scope === 'text' ? '💬' : scope === 'voice' ? '🎙️' : '🌐'}`,
+        description: lines.join('\n'),
+      }));
     },
   },
 ];

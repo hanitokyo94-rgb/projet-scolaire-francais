@@ -20,7 +20,8 @@ module.exports = [
     }),
     execute: async (interaction, ctx) => {
       const query = interaction.options.getString('query');
-      // Search + voice join can exceed 3s — defer (dispatcher editReply()s).
+      // Search + voice join can exceed 3s — defer (the dispatcher sends the
+      // final V2 card as a fresh message once the track resolves).
       await interaction.deferReply().catch(() => {});
       const mockMsg = {
         guildId: interaction.guild.id,
@@ -32,7 +33,28 @@ module.exports = [
         client: ctx.client,
       };
       const result = await require('../../lavalink').playMusic(mockMsg, query, interaction.user.id);
-      return { content: typeof result === 'string' ? result : '✅ Queued.', ephemeral: false };
+      // Lavalink errors are plain strings — keep them plain (per spec).
+      if (typeof result === 'string' && result.startsWith('❌')) {
+        return { content: result };
+      }
+
+      const { getQueue } = require('../../lavalink');
+      const { buildPlayerContainer } = require('../../music/player');
+      const q = getQueue(interaction.guild.id);
+      const track = q?.current || q?.tracks?.[0];
+      if (!track) return { content: typeof result === 'string' ? result : '✅ Queued.' };
+
+      // Components V2 player card with control buttons (pp_ handler).
+      const container = buildPlayerContainer(interaction.guild.id, {
+        lang: ctx.lang,
+        track,
+        paused: Boolean(q.player?.paused),
+        volume: q.volume ?? 100,
+        loop: Boolean(q.loop),
+        queueLength: q.tracks?.length || 0,
+        guildIcon: interaction.guild.iconURL({ size: 256 }) || null,
+      });
+      return { components: [container], flags: require('discord.js').MessageFlags.IsComponentsV2 };
     },
   },
 

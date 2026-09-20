@@ -5,7 +5,8 @@
 // applied by the dispatcher before these run).
 
 const { PermissionFlagsBits, ChannelType } = require('discord.js');
-const { moderationGuard, droxEmbed, safeDM } = require('../helpers');
+const { moderationGuard, safeDM } = require('../helpers');
+const { v2, droxContainer } = require('../v2');
 
 // Discord API option type codes (plain JSON payloads — no builders needed).
 const OPT = { STRING: 3, INTEGER: 4, USER: 6, CHANNEL: 7, ROLE: 8 };
@@ -47,7 +48,7 @@ module.exports = [
       await safeDM(member.user, {
         content: ctx.bi([`You have been banned from **${interaction.guild.name}**.`, `تم حظرك من سيرفر **${interaction.guild.name}**.`]) + `\n📋 ${reason}`,
       });
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Member banned', 'تم حظر العضو']), `🔨 <@${member.id}> — ${reason}`)] };
+      return v2(droxContainer({ title: ctx.bi(['Member banned', 'تم حظر العضو']), description: `🔨 <@${member.id}> — ${reason}` }));
     },
   },
 
@@ -76,7 +77,7 @@ module.exports = [
         content: ctx.bi([`You have been kicked from **${interaction.guild.name}**.`, `تم طردك من سيرفر **${interaction.guild.name}**.`]) + `\n📋 ${reason}`,
       });
       await member.kick(`${reason} — by ${interaction.user.tag}`);
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Member kicked', 'تم طرد العضو']), `👢 <@${member.id}> — ${reason}`)] };
+      return v2(droxContainer({ title: ctx.bi(['Member kicked', 'تم طرد العضو']), description: `👢 <@${member.id}> — ${reason}` }));
     },
   },
 
@@ -104,7 +105,7 @@ module.exports = [
       const guard = moderationGuard(interaction, member, 'ModerateMembers');
       if (guard) return { content: ctx.bi(guard), ephemeral: true };
       await member.timeout(duration * 1000, `${reason} — by ${interaction.user.tag}`);
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Member muted', 'تم كتم العضو']), `🔇 <@${member.id}> — ${reason}\n⏱️ ${duration >= 86400 ? `${duration / 86400}d` : duration >= 3600 ? `${duration / 3600}h` : duration >= 60 ? `${duration / 60}m` : `${duration}s`}`)] };
+      return v2(droxContainer({ title: ctx.bi(['Member muted', 'تم كتم العضو']), description: `🔇 <@${member.id}> — ${reason}\n⏱️ ${duration >= 86400 ? `${duration / 86400}d` : duration >= 3600 ? `${duration / 3600}h` : duration >= 60 ? `${duration / 60}m` : `${duration}s`}` }));
     },
   },
 
@@ -127,7 +128,7 @@ module.exports = [
       if (guard) return { content: ctx.bi(guard), ephemeral: true };
       if (!member.isCommunicationDisabled()) return { content: ctx.bi(['That member is not muted.', 'العضو مش متكتم أصلاً.']), ephemeral: true };
       await member.timeout(null);
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Timeout removed', 'تم إزالة الكتم']), `🔊 <@${member.id}>`)] };
+      return v2(droxContainer({ title: ctx.bi(['Timeout removed', 'تم إزالة الكتم']), description: `🔊 <@${member.id}>` }));
     },
   },
 
@@ -160,7 +161,7 @@ module.exports = [
       await safeDM(member.user, {
         content: ctx.bi([`You have been warned in **${interaction.guild.name}** (#${count}).`, `تم تحذيرك في سيرفر **${interaction.guild.name}** (#${count}).`]) + `\n📋 ${reason}`,
       });
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Member warned', 'تم تحذير العضو']), `⚠️ <@${member.id}> — ${reason}\n🔢 ${ctx.bi(['Total warnings', 'إجمالي التحذيرات'])}: **${count}**`)] };
+      return v2(droxContainer({ title: ctx.bi(['Member warned', 'تم تحذير العضو']), description: `⚠️ <@${member.id}> — ${reason}\n🔢 ${ctx.bi(['Total warnings', 'إجمالي التحذيرات'])}: **${count}**` }));
     },
   },
 
@@ -194,7 +195,7 @@ module.exports = [
       const deletable = [...messages.values()].filter((m) => m.createdTimestamp >= cutoff).slice(0, count);
       const deleted = await interaction.channel.bulkDelete(deletable, true).catch(() => null);
       const n = deleted ? deleted.size : 0;
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Messages purged', 'تم حذف الرسائل']), `🧹 **${n}** ${ctx.bi(['messages deleted', 'رسالة تم حذفها'])}${member ? ` — <@${member.id}>` : ''}`)] };
+      return v2(droxContainer({ title: ctx.bi(['Messages purged', 'تم حذف الرسائل']), description: `🧹 **${n}** ${ctx.bi(['messages deleted', 'رسالة تم حذفها'])}${member ? ` — <@${member.id}>` : ''}` }));
     },
   },
 
@@ -221,7 +222,7 @@ module.exports = [
         return { content: ctx.bi(['You need **ManageChannels** for that channel.', 'تحتاج صلاحية **إدارة القنوات** في القناة دي.']), ephemeral: true };
       }
       await channel.setRateLimitPerUser(seconds, `slowmode by ${interaction.user.tag}`);
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Slowmode updated', 'تم تحديث وضع البطء']), `🐌 <#${channel.id}> — **${seconds === 0 ? ctx.bi(['off', 'مغلق']) : `${seconds}s`}**`)] };
+      return v2(droxContainer({ title: ctx.bi(['Slowmode updated', 'تم تحديث وضع البطء']), description: `🐌 <#${channel.id}> — **${seconds === 0 ? ctx.bi(['off', 'مغلق']) : `${seconds}s`}**` }));
     },
   },
 
@@ -242,7 +243,7 @@ module.exports = [
       const userId = interaction.options.getString('user_id').trim();
       if (!/^\d{17,20}$/.test(userId)) return { content: ctx.bi(['That does not look like a valid user ID.', 'القيمة دي مش شكلها معرف مستخدم صحيح.']), ephemeral: true };
       await interaction.guild.bans.remove(userId, `unban by ${interaction.user.tag}`).catch(() => null);
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['User unbanned', 'تم رفع الحظر']), `✅ <@${userId}>`)] };
+      return v2(droxContainer({ title: ctx.bi(['User unbanned', 'تم رفع الحظر']), description: `✅ <@${userId}>` }));
     },
   },
 
@@ -265,7 +266,7 @@ module.exports = [
       }
       const reason = interaction.options.getString('reason') || '—';
       await interaction.channel.permissionOverwrites.edit(interaction.guild.roles.everyone, { SendMessages: false }, { reason: `lock by ${interaction.user.tag}: ${reason}` });
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Channel locked', 'تم قفل القناة']), `🔒 <#${interaction.channel.id}> — ${reason}`)] };
+      return v2(droxContainer({ title: ctx.bi(['Channel locked', 'تم قفل القناة']), description: `🔒 <#${interaction.channel.id}> — ${reason}` }));
     },
   },
   {
@@ -284,7 +285,7 @@ module.exports = [
         return { content: ctx.bi(['You need **ManageChannels** here.', 'تحتاج صلاحية **إدارة القنوات** هنا.']), ephemeral: true };
       }
       await interaction.channel.permissionOverwrites.edit(interaction.guild.roles.everyone, { SendMessages: null }, { reason: `unlock by ${interaction.user.tag}` });
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Channel unlocked', 'تم فتح القناة']), `🔓 <#${interaction.channel.id}>`)] };
+      return v2(droxContainer({ title: ctx.bi(['Channel unlocked', 'تم فتح القناة']), description: `🔓 <#${interaction.channel.id}>` }));
     },
   },
 
@@ -312,7 +313,7 @@ module.exports = [
       if (role.managed) return { content: ctx.bi(['That role is managed by an integration.', 'الرتبة دي مُدارة بواسطة تكامل خارجي.']), ephemeral: true };
       if (member.roles.cache.has(role.id)) return { content: ctx.bi(['The member already has that role.', 'العضو عنده الرتبة دي بالفعل.']), ephemeral: true };
       await member.roles.add(role, `addrole by ${interaction.user.tag}`);
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Role added', 'تمت إضافة الرتبة']), `➕ <@${member.id}> ← <@&${role.id}>`)] };
+      return v2(droxContainer({ title: ctx.bi(['Role added', 'تمت إضافة الرتبة']), description: `➕ <@${member.id}> ← <@&${role.id}>` }));
     },
   },
   {
@@ -337,7 +338,7 @@ module.exports = [
       if (guard) return { content: ctx.bi(guard), ephemeral: true };
       if (!member.roles.cache.has(role.id)) return { content: ctx.bi(['The member does not have that role.', 'العضو معندوش الرتبة دي.']), ephemeral: true };
       await member.roles.remove(role, `removerole by ${interaction.user.tag}`);
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Role removed', 'تم سحب الرتبة']), `➖ <@${member.id}> ← <@&${role.id}>`)] };
+      return v2(droxContainer({ title: ctx.bi(['Role removed', 'تم سحب الرتبة']), description: `➖ <@${member.id}> ← <@&${role.id}>` }));
     },
   },
 
@@ -357,7 +358,7 @@ module.exports = [
     execute: async (interaction, ctx) => {
       const nickname = interaction.options.getString('nickname') || '';
       await interaction.guild.members.me.setNickname(nickname || null, `nick by ${interaction.user.tag}`);
-      return { embeds: [droxEmbed(ctx.lang, ctx.bi(['Nickname updated', 'تم تحديث الاسم المستعار']), `✏️ ${nickname || ctx.bi(['(reset to username)', '(رجّعنا الاسم الأصلي)'])}`)] };
+      return v2(droxContainer({ title: ctx.bi(['Nickname updated', 'تم تحديث الاسم المستعار']), description: `✏️ ${nickname || ctx.bi(['(reset to username)', '(رجّعنا الاسم الأصلي)'])}` }));
     },
   },
 ];

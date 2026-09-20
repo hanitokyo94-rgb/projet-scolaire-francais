@@ -252,6 +252,20 @@ export default function ServerSetup() {
       <SectionCard>
         {" "}
         <SettingRow
+          label="Agent AI Chat"
+          hint={t("enable_or_disable_ai")}
+        >
+          {" "}
+          <Switch
+            checked={cfg.enabled}
+            disabled={readOnly}
+            onCheckedChange={(v) => patch({ enabled: v })}
+          />{" "}
+        </SettingRow>{" "}
+      </SectionCard>{" "}
+      <SectionCard>
+        {" "}
+        <SettingRow
           label={tLocal.prefix}
           hint={tLocal.prefixDesc}
         >
@@ -264,17 +278,6 @@ export default function ServerSetup() {
             maxLength={8}
             dir="ltr"
             className="w-28 h-10 text-center font-mono text-sm rounded-xl"
-          />{" "}
-        </SettingRow>{" "}
-        <SettingRow
-          label="Agent AI Chat"
-          hint={t("enable_or_disable_ai")}
-        >
-          {" "}
-          <Switch
-            checked={cfg.enabled}
-            disabled={readOnly}
-            onCheckedChange={(v) => patch({ enabled: v })}
           />{" "}
         </SettingRow>{" "}
       </SectionCard>{" "}
