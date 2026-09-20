@@ -495,6 +495,7 @@ export function registerSuggestionsRoutes(app: Express): void {
         };
 
         let published = false;
+        let publishError: string | null = null;
         if (settings.channels.suggestions) {
           try {
             const msg = await sendMessage(settings.channels.suggestions, {
@@ -530,7 +531,11 @@ export function registerSuggestionsRoutes(app: Express): void {
                 await addReaction(settings.channels.suggestions, msg.id, emoji).catch(() => {});
               }
             }
-          } catch { /* published stays false */ }
+          } catch (err: any) {
+            // Surface the real Discord failure instead of a generic guess.
+            publishError = err?.message || String(err || "");
+            console.error("[Suggestions] dashboard publish failed:", publishError);
+          }
         }
 
         if (!published) {
@@ -539,7 +544,10 @@ export function registerSuggestionsRoutes(app: Express): void {
           await repos.jsonDocumentRepo.save(DATA_NS, guildId, pruneData(data as any));
           return res
             .status(502)
-            .json({ error: "تعذر النشر — تحقق من قناة الاقتراحات وصلاحيات البوت" });
+            .json({
+              error: "تعذر النشر — تحقق من قناة الاقتراحات وصلاحيات البوت",
+              detail: publishError || undefined,
+            });
         }
 
         (data.suggestions as Record<string, SuggestionRecord>)[record.messageId!] = record;

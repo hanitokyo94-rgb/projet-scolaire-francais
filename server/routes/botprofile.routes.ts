@@ -145,7 +145,7 @@ export function registerBotProfileRoutes(app: Express): void {
       if (cache) {
         return res.json(cache);
       }
-      res.json({ name: "Vetox", avatarUrl: "https://cdn.discordapp.com/embed/avatars/0.png", timestamp: now });
+      res.json({ name: "", avatarUrl: "https://cdn.discordapp.com/embed/avatars/0.png", timestamp: now });
     }
   });
 }

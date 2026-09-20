@@ -99,6 +99,24 @@ function renderGiveawayTemplate(
     .split("{channel}").join(vars.channel || "");
 }
 
+/** Recursively substitute `{placeholder}` tokens across a raw Components V2 tree. */
+function applyTreePlaceholders(node: unknown, vars: Record<string, string>): unknown {
+  if (typeof node === "string") {
+    let out = node;
+    for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(v);
+    return out;
+  }
+  if (Array.isArray(node)) return node.map((n) => applyTreePlaceholders(n, vars));
+  if (node && typeof node === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+      out[k] = applyTreePlaceholders(v, vars);
+    }
+    return out;
+  }
+  return node;
+}
+
 function buildGiveawayMessage(
   settings: GiveawaySettings,
   g: { prize: string; winnersCount: number; endsAt: string; hostTag?: string },
@@ -108,6 +126,17 @@ function buildGiveawayMessage(
   const endsAtUnix = Math.floor(new Date(g.endsAt).getTime() / 1000);
   const endsAtDiscord = `<t:${endsAtUnix}:R> (<t:${endsAtUnix}:f>)`;
   const host = g.hostTag || "الإدارة";
+
+  const vars: Record<string, string> = {
+    prize: g.prize,
+    winners: String(g.winnersCount),
+    winners_count: String(g.winnersCount),
+    endsAt: endsAtDiscord,
+    ends_at_relative: `<t:${endsAtUnix}:R>`,
+    ends_at_full: `<t:${endsAtUnix}:f>`,
+    host,
+    channel: guildName,
+  };
 
   const renderedTitle = renderGiveawayTemplate(tpl.title, {
     prize: g.prize,
@@ -133,9 +162,35 @@ function buildGiveawayMessage(
   const color = hexColor(tpl.color || settings.colors.active);
   const ping = settings.features.pingEveryone ? "@everyone\n" : "";
 
+  // Real Components V2 message when the dashboard authored a tree.
+  if (tpl.mode === "v2" && tpl.componentsV2?.components?.length) {
+    const tree = applyTreePlaceholders(
+      JSON.parse(JSON.stringify(tpl.componentsV2)),
+      vars,
+    ) as { components: any[] };
+    const container = tree.components.find((c) => c?.type === 17);
+    if (container) {
+      if (settings.features.pingEveryone) {
+        container.components = [{ type: 10, content: "@everyone" }, ...(container.components || [])];
+      }
+      return {
+        flags: 1 << 15,
+        components: [container],
+      };
+    }
+  }
+
   if (tpl.mode === "text_only") {
+    const content = (tpl.content || "").trim();
     return {
-      content: `${ping}🎉 **${renderedTitle}**\n\n${renderedDesc}\n\n*${renderedFooter}*`,
+      content: content
+        ? `${ping}${renderGiveawayTemplate(content, {
+            prize: g.prize,
+            winners: g.winnersCount,
+            endsAt: endsAtDiscord,
+            host,
+          })}`
+        : `${ping}🎉 **${renderedTitle}**\n\n${renderedDesc}\n\n*${renderedFooter}*`,
     };
   }
 

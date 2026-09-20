@@ -29,7 +29,7 @@ export function ImageOnlyEditor({
   const botProfile = useBotProfile();
   const [popoverOpen, setPopoverOpen] = useState(false);
 
-  const activeBotName = botProfile?.name || config.botName || "Vetox";
+  const activeBotName = botProfile?.name || config.botName || "";
   const activeBotAvatar = botProfile?.avatarUrl || config.botAvatarUrl;
 
   const currentImageUrl = value.imageUrl || value.thumbnailUrl || "";
@@ -73,7 +73,7 @@ export function ImageOnlyEditor({
         style={{ background: colors.card, borderColor: colors.border, color: colors.text }}
       >
         {/* Discord Bot Message Header */}
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex items-center justify-between gap-2 mb-3 min-w-0">
           <EmbedHeader avatarUrl={activeBotAvatar} botName={activeBotName} />
           <span
             className="text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider shrink-0 flex items-center gap-1"

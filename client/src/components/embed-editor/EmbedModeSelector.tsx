@@ -112,8 +112,8 @@ export function EmbedModeSelector({
           </div>
         </div>
 
-        {/* Frameless dropdown selector (سيليكت بدون إطار) */}
-        <div className="w-48 sm:w-56 shrink-0">
+        {/* Frameless dropdown selector (سيليكت بدون إطار) — full row on mobile */}
+        <div className="w-full sm:w-56 sm:shrink-0 min-w-0">
           <CustomSelect
             variant="ghost"
             value={current?.id}

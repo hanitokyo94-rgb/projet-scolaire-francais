@@ -38,12 +38,13 @@ export function CustomizeMessageTab({
       mode: tpl.mode,
       title: tpl.title,
       description: tpl.description,
-      content: tpl.description,
+      content: tpl.content ?? tpl.description,
       color: tpl.color || config.colors.active || "#5865F2",
       imageUrl: tpl.imageUrl,
       footerText: tpl.footerText,
       fields: [],
       isComponentsV2: tpl.mode === "v2",
+      componentsV2: (tpl.componentsV2 ?? undefined) as EmbedData["componentsV2"],
     };
   }, [tpl, config.colors.active]);
 
@@ -58,6 +59,8 @@ export function CustomizeMessageTab({
         color: updated.color || c.colors.active || "#5865F2",
         imageUrl: updated.imageUrl || "",
         footerText: updated.footerText || "",
+        content: updated.content || "",
+        componentsV2: updated.componentsV2 ?? null,
       },
     }));
   };

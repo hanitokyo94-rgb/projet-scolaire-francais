@@ -502,7 +502,25 @@ async function startThread(msg, record, guild, settings) {
 // V2 public card in the suggestions channel (NO status select there) + a
 // staff mirror card in the review channel carrying the ONLY status select
 // + optional discussion thread per the "threads" format.
+/** Last failure reason from postSuggestion — surfaced to the acting staff
+ *  member so "تعذر النشر" never stays a mystery again. */
+let lastPostError = null;
+
+/** Resolve a channel that may be missing from the READY-time cache (newly
+ *  created channels, channels added to settings after boot, thread sync…). */
+async function resolveGuildChannel(guild, id) {
+  if (!id) return null;
+  const cached = guild.channels.cache.get(id);
+  if (cached) return cached;
+  try {
+    return await guild.channels.fetch(id);
+  } catch {
+    return null;
+  }
+}
+
 async function postSuggestion(guild, settings, data, { authorId, authorTag, avatar, content, imageUrl }) {
+  lastPostError = null;
   data.counter += 1;
   const record = {
     id: data.counter,
@@ -521,13 +539,27 @@ async function postSuggestion(guild, settings, data, { authorId, authorTag, avat
     thresholdNotified: false,
   };
 
-  const channel = guild.channels.cache.get(settings.channels.suggestions);
-  if (!channel || !channel.isTextBased()) return null;
+  // Cache miss on freshly created channels used to silently fail every publish.
+  const channel = await resolveGuildChannel(guild, settings.channels.suggestions);
+  if (!channel || !channel.isTextBased()) {
+    lastPostError = settings.channels.suggestions
+      ? 'قناة الاقتراحات غير موجودة أو غير متاحة للبوت'
+      : 'لم يتم تحديد قناة الاقتراحات في الإعدادات';
+    console.error('[Suggestions] post aborted:', lastPostError);
+    return null;
+  }
+  const perms = channel.permissionsFor?.(guild.members.me);
+  if (perms && (!perms.has('ViewChannel') || !perms.has('SendMessages'))) {
+    lastPostError = 'البوت يحتاج صلاحيتي عرض القناة وإرسال الرسائل في قناة الاقتراحات';
+    console.error('[Suggestions] post aborted:', lastPostError);
+    return null;
+  }
 
   const msg = await channel
     .send(publicCardPayload(guild, settings, record))
     .catch((err) => {
-      console.error('[Suggestions] post failed:', err.message);
+      lastPostError = err?.message || 'فشل إرسال الرسالة';
+      console.error('[Suggestions] post failed:', err?.message);
       return null;
     });
   if (!msg) return null;
@@ -538,20 +570,20 @@ async function postSuggestion(guild, settings, data, { authorId, authorTag, avat
 
   // staff mirror — the only surface with the status-change select
   const reviewChannel = settings.channels.review
-    ? guild.channels.cache.get(settings.channels.review)
+    ? await resolveGuildChannel(guild, settings.channels.review)
     : null;
   if (reviewChannel?.isTextBased?.()) {
     const staffMsg = await reviewChannel
       .send(staffCardPayload(guild, settings, record))
       .catch((err) => {
-        console.error('[Suggestions] staff mirror failed:', err.message);
+        console.error('[Suggestions] staff mirror failed:', err?.message);
         return null;
       });
     record.staffMessageId = staffMsg?.id || null;
   }
 
   const wantThread = settings.type === 'threads' || settings.features.threads;
-  if (wantThread) await startThread(msg, record, guild, settings);
+  if (wantThread) await startThread(msg, record, guild, settings).catch(() => {});
   await addReactions(msg, settings);
 
   logEmbed(guild, settings, {
@@ -562,7 +594,13 @@ async function postSuggestion(guild, settings, data, { authorId, authorTag, avat
     color: settings.colors.pending,
   });
 
-  await saveData(guild.id, data);
+  try {
+    await saveData(guild.id, data);
+  } catch (err) {
+    // The card is already live — a storage hiccup (quota, timeout) must not
+    // turn a published suggestion into a failure reply.
+    console.error('[Suggestions] save after publish failed:', err?.message);
+  }
   return record;
 }
 
@@ -846,10 +884,13 @@ async function handleMessage(message) {
     imageUrl: settings.features.images ? image?.url || null : null,
   };
 
+  const reviewChannelResolved = settings.channels.review
+    ? await resolveGuildChannel(guild, settings.channels.review)
+    : null;
   const reviewing =
     settings.features.review &&
     settings.channels.review &&
-    guild.channels.cache.get(settings.channels.review)?.isTextBased?.();
+    reviewChannelResolved?.isTextBased?.();
 
   let ok;
   if (reviewing) {
@@ -1010,13 +1051,17 @@ async function handleInteraction(interaction) {
       content: review.content,
       imageUrl: review.imageUrl,
     });
-    delete data.reviews[reviewId];
-    await saveData(guild.id, data);
     if (!record) {
+      // The review is kept so the staff can fix the channel/permissions and retry.
       return interaction
-        .reply({ content: '❌ تعذر النشر — تحقق من قناة الاقتراحات.', ephemeral: true })
+        .reply({
+          content: `❌ تعذر النشر — ${lastPostError || 'تحقق من قناة الاقتراحات وصلاحيات البوت.'}`,
+          ephemeral: true,
+        })
         .catch(() => {});
     }
+    delete data.reviews[reviewId];
+    await saveData(guild.id, data);
     logEmbed(guild, settings, {
       title: `قبول اقتراح من المراجعة → #${record.id}`,
       description: `بواسطة <@${interaction.user.id}>`,

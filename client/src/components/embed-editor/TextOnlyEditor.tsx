@@ -28,7 +28,7 @@ export function TextOnlyEditor({
   const { isDark, colors } = useAppTheme();
   const botProfile = useBotProfile();
 
-  const activeBotName = botProfile?.name || config.botName || "Vetox";
+  const activeBotName = botProfile?.name || config.botName || "";
   const activeBotAvatar = botProfile?.avatarUrl || config.botAvatarUrl;
 
   const contentText = value.content || value.description || "";
@@ -63,7 +63,7 @@ export function TextOnlyEditor({
         style={{ background: colors.card, borderColor: colors.border, color: colors.text }}
       >
         {/* Discord Bot Message Header */}
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex items-center justify-between gap-2 mb-3 min-w-0">
           <EmbedHeader avatarUrl={activeBotAvatar} botName={activeBotName} />
           <span
             className="text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider shrink-0 flex items-center gap-1"

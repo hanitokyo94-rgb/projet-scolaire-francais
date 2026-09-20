@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Smile } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { Dialog, DialogContent } from "./dialog";
@@ -14,6 +15,46 @@ export interface EmojiPickerProps {
   value?: string;
   align?: "left" | "right";
 }
+
+/** Viewport margins kept around the floating picker. */
+const EDGE = 10;
+
+/**
+ * Computes a fixed position for the picker relative to the trigger, clamped
+ * inside the viewport so it can never render off-screen (mobile or desktop).
+ * On narrow viewports the picker is horizontally centered — a sheet-like
+ * behavior that always fits — instead of anchored to the trigger edge.
+ */
+function computePosition(
+  rect: DOMRect,
+  align: "left" | "right",
+): { top: number; left: number; width: number } {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const width = Math.min(340, vw - EDGE * 2);
+  // Approximate total height of the picker (content 340 + tabs/search + padding).
+  const height = 430;
+
+  let left: number;
+  if (vw < 640) {
+    left = (vw - width) / 2;
+  } else if (align === "right") {
+    left = rect.right - width;
+  } else {
+    left = rect.left;
+  }
+  left = Math.max(EDGE, Math.min(left, vw - width - EDGE));
+
+  let top = rect.bottom + 8;
+  // Flip above the trigger when there is no room below.
+  if (top + height > vh - EDGE) top = rect.top - height - 8;
+  // Last resort: clamp / vertically center (small landscape screens).
+  if (top + height > vh - EDGE) top = Math.max(EDGE, (vh - height) / 2);
+  if (top < EDGE) top = EDGE;
+
+  return { top, left, width };
+}
+
 export function EmojiPicker({
   guildId,
   onSelect,
@@ -24,27 +65,66 @@ export function EmojiPicker({
   align = "right",
 }: EmojiPickerProps) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPos(null);
+      return;
+    }
+    const update = () => {
+      if (buttonRef.current) {
+        setPos(computePosition(buttonRef.current.getBoundingClientRect(), align));
+      }
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [open, align]);
+
   useEffect(() => {
     if (!open) return;
-    const handleClick = (e: MouseEvent) => {
-      if (
-        buttonRef.current?.contains(e.target as Node) ||
-        popoverRef.current?.contains(e.target as Node)
-      ) {
-        return;
-      }
-      setOpen(false);
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
     };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
   }, [open]);
+
   // Render the current emoji (real image for server emojis) when known;
   // fall back to legacy behavior of showing placeholderText as label.
   const current = value ?? (placeholderText && parseEmoji(placeholderText) ? placeholderText : "");
   const parsedCurrent = parseEmoji(current);
   const label = placeholderText || (isAr ? "ايموجي" : "Emoji");
+
+  const picker = (
+    <div
+      ref={popoverRef}
+      className="fixed z-[61] shadow-2xl [&>div]:!w-full [&>div]:!max-w-none"
+      style={{
+        top: pos?.top ?? -9999,
+        left: pos?.left ?? -9999,
+        width: pos?.width,
+        visibility: pos ? "visible" : "hidden",
+      }}
+    >
+      <EmojiPickerContent
+        guildId={guildId}
+        isAr={isAr}
+        onSelect={(e) => {
+          onSelect(e);
+          setOpen(false);
+        }}
+      />
+    </div>
+  );
+
   return (
     <div className="relative inline-block text-right">
       {" "}
@@ -66,26 +146,20 @@ export function EmojiPicker({
           !current && <span className="truncate max-w-[120px]">{label}</span>
         )}{" "}
       </button>{" "}
-      {open && (
-        <div
-          ref={popoverRef}
-          className="absolute z-50 mt-2 shadow-2xl"
-          style={{
-            right: align === "right" ? 0 : "auto",
-            left: align === "left" ? 0 : "auto",
-          }}
-        >
-          {" "}
-          <EmojiPickerContent
-            guildId={guildId}
-            isAr={isAr}
-            onSelect={(e) => {
-              onSelect(e);
-              setOpen(false);
-            }}
-          />{" "}
-        </div>
-      )}{" "}
+      {open &&
+        createPortal(
+          <>
+            {/* Click-catcher behind the picker — closes it on any outside tap,
+                including scrolls/interactions far from the trigger. */}
+            <div
+              className="fixed inset-0 z-[60]"
+              onPointerDown={() => setOpen(false)}
+              aria-hidden="true"
+            />
+            {picker}
+          </>,
+          document.body,
+        )}{" "}
     </div>
   );
 } // Dialog Modal Mode
@@ -108,7 +182,7 @@ export function EmojiPickerModal({
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       {" "}
-      <DialogContent className="p-0 border-0 bg-transparent shadow-none max-w-fit overflow-visible flex items-center justify-center">
+      <DialogContent className="p-0 border-0 bg-transparent shadow-none w-[calc(100vw-20px)] max-w-[364px] overflow-visible flex items-center justify-center">
         {" "}
         <EmojiPickerContent
           guildId={guildId}

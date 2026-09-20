@@ -327,14 +327,55 @@ async function buildActiveGiveawayContainer(g, guildIconUrl) {
     const giveawayCfg = customConfig.giveaway;
     const endTs = Math.floor(g.endTime / 1000);
 
+    // Placeholder variables shared by every mode — covers both the dashboard's
+    // variable names ({prize} {winners} {endsAt} {host} {channel}) and the
+    // legacy aliases ({winners_count} {participants_count} {ends_at_relative}
+    // {ends_at_full}) so old templates keep rendering.
+    const vars = {
+        prize: g.prize,
+        winners: String(g.winnersCount),
+        winners_count: String(g.winnersCount),
+        participants_count: String((g.participants || []).length),
+        ends_at_relative: `<t:${endTs}:R>`,
+        ends_at_full: `<t:${endTs}:f>`,
+        endsAt: `<t:${endTs}:R>`,
+        host: g.hostedBy ? `<@${g.hostedBy}>` : 'الإدارة',
+        channel: `<#${g.channelId}>`,
+    };
+
+    // 1. Dashboard-authored message template (giveaways_settings) — supports
+    //    every Discord Message Style: v2 tree, classic embed, image, plain text.
+    let tpl = null;
+    try {
+        const { getRepos } = require('../services/db');
+        const stored = await getRepos().jsonDocumentRepo.getOrDefault('giveaways_settings', g.guildId, {});
+        tpl = stored && stored.messageTemplate && stored.messageTemplate.mode ? stored.messageTemplate : null;
+    } catch { /* settings unavailable → legacy path */ }
+
+    if (tpl) {
+        const { buildDiscordMessagePayload } = require('../ActionTools/components-v2-renderer');
+        try {
+            const payload = buildDiscordMessagePayload({ ...tpl, isComponentsV2: tpl.mode === 'v2' }, vars, `## 🎉 ${g.prize}`);
+            if (payload.flags) {
+                const container = (payload.components || []).find((c) => c?.type === 17) || payload.components?.[0];
+                if (container) return { isComponentsV2: true, container };
+            }
+            if (payload.embeds?.length) return { isComponentsV2: false, embed: payload.embeds[0] };
+            if (payload.content) {
+                return { isComponentsV2: false, embed: { description: payload.content, color: 0xFF6600 } };
+            }
+        } catch { /* fall through to the legacy builder */ }
+    }
+
+    // 2. Legacy custom-messages fields (unchanged fallback).
     let desc = giveawayCfg.embedDescription || '';
     desc = desc
         .replace(/\{prize\}/gi, g.prize)
-        .replace(/\{participants_count\}/gi, String(g.participants.length))
+        .replace(/\{participants_count\}/gi, String((g.participants || []).length))
         .replace(/\{winners_count\}/gi, String(g.winnersCount))
         .replace(/\{ends_at_relative\}/gi, `<t:${endTs}:R>`)
         .replace(/\{ends_at_full\}/gi, `<t:${endTs}:f>`)
-        .replace(/\{host\}/gi, `<@${g.hostedBy}>`);
+        .replace(/\{host\}/gi, vars.host);
 
     const colorInt = giveawayCfg.embedColor ? parseInt(giveawayCfg.embedColor.replace('#', ''), 16) : 0xFF6600;
 

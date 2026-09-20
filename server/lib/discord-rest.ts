@@ -254,6 +254,15 @@ function v2SuggestionContainer(
   };
 }
 
+/** Raw REST emoji field: unicode passes through, a stored `<a?:name:id>` tag
+    becomes `{ name, id, animated }` — Discord rejects `{ name: "<:x:1>" }`. */
+export function restEmoji(emoji: string | undefined | null): Record<string, unknown> {
+  const raw = emoji || "";
+  const m = /^<a?:(\w+):(\d+)>$/.exec(raw.trim());
+  if (m) return { name: m[1], id: m[2], animated: raw.trim().startsWith("<a:") };
+  return { name: raw || "👍" };
+}
+
 function voteButtonsRowJson(settings: SuggestionSettings, record: SuggestionRecord) {
   const [upEmoji, downEmoji] = settings.voting?.emojis || ["👍", "👎"];
   return {
@@ -264,14 +273,14 @@ function voteButtonsRowJson(settings: SuggestionSettings, record: SuggestionReco
         style: 3,
         custom_id: "sg:vote:up",
         label: `أوافق ${record.votes?.up?.length || 0}`,
-        emoji: { name: upEmoji || "👍" },
+        emoji: restEmoji(upEmoji),
       },
       {
         type: 2,
         style: 4,
         custom_id: "sg:vote:down",
         label: `أعارض ${record.votes?.down?.length || 0}`,
-        emoji: { name: downEmoji || "👎" },
+        emoji: restEmoji(downEmoji),
       },
     ],
   };
@@ -410,9 +419,18 @@ export function sendMessage(channelId: string, payload: unknown) {
   });
 }
 
+/** Discord reaction paths want `name:id` for custom emoji and the raw
+    character for unicode — a stored tag like `<a:name:id>` must be converted,
+    otherwise the URL encodes angle brackets and Discord 404s. */
+export function reactionPathEmoji(emoji: string): string {
+  const m = /^<a?:(\w+):(\d+)>$/.exec(emoji.trim());
+  if (m) return `${m[1]}:${m[2]}`;
+  return emoji;
+}
+
 export function addReaction(channelId: string, messageId: string, emoji: string) {
   return discordFetch(
-    `/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(emoji)}/@me`,
+    `/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(reactionPathEmoji(emoji))}/@me`,
     { method: "PUT" },
   );
 }

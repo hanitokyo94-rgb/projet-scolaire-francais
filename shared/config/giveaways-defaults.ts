@@ -16,6 +16,11 @@ export interface GiveawayMessageTemplate {
   color: string;
   imageUrl: string;
   footerText: string;
+  /** Optional top content line (classic embeds & plain messages). */
+  content?: string;
+  /** Authored Components V2 tree from the dashboard editor — sent as-is
+   *  (with placeholders substituted) when mode is "v2". */
+  componentsV2?: { version?: number; components: unknown[] } | null;
 }
 
 export interface GiveawaySettings {
@@ -171,6 +176,13 @@ export function mergeGiveawaySettings(raw: unknown): GiveawaySettings {
       color: typeof r.messageTemplate?.color === "string" && r.messageTemplate.color.startsWith("#") ? r.messageTemplate.color : def.messageTemplate.color,
       imageUrl: typeof r.messageTemplate?.imageUrl === "string" ? r.messageTemplate.imageUrl : def.messageTemplate.imageUrl,
       footerText: typeof r.messageTemplate?.footerText === "string" ? r.messageTemplate.footerText : def.messageTemplate.footerText,
+      content: typeof r.messageTemplate?.content === "string" ? r.messageTemplate.content : undefined,
+      componentsV2:
+        r.messageTemplate?.componentsV2 &&
+        typeof r.messageTemplate.componentsV2 === "object" &&
+        Array.isArray((r.messageTemplate.componentsV2 as any).components)
+          ? (r.messageTemplate.componentsV2 as any)
+          : null,
     },
 
     updatedAt: r.updatedAt,

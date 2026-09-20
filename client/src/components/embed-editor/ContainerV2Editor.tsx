@@ -89,7 +89,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
   const embedSurface = isDark ? "#2b2d31" : "#f1f1f3";
   const limits: EmbedEditorLimits = { ...DEFAULT_LIMITS, ...config.limits };
   const botProfile = useBotProfile();
-  const activeBotName = botProfile?.name || config.botName || "Vetox";
+  const activeBotName = botProfile?.name || config.botName || "";
   const activeBotAvatar = botProfile?.avatarUrl || config.botAvatarUrl;
   const [payloadOpen, setPayloadOpen] = useState(false);
 
@@ -199,7 +199,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
         className="rounded-2xl border p-3 select-text sm:p-4"
         style={{ background: colors.card, borderColor: colors.border, color: colors.text }}
       >
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex items-center justify-between gap-2 mb-3 min-w-0">
           <EmbedHeader avatarUrl={activeBotAvatar} botName={activeBotName} />
           <span
             className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0"

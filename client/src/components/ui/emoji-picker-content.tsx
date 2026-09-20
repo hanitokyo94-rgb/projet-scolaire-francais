@@ -90,7 +90,7 @@ export function EmojiPickerContent({
 
   return (
     <div
-      className={`w-[340px] p-3 rounded-2xl border shadow-2xl flex flex-col gap-2.5 ${containerBg}`}
+      className={`w-[340px] max-w-[calc(100vw-20px)] p-3 rounded-2xl border shadow-2xl flex flex-col gap-2.5 ${containerBg}`}
       dir={effIsAr ? "rtl" : "ltr"}
     >
       {/* Source segmented control: Standard (all phone emojis) / Server */}
