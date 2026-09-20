@@ -2,6 +2,17 @@
  * ═══════════════════════════════════════════════════════════════
  *  LAVALINK MUSIC SYSTEM — نظام الموسيقى عبر Lavalink
  *  يستخدم Shoukaku للتواصل مع Lavalink v4
+ *
+ *  Hardening (2026-09):
+ *  - إعادة استخدام الاتصال الصوتي الموجود بدل رمي
+ *    "This guild already have an existing connection" — تنظيف كامل
+ *    عند تغيير القناة أو عند انتهاء الـ websocket.
+ *  - قفل انضمام لكل سيرفر يمنع السباق عند طلبات /play المتزامنة.
+ *  - بحث ذكي: ytsearch ثم scsearch — ولروابط يوتيوب (المكسورة على
+ *    بعض الـ nodes): oEmbed لجلب العنوان ثم ytsearch به.
+ *  - جولة إعادة محاولة تلقائية عند فشل البحث (node flapping).
+ *  - إصلاح الصوت (كان يُرسل 1000 أي ×10 تشويش) + debounce يمنع
+ *    التخطي المزدوج عند TrackException + TrackEnd.
  * ═══════════════════════════════════════════════════════════════
  */
 
@@ -17,11 +28,18 @@ const SHOUKAKU_OPTIONS = {
     moveOnDisconnect: true,
     resumeTimeout: 30,
     reconnectTries: 3,
-    restTimeout: 10000,
+    reconnectInterval: 5,
+    restTimeout: 30, // بالثواني — كان 10000 (يعني 10000 ثانية!) فيتعلق الطلب للأبد
 };
+
+// Shoukaku v4 Connection.State
+const CONN_STATE = { CONNECTING: 0, CONNECTED: 1, DISCONNECTING: 2, DISCONNECTED: 3 };
 
 // قائمة التشغيل لكل سيرفر
 const queues = new Map();
+
+// قفل الانضمام لكل سيرفر — يمنع تكرار joinVoiceChannel عند طلبات متزامنة
+const joinLocks = new Map();
 
 function getQueue(guildId) {
     if (!queues.has(guildId)) {
@@ -81,7 +99,7 @@ function getReadyNode() {
     return nodes[0] || null;
 }
 
-// بحث في كل الـ nodes حتى تجد نتيجة غير فارغة
+// بحث على كل الـ nodes حتى تجد نتيجة غير فارغة
 async function resolveWithFallback(searchQuery) {
     const nodes = getConnectedNodes();
     if (!nodes.length) return null;
@@ -98,12 +116,82 @@ async function resolveWithFallback(searchQuery) {
     return null;
 }
 
-// إعادة البحث عن الأغنية على node محدد للحصول على encoded جديد
+// ════════════════ SEARCH LAYER ════════════════
+
+const YT_ID_RE = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
+
+function extractYouTubeId(query) {
+    const m = YT_ID_RE.exec(query || '');
+    return m ? m[1] : null;
+}
+
+// جلب عنوان الفيديو عبر YouTube oEmbed (مجاني وبدون API key)
+// نحتاجه لأن تحليل روابط يوتيوب المباشر مكسور على بعض الـ nodes
+async function fetchYouTubeTitle(videoId) {
+    try {
+        const axios = require('axios');
+        const url = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`;
+        const res = await axios.get(url, { timeout: 6000, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; DorxBot/1.0)' } });
+        return res.data?.title || null;
+    } catch {
+        return null;
+    }
+}
+
+// بحث ذكي — لا يفشل أبداً إلا إذا فشلت كل المصادر فعلاً:
+//  1) نص   → ytsearch على كل الـ nodes ثم scsearch
+//  2) رابط → تحليل مباشر، وإذا فشل ورابط يوتيوب: oEmbed للعنوان ثم ytsearch
+//  3) جولة إعادة محاولة بعد مهلة قصيرة (تغطي flap/reconnect الـ node)
+async function smartResolve(query) {
+    const attempt = async () => {
+        if (/^https?:\/\//i.test(query)) {
+            // 1) تحليل مباشر للرابط (يعمل مع SoundCloud وغيره)
+            const direct = await resolveWithFallback(query);
+            if (direct) return direct;
+
+            // 2) روابط يوتيوب: العنوان عبر oEmbed ثم البحث به —
+            //    ويفضَّل النتيجة المطابقة لنفس معرّف الفيديو
+            const ytId = extractYouTubeId(query);
+            if (ytId) {
+                const title = await fetchYouTubeTitle(ytId);
+                if (title) {
+                    const viaSearch = await resolveWithFallback(`ytsearch:${title}`);
+                    if (viaSearch) {
+                        const r = viaSearch.result;
+                        if (r.loadType === 'search' && Array.isArray(r.data)) {
+                            const exact = r.data.find(t => t.info?.identifier === ytId);
+                            if (exact) return { result: { ...r, data: [exact] }, node: viaSearch.node };
+                        }
+                        return viaSearch;
+                    }
+                }
+            }
+            return null;
+        }
+
+        // بحث نصي — YouTube أولاً (أرشيف أوسع بكثير للأسماء والعربية) ثم SoundCloud
+        for (const src of ['ytsearch', 'scsearch']) {
+            const resolved = await resolveWithFallback(`${src}:${query}`);
+            if (resolved) return resolved;
+        }
+        return null;
+    };
+
+    const first = await attempt();
+    if (first) return first;
+
+    // جولة إعادة محاولة — تغطي لحظة انقطاع الـ node وإعادة اتصاله
+    await new Promise(r => setTimeout(r, 2000));
+    if (!getConnectedNodes().length) await new Promise(r => setTimeout(r, 3500));
+    console.warn('[Lavalink] smartResolve: first round failed, retrying once...');
+    return await attempt();
+}
+
+// إعادة البحث عن الأغنية على node محدد للحصول على encoded جديد (يوتيوب أولاً)
 async function resolveOnNode(node, identifier, title) {
-    // نجرب SoundCloud أولاً ثم يوتيوب fallback
     const queries = [
-        `scsearch:${title}`,
         `ytsearch:${title}`,
+        `scsearch:${title}`,
     ];
 
     for (const searchQ of queries) {
@@ -121,88 +209,166 @@ async function resolveOnNode(node, identifier, title) {
     return null;
 }
 
+// ════════════════ CONNECTION LAYER ════════════════
+
+// الاتصال بالقناة الصوتية — يعيد استخدام الاتصال السليم أو ينظيف ويعيد الإنشاء.
+// يقتل نهائياً خطأ "This guild already have an existing connection".
+async function connectVoice(shoukaku, { guildId, channelId, shardId, nodeName }) {
+    const existing = shoukaku.connections?.get?.(guildId);
+    if (existing) {
+        const alive = existing.state === CONN_STATE.CONNECTED || existing.state === CONN_STATE.CONNECTING;
+        const player = shoukaku.players?.get?.(guildId);
+        if (alive && player && existing.channelId === channelId) {
+            console.log('[Lavalink] reusing existing voice connection on guild', guildId);
+            return player; // اتصال سليم بنفس القناة → إعادة استخدام مباشرة
+        }
+        // قناة مختلفة أو اتصال ميت أو player مفقود → تنظيف كامل ثم إعادة انضمام
+        console.log('[Lavalink] stale/mismatched connection on guild', guildId, '— reconnecting');
+        await shoukaku.leaveVoiceChannel(guildId).catch(() => {});
+    }
+    return await shoukaku.joinVoiceChannel({
+        guildId,
+        channelId,
+        shardId,
+        node: nodeName || undefined,
+        deaf: true,
+    });
+}
+
+// تسلسل عمليات الانضمام لكل سيرفر — يمنع سباق طلبين /play متزامنين
+function joinLocked(guildId, factory) {
+    const prev = joinLocks.get(guildId) || Promise.resolve();
+    const next = prev.then(factory, factory);
+    joinLocks.set(guildId, next.catch(() => {}));
+    return next;
+}
+
+// ربط أحداث اللاعب — آمن للاستدعاء المتكرر (مرة واحدة لكل player)
+function attachPlayerEvents(q, guildId, player) {
+    if (!player || player.__dorxEvents) return;
+    player.__dorxEvents = true;
+
+    player.on('end', () => {
+        playNext(guildId).catch(() => {});
+    });
+
+    player.on('stuck', () => {
+        playNext(guildId).catch(() => {});
+    });
+
+    player.on('exception', (data) => {
+        console.error('[Lavalink] Player exception:', data?.exception?.message || data);
+        // TrackEndEvent يتبعها تلقائياً فيقدّم القائمة (الـ debounce يمنع التقدم المزدوج)
+        // شبكة أمان: لو ما وصلت end خلال 1.5 ثانية نقدّم يدوياً
+        setTimeout(() => {
+            const qq = queues.get(guildId);
+            if (qq?.player && !qq.player.track && qq.current) {
+                playNext(guildId, { force: true }).catch(() => {});
+            }
+        }, 1500);
+    });
+
+    player.on('closed', (reason) => {
+        console.warn('[Lavalink] Websocket closed:', reason?.code, reason?.reason, 'remote:', reason?.byRemote);
+        // إغلاق من طرف ديسكورد (طرد البوت/حذف الروم/رفض الصلاحية) → تنظيف كامل
+        // حتى ما يرجع "already have an existing connection" في المحاولة التالية.
+        // إغلاق من طرف الـ node → Shoukaku يعيد الاتصال/ينقل اللاعب بنفسه.
+        const fatal = reason?.byRemote === false
+            || [1000, 1006, 4004, 4014, 4015].includes(reason?.code);
+        if (!fatal) return;
+        (async () => {
+            try { await global.shoukaku?.leaveVoiceChannel(guildId); } catch {}
+            clearQueue(guildId);
+        })();
+    });
+}
+
+// ════════════════ PLAYBACK ════════════════
+
+// تشغيل مقطع: المسار المخزن أولاً (سريع ومطابق) ثم إعادة البحث بالعنوان
+async function playTrackOn(q, item) {
+    if (item.track?.encoded) {
+        try {
+            await q.player.playTrack({ track: { encoded: item.track.encoded } });
+            return true;
+        } catch (e) {
+            console.warn('[Lavalink] stored encoded failed:', e.message);
+        }
+    }
+
+    const shoukaku = global.shoukaku;
+    const candidates = [];
+    const preferred = q.nodeName && shoukaku ? shoukaku.nodes.get(q.nodeName) : null;
+    if (preferred && preferred.state === 1) candidates.push(preferred);
+    for (const n of getConnectedNodes()) {
+        if (!candidates.includes(n)) candidates.push(n);
+    }
+
+    for (const node of candidates) {
+        const encoded = await resolveOnNode(node, item.identifier, item.title);
+        if (!encoded) continue;
+        try {
+            await q.player.playTrack({ track: { encoded } });
+            return true;
+        } catch (e) {
+            console.warn('[Lavalink] playTrack failed:', e.message);
+        }
+    }
+    return false;
+}
+
 // تشغيل الأغنية التالية في القائمة
-async function playNext(guildId) {
+async function playNext(guildId, opts = {}) {
     const q = getQueue(guildId);
+
+    // Lavalink يرسل TrackException + TrackEnd معاً عند فشل مقطع —
+    // الـ debounce يمنع التقدم المزدوج (تخطي أغنية بالغلط)
+    const now = Date.now();
+    if (!opts.force && now - (q._lastAdvance || 0) < 400) return;
+    q._lastAdvance = now;
+
     if (!q.player || !q.tracks.length) {
         q.current = null;
         return;
     }
 
-    const item = q.loop ? q.current : q.tracks.shift();
+    const fromLoop = Boolean(q.loop) && Boolean(q.current);
+    const item = fromLoop ? q.current : q.tracks.shift();
     if (!item) { q.current = null; return; }
     q.current = item;
 
-    try {
-        // إعادة البحث دائماً على الـ node المخزّن للقائمة أو أي node يعمل
-        const shoukakuInstance = global.shoukaku;
-        let encodedTrack = null;
-
-        // جرب الـ node المخصص للقائمة أولاً
-        const preferredNode = q.nodeName && shoukakuInstance
-            ? shoukakuInstance.nodes.get(q.nodeName)
-            : null;
-
-        if (preferredNode && preferredNode.state === 1) {
-            encodedTrack = await resolveOnNode(preferredNode, item.identifier, item.title);
-        }
-
-        // إذا فشل، جرب باقي الـ nodes
-        if (!encodedTrack) {
-            const nodes = getConnectedNodes();
-            for (const node of nodes) {
-                encodedTrack = await resolveOnNode(node, item.identifier, item.title);
-                if (encodedTrack) break;
-            }
-        }
-
-        if (!encodedTrack) {
-            console.error('[Lavalink] playNext: no encoded track found for', item.title);
-            if (q.textChannel) {
-                q.textChannel.send(`⚠️ فشل تشغيل **${item.title}** — أحاول الأغنية التالية...`).catch(() => {});
-            }
-            return await playNext(guildId);
-        }
-
-        await q.player.playTrack({ track: { encoded: encodedTrack } });
-
-        // ضبط الصوت — Lavalink: 0-1000 حيث 100 = 100% (الافتراضي)
-        try {
-            const vol = Math.round(q.volume); // q.volume is 0-100, maps directly to Lavalink 0-100
-            if (typeof q.player.setGlobalVolume === 'function') {
-                q.player.setGlobalVolume(vol);
-            } else if (typeof q.player.setVolume === 'function') {
-                q.player.setVolume(vol / 100);
-            }
-        } catch (volErr) {
-            console.warn('[Lavalink] setVolume skipped:', volErr.message);
-        }
-
-        // تحديث لوحة التحكم إذا كانت موجودة
-        try {
-            const { updatePanelMessage } = require('../music');
-            await updatePanelMessage(q, item);
-        } catch {}
-
-    } catch (err) {
-        console.error('[Lavalink] playNext error:', err.message);
-
-        // إذا q.current ما زال مضبوطاً يعني الأغنية انطلقت وهذا خطأ جانبي — لا نكمل
-        if (q.current && q.current.title === item.title) {
-            console.warn('[Lavalink] Track is playing, ignoring non-fatal error.');
-            return;
-        }
-
-        // خطأ حقيقي — جرب الأغنية التالية
-        if (q.tracks.length > 0 && q.textChannel) {
+    const ok = await playTrackOn(q, item);
+    if (!ok) {
+        console.error('[Lavalink] playNext: could not play', item.title);
+        if (fromLoop) q.loop = false; // لا نعلق في حلقة على مقطع فاشل
+        q.current = null;
+        if (q.textChannel) {
             q.textChannel.send(`⚠️ فشل تشغيل **${item.title}** — أحاول الأغنية التالية...`).catch(() => {});
         }
-        if (q.tracks.length > 0) {
-            await playNext(guildId);
-        } else {
-            q.current = null;
+        if (q.tracks.length) {
+            return playNext(guildId, { force: true });
         }
+        return;
     }
+
+    // ضبط الصوت — Lavalink v4: 0-1000 حيث 100 = 100% (الافتراضي)
+    // نرسل قيمتنا 0-100 مباشرة بنفس المقياس (كان ×10 → تشويش!)
+    try {
+        const vol = Math.round(q.volume ?? 100);
+        if (typeof q.player.setGlobalVolume === 'function') {
+            await q.player.setGlobalVolume(vol);
+        } else if (typeof q.player.setVolume === 'function') {
+            await q.player.setVolume(vol / 100);
+        }
+    } catch (volErr) {
+        console.warn('[Lavalink] setVolume skipped:', volErr.message);
+    }
+
+    // تحديث لوحة التحكم إذا كانت موجودة
+    try {
+        const { updatePanelMessage } = require('../music');
+        await updatePanelMessage(q, item);
+    } catch {}
 }
 
 function formatDuration(ms) {
@@ -242,49 +408,30 @@ async function playMusic(msg, query, userId) {
     const q = getQueue(msg.guild.id);
     q.textChannel = msg.channel;
 
-    // ── 1. البحث أولاً لمعرفة أي node يعمل ──
-    // نستخدم SoundCloud لأنه أكثر استقراراً على الـ nodes العامة
-    const searchQuery = query.startsWith('http') ? query : `scsearch:${query}`;
-    const resolved = await resolveWithFallback(searchQuery);
+    // ── 1. بحث ذكي (YouTube أولاً ثم SoundCloud — وللروابط oEmbed fallback) ──
+    const resolved = await smartResolve(query);
     if (!resolved) {
-        return '❌ ما لقيت نتائج لهذا البحث. جرب اسماً آخر أو رابط يوتيوب مباشر.';
+        return '❌ ما لقيت نتائج لهذا البحث على YouTube و SoundCloud. جرب اسم ثاني أو أعد المحاولة بعد لحظات.';
     }
     const result = resolved.result;
     const workingNodeName = resolved.node.name;
 
-    // ── 2. إنشاء الـ Player على نفس الـ node الذي نجح في البحث ──
+    // ── 2. الاتصال بالقناة — إعادة استخدام أو إعادة إنشاء، بدون أي "already existing" ──
     try {
-        if (!q.player || q.player.connection?.state?.status === 'disconnected') {
-            q.player = await shoukaku.joinVoiceChannel({
+        const player = await joinLocked(msg.guild.id, () =>
+            connectVoice(shoukaku, {
                 guildId: msg.guild.id,
                 channelId: voiceChannel.id,
                 shardId: msg.guild.shardId || 0,
-                node: workingNodeName,
-            });
-            q.nodeName = workingNodeName;
-
-            q.player.on('end', () => {
-                playNext(msg.guild.id).catch(() => {});
-            });
-
-            q.player.on('stuck', () => {
-                playNext(msg.guild.id).catch(() => {});
-            });
-
-            q.player.on('exception', (data) => {
-                console.error('[Lavalink] Player exception:', data);
-                if (q.textChannel) {
-                    q.textChannel.send(`⚠️ خطأ في التشغيل: ${data?.exception?.message || 'غير معروف'}`).catch(() => {});
-                }
-                playNext(msg.guild.id).catch(() => {});
-            });
-
-            q.player.on('closed', () => {
-                clearQueue(msg.guild.id);
-            });
-        }
+                nodeName: workingNodeName,
+            })
+        );
+        if (!player) throw new Error('player is null');
+        q.player = player;
+        q.nodeName = player.node?.name || workingNodeName;
+        attachPlayerEvents(q, msg.guild.id, player);
     } catch (err) {
-        console.error('[Lavalink] joinVoiceChannel error:', err.message);
+        console.error('[Lavalink] connectVoice error:', err.message);
         return `❌ تعذر الانضمام للقناة الصوتية: ${err.message}`;
     }
 
@@ -324,7 +471,7 @@ async function playMusic(msg, query, userId) {
     q.tracks.push(...tracksToAdd);
 
     if (!q.current) {
-        await playNext(msg.guild.id);
+        await playNext(msg.guild.id, { force: true });
         return `🎵 **يُشغَّل الآن:** ${tracksToAdd[0].title} في **${voiceChannel.name}** 🔊`;
     } else {
         return `✅ تمت إضافة **${tracksToAdd[0].title}** إلى القائمة (المركز ${q.tracks.length})`;
@@ -334,14 +481,16 @@ async function playMusic(msg, query, userId) {
 async function stopMusic(guildId) {
     const shoukaku = global.shoukaku;
     const q = queues.get(guildId);
-    if (!q?.player) return '❌ البوت غير موجود في قناة صوتية.';
-    q.tracks = [];
-    q.current = null;
-    q.loop = false;
-    try {
-        await q.player.stopTrack();
-        await shoukaku.leaveVoiceChannel(guildId);
-    } catch {}
+    if (!q?.player && !shoukaku?.connections?.get?.(guildId)) {
+        return '❌ البوت غير موجود في قناة صوتية.';
+    }
+    if (q) {
+        q.tracks = [];
+        q.current = null;
+        q.loop = false;
+    }
+    try { await q?.player?.stopTrack(); } catch {}
+    try { await shoukaku.leaveVoiceChannel(guildId); } catch {}
     clearQueue(guildId);
     return '⏹️ تم إيقاف الموسيقى ومسح القائمة.';
 }
@@ -391,8 +540,10 @@ async function setVolume(guildId, volume) {
     const vol = Math.min(100, Math.max(0, parseInt(volume) || 100));
     q.volume = vol;
     try {
+        // Lavalink v4: 0-1000 حيث 100 = 100% — نرسل القيمة مباشرة بنفس المقياس
+        // (القديم كان ×10 → 1000 أي أقصى تشويش!)
         if (typeof q.player.setGlobalVolume === 'function') {
-            await q.player.setGlobalVolume(Math.round((vol / 100) * 1000));
+            await q.player.setGlobalVolume(vol);
         } else if (typeof q.player.setVolume === 'function') {
             await q.player.setVolume(vol / 100);
         }
@@ -426,15 +577,22 @@ async function joinVoice(msg, channelId, userId) {
     if (!voiceChannel) return '❌ لا توجد قناة صوتية. تأكد أنك في قناة صوتية أو حدد قناة.';
 
     try {
+        const player = await joinLocked(msg.guild.id, () =>
+            connectVoice(shoukaku, {
+                guildId: msg.guild.id,
+                channelId: voiceChannel.id,
+                shardId: msg.guild.shardId || 0,
+                nodeName: null,
+            })
+        );
         const q = getQueue(msg.guild.id);
-        q.player = await shoukaku.joinVoiceChannel({
-            guildId: msg.guild.id,
-            channelId: voiceChannel.id,
-            shardId: msg.guild.shardId || 0,
-        });
+        q.player = player;
+        q.nodeName = player?.node?.name || q.nodeName;
         q.textChannel = msg.channel;
+        attachPlayerEvents(q, msg.guild.id, player);
         return `🔊 انضممت إلى **${voiceChannel.name}**!`;
     } catch (err) {
+        console.error('[Lavalink] joinVoice error:', err.message);
         return `❌ تعذر الانضمام: ${err.message}`;
     }
 }
