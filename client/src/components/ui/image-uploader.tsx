@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useParams } from "wouter";
 import { Loader2 } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { ImagePlus, Upload } from "@/components/ui/glass-icons";
@@ -15,7 +16,8 @@ interface ImageUploaderProps {
   className?: string;
   isInline?: boolean;
   asBase64?: boolean;
-  /** Optional guild id used to record the upload in the server image library. */
+  /** Optional guild id used to record the upload in the server image library.
+   *  When omitted it is auto-derived from the current dashboard route. */
   guildId?: string;
 }
 
@@ -41,6 +43,15 @@ const toBase64Resized = (file: File, maxSize = 256): Promise<string> =>
     reader.readAsDataURL(file);
   });
 
+/** Resolve the guild id of the current dashboard route, if any.
+ *  Covers /dashboard/:guildId/... (and /server/:guildId/... defensively) so
+ *  every uploader across the app records its image in the right library
+ *  even on pages that forget to pass the guildId prop. */
+const deriveGuildIdFromLocation = (): string => {
+  const m = window.location.pathname.match(/\/(?:dashboard|server)\/([A-Za-z0-9_-]{5,25})(?:\/|$)/);
+  return m?.[1] || "";
+};
+
 export function ImageUploader({
   value,
   onChange,
@@ -54,6 +65,9 @@ export function ImageUploader({
   const { isDark, colors } = useAppTheme();
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
+  const routeParams = useParams<{ guildId?: string }>();
+  // Prop wins, then the wouter route params, then the raw location.
+  const effectiveGuildId = guildId || routeParams?.guildId || deriveGuildIdFromLocation() || "";
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
@@ -95,9 +109,13 @@ export function ImageUploader({
       const formData = new FormData();
       formData.append("file", file);
       formData.append("category", category);
-      if (guildId) formData.append("guildId", guildId);
+      if (effectiveGuildId) formData.append("guildId", effectiveGuildId);
 
-      const res = await api.post("/upload", formData);
+      // guildId travels in the body AND the query string: the body is only
+      // readable after multer parses the multipart request server-side, so
+      // the query keeps the guild context visible to the access middleware.
+      const qs = effectiveGuildId ? `?guildId=${encodeURIComponent(effectiveGuildId)}` : "";
+      const res = await api.post(`/upload${qs}`, formData);
       const url = res.data?.url || res.data?.path;
       if (typeof url !== "string" || !url.trim()) {
         throw new Error("Upload completed without an image URL");

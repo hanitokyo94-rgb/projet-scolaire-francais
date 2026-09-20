@@ -156,13 +156,27 @@ function normalizePayload(payload) {
 
 /* ── Interaction shim — the subset of discord.js Interaction that the
        command definitions actually touch ─────────────────────────────────── */
-function createMessageInteraction(message, def, argsStr) {
+function createMessageInteraction(message, def, argsStr, opts = {}) {
   const state = { deferred: false, sent: null };
 
-  const send = async (payload) => {
+  // Dashboard toggle (Commands page → "Reply to the original user message"):
+  // when ON (default) every response — direct or deferred — is a Discord reply
+  // referencing the invoking message; when OFF responses are standalone
+  // messages in the same channel.
+  const replyToInvocation = opts.replyToInvocation !== false;
+
+  const sendStandalone = async (payload) => {
     const p = normalizePayload(payload);
     return message.channel.send(p);
   };
+
+  const sendReply = async (payload) => {
+    const p = normalizePayload(payload);
+    try { return await message.reply(p); } catch { return message.channel.send(p); }
+  };
+
+  const send = async (payload) =>
+    replyToInvocation ? sendReply(payload) : sendStandalone(payload);
 
   return {
     id: `msgbridge_${Date.now()}_${Math.floor(Math.random() * 1e6)}`,
@@ -187,11 +201,10 @@ function createMessageInteraction(message, def, argsStr) {
       return state.sent;
     },
     async reply(payload) {
-      const p = normalizePayload(payload);
-      try { state.sent = await message.reply(p); } catch { state.sent = await send(p); }
+      state.sent = await send(payload);
       return state.sent;
     },
-    async followUp(payload) { return send(payload); },
+    async followUp(payload) { return sendStandalone(payload); },
     async deleteReply() {
       try { await state.sent?.delete(); } catch { /* already gone */ }
       state.sent = null;

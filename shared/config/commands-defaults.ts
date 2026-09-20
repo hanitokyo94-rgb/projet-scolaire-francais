@@ -44,6 +44,10 @@ export interface CommandSettingsEntry {
   autoDelete: CommandAutoDelete;
   cooldownSeconds: number;
   requiredPermission: string; // "" = none
+  // Chat-triggered runs (alias / prefix paths): when true the bot's response is
+  // a Discord reply to the invoking message; when false it is sent standalone.
+  // Slash responses always reference the interaction (Discord native).
+  replyToInvocation: boolean;
   usage7d: number;
   usage30d: number;
   islamicSettings?: QuranCommandSettings;
@@ -118,6 +122,7 @@ export function defaultCommandsSettings(): CommandsSettings {
       },
       cooldownSeconds: 3,
       requiredPermission: "",
+      replyToInvocation: true,
       usage7d: 0,
       usage30d: 0,
       // Islamic command extra settings (only relevant for id === "quran")
@@ -161,6 +166,7 @@ export function mergeCommandsSettings(stored: any): CommandsSettings {
       },
       cooldownSeconds: Math.max(0, Math.min(3600, Number(over.cooldownSeconds ?? 3))),
       requiredPermission: typeof over.requiredPermission === "string" && (CATEGORY_SET.has(over.requiredPermission) ? "" : over.requiredPermission) || "",
+      replyToInvocation: typeof over.replyToInvocation === "boolean" ? over.replyToInvocation : true,
       usage7d: Math.max(0, Number(over.usage7d) || 0),
       usage30d: Math.max(0, Number(over.usage30d) || 0),
       islamicSettings: def.islamicSettings ? {

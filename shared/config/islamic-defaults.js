@@ -30,6 +30,7 @@ export function defaultIslamicConfig() {
             showSunrise: false,
             jumuahReminder: true,
             qiblaDirection: true,
+            embedStyle: "classic",
         },
         adkar: {
             autoPostEnabled: false,
@@ -40,6 +41,7 @@ export function defaultIslamicConfig() {
             includeMorning: true,
             includeEvening: true,
             customAdkar: [],
+            embedStyle: "classic",
         },
         quran: {
             ayahOfDayEnabled: false,
@@ -53,6 +55,7 @@ export function defaultIslamicConfig() {
             showTafsirButton: true,
             ayahsPerPage: 5,
             discordAudioMode: "link",
+            embedStyle: "classic",
         },
     };
 }
@@ -77,8 +80,7 @@ export function mergeIslamicConfig(stored) {
     const adan = s.adan && typeof s.adan === "object" ? s.adan : {};
     const adkar = s.adkar && typeof s.adkar === "object" ? s.adkar : {};
     const quran = s.quran && typeof s.quran === "object" ? s.quran : {};
-
-    // prayerRoleIds — fully optional
+    // ── prayerRoleIds — roles are fully optional ─────────────────────────
     const prayerRoleIds = {};
     if (adan.prayerRoleIds && typeof adan.prayerRoleIds === "object") {
         for (const id of PRAYER_IDS_NOTIFICATION) {
@@ -87,17 +89,16 @@ export function mergeIslamicConfig(stored) {
                 prayerRoleIds[id] = rid;
         }
     }
-
-    // manualOverrides — per-prayer manual time ("" = use API)
+    // ── manualOverrides — per-prayer time overrides ("" = use API time) ──
     const manualOverrides = {};
     if (adan.manualOverrides && typeof adan.manualOverrides === "object") {
         for (const id of PRAYER_IDS) {
             const t = adan.manualOverrides[id];
-            if (typeof t === "string" && (/^\d{2}:\d{2}$/.test(t) || t === ""))
+            if (typeof t === "string" && (/^\d{2}:\d{2}$/.test(t) || t === "")) {
                 manualOverrides[id] = t;
+            }
         }
     }
-
     const customAdkar = Array.isArray(adkar.customAdkar)
         ? adkar.customAdkar
             .filter((c) => c && typeof c.text === "string" && c.text.trim())
@@ -111,19 +112,20 @@ export function mergeIslamicConfig(stored) {
                 : "protection",
         }))
         : [];
-
     const notificationMode = ["none", "simple", "with_roles"].includes(adan.notificationMode)
         ? adan.notificationMode
         : base.adan.notificationMode;
-
     const fontSize = ["sm", "md", "lg", "xl"].includes(quran.fontSize)
         ? quran.fontSize
         : base.quran.fontSize;
-
     const discordAudioMode = ["link", "voice"].includes(quran.discordAudioMode)
         ? quran.discordAudioMode
         : base.quran.discordAudioMode;
-
+    const parseEmbedStyle = (val) => {
+        return ["classic", "v2", "image_only", "text_only"].includes(val)
+            ? val
+            : "classic";
+    };
     return {
         version: 1,
         adan: {
@@ -143,6 +145,7 @@ export function mergeIslamicConfig(stored) {
             showSunrise: !!adan.showSunrise,
             jumuahReminder: adan.jumuahReminder !== false,
             qiblaDirection: adan.qiblaDirection !== false,
+            embedStyle: parseEmbedStyle(adan.embedStyle),
         },
         adkar: {
             autoPostEnabled: !!adkar.autoPostEnabled,
@@ -153,6 +156,7 @@ export function mergeIslamicConfig(stored) {
             includeMorning: adkar.includeMorning !== false,
             includeEvening: adkar.includeEvening !== false,
             customAdkar,
+            embedStyle: parseEmbedStyle(adkar.embedStyle),
         },
         quran: {
             ayahOfDayEnabled: !!quran.ayahOfDayEnabled,
@@ -168,10 +172,8 @@ export function mergeIslamicConfig(stored) {
             showTafsirButton: quran.showTafsirButton !== false,
             ayahsPerPage: Math.max(1, Math.min(15, Number(quran.ayahsPerPage) || 5)),
             discordAudioMode,
+            embedStyle: parseEmbedStyle(quran.embedStyle),
         },
         updatedAt: str(s.updatedAt) || undefined,
     };
 }
-
-
-

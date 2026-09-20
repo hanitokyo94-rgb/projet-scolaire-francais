@@ -15,3 +15,4 @@ export { JobPayloadSchema } from "./job-payload.schema.js";
 export { WebhookEventRawSchema } from "./webhook-event.schema.js";
 export { SystemMetricSchema } from "./system-metric.schema.js";
 export { TempVoiceConfigSchema } from "./temp-voice-config.schema.js";
+export { NewsItemSchema, NewsViewSchema } from "./news.schema.js";

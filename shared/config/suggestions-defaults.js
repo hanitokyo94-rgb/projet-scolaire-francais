@@ -1,5 +1,9 @@
 // Default Suggestions system configuration — shared by server, bot, and dashboard.
 // One jsonb document per guild (jsonDocumentRepo key: "suggestions_settings").
+export const REACTION_PRESETS = {
+    correct: ["✅", "❌"],
+    like: ["👍", "👎"],
+};
 export const SUGGESTION_STATUSES = [
     "pending",
     "approved",
@@ -19,6 +23,7 @@ export function defaultSuggestionSettings() {
     return {
         version: 1,
         enabled: false,
+        type: "normal",
         channels: { suggestions: null, logs: null, review: null },
         permissions: { management: null, submission: null, voting: null },
         features: {
@@ -29,7 +34,7 @@ export function defaultSuggestionSettings() {
             dmUpdates: true,
             forwarding: false,
         },
-        voting: { method: "reactions", emojis: ["👍", "👎"] },
+        voting: { method: "reactions", preset: "like", emojis: ["👍", "👎"] },
         limits: { cooldownHours: 12, minLength: 10, maxLength: 1000 },
         colors: {
             pending: "#F59E0B",
@@ -67,9 +72,16 @@ const asStrList = (v, fallback) => Array.isArray(v)
 export function mergeSuggestionSettings(stored) {
     const d = defaultSuggestionSettings();
     const s = (stored ?? {});
+    const preset = s.voting?.preset === "correct" || s.voting?.preset === "like" || s.voting?.preset === "custom"
+        ? s.voting.preset
+        : d.voting.preset;
+    const presetEmojis = preset === "custom"
+        ? asStrList(s.voting?.emojis, d.voting.emojis)
+        : REACTION_PRESETS[preset];
     return {
         version: 1,
         enabled: asBool(s.enabled, d.enabled),
+        type: s.type === "threads" ? "threads" : "normal",
         channels: {
             suggestions: asStr(s.channels?.suggestions),
             logs: asStr(s.channels?.logs),
@@ -92,7 +104,8 @@ export function mergeSuggestionSettings(stored) {
             method: s.voting?.method === "buttons" || s.voting?.method === "reactions"
                 ? s.voting.method
                 : d.voting.method,
-            emojis: asStrList(s.voting?.emojis, d.voting.emojis),
+            preset,
+            emojis: presetEmojis.slice(0, 5),
         },
         limits: {
             cooldownHours: asNum(s.limits?.cooldownHours, d.limits.cooldownHours),

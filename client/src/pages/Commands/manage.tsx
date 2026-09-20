@@ -42,12 +42,12 @@ const T = {
     saveSuccess: "تم حفظ إعدادات الأمر بنجاح",
     saveError: "تعذّر حفظ الإعدادات",
     aliasesTitle: "أسماء بديلة للأمر",
-    aliasesDesc: "اختصارات إضافية تستدعي نفس الأمر — اكتب الاختصار ثم اضغط Enter أو زر الإضافة (حتى 3)",
+    aliasesDesc: "اختصارات إضافية تستدعي نفس الأمر — اكتب الاختصار ثم اضغط Enter أو زر الإضافة (حتى 10)",
     aliasesPh: "اكتب اختصاراً…",
     aliasesAdd: "إضافة",
     aliasesInvalid: "اختصار غير صالح — كلمة واحدة من 1 إلى 32 حرفاً بدون مسافات (عربي أو أي لغة أو رموز أو إيموجي)",
     aliasesDup: "هذا الاختصار مضاف بالفعل",
-    aliasesMax: "الحد الأقصى 3 اختصارات لكل أمر",
+    aliasesMax: "الحد الأقصى 10 اختصارات لكل أمر",
     aliasesHint: "اكتب الاختصار في أي روم — بدون بريفكس أو معه (@البوت أو !) — وينفّذ الأمر فوراً، ويدعم العربي وأي لغة. الاختصارات اللاتينية الصالحة تنشر إضافةً كأوامر سلاش بعد الحفظ.",
     rolesTitle: "الأدوار",
     rolesDisabled: "الأدوار الممنوعة",
@@ -70,6 +70,10 @@ const T = {
     adReply: "حذف رد البوت تلقائياً بعد مدة محددة",
     adReplyHint: "يحذف رد البوت بعد انقضاء المدة بالثواني",
     seconds: "ث",
+    replyStyleTitle: "أسلوب الرد",
+    replyStyleDesc: "كيف يظهر رد البوت عند تنفيذ الأمر من الشات (الاختصارات أو البريفكس)",
+    replyToggle: "الرد على رسالة المستخدم الأصلية",
+    replyToggleHint: "عند التفعيل يظهر رد البوت كـ Reply مرتبط برسالة العضو التي استدعت الأمر؛ عند الإيقاف يُرسل الرد كرسالة مستقلة بدون رد. أوامر السلاش تظهر دائماً كرد تفاعلي افتراضياً في ديسكورد.",
     cooldownTitle: "فترة الانتظار",
     cooldownDesc: "مهلة استخدام الأمر لكل عضو بالثواني",
     permTitle: "الصلاحية المطلوبة",
@@ -87,12 +91,12 @@ const T = {
     saveSuccess: "Command settings saved successfully",
     saveError: "Failed to save settings",
     aliasesTitle: "Command Aliases",
-    aliasesDesc: "Extra shortcuts that trigger the same command — type one and press Enter or the Add button (up to 3)",
+    aliasesDesc: "Extra shortcuts that trigger the same command — type one and press Enter or the Add button (up to 10)",
     aliasesPh: "Type an alias…",
     aliasesAdd: "Add",
     aliasesInvalid: "Invalid alias — one word, 1–32 chars, no spaces (Arabic, any language, symbols or emoji)",
     aliasesDup: "Alias already added",
-    aliasesMax: "Maximum of 3 aliases per command",
+    aliasesMax: "Maximum of 10 aliases per command",
     aliasesHint: "Type the alias in any room — no prefix needed (@Bot or ! also work) — and the command runs instantly. Supports Arabic and any language. Valid Latin aliases are additionally published as slash commands after saving.",
     rolesTitle: "Roles",
     rolesDisabled: "Disabled Roles",
@@ -115,6 +119,10 @@ const T = {
     adReply: "Delete the bot reply automatically after a set time",
     adReplyHint: "Deletes the bot's reply after the duration in seconds",
     seconds: "s",
+    replyStyleTitle: "Reply Style",
+    replyStyleDesc: "How the bot's response appears when the command runs from chat (aliases or prefix)",
+    replyToggle: "Reply to the original user message",
+    replyToggleHint: "When on, the bot's response is a Discord reply referencing the invoking message; when off, it is sent as a standalone message. Slash commands always appear as interaction replies natively.",
     cooldownTitle: "Cooldown per member",
     cooldownDesc: "Per-member wait time in seconds",
     permTitle: "Required permission",
@@ -373,6 +381,21 @@ export default function CommandManagePage() {
           />
         </div>
         </ProLockedArea>
+      </SectionCard>
+
+      {/* Reply style — whether the bot's chat-triggered response is a Discord
+          reply to the invoking message or a standalone message (slash replies
+          always reference the interaction natively). */}
+      <SectionCard title={t.replyStyleTitle} description={t.replyStyleDesc}>
+        <ADRow
+          label={t.replyToggle}
+          hint={t.replyToggleHint}
+          checked={cmd.replyToInvocation !== false}
+          onChange={(v) => patchCmd({ replyToInvocation: v })}
+          isDark={isDark}
+          colors={colors}
+          readOnly={readOnly}
+        />
       </SectionCard>
 
       {/* Quran Command Specific Settings */}
@@ -681,7 +704,7 @@ export default function CommandManagePage() {
 
 /* ── aliases chip input: type + Enter/Add commits a chip, × removes ────── */
 
-const ALIAS_MAX = 3; // must match the bot's per-command registration cap (gates.js)
+const ALIAS_MAX = 10; // must match the bot's per-command registration cap (gates.js)
 // Chat-trigger aliases accept ANY language (Arabic, symbols, emoji…).
 // One rule only: a single word, no whitespace, 1–32 chars. Aliases that also
 // match Discord's slash-name rules additionally register as slash commands.

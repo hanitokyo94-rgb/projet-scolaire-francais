@@ -114,14 +114,14 @@ function buildGuildRegistrationPayload(defs, config) {
   const bases = defs.map((def) => def.registration());
   payloads.push(...bases);
 
-  // Up to 3 sanitized aliases per command, as `<alias>` guild commands
+  // Up to 10 sanitized aliases per command, as `<alias>` guild commands
   // reusing the same registration payload but under the alias name.
   for (let i = 0; i < defs.length; i++) {
     const def = defs[i];
     const entry = entryById.get(def.id);
     if (!entry || !Array.isArray(entry.aliases)) continue;
     const used = new Set();
-    for (const raw of entry.aliases.slice(0, 3)) {
+    for (const raw of entry.aliases.slice(0, 10)) {
       if (payloads.length >= 100) return payloads; // guild slot limit reached
       const alias = sanitizeAlias(raw, taken, used);
       if (!alias || aliasTaken.has(alias)) continue;

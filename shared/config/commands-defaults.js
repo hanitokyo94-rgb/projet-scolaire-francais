@@ -65,8 +65,10 @@ export function defaultCommandsSettings() {
             },
             cooldownSeconds: 3,
             requiredPermission: "",
+            replyToInvocation: true,
             usage7d: 0,
             usage30d: 0,
+            // Islamic command extra settings (only relevant for id === "quran")
             islamicSettings: c.category === "islamic" ? {
                 embedColor: "#10b981",
                 defaultSurah: 1,
@@ -79,7 +81,7 @@ export function defaultCommandsSettings() {
     };
 }
 const CATEGORY_SET = new Set([
-    "moderation", "utility", "leveling", "music", "islamic",
+    "moderation", "utility", "leveling", "music",
 ]);
 /** Merge stored overrides over the built-in catalog (order/name stable). */
 export function mergeCommandsSettings(stored) {
@@ -106,6 +108,7 @@ export function mergeCommandsSettings(stored) {
             },
             cooldownSeconds: Math.max(0, Math.min(3600, Number(over.cooldownSeconds ?? 3))),
             requiredPermission: typeof over.requiredPermission === "string" && (CATEGORY_SET.has(over.requiredPermission) ? "" : over.requiredPermission) || "",
+            replyToInvocation: typeof over.replyToInvocation === "boolean" ? over.replyToInvocation : true,
             usage7d: Math.max(0, Number(over.usage7d) || 0),
             usage30d: Math.max(0, Number(over.usage30d) || 0),
             islamicSettings: def.islamicSettings ? {
@@ -114,7 +117,7 @@ export function mergeCommandsSettings(stored) {
                 showTafsirButton: typeof over.islamicSettings?.showTafsirButton === "boolean" ? over.islamicSettings.showTafsirButton : def.islamicSettings.showTafsirButton,
                 showReciterButton: typeof over.islamicSettings?.showReciterButton === "boolean" ? over.islamicSettings.showReciterButton : def.islamicSettings.showReciterButton,
                 maxAyahsPerMessage: Number(over.islamicSettings?.maxAyahsPerMessage) || def.islamicSettings.maxAyahsPerMessage,
-                discordAudioMode: over.islamicSettings?.discordAudioMode === "voice" ? "voice" : "link",
+                discordAudioMode: (over.islamicSettings?.discordAudioMode === "voice" ? "voice" : "link"),
             } : undefined,
         };
     });

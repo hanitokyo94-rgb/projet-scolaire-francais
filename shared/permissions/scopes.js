@@ -21,6 +21,14 @@ export const PERMISSION_SCOPES = [
     "manage_auto_systems",
     "manage_custom_messages",
     "manage_applications",
+    // Pages that were previously ungrantable (their routes enforced the scope
+    // but the registry rejected it, so no dashboard role could ever hold them).
+    "manage_commands",
+    "manage_suggestions",
+    "manage_giveaways",
+    "manage_colors",
+    "manage_streak",
+    "manage_adan",
 ];
 export const DASHBOARD_ROLE_LEVELS = ["co-admin", "moderator", "viewer", "custom"];
 export function isValidScope(scope) {

@@ -49,7 +49,7 @@ function fallbackSettings() {
       category: d.category, enabled: true, aliases: [],
       disabledRoles: [], enabledRoles: [], disabledChannels: [], enabledChannels: [],
       autoDelete: { deleteInvoker: false, deleteOriginal: false, deleteReply: false, deleteReplyAfterSeconds: 10 },
-      cooldownSeconds: 3, requiredPermission: '', usage7d: 0, usage30d: 0,
+      cooldownSeconds: 3, requiredPermission: '', replyToInvocation: true, usage7d: 0, usage30d: 0,
     })),
   };
 }
@@ -341,33 +341,39 @@ async function handleMessageCommand(message) {
 
     const lang = await getGuildLang(getReposSafe(), message.guild.id);
     const bi = (pair) => (Array.isArray(pair) ? (lang === 'ar' ? pair[1] : pair[0]) : pair);
-    const reply = (content) => message.reply({ content }).catch(() => {});
+    // Dashboard toggle: response replies to the invoking message (default) or
+    // is sent standalone. Applies to notices and the command response alike.
+    const replyToInvocation = entry.replyToInvocation !== false;
+    const respond = (payload) =>
+      replyToInvocation
+        ? message.reply(bridge.normalizePayload(payload)).catch(() => {})
+        : message.channel.send(bridge.normalizePayload(payload)).catch(() => {});
 
     // Same gates as the slash dispatcher.
     if (entry.enabled === false) {
-      await reply(bi(['This command is disabled by the server admins.', 'الأمر ده معطّل من إدارة السيرفر.']));
+      await respond(bi(['This command is disabled by the server admins.', 'الأمر ده معطّل من إدارة السيرفر.']));
       return true;
     }
     if (!gates.checkChannelGate(entry, message.channel.id)) {
-      await reply(bi(["You can't use this command in this channel.", 'مينفعش تستخدم الأمر ده في القناة دي.']));
+      await respond(bi(["You can't use this command in this channel.", 'مينفعش تستخدم الأمر ده في القناة دي.']));
       return true;
     }
     if (!gates.checkRoleGate(entry, message.member?.roles?.cache ? [...message.member.roles.cache.keys()] : [])) {
-      await reply(bi(["You don't have the required role for this command.", 'معندوش الرتبة المطلوبة لاستخدام الأمر ده.']));
+      await respond(bi(["You don't have the required role for this command.", 'معندوش الرتبة المطلوبة لاستخدام الأمر ده.']));
       return true;
     }
     const permissionName = entry.requiredPermission || def.defaultPermission;
     if (!permissionCheck(message.member, permissionName)) {
-      await reply(bi([`You need the **${permissionName}** permission to use this.`, `تحتاج صلاحية **${permissionName}** لاستخدام الأمر ده.`]));
+      await respond(bi([`You need the **${permissionName}** permission to use this.`, `تحتاج صلاحية **${permissionName}** لاستخدام الأمر ده.`]));
       return true;
     }
     const cd = gates.checkCooldown(cooldowns, `${message.guild.id}:${entry.id}:${message.author.id}`, entry.cooldownSeconds);
     if (!cd.allowed) {
-      await reply(bi([`Slow down — try again in **${gates.formatRemaining(cd.remainingMs)}**.`, `استنى شوية — جرب تاني بعد **${gates.formatRemaining(cd.remainingMs)}**.`]));
+      await respond(bi([`Slow down — try again in **${gates.formatRemaining(cd.remainingMs)}**.`, `استنى شوية — جرب تاني بعد **${gates.formatRemaining(cd.remainingMs)}**.`]));
       return true;
     }
 
-    const interaction = bridge.createMessageInteraction(message, def, trigger.argsStr);
+    const interaction = bridge.createMessageInteraction(message, def, trigger.argsStr, { replyToInvocation });
     try {
       const result = await def.execute(interaction, {
         client: message.client,
@@ -387,7 +393,7 @@ async function handleMessageCommand(message) {
           const { react, ephemeral, ...payload } = result;
           sent = interaction.deferred || interaction.replied
             ? await interaction.editReply(payload).catch(() => null)
-            : await message.reply(bridge.normalizePayload(payload)).catch(() => null);
+            : await respond(payload).then((m) => m || null);
 
           if (sent && Array.isArray(react) && sent.react) {
             for (const emoji of react) await sent.react(emoji).catch(() => {});
@@ -408,7 +414,7 @@ async function handleMessageCommand(message) {
       const content = /credit|insufficient|رصيد/i.test(e.message)
         ? bi(['AI balance is exhausted — recharge from the dashboard.', 'رصيد الذكاء الاصطناعي خلص — اشحن من لوحة التحكم.'])
         : bi(['Something went wrong while running that command.', 'حصلت مشكلة أثناء تنفيذ الأمر.']);
-      await reply(content);
+      await respond(content);
     }
     return true;
   } catch (e) {

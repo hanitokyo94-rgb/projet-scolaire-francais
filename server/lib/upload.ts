@@ -32,7 +32,20 @@ const uploadSingle = (req: any, res: any, next: any) => {
   });
 };
 
-router.post("/api/upload", requireAuth, requireGuildAccess, uploadSingle, async (req, res) => {
+// Guild access check that runs AFTER multer has parsed the multipart body.
+// `requireGuildAccess` reads `req.body.guildId`, which stays undefined until
+// multer processes the form-data — checking before it made every device
+// upload fail with "Missing guildId". When no guildId is supplied at all
+// (uploads from non-guild surfaces) the upload is still allowed; it simply
+// won't be recorded in any guild's image library.
+const guildAccessAfterBody = (req: any, res: any, next: any) => {
+  const guildId = req.params.guildId || req.body?.guildId || (req.query?.guildId as string);
+  if (!guildId) return next();
+  return requireGuildAccess(req, res, next);
+};
+
+// Order matters: auth → multer (parses form-data incl. guildId) → guild check.
+router.post("/api/upload", requireAuth, uploadSingle, guildAccessAfterBody, async (req, res) => {
   try {
     const r = req as any;
     if (!r.file) {
