@@ -6,6 +6,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, Lock } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { ArrowRightLeft, CheckCircle2, Cpu, Globe, MessageSquare, SettingsIcon, ShieldOff, Zap } from "@/components/ui/glass-icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -250,6 +251,21 @@ export default function ServerSetup() {
       {readOnly && <ReadOnlyBanner />}{" "}
       <SectionCard>
         {" "}
+        <SettingRow
+          label={tLocal.prefix}
+          hint={tLocal.prefixDesc}
+        >
+          {" "}
+          <Input
+            value={cfg.prefix || ""}
+            disabled={readOnly}
+            onChange={(e) => patch({ prefix: e.target.value })}
+            placeholder="!"
+            maxLength={8}
+            dir="ltr"
+            className="w-28 h-10 text-center font-mono text-sm rounded-xl"
+          />{" "}
+        </SettingRow>{" "}
         <SettingRow
           label="Agent AI Chat"
           hint={t("enable_or_disable_ai")}

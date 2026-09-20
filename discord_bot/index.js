@@ -71,6 +71,22 @@ const client = new Client({
     GatewayIntentBits.DirectMessageReactions,
   ],
   partials: [Partials.Channel, Partials.Message, Partials.Reaction],
+  ws: {
+    // Identify as the Discord Android client so the bot's presence carries the
+    // mobile indicator. discord.js forwards `ws.buildStrategy` to @discordjs/ws;
+    // the strategy reads `identifyProperties` off the manager options.
+    buildStrategy: (manager) => {
+      try {
+        manager.options.identifyProperties = {
+          os: 'Android',
+          browser: 'Discord Android',
+          device: 'Discord Android',
+        };
+      } catch { /* default signature */ }
+      const { SimpleShardingStrategy } = require('@discordjs/ws');
+      return new SimpleShardingStrategy(manager);
+    },
+  },
 });
 
 global.discordClient = client;
@@ -144,6 +160,14 @@ process.on('message', async (msg) => {
       handleCommandsUpdate(client, msg.guildId).catch((e) =>
         console.error('[Bot IPC Commands Update Error]', e.message));
     } catch (e) { console.error('[Bot IPC Commands Update Error]', e.message); }
+    return;
+  }
+  if (msg.type === 'SERVER_SETUP_UPDATE') {
+    // Server Setup saved (prefix etc.) — drop the prefix cache instantly.
+    try {
+      const { invalidateGuildPrefix } = require('./commands');
+      invalidateGuildPrefix(msg.guildId);
+    } catch (e) { console.error('[Bot IPC Server Setup Error]', e.message); }
     return;
   }
   if (msg.type === 'RUN_SCHEDULED_TASK') {

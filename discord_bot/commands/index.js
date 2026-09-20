@@ -285,6 +285,31 @@ async function handleCommandInteraction(interaction) {
   }
 }
 
+// ─── Guild prefix (Server Setup) ──────────────────────────────────────────
+// The dashboard's Server Setup page stores a per-guild `prefix` in
+// guildSettingsRepo. When set, "<prefix><cmd> args" (with or without a space
+// after the prefix) runs the command through the same gates as slash — on top
+// of the slash + shortcut (alias) paths. Empty = prefix commands off.
+const PREFIX_TTL_MS = 30_000;
+const prefixCache = new Map(); // guildId → { value, expiresAt }
+
+async function getGuildPrefix(guildId) {
+  const cached = prefixCache.get(guildId);
+  if (cached && cached.expiresAt > Date.now()) return cached.value;
+  let value = '';
+  try {
+    const settings = await getRepos().guildSettingsRepo.getByGuildId(guildId);
+    value = typeof settings?.prefix === 'string' ? settings.prefix.trim() : '';
+  } catch { /* storage hiccup → behave as no prefix */ }
+  prefixCache.set(guildId, { value, expiresAt: Date.now() + PREFIX_TTL_MS });
+  return value;
+}
+
+function invalidateGuildPrefix(guildId) {
+  if (guildId) prefixCache.delete(guildId);
+  else prefixCache.clear();
+}
+
 // ─── Message bridge dispatcher ───────────────────────────────────────────────
 // Plain chat messages trigger commands by alias (or base name) — no slash and
 // no prefix needed: "مصحف", "!مصحف" and "@Bot مصحف" all run `quran`.
@@ -294,7 +319,19 @@ async function handleCommandInteraction(interaction) {
 async function handleMessageCommand(message) {
   try {
     if (!message?.guild || message.author?.bot) return false;
-    const trigger = bridge.extractTrigger(message);
+
+    // Configured prefix (Server Setup) takes priority: "<prefix>cmd args".
+    const prefix = await getGuildPrefix(message.guild.id);
+    let trigger = null;
+    if (prefix) {
+      const content = (message.content || '').trim();
+      if (content.startsWith(prefix) && content.length > prefix.length) {
+        const rest = content.slice(prefix.length).replace(/^\s+/, '');
+        const m = rest.match(/^(\S+)(?:\s+([\s\S]*))?$/);
+        if (m) trigger = { token: m[1], argsStr: (m[2] || '').trim() };
+      }
+    }
+    if (!trigger) trigger = bridge.extractTrigger(message);
     if (!trigger) return false;
 
     const config = await loadCommandConfig(message.guild.id);
@@ -396,6 +433,8 @@ module.exports = {
   handleCommandsUpdate,
   loadCommandConfig,
   invalidateCommandConfig,
+  invalidateGuildPrefix,
+  getGuildPrefix,
   syncGuildCommands,
   flushUsage,
 };

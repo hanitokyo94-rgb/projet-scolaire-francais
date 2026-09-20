@@ -49,6 +49,11 @@ export function registerSettingsRoutes(app: Express): void {
         guildId,
       };
       await repos.guildSettingsRepo.save(guildId, updated);
+      // Tell the bot instantly (prefix etc.) — the 30s TTL cache is the fallback.
+      try {
+        const botProcess = (global as any).botProcess;
+        botProcess?.send?.({ type: "SERVER_SETUP_UPDATE", guildId });
+      } catch { /* bot not running — TTL covers it */ }
       res.json({ success: true, settings: updated });
     } catch (error: any) {
       res.status(500).json({ error: "Internal server error" });

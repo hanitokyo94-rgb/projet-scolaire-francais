@@ -6,6 +6,11 @@ module.exports = function (client) {
   client.on('ready', async () => {
     console.log(`🚀 Flyt is active as ${client.user.tag}`);
 
+    // Rotating English presence (servers/members) + custom status note.
+    try {
+      require('./presence').startPresence(client);
+    } catch (e) { console.error('[Presence] Failed to start:', e.message); }
+
     try {
       const commands = require('../commands');
       await commands.registerAll(client);

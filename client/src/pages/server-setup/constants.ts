@@ -1,6 +1,7 @@
 export type ResponseMethod = "mention" | "channel" | "nickname";
 
 export interface ServerSetupConfig {
+  prefix: string;
   responseMethod: ResponseMethod;
   responseChannel: string;
   responseNickname: string;
@@ -13,6 +14,7 @@ export interface ServerSetupConfig {
 }
 
 export const defaultServerSetup: ServerSetupConfig = {
+  prefix: "!",
   responseMethod: "mention",
   responseChannel: "",
   responseNickname: "",
@@ -29,6 +31,7 @@ export const defaultServerSetup: ServerSetupConfig = {
 export function normalizeServerSetup(slice: Record<string, unknown> | undefined): ServerSetupConfig {
   const g = slice ?? {};
   return {
+    prefix: typeof g.prefix === "string" ? g.prefix : "!",
     responseMethod: (g.Response as ResponseMethod) || "mention",
     responseChannel: (g.responseChannel as string) || "",
     responseNickname: (g.responseNickname as string) || "",
@@ -45,6 +48,7 @@ export function normalizeServerSetup(slice: Record<string, unknown> | undefined)
 export function serverSetupPayload(guildId: string, c: ServerSetupConfig) {
   return {
     guildId,
+    prefix: (c.prefix || "").trim(),
     Response: c.responseMethod,
     responseChannel: c.responseChannel,
     responseNickname: c.responseNickname,
@@ -89,6 +93,8 @@ export function getServerSetupT(lang: string) {
     channel: string;
     nickname: string;
     mention: string;
+    prefix: string;
+    prefixDesc: string;
   }> = {
     en: {
       title: "Settings", desc: "Manage your server bot configuration.", save: "Save Changes", saving: "Saving...", saved: "Saved", error: "Save Error",
@@ -105,6 +111,7 @@ maxDesc: "Ultra: ×3 (كل الميزات + إيموجي + صور)",
       allowedDesc: "Bot only responds in these channels (leave empty for all)",
       blockedDesc: "Bot never responds in these channels",
       channel: "Channel", nickname: "Nickname", mention: "Mention",
+      prefix: "Bot Prefix", prefixDesc: "Commands answer to slash, shortcuts and this prefix (e.g. !help). Leave empty to disable prefix commands.",
     },
     ar: {
       title: "الإعدادات", desc: "إدارة تكوين بوت السيرفر الخاص بك.", save: "حفظ التغييرات", saving: "جاري الحفظ...", saved: "تم الحفظ", error: "خطأ في الحفظ",
@@ -119,6 +126,7 @@ maxDesc: "Ultra: ×3 (كل الميزات + إيموجي + صور)",
       allowedDesc: "البوت يستجيب فقط في هذه القنوات (اتركها فارغة للسماح بالكل)",
       blockedDesc: "البوت لا يستجيب في هذه القنوات أبداً",
       channel: "روم مخصص", nickname: "كنية مخصصة", mention: "عند المنشن",
+      prefix: "بريفكس البوت", prefixDesc: "الأوامر تشتغل بسلاش وبالاختصارات وبالبريفكس (مثال: !help). اتركه فارغاً لتعطيل أوامر البريفكس.",
     },
     fr: {
       title: "Paramètres", desc: "Gérer la configuration du bot de votre serveur.", save: "Sauvegarder", saving: "Sauvegarde...", saved: "Enregistré", error: "Erreur de sauvegarde",
@@ -133,6 +141,7 @@ maxDesc: "Ultra: ×3 (كل الميزات + إيموجي + صور)",
       allowedDesc: "Le bot répond uniquement dans ces canaux (laisser vide pour tous)",
       blockedDesc: "Le bot ne répond jamais dans ces canaux",
       channel: "Canal", nickname: "Surnom", mention: "Mention",
+      prefix: "Préfixe du Bot", prefixDesc: "Les commandes répondent au slash, aux raccourcis et à ce préfixe (ex : !help). Laisser vide pour désactiver.",
     },
   };
   return t[lang] || t.en;
