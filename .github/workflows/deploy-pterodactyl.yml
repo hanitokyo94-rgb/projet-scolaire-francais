@@ -59,17 +59,34 @@ jobs:
             exit 0
           fi
 
-          # Clean trailing slash from panel URL
-          PANEL_URL=$(echo "${{ secrets.PTERODACTYL_URL }}" | sed 's:/*$::')
-          SERVER_ID="${{ secrets.PTERODACTYL_SERVER_ID }}"
+          # 1. Clean & Sanitize PANEL_URL
+          RAW_URL="${{ secrets.PTERODACTYL_URL }}"
+          PANEL_URL=$(echo "$RAW_URL" | sed -e 's:[[:space:]]::g' -e 's:/*$::' -e 's:/api/*$::')
+          # Ensure https protocol
+          if [[ "$PANEL_URL" =~ ^http:// ]]; then
+            echo "ℹ️ Converting http:// to https:// for Pterodactyl URL..."
+            PANEL_URL="https://${PANEL_URL#http://}"
+          fi
+
+          # 2. Clean & Sanitize SERVER_ID
+          RAW_SERVER="${{ secrets.PTERODACTYL_SERVER_ID }}"
+          # Extract 8-character ID if full URL was pasted (e.g. https://.../server/c0ffee42)
+          SERVER_ID=$(echo "$RAW_SERVER" | sed -e 's:[[:space:]]::g' -e 's:/*$::' -e 's:^.*/server/::')
+
+          # 3. Clean API Key & Check Type
+          API_KEY=$(echo "${{ secrets.PTERODACTYL_API_KEY }}" | tr -d ' "\r\n')
+          if [[ "$API_KEY" =~ ^ptla_ ]]; then
+            echo "::warning::The API Key starts with 'ptla_' which is an Application/Admin Key. Pterodactyl Client API requires an Account/Client Key (starts with 'ptlc_')."
+          fi
 
           echo "🚀 Sending signal '$SIGNAL' to Pterodactyl Server ($SERVER_ID)..."
-          echo "Panel Endpoint: $PANEL_URL/api/client/servers/$SERVER_ID/power"
+          ENDPOINT="$PANEL_URL/api/client/servers/$SERVER_ID/power"
+          echo "Panel Endpoint: $ENDPOINT"
 
-          # Send power action to Pterodactyl Client API
-          HTTP_STATUS=$(curl -s -o response.json -w "%{http_code}" \
-            -X POST "$PANEL_URL/api/client/servers/$SERVER_ID/power" \
-            -H "Authorization: Bearer ${{ secrets.PTERODACTYL_API_KEY }}" \
+          # Send power action to Pterodactyl Client API with redirect-following
+          HTTP_STATUS=$(curl -s -D headers.txt -o response.json -L --post301 --post302 -w "%{http_code}" \
+            -X POST "$ENDPOINT" \
+            -H "Authorization: Bearer $API_KEY" \
             -H "Content-Type: application/json" \
             -H "Accept: application/json" \
             -d "{\"signal\": \"$SIGNAL\"}")
@@ -81,7 +98,9 @@ jobs:
             echo "The server container is now restarting, pulling the latest GitHub code, and rebuilding."
           else
             echo "::error::Failed to send power signal to Pterodactyl. HTTP Code: $HTTP_STATUS"
-            echo "API Response Payload:"
+            echo "--- Response Headers ---"
+            cat headers.txt | grep -i -E "HTTP/|Location:|content-type:" || true
+            echo "--- Response Payload ---"
             cat response.json
             exit 1
           fi
