@@ -297,7 +297,13 @@ class InfrastructureExecutor {
 
     async _requestConfirmation(steps) {
         try {
-            const stepList = steps.map(s => `• \`${s.action}\``).join('\n');
+            const stepCounts = new Map();
+            for (const s of steps) {
+                stepCounts.set(s.action, (stepCounts.get(s.action) || 0) + 1);
+            }
+            const stepList = Array.from(stepCounts.entries())
+                .map(([action, count]) => `• \`${action}\`${count > 1 ? ` (x${count})` : ''}`)
+                .join('\n');
             const container = new ContainerBuilder()
                 .setAccentColor(0xff4400)
                 .addTextDisplayComponents(

@@ -208,8 +208,16 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
       return { finalContent: aiContent, history: loopHistory, report: lastReport, executed };
     }
 
-    // Update progress indicator
-    const actionLabel = regularCalls.map(c => c.action.replace(/_/g, ' ')).join(' + ');
+    // Update progress indicator (aggregate duplicate actions with a counter)
+    const actionCounts = new Map();
+    for (const c of regularCalls) {
+      const label = (c.action || '').replace(/_/g, ' ');
+      actionCounts.set(label, (actionCounts.get(label) || 0) + 1);
+    }
+    const actionLabel = Array.from(actionCounts.entries())
+      .map(([name, count]) => (count > 1 ? `${name} (x${count})` : name))
+      .join(' + ');
+
     await safeUpdateStatus(
       statusMsg,
       `${textPart ? textPart + '\n' : ''}-# <a:loading_tik:1519369614067499160> executing: ${actionLabel}...`
