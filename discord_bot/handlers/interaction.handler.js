@@ -205,33 +205,43 @@ module.exports = function (client, state) {
     // Giveaway entry button
     if (interaction.customId === 'giveaway_entry') {
       try {
-        const { loadGiveaways, saveGiveaways, gKey } = require('../managers/giveaway.manager');
-        const { buildActiveGiveawayContainer } = require('../actions/complete-actions');
+        const { loadGiveaways, saveGiveaways, buildActiveGiveawayPayload } = require('../managers/giveaway.manager');
         const guildId = interaction.guildId;
         const userId  = interaction.user.id;
-        // We need to find which giveaway this message belongs to
         const allGiveaways = await loadGiveaways();
         const key = Object.keys(allGiveaways).find(k => allGiveaways[k].messageId === interaction.message.id);
         if (!key || !allGiveaways[key] || allGiveaways[key].ended) {
           return interaction.reply({ content: '❌ هذه الهدية انتهت أو غير موجودة.', ephemeral: true });
         }
         const g = allGiveaways[key];
+        if (!Array.isArray(g.participants)) g.participants = [];
+
         const alreadyIn = g.participants.includes(userId);
+        const iconUrl = interaction.guild?.iconURL({ dynamic: true, size: 128 }) || undefined;
+
         if (alreadyIn) {
           g.participants = g.participants.filter(id => id !== userId);
           await saveGiveaways(allGiveaways);
-          return interaction.reply({ content: '🚪 **تم إلغاء مشاركتك** في الهدية.', ephemeral: true });
+          const payload = await buildActiveGiveawayPayload(g, iconUrl);
+          if (payload.isComponentsV2) {
+            await interaction.update({ components: [payload.container, ...payload.components], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+          } else {
+            await interaction.update({ embeds: [payload.embed], components: payload.components }).catch(() => {});
+          }
+          return interaction.followUp({ content: '🚪 **تم إلغاء مشاركتك** في الهدية.', ephemeral: true }).catch(() => {});
         } else {
           g.participants.push(userId);
           await saveGiveaways(allGiveaways);
-          // Re-render the container
-          const iconUrl = interaction.guild?.iconURL({ dynamic: true, size: 128 }) || undefined;
-          const updatedContainer = await buildActiveGiveawayContainer(g, iconUrl);
-          await interaction.update({ components: [updatedContainer, ...interaction.message.components.slice(1)] }).catch(() => {});
-          return interaction.followUp({ content: `🎉 **تمت مشاركتك** في الهدية! الجائزة: **${g.prize}** — المشاركون: **${g.participants.length}**`, ephemeral: true }).catch(() => {});
+          const payload = await buildActiveGiveawayPayload(g, iconUrl);
+          if (payload.isComponentsV2) {
+            await interaction.update({ components: [payload.container, ...payload.components], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
+          } else {
+            await interaction.update({ embeds: [payload.embed], components: payload.components }).catch(() => {});
+          }
+          return interaction.followUp({ content: `🎉 **تمت مشاركتك بنجاح!** الجائزة: **${g.prize}** — المشاركون: **${g.participants.length}**`, ephemeral: true }).catch(() => {});
         }
       } catch (e) {
-        console.error('[Giveaway Entry Button Error]', e.message);
+        console.error('[Giveaway Entry Button Error]', e);
         await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
       }
       return;

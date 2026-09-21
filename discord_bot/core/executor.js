@@ -6,14 +6,24 @@ const STEP_EMOJIS = {
   moderation: '🛡️', level: '📊', utility: '🔧', ai: '🤖',
   welcome: '🎉', emoji: '😀', poll: '📋', owner: '👑',
   timed: '⏰', deployment: '📦', warn: '⚠️',
+  islamic: '🕌', suggestions: '💡', streak: '🔥', color: '🎨',
+  applications: '📝', tempvoice: '🔊', commands: '⌨️', botprofile: '🤖',
 };
 
 function getStepType(action) {
   const a = action.toLowerCase();
+  if (/prayer|adan|adkar|quran|islamic/.test(a)) return 'islamic';
+  if (/suggest/.test(a)) return 'suggestions';
+  if (/streak/.test(a)) return 'streak';
+  if (/color_role|color_palette|color/.test(a)) return 'color';
+  if (/application|submission/.test(a)) return 'applications';
+  if (/temp_voice|tempvoice/.test(a)) return 'tempvoice';
+  if (/command/.test(a)) return 'commands';
+  if (/bot_profile|botprofile/.test(a)) return 'botprofile';
   if (/role/.test(a)) return 'role';
   if (/channel|category|stage/.test(a)) return 'channel';
   if (/kick|ban|mute|timeout|unban|untimeout|disconnect|deafen/.test(a)) return 'moderation';
-  if (/member|user|nickname|avatar|boost/.test(a)) return 'member';
+  if (/member|user|nickname|avatar|boost|search_member/.test(a)) return 'member';
   if (/server|guild|edit_server|boost|prune/.test(a)) return 'server';
   if (/message|send|edit|pin|unpin|embed|announce|webhook|invite/.test(a)) return 'message';
   if (/play|music|skip|stop|pause|resume|volume|queue|loop|shuffle/.test(a)) return 'music';
@@ -229,6 +239,76 @@ const ACTION_ALIASES = {
   hoist_role: 'hoist_role',
   unhoist_role: 'unhoist_role',
   edit_nickname: 'edit_nickname',
+
+  // الأعضاء والبحث
+  get_member_info: 'get_member_info',
+  search_members: 'search_members',
+  find_member: 'search_members',
+
+  // النظام الإسلامي
+  show_prayer_times: 'show_prayer_times',
+  prayer_times: 'show_prayer_times',
+  adan_timings: 'show_prayer_times',
+  send_adkar: 'send_adkar',
+  send_ayah: 'send_ayah',
+  play_quran: 'play_quran',
+  get_islamic_config: 'get_islamic_config',
+  save_islamic_config: 'save_islamic_config',
+  set_adan: 'set_adan',
+
+  // الاقتراحات
+  list_suggestions: 'list_suggestions',
+  accept_suggestion: 'accept_suggestion',
+  reject_suggestion: 'reject_suggestion',
+  implement_suggestion: 'implement_suggestion',
+  get_suggestions_config: 'get_suggestions_config',
+  save_suggestions_config: 'save_suggestions_config',
+  set_suggestion_channel: 'set_suggestion_channel',
+
+  // الستريك والنقاط
+  show_streak_leaderboard: 'show_streak_leaderboard',
+  streak_leaderboard: 'show_streak_leaderboard',
+  get_user_streak: 'get_user_streak',
+  give_streak_points: 'give_streak_points',
+  reset_user_streak: 'reset_user_streak',
+  get_streak_config: 'get_streak_config',
+  save_streak_config: 'save_streak_config',
+
+  // رتب الألوان
+  send_color_palette: 'send_color_palette',
+  color_palette: 'send_color_palette',
+  assign_color_role: 'assign_color_role',
+  get_color_roles_config: 'get_color_roles_config',
+  save_color_roles_config: 'save_color_roles_config',
+
+  // التقديمات
+  send_application_panel: 'send_application_panel',
+  list_applications: 'list_applications',
+  accept_application: 'accept_application',
+  reject_application: 'reject_application',
+  get_applications_config: 'get_applications_config',
+  save_applications_config: 'save_applications_config',
+
+  // الرومات المؤقتة
+  setup_temp_voice: 'setup_temp_voice',
+  lock_temp_voice: 'lock_temp_voice',
+  unlock_temp_voice: 'unlock_temp_voice',
+  set_temp_voice_limit: 'set_temp_voice_limit',
+  get_temp_voice_config: 'get_temp_voice_config',
+  save_temp_voice_config: 'save_temp_voice_config',
+
+  // إدارة الأوامر
+  toggle_command: 'toggle_command',
+  set_command_cooldown: 'set_command_cooldown',
+  add_command_alias: 'add_command_alias',
+  get_commands_config: 'get_commands_config',
+  save_commands_config: 'save_commands_config',
+
+  // بروفايل البوت
+  set_bot_guild_nickname: 'set_bot_guild_nickname',
+  set_bot_guild_bio: 'set_bot_guild_bio',
+  get_bot_profile: 'get_bot_profile',
+  save_bot_profile: 'save_bot_profile',
 };
 
 class InfrastructureExecutor {

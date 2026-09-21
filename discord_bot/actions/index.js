@@ -25,6 +25,14 @@ const protectionActions  = require('./protection.actions');
 const configLevelActions = require('./config-level.actions');
 const configAutoroleActions = require('./config-autorole.actions');
 const configCustomactionActions = require('./config-customaction.actions');
+const islamicActions = require('./islamic.actions');
+const suggestionsActions = require('./suggestions.actions');
+const streakActions = require('./streak.actions');
+const colorrolesActions = require('./colorroles.actions');
+const applicationsActions = require('./applications.actions');
+const tempvoiceActions = require('./tempvoice.actions');
+const commandsActions = require('./commands.actions');
+const botprofileActions = require('./botprofile.actions');
 
 function buildActions() {
     const actions = {
@@ -51,19 +59,34 @@ function buildActions() {
         ...configLevelActions,
         ...configAutoroleActions,
         ...configCustomactionActions,
+        ...islamicActions,
+        ...suggestionsActions,
+        ...streakActions,
+        ...colorrolesActions,
+        ...applicationsActions,
+        ...tempvoiceActions,
+        ...commandsActions,
+        ...botprofileActions,
     };
 
     // Parity aliases
     actions.get_channels = actions.list_channels;
     actions.get_roles = actions.list_roles;
     actions.get_emojis = actions.list_emojis;
+    actions.get_member_info = actions.user_info;
+    actions.member_info = actions.user_info;
+    actions.find_member = actions.user_info;
+    actions.prayer_times = actions.show_prayer_times;
+    actions.adan_timings = actions.show_prayer_times;
+    actions.streak_leaderboard = actions.show_streak_leaderboard;
+    actions.color_palette = actions.send_color_palette;
     actions.get_guilds = async (msg) => {
         return `🏢 السيرفر الحالي: **${msg.guild.name}** (\`${msg.guild.id}\`)`;
     };
     actions.get_members = async (msg) => {
         const fetched = await msg.guild.members.fetch({ limit: 50 }).catch(() => null);
         if (!fetched) return "لا يمكن جلب قائمة الأعضاء حالياً.";
-        return fetched.map(m => `👤 **${m.user.username}** — \`${m.id}\``).join('\n');
+        return fetched.map(m => `👤 **${m.user.username}** (${m.displayName}) — \`${m.id}\``).join('\n');
     };
     actions.get_me = async (msg) => {
         return `👤 مستخدم الديسكورد الحالي: <@${msg.author.id}> (\`${msg.author.id}\`)`;

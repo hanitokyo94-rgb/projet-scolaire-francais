@@ -130,23 +130,58 @@ const ch = (g, id, typeFilter = null) => findChannel(g, id, typeFilter);
 const ro = (g, id) => g?.roles?.cache?.find(r => r.id === id || r.name === id);
 const mem = async (g, id) => {
     if (!id || !g) return null;
-    const cleanId = String(id).replace(/[<@!>\s]/g, '');
-    try {
-        const byId = await g.members.fetch(cleanId);
-        if (byId) return byId;
-    } catch {}
+    const raw = String(id).trim().replace(/^["'`]|["'`]$/g, '').trim();
+    const cleanId = raw.replace(/[<@!>\s]/g, '');
 
-    const searchStr = String(id).replace(/^@/, '').toLowerCase();
+    // 1. Direct ID fetch if it's a snowflake
+    if (/^\d{17,20}$/.test(cleanId)) {
+        try {
+            const byId = await g.members.fetch(cleanId);
+            if (byId) return byId;
+        } catch {}
+    }
+
+    // 2. Search in current memory cache
+    const searchStr = raw.replace(/^@/, '').toLowerCase().trim();
+    const normSearch = normalizeName(searchStr);
+
     let found = g.members.cache.find(m => 
+        m.user.id === cleanId ||
         m.user.username.toLowerCase() === searchStr ||
         m.user.tag?.toLowerCase() === searchStr ||
-        m.displayName?.toLowerCase() === searchStr
+        m.displayName?.toLowerCase() === searchStr ||
+        m.user.globalName?.toLowerCase() === searchStr
     );
     if (found) return found;
 
+    if (normSearch) {
+        found = g.members.cache.find(m =>
+            normalizeName(m.displayName) === normSearch ||
+            normalizeName(m.user.username) === normSearch ||
+            normalizeName(m.user.globalName) === normSearch
+        );
+        if (found) return found;
+    }
+
+    // 3. Query Discord API for matching members
     try {
-        const fetched = await g.members.fetch({ query: id, limit: 1 });
-        if (fetched && fetched.first()) return fetched.first();
+        const fetched = await g.members.fetch({ query: searchStr || raw, limit: 10 });
+        if (fetched && fetched.size > 0) {
+            const exact = fetched.find(m => 
+                m.user.username.toLowerCase() === searchStr ||
+                m.displayName?.toLowerCase() === searchStr ||
+                m.user.globalName?.toLowerCase() === searchStr
+            );
+            if (exact) return exact;
+            if (normSearch) {
+                const normMatch = fetched.find(m =>
+                    normalizeName(m.displayName) === normSearch ||
+                    normalizeName(m.user.username) === normSearch
+                );
+                if (normMatch) return normMatch;
+            }
+            return fetched.first();
+        }
     } catch {}
 
     return null;

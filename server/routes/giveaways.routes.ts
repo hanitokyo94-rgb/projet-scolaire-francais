@@ -18,6 +18,8 @@ import {
   fetchMessage,
   sendDm,
   fetchGuild,
+  fetchGuildMember,
+  fetchGuildInvites,
 } from "../lib/discord-rest.js";
 
 const SETTINGS_NS = "giveaways_settings";
@@ -117,9 +119,119 @@ function applyTreePlaceholders(node: unknown, vars: Record<string, string>): unk
   return node;
 }
 
+function formatRequirementsMarkdown(reqs?: {
+  minInvites?: number;
+  minAccountAgeDays?: number;
+  minServerDays?: number;
+  requiredRoleId?: string | null;
+}) {
+  if (!reqs) return "";
+  const lines: string[] = [];
+  if (reqs.minInvites && reqs.minInvites > 0) {
+    lines.push(`• ✉️ **الدعوات المطلوبة:** ${reqs.minInvites} دعوة أو أكثر`);
+  }
+  if (reqs.minAccountAgeDays && reqs.minAccountAgeDays > 0) {
+    lines.push(`• ⏳ **عمر الحساب:** ${reqs.minAccountAgeDays} يوم على الأقل`);
+  }
+  if (reqs.minServerDays && reqs.minServerDays > 0) {
+    lines.push(`• 🛡️ **التواجد في السيرفر:** ${reqs.minServerDays} يوم على الأقل`);
+  }
+  if (reqs.requiredRoleId) {
+    lines.push(`• 🎖️ **الرتبة المطلوبة:** <@&${reqs.requiredRoleId}>`);
+  }
+  if (lines.length === 0) return "";
+  return `\n\n📋 **شروط المشاركة في السحب:**\n${lines.join("\n")}`;
+}
+
+async function verifyCandidateEligibility(
+  guildId: string,
+  userId: string,
+  requirements?: {
+    minInvites?: number;
+    minAccountAgeDays?: number;
+    minServerDays?: number;
+    requiredRoleId?: string | null;
+  },
+): Promise<{ eligible: boolean; reason?: string }> {
+  if (!requirements) return { eligible: true };
+
+  // 1. Account age check via snowflake
+  if (requirements.minAccountAgeDays && requirements.minAccountAgeDays > 0) {
+    try {
+      const snowflake = BigInt(userId);
+      const createdTs = Number((snowflake >> 22n) + 1420070400000n);
+      const ageDays = (Date.now() - createdTs) / (1000 * 60 * 60 * 24);
+      if (ageDays < requirements.minAccountAgeDays) {
+        return {
+          eligible: false,
+          reason: `عمر الحساب بالديسكورد (${Math.floor(ageDays)} يوم) أقل من المطلوب (${requirements.minAccountAgeDays} يوم)`,
+        };
+      }
+    } catch {}
+  }
+
+  // 2. Member join duration and role
+  let member: any = null;
+  try {
+    member = await fetchGuildMember(guildId, userId);
+  } catch {
+    return { eligible: false, reason: "العضو لم يعد موجوداً في السيرفر" };
+  }
+
+  if (requirements.minServerDays && requirements.minServerDays > 0) {
+    const joinedTs = member.joined_at ? new Date(member.joined_at).getTime() : Date.now();
+    const serverDays = (Date.now() - joinedTs) / (1000 * 60 * 60 * 24);
+    if (serverDays < requirements.minServerDays) {
+      return {
+        eligible: false,
+        reason: `مدة التواجد بالسيرفر (${Math.floor(serverDays)} يوم) أقل من المطلوب (${requirements.minServerDays} يوم)`,
+      };
+    }
+  }
+
+  if (requirements.requiredRoleId) {
+    const roles: string[] = Array.isArray(member.roles) ? member.roles : [];
+    if (!roles.includes(requirements.requiredRoleId)) {
+      return {
+        eligible: false,
+        reason: `لا يمتلك الرتبة المطلوبة <@&${requirements.requiredRoleId}>`,
+      };
+    }
+  }
+
+  // 3. Invites check
+  if (requirements.minInvites && requirements.minInvites > 0) {
+    let userInvites = 0;
+    try {
+      const invites = await fetchGuildInvites(guildId);
+      if (Array.isArray(invites)) {
+        userInvites = invites
+          .filter((inv) => inv.inviter?.id === userId)
+          .reduce((acc, cur) => acc + (cur.uses || 0), 0);
+      }
+    } catch {}
+
+    if (userInvites < requirements.minInvites) {
+      return {
+        eligible: false,
+        reason: `عدد الدعوات (${userInvites}) أقل من المطلوب (${requirements.minInvites} دعوة)`,
+      };
+    }
+  }
+
+  return { eligible: true };
+}
+
 function buildGiveawayMessage(
   settings: GiveawaySettings,
-  g: { prize: string; winnersCount: number; endsAt: string; hostTag?: string },
+  g: {
+    prize: string;
+    winnersCount: number;
+    endsAt: string;
+    hostTag?: string;
+    requirements?: any;
+    entryMode?: "reaction" | "button";
+  },
   guildName = "",
 ) {
   const tpl = settings.messageTemplate;
@@ -145,12 +257,17 @@ function buildGiveawayMessage(
     host,
   });
 
-  const renderedDesc = renderGiveawayTemplate(tpl.description, {
+  let renderedDesc = renderGiveawayTemplate(tpl.description, {
     prize: g.prize,
     winners: g.winnersCount,
     endsAt: endsAtDiscord,
     host,
   });
+
+  const reqsText = formatRequirementsMarkdown(g.requirements);
+  if (reqsText) {
+    renderedDesc += reqsText;
+  }
 
   const renderedFooter = renderGiveawayTemplate(tpl.footerText, {
     prize: g.prize,
@@ -161,6 +278,25 @@ function buildGiveawayMessage(
 
   const color = hexColor(tpl.color || settings.colors.active);
   const ping = settings.features.pingEveryone ? "@everyone\n" : "";
+
+  // Entry button components (only if entryMode === "button")
+  const buttonComponents =
+    g.entryMode === "button"
+      ? [
+          {
+            type: 1,
+            components: [
+              {
+                type: 2,
+                custom_id: "giveaway_entry",
+                style: 1,
+                label: "شارك (0)",
+                emoji: { name: settings.defaults.emoji || "🎉" },
+              },
+            ],
+          },
+        ]
+      : [];
 
   // Real Components V2 message when the dashboard authored a tree.
   if (tpl.mode === "v2" && tpl.componentsV2?.components?.length) {
@@ -175,7 +311,7 @@ function buildGiveawayMessage(
       }
       return {
         flags: 1 << 15,
-        components: [container],
+        components: [container, ...buttonComponents],
       };
     }
   }
@@ -189,8 +325,9 @@ function buildGiveawayMessage(
             winners: g.winnersCount,
             endsAt: endsAtDiscord,
             host,
-          })}`
+          })}${reqsText}`
         : `${ping}🎉 **${renderedTitle}**\n\n${renderedDesc}\n\n*${renderedFooter}*`,
+      components: buttonComponents.length ? buttonComponents : undefined,
     };
   }
 
@@ -198,6 +335,7 @@ function buildGiveawayMessage(
     return {
       content: `${ping}🎉 **${renderedTitle}**\n${renderedDesc}`,
       embeds: tpl.imageUrl ? [{ image: { url: tpl.imageUrl } }] : [],
+      components: buttonComponents.length ? buttonComponents : undefined,
     };
   }
 
@@ -217,6 +355,7 @@ function buildGiveawayMessage(
   return {
     content: ping ? ping.trim() : undefined,
     embeds: [embed],
+    components: buttonComponents.length ? buttonComponents : undefined,
   };
 }
 
@@ -297,7 +436,11 @@ export function registerGiveawaysRoutes(app: Express): void {
           endedAt: v.endedAt,
           hostId: v.hostId || v.hostedBy,
           hostTag: v.hostTag,
-          requiredRoleId: v.requiredRoleId || null,
+          requiredRoleId: v.requiredRoleId || v.requirements?.requiredRoleId || null,
+          entryMode: v.entryMode || "reaction",
+          requirements: v.requirements,
+          autoRerollIneligible: v.autoRerollIneligible !== undefined ? v.autoRerollIneligible : true,
+          disqualified: v.disqualified || [],
           status,
           ...(status === "ended" ? { winners: v.winners || [] } : {}),
           participantsCount:
@@ -369,6 +512,9 @@ export function registerGiveawaysRoutes(app: Express): void {
           durationMinutes = 60,
           winnersCount = 1,
           requiredRoleId,
+          entryMode = "reaction",
+          requirements,
+          autoRerollIneligible = true,
         } = req.body;
 
         if (!guildId || !channelId || !prize) {
@@ -393,6 +539,15 @@ export function registerGiveawaysRoutes(app: Express): void {
         const hostTag = user?.username || user?.tag || "Dashboard";
         const hostId = user?.discordId || user?.id;
 
+        // Entry mode is strictly "reaction" or "button", default "reaction"
+        const resolvedEntryMode: "reaction" | "button" = entryMode === "button" ? "button" : "reaction";
+
+        // Merge requirements
+        const mergedReqs: any = { ...(requirements || {}) };
+        if (requiredRoleId && !mergedReqs.requiredRoleId) {
+          mergedReqs.requiredRoleId = requiredRoleId;
+        }
+
         const payload = buildGiveawayMessage(
           settings,
           {
@@ -400,6 +555,8 @@ export function registerGiveawaysRoutes(app: Express): void {
             winnersCount: winners,
             endsAt,
             hostTag,
+            requirements: Object.keys(mergedReqs).length > 0 ? mergedReqs : undefined,
+            entryMode: resolvedEntryMode,
           },
           guildName,
         );
@@ -410,12 +567,14 @@ export function registerGiveawaysRoutes(app: Express): void {
           throw new Error("Failed to post giveaway message to Discord channel");
         }
 
-        // Add reaction emoji
-        const emoji = settings.defaults.emoji || "🎉";
-        try {
-          await addReaction(channelId, discordMsg.id, emoji);
-        } catch (e: any) {
-          console.warn("[Giveaway] Failed to add reaction:", e.message);
+        // Add reaction emoji ONLY if entryMode is 'reaction' (never if 'button')
+        if (resolvedEntryMode === "reaction") {
+          const emoji = settings.defaults.emoji || "🎉";
+          try {
+            await addReaction(channelId, discordMsg.id, emoji);
+          } catch (e: any) {
+            console.warn("[Giveaway] Failed to add reaction:", e.message);
+          }
         }
 
         const key = gKey(guildId, discordMsg.id);
@@ -432,7 +591,10 @@ export function registerGiveawaysRoutes(app: Express): void {
           createdAt: new Date().toISOString(),
           hostId,
           hostTag,
-          requiredRoleId: requiredRoleId || null,
+          requiredRoleId: mergedReqs.requiredRoleId || null,
+          entryMode: resolvedEntryMode,
+          requirements: Object.keys(mergedReqs).length > 0 ? mergedReqs : undefined,
+          autoRerollIneligible: Boolean(autoRerollIneligible),
           status: "active",
         };
 
@@ -477,38 +639,82 @@ export function registerGiveawaysRoutes(app: Express): void {
 
         const emoji = settings.defaults.emoji || "🎉";
         let entries: Array<{ id: string; username: string; avatar?: string }> = [];
+        const seenIds = new Set<string>();
 
+        // Collect candidates from button participants
+        if (Array.isArray(g.participants)) {
+          for (const uid of g.participants) {
+            if (uid && !seenIds.has(uid)) {
+              seenIds.add(uid);
+              entries.push({ id: uid, username: `<@${uid}>` });
+            }
+          }
+        }
+
+        // Collect candidates from reactions
         try {
           const rawUsers = await fetchReactionUsers(g.channelId, messageId, emoji, 100);
-          entries = rawUsers
-            .filter((u) => !u.bot)
-            .map((u) => ({
-              id: u.id,
-              username: u.username,
-              avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png` : undefined,
-            }));
+          for (const u of rawUsers) {
+            if (!u.bot && !seenIds.has(u.id)) {
+              seenIds.add(u.id);
+              entries.push({
+                id: u.id,
+                username: u.username,
+                avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png` : undefined,
+              });
+            }
+          }
         } catch (e: any) {
           console.warn("[Giveaway] Failed to fetch reaction users:", e.message);
         }
 
         const targetWinnersCount = Math.min(g.winnersCount || g.winners || 1, entries.length);
-        const winners: Array<{ id: string; username: string; avatar?: string }> = [];
+        const reqs = g.requirements || (g.requiredRoleId ? { requiredRoleId: g.requiredRoleId } : undefined);
+        const autoReroll = g.autoRerollIneligible !== undefined
+          ? g.autoRerollIneligible
+          : (settings.features?.autoRerollIneligible ?? true);
 
-        const pool = [...entries];
-        for (let i = 0; i < targetWinnersCount; i++) {
-          if (pool.length === 0) break;
-          const idx = Math.floor(Math.random() * pool.length);
-          winners.push(pool.splice(idx, 1)[0]);
+        const pool = [...entries].sort(() => Math.random() - 0.5);
+        const winners: Array<{ id: string; username: string; avatar?: string }> = [];
+        const disqualified: Array<{ id: string; username: string; reason: string }> = [];
+
+        while (pool.length > 0 && winners.length < targetWinnersCount) {
+          const candidate = pool.shift()!;
+          const check = await verifyCandidateEligibility(guildId, candidate.id, reqs);
+          if (check.eligible) {
+            winners.push(candidate);
+          } else {
+            disqualified.push({
+              id: candidate.id,
+              username: candidate.username,
+              reason: check.reason || "عدم استيفاء الشروط",
+            });
+            // Admin chose not to auto reroll: do NOT pick an alternative replacement automatically
+            if (!autoReroll) {
+              break;
+            }
+          }
         }
 
         const winnerMentions = winners.length > 0
           ? winners.map((w) => `<@${w.id}>`).join(", ")
-          : "لا يوجد فائزون";
+          : "لا يوجد فائزون مؤهلون";
+
+        // Build ended description with disqualified notes
+        let endedDesc = `🎁 **الجائزة:** ${g.prize}\n👥 **الفائزون:** ${winnerMentions}\n📊 **عدد المشاركين:** ${entries.length}`;
+        if (disqualified.length > 0) {
+          const disqSummary = disqualified.map((d) => `• ${d.username}: ${d.reason}`).join("\n");
+          if (autoReroll) {
+            endedDesc += `\n\n⚠️ **أعضاء تم استبعادهم لعدم استيفاء الشروط (تم اختيار بديل تلقائياً):**\n${disqSummary}`;
+          } else {
+            endedDesc += `\n\n⚠️ **تم استبعاد عضو لعدم استيفاء الشروط:**\n${disqSummary}\n-# 💡 يمكن للإدارة إعادة السحب لاختيار فائز جديد.`;
+          }
+        }
 
         // Edit original message to ended state
         const endedEmbed = {
           title: `🎊 انتهى السحب على: ${g.prize}!`,
-          description: `🎁 **الجائزة:** ${g.prize}\n👥 **الفائزون:** ${winnerMentions}\n📊 **عدد المشاركين:** ${entries.length}`,
+          description: endedDesc,
           color: hexColor(settings.colors.ended, 0x71717a),
           timestamp: new Date().toISOString(),
           footer: { text: "انتهى السحب • دوركس بوت" },
@@ -518,6 +724,7 @@ export function registerGiveawaysRoutes(app: Express): void {
           await editMessage(g.channelId, messageId, {
             content: `🎊 **انتهى السحب!** 🎊\n**الجائزة:** ${g.prize}\n**الفائزون:** ${winnerMentions}`,
             embeds: [endedEmbed],
+            components: [],
           });
         } catch (e: any) {
           console.warn("[Giveaway] Failed to edit giveaway message:", e.message);
@@ -530,10 +737,15 @@ export function registerGiveawaysRoutes(app: Express): void {
               g.channelId,
               `🎉 **ألف مبروك للفائزين!** ${winnerMentions} فزتم بـ **${g.prize}**! 🎁`,
             );
+          } else if (disqualified.length > 0 && !autoReroll) {
+            await sendMessage(
+              g.channelId,
+              `⚠️ **انتهى السحب دون فائز مؤهل:** تم استبعاد المتسابق لعدم استيفاء الشروط. يمكن للإدارة إعادة السحب بالزر أدناه أو طلب ذلك من دروكس.`,
+            );
           } else {
             await sendMessage(
               g.channelId,
-              `😔 **للأسف لم يشارك أحد في السحب على ${g.prize}**`,
+              `😔 **للأسف لم يشارك أحد مؤهل في السحب على ${g.prize}**`,
             );
           }
         } catch (e: any) {
@@ -568,8 +780,7 @@ export function registerGiveawaysRoutes(app: Express): void {
           }
         }
 
-        // Remove every matching record from the active document (handles both
-        // dashboard keys and the bot's timestamp keys)
+        // Remove every matching record from the active document
         const allActive = await loadActiveGiveaways();
         for (const k of activeKeys) {
           delete allActive[k];
@@ -578,10 +789,25 @@ export function registerGiveawaysRoutes(app: Express): void {
 
         // Move to ended document
         const endedRecord: GiveawayRecord = {
+          id: g.messageId || g.id || messageId,
+          guildId: g.guildId || guildId,
+          channelId: g.channelId,
+          messageId: g.messageId || messageId,
+          prize: g.prize || "جائزة",
+          winnersCount: g.winnersCount || g.winners || 1,
+          endsAt: g.endsAt || new Date().toISOString(),
+          createdAt: g.createdAt || new Date().toISOString(),
+          hostId: g.hostId || g.hostedBy,
+          hostTag: g.hostTag,
+          requiredRoleId: g.requiredRoleId || null,
+          entryMode: g.entryMode || "reaction",
+          requirements: g.requirements,
+          autoRerollIneligible: g.autoRerollIneligible !== undefined ? g.autoRerollIneligible : true,
           ...g,
           status: "ended",
           endedAt: new Date().toISOString(),
           winners,
+          disqualified,
           participantsCount: entries.length,
         };
 
@@ -590,8 +816,8 @@ export function registerGiveawaysRoutes(app: Express): void {
         allEnded[key] = endedRecord;
         await saveEndedGiveaways(allEnded);
 
-        await auditGuildAction(req, guildId, `Ended giveaway early: ${g.prize}`, endedRecord);
-        res.json({ success: true, record: endedRecord, winners });
+        await auditGuildAction(req, guildId, `Ended giveaway: ${g.prize}`, endedRecord);
+        res.json({ success: true, record: endedRecord, winners, disqualified });
       } catch (error: any) {
         console.error("[Giveaways] end error:", error);
         res.status(500).json({ error: error.message });
@@ -607,7 +833,7 @@ export function registerGiveawaysRoutes(app: Express): void {
     requireDashboardPermission("manage_giveaways"),
     async (req: Request, res: Response) => {
       try {
-        const { guildId, messageId } = req.body;
+        const { guildId, messageId, autoRerollIneligible } = req.body;
         if (!guildId || !messageId) {
           return res.status(400).json({ error: "Missing guildId or messageId" });
         }
@@ -624,20 +850,70 @@ export function registerGiveawaysRoutes(app: Express): void {
         );
 
         const emoji = settings.defaults.emoji || "🎉";
-        const rawUsers = await fetchReactionUsers(g.channelId, messageId, emoji, 100);
-        const entries = rawUsers
-          .filter((u) => !u.bot)
-          .map((u) => ({
-            id: u.id,
-            username: u.username,
-            avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png` : undefined,
-          }));
+        let entries: Array<{ id: string; username: string; avatar?: string }> = [];
+        const seenIds = new Set<string>();
 
-        if (!entries.length) {
-          return res.status(400).json({ error: "لا يوجد متسابقون لإعادة السحب" });
+        if (Array.isArray(g.participants)) {
+          for (const uid of g.participants) {
+            if (uid && !seenIds.has(uid)) {
+              seenIds.add(uid);
+              entries.push({ id: uid, username: `<@${uid}>` });
+            }
+          }
         }
 
-        const newWinner = entries[Math.floor(Math.random() * entries.length)];
+        try {
+          const rawUsers = await fetchReactionUsers(g.channelId, messageId, emoji, 100);
+          for (const u of rawUsers) {
+            if (!u.bot && !seenIds.has(u.id)) {
+              seenIds.add(u.id);
+              entries.push({
+                id: u.id,
+                username: u.username,
+                avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png` : undefined,
+              });
+            }
+          }
+        } catch {}
+
+        // Exclude already won members
+        const prevWinnerIds = (g.winners || []).map((w: any) => w.id);
+        const eligiblePool = entries.filter((e) => !prevWinnerIds.includes(e.id)).sort(() => Math.random() - 0.5);
+
+        if (!eligiblePool.length) {
+          return res.status(400).json({ error: "لا يوجد متسابقون إضافيون لإعادة السحب" });
+        }
+
+        const reqs = g.requirements || (g.requiredRoleId ? { requiredRoleId: g.requiredRoleId } : undefined);
+        const autoReroll = autoRerollIneligible !== undefined
+          ? Boolean(autoRerollIneligible)
+          : (g.autoRerollIneligible !== undefined ? g.autoRerollIneligible : true);
+
+        let newWinner: { id: string; username: string; avatar?: string } | null = null;
+        let lastDisqualified: any = null;
+
+        while (eligiblePool.length > 0) {
+          const candidate = eligiblePool.shift()!;
+          const check = await verifyCandidateEligibility(guildId, candidate.id, reqs);
+          if (check.eligible) {
+            newWinner = candidate;
+            break;
+          } else {
+            lastDisqualified = { ...candidate, reason: check.reason };
+            if (!autoReroll) {
+              break;
+            }
+          }
+        }
+
+        if (!newWinner) {
+          if (lastDisqualified) {
+            return res.status(400).json({
+              error: `تعذر اختيار فائز: لم يستوفِ المتسابق الشروط (${lastDisqualified.reason})`,
+            });
+          }
+          return res.status(400).json({ error: "لا يوجد متسابقون مؤهلون للشروط" });
+        }
 
         // Post announcement
         try {
@@ -649,7 +925,7 @@ export function registerGiveawaysRoutes(app: Express): void {
           console.warn("[Giveaway] Failed to send reroll message:", e.message);
         }
 
-        // Update the stored record's winners when it lives in the ended doc
+        // Update stored record in ended doc
         const { endedKeys } = await resolveGiveawayKeys(guildId, messageId);
         if (endedKeys.length > 0) {
           const allEnded = await loadEndedGiveaways();

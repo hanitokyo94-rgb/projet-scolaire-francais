@@ -33,3 +33,6 @@ logs/
 # Stale pnpm artifacts (project is npm-based; CI uses npm ci)
 pnpm-lock.yaml
 pnpm-workspace.yaml
+
+# Legacy JSON stores migrated to PostgreSQL & Redis
+data/premium-gates.json

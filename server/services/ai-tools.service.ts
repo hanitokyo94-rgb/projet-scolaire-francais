@@ -122,6 +122,51 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
     return { success: true, data: members.map((m: any) => ({ id: m.user.id, name: m.user.username, roles: m.roles })) };
   },
 
+  search_members: async (_d: string, guildId: string, data: any) => {
+    try {
+      const q = typeof data === "string" ? data : data?.query || data?.name || data?.userId || "";
+      const limit = typeof data === "object" && data?.limit ? Math.min(Number(data.limit) || 10, 50) : 10;
+      const cleanQ = String(q).trim().replace(/^<@!?(\d+)>$/, "$1");
+
+      if (/^\d{17,20}$/.test(cleanQ)) {
+        const res = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/members/${cleanQ}`, {
+          headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` },
+        });
+        if (res.ok) {
+          const m = await res.json();
+          return {
+            success: true,
+            data: [{
+              id: m.user.id,
+              username: m.user.username,
+              global_name: m.user.global_name,
+              nick: m.nick || null,
+              roles: m.roles,
+            }],
+          };
+        }
+      }
+
+      const res = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/members/search?query=${encodeURIComponent(cleanQ)}&limit=${limit}`, {
+        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` },
+      });
+      if (!res.ok) return { success: false, error: "Failed to search members" };
+      const members = await res.json();
+      return {
+        success: true,
+        data: members.map((m: any) => ({
+          id: m.user.id,
+          username: m.user.username,
+          global_name: m.user.global_name,
+          nick: m.nick || null,
+          roles: m.roles,
+        })),
+      };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+
   // ── Read ──
   get_settings: async (_d: string, g: string) => ({ success: true, data: await repos.guildSettingsRepo.getByGuildId(g) }),
   get_welcome: async (_d: string, g: string) => ({ success: true, data: await repos.welcomeRepo.getByGuildId(g) }),
@@ -559,6 +604,118 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
       const botProcess = (global as any).botProcess;
       if (botProcess) botProcess.send({ type: "ISLAMIC_UPDATE", guildId: g });
       return { success: true, data: config };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  /* ── 🎁 سحوبات الجيفاوي المتقدمة (Giveaways V2) ─────────────── */
+  get_giveaways_config: async (_d: string, g: string) => {
+    try {
+      const stored = await repos.jsonDocumentRepo.getOrDefault("giveaways_settings", g, {});
+      return {
+        success: true,
+        data: {
+          entryMode: "reaction",
+          defaultDuration: "24h",
+          defaultWinners: 1,
+          autoReroll: false,
+          embedColor: "#5865F2",
+          ...((typeof stored === "object" && stored) ? stored : {}),
+        },
+      };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_giveaways_config: async (_d: string, g: string, data: any) => {
+    try {
+      const existing = await repos.jsonDocumentRepo.getOrDefault<Record<string, any>>("giveaways_settings", g, {});
+      const merged = { ...(existing || {}), ...(data || {}) };
+      await repos.jsonDocumentRepo.save("giveaways_settings", g, merged);
+      const botProcess = (global as any).botProcess;
+      if (botProcess) botProcess.send({ type: "GIVEAWAYS_SETTINGS_UPDATE", guildId: g, config: merged });
+      return { success: true, data: merged };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  /* ── 📝 مراجعة التقديمات (Applications Submissions) ─────────── */
+  get_application_submissions: async (_d: string, g: string) => {
+    try {
+      const data = await repos.jsonDocumentRepo.getOrDefault("application_submissions", g, {});
+      return { success: true, data };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  review_application: async (_d: string, g: string, data: any) => {
+    try {
+      const id = data?.id || data?.submissionId;
+      const status = data?.status;
+      const reason = data?.reason || "";
+      if (!id || !status) return { success: false, error: "data = { id, status: 'approved'|'rejected', reason? } مطلوب" };
+      const subs = await repos.jsonDocumentRepo.getOrDefault<Record<string, any>>("application_submissions", g, {});
+      const sub = subs[id] || Object.values(subs).find((s: any) => s.id === id);
+      if (!sub) return { success: false, error: `طلب التقديم ${id} غير موجود` };
+      sub.status = status;
+      sub.reviewedAt = new Date().toISOString();
+      sub.reviewReason = reason;
+      subs[sub.id || id] = sub;
+      await repos.jsonDocumentRepo.save("application_submissions", g, subs);
+      return { success: true, data: sub };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  /* ── 🕌 مواقيت الصلاة (Prayer Times) ───────────────────────── */
+  get_prayer_times: async (_d: string, _g: string, data: any) => {
+    try {
+      const city = data?.city || "Cairo";
+      const country = data?.country || "Egypt";
+      const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=5`);
+      if (!res.ok) return { success: false, error: "فشل جلب مواقيت الصلاة من المصدر" };
+      const json = await res.json();
+      return { success: true, data: { city, country, timings: json?.data?.timings, date: json?.data?.date } };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  /* ── 🔘 إرسال البنلات التفاعلية (Interactive Panels) ──────────── */
+  send_verification_panel: async (_d: string, g: string, data: any) => {
+    try {
+      const channelId = data?.channelId;
+      if (!channelId) return { success: false, error: "channelId مطلوب لإرسال لوحة التحقق" };
+      const botProcess = (global as any).botProcess;
+      if (botProcess) {
+        botProcess.send({ type: "SEND_VERIFICATION_PANEL", guildId: g, channelId, roleId: data?.roleId });
+      }
+      return { success: true, data: { channelId, roleId: data?.roleId } };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  send_application_panel: async (_d: string, g: string, data: any) => {
+    try {
+      const channelId = data?.channelId;
+      if (!channelId) return { success: false, error: "channelId مطلوب لإرسال لوحة التقديم" };
+      const botProcess = (global as any).botProcess;
+      if (botProcess) {
+        botProcess.send({ type: "SEND_APPLICATION_PANEL", guildId: g, channelId, appId: data?.appId });
+      }
+      return { success: true, data: { channelId, appId: data?.appId } };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  send_color_roles_panel: async (_d: string, g: string, data: any) => {
+    try {
+      const channelId = data?.channelId;
+      if (!channelId) return { success: false, error: "channelId مطلوب لإرسال لوحة الألوان" };
+      const botProcess = (global as any).botProcess;
+      if (botProcess) {
+        botProcess.send({ type: "SEND_COLOR_ROLES_PANEL", guildId: g, channelId });
+      }
+      return { success: true, data: { channelId } };
     } catch (e: any) {
       return { success: false, error: e.message };
     }
@@ -1042,26 +1199,30 @@ ${ctx}
 | get_roles(guildId) | كل الرتب (id + name + color + position) |
 | get_emojis(guildId) | كل الايموجيات (id + name + animated) |
 | get_members(guildId) | الأعضاء (id + name + roles) |
+| search_members(guildId, { query, limit? }) | البحث الدقيق عن الأعضاء بالاسم أو اليوزر أو المنشن أو ID |
 
 ### 📖 قراءة الإعدادات
 get_settings • get_welcome • get_tickets • get_levels • get_autorole
 get_protection • get_botprofile • get_characterai • get_notifications
-get_giveaway • get_warns • get_invites • get_playlists
+get_giveaway • get_giveaways_config • get_warns • get_invites • get_playlists
 get_subs • get_codes • get_custom_actions • get_role_backup • get_usage
 get_tempvoice • get_scheduled_tasks • get_logs_config
-get_auto_systems_config • get_custom_messages_config • get_applications_config
+get_auto_systems_config • get_custom_messages_config • get_applications_config • get_application_submissions
 get_suggestions_config • get_suggestions • get_streak_config • get_commands_config
-get_color_roles_config • get_islamic_config • get_permissions
+get_color_roles_config • get_islamic_config • get_prayer_times • get_permissions
 
 ### 💾 حفظ الإعدادات
 save_settings • save_welcome • save_tickets • save_levels
 save_autorole • save_protection • save_botprofile • save_characterai
 save_notifications_kick • save_notifications_bluesky • save_notifications_telegram • save_notifications_steam • save_notifications_podcasts
-save_giveaway • save_warns • save_invites • save_playlists
+save_giveaway • save_giveaways_config • save_warns • save_invites • save_playlists
 save_custom_actions • save_role_backup
 save_tempvoice • save_scheduled_task • delete_scheduled_task • save_logs_config
 save_auto_systems_config • save_custom_messages_config • save_applications_config
 save_suggestions_config • save_streak_config • save_commands_config • save_color_roles_config • save_islamic_config
+
+### 🔘 إرسال البنلات التفاعلية وإدارة التقديمات
+send_verification_panel • send_application_panel • send_color_roles_panel • review_application
 
 ### 🛂 إدارة متقدمة (اقتراحات وصلاحيات)
 set_suggestion_status • delete_suggestion
@@ -1762,6 +1923,15 @@ const TOOL_NAMES: [string, string][] = [
   ["save_playlists", "حفظ البلاي لست"],
   ["save_custom_actions", "حفظ الأكشنات المخصصة"],
   ["save_role_backup", "حفظ النسخ الاحتياطي للرتب"],
+  ["search_members", "البحث عن أعضاء السيرفر بالاسم أو المعرف — data = { query, limit? }"],
+  ["get_giveaways_config", "قراءة إعدادات نظام الجيفاوي (Giveaways V2)"],
+  ["save_giveaways_config", "حفظ إعدادات نظام الجيفاوي (Giveaways V2) — data = { entryMode, defaultDuration, autoReroll, ... }"],
+  ["get_application_submissions", "قراءة كل طلبات التقديم المرسلة من الأعضاء"],
+  ["review_application", "مراجعة وقبول أو رفض طلب تقديم — data = { id, status: 'approved'|'rejected', reason? }"],
+  ["get_prayer_times", "عرض مواقيت الصلاة لمدينة ودولة محددة — data = { city, country }"],
+  ["send_verification_panel", "إرسال لوحة التحقق التفاعلية في قناة — data = { channelId, roleId? }"],
+  ["send_application_panel", "إرسال لوحة تقديم في قناة — data = { channelId, appId? }"],
+  ["send_color_roles_panel", "إرسال لوحة رتب الألوان التفاعلية في قناة — data = { channelId }"],
   ["ask_user", "سؤال المستخدم واقتراح خيارات تفاعلية بنظام Question Flow لاختيار موضوع أو إعداد أو توجيه أو الإجابة على استفسار"],
 ];
 
@@ -1769,9 +1939,11 @@ function makeToolsDef(isUserOwner: boolean = false) {
   const DATA_TOOLS = new Set([
     "set_suggestion_status", "delete_suggestion", "delete_scheduled_task",
     "delete_permissions_role", "assign_permissions_role", "unassign_permissions_role",
+    "search_members", "review_application", "get_prayer_times",
+    "send_verification_panel", "send_application_panel", "send_color_roles_panel",
   ]);
   const needsData = (s: string) => s.startsWith("save_") || s.startsWith("owner_") || DATA_TOOLS.has(s);
-  const noGuild = (s: string) => s === "get_guilds" || s === "owner_get_subs" || s === "owner_get_codes" || s === "get_me" || s === "owner_create_code" || s === "owner_get_balance" || s === "owner_add_balance" || s === "owner_remove_balance" || s === "owner_set_balance" || s === "ask_user" || s === "ask_question";
+  const noGuild = (s: string) => s === "get_guilds" || s === "owner_get_subs" || s === "owner_get_codes" || s === "get_me" || s === "owner_create_code" || s === "owner_get_balance" || s === "owner_add_balance" || s === "owner_remove_balance" || s === "owner_set_balance" || s === "ask_user" || s === "ask_question" || s === "get_prayer_times";
 
   const tools = [...TOOL_NAMES];
   if (isUserOwner) {

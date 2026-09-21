@@ -3,7 +3,7 @@ export function defaultCustomMessagesConfig() {
     return {
         version: 1,
         giveaway: {
-            entryMode: "both",
+            entryMode: "reaction",
             embedColor: "#FF6600",
             embedTitle: "## 🎉  G I V E A W A Y  🎉",
             embedDescription: `> 🏆 **الجائزة:** {prize}\n> 🎟️ **المشاركون:** **{participants_count}** شخص\n> 🏅 **عدد الفائزين:** **{winners_count}**\n> ⏰ **ينتهي:** {ends_at_relative} — {ends_at_full}\n> 👤 **بواسطة:** {host}`,
@@ -69,7 +69,7 @@ export function mergeCustomMessagesConfig(stored) {
     return {
         version: s.version || base.version,
         giveaway: {
-            entryMode: ["reaction", "button", "both"].includes(giveaway.entryMode) ? giveaway.entryMode : base.giveaway.entryMode,
+            entryMode: giveaway.entryMode === "button" ? "button" : "reaction",
             embedColor: giveaway.embedColor || base.giveaway.embedColor,
             embedTitle: typeof giveaway.embedTitle === "string" ? giveaway.embedTitle : base.giveaway.embedTitle,
             embedDescription: typeof giveaway.embedDescription === "string" ? giveaway.embedDescription : base.giveaway.embedDescription,

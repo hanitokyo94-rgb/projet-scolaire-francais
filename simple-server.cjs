@@ -549,14 +549,9 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  // GET /api/admin/premium-gates — admin reads the gates config
-  // (must be ABOVE the /api/admin/* catch-all)
-  if (pathname === '/api/admin/premium-gates' && method === 'GET') {
-    const authHeader = req.headers.authorization;
-    const token = authHeader?.split(' ')[1];
-    const entry = getSession(token);
-    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
-    const cfg = readJSON(path.join(STORAGE_DIR, 'premium-gates.json'), {
+  // In-memory store for premium gates in standalone fallback mode (no JSON file writes)
+  if (!global._inMemoryPremiumGates) {
+    global._inMemoryPremiumGates = {
       version: 2,
       pages: {},
       features: {},
@@ -564,8 +559,17 @@ const server = http.createServer(async (req, res) => {
       events: [],
       locks: [],
       defaultMaxBadge: { label: 'MAX', color: 'purple', lockIcon: false, pulse: false },
-    });
-    return sendJson(res, 200, { config: cfg });
+    };
+  }
+
+  // GET /api/admin/premium-gates — admin reads the gates config
+  // (must be ABOVE the /api/admin/* catch-all)
+  if (pathname === '/api/admin/premium-gates' && method === 'GET') {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    const entry = getSession(token);
+    if (!entry) return sendJson(res, 401, { message: 'Unauthorized' });
+    return sendJson(res, 200, { config: global._inMemoryPremiumGates });
   }
 
   // PUT /api/admin/premium-gates — admin saves the gates config
@@ -583,13 +587,8 @@ const server = http.createServer(async (req, res) => {
     cfg.version = 2;
     if (!Array.isArray(cfg.locks)) cfg.locks = [];
     if (!cfg.defaultMaxBadge) cfg.defaultMaxBadge = { label: 'MAX', color: 'purple' };
-    try {
-      writeJSON(path.join(STORAGE_DIR, 'premium-gates.json'), cfg);
-      console.log('[premium-gates] Saved config by', entry.user.id, '—', Object.keys(cfg.pages || {}).length, 'pages,', (cfg.locks || []).length, 'locks');
-    } catch (e) {
-      console.error('[premium-gates] Failed to save:', e.message);
-      return sendJson(res, 500, { message: 'Failed to save premium gates config' });
-    }
+    global._inMemoryPremiumGates = cfg;
+    console.log('[premium-gates] Updated in-memory config by', entry.user.id, '—', Object.keys(cfg.pages || {}).length, 'pages,', (cfg.locks || []).length, 'locks');
     return sendJson(res, 200, { config: cfg });
   }
 
@@ -1054,7 +1053,7 @@ const server = http.createServer(async (req, res) => {
 
   // GET /api/premium-gates/effective — usePremiumGates hook
   if (pathname === '/api/premium-gates/effective' && method === 'GET') {
-    return sendJson(res, 200, { gates: readJSON(path.join(STORAGE_DIR, 'premium-gates.json'), null), activeEvent: null });
+    return sendJson(res, 200, { gates: global._inMemoryPremiumGates || null, activeEvent: null });
   }
 
   // GET /api/plans — list of subscription plans

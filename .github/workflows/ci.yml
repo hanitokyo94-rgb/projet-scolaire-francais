@@ -175,7 +175,7 @@ jobs:
   deploy:
     name: Deploy to Kubernetes (Helm)
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && secrets.KUBECONFIG != ''
     needs: [docker-build, smoke-test]
     environment:
       name: production

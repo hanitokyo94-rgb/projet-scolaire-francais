@@ -495,3 +495,18 @@ export function fetchReactionUsers(
   );
 }
 
+export function fetchGuildMember(guildId: string, userId: string) {
+  return discordFetch<{
+    user?: { id: string; username: string; discriminator?: string; avatar?: string; bot?: boolean };
+    roles: string[];
+    joined_at: string;
+  }>(`/guilds/${guildId}/members/${userId}`);
+}
+
+export function fetchGuildInvites(guildId: string) {
+  return discordFetch<
+    Array<{ code: string; uses: number; inviter?: { id: string; username: string } }>
+  >(`/guilds/${guildId}/invites`);
+}
+
+

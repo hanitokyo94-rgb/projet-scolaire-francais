@@ -62,6 +62,11 @@ export function OverviewTab({
   const [formDurationMinutes, setFormDurationMinutes] = useState(60);
   const [formWinnersCount, setFormWinnersCount] = useState(1);
   const [formRequiredRole, setFormRequiredRole] = useState<string>("");
+  const [formEntryMode, setFormEntryMode] = useState<"reaction" | "button">("reaction");
+  const [formMinInvites, setFormMinInvites] = useState(0);
+  const [formMinAccountAgeDays, setFormMinAccountAgeDays] = useState(0);
+  const [formMinServerDays, setFormMinServerDays] = useState(0);
+  const [formAutoReroll, setFormAutoReroll] = useState(true);
 
   const { channels: allChannels, roles } = useGuildData(guildId);
 
@@ -119,6 +124,14 @@ export function OverviewTab({
         durationMinutes: Number(formDurationMinutes) || 60,
         winnersCount: Number(formWinnersCount) || 1,
         requiredRoleId: formRequiredRole || null,
+        entryMode: formEntryMode,
+        requirements: {
+          minInvites: Number(formMinInvites) || 0,
+          minAccountAgeDays: Number(formMinAccountAgeDays) || 0,
+          minServerDays: Number(formMinServerDays) || 0,
+          requiredRoleId: formRequiredRole || null,
+        },
+        autoRerollIneligible: formAutoReroll,
       });
 
       toast({
@@ -130,6 +143,10 @@ export function OverviewTab({
 
       setCreateOpen(false);
       setFormPrize("");
+      setFormMinInvites(0);
+      setFormMinAccountAgeDays(0);
+      setFormMinServerDays(0);
+      setFormAutoReroll(true);
       qc.invalidateQueries({ queryKey: [`/api/giveaways/data/${guildId}`] });
     } catch (err: any) {
       toast({
@@ -408,6 +425,24 @@ export function OverviewTab({
                         {isAr ? `${g.winnersCount} فائز` : `${g.winnersCount} winners`}
                       </span>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border" style={{ borderColor: colors.border }}>
+                        {g.entryMode === "button" ? "🔘 زر فقط" : "🎉 تفاعل"}
+                      </span>
+                      {Boolean(g.requirements?.minInvites) && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-blue-400" style={{ borderColor: colors.border }}>
+                          ✉️ {g.requirements?.minInvites} {isAr ? "دعوة" : "invites"}
+                        </span>
+                      )}
+                      {Boolean(g.requirements?.minAccountAgeDays) && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-amber-400" style={{ borderColor: colors.border }}>
+                          ⏳ {g.requirements?.minAccountAgeDays} {isAr ? "يوم عمر" : "days age"}
+                        </span>
+                      )}
+                      {Boolean(g.requirements?.minServerDays) && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-emerald-400" style={{ borderColor: colors.border }}>
+                          🛡️ {g.requirements?.minServerDays} {isAr ? "يوم بالسيرفر" : "days server"}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border" style={{ borderColor: colors.border }}>
                         <Clock size={12} />
                         {new Date(g.endsAt).toLocaleTimeString(isAr ? "ar-EG" : "en-US", {
                           hour: "2-digit",
@@ -491,7 +526,7 @@ export function OverviewTab({
                       <div className="font-bold text-sm" style={{ color: colors.text }}>
                         {g.prize}
                       </div>
-                      <div className="text-xs flex items-center gap-2 mt-0.5" style={{ color: colors.sub }}>
+                      <div className="text-xs flex items-center flex-wrap gap-2 mt-0.5" style={{ color: colors.sub }}>
                         <span>#{channelObj ? channelObj.name : g.channelId}</span>
                         <span>•</span>
                         <span>
@@ -500,6 +535,18 @@ export function OverviewTab({
                             day: "numeric",
                           })}
                         </span>
+                        <span>•</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded border" style={{ borderColor: colors.border }}>
+                          {g.entryMode === "button" ? "🔘 زر" : "🎉 تفاعل"}
+                        </span>
+                        {Boolean(g.disqualified && g.disqualified.length > 0) && (
+                          <span
+                            className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 font-semibold cursor-help"
+                            title={g.disqualified?.map((d: any) => `${d.username}: ${d.reason}`).join("\n")}
+                          >
+                            ⚠️ {isAr ? `تم استبعاد ${g.disqualified?.length} لعدم استيفاء الشروط` : `${g.disqualified?.length} disqualified`}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -652,6 +699,112 @@ export function OverviewTab({
                   searchPlaceholder={isAr ? "ابحث عن رتبة…" : "Search role…"}
                   emptyLabel={isAr ? "لا توجد رتب" : "No roles"}
                 />
+              </div>
+
+              {/* Entry Mode */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold" style={{ color: colors.text }}>
+                  {isAr ? "طريقة الدخول في السحب (يظهر أحدهما فقط)" : "Entry Mode (One only)"}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFormEntryMode("reaction")}
+                    className={`h-9 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-all ${
+                      formEntryMode === "reaction"
+                        ? "bg-[#5865F2] text-white border-[#5865F2]"
+                        : "border-border hover:bg-white/5"
+                    }`}
+                  >
+                    <span>🎉</span>
+                    <span>{isAr ? "تفاعل فقط (افتراضي)" : "Reaction Only"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormEntryMode("button")}
+                    className={`h-9 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-all ${
+                      formEntryMode === "button"
+                        ? "bg-[#5865F2] text-white border-[#5865F2]"
+                        : "border-border hover:bg-white/5"
+                    }`}
+                  >
+                    <span>🔘</span>
+                    <span>{isAr ? "زر فقط" : "Button Only"}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Optional Requirements */}
+              <div className="p-3 rounded-xl border space-y-2.5" style={{ borderColor: colors.border, background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.02)" }}>
+                <span className="text-xs font-bold flex items-center gap-1.5" style={{ color: colors.text }}>
+                  <span>📋</span>
+                  <span>{isAr ? "شروط الفوز الإضافية (اختياري)" : "Extra Requirements (Optional)"}</span>
+                </span>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-muted-foreground">
+                      {isAr ? "الدعوات" : "Invites"}
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={formMinInvites}
+                      onChange={(e) => setFormMinInvites(Math.max(0, parseInt(e.target.value) || 0))}
+                      placeholder="0"
+                      className="w-full h-8 px-2 rounded-lg text-xs border outline-none text-center font-bold"
+                      style={{ background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)", borderColor: colors.border, color: colors.text }}
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-muted-foreground">
+                      {isAr ? "عمر الحساب (أيام)" : "Age (Days)"}
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={formMinAccountAgeDays}
+                      onChange={(e) => setFormMinAccountAgeDays(Math.max(0, parseInt(e.target.value) || 0))}
+                      placeholder="0"
+                      className="w-full h-8 px-2 rounded-lg text-xs border outline-none text-center font-bold"
+                      style={{ background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)", borderColor: colors.border, color: colors.text }}
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-muted-foreground">
+                      {isAr ? "بالسيرفر (أيام)" : "In Server (Days)"}
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={formMinServerDays}
+                      onChange={(e) => setFormMinServerDays(Math.max(0, parseInt(e.target.value) || 0))}
+                      placeholder="0"
+                      className="w-full h-8 px-2 rounded-lg text-xs border outline-none text-center font-bold"
+                      style={{ background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)", borderColor: colors.border, color: colors.text }}
+                    />
+                  </div>
+                </div>
+
+                {/* Auto Reroll Option */}
+                <div className="pt-2 border-t flex items-center justify-between gap-2" style={{ borderColor: colors.border }}>
+                  <div className="text-right">
+                    <div className="text-xs font-bold" style={{ color: colors.text }}>
+                      {isAr ? "إعادة السحب التلقائي إذا لم يستوفِ الشروط" : "Auto-Reroll If Ineligible"}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground">
+                      {isAr ? "سحب فائز بديل فوراً إذا كان الفائز غير مؤهل للشروط" : "Pick alternative winner if candidate is not eligible"}
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={formAutoReroll}
+                    onChange={(e) => setFormAutoReroll(e.target.checked)}
+                    className="w-4 h-4 rounded text-[#5865F2] focus:ring-[#5865F2]"
+                  />
+                </div>
               </div>
 
               {/* Submit Buttons */}

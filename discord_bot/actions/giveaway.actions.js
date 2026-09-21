@@ -1,5 +1,6 @@
 const { resolveChannel } = require('../utils/helpers');
 const managers = require('../managers');
+const { MessageFlags } = require('discord.js');
 
 module.exports = {
   start_giveaway: async (msg, p) => {
@@ -7,28 +8,73 @@ module.exports = {
     const duration = parseInt(p.duration || p.minutes || p.time) || 60;
     const winners = parseInt(p.winners || p.count) || 1;
     const channelId = p.channelId || msg.channelId;
-    const c = resolveChannel(msg, channelId);
+    const c = resolveChannel(msg, channelId) || msg.channel;
+    if (!c) throw new Error('لم يتم العثور على القناة');
+
+    const minInvites = parseInt(p.minInvites || p.invites || '0') || 0;
+    const minAccountAgeDays = parseInt(p.minAccountAgeDays || p.minAge || '0') || 0;
+    const minServerDays = parseInt(p.minServerDays || p.serverDays || '0') || 0;
+    const requiredRoleId = p.roleId || p.requiredRole || null;
+
+    const autoRerollIneligible = p.autoReroll !== undefined
+      ? (p.autoReroll === true || p.autoReroll === 'true')
+      : true;
+
+    const requirements = {};
+    if (minInvites > 0) requirements.minInvites = minInvites;
+    if (minAccountAgeDays > 0) requirements.minAccountAgeDays = minAccountAgeDays;
+    if (minServerDays > 0) requirements.minServerDays = minServerDays;
+    if (requiredRoleId) requirements.requiredRoleId = requiredRoleId;
+
+    const entryMode = (p.entryMode === 'button' || p.mode === 'button') ? 'button' : 'reaction';
     const endsAt = new Date(Date.now() + duration * 60 * 1000);
-    const gMsg = await c.send(`🎉 **سحب على ${prize}** 🎉\n⏰ ينتهي: <t:${Math.floor(endsAt.getTime() / 1000)}:R>\n👥 الفائزون: ${winners}\n\nتفاعل بـ 🎉 للمشاركة!`);
-    await gMsg.react('🎉');
+
+    const g = {
+      guildId: msg.guild.id,
+      channelId: c.id,
+      messageId: null,
+      prize,
+      winnersCount: winners,
+      winners,
+      participants: [],
+      hostedBy: msg.author.id,
+      endsAt: endsAt.toISOString(),
+      endTime: endsAt.getTime(),
+      createdAt: new Date().toISOString(),
+      ended: false,
+      entryMode,
+      requirements: Object.keys(requirements).length > 0 ? requirements : undefined,
+      requiredRoleId: requiredRoleId || null,
+      autoRerollIneligible,
+    };
+
+    const iconUrl = msg.guild.iconURL?.({ dynamic: true, size: 128 }) || undefined;
+    const payload = await managers.giveaway.buildActiveGiveawayPayload(g, iconUrl);
+
+    let gMsg;
+    if (payload.isComponentsV2 === false) {
+      gMsg = await c.send({ embeds: [payload.embed], components: payload.components });
+    } else {
+      gMsg = await c.send({ components: [payload.container, ...payload.components], flags: MessageFlags.IsComponentsV2 });
+    }
+    g.messageId = gMsg.id;
+
+    if (entryMode === 'reaction') {
+      await gMsg.react('🎉').catch(() => {});
+    }
+
     const key = managers.giveaway.gKey(msg.guild.id, gMsg.id);
     const all = await managers.giveaway.loadGiveaways();
-    all[key] = {
-      guildId: msg.guild.id,
-      channelId,
-      messageId: gMsg.id,
-      prize,
-      winners,
-      endsAt: endsAt.toISOString(),
-      createdAt: new Date().toISOString(),
-    };
+    all[key] = g;
     await managers.giveaway.saveGiveaways(all);
+
     setTimeout(() => managers.giveaway.endGiveaway(msg.client, key), duration * 60 * 1000);
-    return `🎉 تم بدء السحب على **${prize}** في ${c}`;
+
+    return `🎉 **تم بدء السحب على ${prize}** في ${c}\n> 🎯 الدخول: ${entryMode === 'button' ? 'زر' : 'تفاعل'}${Object.keys(requirements).length > 0 ? ` • بالشروط المحددة` : ''}`;
   },
 
   end_giveaway: async (msg, p) => {
-    const messageId = p.messageId;
+    const messageId = p.messageId || p.id;
     if (!messageId) throw new Error('يرجى تقديم ID الرسالة');
     const key = managers.giveaway.gKey(msg.guild.id, messageId);
     const all = await managers.giveaway.loadGiveaways();
@@ -38,19 +84,11 @@ module.exports = {
   },
 
   reroll_giveaway: async (msg, p) => {
-    const messageId = p.messageId;
+    const messageId = p.messageId || p.id;
     if (!messageId) throw new Error('يرجى تقديم ID الرسالة');
-    const c = resolveChannel(msg, p.channelId || msg.channelId);
-    const m = await c.messages.fetch(messageId).catch(() => null);
-    if (!m) throw new Error('الرسالة غير موجودة');
-    const reaction = m.reactions.cache.find(r => r.emoji.name === '🎉');
-    if (!reaction) throw new Error('لا يوجد متفاعلون');
-    const users = await reaction.users.fetch();
-    const filtered = users.filter(u => !u.bot);
-    const entries = Array.from(filtered.values());
-    if (!entries.length) throw new Error('لا يوجد متسابقون');
-    const winner = entries[Math.floor(Math.random() * entries.length)];
-    return `🎉 الفائز الجديد: <@${winner.id}>`;
+    const autoReroll = p.autoReroll !== undefined ? (p.autoReroll === true || p.autoReroll === 'true') : true;
+    const res = await managers.giveaway.rerollGiveaway(msg.client, msg.guild.id, messageId, { autoRerollIneligible: autoReroll });
+    return `🎉 الفائز الجديد: <@${res.winner.id}>`;
   },
 
   list_giveaways: async (msg, p) => {
@@ -58,7 +96,7 @@ module.exports = {
     const guildGiveaways = Object.entries(all).filter(([k]) => k.startsWith(msg.guild.id));
     if (!guildGiveaways.length) return 'لا يوجد سحوبات نشطة';
     return guildGiveaways.map(([k, g]) => {
-      const endsAt = new Date(g.endsAt);
+      const endsAt = new Date(g.endsAt || g.endTime);
       return endsAt > new Date()
         ? `🎉 **${g.prize}** — ينتهي <t:${Math.floor(endsAt.getTime() / 1000)}:R>`
         : `~~🎉 **${g.prize}** — انتهى~~`;

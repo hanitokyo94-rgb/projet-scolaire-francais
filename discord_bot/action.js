@@ -11,10 +11,23 @@ const { buildActions: buildModularActions } = require('./actions');
 // Normalize AI prompt param names to code param names
 function normalizeParams(p) {
   if (!p) return p;
-  if (p.role && !p.roleId) p.roleId = p.role;
-  if (p.user && !p.userId) p.userId = p.user;
-  if (p.channel && !p.channelId) p.channelId = p.channel;
-  if (p.category && !p.categoryId) p.categoryId = p.category;
+  const stripQuotes = v => (typeof v === 'string' ? v.replace(/^["'`]|["'`]$/g, '').trim() : v);
+
+  if (p.role && !p.roleId) p.roleId = stripQuotes(p.role);
+  if (p.roleId) p.roleId = stripQuotes(p.roleId);
+
+  if (!p.userId) {
+    p.userId = stripQuotes(p.user || p.member || p.target);
+  } else {
+    p.userId = stripQuotes(p.userId);
+  }
+
+  if (p.channel && !p.channelId) p.channelId = stripQuotes(p.channel);
+  if (p.channelId) p.channelId = stripQuotes(p.channelId);
+
+  if (p.category && !p.categoryId) p.categoryId = stripQuotes(p.category);
+  if (p.categoryId) p.categoryId = stripQuotes(p.categoryId);
+
   if (p.emoji && !p.name) p.name = p.emoji;
   if (p.newMessage && !p.content && !p.message) p.message = p.newMessage;
   if (p.duration && !p.minutes && !p.time) p.duration = p.duration;

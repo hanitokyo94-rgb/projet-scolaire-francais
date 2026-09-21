@@ -143,7 +143,77 @@ export function SetupTab({
         </div>
       </SectionCard>
 
-      {/* ── 3. Defaults Card ── */}
+      {/* ── 3. Entry Mode Card ── */}
+      <SectionCard
+        title={isAr ? "طريقة المشاركة في السحب" : "Giveaway Entry Mode"}
+        description={
+          isAr
+            ? "حدد طريقة تسجيل اشتراك الأعضاء: عبر تفاعل الإيموجي أو عبر زر مخصص (يظهر أحدهما فقط)"
+            : "Choose how members enter: via emoji reaction or via an interactive button (never both)"
+        }
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div
+            onClick={() => !readOnly && set((c) => ({ ...c, defaults: { ...c.defaults, entryMode: "reaction" } }))}
+            className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+              (config.defaults.entryMode || "reaction") === "reaction"
+                ? "border-[#5865F2] ring-2 ring-[#5865F2]/20 bg-[#5865F2]/5"
+                : "border-border hover:border-border/80"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">🎉</span>
+                <span className="font-bold text-sm" style={{ color: colors.text }}>
+                  {isAr ? "تفاعل فقط (افتراضي)" : "Reaction Only (Default)"}
+                </span>
+              </div>
+              <input
+                type="radio"
+                checked={(config.defaults.entryMode || "reaction") === "reaction"}
+                onChange={() => {}}
+                className="text-[#5865F2]"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {isAr
+                ? "يشارك الأعضاء بالضغط على تفاعل 🎉 فقط بدون إظهار أي أزرار على الرسالة."
+                : "Members enter by reacting with the emoji 🎉. No interactive buttons are added."}
+            </p>
+          </div>
+
+          <div
+            onClick={() => !readOnly && set((c) => ({ ...c, defaults: { ...c.defaults, entryMode: "button" } }))}
+            className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+              config.defaults.entryMode === "button"
+                ? "border-[#5865F2] ring-2 ring-[#5865F2]/20 bg-[#5865F2]/5"
+                : "border-border hover:border-border/80"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">🔘</span>
+                <span className="font-bold text-sm" style={{ color: colors.text }}>
+                  {isAr ? "زر تفاعلي فقط" : "Button Only"}
+                </span>
+              </div>
+              <input
+                type="radio"
+                checked={config.defaults.entryMode === "button"}
+                onChange={() => {}}
+                className="text-[#5865F2]"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {isAr
+                ? "يشارك الأعضاء بالضغط على زر تفاعلي مخصص دون وضع تفاعل إيموجي على الرسالة."
+                : "Members enter using an interactive button. No reaction emoji is added to the message."}
+            </p>
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* ── 4. Defaults Card ── */}
       <SectionCard
         title={isAr ? "القيم الافتراضية" : "Default Values"}
         description={
@@ -206,13 +276,13 @@ export function SetupTab({
         </div>
       </SectionCard>
 
-      {/* ── 4. Features & Behaviors Card ── */}
+      {/* ── 5. Features & Behaviors Card ── */}
       <SectionCard
-        title={isAr ? "الميزات والسلوكيات" : "Features & Behaviors"}
+        title={isAr ? "الميزات وسلوكيات السحب" : "Features & Behaviors"}
         description={
           isAr
-            ? "التحكم في إشعارات السحب، التنبيهات، وحماية السحب من الحسابات الوهمية"
-            : "Notification toggles, direct messages, and anti-alt protections"
+            ? "التحكم في إشعارات السحب، إعادة السحب التلقائي، وحماية السحب بشروط"
+            : "Notification toggles, auto-reroll settings, and requirement protections"
         }
       >
         <div className="space-y-1">
@@ -240,23 +310,65 @@ export function SetupTab({
             disabled={readOnly}
           />
 
-          <div className="pt-3">
+          <ToggleRow
+            label={isAr ? "إعادة السحب التلقائي عند عدم استيفاء الشروط" : "Auto-Reroll Ineligible Winners"}
+            hint={
+              isAr
+                ? "إذا لم يستوفِ الفائز الشروط المطلوبة، يتم تلقائياً اختيار بديل مؤهل. عند التعطيل، يتم استبعاد العضو وترك السحب للإدارة."
+                : "Automatically draw an alternative winner if drawn user fails requirements. If disabled, user is disqualified for manual reroll."
+            }
+            checked={config.features.autoRerollIneligible ?? true}
+            onChange={(v) => set((c) => ({ ...c, features: { ...c.features, autoRerollIneligible: v } }))}
+            disabled={readOnly}
+          />
+
+          <div className="pt-4 border-t mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4" style={{ borderColor: colors.border }}>
             <FieldShell
-              label={isAr ? "الحد الأدنى لعمر الحساب (حماية ضد الحسابات الوهمية)" : "Minimum Account Age (Anti-Alt)"}
-              hint={isAr ? "الأيام المطلوبة منذ إنشاء حساب الديسكورد للتأهل (0 = معطل)" : "Minimum Discord account age in days to participate (0 = disabled)"}
+              label={isAr ? "الحد الأدنى للدعوات المطلوبة" : "Min Required Invites"}
+              hint={isAr ? "عدد الدعوات المطلوبة في السيرفر (0 = معطل)" : "Required server invites count (0 = disabled)"}
             >
-              <div className="max-w-xs">
-                <NumberField
-                  value={config.features.requireMinAgeDays}
-                  onChange={(v) =>
-                    set((c) => ({ ...c, features: { ...c.features, requireMinAgeDays: v } }))
-                  }
-                  min={0}
-                  max={365}
-                  suffix={isAr ? "يوم" : "days"}
-                  disabled={readOnly}
-                />
-              </div>
+              <NumberField
+                value={config.features.requireMinInvites ?? 0}
+                onChange={(v) =>
+                  set((c) => ({ ...c, features: { ...c.features, requireMinInvites: v } }))
+                }
+                min={0}
+                max={100}
+                suffix={isAr ? "دعوة" : "invites"}
+                disabled={readOnly}
+              />
+            </FieldShell>
+
+            <FieldShell
+              label={isAr ? "الحد الأدنى لعمر الحساب" : "Min Account Age"}
+              hint={isAr ? "الأيام منذ إنشاء حساب الديسكورد (0 = معطل)" : "Days since Discord account creation (0 = disabled)"}
+            >
+              <NumberField
+                value={config.features.requireMinAgeDays}
+                onChange={(v) =>
+                  set((c) => ({ ...c, features: { ...c.features, requireMinAgeDays: v } }))
+                }
+                min={0}
+                max={365}
+                suffix={isAr ? "يوم" : "days"}
+                disabled={readOnly}
+              />
+            </FieldShell>
+
+            <FieldShell
+              label={isAr ? "الحد الأدنى للتواجد بالسيرفر" : "Min Server Membership"}
+              hint={isAr ? "الأيام منذ الانضمام للسيرفر (0 = معطل)" : "Days since joining the server (0 = disabled)"}
+            >
+              <NumberField
+                value={config.features.requireMinServerDays ?? 0}
+                onChange={(v) =>
+                  set((c) => ({ ...c, features: { ...c.features, requireMinServerDays: v } }))
+                }
+                min={0}
+                max={365}
+                suffix={isAr ? "يوم" : "days"}
+                disabled={readOnly}
+              />
             </FieldShell>
           </div>
         </div>

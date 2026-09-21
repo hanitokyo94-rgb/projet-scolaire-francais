@@ -86,7 +86,8 @@ const REGISTRY = {
       timeout:            { params: 'user=NAME_OR_ID, duration=DURATION, reason="REASON"', desc: 'Times out a member (duration: 10m, 1h, 1d, 7d)' },
       remove_timeout:     { params: 'user=NAME_OR_ID',                                     desc: 'Removes timeout from member' },
       warn:               { params: 'user=NAME_OR_ID, reason="REASON"',                    desc: 'Issues a warning to a member' },
-      get_member_info:    { params: 'userId=USER_ID',                                      desc: 'Gets full member info: ID, roles, join date, etc.' },
+      get_member_info:    { params: 'user=NAME_OR_ID_OR_MENTION',                          desc: 'Gets full member info: ID, roles, join date, nickname, etc.' },
+      search_members:     { params: 'query=NAME_OR_ID, limit=NUMBER',                      desc: 'Searches server members by username, nickname, display name, or ID' },
       dm_member:          { params: 'user=NAME_OR_ID, message="TEXT"',                     desc: 'Sends a direct message to a member' },
       set_nickname:       { params: 'user=NAME_OR_ID, name=NICKNAME',                      desc: 'Sets a member\'s nickname' },
       reset_nickname:     { params: 'userId=ID',                                           desc: 'Resets a member\'s nickname to default' },
@@ -181,8 +182,8 @@ const REGISTRY = {
   giveaways: {
     keywords: ['giveaway', 'هدية', 'prize', 'winners', 'سحب', 'reroll', 'مسابقة'],
     tools: {
-      create_giveaway: { params: 'prize=PRIZE, winners=NUMBER, duration=DURATION, channel=NAME_OR_ID', desc: 'Creates a giveaway (duration: 1d, 12h, 30m)' },
-      reroll_giveaway: { params: 'messageId=ID',                                                       desc: 'Picks new winners for a finished giveaway' },
+      create_giveaway: { params: 'prize=PRIZE, winners=NUMBER, duration=DURATION, channel=NAME_OR_ID, entryMode=reaction|button, minInvites=NUMBER, minAccountAgeDays=NUMBER, minServerDays=NUMBER, roleId=ROLE_ID, autoReroll=BOOLEAN', desc: 'Creates a giveaway with optional conditions/requirements and entry mode (duration: 1d, 12h, 30m)' },
+      reroll_giveaway: { params: 'messageId=ID, autoReroll=BOOLEAN',                                                       desc: 'Picks new eligible winners for a finished giveaway' },
       end_giveaway:    { params: 'messageId=ID',                                                       desc: 'Ends a giveaway early and picks winners' },
       list_giveaways:  { params: '',                                                                    desc: 'Lists all currently active giveaways' },
     }
@@ -298,6 +299,99 @@ const REGISTRY = {
       save_welcome:                 { params: 'welcomeEnabled=true|false, welcomeChannelId=ID, welcomeTitle=TEXT, welcomeDescription=TEXT, welcomeType=embed|text, leaveEnabled=true|false, leaveChannelId=ID, leaveTitle=TEXT, leaveDescription=TEXT, leaveType=embed|text', desc: 'Sets up welcome and goodbye messages/channels' },
       get_custom_actions:           { params: '', desc: 'Gets current custom actions button panels' },
       save_custom_actions:          { params: 'panelId=ID, panelName=TEXT, channelId=ID, content=TEXT, buttonId=ID, buttonLabel=TEXT, buttonStyle=Primary|Success|Danger|Secondary, actionType=give_role|remove_role|toggle_role, roleId=ID', desc: 'Sets up interactive button panels for custom actions (role assignment etc)' },
+    }
+  },
+
+  islamic: {
+    keywords: ['islamic', 'islam', 'quran', 'قرآن', 'اذان', 'أذان', 'صلاة', 'مواقيت', 'اذكار', 'أذكار', 'اية', 'آية', 'adan', 'prayer', 'adkar', 'ayah'],
+    tools: {
+      show_prayer_times:   { params: 'city="Cairo", country="Egypt"', desc: 'Shows today\'s prayer times for a city' },
+      send_adkar:          { params: 'category="sabah|massa|sleep|wakeup"', desc: 'Sends an adkar message to the channel' },
+      send_ayah:           { params: 'surah=NUMBER, ayah=NUMBER', desc: 'Sends a Quranic Ayah with translation/tafseer' },
+      play_quran:          { params: 'surah=NUMBER_OR_NAME, reciter=NAME', desc: 'Plays Quran in the current voice channel' },
+      set_adan:            { params: 'enabled=true|false, channelId=ID, city=CITY, country=COUNTRY', desc: 'Configures automated Adan announcements' },
+      get_islamic_config:  { params: '', desc: 'Retrieves current Islamic suite configuration' },
+      save_islamic_config: { params: 'adanEnabled=true|false, prayerChannelId=ID, reminderSabah=true|false, reminderMassa=true|false', desc: 'Saves Islamic suite configuration' },
+    }
+  },
+
+  suggestions: {
+    keywords: ['suggestion', 'suggestions', 'اقتراح', 'اقتراحات', 'قبول اقتراح', 'رفض اقتراح', 'تنفيذ اقتراح', 'صندوق الاقتراحات'],
+    tools: {
+      list_suggestions:        { params: 'status=pending|approved|rejected|implemented', desc: 'Lists server suggestions' },
+      accept_suggestion:       { params: 'id=SUGGESTION_ID, reason="REASON"', desc: 'Accepts an open suggestion' },
+      reject_suggestion:       { params: 'id=SUGGESTION_ID, reason="REASON"', desc: 'Rejects an open suggestion' },
+      implement_suggestion:    { params: 'id=SUGGESTION_ID, notes="NOTES"', desc: 'Marks a suggestion as implemented' },
+      set_suggestion_channel:  { params: 'channelId=ID', desc: 'Sets up the dedicated suggestions channel' },
+      get_suggestions_config:  { params: '', desc: 'Gets current suggestions system configuration' },
+      save_suggestions_config: { params: 'enabled=true|false, channelId=ID, autoThread=true|false, reactionType=like_dislike|up_down', desc: 'Saves suggestions settings' },
+    }
+  },
+
+  streak: {
+    keywords: ['streak', 'ستريك', 'نقاط', 'نقاط ستريك', 'متصدرين', 'leaderboard', 'points'],
+    tools: {
+      show_streak_leaderboard: { params: 'limit=NUMBER', desc: 'Shows the top streak rankings' },
+      get_user_streak:         { params: 'user=NAME_OR_ID', desc: 'Gets streak statistics for a user' },
+      give_streak_points:      { params: 'user=NAME_OR_ID, points=NUMBER', desc: 'Gives streak points to a user' },
+      reset_user_streak:       { params: 'user=NAME_OR_ID', desc: 'Resets user streak counter' },
+      get_streak_config:       { params: '', desc: 'Gets streak system configuration' },
+      save_streak_config:      { params: 'enabled=true|false, rewardRoles=[{streak:7,roleId:"ID"}]', desc: 'Saves streak configuration' },
+    }
+  },
+
+  color_roles: {
+    keywords: ['color', 'colors', 'لون', 'ألوان', 'palette', 'باليت', 'رتب ملونة', 'لوحة الألوان'],
+    tools: {
+      send_color_palette:     { params: 'channelId=ID', desc: 'Sends the interactive color roles selection menu' },
+      assign_color_role:      { params: 'user=NAME_OR_ID, colorRole=NAME_OR_ID', desc: 'Assigns a specific color role to a user' },
+      get_color_roles_config: { params: '', desc: 'Gets color roles configuration' },
+      save_color_roles_config:{ params: 'enabled=true|false, roles=[{id:"ROLE_ID",name:"Red",hex:"#ff0000"}]', desc: 'Saves color roles configuration' },
+    }
+  },
+
+  applications: {
+    keywords: ['application', 'apply', 'تقديم', 'تقديمات', 'تقديم إشراف', 'طلب تقديم', 'قبول تقديم', 'رفض تقديم'],
+    tools: {
+      send_application_panel:  { params: 'channelId=ID, appId=APP_ID', desc: 'Sends an interactive application embed with button' },
+      list_applications:       { params: 'status=pending|approved|rejected', desc: 'Lists submitted applications' },
+      accept_application:      { params: 'id=SUBMISSION_ID, reason="REASON"', desc: 'Accepts an application submission' },
+      reject_application:      { params: 'id=SUBMISSION_ID, reason="REASON"', desc: 'Rejects an application submission' },
+      get_applications_config: { params: '', desc: 'Gets application forms configuration' },
+      save_applications_config:{ params: 'config=JSON_OR_OBJECT', desc: 'Saves application configuration' },
+    }
+  },
+
+  temp_voice: {
+    keywords: ['temp voice', 'join to create', 'روم مؤقت', 'رومات مؤقتة', 'صوتي مؤقت', 'غرفة مؤقتة'],
+    tools: {
+      setup_temp_voice:      { params: 'categoryId=ID, hubChannelId=ID', desc: 'Sets up Join-to-Create temporary voice hub' },
+      lock_temp_voice:       { params: 'channelId=ID', desc: 'Locks a temporary voice channel' },
+      unlock_temp_voice:     { params: 'channelId=ID', desc: 'Unlocks a temporary voice channel' },
+      set_temp_voice_limit:  { params: 'channelId=ID, limit=NUMBER', desc: 'Sets user limit for a temporary voice channel' },
+      get_temp_voice_config: { params: '', desc: 'Gets temporary voice configuration' },
+      save_temp_voice_config:{ params: 'enabled=true|false, hubChannelId=ID, categoryId=ID', desc: 'Saves temporary voice configuration' },
+    }
+  },
+
+  commands: {
+    keywords: ['command', 'commands', 'أوامر', 'تعطيل أمر', 'تفعيل أمر', 'كولداون', 'cooldown', 'alias', 'اختصار'],
+    tools: {
+      toggle_command:       { params: 'name=COMMAND_NAME, enabled=true|false', desc: 'Enables or disables a specific command' },
+      set_command_cooldown: { params: 'name=COMMAND_NAME, seconds=NUMBER', desc: 'Sets per-user cooldown on a command' },
+      add_command_alias:    { params: 'name=COMMAND_NAME, alias=ALIAS', desc: 'Adds an alias/alternative trigger for a command' },
+      get_commands_config:  { params: '', desc: 'Gets custom command settings and status' },
+      save_commands_config: { params: 'config=JSON_OR_OBJECT', desc: 'Saves custom commands configuration' },
+    }
+  },
+
+  bot_profile: {
+    keywords: ['bot profile', 'nickname', 'bio', 'بروفايل البوت', 'لقب البوت', 'بايو البوت'],
+    tools: {
+      set_bot_guild_nickname: { params: 'nickname=TEXT', desc: 'Changes bot nickname specifically in this server' },
+      set_bot_guild_bio:      { params: 'bio=TEXT', desc: 'Sets guild-specific bio/description for the bot' },
+      get_bot_profile:        { params: '', desc: 'Gets bot profile configuration for this guild' },
+      save_bot_profile:       { params: 'nickname=TEXT, bio=TEXT', desc: 'Saves bot profile customization' },
     }
   },
 };

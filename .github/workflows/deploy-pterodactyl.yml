@@ -1,0 +1,104 @@
+name: Deploy to Pterodactyl
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Pterodactyl Power Action'
+        required: true
+        default: 'restart'
+        type: choice
+        options:
+          - restart
+          - start
+          - stop
+
+concurrency:
+  group: deploy-pterodactyl
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Fast Syntax & Sanity Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Syntax Check Critical Scripts
+        run: |
+          echo "🔍 Checking JavaScript and TypeScript files syntax..."
+          node -c index.js
+          node -c discord_bot/index.js
+          node -c discord_bot/action.js
+          node -c discord_bot/core/executor.js
+          echo "✅ Critical files syntax valid!"
+
+  deploy:
+    name: Trigger Pterodactyl Deployment
+    runs-on: ubuntu-latest
+    needs: [validate]
+    steps:
+      - name: Send Power Signal to Pterodactyl Panel
+        run: |
+          SIGNAL="${{ github.event.inputs.action || 'restart' }}"
+
+          # Validate required secrets
+          if [ -z "${{ secrets.PTERODACTYL_URL }}" ]; then
+            echo "::error::Secret PTERODACTYL_URL is missing in repository settings!"
+            exit 1
+          fi
+          if [ -z "${{ secrets.PTERODACTYL_API_KEY }}" ]; then
+            echo "::error::Secret PTERODACTYL_API_KEY is missing in repository settings!"
+            exit 1
+          fi
+          if [ -z "${{ secrets.PTERODACTYL_SERVER_ID }}" ]; then
+            echo "::error::Secret PTERODACTYL_SERVER_ID is missing in repository settings!"
+            exit 1
+          fi
+
+          # Clean trailing slash from panel URL
+          PANEL_URL=$(echo "${{ secrets.PTERODACTYL_URL }}" | sed 's:/*$::')
+          SERVER_ID="${{ secrets.PTERODACTYL_SERVER_ID }}"
+
+          echo "🚀 Sending signal '$SIGNAL' to Pterodactyl Server ($SERVER_ID)..."
+          echo "Panel Endpoint: $PANEL_URL/api/client/servers/$SERVER_ID/power"
+
+          # Send power action to Pterodactyl Client API
+          HTTP_STATUS=$(curl -s -o response.json -w "%{http_code}" \
+            -X POST "$PANEL_URL/api/client/servers/$SERVER_ID/power" \
+            -H "Authorization: Bearer ${{ secrets.PTERODACTYL_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            -d "{\"signal\": \"$SIGNAL\"}")
+
+          echo "Pterodactyl API Response HTTP Code: $HTTP_STATUS"
+
+          if [ "$HTTP_STATUS" -eq 204 ] || [ "$HTTP_STATUS" -eq 200 ] || [ "$HTTP_STATUS" -eq 202 ]; then
+            echo "✅ Successfully triggered $SIGNAL on Pterodactyl!"
+            echo "The server container is now restarting, pulling the latest GitHub code, and rebuilding."
+          else
+            echo "::error::Failed to send power signal to Pterodactyl. HTTP Code: $HTTP_STATUS"
+            echo "API Response Payload:"
+            cat response.json
+            exit 1
+          fi
+
+      - name: Output Deployment Summary
+        if: always()
+        run: |
+          echo "### 🚀 Pterodactyl Auto-Deploy Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch:** \`${{ github.ref_name }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Triggered by:** @${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Action:** \`${{ github.event.inputs.action || 'restart' }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Result:** Pterodactyl received the signal and is running \`git pull\` ➔ \`npm install\` ➔ \`index.js\`." >> $GITHUB_STEP_SUMMARY

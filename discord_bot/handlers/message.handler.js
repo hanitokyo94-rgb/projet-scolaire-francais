@@ -199,6 +199,71 @@ const ACTION_META = {
   create_announcement_channel: { icon: '📢', label: 'قناة إعلانات', extract: r => r.match(/\*\*(.+?)\*\*/) },
   set_member_count: { icon: '👥', label: 'عداد الأعضاء', extract: () => null },
   create_giveaway_channel: { icon: '🎉', label: 'قناة هدايا', extract: r => r.match(/\*\*(.+?)\*\*/) },
+
+  // الأعضاء
+  get_member_info: { icon: '👤', label: 'معلومات العضو', extract: r => r.match(/<@!?(\d+)>/) },
+  search_members: { icon: '🔍', label: 'بحث عن أعضاء', extract: null },
+
+  // النظام الإسلامي
+  show_prayer_times: { icon: '🕌', label: 'مواقيت الصلاة', extract: null },
+  send_adkar: { icon: '📿', label: 'أذكار', extract: null },
+  send_ayah: { icon: '📖', label: 'آية قرآنية', extract: null },
+  play_quran: { icon: '🕌', label: 'تشغيل القرآن', extract: null },
+  set_adan: { icon: '📢', label: 'إعداد الأذان', extract: null },
+  get_islamic_config: { icon: '🕌', label: 'إعدادات الإسلاميات', extract: null },
+  save_islamic_config: { icon: '🕌', label: 'حفظ الإسلاميات', extract: null },
+
+  // الاقتراحات
+  list_suggestions: { icon: '💡', label: 'قائمة الاقتراحات', extract: null },
+  accept_suggestion: { icon: '✅', label: 'قبول اقتراح', extract: null },
+  reject_suggestion: { icon: '❌', label: 'رفض اقتراح', extract: null },
+  implement_suggestion: { icon: '🚀', label: 'تنفيذ اقتراح', extract: null },
+  set_suggestion_channel: { icon: '💡', label: 'قناة الاقتراحات', extract: null },
+  get_suggestions_config: { icon: '💡', label: 'إعدادات الاقتراحات', extract: null },
+  save_suggestions_config: { icon: '💡', label: 'حفظ الاقتراحات', extract: null },
+
+  // الستريك والنقاط
+  show_streak_leaderboard: { icon: '🔥', label: 'متصدري الستريك', extract: null },
+  get_user_streak: { icon: '🔥', label: 'ستريك العضو', extract: r => r.match(/<@!?(\d+)>/) },
+  give_streak_points: { icon: '✨', label: 'إعطاء نقاط ستريك', extract: r => r.match(/<@!?(\d+)>/) },
+  reset_user_streak: { icon: '🔄', label: 'تصفير ستريك', extract: r => r.match(/<@!?(\d+)>/) },
+  get_streak_config: { icon: '🔥', label: 'إعدادات الستريك', extract: null },
+  save_streak_config: { icon: '🔥', label: 'حفظ الستريك', extract: null },
+
+  // رتب الألوان
+  send_color_palette: { icon: '🎨', label: 'قائمة الألوان', extract: null },
+  assign_color_role: { icon: '🎨', label: 'تعيين لون', extract: r => r.match(/<@!?(\d+)>/) },
+  get_color_roles_config: { icon: '🎨', label: 'إعدادات الألوان', extract: null },
+  save_color_roles_config: { icon: '🎨', label: 'حفظ الألوان', extract: null },
+
+  // التقديمات
+  send_application_panel: { icon: '📝', label: 'بنل التقديمات', extract: null },
+  list_applications: { icon: '📝', label: 'قائمة التقديمات', extract: null },
+  accept_application: { icon: '✅', label: 'قبول تقديم', extract: null },
+  reject_application: { icon: '❌', label: 'رفض تقديم', extract: null },
+  get_applications_config: { icon: '📝', label: 'إعدادات التقديمات', extract: null },
+  save_applications_config: { icon: '📝', label: 'حفظ التقديمات', extract: null },
+
+  // الرومات المؤقتة
+  setup_temp_voice: { icon: '🔊', label: 'إعداد الرومات المؤقتة', extract: null },
+  lock_temp_voice: { icon: '🔒', label: 'قفل الروم المؤقت', extract: null },
+  unlock_temp_voice: { icon: '🔓', label: 'فتح الروم المؤقت', extract: null },
+  set_temp_voice_limit: { icon: '👥', label: 'سعة الروم المؤقت', extract: null },
+  get_temp_voice_config: { icon: '🔊', label: 'إعدادات الرومات المؤقتة', extract: null },
+  save_temp_voice_config: { icon: '🔊', label: 'حفظ الرومات المؤقتة', extract: null },
+
+  // إدارة الأوامر
+  toggle_command: { icon: '⌨️', label: 'تبديل تفعيل أمر', extract: null },
+  set_command_cooldown: { icon: '⏱️', label: 'كولداون الأمر', extract: null },
+  add_command_alias: { icon: '🔤', label: 'اختصار للأمر', extract: null },
+  get_commands_config: { icon: '⌨️', label: 'إعدادات الأوامر', extract: null },
+  save_commands_config: { icon: '⌨️', label: 'حفظ إعدادات الأوامر', extract: null },
+
+  // بروفايل البوت
+  set_bot_guild_nickname: { icon: '🤖', label: 'تغيير لقب البوت بالسيرفر', extract: null },
+  set_bot_guild_bio: { icon: '🤖', label: 'بايو البوت بالسيرفر', extract: null },
+  get_bot_profile: { icon: '🤖', label: 'بروفايل البوت بالسيرفر', extract: null },
+  save_bot_profile: { icon: '🤖', label: 'حفظ بروفايل البوت', extract: null },
 };
 
 const ACTION_GROUP_LABELS = {
@@ -212,12 +277,28 @@ const ACTION_GROUP_LABELS = {
   gaming: { icon: '🎮', label: 'الألعاب' },
   giveaway: { icon: '🎉', label: 'الهدايا' },
   stats: { icon: '📊', label: 'الإحصائيات' },
+  islamic: { icon: '🕌', label: 'النظام الإسلامي' },
+  suggestions: { icon: '💡', label: 'الاقتراحات' },
+  streak: { icon: '🔥', label: 'الستريك' },
+  color: { icon: '🎨', label: 'رتب الألوان' },
+  applications: { icon: '📝', label: 'التقديمات' },
+  tempvoice: { icon: '🔊', label: 'الرومات المؤقتة' },
+  commands: { icon: '⌨️', label: 'الأوامر' },
+  botprofile: { icon: '🤖', label: 'بروفايل البوت' },
 };
 
 function getActionGroup(action) {
+  if (/islamic|prayer|adan|adkar|quran|ayah/.test(action)) return 'islamic';
+  if (/suggestion/.test(action)) return 'suggestions';
+  if (/streak/.test(action)) return 'streak';
+  if (/color_role|color_palette/.test(action)) return 'color';
+  if (/application/.test(action)) return 'applications';
+  if (/temp_voice/.test(action)) return 'tempvoice';
+  if (/command|cooldown|alias/.test(action)) return 'commands';
+  if (/bot_profile|guild_nickname|guild_bio/.test(action)) return 'botprofile';
   if (/role|رتبة/.test(action)) return 'role';
   if (/channel|category|stage/.test(action)) return 'channel';
-  if (/kick|ban|mute|member/.test(action)) return 'member';
+  if (/kick|ban|mute|member|user/.test(action)) return 'member';
   if (/server|guild|community|stats|announcement|member_count|boost/.test(action)) return 'server';
   if (/message|send|embed/.test(action)) return 'message';
   if (/music|play|voice/.test(action)) return 'music';

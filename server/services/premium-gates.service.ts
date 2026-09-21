@@ -354,7 +354,28 @@ function validateConfig(raw: unknown): PremiumGatesConfig {
 export class PremiumGatesService {
   static async getConfig(): Promise<PremiumGatesConfig> {
     const cached = await cacheGet<PremiumGatesConfig>(CACHE_KEY, async () => {
-      return await pgJsonDocuments.getOrDefault<PremiumGatesConfig>(NS, KEY, DEFAULT_GATES_CONFIG);
+      const stored = await pgJsonDocuments.get(NS, KEY);
+      if (!stored) {
+        // One-time self-healing migration: if PostgreSQL is empty, seed from legacy data/premium-gates.json
+        try {
+          const fs = await import("fs");
+          const path = await import("path");
+          const legacyPath = path.resolve(process.cwd(), "data", "premium-gates.json");
+          if (fs.existsSync(legacyPath)) {
+            const content = fs.readFileSync(legacyPath, "utf-8");
+            if (content.trim()) {
+              const parsed = JSON.parse(content);
+              const validated = validateConfig(parsed);
+              await pgJsonDocuments.save(NS, KEY, validated);
+              return validated;
+            }
+          }
+        } catch {
+          // Best effort legacy seed fallback
+        }
+        return DEFAULT_GATES_CONFIG;
+      }
+      return stored as PremiumGatesConfig;
     }, 60);
     return validateConfig(cached);
   }

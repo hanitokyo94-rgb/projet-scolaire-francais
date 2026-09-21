@@ -23,11 +23,15 @@ export function defaultGiveawaySettings() {
             durationMinutes: 60,
             winnersCount: 1,
             emoji: "🎉",
+            entryMode: "reaction",
         },
         features: {
             pingEveryone: false,
             dmWinners: true,
             requireMinAgeDays: 0,
+            requireMinServerDays: 0,
+            requireMinInvites: 0,
+            autoRerollIneligible: true,
             uniqueWinners: true,
         },
         colors: {
@@ -37,7 +41,7 @@ export function defaultGiveawaySettings() {
         messageTemplate: {
             mode: "classic",
             title: "🎉 سحب جديد على {prize}!",
-            description: "انقر على التفاعل أو الزر أدناه للاشتراك في السحب!\n\n🎁 **الجائزة:** {prize}\n👥 **عدد الفائزين:** {winners}\n⏰ **ينتهي في:** {endsAt}",
+            description: "انقر للاشتراك في السحب!\n\n🎁 **الجائزة:** {prize}\n👥 **عدد الفائزين:** {winners}\n⏰ **ينتهي في:** {endsAt}",
             color: "#5865F2",
             imageUrl: "",
             footerText: "نتمنى التوفيق للجميع! • دوركس بوت",
@@ -49,6 +53,7 @@ export function mergeGiveawaySettings(raw) {
     if (!raw || typeof raw !== "object")
         return def;
     const r = raw;
+    const entryMode = r.defaults?.entryMode === "button" ? "button" : "reaction";
     return {
         version: typeof r.version === "number" ? r.version : def.version,
         enabled: typeof r.enabled === "boolean" ? r.enabled : def.enabled,
@@ -70,6 +75,7 @@ export function mergeGiveawaySettings(raw) {
             emoji: typeof r.defaults?.emoji === "string" && r.defaults.emoji.trim()
                 ? r.defaults.emoji.trim()
                 : def.defaults.emoji,
+            entryMode,
         },
         features: {
             pingEveryone: typeof r.features?.pingEveryone === "boolean" ? r.features.pingEveryone : def.features.pingEveryone,
@@ -77,6 +83,15 @@ export function mergeGiveawaySettings(raw) {
             requireMinAgeDays: typeof r.features?.requireMinAgeDays === "number" && r.features.requireMinAgeDays >= 0
                 ? r.features.requireMinAgeDays
                 : def.features.requireMinAgeDays,
+            requireMinServerDays: typeof r.features?.requireMinServerDays === "number" && r.features.requireMinServerDays >= 0
+                ? r.features.requireMinServerDays
+                : def.features.requireMinServerDays,
+            requireMinInvites: typeof r.features?.requireMinInvites === "number" && r.features.requireMinInvites >= 0
+                ? r.features.requireMinInvites
+                : def.features.requireMinInvites,
+            autoRerollIneligible: typeof r.features?.autoRerollIneligible === "boolean"
+                ? r.features.autoRerollIneligible
+                : def.features.autoRerollIneligible,
             uniqueWinners: typeof r.features?.uniqueWinners === "boolean" ? r.features.uniqueWinners : def.features.uniqueWinners,
         },
         colors: {
