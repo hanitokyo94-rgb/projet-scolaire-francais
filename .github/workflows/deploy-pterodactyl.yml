@@ -52,18 +52,11 @@ jobs:
         run: |
           SIGNAL="${{ github.event.inputs.action || 'restart' }}"
 
-          # Validate required secrets
-          if [ -z "${{ secrets.PTERODACTYL_URL }}" ]; then
-            echo "::error::Secret PTERODACTYL_URL is missing in repository settings!"
-            exit 1
-          fi
-          if [ -z "${{ secrets.PTERODACTYL_API_KEY }}" ]; then
-            echo "::error::Secret PTERODACTYL_API_KEY is missing in repository settings!"
-            exit 1
-          fi
-          if [ -z "${{ secrets.PTERODACTYL_SERVER_ID }}" ]; then
-            echo "::error::Secret PTERODACTYL_SERVER_ID is missing in repository settings!"
-            exit 1
+          # Check if secrets are configured; if not, skip gracefully with a clear instruction
+          if [ -z "${{ secrets.PTERODACTYL_URL }}" ] || [ -z "${{ secrets.PTERODACTYL_API_KEY }}" ] || [ -z "${{ secrets.PTERODACTYL_SERVER_ID }}" ]; then
+            echo "::warning::Pterodactyl deployment skipped: Missing secrets (PTERODACTYL_URL, PTERODACTYL_API_KEY, or PTERODACTYL_SERVER_ID)."
+            echo "💡 To enable auto-deployment, add these 3 secrets in: GitHub Repo -> Settings -> Secrets and variables -> Actions."
+            exit 0
           fi
 
           # Clean trailing slash from panel URL
