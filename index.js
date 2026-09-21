@@ -74,6 +74,7 @@ function checkGit() {
   }
 
   // 2. If .git exists, ensure remote has credentials and pull updates
+  try {
     if (username && token) {
       try {
         execSync(`git config credential.helper store`, { cwd: ROOT, stdio: "pipe" });
