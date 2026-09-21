@@ -43,12 +43,47 @@ function checkPort() {
 }
 
 function checkGit() {
-  try {
-    const behind = execSync("git rev-list --count HEAD..origin/main 2>/dev/null", { cwd: ROOT, encoding: "utf-8" }).trim();
-    if (parseInt(behind) > 0) {
-      console.log(`[bootstrap] ⚠  repo is ${behind} commit(s) behind origin/main — consider 'git pull'`);
+  const gitDir = resolve(ROOT, ".git");
+  const username = process.env.GIT_USERNAME;
+  const token = process.env.GIT_ACCESS_TOKEN;
+  const branch = process.env.BRANCH || process.env.INSTALL_BRANCH || "main";
+  const rawRepo = process.env.GIT_ADDRESS || "https://github.com/KTAI-Official/dorx-agent-discord.git";
+  const repo = rawRepo.replace(/\.git$/, "") + ".git";
+
+  let authUrl = repo;
+  if (username && token && authUrl.startsWith("https://")) {
+    authUrl = `https://${encodeURIComponent(username)}:${encodeURIComponent(token)}@${authUrl.replace("https://", "")}`;
+  }
+
+  // 1. If .git folder does NOT exist, self-bootstrap a lightweight shallow git repo directly on server!
+  if (!existsSync(gitDir)) {
+    console.log("[bootstrap] 🚀 Initializing lightweight Git repository on server (depth=1)...");
+    try {
+      execSync("git init", { cwd: ROOT, stdio: "pipe" });
+      execSync(`git remote add origin ${authUrl}`, { cwd: ROOT, stdio: "pipe" });
+      console.log(`[bootstrap] 📥 Fetching latest commit from origin/${branch}...`);
+      execSync(`git fetch --depth=1 origin ${branch}`, { cwd: ROOT, stdio: "inherit" });
+      execSync(`git reset --hard origin/${branch}`, { cwd: ROOT, stdio: "inherit" });
+      execSync(`git branch -M ${branch}`, { cwd: ROOT, stdio: "pipe" });
+      execSync(`git branch -u origin/${branch} ${branch}`, { cwd: ROOT, stdio: "pipe" });
+      console.log(`[bootstrap] ✅ Git successfully initialized! .git directory is now active.`);
+    } catch (err) {
+      console.error("[bootstrap] ⚠ Git auto-init failed:", err.message);
     }
-  } catch { /* not a git repo or no remote */ }
+    return;
+  }
+
+  // 2. If .git exists, ensure remote has credentials and pull updates
+  try {
+    if (username && token) {
+      execSync(`git remote set-url origin ${authUrl}`, { cwd: ROOT, stdio: "pipe" });
+    }
+    const behind = execSync(`git rev-list --count HEAD..origin/${branch} 2>/dev/null`, { cwd: ROOT, encoding: "utf-8" }).trim();
+    if (parseInt(behind) > 0) {
+      console.log(`[bootstrap] ⚠ repo is ${behind} commit(s) behind origin/${branch} — pulling updates...`);
+      execSync(`git pull origin ${branch}`, { cwd: ROOT, stdio: "inherit" });
+    }
+  } catch { /* ignore if offline or check fails */ }
 }
 
 function clean() {
