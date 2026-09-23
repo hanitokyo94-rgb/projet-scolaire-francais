@@ -168,9 +168,10 @@ async function buildActiveGiveawayPayload(g, guildIconUrl) {
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(`🎁 **${g.prize || 'جائزة'}**\n🎟️ ${ctxParticipants(participantsCount)} · 🏅 ${g.winnersCount || g.winners || 1}\n⏰ <t:${endTs}:R>`));
     }
 
-    // Entry buttons when entryMode is 'button' or 'both' (reaction mode seeds 🎉).
+    // Entry buttons when entryMode is 'button' (legacy 'both' resolves to
+    // 'button' via normalizeEntryMode; reaction mode seeds 🎉).
     const components = [];
-    if (entryMode === 'button' || entryMode === 'both') {
+    if (entryMode === 'button') {
         const btnStyleMap = { Primary: ButtonStyle.Primary, Secondary: ButtonStyle.Secondary, Success: ButtonStyle.Success, Danger: ButtonStyle.Danger };
         const btnStyle = btnStyleMap[settings.defaults.buttonColor] || ButtonStyle.Primary;
         const btnLabel = settings.defaults.buttonLabel || 'شارك في السحب';
@@ -571,7 +572,14 @@ async function rerollGiveaway(client, guildId, messageId, options = {}) {
 
     let candidateIds = Array.isArray(g.participants) ? [...g.participants] : [];
     const message = await channel.messages.fetch(messageId).catch(() => null);
-    if (message && message.reactions) {
+    // Respect the effective entry mode: button-only giveaways never count
+    // reaction entries (same rule as endGiveaway).
+    let rerollMode = 'reaction';
+    try {
+        const gvSettings = await getMergedGiveawaySettings(guildId);
+        rerollMode = normalizeEntryMode(g.entryMode || gvSettings.defaults.entryMode, gvSettings.defaults.entryMode || 'reaction');
+    } catch { /* keep reaction default */ }
+    if (message && message.reactions && rerollMode !== 'button') {
         const accepted = await acceptedReactionEmojis(guildId, g);
         const reaction = message.reactions.cache.find((r) => accepted.has(r.emoji.name));
         if (reaction) {

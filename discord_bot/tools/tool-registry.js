@@ -182,7 +182,7 @@ const REGISTRY = {
   giveaways: {
     keywords: ['giveaway', 'هدية', 'prize', 'winners', 'سحب', 'reroll', 'مسابقة'],
     tools: {
-      create_giveaway: { params: 'prize=PRIZE, winners=NUMBER, duration=DURATION, channel=NAME_OR_ID, entryMode=reaction|button, minInvites=NUMBER, minAccountAgeDays=NUMBER, minServerDays=NUMBER, roleId=ROLE_ID, autoReroll=BOOLEAN', desc: 'Creates a giveaway with optional conditions/requirements and entry mode (duration: 1d, 12h, 30m)' },
+      create_giveaway: { params: 'prize=PRIZE, winners=NUMBER, duration=DURATION, channel=NAME_OR_ID, minInvites=NUMBER, minAccountAgeDays=NUMBER, minServerDays=NUMBER, roleId=ROLE_ID, autoReroll=BOOLEAN', desc: 'Creates a giveaway with optional conditions/requirements (duration: 1d, 12h, 30m). Entry method & button style follow dashboard settings — never pass entryMode' },
       reroll_giveaway: { params: 'messageId=ID, autoReroll=BOOLEAN',                                                       desc: 'Picks new eligible winners for a finished giveaway' },
       end_giveaway:    { params: 'messageId=ID',                                                       desc: 'Ends a giveaway early and picks winners' },
       list_giveaways:  { params: '',                                                                    desc: 'Lists all currently active giveaways' },

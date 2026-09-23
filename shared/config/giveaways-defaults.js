@@ -7,8 +7,15 @@ export const GIVEAWAY_TEMPLATE_VARS = [
     "host",
     "channel",
 ];
-export const ENTRY_MODES = ["reaction", "button", "both"];
+export const ENTRY_MODES = ["reaction", "button"];
+/**
+ * Normalize any stored/param entry mode into a valid EntryMode.
+ * The legacy "both" (Button + Reaction) mode was removed — stored records
+ * and settings with "both" now resolve to "button" (reactions are ignored).
+ */
 export function normalizeEntryMode(v, fallback = "reaction") {
+    if (v === "both")
+        return "button"; // legacy "Button + Reaction" → Button only
     return ENTRY_MODES.includes(v) ? v : fallback;
 }
 export function resolveEffectiveRequirements(g, settings) {

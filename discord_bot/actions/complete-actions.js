@@ -1436,21 +1436,19 @@ function buildActions() {
             if (minServerDays > 0) requirements.minServerDays = minServerDays;
             if (requiredRoleId) requirements.requiredRoleId = requiredRoleId;
 
-            // Resolve entryMode: strictly 'reaction' or 'button', default 'reaction'
+            // Entry mode is WIRED TO THE DASHBOARD: the guild's Giveaways
+            // SetupTab setting is the single source of truth (reaction|button
+            // — "both" was removed). The AI model used to pass
+            // entryMode=reaction out of habit, silently overriding the
+            // user's "Button only" choice, so agent params are NOT honored.
             let entryMode = 'reaction';
-            if (p.entryMode === 'button' || p.mode === 'button') {
-                entryMode = 'button';
-            } else if (p.entryMode === 'reaction' || p.mode === 'reaction') {
-                entryMode = 'reaction';
-            } else {
-                try {
-                    const { getRepos } = require('../services/db');
-                    const storedSettings = await getRepos().jsonDocumentRepo.getOrDefault('giveaways_settings', msg.guildId, {});
-                    if (storedSettings?.defaults?.entryMode === 'button') {
-                        entryMode = 'button';
-                    }
-                } catch { /* fallback to reaction */ }
-            }
+            try {
+                const { getRepos } = require('../services/db');
+                const { mergeGiveawaySettings, normalizeEntryMode } = require('../../shared/config/giveaways-defaults');
+                const storedSettings = await getRepos().jsonDocumentRepo.getOrDefault('giveaways_settings', msg.guildId, {});
+                const merged = mergeGiveawaySettings(storedSettings);
+                entryMode = normalizeEntryMode(merged.defaults.entryMode, 'reaction');
+            } catch { /* fallback to reaction */ }
 
             const endsAtTime = Date.now() + durationMs;
             const g = {

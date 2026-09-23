@@ -148,11 +148,11 @@ export function SetupTab({
         title={isAr ? "طريقة المشاركة في السحب" : "Giveaway Entry Mode"}
         description={
           isAr
-            ? "حدد طريقة تسجيل اشتراك الأعضاء: تفاعل الإيموجي أو زر مخصص أو كلاهما معاً"
-            : "Choose how members enter: emoji reaction, a custom button, or both together"
+            ? "حدد طريقة تسجيل اشتراك الأعضاء: تفاعل الإيموجي أو زر مخصص (يتم تطبيق نفس الطريقة على السحوبات التي ينشئها وكيل الذكاء الاصطناعي)"
+            : "Choose how members enter: emoji reaction or a custom button (the same mode applies to giveaways created by the AI agent)"
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div
             onClick={() => !readOnly && set((c) => ({ ...c, defaults: { ...c.defaults, entryMode: "reaction" } }))}
             className={`p-4 rounded-2xl border cursor-pointer transition-all ${
@@ -206,37 +206,8 @@ export function SetupTab({
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {isAr
-                ? "يشارك الأعضاء بالضغط على زر مخصص فقط، ويتم تجاهل أي تفاعلات إيموجي."
-                : "Members enter using the custom button only. Reactions are ignored."}
-            </p>
-          </div>
-
-          <div
-            onClick={() => !readOnly && set((c) => ({ ...c, defaults: { ...c.defaults, entryMode: "both" } }))}
-            className={`p-4 rounded-2xl border cursor-pointer transition-all ${
-              config.defaults.entryMode === "both"
-                ? "border-[#5865F2] ring-2 ring-[#5865F2]/20 bg-[#5865F2]/5"
-                : "border-border hover:border-border/80"
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">🔘🎉</span>
-                <span className="font-bold text-sm" style={{ color: colors.text }}>
-                  {isAr ? "زر + تفاعل" : "Button + Reaction"}
-                </span>
-              </div>
-              <input
-                type="radio"
-                checked={config.defaults.entryMode === "both"}
-                onChange={() => {}}
-                className="text-[#5865F2]"
-              />
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {isAr
-                ? "يظهر زر مخصص وتفاعل الإيموجي معاً، وكلاهما مقبول للمشاركة."
-                : "Shows both the custom button and the emoji reaction; both count as entries."}
+                ? "يشارك الأعضاء بالضغط على زر مخصص فقط، ويتم تجاهل أي تفاعلات إيموجي. يعرض الزر عدد المشاركين ويتحدث تلقائياً، والضغط مرة ثانية يلغي المشاركة."
+                : "Members enter using the custom button only. Reactions are ignored. The button shows a live participant count, and pressing it again leaves the giveaway."}
             </p>
           </div>
         </div>

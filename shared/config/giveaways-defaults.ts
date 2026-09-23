@@ -41,8 +41,8 @@ export interface GiveawaySettings {
     durationMinutes: number; // default duration in minutes (default 60)
     winnersCount: number;    // default number of winners (default 1)
     emoji: string;           // reaction / entry emoji (default "🎉")
-    entryMode: "reaction" | "button" | "both"; // entry mode (default "reaction")
-    /** Join-button label (button/both modes). Default "شارك في السحب". */
+    entryMode: "reaction" | "button"; // entry mode (default "reaction") — "both" was removed
+    /** Join-button label (button mode). Default "شارك في السحب". */
     buttonLabel: string;
     /** Join-button style: Primary(blur) Secondary(gray) Success(green) Danger(red). */
     buttonColor: "Primary" | "Secondary" | "Success" | "Danger";
@@ -88,7 +88,7 @@ export interface GiveawayRecord {
   hostId?: string;
   hostTag?: string;
   requiredRoleId?: string | null;
-  entryMode?: "reaction" | "button" | "both";
+  entryMode?: "reaction" | "button";
   requirements?: GiveawayRequirements;
   autoRerollIneligible?: boolean;
   disqualified?: Array<{ id: string; username?: string; reason: string }>;
@@ -97,11 +97,16 @@ export interface GiveawayRecord {
   participantsCount?: number;
 }
 
-export const ENTRY_MODES = ["reaction", "button", "both"] as const;
+export const ENTRY_MODES = ["reaction", "button"] as const;
 export type EntryMode = (typeof ENTRY_MODES)[number];
 
-/** Normalize any stored/param entry mode into a valid EntryMode. */
+/**
+ * Normalize any stored/param entry mode into a valid EntryMode.
+ * The legacy "both" (Button + Reaction) mode was removed — stored records
+ * and settings with "both" now resolve to "button" (reactions are ignored).
+ */
 export function normalizeEntryMode(v: unknown, fallback: EntryMode = "reaction"): EntryMode {
+  if (v === "both") return "button"; // legacy "Button + Reaction" → Button only
   return ENTRY_MODES.includes(v as EntryMode) ? (v as EntryMode) : fallback;
 }
 

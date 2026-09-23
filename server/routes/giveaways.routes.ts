@@ -224,6 +224,19 @@ async function verifyCandidateEligibility(
   return { eligible: true };
 }
 
+/**
+ * Parse a stored emoji (unicode or custom `<a?:name:id>` string from the
+ * dashboard EmojiPicker) into Discord REST's `{ name, id }` shape — a custom
+ * emoji string stuffed into `name` breaks the send.
+ */
+function parseEmojiField(emoji?: string | null): { name?: string; id?: string } | undefined {
+  const v = (emoji || "").trim();
+  if (!v) return undefined;
+  const m = v.match(/^<a?:(.+?):(\d+)>$/);
+  if (m) return { name: m[1], id: m[2] };
+  return { name: v };
+}
+
 function buildGiveawayMessage(
   settings: GiveawaySettings,
   g: {
@@ -232,7 +245,7 @@ function buildGiveawayMessage(
     endsAt: string;
     hostTag?: string;
     requirements?: any;
-    entryMode?: "reaction" | "button" | "both";
+    entryMode?: "reaction" | "button";
     participantsCount?: number;
   },
   guildName = "",
@@ -282,10 +295,11 @@ function buildGiveawayMessage(
   const color = hexColor(tpl.color || settings.colors.active);
   const ping = settings.features.pingEveryone ? "@everyone\n" : "";
 
-  // Entry button components — shown when entryMode is 'button' or 'both'.
+  // Entry button components — shown when the (normalized) entryMode is
+  // 'button'. Legacy stored 'both' resolves to 'button' via normalizeEntryMode.
   // Fully customizable from the dashboard SetupTab (label / color / emoji).
   const buttonComponents =
-    g.entryMode === "button" || g.entryMode === "both"
+    normalizeEntryMode(g.entryMode, "reaction") === "button"
       ? [
           {
             type: 1,
@@ -298,7 +312,7 @@ function buildGiveawayMessage(
                     (settings.defaults as any).buttonColor
                   ] ?? 1,
                 label: `${(settings.defaults as any).buttonLabel || "شارك في السحب"} (${g.participantsCount ?? 0})`,
-                emoji: { name: settings.defaults.emoji || "🎉" },
+                emoji: parseEmojiField(settings.defaults.emoji) ?? { name: "🎉" },
               },
               {
                 type: 2,
@@ -451,7 +465,7 @@ export function registerGiveawaysRoutes(app: Express): void {
           hostId: v.hostId || v.hostedBy,
           hostTag: v.hostTag,
           requiredRoleId: v.requiredRoleId || v.requirements?.requiredRoleId || null,
-          entryMode: v.entryMode || "reaction",
+          entryMode: normalizeEntryMode(v.entryMode, "reaction"),
           requirements: v.requirements,
           autoRerollIneligible: v.autoRerollIneligible !== undefined ? v.autoRerollIneligible : true,
           disqualified: v.disqualified || [],
@@ -861,7 +875,7 @@ export function registerGiveawaysRoutes(app: Express): void {
           hostId: g.hostId || g.hostedBy,
           hostTag: g.hostTag,
           requiredRoleId: g.requiredRoleId || null,
-          entryMode: g.entryMode || "reaction",
+          entryMode: normalizeEntryMode(g.entryMode, "reaction"),
           requirements: g.requirements,
           autoRerollIneligible: g.autoRerollIneligible !== undefined ? g.autoRerollIneligible : true,
           ...g,

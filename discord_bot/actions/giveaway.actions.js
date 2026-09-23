@@ -26,9 +26,10 @@ module.exports = {
     if (minServerDays > 0) requirements.minServerDays = minServerDays;
     if (requiredRoleId) requirements.requiredRoleId = requiredRoleId;
 
-    // Entry mode: agent param wins, otherwise honor the guild's dashboard
-    // SetupTab default (previously hardcoded to 'reaction' — the page's
-    // "Button only" choice was silently ignored for agent-created giveaways).
+    // Entry mode is WIRED TO THE DASHBOARD: the guild's Giveaways SetupTab
+    // setting is the single source of truth (reaction|button — "both" was
+    // removed). Agent-passed entryMode/mode params are intentionally ignored
+    // so the AI can't override the user's "Button only" choice.
     const { normalizeEntryMode, mergeGiveawaySettings, resolveEffectiveRequirements } = require('../../shared/config/giveaways-defaults');
     let settings = null;
     try {
@@ -37,10 +38,7 @@ module.exports = {
       );
     } catch { settings = null; }
     settings = settings || mergeGiveawaySettings(null);
-    const entryMode = normalizeEntryMode(
-      p.entryMode || p.mode,
-      normalizeEntryMode(settings.defaults.entryMode, 'reaction')
-    );
+    const entryMode = normalizeEntryMode(settings.defaults.entryMode, 'reaction');
     const endsAt = new Date(Date.now() + duration * 60 * 1000);
 
     const g = {
@@ -89,7 +87,7 @@ module.exports = {
 
     setTimeout(() => managers.giveaway.endGiveaway(msg.client, key), duration * 60 * 1000);
 
-    const modeText = entryMode === 'button' ? 'زر' : (entryMode === 'both' ? 'زر + تفاعل' : 'تفاعل');
+    const modeText = entryMode === 'button' ? 'زر' : 'تفاعل';
     return `🎉 **تم بدء السحب على ${prize}** في ${c}\n> 🎯 الدخول: ${modeText}${g.requirements ? ` • بالشروط المحددة` : ''}`;
   },
 

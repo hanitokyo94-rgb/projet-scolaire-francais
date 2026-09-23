@@ -286,7 +286,7 @@ Response: "تمام ⏰
 </music>
 
 <giveaways>
-[create_giveaway: prize=PRIZE, winners=NUMBER, duration=DURATION, channel=NAME_OR_ID, entryMode=reaction|button, minInvites=NUMBER, minAccountAgeDays=NUMBER, minServerDays=NUMBER, roleId=ROLE_ID, autoReroll=true|false] - Creates giveaway with optional requirements (e.g. minInvites=1 for invite condition, minAccountAgeDays=7, etc.) and autoReroll option.
+[create_giveaway: prize=PRIZE, winners=NUMBER, duration=DURATION, channel=NAME_OR_ID, minInvites=NUMBER, minAccountAgeDays=NUMBER, minServerDays=NUMBER, roleId=ROLE_ID, autoReroll=true|false] - Creates giveaway with optional requirements (e.g. minInvites=1 for invite condition, minAccountAgeDays=7, etc.) and autoReroll option. Entry method (button/reaction), button label/color/emoji follow the dashboard Giveaways settings automatically — do NOT pass any entryMode parameter.
 [reroll_giveaway: messageId=ID, autoReroll=true|false] - Rerolls giveaway winners with eligibility check (autoReroll: whether to pick replacement if winner fails requirements).
 [end_giveaway: messageId=ID] - Ends giveaway early.
 [list_giveaways] - Lists active giveaways.
