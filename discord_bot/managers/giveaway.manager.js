@@ -1,5 +1,5 @@
 const { getRepos } = require('../services/db');
-const { mergeGiveawaySettings } = require('../../shared/config/giveaways-defaults');
+const { mergeGiveawaySettings, normalizeEntryMode, resolveEffectiveRequirements } = require('../../shared/config/giveaways-defaults');
 const {
     ActionRowBuilder,
     ButtonBuilder,
@@ -82,7 +82,7 @@ function formatRequirementsMarkdown(reqs, requiredRoleId) {
 async function buildActiveGiveawayPayload(g, guildIconUrl) {
     const settings = await getMergedGiveawaySettings(g.guildId);
     const tpl = settings.messageTemplate;
-    const entryMode = g.entryMode || settings.defaults.entryMode || 'reaction';
+    const entryMode = normalizeEntryMode(g.entryMode || settings.defaults.entryMode, settings.defaults.entryMode || 'reaction');
     const endTs = Math.floor((g.endTime || (g.endsAt ? new Date(g.endsAt).getTime() : Date.now())) / 1000);
     const hostStr = g.hostTag || ((g.hostedBy || g.hostId) ? `<@${g.hostedBy || g.hostId}>` : 'الإدارة');
     const participantsCount = (g.participants || []).length;
@@ -168,19 +168,24 @@ async function buildActiveGiveawayPayload(g, guildIconUrl) {
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(`🎁 **${g.prize || 'جائزة'}**\n🎟️ ${ctxParticipants(participantsCount)} · 🏅 ${g.winnersCount || g.winners || 1}\n⏰ <t:${endTs}:R>`));
     }
 
-    // Entry button ONLY when entryMode === 'button' (reaction mode seeds 🎉).
+    // Entry buttons when entryMode is 'button' or 'both' (reaction mode seeds 🎉).
     const components = [];
-    if (entryMode === 'button') {
+    if (entryMode === 'button' || entryMode === 'both') {
         const btnStyleMap = { Primary: ButtonStyle.Primary, Secondary: ButtonStyle.Secondary, Success: ButtonStyle.Success, Danger: ButtonStyle.Danger };
         const btnStyle = btnStyleMap[settings.defaults.buttonColor] || ButtonStyle.Primary;
-        const button = new ButtonBuilder()
+        const btnLabel = settings.defaults.buttonLabel || 'شارك في السحب';
+        const joinBtn = new ButtonBuilder()
             .setCustomId('giveaway_entry')
-            .setLabel(`${settings.defaults.buttonLabel || 'شارك'} (${participantsCount})`)
+            .setLabel(`${btnLabel} (${participantsCount})`)
             .setStyle(btnStyle);
         if (settings.defaults.emoji) {
-            button.setEmoji(settings.defaults.emoji);
+            joinBtn.setEmoji(settings.defaults.emoji);
         }
-        components.push(new ActionRowBuilder().addComponents(button));
+        const participantsBtn = new ButtonBuilder()
+            .setCustomId('giveaway_participants')
+            .setLabel(`المشاركون (${participantsCount})`)
+            .setStyle(ButtonStyle.Secondary);
+        components.push(new ActionRowBuilder().addComponents(joinBtn, participantsBtn));
     }
 
     // content only applies to non-V2 payloads (V2 forbids message content).
@@ -364,23 +369,9 @@ async function endGiveaway(client, key, options = {}) {
     const messageId = g.messageId || key.split('_')[1];
     const message = messageId ? await channel.messages.fetch(messageId).catch(() => null) : null;
 
-    // Collect all candidate user IDs
+    // Collect all candidate user IDs (button participants are always counted;
+    // reaction users are added later ONLY if the entry mode accepts reactions).
     let candidateIds = Array.isArray(g.participants) ? [...g.participants] : [];
-
-    // If entryMode was reaction (or fallback), also check reactions on message
-    if (message && message.reactions) {
-        const accepted = await acceptedReactionEmojis(g.guildId, g);
-        const reaction = message.reactions.cache.find((r) => accepted.has(r.emoji.name));
-        if (reaction) {
-            try {
-                const users = await reaction.users.fetch();
-                const fetchedIds = users.filter((u) => !u.bot && u.id !== client.user.id).map((u) => u.id);
-                candidateIds = [...new Set([...candidateIds, ...fetchedIds])];
-            } catch (e) {
-                console.warn('[Giveaway] Failed fetching reaction users:', e.message);
-            }
-        }
-    }
 
     // Filter out bots
     candidateIds = candidateIds.filter((id) => id !== client.user.id);
@@ -398,9 +389,26 @@ async function endGiveaway(client, key, options = {}) {
         const { getCustomMessagesConfig } = require('../ActionTools/custom-messages-cache');
         customConfig = await getCustomMessagesConfig(g.guildId);
     } catch { /* ignore */ }
-
     const giveawayCfg = customConfig?.giveaway || {};
     const resolvedColor = hexToInt(mergedSettings.colors.ended, 0x71717A);
+
+    // EFFECTIVE entry mode — button-only giveaways must NOT count stray
+    // reaction entries (that was the "joined via reaction instead of the
+    // button" bug the user reported).
+    const effectiveMode = normalizeEntryMode(g.entryMode || mergedSettings.defaults.entryMode, mergedSettings.defaults.entryMode || 'reaction');
+    if (message && message.reactions && effectiveMode !== 'button') {
+        const accepted = await acceptedReactionEmojis(g.guildId, g);
+        const reaction = message.reactions.cache.find((r) => accepted.has(r.emoji.name));
+        if (reaction) {
+            try {
+                const users = await reaction.users.fetch();
+                const fetchedIds = users.filter((u) => !u.bot && u.id !== client.user.id).map((u) => u.id);
+                candidateIds = [...new Set([...candidateIds, ...fetchedIds])];
+            } catch (e) {
+                console.warn('[Giveaway] Failed fetching reaction users:', e.message);
+            }
+        }
+    }
 
     const autoReroll = options.autoRerollIneligible !== undefined
         ? options.autoRerollIneligible
@@ -414,7 +422,9 @@ async function endGiveaway(client, key, options = {}) {
         guild,
         candidateIds,
         targetWinnersCount,
-        g.requirements,
+        // Effective requirements: per-giveaway wins, else guild-wide
+        // protections (min age / server days / invites) + required entry role.
+        resolveEffectiveRequirements(g, mergedSettings),
         autoReroll
     );
 
@@ -440,18 +450,13 @@ async function endGiveaway(client, key, options = {}) {
 
     const endedTitle = giveawayCfg.endedTitle || '## 🎉 انتهت الهدية!';
 
-    // Edit original message
+    // Edit original message — match the message's ACTUAL format: a legacy
+    // embed message edited with a V2 container (or vice versa) throws
+    // MESSAGE_CANNOT_USE_LEGACY_FIELDS_WITH_COMPONENTS_V2 (seen in logs).
     if (message && typeof message.edit === 'function') {
         try {
-            if (giveawayCfg.isComponentsV2 === false) {
-                const embed = {
-                    title: endedTitle.replace(/## /g, ''),
-                    description: `${endedDesc}\n\n🎉 انتهى السحب!`,
-                    color: resolvedColor,
-                    timestamp: new Date().toISOString(),
-                };
-                await message.edit({ embeds: [embed], components: [] });
-            } else {
+            const isV2Message = !!(message.flags && typeof message.flags.has === 'function' && message.flags.has(MessageFlags.IsComponentsV2));
+            if (isV2Message) {
                 const endedContainer = new ContainerBuilder()
                     .setAccentColor(resolvedColor)
                     .addTextDisplayComponents(new TextDisplayBuilder().setContent(endedTitle))
@@ -459,7 +464,15 @@ async function endGiveaway(client, key, options = {}) {
                     .addTextDisplayComponents(new TextDisplayBuilder().setContent(endedDesc))
                     .addSeparatorComponents((s) => s.setSpacing(1))
                     .addTextDisplayComponents(new TextDisplayBuilder().setContent('-# 🏁 انتهت الهدية رسمياً!'));
-                await message.edit({ components: [endedContainer], flags: MessageFlags.IsComponentsV2 });
+                await message.edit({ content: null, embeds: [], components: [endedContainer], flags: MessageFlags.IsComponentsV2 });
+            } else {
+                const embed = {
+                    title: endedTitle.replace(/## /g, ''),
+                    description: `${endedDesc}\n\n🎉 انتهى السحب!`,
+                    color: resolvedColor,
+                    timestamp: new Date().toISOString(),
+                };
+                await message.edit({ content: message.content || undefined, embeds: [embed], components: [] });
             }
         } catch (err) {
             console.warn('[Giveaway] Failed editing giveaway message to ended state:', err.message);
@@ -489,6 +502,26 @@ async function endGiveaway(client, key, options = {}) {
                 }
             } catch { /* ignore */ }
         }
+    }
+
+    // Post to the configured logs channel (same behavior as the dashboard end route)
+    try {
+        const logsChannelId = mergedSettings.channels?.logs;
+        if (logsChannelId && logsChannelId !== g.channelId) {
+            const logsChannel = guild.channels.cache.get(logsChannelId);
+            if (logsChannel && typeof logsChannel.send === 'function') {
+                await logsChannel.send({
+                    embeds: [{
+                        title: `🏆 نتائج السحب: ${g.prize}`,
+                        description: `**القناة:** <#${g.channelId}>\n**الفائزون:** ${winnerMentions}\n**المشاركون:** ${candidateIds.length}`,
+                        color: resolvedColor,
+                        timestamp: new Date().toISOString(),
+                    }],
+                });
+            }
+        }
+    } catch (err) {
+        console.warn('[Giveaway] Failed posting to logs channel:', err.message);
     }
 
     // Archive into ended document & remove from active
@@ -609,13 +642,31 @@ async function handleGiveawayReaction(reaction, user, added) {
     const g = data[key];
     if (!g || g.ended) return;
 
-    // If entryMode is button only, ignore reaction entries
-    if (g.entryMode === 'button') return;
+    // Resolve the EFFECTIVE entry mode: record value wins, else guild settings.
+    const settings = await getMergedGiveawaySettings(guildId);
+    const entryMode = normalizeEntryMode(g.entryMode || settings.defaults.entryMode, settings.defaults.entryMode || 'reaction');
+    // Button-only giveaways never accept reaction entries.
+    if (entryMode === 'button') return;
 
     if (!Array.isArray(g.participants)) g.participants = [];
 
     if (added) {
-        if (!g.participants.includes(user.id)) g.participants.push(user.id);
+        if (g.participants.includes(user.id)) return;
+
+        // Entry-time eligibility pre-check (per-giveaway requirements +
+        // guild-wide protections + required entry role).
+        const effReqs = resolveEffectiveRequirements(g, settings);
+        if (effReqs && reaction.message.guild) {
+            const check = await checkMemberEligibility(reaction.message.guild, user.id, effReqs);
+            if (!check.eligible) {
+                // Reject: remove the reaction and DM the reason (best-effort).
+                await reaction.users.remove(user.id).catch(() => {});
+                await user.send(`❌ لم يتم قبول مشاركتك في سحب **${g.prize}** في سيرفر **${reaction.message.guild.name}**:\n> ${check.reason}`).catch(() => {});
+                return;
+            }
+        }
+
+        g.participants.push(user.id);
     } else {
         g.participants = g.participants.filter((uid) => uid !== user.id);
     }

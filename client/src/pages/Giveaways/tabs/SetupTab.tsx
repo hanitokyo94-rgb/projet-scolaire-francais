@@ -148,11 +148,11 @@ export function SetupTab({
         title={isAr ? "طريقة المشاركة في السحب" : "Giveaway Entry Mode"}
         description={
           isAr
-            ? "حدد طريقة تسجيل اشتراك الأعضاء: عبر تفاعل الإيموجي أو عبر زر مخصص (يظهر أحدهما فقط)"
-            : "Choose how members enter: via emoji reaction or via an interactive button (never both)"
+            ? "حدد طريقة تسجيل اشتراك الأعضاء: تفاعل الإيموجي أو زر مخصص أو كلاهما معاً"
+            : "Choose how members enter: emoji reaction, a custom button, or both together"
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div
             onClick={() => !readOnly && set((c) => ({ ...c, defaults: { ...c.defaults, entryMode: "reaction" } }))}
             className={`p-4 rounded-2xl border cursor-pointer transition-all ${
@@ -177,8 +177,8 @@ export function SetupTab({
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {isAr
-                ? "يشارك الأعضاء بالضغط على تفاعل 🎉 فقط بدون إظهار أي أزرار على الرسالة."
-                : "Members enter by reacting with the emoji 🎉. No interactive buttons are added."}
+                ? "يشارك الأعضاء بالضغط على تفاعل الإيموجي فقط بدون إظهار أي أزرار على الرسالة."
+                : "Members enter by reacting with the emoji. No interactive buttons are added."}
             </p>
           </div>
 
@@ -206,12 +206,87 @@ export function SetupTab({
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {isAr
-                ? "يشارك الأعضاء بالضغط على زر تفاعلي مخصص دون وضع تفاعل إيموجي على الرسالة."
-                : "Members enter using an interactive button. No reaction emoji is added to the message."}
+                ? "يشارك الأعضاء بالضغط على زر مخصص فقط، ويتم تجاهل أي تفاعلات إيموجي."
+                : "Members enter using the custom button only. Reactions are ignored."}
+            </p>
+          </div>
+
+          <div
+            onClick={() => !readOnly && set((c) => ({ ...c, defaults: { ...c.defaults, entryMode: "both" } }))}
+            className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+              config.defaults.entryMode === "both"
+                ? "border-[#5865F2] ring-2 ring-[#5865F2]/20 bg-[#5865F2]/5"
+                : "border-border hover:border-border/80"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">🔘🎉</span>
+                <span className="font-bold text-sm" style={{ color: colors.text }}>
+                  {isAr ? "زر + تفاعل" : "Button + Reaction"}
+                </span>
+              </div>
+              <input
+                type="radio"
+                checked={config.defaults.entryMode === "both"}
+                onChange={() => {}}
+                className="text-[#5865F2]"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {isAr
+                ? "يظهر زر مخصص وتفاعل الإيموجي معاً، وكلاهما مقبول للمشاركة."
+                : "Shows both the custom button and the emoji reaction; both count as entries."}
             </p>
           </div>
         </div>
       </SectionCard>
+
+      {/* ── 3b. Join Button Customization ── */}
+      {config.defaults.entryMode !== "reaction" && (
+        <SectionCard
+          title={isAr ? "تخصيص زر المشاركة" : "Join Button Customization"}
+          description={
+            isAr
+              ? "تخصيص شكل زر المشاركة: النص واللون — الإيموجي هو نفسه رمز المشاركة أعلاه"
+              : "Customize the join button: label and color — the emoji matches the entry emoji above"
+          }
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FieldShell
+              label={isAr ? "نص الزر" : "Button Label"}
+              hint={isAr ? "النص الظاهر على زر المشاركة (يُضاف إليه عدد المشاركين تلقائياً)" : "Label shown on the join button (participant count is appended automatically)"}
+            >
+              <input
+                type="text"
+                value={config.defaults.buttonLabel || ""}
+                onChange={(e) => set((c) => ({ ...c, defaults: { ...c.defaults, buttonLabel: e.target.value.slice(0, 60) } }))}
+                placeholder={isAr ? "شارك في السحب" : "Join the giveaway"}
+                disabled={readOnly}
+                className="w-full h-9 px-3 rounded-xl text-xs border outline-none font-semibold"
+                style={{ background: "transparent", borderColor: colors.border, color: colors.text }}
+              />
+            </FieldShell>
+
+            <FieldShell
+              label={isAr ? "لون الزر" : "Button Color"}
+              hint={isAr ? "لون زر المشاركة في ديسكورد" : "Discord button style color"}
+            >
+              <CustomSelect
+                value={(config.defaults as any).buttonColor || "Primary"}
+                onChange={(v) => set((c) => ({ ...c, defaults: { ...c.defaults, buttonColor: v as any } }))}
+                disabled={readOnly}
+                options={[
+                  { value: "Primary", label: isAr ? "أزرق (أساسي)" : "Blue (Primary)" },
+                  { value: "Secondary", label: isAr ? "رمادي (ثانوي)" : "Gray (Secondary)" },
+                  { value: "Success", label: isAr ? "أخضر (نجاح)" : "Green (Success)" },
+                  { value: "Danger", label: isAr ? "أحمر (خطر)" : "Red (Danger)" },
+                ]}
+              />
+            </FieldShell>
+          </div>
+        </SectionCard>
+      )}
 
       {/* ── 4. Defaults Card ── */}
       <SectionCard

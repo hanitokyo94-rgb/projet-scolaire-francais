@@ -41,7 +41,11 @@ export interface GiveawaySettings {
     durationMinutes: number; // default duration in minutes (default 60)
     winnersCount: number;    // default number of winners (default 1)
     emoji: string;           // reaction / entry emoji (default "🎉")
-    entryMode: "reaction" | "button"; // entry mode: reaction only or button only (default "reaction")
+    entryMode: "reaction" | "button" | "both"; // entry mode (default "reaction")
+    /** Join-button label (button/both modes). Default "شارك في السحب". */
+    buttonLabel: string;
+    /** Join-button style: Primary(blur) Secondary(gray) Success(green) Danger(red). */
+    buttonColor: "Primary" | "Secondary" | "Success" | "Danger";
   };
 
   features: {
@@ -84,13 +88,47 @@ export interface GiveawayRecord {
   hostId?: string;
   hostTag?: string;
   requiredRoleId?: string | null;
-  entryMode?: "reaction" | "button";
+  entryMode?: "reaction" | "button" | "both";
   requirements?: GiveawayRequirements;
   autoRerollIneligible?: boolean;
   disqualified?: Array<{ id: string; username?: string; reason: string }>;
   status: "active" | "ended" | "cancelled";
   winners?: Array<{ id: string; username: string; avatar?: string }>;
   participantsCount?: number;
+}
+
+export const ENTRY_MODES = ["reaction", "button", "both"] as const;
+export type EntryMode = (typeof ENTRY_MODES)[number];
+
+/** Normalize any stored/param entry mode into a valid EntryMode. */
+export function normalizeEntryMode(v: unknown, fallback: EntryMode = "reaction"): EntryMode {
+  return ENTRY_MODES.includes(v as EntryMode) ? (v as EntryMode) : fallback;
+}
+
+/**
+ * Effective requirements for a giveaway: per-giveaway requirements win,
+ * then the guild-wide SetupTab protections (min age / min server days /
+ * min invites) and the global required entry role apply as fallbacks.
+ * Returns undefined when nothing is configured (fast path).
+ */
+export function resolveEffectiveRequirements(
+  g?: { requirements?: GiveawayRequirements | null; requiredRoleId?: string | null } | null,
+  settings?: GiveawaySettings | null,
+): GiveawayRequirements | undefined {
+  const gr = g?.requirements || {};
+  const reqs: GiveawayRequirements = {
+    minInvites: Number(gr.minInvites ?? settings?.features?.requireMinInvites ?? 0) || 0,
+    minAccountAgeDays: Number(gr.minAccountAgeDays ?? settings?.features?.requireMinAgeDays ?? 0) || 0,
+    minServerDays: Number(gr.minServerDays ?? settings?.features?.requireMinServerDays ?? 0) || 0,
+    requiredRoleId:
+      gr.requiredRoleId || (g?.requiredRoleId || null) || settings?.permissions?.allowedRole || null,
+  };
+  const hasAny =
+    (reqs.minInvites || 0) > 0 ||
+    (reqs.minAccountAgeDays || 0) > 0 ||
+    (reqs.minServerDays || 0) > 0 ||
+    Boolean(reqs.requiredRoleId);
+  return hasAny ? reqs : undefined;
 }
 
 export function defaultGiveawaySettings(): GiveawaySettings {
@@ -113,6 +151,8 @@ export function defaultGiveawaySettings(): GiveawaySettings {
       winnersCount: 1,
       emoji: "🎉",
       entryMode: "reaction",
+      buttonLabel: "شارك في السحب",
+      buttonColor: "Primary",
     },
 
     features: {
@@ -146,7 +186,12 @@ export function mergeGiveawaySettings(raw: unknown): GiveawaySettings {
   if (!raw || typeof raw !== "object") return def;
   const r = raw as Partial<GiveawaySettings>;
 
-  const entryMode = r.defaults?.entryMode === "button" ? "button" : "reaction";
+  const entryMode = normalizeEntryMode(r.defaults?.entryMode, "reaction");
+  const buttonColor = (["Primary", "Secondary", "Success", "Danger"] as const).includes(
+    r.defaults?.buttonColor as any,
+  )
+    ? (r.defaults!.buttonColor as "Primary" | "Secondary" | "Success" | "Danger")
+    : def.defaults.buttonColor;
 
   return {
     version: typeof r.version === "number" ? r.version : def.version,
@@ -173,6 +218,11 @@ export function mergeGiveawaySettings(raw: unknown): GiveawaySettings {
         ? r.defaults.emoji.trim()
         : def.defaults.emoji,
       entryMode,
+      buttonLabel:
+        typeof r.defaults?.buttonLabel === "string" && r.defaults.buttonLabel.trim()
+          ? r.defaults.buttonLabel.trim().slice(0, 60)
+          : def.defaults.buttonLabel,
+      buttonColor,
     },
 
     features: {

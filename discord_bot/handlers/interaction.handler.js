@@ -202,14 +202,22 @@ module.exports = function (client, state) {
       return;
     }
 
-    // Giveaway entry button
-    if (interaction.customId === 'giveaway_entry') {
+    // ── Giveaway: join/leave button (legacy 'giveaway_entry' + scoped
+    //    'giveaway_entry:{messageId}') ──
+    if (interaction.customId === 'giveaway_entry' || interaction.customId.startsWith('giveaway_entry:')) {
       try {
-        const { loadGiveaways, saveGiveaways, buildActiveGiveawayPayload } = require('../managers/giveaway.manager');
+        const {
+          loadGiveaways, saveGiveaways, buildActiveGiveawayPayload,
+          getMergedGiveawaySettings, checkMemberEligibility,
+        } = require('../managers/giveaway.manager');
+        const { resolveEffectiveRequirements } = require('../../shared/config/giveaways-defaults');
         const guildId = interaction.guildId;
         const userId  = interaction.user.id;
         const allGiveaways = await loadGiveaways();
-        const key = Object.keys(allGiveaways).find(k => allGiveaways[k].messageId === interaction.message.id);
+        const key = Object.keys(allGiveaways).find(k =>
+          allGiveaways[k].messageId === interaction.message.id ||
+          allGiveaways[k].id === String(interaction.message.id)
+        );
         if (!key || !allGiveaways[key] || allGiveaways[key].ended) {
           return interaction.reply({ content: '❌ هذه الهدية انتهت أو غير موجودة.', ephemeral: true });
         }
@@ -219,29 +227,113 @@ module.exports = function (client, state) {
         const alreadyIn = g.participants.includes(userId);
         const iconUrl = interaction.guild?.iconURL({ dynamic: true, size: 128 }) || undefined;
 
+        // Entry-time eligibility pre-check (per-giveaway requirements +
+        // guild-wide protections + required entry role). Leaving is always
+        // allowed without checks.
+        if (!alreadyIn) {
+          const settings = await getMergedGiveawaySettings(guildId);
+          const effReqs = resolveEffectiveRequirements(g, settings);
+          if (effReqs && interaction.guild) {
+            const check = await checkMemberEligibility(interaction.guild, userId, effReqs);
+            if (!check.eligible) {
+              return interaction.reply({ content: `❌ **لا تستوفي شروط المشاركة:**\n> ${check.reason}`, ephemeral: true });
+            }
+          }
+        }
+
         if (alreadyIn) {
           g.participants = g.participants.filter(id => id !== userId);
           await saveGiveaways(allGiveaways);
-          const payload = await buildActiveGiveawayPayload(g, iconUrl);
-          if (payload.isComponentsV2 && payload.container) {
-            await interaction.update({ components: [payload.container, ...payload.components], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
-          } else {
-            await interaction.update({ content: payload.content, embeds: payload.embed ? [payload.embed] : [], components: payload.components.length ? payload.components : undefined }).catch(() => {});
-          }
-          return interaction.followUp({ content: '🚪 **تم إلغاء مشاركتك** في الهدية.', ephemeral: true }).catch(() => {});
         } else {
           g.participants.push(userId);
           await saveGiveaways(allGiveaways);
-          const payload = await buildActiveGiveawayPayload(g, iconUrl);
-          if (payload.isComponentsV2 && payload.container) {
-            await interaction.update({ components: [payload.container, ...payload.components], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
-          } else {
-            await interaction.update({ content: payload.content, embeds: payload.embed ? [payload.embed] : [], components: payload.components.length ? payload.components : undefined }).catch(() => {});
-          }
-          return interaction.followUp({ content: `🎉 **تمت مشاركتك بنجاح!** الجائزة: **${g.prize}** — المشاركون: **${g.participants.length}**`, ephemeral: true }).catch(() => {});
         }
+
+        const payload = await buildActiveGiveawayPayload(g, iconUrl);
+        // Re-render safely: a legacy-embed message edited with a V2 container
+        // needs embeds/content explicitly cleared, otherwise Discord rejects
+        // the edit with MESSAGE_CANNOT_USE_LEGACY_FIELDS_WITH_COMPONENTS_V2
+        // (which silently swallowed the click before this fix).
+        try {
+          if (payload.isComponentsV2 && payload.container) {
+            await interaction.update({
+              content: null,
+              embeds: [],
+              components: [payload.container, ...payload.components].filter(Boolean),
+              flags: MessageFlags.IsComponentsV2,
+            });
+          } else {
+            await interaction.update({
+              content: payload.content ?? null,
+              embeds: payload.embed ? [payload.embed] : [],
+              components: payload.components.length ? payload.components : [],
+            });
+          }
+        } catch (renderErr) {
+          console.warn('[Giveaway Entry Button] re-render failed:', renderErr.message);
+        }
+        return interaction.followUp({
+          content: alreadyIn
+            ? '🚪 **تم إلغاء مشاركتك** في الهدية.'
+            : `🎉 **تمت مشاركتك بنجاح!** الجائزة: **${g.prize}** — المشاركون: **${g.participants.length}**`,
+          ephemeral: true,
+        }).catch(() => {});
       } catch (e) {
         console.error('[Giveaway Entry Button Error]', e);
+        await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+      }
+      return;
+    }
+
+    // ── Giveaway: view participants button (legacy 'giveaway_participants' +
+    //    scoped 'giveaway_participants:{messageId}:{page}') ──
+    if (interaction.customId === 'giveaway_participants' || interaction.customId.startsWith('giveaway_participants:')) {
+      try {
+        const { loadGiveaways } = require('../managers/giveaway.manager');
+        const parts = interaction.customId.split(':');
+        // Scoped id carries the giveaway messageId (needed on ephemeral pages
+        // where interaction.message is the bot's own ephemeral reply).
+        const scopedMessageId = parts.length >= 2 ? parts[1] : null;
+        const page = Math.max(1, parseInt(parts[2], 10) || 1);
+        const sourceMessageId = scopedMessageId || String(interaction.message.id);
+
+        const allGiveaways = await loadGiveaways();
+        let g = Object.values(allGiveaways).find(v => v && (v.messageId === sourceMessageId || v.id === sourceMessageId));
+        if (!g) {
+          const { loadEndedGiveaways } = require('../managers/giveaway.manager');
+          const allEnded = await loadEndedGiveaways();
+          g = Object.values(allEnded).find(v => v && (v.messageId === sourceMessageId || v.id === sourceMessageId));
+        }
+        if (!g) {
+          return interaction.reply({ content: '❌ لم يتم العثور على بيانات هذه الهدية.', ephemeral: true });
+        }
+
+        const participants = Array.isArray(g.participants) ? g.participants : [];
+        const PER_PAGE = 20;
+        const totalPages = Math.max(1, Math.ceil(participants.length / PER_PAGE));
+        const safePage = Math.min(page, totalPages);
+        const slice = participants.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
+
+        const listText = slice.length > 0
+          ? slice.map((uid, i) => `**${(safePage - 1) * PER_PAGE + i + 1}.** <@${uid}>`).join('\n')
+          : 'لا يوجد مشاركون بعد — كن أول من يشارك! 🎉';
+
+        const { ActionRowBuilder: ARB, ButtonBuilder: BB, ButtonStyle: BS } = require('discord.js');
+        const navRow = totalPages > 1 ? [new ARB().addComponents(
+          new BB().setCustomId(`giveaway_participants:${sourceMessageId}:${safePage - 1}`)
+            .setLabel('◀ السابقة').setStyle(BS.Secondary).setDisabled(safePage <= 1),
+          new BB().setCustomId(`giveaway_participants:${sourceMessageId}:${safePage + 1}`)
+            .setLabel('التالية ▶').setStyle(BS.Secondary).setDisabled(safePage >= totalPages),
+        )] : [];
+
+        const replyPayload = {
+          content: `👥 **مشاركون في: ${g.prize}**\n📊 الإجمالي: **${participants.length}** | صفحة ${safePage} من ${totalPages}\n\n${listText}`,
+          components: navRow,
+          flags: 1 << 6, // Ephemeral
+        };
+        return interaction.reply(replyPayload).catch(() => {});
+      } catch (e) {
+        console.error('[Giveaway Participants Button Error]', e);
         await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
       }
       return;

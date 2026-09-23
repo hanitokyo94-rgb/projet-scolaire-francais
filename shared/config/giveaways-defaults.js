@@ -7,6 +7,26 @@ export const GIVEAWAY_TEMPLATE_VARS = [
     "host",
     "channel",
 ];
+export const ENTRY_MODES = ["reaction", "button", "both"];
+export function normalizeEntryMode(v, fallback = "reaction") {
+    return ENTRY_MODES.includes(v) ? v : fallback;
+}
+export function resolveEffectiveRequirements(g, settings) {
+    const gr = (g && g.requirements) || {};
+    const reqs = {
+        minInvites: Number(gr.minInvites ?? (settings === null || settings === void 0 ? void 0 : settings.features)?.requireMinInvites ?? 0) || 0,
+        minAccountAgeDays: Number(gr.minAccountAgeDays ?? (settings === null || settings === void 0 ? void 0 : settings.features)?.requireMinAgeDays ?? 0) || 0,
+        minServerDays: Number(gr.minServerDays ?? (settings === null || settings === void 0 ? void 0 : settings.features)?.requireMinServerDays ?? 0) || 0,
+        requiredRoleId:
+            gr.requiredRoleId || (g === null || g === void 0 ? void 0 : g.requiredRoleId) || (settings === null || settings === void 0 ? void 0 : settings.permissions)?.allowedRole || null,
+    };
+    const hasAny =
+        (reqs.minInvites || 0) > 0 ||
+        (reqs.minAccountAgeDays || 0) > 0 ||
+        (reqs.minServerDays || 0) > 0 ||
+        Boolean(reqs.requiredRoleId);
+    return hasAny ? reqs : undefined;
+}
 export function defaultGiveawaySettings() {
     return {
         version: 1,
@@ -24,6 +44,8 @@ export function defaultGiveawaySettings() {
             winnersCount: 1,
             emoji: "🎉",
             entryMode: "reaction",
+            buttonLabel: "شارك في السحب",
+            buttonColor: "Primary",
         },
         features: {
             pingEveryone: false,
@@ -53,7 +75,10 @@ export function mergeGiveawaySettings(raw) {
     if (!raw || typeof raw !== "object")
         return def;
     const r = raw;
-    const entryMode = r.defaults?.entryMode === "button" ? "button" : "reaction";
+    const entryMode = normalizeEntryMode(r.defaults?.entryMode, "reaction");
+    const buttonColor = ["Primary", "Secondary", "Success", "Danger"].includes(r.defaults?.buttonColor)
+        ? r.defaults.buttonColor
+        : "Primary";
     return {
         version: typeof r.version === "number" ? r.version : def.version,
         enabled: typeof r.enabled === "boolean" ? r.enabled : def.enabled,
@@ -76,6 +101,10 @@ export function mergeGiveawaySettings(raw) {
                 ? r.defaults.emoji.trim()
                 : def.defaults.emoji,
             entryMode,
+            buttonLabel: typeof r.defaults?.buttonLabel === "string" && r.defaults.buttonLabel.trim()
+                ? r.defaults.buttonLabel.trim().slice(0, 60)
+                : def.defaults.buttonLabel,
+            buttonColor,
         },
         features: {
             pingEveryone: typeof r.features?.pingEveryone === "boolean" ? r.features.pingEveryone : def.features.pingEveryone,

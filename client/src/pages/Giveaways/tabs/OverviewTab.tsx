@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   RefreshCw,
@@ -62,7 +62,7 @@ export function OverviewTab({
   const [formDurationMinutes, setFormDurationMinutes] = useState(60);
   const [formWinnersCount, setFormWinnersCount] = useState(1);
   const [formRequiredRole, setFormRequiredRole] = useState<string>("");
-  const [formEntryMode, setFormEntryMode] = useState<"reaction" | "button">("reaction");
+  const [formEntryMode, setFormEntryMode] = useState<"reaction" | "button" | "both">("reaction");
   const [formMinInvites, setFormMinInvites] = useState(0);
   const [formMinAccountAgeDays, setFormMinAccountAgeDays] = useState(0);
   const [formMinServerDays, setFormMinServerDays] = useState(0);
@@ -100,6 +100,13 @@ export function OverviewTab({
     enabled: Boolean(guildId),
     refetchInterval: 15_000,
   });
+
+  // Default the create-form entry mode from the guild's SetupTab defaults
+  // (previously hardcoded to "reaction", ignoring the "Button only" setting).
+  useEffect(() => {
+    const mode = (data as any)?.settings?.defaults?.entryMode;
+    if (mode === "button" || mode === "both" || mode === "reaction") setFormEntryMode(mode);
+  }, [(data as any)?.settings?.defaults?.entryMode]);
 
   const handleStartGiveaway = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -425,7 +432,7 @@ export function OverviewTab({
                         {isAr ? `${g.winnersCount} فائز` : `${g.winnersCount} winners`}
                       </span>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border" style={{ borderColor: colors.border }}>
-                        {g.entryMode === "button" ? "🔘 زر فقط" : "🎉 تفاعل"}
+                        {g.entryMode === "button" ? "🔘 زر فقط" : g.entryMode === "both" ? "🔘🎉 زر + تفاعل" : "🎉 تفاعل"}
                       </span>
                       {Boolean(g.requirements?.minInvites) && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-blue-400" style={{ borderColor: colors.border }}>
@@ -537,7 +544,7 @@ export function OverviewTab({
                         </span>
                         <span>•</span>
                         <span className="text-[10px] px-1.5 py-0.5 rounded border" style={{ borderColor: colors.border }}>
-                          {g.entryMode === "button" ? "🔘 زر" : "🎉 تفاعل"}
+                          {g.entryMode === "button" ? "🔘 زر" : g.entryMode === "both" ? "🔘🎉 زر + تفاعل" : "🎉 تفاعل"}
                         </span>
                         {Boolean(g.disqualified && g.disqualified.length > 0) && (
                           <span
@@ -704,32 +711,44 @@ export function OverviewTab({
               {/* Entry Mode */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold" style={{ color: colors.text }}>
-                  {isAr ? "طريقة الدخول في السحب (يظهر أحدهما فقط)" : "Entry Mode (One only)"}
+                  {isAr ? "طريقة الدخول في السحب" : "Entry Mode"}
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setFormEntryMode("reaction")}
-                    className={`h-9 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-all ${
+                    className={`h-9 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 border transition-all ${
                       formEntryMode === "reaction"
                         ? "bg-[#5865F2] text-white border-[#5865F2]"
                         : "border-border hover:bg-white/5"
                     }`}
                   >
                     <span>🎉</span>
-                    <span>{isAr ? "تفاعل فقط (افتراضي)" : "Reaction Only"}</span>
+                    <span>{isAr ? "تفاعل" : "Reaction"}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setFormEntryMode("button")}
-                    className={`h-9 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-all ${
+                    className={`h-9 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 border transition-all ${
                       formEntryMode === "button"
                         ? "bg-[#5865F2] text-white border-[#5865F2]"
                         : "border-border hover:bg-white/5"
                     }`}
                   >
                     <span>🔘</span>
-                    <span>{isAr ? "زر فقط" : "Button Only"}</span>
+                    <span>{isAr ? "زر فقط" : "Button"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormEntryMode("both")}
+                    className={`h-9 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 border transition-all ${
+                      formEntryMode === "both"
+                        ? "bg-[#5865F2] text-white border-[#5865F2]"
+                        : "border-border hover:bg-white/5"
+                    }`}
+                  >
+                    <span>🔘🎉</span>
+                    <span>{isAr ? "زر + تفاعل" : "Both"}</span>
                   </button>
                 </div>
               </div>

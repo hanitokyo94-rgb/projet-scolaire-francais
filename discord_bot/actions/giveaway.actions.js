@@ -26,7 +26,21 @@ module.exports = {
     if (minServerDays > 0) requirements.minServerDays = minServerDays;
     if (requiredRoleId) requirements.requiredRoleId = requiredRoleId;
 
-    const entryMode = (p.entryMode === 'button' || p.mode === 'button') ? 'button' : 'reaction';
+    // Entry mode: agent param wins, otherwise honor the guild's dashboard
+    // SetupTab default (previously hardcoded to 'reaction' — the page's
+    // "Button only" choice was silently ignored for agent-created giveaways).
+    const { normalizeEntryMode, mergeGiveawaySettings, resolveEffectiveRequirements } = require('../../shared/config/giveaways-defaults');
+    let settings = null;
+    try {
+      settings = mergeGiveawaySettings(
+        await managers.giveaway.getMergedGiveawaySettings ? await managers.giveaway.getMergedGiveawaySettings(msg.guild.id) : null
+      );
+    } catch { settings = null; }
+    settings = settings || mergeGiveawaySettings(null);
+    const entryMode = normalizeEntryMode(
+      p.entryMode || p.mode,
+      normalizeEntryMode(settings.defaults.entryMode, 'reaction')
+    );
     const endsAt = new Date(Date.now() + duration * 60 * 1000);
 
     const g = {
@@ -38,12 +52,15 @@ module.exports = {
       winners,
       participants: [],
       hostedBy: msg.author.id,
+      hostId: msg.author.id,
+      hostTag: msg.author.tag || msg.author.username,
       endsAt: endsAt.toISOString(),
       endTime: endsAt.getTime(),
       createdAt: new Date().toISOString(),
       ended: false,
+      status: 'active',
       entryMode,
-      requirements: Object.keys(requirements).length > 0 ? requirements : undefined,
+      requirements: resolveEffectiveRequirements({ requirements, requiredRoleId }, settings),
       requiredRoleId: requiredRoleId || null,
       autoRerollIneligible,
     };
@@ -53,14 +70,16 @@ module.exports = {
 
     let gMsg;
     if (payload.isComponentsV2 === false) {
-      gMsg = await c.send({ embeds: [payload.embed], components: payload.components });
+      gMsg = await c.send({ embeds: [payload.embed], content: payload.content, components: payload.components });
     } else {
       gMsg = await c.send({ components: [payload.container, ...payload.components], flags: MessageFlags.IsComponentsV2 });
     }
     g.messageId = gMsg.id;
 
-    if (entryMode === 'reaction') {
-      await gMsg.react('🎉').catch(() => {});
+    // Seed the entry reaction unless the giveaway is button-only.
+    if (entryMode !== 'button') {
+      const seedEmoji = settings.defaults.emoji || '🎉';
+      await gMsg.react(seedEmoji).catch(() => gMsg.react('🎉').catch(() => {}));
     }
 
     const key = managers.giveaway.gKey(msg.guild.id, gMsg.id);
@@ -70,7 +89,8 @@ module.exports = {
 
     setTimeout(() => managers.giveaway.endGiveaway(msg.client, key), duration * 60 * 1000);
 
-    return `🎉 **تم بدء السحب على ${prize}** في ${c}\n> 🎯 الدخول: ${entryMode === 'button' ? 'زر' : 'تفاعل'}${Object.keys(requirements).length > 0 ? ` • بالشروط المحددة` : ''}`;
+    const modeText = entryMode === 'button' ? 'زر' : (entryMode === 'both' ? 'زر + تفاعل' : 'تفاعل');
+    return `🎉 **تم بدء السحب على ${prize}** في ${c}\n> 🎯 الدخول: ${modeText}${g.requirements ? ` • بالشروط المحددة` : ''}`;
   },
 
   end_giveaway: async (msg, p) => {
