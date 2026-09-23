@@ -14,6 +14,9 @@ export interface EmojiPickerProps {
   /** Current selected emoji value — rendered as its real image/char in the trigger. */
   value?: string;
   align?: "left" | "right";
+  /** Badge-only trigger: never renders the :name: label or fallback text —
+   *  for small square triggers where the label would overflow off-button. */
+  compact?: boolean;
 }
 
 /** Viewport margins kept around the floating picker. */
@@ -63,6 +66,7 @@ export function EmojiPicker({
   placeholderText,
   value,
   align = "right",
+  compact = false,
 }: EmojiPickerProps) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
@@ -132,7 +136,7 @@ export function EmojiPicker({
         ref={buttonRef}
         type="button"
         onClick={() => setOpen(!open)}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white font-medium text-xs border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] transition-all cursor-pointer ${triggerClassName}`}
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white font-medium text-xs border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] transition-all cursor-pointer overflow-hidden ${triggerClassName}`}
       >
         {" "}
         {current ? (
@@ -140,11 +144,12 @@ export function EmojiPicker({
         ) : (
           <Smile className="w-4 h-4 text-orange-500" />
         )}{" "}
-        {parsedCurrent ? (
-          <span className="truncate max-w-[120px]">:{parsedCurrent.name}:</span>
-        ) : (
-          !current && <span className="truncate max-w-[120px]">{label}</span>
-        )}{" "}
+        {!compact &&
+          (parsedCurrent ? (
+            <span className="truncate max-w-[120px]">:{parsedCurrent.name}:</span>
+          ) : (
+            !current && <span className="truncate max-w-[120px]">{label}</span>
+          ))}{" "}
       </button>{" "}
       {open &&
         createPortal(

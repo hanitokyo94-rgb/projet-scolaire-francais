@@ -173,7 +173,15 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   get_tickets: async (_d: string, g: string) => {
     try {
       const guildTickets = await repos.ticketRepo.getByGuildId(g);
-      const configs = Object.values(guildTickets).map((item: any) => ({ ...item }));
+      // Exclude the bot's runtime guild-state row (activeTickets/staffPoints)
+      // — the agent must only see real panel configs.
+      const configs = Object.entries(guildTickets)
+        .filter(([k, v]: [string, any]) => {
+          if (!v || typeof v !== "object") return false;
+          const isGuildState = k === g && Boolean(v.activeTickets || v.staffPoints || v.lastClosedTickets);
+          return !isGuildState;
+        })
+        .map(([, v]: [string, any]) => ({ ...v }));
       return { success: true, data: { configs, _meta: { activeTickets: {}, staffPoints: {}, lastClosedTickets: [] } } };
     } catch { return { success: true, data: null }; }
   },
@@ -1308,6 +1316,7 @@ save_permissions_role • delete_permissions_role • assign_permissions_role �
   "targetChannel": "channel_id_here",
   "claimRoles": ["role_id_here"],
   "mentionRoles": ["role_id_here"],
+  "features": ["transcript", "member_manage", "mention_admin", "auto_close"],
   "logChannel": "channel_id",
   "feedbackChannel": "",
   "requireRatingFeedback": false,
@@ -1327,8 +1336,14 @@ save_permissions_role • delete_permissions_role • assign_permissions_role �
     "close": { "label": "إغلاق", "emoji": "🔒" }
   },
   "featuresMenu": {
-    "placeholder": "اختر...",
-    "options": [{ "label": "نقل", "value": "move", "emoji": "📂" }]
+    "placeholder": "⚙️ Features",
+    "options": [
+      { "label": "إضافة عضو", "value": "add_member", "emoji": "👤" },
+      { "label": "إزالة عضو", "value": "remove_member", "emoji": "❌" },
+      { "label": "إغلاق التذكرة", "value": "close_ticket", "emoji": "🔒" },
+      { "label": "ترانسكريبت", "value": "transcript", "emoji": "📄" },
+      { "label": "نداء عضو (Come)", "value": "come", "emoji": "📣" }
+    ]
   },
   "supportHours": { "enabled": false, "timezone": "UTC", "days": {} },
   "disabled": false
@@ -1344,6 +1359,10 @@ save_permissions_role • delete_permissions_role • assign_permissions_role �
 | 🟡 أصفر | #FEE75C | 16705372 |
 | 🔴 أحمر | #ED4245 | 15548997 |
 | 🩷 وردي | #EB459E | 15417886 |
+
+**⚠️ قيم مقيدة للتذاكر (لا تخترع قيم):**
+- \`features\` (مميزات اللوحة): \`transcript\` (سجلات) · \`member_manage\` (إضافة/إزالة أعضاء) · \`mention_admin\` (تنبيه الإدارة) · \`auto_close\` (إغلاق تلقائي) — فعّل فقط ما يطلبه المستخدم.
+- \`featuresMenu.options[].value\` المسموحة فقط: \`add_member\` · \`remove_member\` · \`close_ticket\` · \`transcript\` · \`come\` — أي قيمة ثانية (مثل \`move\`) لن تعمل ويتم تجاهلها.
 
 **خطوات إنشاء لوحة تذاكر متكاملة:**
 1. استخدم \`get_channels\` عشان تجيب القنوات والكاتيجوريز

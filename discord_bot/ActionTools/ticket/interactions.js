@@ -562,6 +562,13 @@ async function handleInteraction(interaction) {
 
         const action = interaction.values[0];
 
+        // Defensive: dead/legacy options (e.g. the agent-era "move/نقل") must
+        // never fail silently — tell the user the action isn't supported.
+        const { SUPPORTED_FEATURE_ACTIONS } = require('./components');
+        if (!SUPPORTED_FEATURE_ACTIONS.includes(action)) {
+            return interaction.reply({ content: '❌ هذا الخيار غير مدعوم حالياً.', flags: MessageFlags.Ephemeral }).catch(() => {});
+        }
+
         if (action === 'add_member' || action === 'remove_member') {
             const isAdd = action === 'add_member';
             const modal = new ModalBuilder()

@@ -12,6 +12,33 @@ const {
 const { DISCORD_STYLE_MAP, resolveEmoji } = require('./utils');
 const { buildComponentsV2Payload, appendToContainer } = require('../components-v2-renderer');
 
+// The ONLY features-menu actions the ticket system implements. Anything else
+// (e.g. the legacy "move/نقل" option the AI agent used to copy into saved
+// panels) renders as a dead entry that does nothing when selected, so stored
+// menus are filtered down to this set before rendering.
+const SUPPORTED_FEATURE_ACTIONS = ['add_member', 'remove_member', 'close_ticket', 'transcript', 'come'];
+
+/**
+ * Default features-menu built from the panel's feature toggles
+ * (config.features: transcript / member_manage / mention_admin / auto_close).
+ * Panels saved before the toggles existed (features missing) keep the old
+ * all-on behavior; an explicit features array is honored.
+ */
+function defaultFmOptionsFor(features) {
+    const f = Array.isArray(features) ? features : null;
+    const opts = [];
+    if (!f || f.includes('member_manage')) {
+        opts.push({ label: 'إضافة عضو', value: 'add_member', emoji: '👤' });
+        opts.push({ label: 'إزالة عضو', value: 'remove_member', emoji: '❌' });
+    }
+    opts.push({ label: 'إغلاق التذكرة', value: 'close_ticket', emoji: '🔒' });
+    if (!f || f.includes('transcript')) {
+        opts.push({ label: 'ترانسكريبت', value: 'transcript', emoji: '📄' });
+    }
+    opts.push({ label: 'نداء عضو (Come)', value: 'come', emoji: '📣' });
+    return opts;
+}
+
 function buildTicketRows(claimed = false, claimerId = null, config = null) {
     const tb = config?.ticketButtons || {};
     const closeCfg = tb.close || { label: 'إغلاق', emoji: '🔒', style: 'Danger' };
@@ -35,14 +62,11 @@ function buildTicketRows(claimed = false, claimerId = null, config = null) {
     );
 
     const fm = config?.featuresMenu;
-    const defaultFmOptions = [
-        { label: 'إضافة عضو', value: 'add_member', emoji: '👤' },
-        { label: 'إزالة عضو', value: 'remove_member', emoji: '❌' },
-        { label: 'إغلاق التذكرة', value: 'close_ticket', emoji: '🔒' },
-        { label: 'ترانسكريبت', value: 'transcript', emoji: '📄' },
-        { label: 'نداء عضو (Come)', value: 'come', emoji: '📣' },
-    ];
-    const fmOptions = fm?.options?.length > 0 ? fm.options : defaultFmOptions;
+    // Explicit menu wins AFTER dropping unsupported/dead options (e.g. the
+    // agent-era "نقل/move" entry); otherwise the menu is driven by the
+    // panel's feature toggles.
+    const storedOpts = (fm?.options || []).filter((o) => o && SUPPORTED_FEATURE_ACTIONS.includes(o.value));
+    const fmOptions = storedOpts.length > 0 ? storedOpts : defaultFmOptionsFor(config?.features);
     const selectRow = new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
             .setCustomId('ticket_features')
@@ -254,4 +278,4 @@ async function generateMessageOptions(guild, config) {
     return messageOptions;
 }
 
-module.exports = { buildTicketRows, buildTicketContainer, generateMessageOptions };
+module.exports = { buildTicketRows, buildTicketContainer, generateMessageOptions, SUPPORTED_FEATURE_ACTIONS, defaultFmOptionsFor };

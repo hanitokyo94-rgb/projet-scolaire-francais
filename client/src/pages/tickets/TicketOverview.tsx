@@ -79,30 +79,32 @@ export default function TicketOverview({ stats }: TicketOverviewProps) {
       transition={{ duration: 0.2 }}
       className="space-y-6 w-full"
     >
-      {/* 4-Stat Metric Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      {/* Horizontal swipeable stat cards — rectangular, finger-swipeable
+          (snap scroll), like the original layout */}
+      <div
+        className="flex gap-3 sm:gap-4 overflow-x-auto pb-2 -mx-1 px-1 snap-x snap-mandatory"
+        style={{ scrollbarWidth: "thin" }}
+      >
         {statCards.map((item, i) => (
           <div
             key={i}
-            className="p-4 sm:p-5 rounded-2xl flex flex-col justify-between transition-all"
+            className="snap-start shrink-0 w-[62%] sm:w-[260px] p-4 sm:p-5 rounded-2xl flex items-center gap-3.5 transition-all"
             style={{
               background: colors.card,
               border: `1px solid ${colors.border}`,
             }}
           >
-            <div className={`flex items-center justify-between ${isAr ? "flex-row-reverse" : ""}`}>
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: item.bg, color: item.color }}
-              >
-                {item.icon}
-              </div>
+            <div
+              className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+              style={{ background: item.bg, color: item.color }}
+            >
+              {item.icon}
             </div>
-            <div className={`mt-3 ${isAr ? "text-right" : "text-left"}`}>
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: colors.text }}>
+            <div className={`min-w-0 ${isAr ? "text-right" : "text-left"}`}>
+              <p className="text-2xl sm:text-3xl font-bold tracking-tight leading-none" style={{ color: colors.text }}>
                 {item.value}
               </p>
-              <p className="text-xs mt-0.5 truncate font-medium" style={{ color: colors.sub }}>
+              <p className="text-xs mt-1 truncate font-medium" style={{ color: colors.sub }}>
                 {item.label}
               </p>
             </div>

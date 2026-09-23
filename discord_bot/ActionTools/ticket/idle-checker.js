@@ -6,7 +6,7 @@ const {
     TextDisplayBuilder,
     MessageFlags,
 } = require('discord.js');
-const { loadTickets, saveTickets } = require('./utils');
+const { loadTickets, saveTickets, resolveConfig } = require('./utils');
 const { sendCloseDM, sendLogToLogChannel } = require('./log-dm');
 
 // ── Cloud DB Migration: BullMQ repeatable job support ────────────────────────
@@ -67,6 +67,14 @@ async function processGuildIdleTickets(client, guildId) {
                     delete activeTickets[channelId];
                     continue;
                 }
+
+                // The "auto_close" (إغلاق تلقائي) feature toggle now gates the
+                // idle auto-close AND the owner-wait auto-close for its panel.
+                // Panels saved before toggles existed (no features array)
+                // keep the old always-on behavior.
+                const { config: panelCfg } = resolveConfig(guildData, ticketData.panelId);
+                const panelFeats = Array.isArray(panelCfg?.features) ? panelCfg.features : null;
+                if (panelFeats && !panelFeats.includes('auto_close')) continue;
 
                 const lastMsg = ticketData.lastMessageAt || ticketData.openedAt;
                 const idleTime = now - lastMsg;

@@ -220,7 +220,9 @@ export function TicketFeaturesTab() {
                             });
                           }}
                           isAr={isAr}
-                          triggerClassName="h-9 w-9 shrink-0 border-white/10 bg-black/20 text-lg rounded-lg"
+                          value={fOpt.emoji || ""}
+                          compact
+                          triggerClassName="h-9 w-9 shrink-0 justify-center border-white/10 bg-black/20 text-lg rounded-lg"
                           placeholderText={fOpt.emoji || "➕"}
                         />{" "}
                         <Input

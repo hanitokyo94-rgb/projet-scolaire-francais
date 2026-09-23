@@ -21,7 +21,18 @@ export function registerTicketRoutes(app: Express): void {
       const { guildId } = req.params;
       const guildTickets = await repos.ticketRepo.getByGuildId(guildId) as Record<string, unknown>;
       if (!guildTickets || Object.keys(guildTickets).length === 0) return res.json([]);
-      const configs = Object.values(guildTickets).map((item: any) => ({ ...item }));
+      // Exclude the bot's runtime guild-state row (keyed by guildId, holds
+      // activeTickets/staffPoints/lastClosedTickets) — it is NOT a panel and
+      // used to render as a phantom card in the dashboard list.
+      const configs = Object.entries(guildTickets)
+        .filter(([k, v]) => {
+          if (!v || typeof v !== "object") return false;
+          const isGuildState = k === guildId && Boolean(
+            (v as any).activeTickets || (v as any).staffPoints || (v as any).lastClosedTickets,
+          );
+          return !isGuildState;
+        })
+        .map(([, v]) => ({ ...(v as any) }));
       res.json(configs);
     } catch (error: any) {
       res.status(500).json({ error: "Internal server error" });
@@ -47,9 +58,20 @@ export function registerTicketRoutes(app: Express): void {
       // (updates to an existing panel are always allowed). Dark-launched behind
       // `billing.enforce`; fail-open on any read error.
       const existingPanels = (await repos.ticketRepo.getByGuildId(guildId)) as Record<string, unknown> | null;
+      // Same guild-state exclusion as the GET route so the runtime row never
+      // consumes one slot of the plan's panel limit.
+      const existingPanelCount = existingPanels
+        ? Object.entries(existingPanels).filter(([k, v]) => {
+            if (!v || typeof v !== "object") return false;
+            const isGuildState = k === guildId && Boolean(
+              (v as any).activeTickets || (v as any).staffPoints || (v as any).lastClosedTickets,
+            );
+            return !isGuildState;
+          }).length
+        : 0;
       const isNewPanel = !existingPanels || !(newId in existingPanels);
       if (isNewPanel) {
-        const currentCount = existingPanels ? Object.keys(existingPanels).length : 0;
+        const currentCount = existingPanelCount;
         const plan = await resolveGuildPlan(guildId);
         const { allowed, limit } = await isWithinPanelLimit(plan, "ticketPanel", currentCount);
         if (!allowed) {
@@ -82,44 +104,97 @@ export function registerTicketRoutes(app: Express): void {
   app.get("/api/tickets/:guildId/stats", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
-      const guildTickets = (await repos.ticketRepo.getByGuildId(guildId)) as Record<string, unknown>;
-      const ticketsList = Object.values(guildTickets || {}) as Array<Record<string, unknown>>;
-      const totalOpen = ticketsList.filter((item) => item.status === "open" || item.status === "claimed").length;
-      const panelCount = ticketsList.length;
+      const guildTickets = (await repos.ticketRepo.getByGuildId(guildId)) as Record<string, any>;
+
+      // The "tickets" namespace mixes TWO row shapes:
+      //  • per-panel config rows (keyed by panel id, saved by dashboard/agent)
+      //  • the bot's guild-state row (keyed by guildId — holds activeTickets,
+      //    staffPoints, lastClosedTickets, bot-side configs[])
+      // The old code treated every row as a panel and hardcoded points: 0 for
+      // the first 10 guild members — which is why staff claim points never
+      // showed up in the stats page.
+      let guildState: any = null;
+      const panels: any[] = [];
+      for (const [k, v] of Object.entries(guildTickets || {})) {
+        if (!v || typeof v !== "object") continue;
+        const isGuildState =
+          k === guildId &&
+          Boolean(v.activeTickets || v.staffPoints || v.lastClosedTickets || v.configs || v.config);
+        if (isGuildState && !guildState) guildState = v;
+        else panels.push({ ...v, id: v.id || k });
+      }
+
+      const activeTickets = (guildState?.activeTickets || {}) as Record<string, any>;
+      const staffPoints = (guildState?.staffPoints || {}) as Record<string, string | number>;
+      const totalOpen = Object.keys(activeTickets).length;
+      const panelCount = panels.length || (Array.isArray(guildState?.configs) ? guildState.configs.length : 0);
+
+      // Per-panel open ticket counts (matched through ticketData.panelId).
+      const openByPanel: Record<string, number> = {};
+      for (const t of Object.values(activeTickets)) {
+        const pid = (t as any)?.panelId || "_default";
+        openByPanel[pid] = (openByPanel[pid] || 0) + 1;
+      }
+      const panelStats = panels.map((p: any) => ({
+        id: p.id,
+        name: p.name || p.category || "Ticket",
+        openTickets: openByPanel[p.id] || 0,
+      }));
+      // Include panels that exist only inside the bot's configs list.
+      if (Array.isArray(guildState?.configs)) {
+        for (const c of guildState.configs) {
+          const pid = c?.config?.id || c?.id;
+          if (pid && !panelStats.some((s) => s.id === pid)) {
+            panelStats.push({
+              id: pid,
+              name: c?.config?.name || c?.name || "Ticket",
+              openTickets: openByPanel[pid] || 0,
+            });
+          }
+        }
+      }
+
+      // REAL staff claim points, sorted descending — members are fetched only
+      // to enrich usernames/avatars, never as the data source.
+      const staffEntries = Object.entries(staffPoints)
+        .map(([userId, pts]) => ({ userId, points: Number(pts) || 0 }))
+        .filter((s) => s.points > 0)
+        .sort((a, b) => b.points - a.points);
 
       const authHeader = req.headers.authorization;
       const token = authHeader?.split(" ")[1];
-      const discordToken = await getDiscordToken(token!);
+      const discordToken = token ? await getDiscordToken(token!) : null;
 
-      let staffDetails: any[] = [];
-      if (discordToken) {
+      const memberMap = new Map<string, any>();
+      if (discordToken && staffEntries.length > 0) {
         try {
           const membersRes = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/members?limit=1000`, {
             headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` },
           });
           if (membersRes.ok) {
-            const members: any[] = await membersRes.json();
-            staffDetails = members.slice(0, 10).map((m: any) => ({
-              userId: m.user?.id,
-              points: 0,
-              username: m.nick || m.user?.global_name || m.user?.username || "Unknown",
-              globalName: m.user?.global_name || m.user?.username || "Unknown",
-              avatar: m.user?.avatar
-                ? `https://cdn.discordapp.com/avatars/${m.user.id}/${m.user.avatar}.png`
-                : `https://cdn.discordapp.com/embed/avatars/0.png`,
-            }));
+            for (const m of (await membersRes.json()) as any[]) {
+              if (m?.user?.id) memberMap.set(m.user.id, m);
+            }
           }
         } catch (e) { console.error("[TicketStats] Failed to fetch members:", e); }
       }
 
-      const panelStats = ticketsList.map((item: any) => ({
-        id: item.id || item.channelId,
-        name: item.category || item.name || "Ticket",
-        openTickets: item.status === "open" || item.status === "claimed" ? 1 : 0,
-      }));
+      const staffDetails = staffEntries.map((s) => {
+        const m = memberMap.get(s.userId);
+        return {
+          userId: s.userId,
+          points: s.points,
+          username: m?.nick || m?.user?.global_name || m?.user?.username || `Staff ${s.userId.slice(-4)}`,
+          globalName: m?.user?.global_name || m?.user?.username || "Staff",
+          avatar: m?.user?.avatar
+            ? `https://cdn.discordapp.com/avatars/${s.userId}/${m.user.avatar}.png`
+            : `https://cdn.discordapp.com/embed/avatars/${s.userId ? Number(BigInt(s.userId) % BigInt(5)) : 0}.png`,
+        };
+      });
 
       res.json({ totalOpen, panelCount, topStaff: staffDetails, panelStats });
     } catch (error: any) {
+      console.error("[TicketStats] error:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });

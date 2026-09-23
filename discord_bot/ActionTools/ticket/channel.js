@@ -52,7 +52,12 @@ async function sendWelcomeMessage(interaction, channel, config, selectedOption, 
 
     const mentionParts = [`${interaction.user}`];
     if (selectedOption.role) mentionParts.push(`<@&${selectedOption.role}>`);
-    const mentionRoles = config?.mentionRoles || [];
+    // The "mention_admin" (تنبيه الإدارة) feature toggle now actually gates
+    // the staff-role pings. Panels saved before toggles existed (no features
+    // array) keep the old always-mention behavior.
+    const feats = Array.isArray(config?.features) ? config.features : null;
+    const mentionAdminEnabled = !feats || feats.includes('mention_admin');
+    const mentionRoles = mentionAdminEnabled ? (config?.mentionRoles || []) : [];
     for (const roleId of mentionRoles) {
         if (roleId !== selectedOption.role) mentionParts.push(`<@&${roleId}>`);
     }
