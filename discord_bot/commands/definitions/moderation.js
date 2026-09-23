@@ -22,17 +22,62 @@ const TIMEOUT_CHOICES = [
 
 // Shared bulk-delete engine behind /purge and /clear — same gates, same
 // 14-day Discord API limit handling, optional per-member filter.
+// Permission checks use interaction.appPermissions (the LIVE snapshot Discord
+// ships inside the interaction payload). The cached channel object can carry
+// stale overwrites after downtime, which made the old pre-check pass while
+// the API still answered "Missing Access" — surfacing the generic error.
 async function bulkDeleteMessages(interaction, ctx, count, member, title) {
-  const me = interaction.guild.members.me;
-  if (!me.permissionsIn(interaction.channel).has(PermissionFlagsBits.ManageMessages)) {
-    return { content: ctx.bi(['I need **ManageMessages** in this channel.', 'أحتاج صلاحية **إدارة الرسائل** في القناة دي.']), ephemeral: true };
+  const livePerms = interaction.appPermissions
+    || interaction.guild?.members?.me?.permissionsIn(interaction.channel)
+    || null;
+  if (livePerms) {
+    if (!livePerms.has(PermissionFlagsBits.ViewChannel)) {
+      return { content: ctx.bi(['I can\'t see this channel — give me **View Channel** access first.', 'ما أقدر أشوف هالقناة — احتاج صلاحية **عرض القنوات** أولاً.']), ephemeral: true };
+    }
+    if (!livePerms.has(PermissionFlagsBits.ReadMessageHistory)) {
+      return { content: ctx.bi(['I can\'t read this channel\'s history — give me **Read Message History**.', 'ما أقدر أقرأ سجل هالقناة — احتاج صلاحية **قراءة سجل الرسائل**.']), ephemeral: true };
+    }
+    if (!livePerms.has(PermissionFlagsBits.ManageMessages)) {
+      return { content: ctx.bi(['I need **Manage Messages** in this channel to delete messages.', 'احتاج صلاحية **إدارة الرسائل** في هالقناة حتى أحذف الرسائل.']), ephemeral: true };
+    }
   }
-  let messages = await interaction.channel.messages.fetch({ limit: 100 });
-  if (member) messages = messages.filter((m) => m.author?.id === member.id);
+
+  // Fresh channel object straight from the API (live overwrites), falling
+  // back to the cached interaction channel if the fetch itself is denied.
+  const channel = await interaction.client.channels.fetch(interaction.channelId).catch(() => null) || interaction.channel;
+  if (!channel || typeof channel.isTextBased !== 'function' || !channel.isTextBased() || channel.isDMBased?.()) {
+    return { content: ctx.bi(['Messages can only be cleared inside a text channel.', 'مسح الرسائل متاح فقط داخل القنوات النصية.']), ephemeral: true };
+  }
+
+  // Slash always sends count; prefix/alias invocations may omit it → default.
+  const effectiveCount = Math.min(100, Math.max(1, Number(count) || 10));
+
+  let fetched;
+  try {
+    fetched = await channel.messages.fetch({ limit: 100 });
+  } catch (e) {
+    return { content: ctx.bi([`I couldn't read messages in that channel (${e.message}).`, `ما قدرت أقرأ رسائل هالقناة (${e.message}).`]), ephemeral: true };
+  }
+  let candidates = fetched;
+  if (member) candidates = candidates.filter((m) => m.author?.id === member.id);
   // Discord bulk-delete refuses anything older than 14 days — filter first.
   const cutoff = Date.now() - 14 * 86400 * 1000;
-  const deletable = [...messages.values()].filter((m) => m.createdTimestamp >= cutoff).slice(0, count);
-  const deleted = await interaction.channel.bulkDelete(deletable, true).catch(() => null);
+  const deletable = [...candidates.values()].filter((m) => m.createdTimestamp >= cutoff).slice(0, effectiveCount);
+
+  if (deletable.length === 0) {
+    if (member) {
+      return { content: ctx.bi([`No recent messages from <@${member.id}> to delete.`, `ما فيه رسائل حديثة من <@${member.id}> لحذفها.`]), ephemeral: true };
+    }
+    return { content: ctx.bi(['Nothing to delete — messages here are older than 14 days (Discord bulk-delete limit).', 'ما فيه شي يُحذف — الرسائل هنا أقدم من ١٤ يوم (حد ديسكورد للحذف الجماعي).']), ephemeral: true };
+  }
+
+  let deleted = null;
+  try {
+    deleted = await channel.bulkDelete(deletable, true);
+  } catch (e) {
+    return { content: ctx.bi([`Discord refused the bulk delete (${e.message}). Check my **Manage Messages** permission in this channel.`, `ديسكورد رفض الحذف الجماعي (${e.message}). تحقق من صلاحية **إدارة الرسائل** لي في هالقناة.`]), ephemeral: true };
+  }
+
   const n = deleted ? deleted.size : 0;
   return v2(droxContainer({ title, description: `🧹 **${n}** ${ctx.bi(['messages deleted', 'رسالة تم حذفها'])}${member ? ` — <@${member.id}>` : ''}` }));
 }
@@ -200,7 +245,10 @@ module.exports = [
     }),
     execute: async (interaction, ctx) => {
       const count = interaction.options.getInteger('count');
-      const member = interaction.options.getMember('member');
+      // await normalizes BOTH backends: slash options return the member
+      // synchronously, but the prefix/alias bridge shim returns a Promise —
+      // without await the Promise itself was truthy and broke the filter.
+      const member = await interaction.options.getMember('member');
       return bulkDeleteMessages(interaction, ctx, count, member, ctx.bi(['Messages purged', 'تم حذف الرسائل']));
     },
   },
@@ -224,7 +272,8 @@ module.exports = [
     }),
     execute: async (interaction, ctx) => {
       const count = interaction.options.getInteger('count');
-      const member = interaction.options.getMember('member');
+      // Same await-for-bridge normalization as /purge above.
+      const member = await interaction.options.getMember('member');
       return bulkDeleteMessages(interaction, ctx, count, member, ctx.bi(['Messages cleared', 'تم مسح الرسائل']));
     },
   },

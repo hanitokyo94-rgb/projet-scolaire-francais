@@ -303,9 +303,14 @@ module.exports = [
       dm_permission: false,
     }),
     execute: async (interaction, ctx) => {
-      const { MessageFlags, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
+      const { MessageFlags, PermissionFlagsBits, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
       const store = require('../../ActionTools/ticket/utils');
-      const tickets = await store.loadTickets();
+      let tickets;
+      try {
+        tickets = await store.loadTickets();
+      } catch (e) {
+        return { content: ctx.bi(['I couldn\'t load the ticket system data. Try again in a moment.', 'ما قدرت أحمّل بيانات نظام التذاكر. جرب مرة ثانية بعد شوية.']), ephemeral: true };
+      }
       const guildData = tickets[interaction.guild.id];
       const { config } = store.resolveConfig(guildData || {});
       if (!config || !Array.isArray(config.options) || config.options.length === 0) {
@@ -320,42 +325,65 @@ module.exports = [
         return { content: ctx.bi([`You already have an open ticket: <#${existing[0]}>`, `عندك تذكرة مفتوحة بالفعل: <#${existing[0]}>`]), ephemeral: true };
       }
 
+      // Live permission snapshot from the interaction payload — creating the
+      // ticket channel needs Manage Channels; without it Discord would throw
+      // and the user would only see the generic error.
+      const livePerms = interaction.appPermissions || null;
+      if (livePerms && !livePerms.has(PermissionFlagsBits.ManageChannels)) {
+        return { content: ctx.bi(['I need the **Manage Channels** permission to open tickets — ask an admin to grant it.', 'احتاج صلاحية **إدارة القنوات** حتى أفتح التذاكر — اطلب من الإدارة منحي إياها.']), ephemeral: true };
+      }
+
       const options = config.options;
       const needsPicker = options.length > 1 || options[0]?.modal?.enabled;
       if (!needsPicker) {
         // Single option without questions — open directly.
         const support = store.isWithinSupportHours(config);
         if (!support.ok) return { content: support.message, ephemeral: true };
+        const target = options[0];
+        // Validate the target category BEFORE calling the API so a deleted or
+        // renamed category produces a clear message instead of a raw throw.
+        if (target.category && !interaction.guild.channels.cache.get(target.category)) {
+          return { content: ctx.bi(['The ticket category no longer exists — admins need to fix it in the dashboard.', 'قسم التذاكر غير موجود حالياً — يحتاج فريق الإدارة يصلحه من لوحة التحكم.']), ephemeral: true };
+        }
         const { createTicketChannel, sendWelcomeMessage } = require('../../ActionTools/ticket/channel');
-        await interaction.deferReply({ flags: MessageFlags.Ephemeral }).catch(() => {});
+        let deferred = false;
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral }).then(() => { deferred = true; }).catch(() => {});
         try {
-          const channel = await createTicketChannel(interaction, guildData, config, options[0], null, 0);
-          if (channel) {
-            const active = guildData.activeTickets || {};
-            active[channel.id] = {
-              userId: interaction.user.id,
-              roleId: options[0].role || null,
-              panelId: null,
-              optionIndex: 0,
-              optionLabel: options[0].label || 'تذكرة',
-              openedAt: Date.now(),
-              lastMessageAt: Date.now(),
-              claimedBy: [],
-              ownerNotifiedAt: null,
-              idleWarnSent: false,
-              answers: [],
-            };
+          const channel = await createTicketChannel(interaction, guildData, config, target, null, 0);
+          const active = guildData.activeTickets || {};
+          active[channel.id] = {
+            userId: interaction.user.id,
+            roleId: target.role || null,
+            panelId: null,
+            optionIndex: 0,
+            optionLabel: target.label || 'تذكرة',
+            openedAt: Date.now(),
+            lastMessageAt: Date.now(),
+            claimedBy: [],
+            ownerNotifiedAt: null,
+            idleWarnSent: false,
+            answers: [],
+          };
+          await store.saveActiveTickets(tickets, interaction.guild.id, active);
+          const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, target, []);
+          if (welcomeMsg) {
+            active[channel.id].ticketMessageId = welcomeMsg.id;
             await store.saveActiveTickets(tickets, interaction.guild.id, active);
-            const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, options[0], []);
-            if (welcomeMsg) {
-              active[channel.id].ticketMessageId = welcomeMsg.id;
-              await store.saveActiveTickets(tickets, interaction.guild.id, active);
-            }
-            await interaction.editReply({ content: ctx.bi(`✅ Your ticket is ready: ${channel}`, `✅ تم فتح تذكرتك بنجاح: ${channel}`) });
           }
+          // Confirm to the user; if the ephemeral reply can't be delivered
+          // (e.g. the bot lost access to the invocation channel) fall back to
+          // announcing inside the fresh ticket channel, where the user can
+          // definitely see it — the command must never fail silently.
+          const confirm = ctx.bi([`✅ Your ticket is ready: ${channel}`, `✅ تم فتح تذكرتك بنجاح: ${channel}`]);
+          let delivered = false;
+          if (deferred) delivered = await interaction.editReply({ content: confirm }).then(() => true).catch(() => false);
+          else delivered = await interaction.reply({ content: confirm, flags: MessageFlags.Ephemeral }).then(() => true).catch(() => false);
+          if (!delivered) await channel.send({ content: `<@${interaction.user.id}> ${confirm}` }).catch(() => {});
         } catch (e) {
           console.error('[Commands] /open direct failed:', e.message);
-          await interaction.editReply({ content: ctx.bi('❌ Something went wrong while opening the ticket.', '❌ حصلت مشكلة أثناء فتح التذكرة.') }).catch(() => {});
+          const errMsg = ctx.bi(['❌ Something went wrong while opening the ticket.', '❌ حصلت مشكلة أثناء فتح التذكرة.']);
+          if (deferred) await interaction.editReply({ content: errMsg }).catch(() => {});
+          else await interaction.reply({ content: errMsg, flags: MessageFlags.Ephemeral }).catch(() => {});
         }
         return null;
       }
@@ -365,7 +393,7 @@ module.exports = [
       const row = new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId('ticket_open_select')
-          .setPlaceholder(ctx.bi('🎫 Pick a ticket type…', '🎫 اختر نوع التذكرة…'))
+          .setPlaceholder(ctx.bi(['🎫 Pick a ticket type…', '🎫 اختر نوع التذكرة…']))
           .addOptions(options.slice(0, 25).map((opt, i) => {
             const option = { label: String(opt.label || `Ticket ${i + 1}`).slice(0, 100), value: `opt_${i}` };
             if (opt.description) option.description = String(opt.description).slice(0, 100);
@@ -374,10 +402,10 @@ module.exports = [
           })),
       );
       await interaction.reply({
-        content: ctx.bi('🎫 Choose a ticket type to open:', '🎫 اختر نوع التذكرة لفتحها:'),
+        content: ctx.bi(['🎫 Choose a ticket type to open:', '🎫 اختر نوع التذكرة لفتحها:']),
         components: [row],
         flags: MessageFlags.Ephemeral,
-      });
+      }).catch((e) => console.error('[Commands] /open picker reply failed:', e.message));
       return null;
     },
   },

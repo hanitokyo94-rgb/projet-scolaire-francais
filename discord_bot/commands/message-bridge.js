@@ -193,6 +193,16 @@ function createMessageInteraction(message, def, argsStr, opts = {}) {
     member: message.member,
     client: message.client,
     inGuild: () => Boolean(message.guild),
+    // Mirror Interaction#appPermissions so definitions that check the bot's
+    // LIVE channel permissions (e.g. /clear, /open) behave identically when
+    // invoked via prefix/alias. Best-effort computed snapshot from cache.
+    get appPermissions() {
+      try {
+        return message.guild?.members?.me?.permissionsIn(message.channel) || null;
+      } catch {
+        return null;
+      }
+    },
     get deferred() { return state.deferred; },
     get replied() { return Boolean(state.sent); },
     options: buildOptionsShim(def, argsStr, message),
