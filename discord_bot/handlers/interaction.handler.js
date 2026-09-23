@@ -223,20 +223,20 @@ module.exports = function (client, state) {
           g.participants = g.participants.filter(id => id !== userId);
           await saveGiveaways(allGiveaways);
           const payload = await buildActiveGiveawayPayload(g, iconUrl);
-          if (payload.isComponentsV2) {
+          if (payload.isComponentsV2 && payload.container) {
             await interaction.update({ components: [payload.container, ...payload.components], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
           } else {
-            await interaction.update({ embeds: [payload.embed], components: payload.components }).catch(() => {});
+            await interaction.update({ content: payload.content, embeds: payload.embed ? [payload.embed] : [], components: payload.components.length ? payload.components : undefined }).catch(() => {});
           }
           return interaction.followUp({ content: '🚪 **تم إلغاء مشاركتك** في الهدية.', ephemeral: true }).catch(() => {});
         } else {
           g.participants.push(userId);
           await saveGiveaways(allGiveaways);
           const payload = await buildActiveGiveawayPayload(g, iconUrl);
-          if (payload.isComponentsV2) {
+          if (payload.isComponentsV2 && payload.container) {
             await interaction.update({ components: [payload.container, ...payload.components], flags: MessageFlags.IsComponentsV2 }).catch(() => {});
           } else {
-            await interaction.update({ embeds: [payload.embed], components: payload.components }).catch(() => {});
+            await interaction.update({ content: payload.content, embeds: payload.embed ? [payload.embed] : [], components: payload.components.length ? payload.components : undefined }).catch(() => {});
           }
           return interaction.followUp({ content: `🎉 **تمت مشاركتك بنجاح!** الجائزة: **${g.prize}** — المشاركون: **${g.participants.length}**`, ephemeral: true }).catch(() => {});
         }

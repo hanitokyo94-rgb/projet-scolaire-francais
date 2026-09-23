@@ -1,4 +1,5 @@
 const { getRepos } = require('../services/db');
+const { mergeGiveawaySettings } = require('../../shared/config/giveaways-defaults');
 const {
     ActionRowBuilder,
     ButtonBuilder,
@@ -32,6 +33,22 @@ function gKey(guildId, messageId) {
 }
 
 /**
+ * SINGLE SOURCE OF TRUTH for giveaway settings — the exact same shared
+ * defaults + merge the dashboard uses (shared/config/giveaways-defaults).
+ * Every renderer (dashboard REST, agent action, button re-render) now reads
+ * the same template, colors, emoji and entry mode, so a giveaway created by
+ * the AI agent looks identical to one created from the dashboard page.
+ */
+async function getMergedGiveawaySettings(guildId) {
+    try {
+        const stored = await getRepos().jsonDocumentRepo.getOrDefault('giveaways_settings', guildId, {});
+        return mergeGiveawaySettings(stored);
+    } catch {
+        return mergeGiveawaySettings(null);
+    }
+}
+
+/**
  * Format requirements block into markdown.
  */
 function formatRequirementsMarkdown(reqs, requiredRoleId) {
@@ -56,34 +73,24 @@ function formatRequirementsMarkdown(reqs, requiredRoleId) {
 }
 
 /**
- * Build active giveaway payload (supports both Components V2 and Classic Embed).
- * Strictly renders EITHER Reaction OR Button — never both.
+ * Build active giveaway payload — unified with the dashboard renderer.
+ * Reads the SAME giveaways_settings.messageTemplate + shared defaults the
+ * dashboard's buildGiveawayMessage uses, so both creation paths (website and
+ * AI agent) produce visually identical messages. Renders EITHER Reaction OR
+ * Button — never both.
  */
 async function buildActiveGiveawayPayload(g, guildIconUrl) {
-    let customConfig = null;
-    try {
-        const { getCustomMessagesConfig } = require('../ActionTools/custom-messages-cache');
-        customConfig = await getCustomMessagesConfig(g.guildId);
-    } catch {
-        customConfig = null;
-    }
-    const giveawayCfg = customConfig?.giveaway || {
-        entryMode: 'reaction',
-        embedColor: '#5865F2',
-        embedTitle: '## 🎉  G I V E A W A Y  🎉',
-        embedDescription: `> 🏆 **الجائزة:** {prize}\n> 🎟️ **المشاركون:** **{participants_count}** شخص\n> 🏅 **عدد الفائزين:** **{winners_count}**\n> ⏰ **ينتهي:** {ends_at_relative}\n> 👤 **بواسطة:** {host}`,
-        buttonLabel: 'شارك',
-        buttonColor: 'Primary',
-        buttonEmoji: '🎉',
-    };
-
-    const entryMode = g.entryMode || giveawayCfg.entryMode || 'reaction';
+    const settings = await getMergedGiveawaySettings(g.guildId);
+    const tpl = settings.messageTemplate;
+    const entryMode = g.entryMode || settings.defaults.entryMode || 'reaction';
     const endTs = Math.floor((g.endTime || (g.endsAt ? new Date(g.endsAt).getTime() : Date.now())) / 1000);
-    const hostStr = g.hostedBy || g.hostId ? `<@${g.hostedBy || g.hostId}>` : (g.hostTag || 'الإدارة');
+    const hostStr = g.hostTag || ((g.hostedBy || g.hostId) ? `<@${g.hostedBy || g.hostId}>` : 'الإدارة');
     const participantsCount = (g.participants || []).length;
 
     const reqsText = formatRequirementsMarkdown(g.requirements, g.requiredRoleId);
 
+    // Same variable set the dashboard route feeds its renderer.
+    const endsAtDiscord = `<t:${endTs}:R> (<t:${endTs}:f>)`;
     const vars = {
         prize: g.prize || 'جائزة',
         winners: String(g.winnersCount || g.winners || 1),
@@ -91,112 +98,132 @@ async function buildActiveGiveawayPayload(g, guildIconUrl) {
         participants_count: String(participantsCount),
         ends_at_relative: `<t:${endTs}:R>`,
         ends_at_full: `<t:${endTs}:f>`,
-        endsAt: `<t:${endTs}:R>`,
+        endsAt: endsAtDiscord,
         host: hostStr,
         channel: `<#${g.channelId}>`,
     };
 
-    // 1. Dashboard-authored message template (giveaways_settings)
-    let tpl = null;
-    try {
-        const repos = getRepos();
-        const stored = await repos.jsonDocumentRepo.getOrDefault('giveaways_settings', g.guildId, {});
-        tpl = stored && stored.messageTemplate && stored.messageTemplate.mode ? stored.messageTemplate : null;
-    } catch { /* ignore */ }
+    const ping = settings.features.pingEveryone ? '@everyone\n' : '';
 
     let isComponentsV2 = true;
     let container = null;
     let embed = null;
+    let content;
 
-    const colorInt = giveawayCfg.embedColor ? parseInt(giveawayCfg.embedColor.replace('#', ''), 16) : 0x5865F2;
-    const resolvedColor = isNaN(colorInt) ? 0x5865F2 : colorInt;
-
-    if (tpl) {
-        try {
-            const { buildDiscordMessagePayload } = require('../ActionTools/components-v2-renderer');
-            const renderedTpl = { ...tpl, isComponentsV2: tpl.mode === 'v2' };
-            if (reqsText && renderedTpl.description) {
-                renderedTpl.description += reqsText;
-            }
-            const payload = buildDiscordMessagePayload(renderedTpl, vars, `## 🎉 ${g.prize}`);
-            if (payload.flags) {
-                const foundContainer = (payload.components || []).find((c) => c?.type === 17) || payload.components?.[0];
-                if (foundContainer) {
-                    isComponentsV2 = true;
-                    container = foundContainer;
+    // Render the dashboard template through the shared components-v2-renderer
+    // (same modes: v2 tree / text_only / image_only / classic embed).
+    try {
+        const { buildDiscordMessagePayload } = require('../ActionTools/components-v2-renderer');
+        const tplData = {
+            ...tpl,
+            isComponentsV2: tpl.mode === 'v2',
+            timestamp: g.endsAt, // mirror the dashboard's embed timestamp (endsAt)
+        };
+        // image_only mode: the dashboard composes title+description as the
+        // message content beside the image embed — mirror that here.
+        if (tpl.mode === 'image_only' && !tplData.content) {
+            tplData.content = `🎉 **${tpl.title || ''}**\n${tpl.description || ''}`.trim();
+        }
+        if (reqsText && tplData.description) {
+            tplData.description = `${tplData.description}${reqsText}`;
+        } else if (reqsText) {
+            tplData.description = reqsText;
+        }
+        const payload = buildDiscordMessagePayload(tplData, vars, `## 🎉 ${g.prize}`);
+        if (payload.flags && (payload.components || []).length) {
+            const foundContainer = payload.components.find((c) => c?.type === 17 || c?.toJSON?.().type === 17) || payload.components[0];
+            if (foundContainer) {
+                isComponentsV2 = true;
+                container = foundContainer;
+                // Mirror the dashboard: @everyone goes INSIDE the V2 container.
+                if (settings.features.pingEveryone && container && Array.isArray(container.components)) {
+                    container.components = [{ type: 10, content: '@everyone' }, ...container.components];
                 }
-            } else if (payload.embeds?.length) {
-                isComponentsV2 = false;
-                embed = payload.embeds[0];
-            } else if (payload.content) {
-                isComponentsV2 = false;
-                embed = { description: payload.content, color: resolvedColor };
             }
-        } catch { /* fallback */ }
-    }
-
-    if (!container && !embed) {
-        let desc = giveawayCfg.embedDescription || '';
-        desc = desc
-            .replace(/\{prize\}/gi, g.prize)
-            .replace(/\{participants_count\}/gi, String(participantsCount))
-            .replace(/\{winners_count\}/gi, String(g.winnersCount || g.winners || 1))
-            .replace(/\{ends_at_relative\}/gi, `<t:${endTs}:R>`)
-            .replace(/\{ends_at_full\}/gi, `<t:${endTs}:f>`)
-            .replace(/\{host\}/gi, hostStr);
-
-        if (reqsText) {
-            desc += reqsText;
-        }
-
-        if (giveawayCfg.isComponentsV2 === false) {
+        } else if (payload.embeds?.length) {
             isComponentsV2 = false;
-            embed = {
-                title: (giveawayCfg.embedTitle || '🎉  G I V E A W A Y  🎉').replace(/## /g, ''),
-                description: desc,
-                color: resolvedColor,
-            };
-            if (guildIconUrl) embed.thumbnail = { url: guildIconUrl };
-        } else {
-            isComponentsV2 = true;
-            container = new ContainerBuilder().setAccentColor(resolvedColor);
-            const embedTitle = giveawayCfg.embedTitle || '## 🎉  G I V E A W A Y  🎉';
-            if (guildIconUrl) {
-                container.addSectionComponents(
-                    new SectionBuilder()
-                        .addTextDisplayComponents(new TextDisplayBuilder().setContent(embedTitle))
-                        .setThumbnailAccessory(new ThumbnailBuilder().setURL(guildIconUrl))
-                );
-            } else {
-                container.addTextDisplayComponents(new TextDisplayBuilder().setContent(embedTitle));
-            }
-            container.addSeparatorComponents(s => s.setSpacing(1))
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent(desc));
+            embed = payload.embeds[0];
+            content = payload.content;
+        } else if (payload.content) {
+            isComponentsV2 = false;
+            content = payload.content;
         }
+    } catch { /* fall through to the minimal fallback below */ }
+
+    // Emergency fallback (renderer failure): minimal container with theme color.
+    if (!container && !embed && !content) {
+        const resolvedColor = hexToInt(settings.colors.active);
+        container = new ContainerBuilder().setAccentColor(resolvedColor);
+        const embedTitle = tpl.title ? `## ${tpl.title.replace(/^#+\s*/, '')}` : '## 🎉 GIVEAWAY';
+        if (guildIconUrl) {
+            container.addSectionComponents(
+                new SectionBuilder()
+                    .addTextDisplayComponents(new TextDisplayBuilder().setContent(embedTitle))
+                    .setThumbnailAccessory(new ThumbnailBuilder().setURL(guildIconUrl))
+            );
+        } else {
+            container.addTextDisplayComponents(new TextDisplayBuilder().setContent(embedTitle));
+        }
+        container.addSeparatorComponents(s => s.setSpacing(1))
+            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`🎁 **${g.prize || 'جائزة'}**\n🎟️ ${ctxParticipants(participantsCount)} · 🏅 ${g.winnersCount || g.winners || 1}\n⏰ <t:${endTs}:R>`));
     }
 
-    // Components (Button ONLY if entryMode === 'button')
+    // Entry button ONLY when entryMode === 'button' (reaction mode seeds 🎉).
     const components = [];
     if (entryMode === 'button') {
         const btnStyleMap = { Primary: ButtonStyle.Primary, Secondary: ButtonStyle.Secondary, Success: ButtonStyle.Success, Danger: ButtonStyle.Danger };
-        const btnStyle = btnStyleMap[giveawayCfg.buttonColor] || ButtonStyle.Primary;
+        const btnStyle = btnStyleMap[settings.defaults.buttonColor] || ButtonStyle.Primary;
         const button = new ButtonBuilder()
             .setCustomId('giveaway_entry')
-            .setLabel(`${giveawayCfg.buttonLabel || 'شارك'} (${participantsCount})`)
+            .setLabel(`${settings.defaults.buttonLabel || 'شارك'} (${participantsCount})`)
             .setStyle(btnStyle);
-        if (giveawayCfg.buttonEmoji) {
-            button.setEmoji(giveawayCfg.buttonEmoji);
+        if (settings.defaults.emoji) {
+            button.setEmoji(settings.defaults.emoji);
         }
         components.push(new ActionRowBuilder().addComponents(button));
     }
+
+    // content only applies to non-V2 payloads (V2 forbids message content).
+    const outContent = isComponentsV2 ? undefined : [ping.trim(), content].filter(Boolean).join('\n') || undefined;
 
     return {
         isComponentsV2,
         container,
         embed,
+        content: outContent,
         components,
         entryMode,
     };
+}
+
+function hexToInt(hex, fallback = 0x5865F2) {
+    const n = parseInt(String(hex || '').replace('#', ''), 16);
+    return Number.isFinite(n) ? n : fallback;
+}
+
+function ctxParticipants(n) {
+    return `**${n}** مشارك`;
+}
+
+/**
+ * Emojis that count as a giveaway entry reaction — unified across the
+ * dashboard (defaults.emoji) and the bot (custom buttonEmoji) so joining by
+ * reaction works no matter which system created the giveaway.
+ */
+async function acceptedReactionEmojis(guildId, g = null) {
+    const accepted = new Set(['🎉']);
+    try {
+        const settings = await getMergedGiveawaySettings(guildId);
+        if (settings.defaults.emoji) accepted.add(settings.defaults.emoji);
+    } catch { /* ignore */ }
+    try {
+        const { getCustomMessagesConfig } = require('../ActionTools/custom-messages-cache');
+        const cfg = (await getCustomMessagesConfig(guildId))?.giveaway;
+        if (cfg?.buttonEmoji) accepted.add(cfg.buttonEmoji);
+        if (cfg?.reactionEmoji) accepted.add(cfg.reactionEmoji);
+    } catch { /* ignore */ }
+    if (g && typeof g.emoji === 'string' && g.emoji) accepted.add(g.emoji);
+    return accepted;
 }
 
 /**
@@ -342,10 +369,8 @@ async function endGiveaway(client, key, options = {}) {
 
     // If entryMode was reaction (or fallback), also check reactions on message
     if (message && message.reactions) {
-        const reactionEmoji = g.emoji || '🎉';
-        const reaction = message.reactions.cache.find(
-            (r) => r.emoji.name === reactionEmoji || r.emoji.name === '🎉'
-        );
+        const accepted = await acceptedReactionEmojis(g.guildId, g);
+        const reaction = message.reactions.cache.find((r) => accepted.has(r.emoji.name));
         if (reaction) {
             try {
                 const users = await reaction.users.fetch();
@@ -367,6 +392,7 @@ async function endGiveaway(client, key, options = {}) {
         settings = await repos.jsonDocumentRepo.getOrDefault('giveaways_settings', g.guildId, {});
     } catch { /* ignore */ }
 
+    const mergedSettings = await getMergedGiveawaySettings(g.guildId);
     let customConfig = null;
     try {
         const { getCustomMessagesConfig } = require('../ActionTools/custom-messages-cache');
@@ -374,8 +400,7 @@ async function endGiveaway(client, key, options = {}) {
     } catch { /* ignore */ }
 
     const giveawayCfg = customConfig?.giveaway || {};
-    const embedColor = giveawayCfg.embedColor ? parseInt(giveawayCfg.embedColor.replace('#', ''), 16) : 0x5865F2;
-    const resolvedColor = isNaN(embedColor) ? 0x5865F2 : embedColor;
+    const resolvedColor = hexToInt(mergedSettings.colors.ended, 0x71717A);
 
     const autoReroll = options.autoRerollIneligible !== undefined
         ? options.autoRerollIneligible
@@ -514,10 +539,8 @@ async function rerollGiveaway(client, guildId, messageId, options = {}) {
     let candidateIds = Array.isArray(g.participants) ? [...g.participants] : [];
     const message = await channel.messages.fetch(messageId).catch(() => null);
     if (message && message.reactions) {
-        const reactionEmoji = g.emoji || '🎉';
-        const reaction = message.reactions.cache.find(
-            (r) => r.emoji.name === reactionEmoji || r.emoji.name === '🎉'
-        );
+        const accepted = await acceptedReactionEmojis(guildId, g);
+        const reaction = message.reactions.cache.find((r) => accepted.has(r.emoji.name));
         if (reaction) {
             try {
                 const users = await reaction.users.fetch();
@@ -573,15 +596,10 @@ async function handleGiveawayReaction(reaction, user, added) {
     const messageId = reaction.message.id;
     if (!guildId || !messageId) return;
 
-    let customConfig = null;
-    try {
-        const { getCustomMessagesConfig } = require('../ActionTools/custom-messages-cache');
-        customConfig = await getCustomMessagesConfig(guildId);
-    } catch { /* ignore */ }
-
-    const giveawayCfg = customConfig?.giveaway || {};
-    const reactionEmoji = giveawayCfg.buttonEmoji || '🎉';
-    if (reaction.emoji.name !== reactionEmoji && reaction.emoji.name !== '🎉') return;
+    // Accept the SAME emoji set regardless of who created the giveaway
+    // (dashboard defaults.emoji, bot custom buttonEmoji, or the classic 🎉).
+    const accepted = await acceptedReactionEmojis(guildId);
+    if (!accepted.has(reaction.emoji.name)) return;
 
     const data = await loadGiveaways();
     const key = Object.keys(data).find(
@@ -605,20 +623,53 @@ async function handleGiveawayReaction(reaction, user, added) {
 }
 
 /**
- * Initialize active giveaways on bot boot.
+ * Initialize active giveaways on bot boot. Also HEALS drifted records: the
+ * dashboard's end route marks `ended: true` inside the active document —
+ * those are moved to the ended archive so both pages agree.
  */
 async function initGiveaways(client) {
     const data = await loadGiveaways();
     let count = 0;
+    let healed = 0;
+    let endedDoc = null;
     for (const [key, g] of Object.entries(data)) {
-        if (g.ended) continue;
+        if (g.ended) {
+            // Drifted: bot ended in place but the record stayed in the active doc.
+            if (!endedDoc) endedDoc = await loadEndedGiveaways();
+            endedDoc[key] = {
+                ...g,
+                status: 'ended',
+                endedAt: g.endedAt || new Date().toISOString(),
+            };
+            delete data[key];
+            healed++;
+            continue;
+        }
         const remaining = Math.max((g.endTime || (g.endsAt ? new Date(g.endsAt).getTime() : Date.now())) - Date.now(), 0);
         setTimeout(() => endGiveaway(client, key).catch(() => {}), remaining);
         count++;
     }
+    if (healed > 0) {
+        await saveEndedGiveaways(endedDoc);
+        await saveGiveaways(data);
+        console.log(`[Giveaway] 🧹 Healed ${healed} drifted ended record(s) into the ended archive`);
+    }
     if (count > 0) {
         console.log(`[Giveaway] ✅ Restored ${count} active giveaway timer(s)`);
     }
+}
+
+/**
+ * Schedule the end timer for ONE giveaway — used by the dashboard start
+ * route (IPC GIVEAWAY_TIMER) so website-created giveaways end on time even
+ * without a bot restart.
+ */
+async function scheduleGiveawayEnd(client, guildId, messageId, endTime) {
+    if (!guildId || !messageId) return false;
+    const key = gKey(guildId, messageId);
+    const remaining = Math.max(Number(endTime || 0) - Date.now(), 0);
+    setTimeout(() => endGiveaway(client, key).catch(() => {}), remaining);
+    return true;
 }
 
 module.exports = {
@@ -627,6 +678,8 @@ module.exports = {
     loadEndedGiveaways,
     saveEndedGiveaways,
     gKey,
+    getMergedGiveawaySettings,
+    acceptedReactionEmojis,
     formatRequirementsMarkdown,
     buildActiveGiveawayPayload,
     buildActiveGiveawayContainer,
@@ -636,4 +689,5 @@ module.exports = {
     rerollGiveaway,
     handleGiveawayReaction,
     initGiveaways,
+    scheduleGiveawayEnd,
 };

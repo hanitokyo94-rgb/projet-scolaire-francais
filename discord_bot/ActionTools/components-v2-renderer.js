@@ -194,7 +194,10 @@ function buildDiscordMessagePayload(messageData, vars = {}, fallbackTitle = '') 
         icon_url: messageData.footerIconUrl || undefined,
       };
     }
-    if (messageData.showTimestamp) embed.timestamp = new Date().toISOString();
+    // Explicit ISO timestamp (mirrors the dashboard's embed timestamp = endsAt);
+    // showTimestamp falls back to "now" for editors that use it.
+    if (messageData.timestamp) embed.timestamp = messageData.timestamp;
+    else if (messageData.showTimestamp) embed.timestamp = new Date().toISOString();
     if (Array.isArray(messageData.fields) && messageData.fields.length > 0) {
       embed.fields = messageData.fields.slice(0, 25).map((f) => ({
         name: applyPlaceholders(f.name || '', vars).slice(0, 256) || '\u200B',

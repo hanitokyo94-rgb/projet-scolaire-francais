@@ -142,7 +142,9 @@ const ACTION_ALIASES = {
   disconnectall: 'disconnect_all_voice',
 
   // السحوبات — fix wrong mappings
-  creategiveaway: 'start_giveaway',
+  // (start_giveaway never existed — agent giveaway creation threw
+  // "Unknown action tool", so the agent improvised broken messages)
+  creategiveaway: 'create_giveaway',
   endgiveaway: 'end_giveaway',
   rerollgiveaway: 'reroll_giveaway',
   listgiveaways: 'list_giveaways',

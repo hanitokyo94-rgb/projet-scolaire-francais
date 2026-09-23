@@ -604,6 +604,23 @@ export function registerGiveawaysRoutes(app: Express): void {
         };
         await saveActiveGiveaways(allActive);
 
+        // Schedule the end timer inside the bot process (fire-and-forget) so
+        // the giveaway ends on time without needing a bot restart — the bot's
+        // initGiveaways only runs at boot.
+        const botProcess = (global as any).botProcess;
+        if (botProcess?.send) {
+          try {
+            botProcess.send({
+              type: "GIVEAWAY_TIMER",
+              guildId,
+              messageId: discordMsg.id,
+              endTime: new Date(endsAt).getTime(),
+            });
+          } catch (e: any) {
+            console.warn("[Giveaway] Failed to send GIVEAWAY_TIMER IPC:", e.message);
+          }
+        }
+
         await auditGuildAction(req, guildId, `Started giveaway: ${prize}`, record);
         res.json({ success: true, giveaway: record });
       } catch (error: any) {

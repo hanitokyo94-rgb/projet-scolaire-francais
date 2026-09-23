@@ -237,6 +237,16 @@ process.on('message', async (msg) => {
     } catch (e) {
       console.error('[Bot IPC Create Giveaway Error]', e);
     }
+  } else if (msg.type === 'GIVEAWAY_TIMER') {
+    // Dashboard-created giveaways: schedule the end timer inside the bot so
+    // they end on time without requiring a restart (initGiveaways is boot-only).
+    try {
+      const gm = require('./managers/giveaway.manager');
+      await gm.scheduleGiveawayEnd(client, msg.guildId, msg.messageId, msg.endTime);
+      console.log(`[Giveaway] ⏱️ Scheduled end timer for ${msg.guildId}_${msg.messageId}`);
+    } catch (e) {
+      console.error('[Bot IPC Giveaway Timer Error]', e);
+    }
   } else if (msg.type === 'LOGS_UPDATE') {
     try {
       const { invalidateLogsConfig } = require('./logs/cache');

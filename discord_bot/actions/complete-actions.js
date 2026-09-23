@@ -1454,6 +1454,9 @@ function buildActions() {
 
             const endsAtTime = Date.now() + durationMs;
             const g = {
+                // Dashboard-compatible identity (id/status/hostTag) so agent
+                // giveaways are first-class citizens on the Giveaways page.
+                id: null,
                 guildId: msg.guildId,
                 channelId: target.id,
                 messageId: null,
@@ -1461,10 +1464,13 @@ function buildActions() {
                 winnersCount: winners,
                 participants: [],
                 hostedBy: msg.author.id,
+                hostId: msg.author.id,
+                hostTag: msg.author?.username || msg.author?.tag || undefined,
                 endTime: endsAtTime,
                 endsAt: new Date(endsAtTime).toISOString(),
                 createdAt: new Date().toISOString(),
                 ended: false,
+                status: 'active',
                 entryMode,
                 requirements: Object.keys(requirements).length > 0 ? requirements : undefined,
                 requiredRoleId: requiredRoleId || null,
@@ -1475,18 +1481,20 @@ function buildActions() {
             const result = await buildActiveGiveawayPayload(g, iconUrl);
 
             let gMsg;
-            if (result.isComponentsV2 === false) {
-                gMsg = await target.send({ embeds: [result.embed], components: result.components });
-            } else {
+            if (result.isComponentsV2) {
                 gMsg = await target.send({ components: [result.container, ...result.components], flags: MessageFlags.IsComponentsV2 });
+            } else if (result.embed) {
+                gMsg = await target.send({ content: result.content, embeds: [result.embed], components: result.components.length ? result.components : undefined });
+            } else {
+                gMsg = await target.send({ content: result.content, components: result.components.length ? result.components : undefined });
             }
             g.messageId = gMsg.id;
+            g.id = gMsg.id;
 
             // Strictly Reaction ONLY or Button ONLY — never both!
             if (entryMode === 'reaction') {
-                const { getCustomMessagesConfig: getGiveawayCfg } = require('../ActionTools/custom-messages-cache');
-                const gvCfg = (await getGiveawayCfg(msg.guildId)).giveaway;
-                const emoji = gvCfg?.buttonEmoji || '🎉';
+                const gvSettings = await giveawayManager.getMergedGiveawaySettings(msg.guildId);
+                const emoji = gvSettings.defaults.emoji || '🎉';
                 await gMsg.react(emoji).catch((e) => console.error(`[Giveaway] failed to seed ${emoji} reaction:`, e.message));
             }
 
@@ -1515,6 +1523,38 @@ function buildActions() {
             const autoReroll = p.autoReroll !== undefined ? (p.autoReroll === true || p.autoReroll === 'true') : true;
             const res = await rerollGiveaway(msg.client, msg.guildId, messageId, { autoRerollIneligible: autoReroll });
             return `🎲 **تمت إعادة السحب بنجاح!** الفائز الجديد: <@${res.winner.id}>`;
+        },
+
+        // End a giveaway early by message ID (advertised to the agent as
+        // [end_giveaway] — was missing, which made the action fail).
+        end_giveaway: async (msg, p) => {
+            const messageId = p.messageId || p.id;
+            if (!messageId) throw new Error('يرجى تقديم ID رسالة السحب');
+            const data = await loadGiveaways();
+            const key = Object.keys(data).find(
+                (k) => k === gKey(msg.guildId, messageId) || (data[k] && data[k].messageId === messageId)
+            );
+            if (!key || !data[key]) throw new Error('لم يتم العثور على سحب نشط بهذا المعرف');
+            if (data[key].ended) return '⚠️ هذا السحب منتهي بالفعل.';
+            const record = data[key]; // endGiveaway removes the record from the active doc
+            const res = await endGiveaway(msg.client, key);
+            const winnerMentions = (res?.winners || []).map((w) => `<@${w.id}>`).join(', ');
+            return `🏁 **تم إنهاء السحب مبكراً!**
+> 🏆 الجائزة: **${record.prize}**
+> 🎊 الفائزون: ${winnerMentions || 'لا يوجد فائزون مؤهلون'}`;
+        },
+
+        // List active giveaways for this guild (advertised as [list_giveaways]).
+        list_giveaways: async (msg) => {
+            const data = await loadGiveaways();
+            const rows = Object.entries(data).filter(([, v]) => v && v.guildId === msg.guildId && !v.ended);
+            if (rows.length === 0) return '📭 لا توجد سحوبات نشطة حالياً في هذا السيرفر.';
+            let out = `🎁 **السحوبات النشطة (${rows.length}):**`;
+            for (const [key, v] of rows) {
+                const endTs = Math.floor((v.endTime || (v.endsAt ? new Date(v.endsAt).getTime() : Date.now())) / 1000);
+                out += `\n> 🏆 **${v.prize}** — 🎟️ ${(v.participants || []).length} مشارك — 🏅 ${v.winnersCount || v.winners || 1} فائز — ⏰ ينتهي <t:${endTs}:R> — 📍 <#${v.channelId}> — \`${key}\``;
+            }
+            return out;
         },
 
         create_code: async (msg, p) => {
