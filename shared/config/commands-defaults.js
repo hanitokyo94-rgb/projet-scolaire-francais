@@ -11,6 +11,7 @@ const DEFAULT_COMMANDS = [
     { id: "timeout", name: "timeout", description: "Temporarily mute a member", descriptionAr: "كتم عضو مؤقتاً", category: "moderation" },
     { id: "warn", name: "warn", description: "Warn a member with a reason", descriptionAr: "تحذير عضو مع السبب", category: "moderation" },
     { id: "purge", name: "purge", description: "Bulk delete messages in a channel", descriptionAr: "حذف الرسائل بالجملة من قناة", category: "moderation" },
+    { id: "clear", name: "clear", description: "Clear messages in a channel", descriptionAr: "مسح الرسائل من القناة", category: "moderation" },
     { id: "slowmode", name: "slowmode", description: "Set channel slowmode delay", descriptionAr: "ضبط وضع البطء للقناة", category: "moderation" },
     { id: "server", name: "server", description: "Show server information", descriptionAr: "عرض معلومات السيرفر", category: "utility" },
     { id: "user", name: "user", description: "Show member information", descriptionAr: "عرض معلومات العضو", category: "utility" },
@@ -33,6 +34,7 @@ const DEFAULT_COMMANDS = [
     { id: "say", name: "say", description: "Send a message as the bot", descriptionAr: "إرسال رسالة بوصف البوت", category: "utility" },
     { id: "botinfo", name: "botinfo", description: "Show bot information", descriptionAr: "عرض معلومات البوت", category: "utility" },
     { id: "help", name: "help", description: "List available commands", descriptionAr: "عرض الأوامر المتاحة", category: "utility" },
+    { id: "open", name: "open", description: "Open a support ticket", descriptionAr: "فتح تذكرة دعم", category: "utility" },
     { id: "quran", name: "quran", description: "Read and listen to the Holy Quran with navigation, audio, tafsir and bookmarks", descriptionAr: "قراءة واستماع للقرآن الكريم مع التفسير والتنقل بين السور", category: "islamic" },
 ];
 export const DEFAULT_PERMISSION_OPTIONS = [

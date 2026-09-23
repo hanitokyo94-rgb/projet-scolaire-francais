@@ -95,6 +95,38 @@ function resolveChannelName(format, user, selectedOption) {
         .slice(0, 90) || 'ticket';
 }
 
+// Support-hours gate shared by the panel flow and the /open command.
+// Returns { ok: true } when the current time is inside the configured window,
+// or { ok: false, message } with the exact panel wording.
+function isWithinSupportHours(config) {
+    const sh = config?.supportHours;
+    if (!sh?.enabled) return { ok: true };
+    const tz = sh.timezone || 'Asia/Riyadh';
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    }).formatToParts(new Date());
+    const weekdayRaw = parts.find(p => p.type === 'weekday')?.value || '';
+    const hourRaw    = parts.find(p => p.type === 'hour')?.value   || '0';
+    const minuteRaw  = parts.find(p => p.type === 'minute')?.value || '0';
+    const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const dayKey = DAY_KEYS.find(k => weekdayRaw.toLowerCase().startsWith(k.toLowerCase()));
+    const dayConfig = dayKey ? sh.days?.[dayKey] : null;
+    if (!dayConfig || !dayConfig.active) {
+        return { ok: false, message: '⏰ الدعم غير متاح اليوم. يرجى المراجعة خلال أيام العمل.' };
+    }
+    const currentMinutes = parseInt(hourRaw) * 60 + parseInt(minuteRaw);
+    const [startH, startM] = (dayConfig.start || '09:00').split(':').map(Number);
+    const [endH,   endM]   = (dayConfig.end   || '22:00').split(':').map(Number);
+    if (currentMinutes < startH * 60 + startM || currentMinutes >= endH * 60 + endM) {
+        return { ok: false, message: `⏰ ساعات الدعم من **${dayConfig.start}** إلى **${dayConfig.end}** (${tz}).` };
+    }
+    return { ok: true };
+}
+
 function hasClaimRole(member, claimRoles, supportRoleId) {
     if (claimRoles && claimRoles.length > 0) {
         return claimRoles.some(r => member.roles.cache.has(r));
@@ -164,6 +196,7 @@ module.exports = {
     saveActiveTickets,
     formatDuration,
     resolveChannelName,
+    isWithinSupportHours,
     hasClaimRole,
     adjustPoints,
     DISCORD_STYLE_MAP,

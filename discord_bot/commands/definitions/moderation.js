@@ -20,6 +20,23 @@ const TIMEOUT_CHOICES = [
   { name: '1 week · أسبوع', value: 604800 },
 ];
 
+// Shared bulk-delete engine behind /purge and /clear — same gates, same
+// 14-day Discord API limit handling, optional per-member filter.
+async function bulkDeleteMessages(interaction, ctx, count, member, title) {
+  const me = interaction.guild.members.me;
+  if (!me.permissionsIn(interaction.channel).has(PermissionFlagsBits.ManageMessages)) {
+    return { content: ctx.bi(['I need **ManageMessages** in this channel.', 'أحتاج صلاحية **إدارة الرسائل** في القناة دي.']), ephemeral: true };
+  }
+  let messages = await interaction.channel.messages.fetch({ limit: 100 });
+  if (member) messages = messages.filter((m) => m.author?.id === member.id);
+  // Discord bulk-delete refuses anything older than 14 days — filter first.
+  const cutoff = Date.now() - 14 * 86400 * 1000;
+  const deletable = [...messages.values()].filter((m) => m.createdTimestamp >= cutoff).slice(0, count);
+  const deleted = await interaction.channel.bulkDelete(deletable, true).catch(() => null);
+  const n = deleted ? deleted.size : 0;
+  return v2(droxContainer({ title, description: `🧹 **${n}** ${ctx.bi(['messages deleted', 'رسالة تم حذفها'])}${member ? ` — <@${member.id}>` : ''}` }));
+}
+
 module.exports = [
   // ── ban ────────────────────────────────────────────────────────────────────
   {
@@ -182,20 +199,33 @@ module.exports = [
       ],
     }),
     execute: async (interaction, ctx) => {
-      const me = interaction.guild.members.me;
-      if (!me.permissionsIn(interaction.channel).has(PermissionFlagsBits.ManageMessages)) {
-        return { content: ctx.bi(['I need **ManageMessages** in this channel.', 'أحتاج صلاحية **إدارة الرسائل** في القناة دي.']), ephemeral: true };
-      }
       const count = interaction.options.getInteger('count');
       const member = interaction.options.getMember('member');
-      let messages = await interaction.channel.messages.fetch({ limit: 100 });
-      if (member) messages = messages.filter((m) => m.author?.id === member.id);
-      // Discord bulk-delete refuses anything older than 14 days — filter first.
-      const cutoff = Date.now() - 14 * 86400 * 1000;
-      const deletable = [...messages.values()].filter((m) => m.createdTimestamp >= cutoff).slice(0, count);
-      const deleted = await interaction.channel.bulkDelete(deletable, true).catch(() => null);
-      const n = deleted ? deleted.size : 0;
-      return v2(droxContainer({ title: ctx.bi(['Messages purged', 'تم حذف الرسائل']), description: `🧹 **${n}** ${ctx.bi(['messages deleted', 'رسالة تم حذفها'])}${member ? ` — <@${member.id}>` : ''}` }));
+      return bulkDeleteMessages(interaction, ctx, count, member, ctx.bi(['Messages purged', 'تم حذف الرسائل']));
+    },
+  },
+
+  // ── clear ──────────────────────────────────────────────────────────────
+  // Same bulk-delete engine as /purge under the more familiar name.
+  {
+    id: 'clear',
+    name: 'clear',
+    category: 'moderation',
+    defaultPermission: 'ManageMessages',
+    registration: () => ({
+      name: 'clear',
+      description: 'Clear messages in a channel',
+      description_localizations: { ar: 'مسح الرسائل من القناة' },
+      dm_permission: false,
+      options: [
+        { type: OPT.INTEGER, name: 'count', description: '1-100 messages', description_localizations: { ar: 'عدد الرسائل ١-١٠٠' }, required: true, min_value: 1, max_value: 100 },
+        { type: OPT.USER, name: 'member', description: 'Only this member\'s messages', description_localizations: { ar: 'رسائل عضو محدد فقط' }, required: false },
+      ],
+    }),
+    execute: async (interaction, ctx) => {
+      const count = interaction.options.getInteger('count');
+      const member = interaction.options.getMember('member');
+      return bulkDeleteMessages(interaction, ctx, count, member, ctx.bi(['Messages cleared', 'تم مسح الرسائل']));
     },
   },
 

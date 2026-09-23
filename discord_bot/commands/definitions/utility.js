@@ -284,4 +284,101 @@ module.exports = [
       return buildHelpPayload(ctx, interaction);
     },
   },
+
+  // ── open ───────────────────────────────────────────────────────────────────
+  // Opens a ticket through the existing ticket system — same engine as the
+  // panel buttons/select. A single no-questions option opens instantly;
+  // otherwise an ephemeral select (customId "ticket_open_select") hands the
+  // flow to the ticket interaction handler, which reuses every gate: support
+  // hours, modals, existing-ticket check, welcome message, logs, points.
+  {
+    id: 'open',
+    name: 'open',
+    category: 'utility',
+    defaultPermission: null,
+    registration: () => ({
+      name: 'open',
+      description: 'Open a support ticket',
+      description_localizations: { ar: 'فتح تذكرة دعم' },
+      dm_permission: false,
+    }),
+    execute: async (interaction, ctx) => {
+      const { MessageFlags, ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
+      const store = require('../../ActionTools/ticket/utils');
+      const tickets = await store.loadTickets();
+      const guildData = tickets[interaction.guild.id];
+      const { config } = store.resolveConfig(guildData || {});
+      if (!config || !Array.isArray(config.options) || config.options.length === 0) {
+        return { content: ctx.bi(['No ticket system is configured on this server yet.', 'ما في نظام تذاكر مُعد على هذا السيرفر حتى الآن.']), ephemeral: true };
+      }
+      if (config.disabled) {
+        return { content: ctx.bi(['The ticket panel is currently disabled.', 'لوحة التذاكر معطّلة حالياً.']), ephemeral: true };
+      }
+      const activeTickets = guildData.activeTickets || {};
+      const existing = Object.entries(activeTickets).find(([, d]) => d && d.userId === interaction.user.id);
+      if (existing) {
+        return { content: ctx.bi([`You already have an open ticket: <#${existing[0]}>`, `عندك تذكرة مفتوحة بالفعل: <#${existing[0]}>`]), ephemeral: true };
+      }
+
+      const options = config.options;
+      const needsPicker = options.length > 1 || options[0]?.modal?.enabled;
+      if (!needsPicker) {
+        // Single option without questions — open directly.
+        const support = store.isWithinSupportHours(config);
+        if (!support.ok) return { content: support.message, ephemeral: true };
+        const { createTicketChannel, sendWelcomeMessage } = require('../../ActionTools/ticket/channel');
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral }).catch(() => {});
+        try {
+          const channel = await createTicketChannel(interaction, guildData, config, options[0], null, 0);
+          if (channel) {
+            const active = guildData.activeTickets || {};
+            active[channel.id] = {
+              userId: interaction.user.id,
+              roleId: options[0].role || null,
+              panelId: null,
+              optionIndex: 0,
+              optionLabel: options[0].label || 'تذكرة',
+              openedAt: Date.now(),
+              lastMessageAt: Date.now(),
+              claimedBy: [],
+              ownerNotifiedAt: null,
+              idleWarnSent: false,
+              answers: [],
+            };
+            await store.saveActiveTickets(tickets, interaction.guild.id, active);
+            const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, options[0], []);
+            if (welcomeMsg) {
+              active[channel.id].ticketMessageId = welcomeMsg.id;
+              await store.saveActiveTickets(tickets, interaction.guild.id, active);
+            }
+            await interaction.editReply({ content: ctx.bi(`✅ Your ticket is ready: ${channel}`, `✅ تم فتح تذكرتك بنجاح: ${channel}`) });
+          }
+        } catch (e) {
+          console.error('[Commands] /open direct failed:', e.message);
+          await interaction.editReply({ content: ctx.bi('❌ Something went wrong while opening the ticket.', '❌ حصلت مشكلة أثناء فتح التذكرة.') }).catch(() => {});
+        }
+        return null;
+      }
+
+      // Multi-option / modal questions — ephemeral picker, then the ticket
+      // interaction handler takes over (same customId as the panel select).
+      const row = new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId('ticket_open_select')
+          .setPlaceholder(ctx.bi('🎫 Pick a ticket type…', '🎫 اختر نوع التذكرة…'))
+          .addOptions(options.slice(0, 25).map((opt, i) => {
+            const option = { label: String(opt.label || `Ticket ${i + 1}`).slice(0, 100), value: `opt_${i}` };
+            if (opt.description) option.description = String(opt.description).slice(0, 100);
+            if (opt.emoji) option.emoji = opt.emoji;
+            return option;
+          })),
+      );
+      await interaction.reply({
+        content: ctx.bi('🎫 Choose a ticket type to open:', '🎫 اختر نوع التذكرة لفتحها:'),
+        components: [row],
+        flags: MessageFlags.Ephemeral,
+      });
+      return null;
+    },
+  },
 ];
