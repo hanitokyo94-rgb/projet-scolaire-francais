@@ -3,6 +3,8 @@ import { getRedis } from "../db/redis/client.js";
 import { aiModels, aiProviders, aiModelHealth } from "../db/postgres/schema/admin.js";
 import { decrypt } from "./admin-crypto.js";
 import { eq, desc } from "drizzle-orm";
+import fs from "fs";
+import path from "path";
 // ملحوظة: ما تستوردش node-fetch هنا. Node 18+ عنده fetch مدمج (global)،
 // واستيراد node-fetch بشكل صريح في بيئة CJS/ESM متعارضة كان بيرجع
 // "(0 , fq.default) is not a function" بدل ما يرمي خطأ شبكة حقيقي.
@@ -11,6 +13,49 @@ import { eq, desc } from "drizzle-orm";
 
 const MODELS_RESOLVED_KEY = "ai:models:resolved";
 const MODELS_STATUS_KEY = "ai:models:status";
+
+// ── Local file mirror ──────────────────────────────────────────────────
+// Upstash free tier periodically dies with "max requests limit exceeded".
+// The bot reads the resolved model list from Redis on every AI call —
+// when Redis is blocked, the bot would otherwise be completely blind
+// (empty model list → every chat fails with the generic technical-issue
+// reply). Writing the same payload to a local JSON file gives the bot a
+// fallback source that survives Redis quota exhaustion / outages.
+function mirrorFilePaths(): string[] {
+  return [
+    path.join(process.cwd(), "discord_bot", "data", "ai-models-resolved.json"),
+    path.join(process.cwd(), "data", "ai-models-resolved.json"),
+  ];
+}
+
+function writeMirrorFile(resolvedModels: any[], statuses: any): boolean {
+  for (const p of mirrorFilePaths()) {
+    try {
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(
+        p,
+        JSON.stringify({ savedAt: new Date().toISOString(), models: resolvedModels, status: statuses || {} })
+      );
+      return true;
+    } catch {
+      // try next candidate path
+    }
+  }
+  return false;
+}
+
+function readMirrorStatuses(): any {
+  for (const p of mirrorFilePaths()) {
+    try {
+      if (!fs.existsSync(p)) continue;
+      const parsed = JSON.parse(fs.readFileSync(p, "utf8"));
+      if (parsed && parsed.status && typeof parsed.status === "object") return parsed.status;
+    } catch {
+      // try next candidate path
+    }
+  }
+  return {};
+}
 
 if (typeof fetch !== "function") {
   console.error(
@@ -127,7 +172,14 @@ export class ModelMonitor {
         return (a.priority || 99) - (b.priority || 99);
       });
 
-      // Save resolved models to Redis
+      // 1) Local mirror FIRST — must survive even if Redis writes throw
+      //    (Upstash quota errors used to abort this whole function).
+      const wroteMirror = writeMirrorFile(resolvedModels, readMirrorStatuses());
+      console.log(
+        `[ModelMonitor] Local mirror ${wroteMirror ? "written" : "FAILED"} (${resolvedModels.length} models).`
+      );
+
+      // 2) Save resolved models to Redis
       await redis.set(MODELS_RESOLVED_KEY, JSON.stringify(resolvedModels));
       console.log(`[ModelMonitor] Cached ${resolvedModels.length} resolved models in Redis.`);
 
@@ -287,6 +339,9 @@ export class ModelMonitor {
     });
 
     await Promise.all(checkPromises);
+
+    // Refresh local mirror with fresh health statuses (models list unchanged)
+    writeMirrorFile(resolvedModels, statuses);
 
     // Save status cache in Redis
     try {

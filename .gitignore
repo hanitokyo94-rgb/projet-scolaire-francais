@@ -36,3 +36,6 @@ pnpm-workspace.yaml
 
 # Legacy JSON stores migrated to PostgreSQL & Redis
 data/premium-gates.json
+
+# Runtime model-list mirror (contains DECRYPTED provider API keys — never commit)
+discord_bot/data/ai-models-resolved.json

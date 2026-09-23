@@ -1,4 +1,6 @@
 const axios = require('axios');
+const fs = require('fs');
+const path = require('path');
 const { getRepos } = require('./db');
 const Redis = require('ioredis');
 const { config, MODEL, MODEL_TIMEOUT } = require('../config');
@@ -151,37 +153,141 @@ function requiresVision(messages) {
   return false;
 }
 
-async function getActiveModelsList() {
-  try {
-    const rawResolved = await redis.get('ai:models:resolved');
-    if (!rawResolved) return [];
-    const resolved = JSON.parse(rawResolved);
-    if (!Array.isArray(resolved)) return [];
+// ── Resilient model list: memory cache + local file mirror ────────────────
+// Upstash free tier dies with "max requests limit exceeded" periodically.
+// When Redis is unreachable the bot MUST still know which models exist,
+// otherwise every AI call fails with the generic "technical issue" reply.
+const MODEL_CACHE_TTL = 60 * 1000;
+const REDIS_READ_TIMEOUT = 4000;
+const REDIS_COOLDOWN_MS = 30 * 1000;
+let modelCache = { models: null, statusMap: {}, ts: 0 };
+let redisDownUntil = 0;
 
-    let statusMap = {};
+// Redis 读超时竞速：连接被拒/挂起时 maxRetriesPerRequest=null 会永远等待，
+// 必须加超时把请求救回来，否则 AI 回复会永远卡住而不是优雅降级。
+function withTimeout(promise, ms, label) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    if (timer && typeof timer.unref === 'function') timer.unref();
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+function modelMirrorPaths() {
+  const botDataDir = path.join(global.BOT_ROOT || path.join(__dirname, '..'), 'data');
+  return [
+    path.join(botDataDir, 'ai-models-resolved.json'),
+    path.join(process.cwd(), 'discord_bot', 'data', 'ai-models-resolved.json'),
+  ];
+}
+
+function readModelsMirrorFile() {
+  for (const p of modelMirrorPaths()) {
     try {
-      const rawStatus = await redis.get('ai:models:status');
-      if (rawStatus) {
-        const parsedStatus = JSON.parse(rawStatus);
-        statusMap = parsedStatus.models || {};
+      if (!fs.existsSync(p)) continue;
+      const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+      const models = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.models) ? parsed.models : null);
+      if (models && models.length > 0) {
+        return { models, status: (parsed && parsed.status) || {} };
       }
-    } catch (e) {
-      console.error('[AI Service] Failed to parse model statuses from Redis:', e.message);
-    }
+    } catch { /* try next candidate */ }
+  }
+  return null;
+}
 
-    return resolved.map(m => {
-      const stats = statusMap[m.modelId];
-      return {
-        ...m,
-        status: stats ? (stats.currentStatus || 'Online') : 'Online',
-        avgResponseMs: stats ? stats.avgResponseMs : 0,
-        uptimePercent: stats ? stats.uptimePercent : 100
-      };
-    });
-  } catch (err) {
-    console.error('[AI Service] Error fetching models from Redis:', err.message);
+function writeModelsMirrorFile(models, status) {
+  for (const p of modelMirrorPaths()) {
+    try {
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, JSON.stringify({ savedAt: new Date().toISOString(), models, status: status || {} }));
+      return true;
+    } catch { /* try next candidate */ }
+  }
+  return false;
+}
+
+function attachStatus(models, statusMap) {
+  return models.map(m => {
+    const stats = statusMap[m.modelId];
+    return {
+      ...m,
+      status: stats ? (stats.currentStatus || 'Online') : 'Online',
+      avgResponseMs: stats ? stats.avgResponseMs : 0,
+      uptimePercent: stats ? stats.uptimePercent : 100
+    };
+  });
+}
+
+async function getActiveModelsList() {
+  // 1) Fresh in-process cache — avoids a Redis round-trip per message
+  if (modelCache.models && (Date.now() - modelCache.ts) < MODEL_CACHE_TTL) {
+    return attachStatus(modelCache.models, modelCache.statusMap);
+  }
+
+  let models = null;
+  let statusMap = {};
+  let source = 'none';
+  const redisAvailable = Date.now() >= redisDownUntil;
+
+  // 2) Source of truth: Redis (skipped briefly after a failure — cooldown)
+  if (redisAvailable) {
+    try {
+      const rawResolved = await withTimeout(redis.get('ai:models:resolved'), REDIS_READ_TIMEOUT, 'redis:get:resolved');
+      if (rawResolved) {
+        const resolved = JSON.parse(rawResolved);
+        if (Array.isArray(resolved) && resolved.length > 0) {
+          models = resolved;
+          source = 'redis';
+          // Persist a local mirror so outages/quota exhaustion can't blind us
+          writeModelsMirrorFile(resolved, statusMap);
+        }
+      }
+      redisDownUntil = 0;
+    } catch (err) {
+      redisDownUntil = Date.now() + REDIS_COOLDOWN_MS;
+      console.warn('[AI Service] Redis model list unavailable:', err.message);
+    }
+  }
+
+  // 3) Status map (best-effort, optional)
+  if (models && source === 'redis') {
+    try {
+      const rawStatus = await withTimeout(redis.get('ai:models:status'), REDIS_READ_TIMEOUT, 'redis:get:status');
+      if (rawStatus) {
+        statusMap = JSON.parse(rawStatus).models || {};
+        writeModelsMirrorFile(models, statusMap);
+      }
+    } catch { /* statuses optional */ }
+  }
+
+  // 4) Local file mirror fallback (Redis over quota / down / empty)
+  if (!models) {
+    const mirrored = readModelsMirrorFile();
+    if (mirrored) {
+      models = mirrored.models;
+      statusMap = mirrored.status || {};
+      source = 'file-mirror';
+    }
+  }
+
+  // 5) Stale memory cache as last resort
+  if (!models && modelCache.models) {
+    models = modelCache.models;
+    statusMap = modelCache.statusMap || {};
+    source = 'stale-memory';
+  }
+
+  if (!models) {
+    console.error('[AI Service] No model list from Redis, file mirror, or memory cache.');
     return [];
   }
+
+  modelCache = { models, statusMap, ts: Date.now() };
+  if (source !== 'redis') {
+    console.warn(`[AI Service] Model list served from ${source} (${models.length} models) — Redis unavailable/stale.`);
+  }
+  return attachStatus(models, statusMap);
 }
 
 async function executeWithFallback({
@@ -404,37 +510,55 @@ async function executeWithFallback({
     }
   }
 
-  // Absolute fallback to original default endpoint
-  try {
-    console.warn(`[AI Fallback] Attempting absolute fallback to default endpoint with model ${MODEL}...`);
-    const response = await axios.post('https://ktai.koyeb.app/v1/chat/completions', {
-      model: MODEL,
-      messages,
-      temperature,
-      max_tokens: maxTokens,
-      top_p: topP,
-    }, {
-      headers: {
-        'Authorization': `Bearer ${config.openRouterKey}`,
-        'Content-Type': 'application/json'
-      },
-      timeout: MODEL_TIMEOUT,
+  // Absolute fallback chain: env-configured default endpoint first, then legacy endpoint.
+  const fallbackCandidates = [];
+  if (process.env.AI_BASE_URL && process.env.AI_MODEL) {
+    fallbackCandidates.push({
+      modelId: process.env.AI_MODEL,
+      apiUrl: process.env.AI_BASE_URL,
+      apiKey: process.env.AI_API_KEY || config.openRouterKey,
+      label: 'env-default',
     });
+  }
+  fallbackCandidates.push({
+    modelId: MODEL,
+    apiUrl: 'https://ktai.koyeb.app/v1',
+    apiKey: config.openRouterKey,
+    label: 'legacy-default',
+  });
 
-    const msg = response.data.choices?.[0]?.message;
-    if (msg && msg.content) {
-      msg.content = cleanAIResponse(msg.content);
-      await chargeOnSuccess(MODEL, response.data.usage);
-      return {
-        msg,
-        usedModel: MODEL,
-        usage: response.data.usage,
-      };
+  for (const cand of fallbackCandidates) {
+    try {
+      console.warn(`[AI Fallback] Attempting absolute fallback (${cand.label}) to ${cand.apiUrl} with model ${cand.modelId}...`);
+      const response = await axios.post(`${cand.apiUrl.replace(/\/$/, '')}/chat/completions`, {
+        model: cand.modelId,
+        messages,
+        temperature,
+        max_tokens: maxTokens,
+        top_p: topP,
+      }, {
+        headers: {
+          'Authorization': `Bearer ${cand.apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        timeout: MODEL_TIMEOUT,
+      });
+
+      const msg = response.data.choices?.[0]?.message;
+      if (msg && msg.content) {
+        msg.content = cleanAIResponse(msg.content);
+        await chargeOnSuccess(cand.modelId, response.data.usage);
+        return {
+          msg,
+          usedModel: cand.modelId,
+          usage: response.data.usage,
+        };
+      }
+    } catch (err) {
+      if (pricing.isInsufficientCreditsError(err)) throw err;
+      console.error(`[AI Fallback] Absolute fallback (${cand.label}) failed:`, err.response?.data || err.message);
+      lastError = err;
     }
-  } catch (err) {
-    if (pricing.isInsufficientCreditsError(err)) throw err;
-    console.error(`[AI Fallback] Absolute fallback failed:`, err.response?.data || err.message);
-    lastError = err;
   }
 
   throw lastError || new Error("All AI models and fallback failed.");
@@ -531,7 +655,12 @@ async function askAI(messages, context, plan = 'free', language = 'ar') {
     if (isInsufficientCreditsError(e)) throw e;
     console.error(`[AI] askAI completely failed:`, e.message);
   }
-  return { content: "يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي الآن. جرب مرة أخرى بعد قليل." };
+  const isArabic = !language || String(language).toLowerCase().startsWith('ar');
+  return {
+    content: isArabic
+      ? "يا صديقي، يبدو أن هناك مشكلة فنية بسيطة في عقلي الآن. جرب مرة أخرى بعد قليل."
+      : "My friend, it looks like there's a small technical issue in my mind right now. Please try again in a little while.",
+  };
 }
 
 async function askOwnerDmAI(messages) {
@@ -700,4 +829,6 @@ module.exports = {
   askAI, askOwnerDmAI, handleCharacterAI,
   LANGUAGE_INSTRUCTIONS, CHAR_PERSONALITY_PROMPTS,
   loadCharUserData, saveCharUserData, getCharChatPath,
+  getActiveModelsList,
+  _modelListTestHooks: { readModelsMirrorFile, writeModelsMirrorFile, modelMirrorPaths },
 };
