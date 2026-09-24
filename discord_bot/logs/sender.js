@@ -174,4 +174,5 @@ async function processQueue() {
 module.exports = {
   queueLog,
   getOrCreateWebhook,
+  getOrCreateForumThread,
 };

@@ -2,11 +2,16 @@
 
 const { dispatchLog } = require('../../logs/dispatcher');
 const { resolveExecutor, AuditLogEvent } = require('../../logs/audit');
-const { formatPermissionChanges } = require('../../logs/formatters');
+const { formatPermissionChanges, formatTimestamp } = require('../../logs/formatters');
+const { getLogsConfig } = require('../../logs/cache');
 
 module.exports = (client) => {
   // Member Join
   client.on('guildMemberAdd', async (member) => {
+    const config = await getLogsConfig(member.guild.id).catch(() => null);
+    const tf = config?.timeFormat || '12h';
+    const loc = config?.locale || 'ar';
+
     dispatchLog({
       guild: member.guild,
       category: 'members',
@@ -15,11 +20,12 @@ module.exports = (client) => {
       payload: {
         title: '📥 Member Joined',
         author: member.user,
+        member,
         color: '#2ECC71',
         fields: [
           { name: 'User', value: `${member} (\`${member.user.tag}\`)`, inline: true },
           { name: 'User ID', value: `\`${member.id}\``, inline: true },
-          { name: 'Account Created', value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`, inline: false },
+          { name: 'Account Created', value: formatTimestamp(member.user.createdTimestamp, tf, loc), inline: false },
           { name: 'Member Count', value: `${member.guild.memberCount}`, inline: true }
         ],
         priority: 3
@@ -30,7 +36,9 @@ module.exports = (client) => {
   // Member Leave (also includes Kicks)
   client.on('guildMemberRemove', async (member) => {
     const guild = member.guild;
-    const leaveTimestamp = Math.floor(Date.now() / 1000);
+    const config = await getLogsConfig(guild.id).catch(() => null);
+    const tf = config?.timeFormat || '12h';
+    const loc = config?.locale || 'ar';
 
     // Resolve if it was a kick
     const kickAudit = await resolveExecutor(guild, AuditLogEvent.MemberKick, member.id, 500);
@@ -44,6 +52,7 @@ module.exports = (client) => {
         payload: {
           title: '🥾 Member Kicked',
           author: member.user,
+          member,
           color: '#E74C3C',
           fields: [
             { name: 'Kicked Member', value: `${member} (\`${member.user.tag}\`)`, inline: true },
@@ -71,11 +80,12 @@ module.exports = (client) => {
       payload: {
         title: '📤 Member Left',
         author: member.user,
+        member,
         color: '#95A5A6',
         fields: [
           { name: 'User', value: `${member} (\`${member.user.tag}\`)`, inline: true },
           { name: 'User ID', value: `\`${member.id}\``, inline: true },
-          { name: 'Joined Server', value: member.joinedTimestamp ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:R>` : 'Unknown', inline: false },
+          { name: 'Joined Server', value: member.joinedTimestamp ? formatTimestamp(member.joinedTimestamp, tf, loc) : 'Unknown', inline: false },
           { name: 'Roles', value: rolesList, inline: false }
         ],
         priority: 3
@@ -151,6 +161,7 @@ module.exports = (client) => {
         const timeoutAudit = await resolveExecutor(guild, AuditLogEvent.MemberUpdate, newMember.id, 500);
         const durationMs = newTimeout - Date.now();
         const durationStr = Math.round(durationMs / 60000) + 'm'; // E.g., "10m"
+        const config = await getLogsConfig(guild.id).catch(() => null);
 
         dispatchLog({
           guild,
@@ -160,10 +171,11 @@ module.exports = (client) => {
           payload: {
             title: '🤫 Member Timed Out',
             author: user,
+            member: newMember,
             color: '#E67E22',
             fields: [
               { name: 'User', value: `${newMember}`, inline: true },
-              { name: 'Duration', value: `\`${durationStr}\` (Until <t:${Math.floor(newTimeout / 1000)}:f>)`, inline: true },
+              { name: 'Duration', value: `\`${durationStr}\` (Until ${formatTimestamp(newTimeout, config?.timeFormat || '12h', config?.locale || 'ar')})`, inline: true },
               { name: 'Executor', value: timeoutAudit ? `${timeoutAudit.executor}` : 'Unknown', inline: true },
               { name: 'Reason', value: timeoutAudit?.reason || 'No reason specified', inline: false }
             ],
@@ -182,6 +194,7 @@ module.exports = (client) => {
           payload: {
             title: '🔊 Member Timeout Removed',
             author: user,
+            member: newMember,
             color: '#2ECC71',
             fields: [
               { name: 'User', value: `${newMember}`, inline: true },
@@ -203,6 +216,7 @@ module.exports = (client) => {
         payload: {
           title: '✏️ Nickname Changed',
           author: user,
+          member: newMember,
           color: '#E67E22',
           fields: [
             { name: 'Member', value: `${newMember}`, inline: true },
@@ -237,6 +251,7 @@ module.exports = (client) => {
         payload: {
           title: '🛡️ Member Roles Updated',
           author: user,
+          member: newMember,
           color: '#E67E22',
           fields,
           priority: 3
@@ -244,7 +259,33 @@ module.exports = (client) => {
       });
     }
 
-    // 4. Avatar Change
+    // 4. Boost Status Change (supports the Boost welcome system + members category)
+    if (oldMember.premiumSinceTimestamp !== newMember.premiumSinceTimestamp) {
+      const startedBoosting = Boolean(newMember.premiumSinceTimestamp) && !oldMember.premiumSinceTimestamp;
+      const boostCount = newMember.guild.premiumSubscriptionCount;
+      const tier = newMember.guild.premiumTier;
+
+      dispatchLog({
+        guild,
+        category: 'members',
+        event: 'memberBoost',
+        client,
+        payload: {
+          title: startedBoosting ? '🚀 Member Started Boosting' : '💔 Member Stopped Boosting',
+          author: user,
+          member: newMember,
+          color: startedBoosting ? '#F47FFF' : '#95A5A6',
+          fields: [
+            { name: 'Member', value: `${newMember} (\`${user.tag}\`)`, inline: true },
+            { name: 'Total Boosts', value: `\`${boostCount ?? 'Unknown'}\``, inline: true },
+            { name: 'Server Tier', value: tier > 0 ? `\`Level ${tier}\`` : '`None`', inline: true }
+          ],
+          priority: 2
+        }
+      });
+    }
+
+    // 5. Avatar Change
     if (oldMember.displayAvatarURL() !== newMember.displayAvatarURL()) {
       dispatchLog({
         guild,

@@ -32,6 +32,8 @@ module.exports = (client) => {
         payload: {
           title: '🔊 Joined Voice Channel',
           author: user,
+          member,
+          channelId: newChannel.id,
           color: '#2ECC71',
           fields: [
             { name: 'Member', value: `${member} (\`${user.tag}\`)`, inline: true },
@@ -65,6 +67,8 @@ module.exports = (client) => {
         payload: {
           title: '🔇 Left Voice Channel',
           author: user,
+          member,
+          channelId: oldChannel.id,
           color: '#95A5A6',
           fields: [
             { name: 'Member', value: `${member} (\`${user.tag}\`)`, inline: true },
@@ -87,6 +91,8 @@ module.exports = (client) => {
         payload: {
           title: '🔀 Moved Voice Channel',
           author: user,
+          member,
+          channelId: newChannel.id,
           color: '#E67E22',
           fields: [
             { name: 'Member', value: `${member} (\`${user.tag}\`)`, inline: true },
@@ -110,6 +116,8 @@ module.exports = (client) => {
         payload: {
           title: isStreaming ? '📺 Started Streaming' : '🛑 Stopped Streaming',
           author: user,
+          member,
+          channelId: (newChannel || oldChannel)?.id,
           color: isStreaming ? '#2ECC71' : '#95A5A6',
           fields: [
             { name: 'Member', value: `${member}`, inline: true },
@@ -130,6 +138,8 @@ module.exports = (client) => {
         payload: {
           title: cameraOn ? '📷 Enabled Camera' : '📷 Disabled Camera',
           author: user,
+          member,
+          channelId: (newChannel || oldChannel)?.id,
           color: cameraOn ? '#2ECC71' : '#95A5A6',
           fields: [
             { name: 'Member', value: `${member}`, inline: true },
@@ -160,6 +170,8 @@ module.exports = (client) => {
         payload: {
           title,
           author: user,
+          member,
+          channelId: (newChannel || oldChannel)?.id,
           color: '#E67E22',
           fields: [
             { name: 'Member', value: `${member}`, inline: true },

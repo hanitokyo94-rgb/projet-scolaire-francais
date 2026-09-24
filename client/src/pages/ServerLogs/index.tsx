@@ -78,11 +78,32 @@ export default function ServerLogs() {
 
   const reset = () => { if (initial) setConfig(() => initial); };
 
+  const testErrorText = (code?: string) => {
+    switch (code) {
+      case "disabled": return isAr ? "نظام السجلات معطل — فعّله أولاً ثم اضغط حفظ." : "Logging system is disabled — enable it and save first.";
+      case "no_channels": return isAr ? "لم تحدد أي قناة لاستقبال اللوجات بعد." : "No log channels are mapped yet.";
+      case "channel_missing": return isAr ? "القناة المحفوظة لم تعد موجودة — أعد تحديد القنوات." : "The saved channel no longer exists — re-map your channels.";
+      case "missing_permissions": return isAr ? "البوت لا يملك صلاحية الكتابة في قناة اللوج." : "The bot cannot write in the log channel (missing permissions).";
+      case "guild_not_found": return isAr ? "البوت لا يرى هذا السيرفر حالياً." : "The bot cannot see this guild right now.";
+      case "timeout": return isAr ? "انتهت مهلة الرد من البوت." : "The bot did not respond in time.";
+      default: return isAr ? "فشل الإرسال — تحقق من إعدادات القنوات وصلاحيات البوت." : "Dispatch failed — check channel mapping and bot permissions.";
+    }
+  };
+
   const triggerTestLog = async () => {
     setIsTesting(true);
     try {
-      await api.post(`/logs/test`, { guildId });
-      toast({ title: t.testSuccess });
+      const { data } = await api.post(`/logs/test`, { guildId });
+      if (data?.success) {
+        toast({
+          title: t.testSuccess,
+          description: data.channel
+            ? (isAr ? `وصل اللوج التجريبي إلى القناة ${data.channel}` : `Delivered to ${data.channel}`)
+            : undefined,
+        });
+      } else {
+        toast({ variant: "destructive", title: t.testFailed, description: testErrorText(data?.error) });
+      }
     } catch {
       toast({ variant: "destructive", title: t.testFailed });
     } finally {

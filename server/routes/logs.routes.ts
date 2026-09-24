@@ -3,6 +3,7 @@ import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
 import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { repos } from "../../shared/repos/registry.js";
 import { auditGuildAction } from "../lib/audit.js";
+import { awaitLogsTestResult } from "../lib/logs-test-bus.js";
 import { mergeLogsConfig, LogsConfig } from "../../shared/config/logs-defaults.js";
 
 export function registerLogsRoutes(app: Express): void {
@@ -44,7 +45,7 @@ export function registerLogsRoutes(app: Express): void {
     }
   );
 
-  // Send a test log to the configured channels
+  // Send a test log to the first configured channel and wait for the bot's real verdict
   app.post(
     "/api/logs/test",
     requireAuth,
@@ -56,15 +57,21 @@ export function registerLogsRoutes(app: Express): void {
         if (!guildId) return res.status(400).json({ error: "Missing guildId" });
 
         const botProcess = (global as any).botProcess;
-        if (botProcess) {
-          botProcess.send({
-            type: "LOGS_TEST",
-            guildId,
-            userId: req.user?.discordId || req.user?.id
-          });
-          res.json({ success: true, message: "Test log event dispatched to bot process." });
+        if (!botProcess) return res.status(503).json({ error: "Bot process offline" });
+
+        const reqId = `${guildId}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+        botProcess.send({
+          type: "LOGS_TEST",
+          reqId,
+          guildId,
+          userId: req.user?.discordId || req.user?.id
+        });
+
+        const result = await awaitLogsTestResult(reqId);
+        if (result.ok) {
+          res.json({ success: true, channel: result.channel });
         } else {
-          res.status(503).json({ error: "Bot process offline" });
+          res.json({ success: false, error: result.error || "failed" });
         }
       } catch (error: any) {
         res.status(500).json({ error: error.message });

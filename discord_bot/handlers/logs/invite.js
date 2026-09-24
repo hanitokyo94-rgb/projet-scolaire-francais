@@ -15,6 +15,8 @@ module.exports = (client) => {
       payload: {
         title: '➕ Invite Created',
         color: '#2ECC71',
+        executor: invite.inviter,
+        channelId: invite.channel?.id,
         fields: [
           { name: 'Invite Code', value: `\`${invite.code}\``, inline: true },
           { name: 'Channel', value: `${invite.channel}`, inline: true },
@@ -39,6 +41,7 @@ module.exports = (client) => {
       payload: {
         title: '🗑️ Invite Deleted',
         color: '#E74C3C',
+        channelId: invite.channel?.id,
         fields: [
           { name: 'Invite Code', value: `\`${invite.code}\``, inline: true },
           { name: 'Channel', value: `${invite.channel || 'Unknown Channel'}`, inline: true }

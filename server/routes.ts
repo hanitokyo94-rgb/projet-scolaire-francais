@@ -79,6 +79,9 @@ export async function registerRoutes(
       if (m?.type === "SCHEDULED_TASK_RESULT") {
         const { recordScheduledTaskResult } = await import("./routes/scheduler.routes.js");
         await recordScheduledTaskResult(m.guildId, m.taskId, m.result);
+      } else if (m?.type === "LOGS_TEST_RESULT") {
+        const { resolveLogsTestResult } = await import("./lib/logs-test-bus.js");
+        resolveLogsTestResult(m.reqId, { ok: Boolean(m.ok), channel: m.channel, error: m.error });
       }
     } catch (err) {
       console.error("Failed to handle bot IPC message:", err);

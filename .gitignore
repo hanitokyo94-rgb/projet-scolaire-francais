@@ -27,6 +27,9 @@ client/dist_check/
 # Server runtime logs (never commit — grows unbounded, exceeds GitHub 100MB limit)
 *.log
 logs/
+# ...but the bot's logging ENGINE directories are source code — never ignore them
+!discord_bot/logs/
+!discord_bot/handlers/logs/
 
 # Editor/format scratch backups
 *.backup

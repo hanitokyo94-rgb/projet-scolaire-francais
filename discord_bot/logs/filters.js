@@ -18,10 +18,17 @@ function shouldIgnore(config, { channelId, member, author, executor }) {
     return true;
   }
 
-  // 3. Check Ignored Roles
+  // 3. Check Ignored Roles (on the acting member...)
   if (member && Array.isArray(config.ignoredRoles) && config.ignoredRoles.length > 0) {
     const roles = member.roles?.cache;
     if (roles && config.ignoredRoles.some(roleId => roles.has(roleId))) {
+      return true;
+    }
+  }
+
+  // 3b. ...or on the executor (moderator/admin who performed the action)
+  if (executor && Array.isArray(config.ignoredRoles) && config.ignoredRoles.length > 0 && executor.roles?.cache) {
+    if (config.ignoredRoles.some(roleId => executor.roles.cache.has(roleId))) {
       return true;
     }
   }

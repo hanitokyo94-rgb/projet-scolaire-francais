@@ -103,9 +103,15 @@ function buildLogEmbed({
   author = null, // { name, iconURL }
   footer = null,  // { text, iconURL }
   style = "modern",
-  locale = "ar"
+  locale = "ar",
+  verbosity = "standard"
 }) {
   const t = dict[locale] || dict.en;
+
+  // Verbosity controls how much detail each log carries:
+  // minimal -> only the first 3 fields; standard/verbose -> everything.
+  let activeFields = Array.isArray(fields) ? fields : [];
+  if (verbosity === "minimal") activeFields = activeFields.slice(0, 3);
   
   const rawColor = color || '#5865F2';
   const accentColor = typeof rawColor === 'number' ? rawColor : (rawColor ? parseInt(String(rawColor).replace('#', ''), 16) : 0x5865F2);
@@ -116,12 +122,12 @@ function buildLogEmbed({
   // Handle Embed Layout Styles
   if (style === "minimal") {
     // Minimal layout: no title, no fields, compact descriptions
-    finalDescription = description + "\n" + fields.map(f => `**${f.name}:** ${f.value}`).join(' | ');
+    finalDescription = description + "\n" + activeFields.map(f => `**${f.name}:** ${f.value}`).join(' | ');
   } 
   else if (style === "compact") {
     // Compact: title and dense description, single inline field formatting
     let descLines = description ? [description] : [];
-    fields.forEach(f => {
+    activeFields.forEach(f => {
       descLines.push(`• **${f.name}:** ${f.value}`);
     });
     finalDescription = descLines.join('\n');
@@ -130,7 +136,7 @@ function buildLogEmbed({
     // Classic: Standard title, description, and standard bold fields
     if (description) finalDescription = description;
     const descLines = [];
-    fields.forEach(f => {
+    activeFields.forEach(f => {
       descLines.push(`**${f.name}:** ${f.value}`);
     });
     if (descLines.length > 0) {
@@ -143,7 +149,7 @@ function buildLogEmbed({
     
     // Group fields into codeblocks or bulleted lists for high legibility
     const details = [];
-    fields.forEach(f => {
+    activeFields.forEach(f => {
       details.push(`> **${f.name}**\n> ${f.value.split('\n').join('\n> ')}`);
     });
     

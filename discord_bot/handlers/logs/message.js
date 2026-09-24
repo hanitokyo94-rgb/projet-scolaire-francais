@@ -5,6 +5,46 @@ const { resolveExecutor, AuditLogEvent } = require('../../logs/audit');
 const { formatDiff, formatBytes } = require('../../logs/formatters');
 
 module.exports = (client) => {
+  // Attachment Logger (messageCreate — logs every new message that carries files/images)
+  client.on('messageCreate', async (message) => {
+    if (!message.guild) return;
+    if (!message.attachments || message.attachments.size === 0) return;
+
+    const guild = message.guild;
+
+    const attachLines = [];
+    let embedImage = null;
+    message.attachments.forEach(att => {
+      const type = att.contentType ? ` • ${att.contentType.split(';')[0]}` : '';
+      attachLines.push(`📎 [${att.name}](${att.url}) (${formatBytes(att.size)}${type})`);
+      if (att.contentType && att.contentType.startsWith('image/') && !embedImage) {
+        embedImage = att.url;
+      }
+    });
+
+    dispatchLog({
+      guild,
+      category: 'messages',
+      event: 'attachmentLog',
+      client,
+      payload: {
+        title: `📎 Attachment Posted (${message.attachments.size})`,
+        author: message.author,
+        member: message.member,
+        channelId: message.channel.id,
+        color: '#3498DB',
+        fields: [
+          { name: 'Channel', value: `${message.channel} (\`#${message.channel.name}\`)`, inline: true },
+          { name: 'Author', value: message.author ? `${message.author} (\`${message.author.tag}\`)` : 'Unknown User', inline: true },
+          { name: 'Files', value: attachLines.join('\n').substring(0, 1024), inline: false },
+          { name: 'Jump Link', value: `[Go to Message](${message.url})`, inline: false }
+        ],
+        image: embedImage,
+        priority: 3
+      }
+    });
+  });
+
   // Message Delete
   client.on('messageDelete', async (message) => {
     if (!message.guild) return;
@@ -60,6 +100,8 @@ module.exports = (client) => {
       payload: {
         title: '🗑️ Message Deleted',
         author: message.author || null,
+        member: message.member,
+        channelId: message.channel.id,
         color: '#E74C3C',
         fields,
         image: embedImage,
@@ -87,6 +129,8 @@ module.exports = (client) => {
       payload: {
         title: '✏️ Message Edited',
         author: newMessage.author,
+        member: newMessage.member,
+        channelId: newMessage.channel.id,
         color: '#E67E22',
         fields: [
           { name: 'Channel', value: `${newMessage.channel} (\`#${newMessage.channel.name}\`)`, inline: true },

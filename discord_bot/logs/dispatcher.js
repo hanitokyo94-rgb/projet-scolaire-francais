@@ -60,7 +60,8 @@ async function dispatchLog({
       iconURL: client.user.displayAvatarURL()
     },
     style: embedStyle,
-    locale
+    locale,
+    verbosity: config.verbosity || "standard"
   });
 
   // 6. Queue log

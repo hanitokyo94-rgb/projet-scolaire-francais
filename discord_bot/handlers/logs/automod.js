@@ -29,6 +29,9 @@ module.exports = (client) => {
       client,
       payload: {
         title: '🛡️ AutoMod Rule Triggered',
+        author: user,
+        member: execution.member,
+        channelId: execution.channel?.id,
         color: '#E74C3C',
         fields,
         priority: 1

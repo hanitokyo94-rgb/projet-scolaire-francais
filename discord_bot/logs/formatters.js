@@ -66,6 +66,28 @@ function formatDuration(ms, locale = "ar") {
 }
 
 /**
+ * Format an epoch-ms timestamp according to the guild's configured time format.
+ * - relative  -> dynamic Discord timestamp (<t::R>)
+ * - 12h/24h   -> static localized date-time string with the requested clock convention
+ */
+function formatTimestamp(ms, timeFormat = "relative", locale = "ar") {
+  if (!ms && ms !== 0) return "Unknown";
+  const sec = Math.floor(ms / 1000);
+  if (timeFormat === "relative") return `<t:${sec}:R>`;
+  const tag = locale === "ar" ? "ar-u-nu-latn" : locale === "fr" ? "fr-FR" : "en-US";
+  try {
+    const fmt = new Intl.DateTimeFormat(tag, {
+      dateStyle: "medium",
+      timeStyle: "short",
+      hour12: timeFormat === "12h",
+    });
+    return fmt.format(new Date(ms));
+  } catch (err) {
+    return `<t:${sec}:f>`;
+  }
+}
+
+/**
  * Format bytes to readable size
  */
 function formatBytes(bytes, locale = "ar") {
@@ -185,6 +207,7 @@ function formatOverwriteChanges(oldOverwrites, newOverwrites, guild, locale = "a
 module.exports = {
   formatDuration,
   formatBytes,
+  formatTimestamp,
   formatDiff,
   formatPermissionChanges,
   formatOverwriteChanges,

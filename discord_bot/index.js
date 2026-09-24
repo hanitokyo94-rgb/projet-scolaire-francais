@@ -278,28 +278,62 @@ process.on('message', async (msg) => {
       await sendApplicationPanel(client, msg.guildId, msg.panel);
     } catch (e) { console.error('[Bot IPC Send Application Panel Error]', e); }
   } else if (msg.type === 'LOGS_TEST') {
-    try {
-      const { dispatchLog } = require('./logs/dispatcher');
-      const guild = client.guilds.cache.get(msg.guildId) || await client.guilds.fetch(msg.guildId).catch(() => null);
-      if (guild) {
+    // Real test: resolve the first configured log channel, deliver there, and
+    // report the outcome back so the dashboard never shows a false success.
+    (async () => {
+      const reply = (result) => {
+        try { if (process.send) process.send({ type: 'LOGS_TEST_RESULT', reqId: msg.reqId, ...result }); } catch (_) {}
+      };
+      try {
+        const { getLogsConfig } = require('./logs/cache');
+        const { buildLogEmbed } = require('./logs/embeds');
+        const { MessageFlags } = require('discord.js');
+
+        const guild = client.guilds.cache.get(msg.guildId) || await client.guilds.fetch(msg.guildId).catch(() => null);
+        if (!guild) return reply({ ok: false, error: 'guild_not_found' });
+
+        const config = await getLogsConfig(guild.id);
+        if (!config.enabled) return reply({ ok: false, error: 'disabled' });
+
+        const channelId = Object.values(config.channels || {}).find(Boolean);
+        if (!channelId) return reply({ ok: false, error: 'no_channels' });
+
+        const channel = client.channels.cache.get(channelId) || await client.channels.fetch(channelId).catch(() => null);
+        if (!channel) return reply({ ok: false, error: 'channel_missing' });
+
         const user = client.users.cache.get(msg.userId) || await client.users.fetch(msg.userId).catch(() => null);
-        dispatchLog({
-          guild,
-          category: 'server',
-          event: 'roleCreate',
-          client,
-          payload: {
-            title: '⚙️ Drox Server Logs Test',
-            description: `This is a test log requested by **${user ? user.tag : 'Admin'}** to verify log channel settings.`,
-            fields: [
-              { name: 'Status', value: '🟢 Connection Successful', inline: true },
-              { name: 'Timestamp', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
-            ],
-            priority: 1
-          }
+        const embed = buildLogEmbed({
+          title: '⚙️ Drox Server Logs Test',
+          description: `This is a test log requested by **${user ? user.tag : 'Admin'}** to verify log channel settings.`,
+          color: '#2ECC71',
+          fields: [
+            { name: 'Status', value: '🟢 Connection Successful', inline: true },
+            { name: 'Timestamp', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
+          ],
+          footer: {
+            text: `Drox Logs | Guild ID: ${guild.id}`,
+            iconURL: client.user.displayAvatarURL()
+          },
+          style: config.embedStyle || 'modern',
+          locale: config.locale || 'ar',
+          verbosity: 'standard'
         });
+
+        let target = channel;
+        if (channel.type === 15) {
+          const { getOrCreateForumThread } = require('./logs/sender');
+          const thread = await getOrCreateForumThread(channel, client);
+          if (!thread) return reply({ ok: false, error: 'no_channels' });
+          target = thread;
+        }
+
+        await target.send({ components: [embed], flags: MessageFlags.IsComponentsV2 });
+        reply({ ok: true, channel: `#${target.name}` });
+      } catch (e) {
+        console.error('[Bot IPC Logs Test Error]', e);
+        reply({ ok: false, error: e.code === 50013 || e.code === 50001 ? 'missing_permissions' : 'failed' });
       }
-    } catch (e) { console.error('[Bot IPC Logs Test Error]', e); }
+    })();
   }
 });
 

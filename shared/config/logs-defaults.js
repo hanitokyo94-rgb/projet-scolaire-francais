@@ -35,6 +35,7 @@ export function defaultLogsConfig() {
             memberBan: true,
             memberUnban: true,
             memberTimeout: true,
+            memberBoost: true,
             avatarChange: true,
             messageDelete: true,
             messageEdit: true,
@@ -54,7 +55,9 @@ export function defaultLogsConfig() {
             emojiUpdate: true,
             inviteLog: true,
             webhookLog: true,
+            guildUpdate: true,
             automodLog: true,
+            applicationLog: true,
         }
     };
 }

@@ -472,7 +472,7 @@ async function applyDecision({ client, guild, panel, button, applicantId, accept
     dispatchLog({
       guild,
       category: 'server',
-      event: 'roleUpdate',
+      event: 'applicationLog',
       client,
       payload: {
         title: `${accepted ? '✅ Accepted' : '❌ Denied'} application: ${panel.name} / ${button.label}`,
