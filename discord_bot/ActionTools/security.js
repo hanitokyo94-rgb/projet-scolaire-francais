@@ -1,4 +1,5 @@
 const axios = require('axios');
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { getRepos } = require('../services/db');
 const { getActiveModelsList, LANGUAGE_INSTRUCTIONS } = require('../services/ai.service');
 
@@ -76,10 +77,51 @@ function friendlyAction(action, lang) {
     if (a === 'ban')                                      return ar ? 'حظر دائم من السيرفر' : 'a permanent ban';
     if (a === 'kick')                                     return ar ? 'طرد من السيرفر' : 'a kick from the server';
     if (a === 'delete')                                   return ar ? 'حذف المحتوى' : 'content deletion';
-    if (a.startsWith('timeout'))                          return ar ? `إسكات مؤقت لمدة ${a.replace('timeout ', '').trim()}` : `a timeout of ${a.replace('timeout ', '').trim()}`;
+    if (a.startsWith('timeout')) {
+        const minutes = parseInt(a.replace('timeout', '').trim(), 10) || 0;
+        const hours   = minutes % 60 === 0 ? minutes / 60 : 0;
+        let dur;
+        if (ar) {
+            if (hours === 1)      dur = 'ساعة واحدة';
+            else if (hours === 2) dur = 'ساعتين';
+            else if (hours)       dur = `${hours} ساعات`;
+            else                  dur = `${minutes} دقيقة`;
+        } else {
+            dur = hours ? `${hours} hour${hours > 1 ? 's' : ''}` : `${minutes} minute${minutes !== 1 ? 's' : ''}`;
+        }
+        return ar ? `إسكات مؤقت لمدة ${dur}` : `a timeout of ${dur}`;
+    }
     if (a === 'skipped-owner')                            return ar ? 'لا إجراء (المالك)' : 'no action (server owner)';
     if (a.startsWith('skipped') || a === 'unknown')       return ar ? 'لا إجراء لعدم كفاية الصلاحيات' : 'no action (insufficient permissions)';
     return a;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  Graduated punishment ladder — starts lenient, escalates with
+//  every recorded repetition. Severity shifts the starting step.
+// ══════════════════════════════════════════════════════════════
+const ESCALATION_LADDER = [
+    { step: 1, action: 'warn' },
+    { step: 2, action: 'timeout', minutes: 10 },
+    { step: 3, action: 'timeout', minutes: 30 },
+    { step: 4, action: 'timeout', minutes: 60 },
+    { step: 5, action: 'timeout', minutes: 360 },
+    { step: 6, action: 'kick' },
+    { step: 7, action: 'ban' },
+];
+const ESCALATION_MAX = ESCALATION_LADDER.length;
+
+function escalationStep(warnCount, severity) {
+    if (severity === 'critical') return ESCALATION_MAX;
+    const offset = severity === 'high' ? 2 : severity === 'medium' ? 1 : 0;
+    return Math.min(ESCALATION_MAX, Math.max(1, (Number(warnCount) || 0) + offset));
+}
+
+function escalationAction(warnCount, severity) {
+    const step = escalationStep(warnCount, severity);
+    let chosen = ESCALATION_LADDER[0];
+    for (const rung of ESCALATION_LADDER) if (step >= rung.step) chosen = rung;
+    return chosen.minutes ? `timeout ${chosen.minutes}m` : chosen.action;
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -195,6 +237,7 @@ Hard rules:
 - Between 1 and 3 short sentences. Direct, firm, professional.
 - Include the member mention string "${data.userMention}" exactly as-is somewhere in the message.
 - State what the member did, that this is violation number ${data.warnCount} for them, and the action taken against them (${data.actionLabel}).
+- Make clear that penalties escalate with every repeat: this is punishment level ${data.escalationStep} of ${ESCALATION_MAX} on the server ladder (starts at a warning, ends at a permanent ban).
 - Vary the wording and sentence structure every time. Never reuse a fixed template.
 - No headings, no bullet lists, no markdown tables.`;
 
@@ -223,24 +266,41 @@ action_taken: ${data.actionLabel}`;
 // ══════════════════════════════════════════════════════════════
 async function generateSecurityLog(data) {
     const memberLine = data.userMention
-        ? `- Always include the member mention "${data.userMention}" exactly as-is.`
+        ? `- Always include the member mention "${data.userMention}" exactly as-is (this is the executor/actor).`
         : `- The executor could not be identified: say so naturally (e.g. "لم يتم التعرف على المنفذ" / "the executor could not be identified"). NEVER write the word "unknown" or a fake mention.`;
+    const channelLine = Array.isArray(data.channelMentions) && data.channelMentions.length
+        ? `- Include these channel mentions exactly as-is where relevant: ${data.channelMentions.join(' ')}.`
+        : '';
+    const restoredLine = Array.isArray(data.restoredMentions) && data.restoredMentions.length
+        ? `- Deleted items were automatically restored. Include EVERY restored channel mention exactly as-is so admins can jump to them: ${data.restoredMentions.join(' ')}.`
+        : '';
+    const escalationLine = data.escalationNote
+        ? `- Include the punishment escalation fact: "${data.escalationNote}" (reword it naturally).`
+        : '';
     const system = `You are the security log writer of the Discord server "${data.guildName}".
-Write a security log entry that will be posted in the private security-log channel.
+Write a detailed security log entry that will be posted in the private security-log channel so admins instantly understand what happened, who did it, and what was done about it.
 
 Hard rules:
 - ${langDirective(data.lang)} — no other language at all.
 - ABSOLUTELY NO emojis. Plain text only.
-- 2 to 5 short lines, factual and professional, no bullet symbols.
+- 3 to 7 short lines, factual and professional, no bullet symbols.
 ${memberLine}
-- Cover: what happened (the event), why, the action taken, and — when told — that deleted items were automatically restored (or that the restore failed).`;
+${channelLine}
+${restoredLine}
+${escalationLine}
+- Cover: what happened (the event), where it happened (channel mention when given), why, the action taken against the actor, and — when told — that deleted items were automatically restored (or which restores failed and why).
+- When extra facts are provided, weave them all in naturally (violation totals, account age, join date, offending message excerpt, restore results).`; 
 
-    const user = `event: ${data.event}
-member: ${data.userMention || (data.isAr ? 'غير معروف' : 'not identified')}
-reason: ${data.reason}
-action_taken: ${data.actionLabel}
-${data.details ? `details: ${data.details}` : ''}
-${data.content ? `offending_message: "${String(data.content).slice(0, 200)}"` : ''}`;
+    const facts = [
+        `member: ${data.userMention || (data.isAr ? 'غير معروف' : 'not identified')}`,
+        `reason: ${data.reason}`,
+        `action_taken: ${data.actionLabel}`,
+        ...(Array.isArray(data.extraFacts) ? data.extraFacts.filter(Boolean).map(f => `- ${f}`) : []),
+        data.details ? `details: ${data.details}` : '',
+        data.content ? `offending_message: "${String(data.content).slice(0, 200)}"` : '',
+    ].filter(Boolean).join('\n');
+
+    const user = `event: ${data.event}\n${facts}`;
 
     const text = await askSecurityAI([
         { role: 'system', content: system },
@@ -250,9 +310,31 @@ ${data.content ? `offending_message: "${String(data.content).slice(0, 200)}"` : 
     if (text) return text;
 
     if (data.isAr) {
-        return `سجل حماية\nالحدث: ${data.event}\nالعضو: ${data.userMention || 'لم يتم التعرف على المنفذ'}\nالسبب: ${data.reason}\nالإجراء: ${data.actionLabel}${data.details ? `\nتفاصيل: ${data.details}` : ''}`;
+        const lines = [
+            `سجل حماية`,
+            `الحدث: ${data.event}`,
+            `العضو: ${data.userMention || 'لم يتم التعرف على المنفذ'}`,
+            ...(Array.isArray(data.channelMentions) && data.channelMentions.length ? [`المكان: ${data.channelMentions.join(' ')}`] : []),
+            `السبب: ${data.reason}`,
+            `الإجراء: ${data.actionLabel}${data.escalationNote ? ` (${data.escalationNote})` : ''}`,
+        ];
+        if (Array.isArray(data.restoredMentions) && data.restoredMentions.length) lines.push(`تم استرجاع تلقائياً: ${data.restoredMentions.join(' ')}`);
+        if (Array.isArray(data.extraFacts)) for (const f of data.extraFacts.filter(Boolean)) lines.push(f);
+        if (data.details) lines.push(`تفاصيل: ${data.details}`);
+        return lines.join('\n');
     }
-    return `Security log\nEvent: ${data.event}\nMember: ${data.userMention || 'executor not identified'}\nReason: ${data.reason}\nAction: ${data.actionLabel}${data.details ? `\nDetails: ${data.details}` : ''}`;
+    const lines = [
+        `Security log`,
+        `Event: ${data.event}`,
+        `Member: ${data.userMention || 'executor not identified'}`,
+        ...(Array.isArray(data.channelMentions) && data.channelMentions.length ? [`Location: ${data.channelMentions.join(' ')}`] : []),
+        `Reason: ${data.reason}`,
+        `Action: ${data.actionLabel}${data.escalationNote ? ` (${data.escalationNote})` : ''}`,
+    ];
+    if (Array.isArray(data.restoredMentions) && data.restoredMentions.length) lines.push(`Auto-restored: ${data.restoredMentions.join(' ')}`);
+    if (Array.isArray(data.extraFacts)) for (const f of data.extraFacts.filter(Boolean)) lines.push(f);
+    if (data.details) lines.push(`Details: ${data.details}`);
+    return lines.join('\n');
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -287,7 +369,18 @@ async function sendSecurityLog(guild, protectionCfg, payload) {
             userMention: payload.userMention || (payload.userId ? `<@${payload.userId}>` : null),
         });
         // Plain chat text — the user explicitly does NOT want embeds / Components V2 here.
-        await ch.send({ content: text });
+        const options = { content: text };
+        // "View profile" button — a link button that opens the member's Discord profile.
+        const profileId = payload.userId && /^\d+$/.test(String(payload.userId)) ? String(payload.userId) : null;
+        if (profileId) {
+            options.components = [new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                    .setLabel(isAr ? 'عرض الملف الشخصي' : 'View profile')
+                    .setStyle(ButtonStyle.Link)
+                    .setURL(`https://discord.com/users/${profileId}`),
+            )];
+        }
+        await ch.send(options);
     } catch (e) {
         console.warn('[Security] log send failed:', e.message);
     }
@@ -306,19 +399,20 @@ async function punish(guild, userId, reason, severity, warnCount, forcedAction =
     // NOTE: administrators are NOT exempt — if the bot's role outranks them,
     // they get punished like anyone else (Discord still enforces hierarchy).
 
-    let actionDone = 'warn';
+    // Explicit action configured in the dashboard wins; otherwise the
+    // graduated ladder decides: lenient at first, escalating with every
+    // recorded repetition of the member's violations.
+    const actionDone = forcedAction || escalationAction(warnCount, severity);
     try {
-        if (forcedAction === 'ban' || severity === 'critical' || warnCount >= 10) {
+        if (actionDone === 'ban') {
             await member.ban({ reason: `[Security] ${reason}` });
-            actionDone = 'ban';
-        } else if (forcedAction === 'kick' || severity === 'high' || warnCount >= 6) {
+        } else if (actionDone === 'kick') {
             await member.kick(`[Security] ${reason}`);
-            actionDone = 'kick';
-        } else if (forcedAction === 'timeout' || severity === 'medium' || warnCount >= 3) {
-            const minutes = Math.min(warnCount * 5, 60);
+        } else if (actionDone.startsWith('timeout')) {
+            const minutes = parseInt(actionDone.replace('timeout', '').trim(), 10) || 10;
             await member.timeout(minutes * 60 * 1000, `[Security] ${reason}`);
-            actionDone = `timeout ${minutes}m`;
         }
+        // 'warn' — recorded and announced only; the ladder escalates next time.
     } catch (e) {
         console.error('[Security] Punish error:', e.message);
     }
@@ -402,9 +496,12 @@ async function restoreChannelsBatch(guild, bucket) {
     const ordered = [...items].sort((a, b) => (a.type === 4 ? 0 : 1) - (b.type === 4 ? 0 : 1));
     const parentMap = new Map();
     const restored = [];
+    const restoredMentions = [];
+    const restoredTypes = [];
     const failed = [];
 
     const clampSlowmode = (v) => Math.max(0, Math.min(Number(v) || 0, 21600));
+    const typeName = (t) => ({ 4: 'category', 0: 'text', 2: 'voice', 5: 'announcement', 13: 'stage', 15: 'forum' }[t] || 'channel');
 
     for (const d of ordered) {
         // 1) Parent resolution: recreated earlier in this batch, or still alive.
@@ -443,7 +540,10 @@ async function restoreChannelsBatch(guild, bucket) {
                 console.warn(`[Security] rich create failed for "${d.name}" (${fullErr.message}) — retrying minimal`);
                 created = await guild.channels.create(minimal);
             }
-            if (d.parentId) parentMap.set(d.parentId, created.id);
+            // Map the DELETED channel's own old id → its new recreation, so
+            // children deleted in the same burst re-attach to the recreated
+            // parent (not to a sibling).
+            parentMap.set(d.id, created.id);
 
             if (Array.isArray(d.overwrites) && d.overwrites.length) {
                 await created.permissionOverwrites.set(
@@ -460,6 +560,8 @@ async function restoreChannelsBatch(guild, bucket) {
                 await created.setPosition(d.position).catch(() => {});
             }
             restored.push(d.name);
+            restoredMentions.push(`<#${created.id}>`);
+            restoredTypes.push(typeName(d.type));
         } catch (e) {
             console.warn(`[Security] restore channel "${d.name}" failed:`, e.message);
             failed.push(`${d.name} (${e.message?.slice(0, 80) || 'error'})`);
@@ -479,9 +581,10 @@ async function restoreChannelsBatch(guild, bucket) {
                 ? `حذف ${items.length} عنصر من هيكل السيرفر`
                 : `${items.length} item(s) deleted from the server structure`,
             actionLabel: isAr ? 'استرجاع تلقائي' : 'automatic restore',
+            restoredMentions,
             details: isAr
-                ? `تم استرجاع: ${restored.join('، ') || '—'}${failed.length ? ` | تعذر استرجاع: ${failed.join('، ')}` : ''}`
-                : `Restored: ${restored.join(', ') || '—'}${failed.length ? ` | Could not restore: ${failed.join(', ')}` : ''}`,
+                ? `تم استرجاع: ${restored.map((n, i) => `${n} (${restoredTypes[i] || 'channel'})`).join('، ') || '—'}${failed.length ? ` | تعذر استرجاع: ${failed.join('، ')}` : ''}`
+                : `Restored: ${restored.map((n, i) => `${n} (${restoredTypes[i] || 'channel'})`).join(', ') || '—'}${failed.length ? ` | Could not restore: ${failed.join(', ')}` : ''}`,
         });
     }
 }
@@ -526,8 +629,8 @@ async function restoreRolesBatch(guild, bucket) {
                 : `${items.length} role(s) deleted from the server`,
             actionLabel: isAr ? 'استرجاع تلقائي' : 'automatic restore',
             details: isAr
-                ? `تم استرجاع: ${restored.join('، ') || '—'}${failed.length ? ` | فشل استرجاع: ${failed.join('، ')}` : ''}`
-                : `Restored: ${restored.join(', ') || '—'}${failed.length ? ` | Failed: ${failed.join(', ')}` : ''}`,
+                ? `تم استرجاع الرتب: ${restored.join('، ') || '—'}${failed.length ? ` | فشل استرجاع: ${failed.join('، ')}` : ''}`
+                : `Roles restored: ${restored.join(', ') || '—'}${failed.length ? ` | Failed: ${failed.join(', ')}` : ''}`,
         });
     }
 }
@@ -560,21 +663,32 @@ async function handleViolation(message, aiResult) {
 
     const guildProtection = await repos.protectionRepo.getByGuildId(guildId);
 
-    // AI-generated warning in the channel where it happened + AI-generated
-    // log entry in the security-log channel — both emoji-free, server language.
+    // AI-generated warning in the channel where it happened — it is
+    // transient: auto-deleted 20 seconds after being posted.
     const warningText = await generateWarningMessage({
         userMention: `<@${userId}>`,
         reason:      aiResult.reason,
         category:    aiResult.category,
         severity:    aiResult.severity,
         warnCount,
+        escalationStep: escalationStep(warnCount, aiResult.severity),
         action:      actionDone,
         actionLabel: friendlyAction(actionDone, lang),
         lang,
         isAr,
         guildName:   message.guild.name,
     });
-    await message.channel.send(warningText).catch(() => {});
+    const sentWarning = await message.channel.send(warningText).catch(() => null);
+    if (sentWarning && typeof sentWarning.delete === 'function') {
+        setTimeout(() => { sentWarning.delete().catch(() => {}); }, 20000).unref?.();
+    }
+
+    // Detailed AI log entry for the security-log channel.
+    const member = await message.guild.members.fetch(userId).catch(() => null);
+    const accountAgeDays = member ? Math.floor((Date.now() - member.user.createdTimestamp) / 86400000) : null;
+    const joinedDate = member?.joinedTimestamp ? new Date(member.joinedTimestamp).toISOString().slice(0, 10) : null;
+    const step = escalationStep(warnCount, aiResult.severity);
+    const actionLabel = friendlyAction(actionDone, lang);
 
     await sendSecurityLog(message.guild, guildProtection, {
         event:     isAr ? 'مخالفة في الرسائل' : 'Message violation',
@@ -582,7 +696,17 @@ async function handleViolation(message, aiResult) {
         language:  lang,
         accent:    0xdc2626,
         reason:    aiResult.reason,
-        actionLabel: friendlyAction(actionDone, lang),
+        actionLabel,
+        channelMentions: [`<#${message.channel.id}>`],
+        escalationNote: isAr
+            ? `المستوى ${step} من ${ESCALATION_MAX} على سلم العقوبات — العقوبات تتصاعد مع كل تكرار`
+            : `Punishment level ${step} of ${ESCALATION_MAX} — penalties escalate with every repeat`,
+        extraFacts: [
+            isAr ? `عدد المخالفات الكلي: ${warnCount}` : `Total recorded violations: ${warnCount}`,
+            accountAgeDays !== null ? (isAr ? `عمر الحساب: ${accountAgeDays} يوم` : `Account age: ${accountAgeDays} days`) : null,
+            joinedDate ? (isAr ? `تاريخ الانضمام للسيرفر: ${joinedDate}` : `Joined the server: ${joinedDate}`) : null,
+            isAr ? `معرف العضو: ${userId}` : `Member ID: ${userId}`,
+        ].filter(Boolean),
         content:   message.content,
     });
 
@@ -724,14 +848,28 @@ async function recordAndPunish(guild, guildProtection, executor, protectionKey, 
     console.log(`[Security] Audit violation: ${executor.tag} | ${protectionKey} | action: ${actionDone}`);
 
     const R = STRUCTURE_LABELS(isAr);
+    const step = escalationStep(warnCount, severity);
+    const actionLabel = friendlyAction(actionDone, lang);
+    const member = await guild.members.fetch(executor.id).catch(() => null);
+    const accountAgeDays = member ? Math.floor((Date.now() - member.user.createdTimestamp) / 86400000) : null;
+    const joinedDate = member?.joinedTimestamp ? new Date(member.joinedTimestamp).toISOString().slice(0, 10) : null;
+
     await sendSecurityLog(guild, guildProtection, {
         event:       R[protectionKey] || protectionKey,
         userId:      executor.id,
         language:    lang,
         accent:      0xdc2626,
         reason:      R[protectionKey] || protectionKey,
-        actionLabel: friendlyAction(actionDone, lang),
-        details:     isAr ? `عدد المخالفات الكلي: ${warnCount}` : `Total recorded violations: ${warnCount}`,
+        actionLabel,
+        escalationNote: isAr
+            ? `المستوى ${step} من ${ESCALATION_MAX} على سلم العقوبات — العقوبات تتصاعد مع كل تكرار`
+            : `Punishment level ${step} of ${ESCALATION_MAX} — penalties escalate with every repeat`,
+        extraFacts: [
+            isAr ? `عدد المخالفات الكلي: ${warnCount}` : `Total recorded violations: ${warnCount}`,
+            accountAgeDays !== null ? (isAr ? `عمر الحساب: ${accountAgeDays} يوم` : `Account age: ${accountAgeDays} days`) : null,
+            joinedDate ? (isAr ? `تاريخ الانضمام للسيرفر: ${joinedDate}` : `Joined the server: ${joinedDate}`) : null,
+            isAr ? `معرف العضو: ${executor.id}` : `Member ID: ${executor.id}`,
+        ].filter(Boolean),
     });
     return actionDone;
 }
@@ -865,6 +1003,10 @@ function init(client) {
                 accent:      0xd97706,
                 reason:      isAr ? 'إضافة بوت غير مصرح به' : 'An unauthorized bot tried to join',
                 actionLabel: friendlyAction('kick', lang),
+                extraFacts: [
+                    isAr ? `معرف البوت: ${member.id}` : `Bot ID: ${member.id}`,
+                    isAr ? `اسم البوت: ${member.user.tag}` : `Bot tag: ${member.user.tag}`,
+                ],
             });
             return;
         }
@@ -881,6 +1023,10 @@ function init(client) {
                     accent:      0xd97706,
                     reason:      isAr ? `حساب جديد عمره أقل من ${minAge} يوم` : `Account younger than ${minAge} days`,
                     actionLabel: friendlyAction('kick', lang),
+                    extraFacts: [
+                        isAr ? `عمر الحساب الفعلي: ${Math.floor(ageDays)} يوم` : `Actual account age: ${Math.floor(ageDays)} days`,
+                        isAr ? `معرف العضو: ${member.id}` : `Member ID: ${member.id}`,
+                    ],
                 });
             }
         }
@@ -900,9 +1046,9 @@ async function execute(message, args) {
         if (!channel) return 'mention a channel. Example: `security log #channel`';
         settings.securityLogChannel = channel.id;
         await repos.guildSettingsRepo.save(guildId, settings);
-        return `✅ سيتم إرسال سجلات الأمان إلى ${channel}.`;
+        return `سيتم إرسال سجلات الأمان إلى ${channel}.`;
     }
-    return '🛡️ نظام الحماية الذكي نشط. استخدم `security log #channel` لتحديد قناة السجلات.';
+    return 'نظام الحماية الذكي نشط. استخدم `security log #channel` لتحديد قناة السجلات.';
 }
 
 module.exports = { checkMessage, execute, init };
@@ -912,5 +1058,7 @@ module.exports._internals = {
     serializeChannel, serializeRole, autoRestoreWants,
     queueRestore, restoreChannelsBatch, restoreRolesBatch,
     generateWarningMessage, generateSecurityLog, askSecurityAI,
-    pendingChannelDeletes, pendingRoleDeletes, RESTORE_DEBOUNCE_MS,
+    sendSecurityLog, resolveSecurityLogChannel,
+    escalationAction, escalationStep, ESCALATION_LADDER, ESCALATION_MAX,
+    punish, pendingChannelDeletes, pendingRoleDeletes, RESTORE_DEBOUNCE_MS,
 };
