@@ -33,6 +33,10 @@ export interface ColorButtonMeta {
 
 export type ColorPanelType = "buttons" | "select";
 
+/** How the panel is published: a full Components V2 message (image +
+ *  buttons/select) or ONLY the showcase banner image (PNG/GIF attachment). */
+export type ColorPanelMode = "v2" | "image";
+
 /** The 10 launch gradients — exactly the list the owner specified. */
 export const GRADIENT_PRESETS: ColorTemplate[] = [
   { name: "Bloody Mary", colors: ["#FF512F", "#DD2476"] },
@@ -58,6 +62,9 @@ export interface ColorRolesSettings {
   enabledRoles: string[];
   panel: {
     type: ColorPanelType;
+    /** "v2" = Components V2 (image + controls) — "image" = only the canvas
+     *  showcase banner (PNG/GIF attachment, no buttons). */
+    mode: ColorPanelMode;
     message: string;
     /** Button label grammar. */
     labelMode: ColorLabelMode;
@@ -146,6 +153,7 @@ export function defaultColorRolesSettings(): ColorRolesSettings {
     enabledRoles: [],
     panel: {
       type: "buttons",
+      mode: "v2",
       message: DEFAULT_PANEL_MESSAGE,
       labelMode: "number_name",
       showReset: true,
@@ -201,6 +209,7 @@ export function mergeColorRolesSettings(stored: unknown): ColorRolesSettings {
   // Legacy "reactions" panels never actually reacted — they become select menus.
   const type: ColorPanelType =
     s.panel?.type === "select" || s.panel?.type === "reactions" ? "select" : "buttons";
+  const mode: ColorPanelMode = s.panel?.mode === "image" ? "image" : "v2";
   const custom =
     s.panel?.custom && typeof s.panel.custom === "object"
       ? Object.fromEntries(
@@ -224,6 +233,7 @@ export function mergeColorRolesSettings(stored: unknown): ColorRolesSettings {
     enabledRoles: list(s.enabledRoles),
     panel: {
       type,
+      mode,
       message: str(s.panel?.message) ?? d.panel.message,
       labelMode: normalizeLabelMode(s.panel?.labelMode),
       showReset: bool(s.panel?.showReset, true),

@@ -72,12 +72,19 @@ const T = {
     panel: {
       title: "Send Color Panel",
       desc: "نص اللوحة ونوع التحكم — وتُرسل كرسالة Components V2 حقيقية بالصورة والأزرار",
+      mode: "طريقة النشر",
+      modeV2: "Components V2",
+      modeImage: "صورة فقط",
+      modeV2Hint: "رسالة V2 كاملة: صورة المعرض + أزرار/قائمة التدرجات",
+      modeImageHint: "بدون أزرار ولا حاوية — فقط بنر الألوان PNG/GIF المولّد من تاب Showcase",
+      modeImageNoImage: "ولّد صورة المعرض أولاً من تاب Showcase (PNG أو GIF) ثم أرسل",
       type: "نوع التحكم",
       typeHint: "الأزرار بترقيم/أسماء/إيموجي، أو قائمة منسدلة بخيارات التدرجات",
       buttons: "الأزرار",
       select: "قائمة منسدلة",
       message: "نص اللوحة",
       messageHint: "يظهر أعلى صورة المعرض وأزرار/قائمة الألوان",
+      messageImageHint: "نص اختياري يظهر مع صورة البانر",
       channel: "القناة",
       send: "إرسال",
       sent: "تم إرسال لوحة الألوان 🎨",
@@ -106,6 +113,7 @@ const T = {
       custom: "تصميم مخصص",
       default: "التصميم الافتراضي",
       reset: "إعادة التصميم الافتراضي",
+      imageModeOff: "وضع النشر الحالي «صورة فقط» — محرر Components V2 غير مستخدم. أعِد الطريقة إلى Components V2 لتصميم اللوحة.",
       hint: "⬇️ أزرار/قائمة التدرجات تظهر داخل المعاينة — اضغط أي عنصر لتعديل نصه وإيموجيه ولونه من داخل المحرر مباشرة",
     },
     naming: {
@@ -144,6 +152,7 @@ const T = {
     preview: {
       title: "Preview Panel",
       desc: "معاينة حية لشكل اللوحة كما ستظهر في ديسكورد",
+      imageOnly: "صورة البانر فقط — بدون حاوية ولا أزرار",
     },
     cleanup: {
       title: "Auto-Cleanup",
@@ -181,12 +190,19 @@ const T = {
     panel: {
       title: "Send Color Panel",
       desc: "Panel text and control type — sent as a REAL Components V2 message with the image + controls",
+      mode: "Publish mode",
+      modeV2: "Components V2",
+      modeImage: "Image only",
+      modeV2Hint: "A full V2 message: the showcase image + gradient buttons / select menu",
+      modeImageHint: "No buttons, no container — just the PNG/GIF colors banner generated in the Showcase tab",
+      modeImageNoImage: "Generate the showcase image first (Showcase tab, PNG or GIF) — then send",
       type: "Control type",
       typeHint: "Buttons numbered / named / emoji, or a select menu of the gradients",
       buttons: "Buttons",
       select: "Select menu",
       message: "Panel Message",
       messageHint: "Shown above the showcase image and the color controls",
+      messageImageHint: "Optional text shown with the banner image",
       channel: "Channel",
       send: "Send",
       sent: "Color panel sent 🎨",
@@ -215,6 +231,7 @@ const T = {
       custom: "Custom design",
       default: "Default design",
       reset: "Reset to default design",
+      imageModeOff: "Publish mode is currently «Image only» — the Components V2 editor is not used. Switch the mode back to design the panel.",
       hint: "⬇️ Gradient buttons/menu render inside the preview — click any of them to edit label, emoji and style right inside the editor",
     },
     naming: {
@@ -253,6 +270,7 @@ const T = {
     preview: {
       title: "Preview Panel",
       desc: "Live preview of the panel exactly as it appears in Discord",
+      imageOnly: "Banner image only — no container, no buttons",
     },
     cleanup: {
       title: "Auto-Cleanup",
@@ -302,7 +320,7 @@ export default function ColorRolesPage() {
   });
   const { dirty, commit: commitDirty } = useDirtyState(config, initial);
 
-  const { roles, channels: allChannels, loading: guildDataLoading } = useGuildData(guildId);
+  const { roles, channels: allChannels, loading: guildDataLoading, error: guildDataError, reload: reloadGuildData } = useGuildData(guildId);
 
   const channelOptions = useMemo<SelectOption[]>(
     () =>
@@ -358,13 +376,13 @@ export default function ColorRolesPage() {
     }
   };
 
-  /** Showcase canvas → PNG → upload → config.panel.image. */
-  const useShowcaseAsPanelImage = async (dataUrl: string) => {
+  /** Showcase canvas → PNG data URL or GIF blob → upload → config.panel.image. */
+  const useShowcaseAsPanelImage = async (data: string | Blob, filename: string) => {
     try {
       setUploadingShowcase(true);
-      const blob = await (await fetch(dataUrl)).blob();
+      const blob = typeof data === "string" ? await (await fetch(data)).blob() : data;
       const fd = new FormData();
-      fd.append("file", blob, "color-showcase.png");
+      fd.append("file", blob, filename);
       fd.append("guildId", guildId || "");
       fd.append("category", "gallery");
       const qs = guildId ? `?guildId=${encodeURIComponent(guildId)}` : "";
@@ -417,6 +435,28 @@ export default function ColorRolesPage() {
       />
 
       {readOnly && <ReadOnlyBanner />}
+
+      {/* channels/roles failed to load from Discord — say so + retry */}
+      {guildDataError && (
+        <div
+          className="rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3"
+          style={{ background: "rgba(242,63,67,0.08)", border: "1px solid rgba(242,63,67,0.35)" }}
+        >
+          <span className="text-xs font-bold" style={{ color: colors.text }}>
+            {isAr
+              ? "تعذر تحميل القنوات والرتب من ديسكورد — تحقق من اتصال البوت بالسيرفر ثم أعد المحاولة"
+              : "Couldn't load channels & roles from Discord — check the bot is still in the server, then retry"}
+          </span>
+          <button
+            type="button"
+            onClick={() => reloadGuildData()}
+            className="h-8 px-3 rounded-lg text-[11px] font-bold text-white transition-all hover:brightness-110"
+            style={{ background: "#5865F2" }}
+          >
+            {isAr ? "إعادة المحاولة" : "Retry"}
+          </button>
+        </div>
+      )}
 
       {/* partial-width tab switcher — active option raised + rounded */}
       <div
@@ -486,18 +526,31 @@ export default function ColorRolesPage() {
           {/* ── Send Color Panel ── */}
           <SectionCard title={t.panel.title} description={t.panel.desc}>
             <div className="space-y-5">
-              <FieldShell label={t.panel.type} hint={t.panel.typeHint}>
+              <FieldShell label={t.panel.mode} hint={config.panel.mode === "image" ? t.panel.modeImageHint : t.panel.modeV2Hint}>
                 <Segmented
-                  value={config.panel.type}
-                  onChange={(v) => set((c) => ({ ...c, panel: { ...c.panel, type: v } }))}
+                  value={config.panel.mode}
+                  onChange={(v) => set((c) => ({ ...c, panel: { ...c.panel, mode: v } }))}
                   disabled={readOnly}
                   options={[
-                    { value: "buttons" as const, label: t.panel.buttons },
-                    { value: "select" as const, label: t.panel.select },
+                    { value: "v2" as const, label: t.panel.modeV2 },
+                    { value: "image" as const, label: t.panel.modeImage },
                   ]}
                 />
               </FieldShell>
-              <FieldShell label={t.panel.message} hint={t.panel.messageHint}>
+              {config.panel.mode === "v2" && (
+                <FieldShell label={t.panel.type} hint={t.panel.typeHint}>
+                  <Segmented
+                    value={config.panel.type}
+                    onChange={(v) => set((c) => ({ ...c, panel: { ...c.panel, type: v } }))}
+                    disabled={readOnly}
+                    options={[
+                      { value: "buttons" as const, label: t.panel.buttons },
+                      { value: "select" as const, label: t.panel.select },
+                    ]}
+                  />
+                </FieldShell>
+              )}
+              <FieldShell label={t.panel.message} hint={config.panel.mode === "image" ? t.panel.messageImageHint : t.panel.messageHint}>
                 <textarea
                   value={config.panel.message}
                   disabled={readOnly}
@@ -536,7 +589,13 @@ export default function ColorRolesPage() {
                   {sending ? "…" : t.panel.send}
                 </button>
               </div>
-              {!config.panel.image && (
+              {config.panel.mode === "image" && !config.panel.image && (
+                <p className="text-[11px] flex items-center gap-1.5 font-bold text-[#F0B232]">
+                  <Eye size={12} />
+                  {t.panel.modeImageNoImage}
+                </p>
+              )}
+              {config.panel.mode === "v2" && !config.panel.image && (
                 <p className="text-[11px] flex items-center gap-1.5" style={{ color: colors.sub }}>
                   <Eye size={12} />
                   {t.panel.needImage}
@@ -692,48 +751,62 @@ export default function ColorRolesPage() {
               <p className="text-[11px] leading-relaxed" style={{ color: colors.sub }}>
                 {t.design.hint}
               </p>
-              <EmbedEditor
-                value={{
-                  mode: "v2",
-                  isComponentsV2: true,
-                  color: "#5865F2",
-                  fields: [],
-                  componentsV2: config.panel.design,
-                }}
-                onChange={(emb: EmbedData) => set((c) => ({ ...c, panel: { ...c.panel, design: emb.componentsV2 } }))}
-                supportedModes={["v2"]}
-                config={{
-                  isAr,
-                  botName: "Drox Bot",
-                  placeholders: [],
-                  showContent: false,
-                  showAuthor: false,
-                  showThumbnail: true,
-                  showImage: true,
-                  showFooter: true,
-                  showFields: false,
-                  showTimestampToggle: true,
-                }}
-              >
-                <ColorPanelControlsEditor
-                  value={panelControlsState}
-                  onChange={(patch) =>
-                    set((c) => {
-                      const next: typeof c.panel = { ...c.panel };
-                      if (patch.type !== undefined) next.type = patch.type;
-                      if (patch.labelMode !== undefined) next.labelMode = patch.labelMode;
-                      if (patch.showReset !== undefined) next.showReset = patch.showReset;
-                      if (patch.selectPlaceholder !== undefined) next.selectPlaceholder = patch.selectPlaceholder;
-                      if (patch.custom !== undefined) next.custom = patch.custom;
-                      return { ...c, panel: next };
-                    })
-                  }
-                  gradients={config.gradients}
-                  guildId={guildId || ""}
-                  isAr={isAr}
-                  readOnly={readOnly}
-                />
-              </EmbedEditor>
+              {config.panel.mode === "image" && (
+                <p
+                  className="rounded-xl p-3 text-[11px] font-bold leading-relaxed"
+                  style={{ background: "rgba(240,178,50,0.10)", border: "1px solid rgba(240,178,50,0.35)", color: colors.text }}
+                >
+                  {t.design.imageModeOff}
+                </p>
+              )}
+              <div className={config.panel.mode === "image" ? "opacity-50 pointer-events-none select-none" : ""}>
+                <EmbedEditor
+                  value={{
+                    mode: "v2",
+                    isComponentsV2: true,
+                    color: "#5865F2",
+                    fields: [],
+                    componentsV2: config.panel.design,
+                  }}
+                  onChange={(emb: EmbedData) => set((c) => ({ ...c, panel: { ...c.panel, design: emb.componentsV2 } }))}
+                  supportedModes={["v2"]}
+                  config={{
+                    isAr,
+                    botName: "Drox Bot",
+                    placeholders: [],
+                    showContent: false,
+                    showAuthor: false,
+                    showThumbnail: true,
+                    showImage: true,
+                    showFooter: true,
+                    showFields: false,
+                    showTimestampToggle: true,
+                    // The bot owns the image role in this panel — it appends
+                    // panel.image (the canvas showcase) as a media gallery at
+                    // the end of the container, so the manual upload hides.
+                    hideImageWhenChildren: true,
+                  }}
+                >
+                  <ColorPanelControlsEditor
+                    value={panelControlsState}
+                    onChange={(patch) =>
+                      set((c) => {
+                        const next: typeof c.panel = { ...c.panel };
+                        if (patch.type !== undefined) next.type = patch.type;
+                        if (patch.labelMode !== undefined) next.labelMode = patch.labelMode;
+                        if (patch.showReset !== undefined) next.showReset = patch.showReset;
+                        if (patch.selectPlaceholder !== undefined) next.selectPlaceholder = patch.selectPlaceholder;
+                        if (patch.custom !== undefined) next.custom = patch.custom;
+                        return { ...c, panel: next };
+                      })
+                    }
+                    gradients={config.gradients}
+                    guildId={guildId || ""}
+                    isAr={isAr}
+                    readOnly={readOnly}
+                  />
+                </EmbedEditor>
+              </div>
             </div>
           </SectionCard>
 
@@ -1027,21 +1100,39 @@ function GradientPaletteEditor({
             {gradients.map((g, i) => (
               <div
                 key={`${g.name}-${i}`}
-                className="rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3"
+                className="rounded-xl p-3 flex flex-col gap-2.5 relative"
                 style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.025)", border: `1px solid ${colors.border}` }}
               >
-                <span className="text-xs font-extrabold w-6 shrink-0 tabular-nums" style={{ color: colors.sub }}>
-                  {i + 1}.
-                </span>
-                <input
-                  value={g.name}
-                  disabled={readOnly}
-                  maxLength={60}
-                  onChange={(e) => patchGradient(i, { name: e.target.value })}
-                  className="h-9 sm:w-44 w-full rounded-lg px-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-50 shrink-0"
-                  style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
-                />
-                <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-extrabold w-6 shrink-0 tabular-nums" style={{ color: colors.sub }}>
+                    {i + 1}.
+                  </span>
+                  <input
+                    value={g.name}
+                    disabled={readOnly}
+                    maxLength={60}
+                    onChange={(e) => patchGradient(i, { name: e.target.value })}
+                    className="h-9 flex-1 min-w-0 rounded-lg px-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-50"
+                    style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
+                  />
+                  {!readOnly && (
+                    <button
+                      type="button"
+                      aria-label="remove gradient"
+                      onClick={() => onChange(gradients.filter((_, j) => j !== i))}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-red-500/15 shrink-0"
+                    >
+                      <Trash2 size={13} className="text-red-400" />
+                    </button>
+                  )}
+                </div>
+                <div className="ps-8 flex flex-wrap items-center gap-1.5">
+                  {/* gradient preview bar — shows what the canvas draws */}
+                  <span
+                    className="h-8 rounded-lg flex-1 min-w-[80px]"
+                    style={{ background: `linear-gradient(90deg, ${g.colors.join(", ")})`, border: `1px solid ${colors.border}` }}
+                    aria-hidden
+                  />
                   {g.colors.map((hex, j) => (
                     <ColorChip
                       key={`${hex}-${j}`}
@@ -1068,16 +1159,6 @@ function GradientPaletteEditor({
                     />
                   )}
                 </div>
-                {!readOnly && (
-                  <button
-                    type="button"
-                    aria-label="remove gradient"
-                    onClick={() => onChange(gradients.filter((_, j) => j !== i))}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-red-500/15 shrink-0 self-end sm:self-auto"
-                  >
-                    <Trash2 size={13} className="text-red-400" />
-                  </button>
-                )}
               </div>
             ))}
           </div>
@@ -1203,14 +1284,14 @@ function PanelPreview({
       } as any),
     [config.gradients, config.panel],
   );
-  const accent = config.image.titleColor || "#5865F2";
-
   const btnBg = (style: string) =>
     style === "primary" ? "#5865F2" : style === "success" ? "#248046" : style === "danger" ? "#DA373C" : "#4E5058";
 
+  const accent = config.image.titleColor || "#5865F2";
+
   return (
-    <SectionCard title={t.preview.title} description={t.preview.desc}>
-      {/* mock Discord window */}
+    <div className="space-y-2.5">
+      {/* mock Discord window — no extra card frame around it */}
       <div
         className="rounded-xl p-3.5 relative overflow-hidden"
         style={{ background: "#313338", border: "1px solid rgba(255,255,255,0.08)" }}
@@ -1229,85 +1310,114 @@ function PanelPreview({
               <span className="text-[9px] font-bold px-1 py-px rounded bg-[#5865F2] text-white">BOT</span>
               <span className="text-[10px] text-[#949BA4]">12:30</span>
             </div>
-            {/* V2 container */}
-            <div
-              className="rounded-md p-3 space-y-2.5"
-              style={{ background: "#2B2D31", borderInlineStart: `4px solid ${accent}` }}
-            >
-              {config.panel.message && (
-                <div className="text-[12.5px] text-[#DBDEE1] whitespace-pre-wrap leading-relaxed">
-                  {config.panel.message}
-                </div>
-              )}
-              {config.panel.image && (
-                <img
-                  src={config.panel.image}
-                  alt=""
-                  className="w-full rounded object-cover max-h-44"
-                  onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
-                />
-              )}
-              {config.panel.type === "buttons" ? (
-                <div className="space-y-1.5">
-                  {chunkButtons(controls.buttons, 5).map((row, ri) => (
-                    <div key={ri} className="flex flex-wrap gap-1.5">
-                      {row.map((b) => (
-                        <span
-                          key={b.customId}
-                          className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white"
-                          style={{ background: btnBg(b.style) }}
-                        >
-                          {b.emoji && !b.emoji.startsWith("<") && <span>{b.emoji}</span>}
-                          {b.label && <span>{b.label}</span>}
-                        </span>
-                      ))}
-                    </div>
-                  ))}
-                  {controls.reset && (
-                    <div className="flex flex-wrap gap-1.5">
-                      <span className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white" style={{ background: "#DA373C" }}>
-                        🗑️ {controls.reset.label}
-                      </span>
+            {config.panel.mode === "image" ? (
+              /* image-only publish mode — the banner attachment, nothing else */
+              <div className="space-y-1.5">
+                {config.panel.message && (
+                  <div className="text-[12.5px] text-[#DBDEE1] whitespace-pre-wrap leading-relaxed">
+                    {config.panel.message}
+                  </div>
+                )}
+                {config.panel.image ? (
+                  <img
+                    src={config.panel.image}
+                    alt=""
+                    className="w-full rounded-lg object-cover max-h-72"
+                    onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
+                  />
+                ) : (
+                  <div
+                    className="rounded-lg p-6 text-center text-[11px] font-bold"
+                    style={{ background: "#2B2D31", border: "1.5px dashed #3F4147", color: "#949BA4" }}
+                  >
+                    {t.panel.modeImageNoImage}
+                  </div>
+                )}
+                <div className="text-[10px] text-[#949BA4]">{t.preview.imageOnly}</div>
+              </div>
+            ) : (
+              <>
+                {/* V2 container */}
+                <div
+                  className="rounded-md p-3 space-y-2.5"
+                  style={{ background: "#2B2D31", borderInlineStart: `4px solid ${accent}` }}
+                >
+                  {config.panel.message && (
+                    <div className="text-[12.5px] text-[#DBDEE1] whitespace-pre-wrap leading-relaxed">
+                      {config.panel.message}
                     </div>
                   )}
-                </div>
-              ) : controls.select ? (
-                <div className="space-y-1.5">
-                  <div className="h-9 px-2.5 rounded-md flex items-center justify-between" style={{ background: "#1E1F22", border: "1px solid #3F4147" }}>
-                    <span className="text-[11px] text-[#949BA4] truncate">{controls.select.placeholder}</span>
-                    <span className="text-[#949BA4]">▾</span>
-                  </div>
-                  <div className="rounded-md overflow-hidden" style={{ border: "1px solid #3F4147" }}>
-                    {controls.select.options.slice(0, 5).map((o, i) => (
-                      <div
-                        key={o.value}
-                        className="px-2.5 py-1.5 flex items-center gap-2"
-                        style={{ background: i % 2 ? "#2B2D31" : "#232428", borderTop: i > 0 ? "1px solid #3F4147" : "none" }}
-                      >
-                        <span className="text-[12px]">{o.emoji && !o.emoji.startsWith("<") ? o.emoji : "🎨"}</span>
-                        <span className="min-w-0">
-                          <span className="block text-[11px] text-[#DBDEE1] truncate">{o.label}</span>
-                          {o.desc && <span className="block text-[9.5px] text-[#949BA4] truncate" dir="ltr">{o.desc}</span>}
-                        </span>
+                  {config.panel.image && (
+                    <img
+                      src={config.panel.image}
+                      alt=""
+                      className="w-full rounded object-cover max-h-44"
+                      onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
+                    />
+                  )}
+                  {config.panel.type === "buttons" ? (
+                    <div className="space-y-1.5" dir="ltr">
+                      {chunkButtons(controls.buttons, 5).map((row, ri) => (
+                        <div key={ri} className="flex flex-wrap gap-1.5">
+                          {row.map((b) => (
+                            <span
+                              key={b.customId}
+                              className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white"
+                              style={{ background: btnBg(b.style) }}
+                            >
+                              {b.emoji && !b.emoji.startsWith("<") && <span>{b.emoji}</span>}
+                              {b.label && <span>{b.label}</span>}
+                            </span>
+                          ))}
+                        </div>
+                      ))}
+                      {controls.reset && (
+                        <div className="flex flex-wrap gap-1.5">
+                          <span className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white" style={{ background: "#DA373C" }}>
+                            🗑️ {controls.reset.label}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  ) : controls.select ? (
+                    <div className="space-y-1.5" dir="ltr">
+                      <div className="h-9 px-2.5 rounded-md flex items-center justify-between" style={{ background: "#1E1F22", border: "1px solid #3F4147" }}>
+                        <span className="text-[11px] text-[#949BA4] truncate">{controls.select.placeholder}</span>
+                        <span className="text-[#949BA4]">▾</span>
                       </div>
-                    ))}
-                    {controls.select.options.length > 5 && (
-                      <div className="px-2.5 py-1 text-[9.5px] text-[#949BA4]" style={{ background: "#232428" }}>
-                        +{controls.select.options.length - 5} …
+                      <div className="rounded-md overflow-hidden" style={{ border: "1px solid #3F4147" }}>
+                        {controls.select.options.slice(0, 5).map((o, i) => (
+                          <div
+                            key={o.value}
+                            className="px-2.5 py-1.5 flex items-center gap-2"
+                            style={{ background: i % 2 ? "#2B2D31" : "#232428", borderTop: i > 0 ? "1px solid #3F4147" : "none" }}
+                          >
+                            <span className="text-[12px]">{o.emoji && !o.emoji.startsWith("<") ? o.emoji : "🎨"}</span>
+                            <span className="min-w-0">
+                              <span className="block text-[11px] text-[#DBDEE1] truncate">{o.label}</span>
+                              {o.desc && <span className="block text-[9.5px] text-[#949BA4] truncate" dir="ltr">{o.desc}</span>}
+                            </span>
+                          </div>
+                        ))}
+                        {controls.select.options.length > 5 && (
+                          <div className="px-2.5 py-1 text-[9.5px] text-[#949BA4]" style={{ background: "#232428" }}>
+                            +{controls.select.options.length - 5} …
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-            </div>
+              </>
+            )}
           </div>
         </div>
       </div>
-      <div className="flex items-center gap-1.5 mt-2.5 text-[10px]" style={{ color: colors.sub }}>
+      <div className="flex items-center gap-1.5 text-[10px]" style={{ color: colors.sub }}>
         <Eye size={11} />
         {t.preview.desc}
       </div>
-    </SectionCard>
+    </div>
   );
 }
 

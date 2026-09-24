@@ -7,6 +7,54 @@ import { dashboardPermissionsRepo } from "../db/postgres/repos/pg-dashboard-perm
 
 const guildDetailLimiter = rateLimiter({ windowMs: 60_000, maxRequests: 60, keyPrefix: "guild-detail" });
 
+/* ── resilient Discord GET for guild reference data (roles/channels/emojis) ──
+ * The dashboard dropdowns break loudly when these fail: bursts of page loads
+ * hit Discord without any cache, a single 429/5xx blanks the selects, and a
+ * 403 (bot removed from the guild) surfaced as a generic message. So:
+ *   · 30s in-memory cache per URL (absorbs bursts + rate limits)
+ *   · one retry after 400ms for 429/5xx/network errors
+ *   · 403/404 → clear actionable Arabic message, never cached */
+const guildRefCache = new Map<string, { at: number; data: unknown }>();
+const GUILD_REF_TTL = 30_000;
+
+async function discordGuildRefGet(url: string): Promise<{ ok: boolean; status: number; message: string; data: unknown }> {
+  const cached = guildRefCache.get(url);
+  if (cached && Date.now() - cached.at < GUILD_REF_TTL)
+    return { ok: true, status: 200, message: "", data: cached.data };
+
+  let lastStatus = 0;
+  let lastBody = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        guildRefCache.set(url, { at: Date.now(), data });
+        return { ok: true, status: 200, message: "", data };
+      }
+      lastStatus = res.status;
+      lastBody = (await res.text().catch(() => "")).slice(0, 160);
+      // 403/401/404 are definitive (bot not in guild / no access) — no retry.
+      if (res.status !== 429 && res.status < 500) break;
+    } catch (err: any) {
+      lastStatus = 502;
+      lastBody = err?.message || "network error";
+    }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 400));
+  }
+  const message =
+    lastStatus === 403 || lastStatus === 404
+      ? "البوت غير موجود في هذا السيرفر — أضِفه أولاً ثم أعد المحاولة"
+      : lastStatus === 401
+        ? "تعذر التحقق من البوت — أعد تشغيله من لوحة التحكم"
+        : `ديسكورد رفض الطلب مؤقتاً (${lastStatus}) — أعد المحاولة بعد لحظات`;
+  console.error(`[GuildRef] ${url} → ${lastStatus} ${lastBody}`);
+  return { ok: false, status: lastStatus === 403 || lastStatus === 404 ? 403 : 502, message, data: null };
+}
+
 interface GuildData {
   id: string; name: string; icon?: string; owner: boolean;
 }
@@ -210,20 +258,12 @@ export function registerGuildRoutes(app: Express): void {
           { id: "2", name: "Member" }
         ]);
       }
-      const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/roles`, {
-        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
-      });
-      if (response.ok) {
-        const roles = await response.json();
-        // Sort by position descending (highest first, as Discord displays)
-        roles.sort((a: any, b: any) => (b.position || 0) - (a.position || 0));
-        res.json(roles);
-      }
-      else {
-        const text = await response.text();
-        console.error(`[GuildRoles] Failed to fetch roles for guild ${guildId}: Status ${response.status}, Body: ${text}`);
-        res.status(response.status).json({ error: "Failed to fetch roles" });
-      }
+      const result = await discordGuildRefGet(`${DISCORD_API_URL}/guilds/${guildId}/roles`);
+      if (!result.ok) return res.status(result.status).json({ error: result.message });
+      const roles = result.data as any[];
+      // Sort by position descending (highest first, as Discord displays)
+      roles.sort((a: any, b: any) => (b.position || 0) - (a.position || 0));
+      res.json(roles);
     } catch (error: any) {
       console.error(`[GuildRoles] Error fetching roles for guild ${req.params?.guildId}:`, error);
       res.status(500).json({ error: "Internal server error" });
@@ -240,26 +280,18 @@ export function registerGuildRoutes(app: Express): void {
           { id: "3", name: "announcements", type: 5 }
         ]);
       }
-      const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/channels`, {
-        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
+      const result = await discordGuildRefGet(`${DISCORD_API_URL}/guilds/${guildId}/channels`);
+      if (!result.ok) return res.status(result.status).json({ error: result.message });
+      const channels = result.data as any[];
+      // Sort by position ascending (categories type=4 first, then their children)
+      channels.sort((a: any, b: any) => {
+        // Categories (type 4) come before non-categories with same position
+        if (a.type === 4 && b.type !== 4) return -1;
+        if (a.type !== 4 && b.type === 4) return 1;
+        // Otherwise sort by position
+        return (a.position || 0) - (b.position || 0);
       });
-      if (response.ok) {
-        const channels = await response.json();
-        // Sort by position ascending (categories type=4 first, then their children)
-        channels.sort((a: any, b: any) => {
-          // Categories (type 4) come before non-categories with same position
-          if (a.type === 4 && b.type !== 4) return -1;
-          if (a.type !== 4 && b.type === 4) return 1;
-          // Otherwise sort by position
-          return (a.position || 0) - (b.position || 0);
-        });
-        res.json(channels);
-      }
-      else {
-        const text = await response.text();
-        console.error(`[GuildChannels] Failed to fetch channels for guild ${guildId}: Status ${response.status}, Body: ${text}`);
-        res.status(response.status).json({ error: "Failed to fetch channels" });
-      }
+      res.json(channels);
     } catch (error: any) {
       console.error(`[GuildChannels] Error fetching channels for guild ${req.params?.guildId}:`, error);
       res.status(500).json({ error: "Internal server error" });
@@ -274,15 +306,9 @@ export function registerGuildRoutes(app: Express): void {
           { id: "1", name: "smile" }
         ]);
       }
-      const response = await fetch(`${DISCORD_API_URL}/guilds/${guildId}/emojis`, {
-        headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }
-      });
-      if (response.ok) { res.json(await response.json()); }
-      else {
-        const text = await response.text();
-        console.error(`[GuildEmojis] Failed to fetch emojis for guild ${guildId}: Status ${response.status}, Body: ${text}`);
-        res.status(response.status).json({ error: "Failed to fetch emojis" });
-      }
+      const result = await discordGuildRefGet(`${DISCORD_API_URL}/guilds/${guildId}/emojis`);
+      if (!result.ok) return res.status(result.status).json({ error: result.message });
+      res.json(result.data);
     } catch (error: any) {
       console.error(`[GuildEmojis] Error fetching emojis for guild ${req.params?.guildId}:`, error);
       res.status(500).json({ error: "Internal server error" });

@@ -1,15 +1,20 @@
 // Gradient Showcase — the animated canvas + its full control panel.
-// Canvas top, controls below: speed, play/pause, backgrounds (upload / URL /
-// solid / gradient), overlay tone+strength, blur, contrast frames toggle,
-// Auto-fix, light/dark quick preview, PNG + WebM export, "use as panel image".
+// Canvas top (poster proportions — capped width, centered), controls below:
+// speed, play/pause, backgrounds (upload / URL / solid / gradient), overlay
+// tone+strength, blur, contrast frames toggle, Auto-fix, light/dark quick
+// preview, PNG + GIF + WebM export, "use PNG/GIF as panel image".
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Download, Film, ImagePlus, Link2, Pause, Play,
+  Download, Film, ImagePlus, Link2, Loader2, Pause, Play,
   Sparkles, Square, Trash2, Wand2, X,
 } from "lucide-react";
 
 import {
+  SHOWCASE_MAX_WIDTH,
   ShowcaseEngine,
+  computeLayout,
+  renderFrame,
+  withCommonLoopPeriod,
   type BgType,
   type ContrastInfo,
   type GradientDef,
@@ -22,8 +27,9 @@ export interface GradientShowcaseProps {
   isDark: boolean;
   isAr: boolean;
   readOnly?: boolean;
-  /** Called with the exported PNG data URL ("استخدام كصورة اللوحة"). */
-  onUseAsPanelImage?: (dataUrl: string) => void;
+  /** Called with the exported image (PNG data URL or GIF blob) —
+   *  "استخدامها كصورة اللوحة". */
+  onUseAsPanelImage?: (data: string | Blob, filename: string) => void;
 }
 
 type Tone = "dark" | "light";
@@ -57,6 +63,7 @@ export function GradientShowcase({
   const [blur, setBlur] = useState(0);
   const [showFrames, setShowFrames] = useState(true);
   const [recording, setRecording] = useState(false);
+  const [makingGif, setMakingGif] = useState(false);
   const [contrast, setContrast] = useState<Map<number, ContrastInfo>>(new Map());
 
   const stateRef = useRef<ShowcaseState>({
@@ -157,7 +164,62 @@ export function GradientShowcase({
   const exportPngDataUrl = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    onUseAsPanelImage?.(canvas.toDataURL("image/png"));
+    onUseAsPanelImage?.(canvas.toDataURL("image/png"), "color-showcase.png");
+  };
+
+  /** Render one full seamless loop off-screen and encode it as an animated
+   *  GIF (pure client-side, gifenc). One loop = the common gradient period,
+   *  so the first and last frames match exactly (last color == first). */
+  const exportGif = async (asPanelImage: boolean) => {
+    if (makingGif) return;
+    const engine = engineRef.current;
+    if (!engine) return;
+    setMakingGif(true);
+    await new Promise((r) => setTimeout(r, 30));
+    try {
+      const { GIFEncoder, quantize, applyPalette } = await import("gifenc");
+      const st: ShowcaseState = { ...stateRef.current, showFrames: false };
+      // Render at a fixed width (portrait-friendly, keeps the GIF small).
+      const w = Math.min(SHOWCASE_MAX_WIDTH, 560);
+      const scratch = document.createElement("canvas");
+      scratch.width = w;
+      scratch.height = 10;
+      const sctx = scratch.getContext("2d", { willReadFrequently: true });
+      if (!sctx) return;
+      const base = computeLayout(sctx, st.gradients, w);
+      // Common loop period: the median text width, clamped — every line then
+      // sweeps one full color cycle per loop with identical speed.
+      const widths = [...base.items].map((it) => it.width).sort((a, b) => a - b);
+      const period = Math.max(120, widths[Math.floor(widths.length / 2)] || 240);
+      const layout = withCommonLoopPeriod(base, period);
+      scratch.height = layout.height;
+      const frames = 32;
+      const delay = 55; // ms per frame ≈ 18fps
+      const gif = GIFEncoder();
+      for (let f = 0; f < frames; f++) {
+        const phase = (period * f) / frames;
+        renderFrame(sctx, st, layout, engine.bgImage, phase, new Map());
+        const { data } = sctx.getImageData(0, 0, w, layout.height);
+        const palette = quantize(data, 256);
+        const index = applyPalette(data, palette);
+        gif.writeFrame(index, w, layout.height, { palette, delay });
+      }
+      gif.finish();
+      const bytes = gif.bytes();
+      const blob = new Blob([bytes], { type: "image/gif" });
+      if (asPanelImage) {
+        onUseAsPanelImage?.(blob, "color-showcase.gif");
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "gradient-showcase.gif";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+    } finally {
+      setMakingGif(false);
+    }
   };
 
   const stopRecording = useCallback(() => {
@@ -224,12 +286,14 @@ export function GradientShowcase({
 
   return (
     <div className="space-y-4" ref={wrapRef}>
-      {/* canvas */}
-      <div
-        className="rounded-2xl overflow-hidden w-full"
-        style={{ border: `1px solid ${colors.border}`, background: isDark ? "#141416" : "#FFFFFF" }}
-      >
-        <canvas ref={canvasRef} className="block w-full max-w-full" />
+      {/* canvas — capped poster width, centered */}
+      <div className="w-full flex justify-center">
+        <div
+          className="rounded-2xl overflow-hidden w-full"
+          style={{ maxWidth: SHOWCASE_MAX_WIDTH, border: `1px solid ${colors.border}`, background: isDark ? "#141416" : "#FFFFFF" }}
+        >
+          <canvas ref={canvasRef} className="block w-full max-w-full" />
+        </div>
       </div>
 
       {/* motion + export */}
@@ -260,6 +324,16 @@ export function GradientShowcase({
             <button type="button" onClick={exportPng} className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110" style={btnStyle}>
               <Download size={13} /> PNG
             </button>
+            <button
+              type="button"
+              disabled={makingGif}
+              onClick={() => exportGif(false)}
+              className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-50"
+              style={btnStyle}
+              title={t.gifHint}
+            >
+              {makingGif ? <Loader2 size={13} className="animate-spin" /> : <Film size={13} />} GIF
+            </button>
             {recording ? (
               <button type="button" onClick={stopRecording} className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white" style={{ background: "#DA373C" }}>
                 <Square size={12} /> {t.stopRec}
@@ -270,9 +344,21 @@ export function GradientShowcase({
               </button>
             )}
             {onUseAsPanelImage && (
-              <button type="button" onClick={exportPngDataUrl} className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110" style={{ background: "#5865F2" }}>
-                <Sparkles size={13} /> {t.useAsPanel}
-              </button>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onClick={exportPngDataUrl} className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110" style={{ background: "#5865F2" }} title={t.usePngHint}>
+                  <Sparkles size={13} /> {t.useAsPanel} PNG
+                </button>
+                <button
+                  type="button"
+                  disabled={makingGif}
+                  onClick={() => exportGif(true)}
+                  className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110 disabled:opacity-50"
+                  style={{ background: "#248046" }}
+                  title={t.useGifHint}
+                >
+                  <Sparkles size={13} /> {t.useAsPanel} GIF
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -444,7 +530,10 @@ const AR = {
   stopHint: "متوقف",
   export: "تصدير",
   stopRec: "إيقاف التسجيل",
-  useAsPanel: "استخدامها كصورة اللوحة",
+  useAsPanel: "صورة اللوحة",
+  gifHint: "GIF متحرك بحلقة لا نهائية — دورة كاملة من التدرج",
+  usePngHint: "ارفع لقطة PNG واستخدمها كصورة اللوحة",
+  useGifHint: "ارفع GIF متحرك واستخدمه كبنر اللوحة — يتحرك داخل ديسكورد",
   background: "الخلفية",
   light: "فاتح",
   dark: "داكن",
@@ -474,7 +563,10 @@ const EN = {
   stopHint: "stopped",
   export: "Export",
   stopRec: "Stop recording",
-  useAsPanel: "Use as panel image",
+  useAsPanel: "Panel image",
+  gifHint: "Animated GIF with a seamless infinite loop — one full gradient cycle",
+  usePngHint: "Upload a PNG still and use it as the panel image",
+  useGifHint: "Upload an animated GIF banner — it animates inside Discord",
   background: "Background",
   light: "Light",
   dark: "Dark",

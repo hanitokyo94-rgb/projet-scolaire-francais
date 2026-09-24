@@ -67,6 +67,7 @@ export function defaultColorRolesSettings() {
         enabledRoles: [],
         panel: {
             type: "buttons",
+            mode: "v2",
             message: DEFAULT_PANEL_MESSAGE,
             labelMode: "number_name",
             showReset: true,
@@ -121,6 +122,7 @@ export function mergeColorRolesSettings(stored) {
     const s = stored && typeof stored === "object" ? stored : {};
     // Legacy "reactions" panels never actually reacted — they become select menus.
     const type = s.panel?.type === "select" || s.panel?.type === "reactions" ? "select" : "buttons";
+    const mode = s.panel?.mode === "image" ? "image" : "v2";
     const custom =
         s.panel?.custom && typeof s.panel.custom === "object"
             ? Object.fromEntries(
@@ -144,6 +146,7 @@ export function mergeColorRolesSettings(stored) {
         enabledRoles: list(s.enabledRoles),
         panel: {
             type,
+            mode,
             message: str(s.panel?.message) ?? d.panel.message,
             labelMode: normalizeLabelMode(s.panel?.labelMode),
             showReset: bool(s.panel?.showReset, true),

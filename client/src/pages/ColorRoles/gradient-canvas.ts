@@ -63,6 +63,7 @@ export interface ShowcaseLayout {
   height: number;
   padX: number;
   rowH: number;
+  colW: number;
 }
 
 /* ── color helpers ────────────────────────────────────────────────────── */
@@ -106,8 +107,11 @@ export function levelEmoji(level: ContrastLevel): string {
 
 /* ── layout ───────────────────────────────────────────────────────────── */
 
-const PAD_X = 36;
-const PAD_Y = 30;
+const PAD_X = 40;
+const PAD_Y = 56;
+/** The canvas is a poster, not an ultra-wide banner: cap its CSS width and
+ *  center it so 10 items render with balanced proportions. */
+export const SHOWCASE_MAX_WIDTH = 720;
 
 export function computeLayout(
   ctx: CanvasRenderingContext2D,
@@ -115,22 +119,28 @@ export function computeLayout(
   cssWidth: number,
 ): ShowcaseLayout {
   const cols = cssWidth >= 640 ? 2 : 1;
-  const colW = (cssWidth - PAD_X * 2 - (cols === 2 ? 28 : 0)) / cols;
-  const fontPx = Math.max(22, Math.min(48, Math.floor(colW / 10)));
-  ctx.font = `bold ${fontPx}px 'Noto Sans', 'Segoe UI', sans-serif`;
-  const rowH = Math.round(fontPx * 2.15);
+  const colGap = 32;
+  const colW = (cssWidth - PAD_X * 2 - (cols === 2 ? colGap : 0)) / cols;
+  const fontPx = Math.max(26, Math.min(54, Math.floor(colW / 8.5)));
+  const rowH = Math.round(fontPx * 2.55);
   const rows = Math.max(1, Math.ceil(gradients.length / cols));
   const items: LayoutItem[] = gradients.slice(0, 25).map((g, i) => {
     const col = i % cols;
     const row = Math.floor(i / cols);
     const text = `${i + 1}. ${g.name}`;
+    ctx.font = `bold ${fontPx}px 'Noto Sans', 'Segoe UI', sans-serif`;
+    const natural = ctx.measureText(text).width;
+    // Shrink-to-fit: a long name scales down instead of spilling into the
+    // neighbouring column (never below 14px — then it clips gracefully).
+    const fitted = natural > colW ? Math.max(14, Math.floor(fontPx * (colW / natural))) : fontPx;
+    ctx.font = `bold ${fitted}px 'Noto Sans', 'Segoe UI', sans-serif`;
     return {
       index: i,
       text,
-      x: PAD_X + col * (colW + 28),
-      y: PAD_Y + row * rowH + rowH / 2 - fontPx * 0.35,
+      x: PAD_X + col * (colW + colGap),
+      y: PAD_Y + row * rowH + rowH / 2 - fitted * 0.35,
       width: Math.min(ctx.measureText(text).width, colW),
-      fontPx,
+      fontPx: fitted,
     };
   });
   return {
@@ -141,6 +151,7 @@ export function computeLayout(
     height: PAD_Y * 2 + rows * rowH,
     padX: PAD_X,
     rowH,
+    colW,
   };
 }
 
@@ -206,6 +217,7 @@ function drawGradientText(
   item: LayoutItem,
   colors: string[],
   offsetPx: number,
+  colW: number,
 ): void {
   const loop = [...colors, colors[0]];
   const n = loop.length - 1; // periods of stops
@@ -225,6 +237,9 @@ function drawGradientText(
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = g;
   // Clip so a long name never paints over the next column
+  ctx.beginPath();
+  ctx.rect(item.x - 4, 0, Math.min(item.width + 8, colW + 8), 100000);
+  ctx.clip();
   ctx.fillText(item.text, item.x, item.y + item.fontPx * 0.8);
   ctx.restore();
 }
@@ -387,9 +402,18 @@ export function renderFrame(
   for (const item of layout.items) {
     const g = state.gradients[item.index];
     if (!g) continue;
-    drawGradientText(ctx, item, g.colors, offsetPx);
+    drawGradientText(ctx, item, g.colors, offsetPx, layout.colW);
   }
   if (state.showFrames) drawFrames(ctx, layout, contrast);
+}
+
+/** Clone of the layout where every item shares ONE gradient period — used by
+ *  the GIF exporter so a single loop length animates every line seamlessly. */
+export function withCommonLoopPeriod(layout: ShowcaseLayout, period: number): ShowcaseLayout {
+  return {
+    ...layout,
+    items: layout.items.map((it) => ({ ...it, width: period })),
+  };
 }
 
 /* ── engine (rAF loop, dpr, tab-visibility) ───────────────────────────── */
@@ -497,7 +521,8 @@ export class ShowcaseEngine {
   private measure(): void {
     if (!this.canvas || !this.ctx) return;
     const parent = this.canvas.parentElement;
-    const cssW = Math.max(280, Math.floor(parent?.clientWidth || 600));
+    const raw = Math.max(280, Math.floor(parent?.clientWidth || 600));
+    const cssW = Math.min(raw, SHOWCASE_MAX_WIDTH);
     this.dpr = Math.min(2.5, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
     this.layout = computeLayout(this.ctx, this.state.gradients, cssW);
     this.canvas.width = Math.round(cssW * this.dpr);

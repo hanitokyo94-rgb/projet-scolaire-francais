@@ -419,6 +419,39 @@ export function sendMessage(channelId: string, payload: unknown) {
   });
 }
 
+/** Multipart message send — used for the image-only color panel so the
+ *  showcase banner (PNG/GIF) is attached as a REAL file and renders as a
+ *  plain image (and animates for GIFs). FormData must NOT get a manual
+ *  Content-Type — fetch sets the multipart boundary itself. */
+export async function sendMessageWithFiles<T = { id: string }>(
+  channelId: string,
+  payload: unknown,
+  files: Array<{ name: string; data: Buffer; contentType: string }>,
+): Promise<T> {
+  const token = botToken();
+  if (!token) throw new DiscordRestError("DISCORD_BOT_TOKEN is not configured", 500);
+  const form = new FormData();
+  form.append("payload_json", JSON.stringify(payload));
+  for (const f of files) {
+    const view = new Uint8Array(f.data.buffer, f.data.byteOffset, f.data.byteLength);
+    form.append("files[]", new Blob([view], { type: f.contentType }), f.name);
+  }
+  const res = await fetch(`${API}/channels/${channelId}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bot ${token}` },
+    body: form,
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new DiscordRestError(
+      `Discord POST /channels/${channelId}/messages → ${res.status}${text ? `: ${text.slice(0, 180)}` : ""}`,
+      res.status,
+    );
+  }
+  const ct = res.headers.get("content-type") || "";
+  return (ct.includes("application/json") ? res.json() : ((await res.text()) as unknown)) as T;
+}
+
 /** Discord reaction paths want `name:id` for custom emoji and the raw
     character for unicode — a stored tag like `<a:name:id>` must be converted,
     otherwise the URL encodes angle brackets and Discord 404s. */

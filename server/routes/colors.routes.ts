@@ -7,7 +7,7 @@ import {
   mergeColorRolesSettings,
   buildColorPanelControls,
 } from "../../shared/config/color-roles-defaults.js";
-import { sendMessage } from "../lib/discord-rest.js";
+import { sendMessage, sendMessageWithFiles } from "../lib/discord-rest.js";
 
 // Color Roles system — per-guild settings + real panel publishing.
 // Settings: one jsonb document per guild (key "color_roles_settings").
@@ -123,6 +123,29 @@ function buildPanelPayload(config: ReturnType<typeof mergeColorRolesSettings>, i
   };
 }
 
+/** Fetch the showcase banner bytes so the image-only mode can attach the
+ *  file directly (Discord then renders it as a plain image — GIFs animate). */
+async function fetchImageAttachment(url: string): Promise<{ data: Buffer; contentType: string; name: string } | null> {
+  try {
+    const target = /^https?:\/\//i.test(url)
+      ? url
+      : new URL(url, process.env.DISCORD_REDIRECT_URI || process.env.DASHBOARD_URL || `http://localhost:${process.env.PORT || 3000}`).toString();
+    const res = await fetch(target, { signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (!buf.length || buf.length > 10 * 1024 * 1024) return null;
+    const ct = (res.headers.get("content-type") || "").split(";")[0].trim();
+    const ext =
+      ct === "image/gif" ? ".gif"
+      : ct === "image/webp" ? ".webp"
+      : ct === "image/jpeg" ? ".jpg"
+      : ".png";
+    return { data: buf, contentType: ct || "image/png", name: `color-showcase${ext}` };
+  } catch {
+    return null;
+  }
+}
+
 export function registerColorsRoutes(app: Express): void {
   app.get(
     "/api/colors/settings/:guildId",
@@ -195,6 +218,28 @@ export function registerColorsRoutes(app: Express): void {
           await auditGuildAction(req, guildId, "Color panel showcase image set", { image });
         }
         if (!image) image = config.panel.image || "";
+
+        // Image-only publish mode: NO container, NO buttons — just the
+        // showcase banner attached as a real file (PNG still or animated GIF)
+        // with the optional panel message as the text.
+        if (config.panel.mode === "image") {
+          if (!image) {
+            return res.status(400).json({
+              error: "صورة المعرض غير موجودة — ولّدها من تاب Showcase ثم اضغط «صورة اللوحة PNG» أو «صورة اللوحة GIF»",
+            });
+          }
+          const file = await fetchImageAttachment(image);
+          if (!file) {
+            return res.status(400).json({ error: "تعذر تحميل صورة المعرض من الرابط المحفوظ — ولّدها من جديد من تاب Showcase" });
+          }
+          const msg = await sendMessageWithFiles(
+            channelId,
+            { content: (config.panel.message || "").trim() || undefined },
+            [file],
+          );
+          await auditGuildAction(req, guildId, "Color panel sent (image only)", { channelId, messageId: msg?.id, image });
+          return res.json({ success: true, messageId: msg?.id, imageUrl: image, mode: "image" });
+        }
 
         const payload = buildPanelPayload(config, image);
         const msg = await sendMessage(channelId, payload);
