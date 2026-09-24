@@ -222,6 +222,9 @@ action_taken: ${data.actionLabel}`;
 //  AI: توليد سجل الحماية (بدون إيموجيات — بلغة السيرفر)
 // ══════════════════════════════════════════════════════════════
 async function generateSecurityLog(data) {
+    const memberLine = data.userMention
+        ? `- Always include the member mention "${data.userMention}" exactly as-is.`
+        : `- The executor could not be identified: say so naturally (e.g. "لم يتم التعرف على المنفذ" / "the executor could not be identified"). NEVER write the word "unknown" or a fake mention.`;
     const system = `You are the security log writer of the Discord server "${data.guildName}".
 Write a security log entry that will be posted in the private security-log channel.
 
@@ -229,11 +232,11 @@ Hard rules:
 - ${langDirective(data.lang)} — no other language at all.
 - ABSOLUTELY NO emojis. Plain text only.
 - 2 to 5 short lines, factual and professional, no bullet symbols.
-- Always include the member mention "${data.userMention}" exactly as-is.
+${memberLine}
 - Cover: what happened (the event), why, the action taken, and — when told — that deleted items were automatically restored (or that the restore failed).`;
 
     const user = `event: ${data.event}
-member: ${data.userMention}
+member: ${data.userMention || (data.isAr ? 'غير معروف' : 'not identified')}
 reason: ${data.reason}
 action_taken: ${data.actionLabel}
 ${data.details ? `details: ${data.details}` : ''}
@@ -247,9 +250,9 @@ ${data.content ? `offending_message: "${String(data.content).slice(0, 200)}"` : 
     if (text) return text;
 
     if (data.isAr) {
-        return `سجل حماية — ${data.userMention}\nالحدث: ${data.event}\nالسبب: ${data.reason}\nالإجراء: ${data.actionLabel}${data.details ? `\nتفاصيل: ${data.details}` : ''}`;
+        return `سجل حماية\nالحدث: ${data.event}\nالعضو: ${data.userMention || 'لم يتم التعرف على المنفذ'}\nالسبب: ${data.reason}\nالإجراء: ${data.actionLabel}${data.details ? `\nتفاصيل: ${data.details}` : ''}`;
     }
-    return `Security log — ${data.userMention}\nEvent: ${data.event}\nReason: ${data.reason}\nAction: ${data.actionLabel}${data.details ? `\nDetails: ${data.details}` : ''}`;
+    return `Security log\nEvent: ${data.event}\nMember: ${data.userMention || 'executor not identified'}\nReason: ${data.reason}\nAction: ${data.actionLabel}${data.details ? `\nDetails: ${data.details}` : ''}`;
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -280,13 +283,11 @@ async function sendSecurityLog(guild, protectionCfg, payload) {
             ...payload,
             guildName: guild.name,
             isAr,
-            userMention: payload.userMention || (payload.userId ? `<@${payload.userId}>` : 'unknown'),
+            // No attributable executor — never render a fake "unknown" mention.
+            userMention: payload.userMention || (payload.userId ? `<@${payload.userId}>` : null),
         });
-        const { ContainerBuilder, TextDisplayBuilder, MessageFlags } = require('discord.js');
-        const container = new ContainerBuilder()
-            .setAccentColor(payload.accent ?? 0xdc2626)
-            .addTextDisplayComponents(new TextDisplayBuilder().setContent(text));
-        await ch.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
+        // Plain chat text — the user explicitly does NOT want embeds / Components V2 here.
+        await ch.send({ content: text });
     } catch (e) {
         console.warn('[Security] log send failed:', e.message);
     }
@@ -403,23 +404,45 @@ async function restoreChannelsBatch(guild, bucket) {
     const restored = [];
     const failed = [];
 
-    for (const d of ordered) {
-        try {
-            const opts = {
-                name: d.name || 'restored-channel',
-                type: d.type,
-                topic: d.topic || undefined,
-                nsfw: !!d.nsfw,
-                rateLimitPerUser: d.rateLimitPerUser || 0,
-                reason: 'Auto Restore (AI)',
-            };
-            const mappedParent = d.parentId ? parentMap.get(d.parentId) : undefined;
-            // Only attach a parent if it already exists (recreated in this batch
-            // or still present in the guild).
-            if (mappedParent) opts.parent = mappedParent;
-            else if (d.parentId && guild.channels.cache.has(d.parentId)) opts.parent = d.parentId;
+    const clampSlowmode = (v) => Math.max(0, Math.min(Number(v) || 0, 21600));
 
-            const created = await guild.channels.create(opts);
+    for (const d of ordered) {
+        // 1) Parent resolution: recreated earlier in this batch, or still alive.
+        let parent = undefined;
+        if (d.parentId) {
+            const mapped = parentMap.get(d.parentId);
+            if (mapped) parent = mapped;
+            else if (guild.channels.cache.has(d.parentId)) parent = d.parentId;
+        }
+
+        // 2) Full option set — categories must NOT receive topic/nsfw/slowmode
+        //    (Discord 400s on those), other types get sanitized values.
+        const isCategory = d.type === 4;
+        const full = {
+            name: d.name || 'restored-channel',
+            type: d.type,
+            reason: 'Auto Restore (AI)',
+        };
+        if (!isCategory) {
+            if (d.topic) full.topic = String(d.topic).slice(0, 1024);
+            full.nsfw = !!d.nsfw;
+            full.rateLimitPerUser = clampSlowmode(d.rateLimitPerUser);
+        }
+        if (parent) full.parent = parent;
+
+        // 3) Minimal fallback — name+type(+parent) only; guarantees the channel
+        //    comes back even when a rich option is rejected.
+        const minimal = { name: full.name, type: d.type, reason: 'Auto Restore (AI)' };
+        if (parent) minimal.parent = parent;
+
+        let created = null;
+        try {
+            try {
+                created = await guild.channels.create(full);
+            } catch (fullErr) {
+                console.warn(`[Security] rich create failed for "${d.name}" (${fullErr.message}) — retrying minimal`);
+                created = await guild.channels.create(minimal);
+            }
             if (d.parentId) parentMap.set(d.parentId, created.id);
 
             if (Array.isArray(d.overwrites) && d.overwrites.length) {
@@ -439,8 +462,10 @@ async function restoreChannelsBatch(guild, bucket) {
             restored.push(d.name);
         } catch (e) {
             console.warn(`[Security] restore channel "${d.name}" failed:`, e.message);
-            failed.push(d.name);
+            failed.push(`${d.name} (${e.message?.slice(0, 80) || 'error'})`);
         }
+        // Small spacing keeps big nukes away from REST bursts.
+        await new Promise(r => setTimeout(r, 200));
     }
 
     if (restored.length || failed.length) {
@@ -455,8 +480,8 @@ async function restoreChannelsBatch(guild, bucket) {
                 : `${items.length} item(s) deleted from the server structure`,
             actionLabel: isAr ? 'استرجاع تلقائي' : 'automatic restore',
             details: isAr
-                ? `تم استرجاع: ${restored.join('، ') || '—'}${failed.length ? ` | فشل استرجاع: ${failed.join('، ')}` : ''}`
-                : `Restored: ${restored.join(', ') || '—'}${failed.length ? ` | Failed: ${failed.join(', ')}` : ''}`,
+                ? `تم استرجاع: ${restored.join('، ') || '—'}${failed.length ? ` | تعذر استرجاع: ${failed.join('، ')}` : ''}`
+                : `Restored: ${restored.join(', ') || '—'}${failed.length ? ` | Could not restore: ${failed.join(', ')}` : ''}`,
         });
     }
 }
@@ -750,7 +775,12 @@ async function handleAuditLogViolation(guild, protectionKey, deletedInfo = null)
         const entry = logs.entries
             .filter(e => e.action === ACTION_TYPES[protectionKey] && Date.now() - e.createdTimestamp < 60000)
             .sort((a, b) => b.createdTimestamp - a.createdTimestamp)[0] || null;
+        // entry.executor can be null even when executorId is present — resolve
+        // the user explicitly so the log never ends up with "unknown".
         executor = entry?.executor || null;
+        if (!executor && entry?.executorId) {
+            executor = await guild.client.users.fetch(entry.executorId).catch(() => null);
+        }
     } catch (e) {
         auditFailed = true;
         console.warn(`[Security] Audit fetch failed (${protectionKey}):`, e.message);
