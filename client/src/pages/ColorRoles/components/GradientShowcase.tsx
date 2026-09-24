@@ -1,5 +1,5 @@
 // Gradient Showcase — the animated canvas + its full control panel.
-// Canvas top (poster proportions — capped width, centered), controls below:
+// Canvas top (wide banner proportions — fills width up to the cap), controls below:
 // speed, play/pause, backgrounds (upload / URL / solid / gradient), overlay
 // tone+strength, blur, contrast frames toggle, Auto-fix, light/dark quick
 // preview, PNG + GIF + WebM export, "use PNG/GIF as panel image".
@@ -179,8 +179,8 @@ export function GradientShowcase({
     try {
       const { GIFEncoder, quantize, applyPalette } = await import("gifenc");
       const st: ShowcaseState = { ...stateRef.current, showFrames: false };
-      // Render at a fixed width (portrait-friendly, keeps the GIF small).
-      const w = Math.min(SHOWCASE_MAX_WIDTH, 560);
+      // Render at a fixed width (banner-friendly, keeps the GIF small).
+      const w = Math.min(SHOWCASE_MAX_WIDTH, 820);
       const scratch = document.createElement("canvas");
       scratch.width = w;
       scratch.height = 10;

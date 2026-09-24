@@ -108,21 +108,21 @@ export function levelEmoji(level: ContrastLevel): string {
 /* ── layout ───────────────────────────────────────────────────────────── */
 
 const PAD_X = 40;
-const PAD_Y = 56;
-/** The canvas is a poster, not an ultra-wide banner: cap its CSS width and
- *  center it so 10 items render with balanced proportions. */
-export const SHOWCASE_MAX_WIDTH = 720;
+const PAD_Y = 34;
+/** Banner proportions: wide and short (~2:1 on desktop) — the canvas fills
+ *  its container up to this cap so 10 items read like a colors banner. */
+export const SHOWCASE_MAX_WIDTH = 1000;
 
 export function computeLayout(
   ctx: CanvasRenderingContext2D,
   gradients: GradientDef[],
   cssWidth: number,
 ): ShowcaseLayout {
-  const cols = cssWidth >= 640 ? 2 : 1;
+  const cols = cssWidth >= 560 ? 2 : 1;
   const colGap = 32;
   const colW = (cssWidth - PAD_X * 2 - (cols === 2 ? colGap : 0)) / cols;
-  const fontPx = Math.max(26, Math.min(54, Math.floor(colW / 8.5)));
-  const rowH = Math.round(fontPx * 2.55);
+  const fontPx = Math.max(24, Math.min(46, Math.floor(colW / 9.5)));
+  const rowH = Math.round(fontPx * 1.9);
   const rows = Math.max(1, Math.ceil(gradients.length / cols));
   const items: LayoutItem[] = gradients.slice(0, 25).map((g, i) => {
     const col = i % cols;
