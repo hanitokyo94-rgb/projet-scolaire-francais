@@ -631,31 +631,51 @@ html[data-font-scale="large"] { font-size: 112.5%; }
    Neutral (never blue) highlight colors are injected inline via --epr-*
    variables on the picker root. These rules add the iOS feel: smooth
    category-switch scrolling, springy category-button presses, and a soft
-   section fade when jumping between categories. */
-.emoji-picker-ios-host .emoji-picker-react .emoji-scroll-wrapper {
+   section fade when jumping between categories.
+   ⚠️ The library root class is `.EmojiPickerReact` (NOT .emoji-picker-react)
+   and the scroll body is `.epr-body` — matching those is what makes these
+   rules actually apply. */
+.emoji-picker-ios-host .EmojiPickerReact .epr-body {
   scroll-behavior: smooth;
 }
-.emoji-picker-ios-host .emoji-picker-react [role="tab"] {
+.emoji-picker-ios-host .EmojiPickerReact [role="tab"] {
   transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.emoji-picker-ios-host .emoji-picker-react [role="tab"]:active {
+.emoji-picker-ios-host .EmojiPickerReact [role="tab"]:active {
   transform: scale(0.86);
 }
-.emoji-picker-ios-host .emoji-picker-react [role="tab"].epr-active {
+.emoji-picker-ios-host .EmojiPickerReact [role="tab"].epr-active {
   opacity: 1;
   transform: scale(1.06);
 }
-.emoji-picker-ios-host .emoji-picker-react .emoji-scroll-wrapper > section {
+.emoji-picker-ios-host .EmojiPickerReact .epr-body > section {
   animation: epr-section-in 0.22s ease both;
 }
 @keyframes epr-section-in {
   from { opacity: 0.35; }
   to { opacity: 1; }
 }
+
+/* Server emojis category — empty state. When the guild has no custom
+   emojis the payload carries an invisible placeholder emoji so the tab
+   stays visible; hide that placeholder and show a localized message
+   (injected via --epr-server-empty-msg on the host) instead. */
+.emoji-picker-ios-host [data-unified="dz-empty-slot"] {
+  display: none !important;
+}
+.emoji-picker-ios-host .epr-emoji-category[data-name="custom:server"]::after {
+  content: var(--epr-server-empty-msg, "");
+  display: block;
+  padding: 6px 14px 18px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.6;
+  opacity: 0.55;
+}
 @media (prefers-reduced-motion: reduce) {
-  .emoji-picker-ios-host .emoji-picker-react .emoji-scroll-wrapper { scroll-behavior: auto; }
-  .emoji-picker-ios-host .emoji-picker-react [role="tab"],
-  .emoji-picker-ios-host .emoji-picker-react .emoji-scroll-wrapper > section {
+  .emoji-picker-ios-host .EmojiPickerReact .epr-body { scroll-behavior: auto; }
+  .emoji-picker-ios-host .EmojiPickerReact [role="tab"],
+  .emoji-picker-ios-host .EmojiPickerReact .epr-body > section {
     transition: none;
     animation: none;
   }

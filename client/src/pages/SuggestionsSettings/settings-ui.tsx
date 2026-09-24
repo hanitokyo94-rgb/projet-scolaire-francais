@@ -298,8 +298,11 @@ export function EmojiChips({
   const { lang } = useTranslation();
   const isAr = lang === "ar";
   const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
   const addBtnRef = useRef<HTMLButtonElement>(null);
+  // When the click-catcher behind the palette closes it on pointerdown, the
+  // subsequent `click` would land on the (now uncovered) Add button and
+  // instantly reopen the picker. Remember the close and swallow that click.
+  const reopenGuardUntil = useRef(0);
   // Clamped viewport position for the floating palette — the old
   // `absolute top-11` anchor rendered the 430px picker off-screen whenever
   // the Add button sat near the bottom/side of the window.
@@ -324,17 +327,14 @@ export function EmojiChips({
     };
   }, [open, isAr]);
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [open]);
+  // NOTE: no document-level mousedown/pointerdown closer here. The palette
+  // is portaled to <body>, so it is never "inside" this component's DOM —
+  // such a listener closed the picker on EVERY click, including category
+  // taps and emoji picks inside it. Outside clicks are handled by the
+  // click-catcher rendered behind the portaled palette.
 
   return (
-    <div ref={wrapRef} className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {emojis.map((e, i) => (
         <span
           key={`${e}-${i}`}
@@ -360,7 +360,10 @@ export function EmojiChips({
         ref={addBtnRef}
         type="button"
         disabled={disabled}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (Date.now() < reopenGuardUntil.current) return;
+          setOpen((v) => !v);
+        }}
         className="h-9 px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold transition-colors disabled:opacity-40"
         style={{ border: `1.5px dashed ${colors.border}`, color: colors.sub }}
       >
@@ -370,8 +373,17 @@ export function EmojiChips({
       {open &&
         createPortal(
           <>
-            {/* Click-catcher behind the palette — closes on any outside tap. */}
-            <div className="fixed inset-0 z-[60]" onPointerDown={() => setOpen(false)} aria-hidden="true" />
+            {/* Click-catcher behind the palette — closes on any outside tap.
+                Clicks inside the portaled palette never reach it, so picking
+                emojis or switching categories keeps the palette open. */}
+            <div
+              className="fixed inset-0 z-[60]"
+              onPointerDown={() => {
+                reopenGuardUntil.current = Date.now() + 400;
+                setOpen(false);
+              }}
+              aria-hidden="true"
+            />
             <div
               className="fixed z-[61] shadow-2xl [&>div]:!w-full [&>div]:!max-w-none"
               style={{

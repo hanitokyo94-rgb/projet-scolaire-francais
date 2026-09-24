@@ -21,6 +21,13 @@ export type EmojiSourceTab = "standard" | "server";
 
 const SERVER_GROUP = "server";
 
+/** 1×1 transparent gif — keeps the Server tab visible when the guild has no
+ *  custom emojis yet (the library hides empty categories). The placeholder
+ *  is hidden via CSS and replaced by an empty-state message. */
+const EMPTY_PLACEHOLDER_IMG =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const EMPTY_PLACEHOLDER_ID = "dz-empty-slot";
+
 interface InnerPickerProps {
   onSelect: (emoji: string) => void;
   guildId?: string;
@@ -67,11 +74,12 @@ export function EmojiPickerContent({
     };
   }, [guildId, emojisLoaded]);
 
-  // Single category bar: Server emojis first (only when the guild actually
-  // has some), then the standard categories. No more two-tab source split.
+  // Single category bar: Server emojis ALWAYS first (even when the guild
+  // has none — an empty-state message shows instead), then the standard
+  // categories. No more two-tab source split.
   const categories = useMemo(() => {
     const list: Array<Categories | { category: Categories; name: string; group: string }> = [];
-    if (guildId && customEmojis.length > 0) {
+    if (guildId) {
       list.push({
         category: Categories.CUSTOM,
         name: effIsAr ? "السيرفر" : "Server",
@@ -89,21 +97,36 @@ export function EmojiPickerContent({
       Categories.FLAGS,
     );
     return list;
-  }, [guildId, customEmojis, effIsAr]);
+  }, [guildId, effIsAr]);
 
-  const customEmojisPayload = useMemo(
-    () =>
-      customEmojis.map((e) => ({
-        names: [e.name],
-        imgUrl: `https://cdn.discordapp.com/emojis/${e.id}.${e.animated ? "gif" : "png"}?size=64&quality=lossless`,
-        id: e.id,
+  const customEmojisPayload = useMemo(() => {
+    const mapped = customEmojis.map((e) => ({
+      names: [e.name],
+      imgUrl: `https://cdn.discordapp.com/emojis/${e.id}.${e.animated ? "gif" : "png"}?size=64&quality=lossless`,
+      id: e.id,
+      group: SERVER_GROUP,
+    }));
+    // Keep the Server section alive when the guild has no emojis — the
+    // library hides empty categories, so feed it an invisible placeholder.
+    if (guildId && mapped.length === 0) {
+      mapped.push({
+        names: ["\u200B"],
+        imgUrl: EMPTY_PLACEHOLDER_IMG,
+        id: EMPTY_PLACEHOLDER_ID,
         group: SERVER_GROUP,
-      })),
-    [customEmojis],
-  );
+      });
+    }
+    return mapped;
+  }, [customEmojis, guildId]);
 
-  // iOS-flavoured, neutral (never blue) interaction colors.
+  // iOS-flavoured, neutral (never blue) interaction colors. The library
+  // paints its OWN bg + border on its root (.EmojiPickerReact) — force them
+  // transparent so the wrapper below is the single frame (no box-in-box).
   const iosVars = {
+    "--epr-bg-color": "transparent",
+    "--epr-picker-border-color": "transparent",
+    "--epr-search-border-color": "transparent",
+    "--epr-search-border-color-active": "transparent",
     "--epr-category-icon-active-color": isDark ? "#dbdee1" : "#3f3f46",
     "--epr-category-icon-inactive-color": isDark ? "#6b7280" : "#a1a1aa",
     "--epr-highlight-color": isDark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.08)",
@@ -123,10 +146,19 @@ export function EmojiPickerContent({
       style={{
         background: isDark ? "#1e1f22" : "#ffffff",
         borderColor: isDark ? "rgba(255,255,255,0.08)" : "#e4e4e7",
-      }}
+        ...(guildId && customEmojis.length === 0
+          ? {
+              "--epr-server-empty-msg": `"${
+                effIsAr
+                  ? "ماكو ايموجيات مخصصة بهذا السيرفر"
+                  : "No custom emojis in this server"
+              }"`,
+            }
+          : {}),
+      } as React.CSSProperties}
       dir={effIsAr ? "rtl" : "ltr"}
     >
-      <div className="emoji-picker-react-host [&_.emoji-picker-react]:!bg-transparent [&_.emoji-picker-react]:!border-0 [&_.emoji-picker-react_.emoji-scroll-wrapper::-webkit-scrollbar]:!w-1.5">
+      <div className="emoji-picker-react-host [&_.EmojiPickerReact]:!bg-transparent [&_.EmojiPickerReact]:!border-0 [&_.EmojiPickerReact_.epr-body::-webkit-scrollbar]:!w-1.5">
         <EmojiPicker
           onEmojiClick={(emojiData) => onSelect(emojiData.emoji)}
           theme={isDark ? Theme.DARK : Theme.LIGHT}

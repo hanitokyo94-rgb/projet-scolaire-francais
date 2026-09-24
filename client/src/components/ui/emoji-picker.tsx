@@ -72,6 +72,10 @@ export function EmojiPicker({
   const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  // The full-screen click-catcher closes the picker on pointerdown; without
+  // this guard the following `click` lands on the just-uncovered trigger and
+  // instantly reopens the picker (it could never be closed via its button).
+  const reopenGuardUntil = useRef(0);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -135,7 +139,10 @@ export function EmojiPicker({
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (Date.now() < reopenGuardUntil.current) return;
+          setOpen(!open);
+        }}
         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white font-medium text-xs border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] transition-all cursor-pointer overflow-hidden ${triggerClassName}`}
       >
         {" "}
@@ -155,10 +162,15 @@ export function EmojiPicker({
         createPortal(
           <>
             {/* Click-catcher behind the picker — closes it on any outside tap,
-                including scrolls/interactions far from the trigger. */}
+                including scrolls/interactions far from the trigger. Clicks
+                inside the picker never reach it (picker sits above it), so
+                category taps and emoji picks keep the picker open. */}
             <div
               className="fixed inset-0 z-[60]"
-              onPointerDown={() => setOpen(false)}
+              onPointerDown={() => {
+                reopenGuardUntil.current = Date.now() + 400;
+                setOpen(false);
+              }}
               aria-hidden="true"
             />
             {picker}
