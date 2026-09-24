@@ -14,7 +14,16 @@ export function registerWelcomeRoutes(app: Express): void {
   app.get("/api/welcome/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
-      const cfg = await repos.welcomeRepo.getByGuildId(guildId);
+      const cfg = await repos.welcomeRepo.getByGuildId(guildId) as Record<string, unknown> | null;
+      // PgWelcomeRepo.save stores the settings payload in the `config` column
+      // and getByGuildId returns the raw row ({guildId, enabled, ..., config}).
+      // The dashboard expects the SETTINGS object itself — unwrap the envelope
+      // (same contract as the bot: current.config || current), otherwise the
+      // page falls back to defaults on every refresh even after a good save.
+      const inner = cfg?.config;
+      if (inner && typeof inner === "object" && Object.keys(inner as object).length > 0) {
+        return res.json(inner);
+      }
       res.json(cfg ?? null);
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });

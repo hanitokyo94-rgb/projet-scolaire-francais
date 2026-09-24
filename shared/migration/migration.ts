@@ -48,6 +48,7 @@ const CONFIGS: Record<string, MigrationConfig> = {
   usage:                  { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Usage" },
   transactions:           { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Transactions" },
   welcome:                { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Welcome" },
+  temp_voice_config:      { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "TempVoiceConfig" },
   protection:             { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Protection" },
   users:                  { stage: MigrationStage.CLOUD_ONLY,  shadowWrite: false, label: "Users" },
 };

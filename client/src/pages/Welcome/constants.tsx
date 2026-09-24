@@ -45,21 +45,30 @@ export const DEF: WS = {
 // subsections don't carry their own — preserving the old load behavior.
 export function normalizeWS(raw: Partial<WS> | null | undefined): WS {
   if (!raw) return JSON.parse(JSON.stringify(DEF));
-  const legacyChannel = raw.channelId || "";
+  // The server may return the storage envelope (PgWelcomeRepo row:
+  // {guildId, enabled, ..., config: <settings>}) — unwrap it so saved
+  // settings survive refreshes instead of falling back to defaults.
+  const envelope = raw as Record<string, unknown>;
+  const inner = envelope.config;
+  const src =
+    inner && typeof inner === "object" && Object.keys(inner as object).length > 0
+      ? (inner as Partial<WS>)
+      : raw;
+  const legacyChannel = (src as Partial<WS>).channelId || (raw as Record<string, unknown>).channelId || "";
   return {
     ...DEF,
-    ...raw,
-    welcomeMsg: { ...DEF.welcomeMsg, channelId: raw.welcomeMsg?.channelId || legacyChannel, ...(raw.welcomeMsg || {}) },
-    goodbyeMsg: { ...DEF.goodbyeMsg, channelId: raw.goodbyeMsg?.channelId || legacyChannel, ...(raw.goodbyeMsg || {}) },
+    ...src,
+    welcomeMsg: { ...DEF.welcomeMsg, channelId: src.welcomeMsg?.channelId || legacyChannel, ...(src.welcomeMsg || {}) },
+    goodbyeMsg: { ...DEF.goodbyeMsg, channelId: src.goodbyeMsg?.channelId || legacyChannel, ...(src.goodbyeMsg || {}) },
     boostMsg: {
       ...DEF.boostMsg,
-      ...(raw.boostMsg || {}),
+      ...(src.boostMsg || {}),
       // Stored payloads may carry `reactions: null` (legacy saves) — a spread
       // alone would drop the default array and crash `.map/.filter/.length`.
-      reactions: Array.isArray(raw.boostMsg?.reactions) ? raw.boostMsg.reactions : DEF.boostMsg.reactions,
+      reactions: Array.isArray(src.boostMsg?.reactions) ? src.boostMsg.reactions : DEF.boostMsg.reactions,
     },
-    greet: { ...DEF.greet, ...(raw.greet || {}) },
-    image: { ...DEF.image, ...(raw.image || {}) },
+    greet: { ...DEF.greet, ...(src.greet || {}) },
+    image: { ...DEF.image, ...(src.image || {}) },
   };
 }
 

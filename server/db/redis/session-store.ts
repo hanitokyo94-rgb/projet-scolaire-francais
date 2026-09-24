@@ -97,8 +97,13 @@ export async function getSession(token: string): Promise<SessionRecord | undefin
   // Auth is on the hot path for every dashboard request. Under Postgres
   // connection contention (small max_connections shared across processes /
   // deployments) single-shot lookups intermittently fail and would log users
-  // out. Retry once after a short delay before falling back to memory.
-  for (let attempt = 0; attempt < 2; attempt++) {
+  // out — and a 401 mid-edit interrupts dashboard SAVES. Retry three times
+  // with short backoff before falling back to memory.
+  const backoffMs = [0, 200, 500];
+  for (let attempt = 0; attempt < backoffMs.length; attempt++) {
+    if (backoffMs[attempt] > 0) {
+      await new Promise((resolve) => setTimeout(resolve, backoffMs[attempt]));
+    }
     try {
       const db = getDb();
 
@@ -140,10 +145,6 @@ export async function getSession(token: string): Promise<SessionRecord | undefin
     } catch (err: any) {
       dbOk = false;
       log.warn({ err: err?.message, attempt }, "session_store_postgres_failover_memory");
-      if (attempt === 0) {
-        await new Promise((resolve) => setTimeout(resolve, 200));
-        continue;
-      }
     }
   }
   return fallbackGet(token);
