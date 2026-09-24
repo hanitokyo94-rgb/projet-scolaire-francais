@@ -21,6 +21,8 @@ interface RuleListProps<T extends RuleBase> {
   channelName: (id: string) => string;
   renderBadge: (rule: T) => ReactNode;
   renderTitle: (rule: T) => ReactNode;
+  /** Optional second scope row — e.g. who the rule responds to (roles). */
+  renderTargets?: (rule: T) => ReactNode;
   onToggleRule: (id: string, v: boolean) => void;
   onEdit: (rule: T) => void;
   onDelete: (id: string) => void;
@@ -31,7 +33,7 @@ interface RuleListProps<T extends RuleBase> {
 
 export function RuleList<T extends RuleBase>({
   systemTitle, systemDescription, enabled, onToggleSystem,
-  rulesTitle, rules, channelName, renderBadge, renderTitle,
+  rulesTitle, rules, channelName, renderBadge, renderTitle, renderTargets,
   onToggleRule, onEdit, onDelete, onNew, readOnly,
 }: RuleListProps<T>) {
   const { _ } = useTranslation();
@@ -93,6 +95,7 @@ export function RuleList<T extends RuleBase>({
                       {rule.channels.length === 0 ? _("جميع القنوات", "All channels") : rule.channels.map(channelName).join(", ")}
                     </span>
                   </div>
+                  {renderTargets && <div>{renderTargets(rule)}</div>}
                 </div>
                 {!readOnly && (
                   <div className="flex justify-end gap-2 pt-2 border-t border-white/5">

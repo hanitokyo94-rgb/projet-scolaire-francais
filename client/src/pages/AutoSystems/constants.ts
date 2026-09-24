@@ -15,6 +15,8 @@ export interface LineRule {
   triggerType: "all" | "keyword" | "counter";
   keywords: string[];
   counterLimit: number;
+  /** Respond ONLY to members with these roles — empty = everyone. */
+  targetRoles: string[];
   ignoredRoles: string[];
   ignoredMembers: string[];
 }
@@ -46,6 +48,8 @@ export interface ReplyRule {
   componentsV2?: ComponentsV2Message;
   keywords: string[];
   deleteTrigger: boolean;
+  /** Respond ONLY to members with these roles — empty = everyone. */
+  targetRoles: string[];
   ignoredRoles: string[];
   ignoredMembers: string[];
 }
@@ -75,7 +79,7 @@ export function newLineRule(): LineRule {
     enabled: true, channels: [], type: "text",
     content: "", imageUrl: "", embedTitle: "", embedDescription: "", embedColor: "#5865F2",
     isComponentsV2: true, triggerType: "all", keywords: [], counterLimit: 20,
-    ignoredRoles: [], ignoredMembers: [],
+    targetRoles: [], ignoredRoles: [], ignoredMembers: [],
   };
 }
 
@@ -92,7 +96,7 @@ export function newReplyRule(): ReplyRule {
     id: `rpl_${Math.floor(performance.now())}_${Math.round(performance.now() % 1000)}`,
     enabled: true, channels: [], matchType: "contains", replyType: "channel", type: "text",
     content: "", imageUrl: "", embedTitle: "", embedDescription: "", embedColor: "#5865F2",
-    isComponentsV2: true, keywords: [], deleteTrigger: false, ignoredRoles: [], ignoredMembers: [],
+    isComponentsV2: true, keywords: [], deleteTrigger: false, targetRoles: [], ignoredRoles: [], ignoredMembers: [],
   };
 }
 
@@ -102,11 +106,11 @@ export function normalizeAutoSystemsConfig(raw: Partial<AutoSystemsConfig> | nul
   const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
   return {
     autoLineEnabled: Boolean(raw?.autoLineEnabled),
-    autoLineRules: arr<LineRule>(raw?.autoLineRules).map((r) => ({ ...newLineRule(), ...r, ignoredRoles: arr<string>(r.ignoredRoles), ignoredMembers: arr<string>(r.ignoredMembers), keywords: arr<string>(r.keywords), channels: arr<string>(r.channels) })),
+    autoLineRules: arr<LineRule>(raw?.autoLineRules).map((r) => ({ ...newLineRule(), ...r, targetRoles: arr<string>(r.targetRoles), ignoredRoles: arr<string>(r.ignoredRoles), ignoredMembers: arr<string>(r.ignoredMembers), keywords: arr<string>(r.keywords), channels: arr<string>(r.channels) })),
     autoReactionEnabled: Boolean(raw?.autoReactionEnabled),
     autoReactionRules: arr<ReactionRule>(raw?.autoReactionRules).map((r) => ({ ...newReactionRule(), ...r, ignoredRoles: arr<string>(r.ignoredRoles), ignoredMembers: arr<string>(r.ignoredMembers), keywords: arr<string>(r.keywords), channels: arr<string>(r.channels), emojis: arr<string>(r.emojis) })),
     autoReplyEnabled: Boolean(raw?.autoReplyEnabled),
-    autoReplyRules: arr<ReplyRule>(raw?.autoReplyRules).map((r) => ({ ...newReplyRule(), ...r, ignoredRoles: arr<string>(r.ignoredRoles), ignoredMembers: arr<string>(r.ignoredMembers), keywords: arr<string>(r.keywords), channels: arr<string>(r.channels) })),
+    autoReplyRules: arr<ReplyRule>(raw?.autoReplyRules).map((r) => ({ ...newReplyRule(), ...r, targetRoles: arr<string>(r.targetRoles), ignoredRoles: arr<string>(r.ignoredRoles), ignoredMembers: arr<string>(r.ignoredMembers), keywords: arr<string>(r.keywords), channels: arr<string>(r.channels) })),
   };
 }
 

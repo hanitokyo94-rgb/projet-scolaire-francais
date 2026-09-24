@@ -268,6 +268,17 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
               {config.showImage && (!children || !config.hideImageWhenChildren) && (
                 <EmbedImage imageUrl={imageUrl} onChange={updateImage} isAr={isAr} />
               )}
+              {/* Bot-owned banner (e.g. the color panel canvas image) — the
+                  sender appends it as a media gallery at the END of the
+                  container, so preview it in the same spot: display only. */}
+              {config.showImage && children && config.hideImageWhenChildren && config.previewImage && (
+                <img
+                  src={config.previewImage}
+                  alt=""
+                  className="w-full rounded-lg object-contain max-h-72"
+                  onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
+                />
+              )}
               {config.showFooter && (
                 <div className="space-y-1.5 border-t border-border pt-3.5 mt-2 flex flex-col gap-2">
                   <div className="flex items-center gap-2 group/footer">

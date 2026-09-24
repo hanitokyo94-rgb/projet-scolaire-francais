@@ -65,6 +65,13 @@ export interface EmbedEditorConfig {
      *  hide the manual Media Gallery upload — the bot owns the image role in
      *  that flow. Used by the Welcome message editor only. */
     hideImageWhenChildren?: boolean;
+    /** Bot-owned image (e.g. the color panel canvas banner) displayed INSIDE
+     *  the container preview exactly where the sender appends it — display
+     *  only, no upload/remove controls. Requires hideImageWhenChildren. */
+    previewImage?: string;
+    /** Lock the image in image_only mode: hide the Change/Remove overlay —
+     *  the image is owned elsewhere (e.g. generated in the Showcase tab). */
+    lockImage?: boolean;
     showFooter?: boolean;
     showFields?: boolean;
     showTimestampToggle?: boolean;
@@ -77,6 +84,7 @@ export interface EmbedEditorConfig {
         footer: string;
         fieldName: string;
         fieldValue: string;
+        image: string;
     }>;
 }
 

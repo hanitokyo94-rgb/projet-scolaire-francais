@@ -2,11 +2,12 @@
 // Canvas top (wide banner proportions — fills width up to the cap), controls below:
 // speed, play/pause, backgrounds (upload / URL / solid / gradient), overlay
 // tone+strength, blur, contrast frames toggle, Auto-fix, light/dark quick
-// preview, PNG + GIF + WebM export, "use PNG/GIF as panel image".
-import { useCallback, useEffect, useRef, useState } from "react";
+// preview. No download/export buttons — any tweak arms a "save changes"
+// bar that regenerates the panel image (PNG still or animated GIF).
+import { useEffect, useRef, useState } from "react";
 import {
-  AlertTriangle, Download, Film, ImagePlus, Link2, Loader2, Pause, Play,
-  Sparkles, Square, Trash2, Wand2, X,
+  AlertTriangle, Film, ImagePlus, Link2, Loader2, Pause, Play,
+  Sparkles, Trash2, Wand2, X,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -28,9 +29,9 @@ export interface GradientShowcaseProps {
   isDark: boolean;
   isAr: boolean;
   readOnly?: boolean;
-  /** Called with the exported image (PNG data URL or GIF blob) —
-   *  "استخدامها كصورة اللوحة". */
-  onUseAsPanelImage?: (data: string | Blob, filename: string) => void;
+  /** Called with the exported image (PNG data URL or GIF blob) to attach it
+   *  as the panel image — resolves to true when it succeeded. */
+  onUseAsPanelImage?: (data: string | Blob, filename: string) => Promise<boolean> | void;
 }
 
 type Tone = "dark" | "light";
@@ -48,9 +49,6 @@ export function GradientShowcase({
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<ShowcaseEngine | null>(null);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const recordTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const recChunks = useRef<Blob[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [speed, setSpeed] = useState(60);
@@ -65,13 +63,22 @@ export function GradientShowcase({
   // Contrast pills ("2.5:1") stay OFF unless explicitly requested — they
   // clutter the banner under every gradient name.
   const [showFrames, setShowFrames] = useState(false);
-  const [recording, setRecording] = useState(false);
   const [makingGif, setMakingGif] = useState(false);
   const [contrast, setContrast] = useState<Map<number, ContrastInfo>>(new Map());
   // Background image load feedback: idle | loading | ok | fail
   const [bgLoad, setBgLoad] = useState<"idle" | "loading" | "ok" | "fail">("idle");
   const [bgLoadedOk, setBgLoadedOk] = useState(false);
   const { toast } = useToast();
+
+  /* snapshot of every visual knob that shapes the exported banner */
+  const buildSnapshot = () =>
+    JSON.stringify({ gradients, speed, bgType, bgColor, bgColor2, bgImageUrl, overlay, tone, blur, showFrames });
+  const savedRef = useRef<string | null>(null);
+  if (savedRef.current === null) savedRef.current = buildSnapshot();
+  const dirty = Boolean(onUseAsPanelImage) && !readOnly && buildSnapshot() !== savedRef.current;
+  const markSaved = () => {
+    savedRef.current = buildSnapshot();
+  };
 
   const stateRef = useRef<ShowcaseState>({
     gradients,
@@ -178,36 +185,15 @@ export function GradientShowcase({
     if (bgType === "white" || bgType === "dark") setBgType("color");
   };
 
-  /* exports */
-  const exportPng = () => {
+  /* save handlers — the ONLY ways the panel image is regenerated now.
+     The download/export buttons are gone: nothing is written to disk and
+     nothing is attached unless the owner presses "save changes". */
+  const savePng = async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     try {
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "gradient-showcase.png";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-      }, "image/png");
-    } catch {
-      toast({
-        variant: "destructive",
-        title: isAr ? "تعذر التصدير — الخلفية من رابط خارجي" : "Export failed — external background",
-        description: isAr
-          ? "الصورة من رابط خارجي يمنع المتصفح قراءة بكسلاتها. ارفع الصورة من جهازك (زر رفع صورة) ثم صدّر."
-          : "The background is from an external URL the browser can't read pixels from. Upload the image from your device instead, then export.",
-      });
-    }
-  };
-
-  const exportPngDataUrl = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    try {
-      onUseAsPanelImage?.(canvas.toDataURL("image/png"), "color-showcase.png");
+      const ok = await onUseAsPanelImage?.(canvas.toDataURL("image/png"), "color-showcase.png");
+      if (ok !== false) markSaved();
     } catch {
       toast({
         variant: "destructive",
@@ -219,10 +205,10 @@ export function GradientShowcase({
     }
   };
 
-  /** Render one full seamless loop off-screen and encode it as an animated
-   *  GIF (pure client-side, gifenc). One loop = the common gradient period,
-   *  so the first and last frames match exactly (last color == first). */
-  const exportGif = async (asPanelImage: boolean) => {
+  /** Render one full seamless loop off-screen, encode it as an animated GIF
+   *  (pure client-side, gifenc) and attach it as the panel banner. One loop
+   *  = the common gradient period, so the first and last frames match. */
+  const saveGif = async () => {
     if (makingGif) return;
     const engine = engineRef.current;
     if (!engine) return;
@@ -271,59 +257,12 @@ export function GradientShowcase({
       gif.finish();
       const bytes = gif.bytes();
       const blob = new Blob([bytes], { type: "image/gif" });
-      if (asPanelImage) {
-        onUseAsPanelImage?.(blob, "color-showcase.gif");
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "gradient-showcase.gif";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-      }
+      const ok = await onUseAsPanelImage?.(blob, "color-showcase.gif");
+      if (ok !== false) markSaved();
     } finally {
       setMakingGif(false);
     }
   };
-
-  const stopRecording = useCallback(() => {
-    if (recordTimer.current) {
-      clearTimeout(recordTimer.current);
-      recordTimer.current = null;
-    }
-    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
-  }, []);
-
-  const startRecording = () => {
-    const canvas = canvasRef.current;
-    if (!canvas || recording) return;
-    const stream = (canvas as any).captureStream?.(60);
-    if (!stream || typeof MediaRecorder === "undefined") return;
-    const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-      ? "video/webm;codecs=vp9"
-      : "video/webm";
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
-    recChunks.current = [];
-    rec.ondataavailable = (e) => e.data.size > 0 && recChunks.current.push(e.data);
-    rec.onstop = () => {
-      const blob = new Blob(recChunks.current, { type: "video/webm" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "gradient-showcase.webm";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      setRecording(false);
-    };
-    rec.start(120);
-    recorderRef.current = rec;
-    setRecording(true);
-    // ensure motion while recording
-    setPlaying(true);
-    recordTimer.current = setTimeout(() => stopRecording(), 30_000);
-  };
-
-  useEffect(() => () => stopRecording(), [stopRecording]);
 
   const btnStyle: React.CSSProperties = {
     background: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)",
@@ -360,71 +299,60 @@ export function GradientShowcase({
         </div>
       </div>
 
-      {/* motion + export */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-xl p-3.5" style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.025)", border: `1px solid ${colors.border}` }}>
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-xs font-bold" style={{ color: colors.text }}>{t.speed}</span>
+      {/* unsaved-changes save bar — only appears after a real tweak, so the
+          panel image can never be overwritten by accident; the old download
+          buttons (PNG/GIF/WebM) are gone */}
+      {dirty && !readOnly && (
+        <div
+          className="rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5"
+          style={{ background: "rgba(88,101,242,0.10)", border: "1px solid rgba(88,101,242,0.45)" }}
+        >
+          <span className="text-xs font-bold flex items-center gap-1.5" style={{ color: colors.text }}>
+            <Sparkles size={13} style={{ color: "#5865F2" }} />
+            {t.unsaved}
+          </span>
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
-              onClick={() => setPlaying((p) => !p)}
-              className="h-8 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5"
+              disabled={makingGif}
+              onClick={saveGif}
+              title={t.gifHint}
+              className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-50"
               style={btnStyle}
             >
-              {playing ? <Pause size={13} /> : <Play size={13} />}
-              {playing ? t.pause : t.play}
-            </button>
-          </div>
-          {slider(speed, 0, 200, setSpeed)}
-          <div className="flex justify-between text-[10px] mt-0.5" style={{ color: colors.sub }}>
-            <span>0 — {t.stopHint}</span>
-            <span dir="ltr">{speed}px/s</span>
-          </div>
-        </div>
-
-        <div className="rounded-xl p-3.5" style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.025)", border: `1px solid ${colors.border}` }}>
-          <span className="text-xs font-bold" style={{ color: colors.text }}>{t.export}</span>
-          <div className="flex flex-wrap items-center gap-2 mt-2.5">
-            <button type="button" onClick={exportPng} className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110" style={btnStyle}>
-              <Download size={13} /> PNG
+              {makingGif ? <Loader2 size={13} className="animate-spin" /> : <Film size={13} />} {t.saveGif}
             </button>
             <button
               type="button"
               disabled={makingGif}
-              onClick={() => exportGif(false)}
-              className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-50"
-              style={btnStyle}
-              title={t.gifHint}
+              onClick={savePng}
+              className="h-9 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110 disabled:opacity-50"
+              style={{ background: "#5865F2" }}
             >
-              {makingGif ? <Loader2 size={13} className="animate-spin" /> : <Film size={13} />} GIF
+              <Sparkles size={13} /> {t.saveChanges}
             </button>
-            {recording ? (
-              <button type="button" onClick={stopRecording} className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white" style={{ background: "#DA373C" }}>
-                <Square size={12} /> {t.stopRec}
-              </button>
-            ) : (
-              <button type="button" onClick={startRecording} className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110" style={btnStyle}>
-                <Film size={13} /> WebM
-              </button>
-            )}
-            {onUseAsPanelImage && (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <button type="button" onClick={exportPngDataUrl} className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110" style={{ background: "#5865F2" }} title={t.usePngHint}>
-                  <Sparkles size={13} /> {t.useAsPanel} PNG
-                </button>
-                <button
-                  type="button"
-                  disabled={makingGif}
-                  onClick={() => exportGif(true)}
-                  className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110 disabled:opacity-50"
-                  style={{ background: "#248046" }}
-                  title={t.useGifHint}
-                >
-                  <Sparkles size={13} /> {t.useAsPanel} GIF
-                </button>
-              </div>
-            )}
           </div>
+        </div>
+      )}
+
+      {/* motion */}
+      <div className="rounded-xl p-3.5" style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.025)", border: `1px solid ${colors.border}` }}>
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <span className="text-xs font-bold" style={{ color: colors.text }}>{t.speed}</span>
+          <button
+            type="button"
+            onClick={() => setPlaying((p) => !p)}
+            className="h-8 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5"
+            style={btnStyle}
+          >
+            {playing ? <Pause size={13} /> : <Play size={13} />}
+            {playing ? t.pause : t.play}
+          </button>
+        </div>
+        {slider(speed, 0, 200, setSpeed)}
+        <div className="flex justify-between text-[10px] mt-0.5" style={{ color: colors.sub }}>
+          <span>0 — {t.stopHint}</span>
+          <span dir="ltr">{speed}px/s</span>
         </div>
       </div>
 
@@ -615,12 +543,10 @@ const AR = {
   pause: "إيقاف",
   play: "تشغيل",
   stopHint: "متوقف",
-  export: "تصدير",
-  stopRec: "إيقاف التسجيل",
-  useAsPanel: "صورة اللوحة",
+  unsaved: "عدّلت شكل البنر — احفظ التغييرات لتتحدّث صورة اللوحة",
+  saveChanges: "حفظ التغييرات",
+  saveGif: "حفظ GIF متحرك",
   gifHint: "GIF متحرك بحلقة لا نهائية — دورة كاملة من التدرج",
-  usePngHint: "ارفع لقطة PNG واستخدمها كصورة اللوحة",
-  useGifHint: "ارفع GIF متحرك واستخدمه كبنر اللوحة — يتحرك داخل ديسكورد",
   bgLoading: "جارٍ تحميل الخلفية…",
   bgLoaded: "تم تحميل الخلفية",
   bgFailed: "تعذر تحميل الصورة — ارفعها من جهازك",
@@ -651,12 +577,10 @@ const EN = {
   pause: "Pause",
   play: "Play",
   stopHint: "stopped",
-  export: "Export",
-  stopRec: "Stop recording",
-  useAsPanel: "Panel image",
+  unsaved: "Banner modified — save your changes to refresh the panel image",
+  saveChanges: "Save changes",
+  saveGif: "Save animated GIF",
   gifHint: "Animated GIF with a seamless infinite loop — one full gradient cycle",
-  usePngHint: "Upload a PNG still and use it as the panel image",
-  useGifHint: "Upload an animated GIF banner — it animates inside Discord",
   bgLoading: "Loading background…",
   bgLoaded: "Background loaded",
   bgFailed: "Couldn't load the image — upload it from your device",

@@ -39,7 +39,7 @@ function getReactEmoji(emojiStr) {
   return emojiStr;
 }
 
-async function sendAutoLine(channel, rule) {
+async function sendAutoLine(channel, rule, message) {
   try {
     const payload = {};
 
@@ -235,6 +235,11 @@ async function handleMessage(message) {
     for (const rule of config.autoLineRules) {
       if (!rule.enabled || !rule.channels.includes(channelId)) continue;
 
+      // Target roles: when set, the rule responds ONLY to members holding
+      // at least one of them (empty = everyone).
+      if (Array.isArray(rule.targetRoles) && rule.targetRoles.length > 0 &&
+          !rule.targetRoles.some(rId => message.member?.roles.cache.has(rId))) continue;
+
       // Check ignored roles and members
       if (rule.ignoredRoles && rule.ignoredRoles.some(rId => message.member?.roles.cache.has(rId))) continue;
       if (rule.ignoredMembers && rule.ignoredMembers.includes(message.author.id)) continue;
@@ -246,7 +251,7 @@ async function handleMessage(message) {
           // Delete user message
           await message.delete().catch(() => {});
           // Send line
-          await sendAutoLine(message.channel, rule);
+          await sendAutoLine(message.channel, rule, message);
           break; // only trigger one rule
         }
       } else if (rule.triggerType === 'counter' && rule.counterLimit > 0) {
@@ -254,12 +259,12 @@ async function handleMessage(message) {
         const currentCount = (messageCounters.get(counterKey) || 0) + 1;
         if (currentCount >= rule.counterLimit) {
           messageCounters.set(counterKey, 0);
-          await sendAutoLine(message.channel, rule);
+          await sendAutoLine(message.channel, rule, message);
         } else {
           messageCounters.set(counterKey, currentCount);
         }
       } else if (rule.triggerType === 'all') {
-        await sendAutoLine(message.channel, rule);
+        await sendAutoLine(message.channel, rule, message);
       }
     }
   }
@@ -299,6 +304,11 @@ async function handleMessage(message) {
 
       // If channels list is non-empty, the channel must be in it
       if (rule.channels.length > 0 && !rule.channels.includes(channelId)) continue;
+
+      // Target roles: when set, the rule responds ONLY to members holding
+      // at least one of them (empty = everyone).
+      if (Array.isArray(rule.targetRoles) && rule.targetRoles.length > 0 &&
+          !rule.targetRoles.some(rId => message.member?.roles.cache.has(rId))) continue;
 
       // Check ignored roles and members
       if (rule.ignoredRoles && rule.ignoredRoles.some(rId => message.member?.roles.cache.has(rId))) continue;

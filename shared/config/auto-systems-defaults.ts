@@ -22,6 +22,8 @@ export interface AutoLineRule {
   triggerType: "all" | "keyword" | "counter";
   keywords?: string[];
   counterLimit?: number;
+  /** Respond ONLY to members with these roles — empty = everyone. */
+  targetRoles?: string[];
   ignoredRoles?: string[];
   ignoredMembers?: string[];
 }
@@ -53,6 +55,8 @@ export interface AutoReplyRule {
   componentsV2?: ComponentsV2Message;
   keywords: string[];
   deleteTrigger?: boolean;
+  /** Respond ONLY to members with these roles — empty = everyone. */
+  targetRoles?: string[];
   ignoredRoles?: string[];
   ignoredMembers?: string[];
 }
@@ -102,6 +106,7 @@ export function mergeAutoSystemsConfig(stored: unknown): AutoSystemsConfig {
       triggerType: ["all", "keyword", "counter"].includes(r.triggerType) ? r.triggerType : "all",
       keywords: Array.isArray(r.keywords) ? r.keywords : [],
       counterLimit: typeof r.counterLimit === "number" ? r.counterLimit : 20,
+      targetRoles: Array.isArray(r.targetRoles) ? r.targetRoles : [],
       ignoredRoles: Array.isArray(r.ignoredRoles) ? r.ignoredRoles : [],
       ignoredMembers: Array.isArray(r.ignoredMembers) ? r.ignoredMembers : [],
     }));
@@ -139,6 +144,7 @@ export function mergeAutoSystemsConfig(stored: unknown): AutoSystemsConfig {
       ...(v2Tree(r.componentsV2) ? { componentsV2: v2Tree(r.componentsV2) } : {}),
       keywords: Array.isArray(r.keywords) ? r.keywords : [],
       deleteTrigger: typeof r.deleteTrigger === "boolean" ? r.deleteTrigger : false,
+      targetRoles: Array.isArray(r.targetRoles) ? r.targetRoles : [],
       ignoredRoles: Array.isArray(r.ignoredRoles) ? r.ignoredRoles : [],
       ignoredMembers: Array.isArray(r.ignoredMembers) ? r.ignoredMembers : [],
     }));

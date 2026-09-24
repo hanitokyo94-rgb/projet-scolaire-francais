@@ -88,21 +88,24 @@ export function ImageOnlyEditor({
           </span>
         </div>
 
-        {/* Optional text caption above the image */}
-        <div className="mb-3">
-          <input
-            type="text"
-            value={value.content || ""}
-            onChange={(e) => handleContentChange(e.target.value)}
-            placeholder={isAr ? "نص اختياري يرافق الصورة (اختياري)..." : "Optional text caption accompanying the image..."}
-            className="w-full text-sm outline-none px-3 py-2 rounded-xl border transition-all"
-            style={{
-              background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)",
-              borderColor: colors.border,
-              color: colors.text,
-            }}
-          />
-        </div>
+        {/* Optional text caption above the image — hidden when the sender
+            ships no text at all (e.g. the color panel image-only mode) */}
+        {config.showContent !== false && (
+          <div className="mb-3">
+            <input
+              type="text"
+              value={value.content || ""}
+              onChange={(e) => handleContentChange(e.target.value)}
+              placeholder={isAr ? "نص اختياري يرافق الصورة (اختياري)..." : "Optional text caption accompanying the image..."}
+              className="w-full text-sm outline-none px-3 py-2 rounded-xl border transition-all"
+              style={{
+                background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)",
+                borderColor: colors.border,
+                color: colors.text,
+              }}
+            />
+          </div>
+        )}
 
         {/* Image Preview & Controls */}
         <div className="space-y-3">
@@ -116,7 +119,9 @@ export function ImageOnlyEditor({
                   (e.target as HTMLElement).style.display = "none";
                 }}
               />
-              {/* Overlay controls */}
+              {/* Overlay controls — hidden when the image is owned elsewhere
+                  (lockImage, e.g. the color panel banner from the Showcase) */}
+              {!config.lockImage && (
               <div className="absolute top-2 end-2 flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
                 <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                   <PopoverTrigger asChild>
@@ -146,6 +151,31 @@ export function ImageOnlyEditor({
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
+              </div>
+              )}
+            </div>
+          ) : config.lockImage ? (
+            /* Locked flow with no image yet (e.g. the color panel before a
+               Showcase export) — a static, non-interactive hint: the image
+               comes from another tab, so there is nothing to click here. */
+            <div
+              className="w-full h-44 rounded-2xl flex flex-col items-center justify-center gap-2.5 border border-dashed select-none"
+              style={{
+                background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.01)",
+                borderColor: colors.border,
+                color: colors.sub,
+              }}
+            >
+              <div
+                className="w-11 h-11 rounded-full flex items-center justify-center"
+                style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}
+              >
+                <ImageIcon className="w-5 h-5 text-emerald-500" />
+              </div>
+              <div className="text-center px-6">
+                <p className="text-xs font-bold" style={{ color: colors.text }}>
+                  {config.emptyLabels?.image || (isAr ? "ولّد صورة المعرض من تاب Showcase أولاً" : "Generate the showcase image from the Showcase tab first")}
+                </p>
               </div>
             </div>
           ) : (

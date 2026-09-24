@@ -47,7 +47,7 @@ function upsert<T extends { id: string }>(list: T[], rule: T): T[] {
 
 export default function AutoSystems() {
   const { guildId } = useParams<{ guildId: string }>();
-  const { t } = useTranslation();
+  const { t, _ } = useTranslation();
   const { canManage } = usePermissions(guildId);
   const readOnly = !canManage("manage_auto_systems");
   const { toast } = useToast();
@@ -93,6 +93,21 @@ export default function AutoSystems() {
     const c = channels.find((ch) => ch.id === id);
     return c ? `#${c.name}` : id;
   };
+  const roleName = (id: string) => {
+    const r = roles.find((x) => x.id === id);
+    return r ? `@${r.name}` : id;
+  };
+  /** who the rule responds to — target roles row (Auto Line + Auto Reply) */
+  const renderTargets = (r: { targetRoles?: string[] }) => (
+    <div className="text-[11px] text-muted-foreground">
+      {_("يستجيب له:", "Responds to:")}{" "}
+      <span className="font-semibold text-foreground/80">
+        {!r.targetRoles?.length
+          ? _("الجميع", "Everyone")
+          : r.targetRoles.map(roleName).join(", ")}
+      </span>
+    </div>
+  );
   const handleSave = async () => {
     if (!guildId || readOnly) return;
     setIsSaving(true);
@@ -149,6 +164,7 @@ export default function AutoSystems() {
           rulesTitle={t("auto_line_rules")}
           rules={settings.autoLineRules}
           channelName={channelName}
+          renderTargets={renderTargets}
           renderBadge={(r) => (
             <span
               className={`px-2 py-0.5 rounded text-[10px] font-bold ${r.triggerType === "counter" ? "bg-gray-500/20 text-gray-400" : r.triggerType === "keyword" ? "bg-purple-500/20 text-purple-400" : "bg-orange-500/20 text-orange-400"}`}
@@ -237,6 +253,7 @@ export default function AutoSystems() {
           rulesTitle={t("auto_reply_rules")}
           rules={settings.autoReplyRules}
           channelName={channelName}
+          renderTargets={renderTargets}
           renderBadge={(r) => (
             <span
               className={`px-2 py-0.5 rounded text-[10px] font-bold ${r.replyType === "dm" ? "bg-gray-500/20 text-gray-400" : "bg-orange-500/20 text-orange-400"}`}

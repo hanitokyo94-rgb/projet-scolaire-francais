@@ -6,7 +6,7 @@ import { SmartTextarea } from "@/components/ui/smart-textarea";
 import { EmbedEditor } from "@/components/embed-editor/EmbedEditor";
 import { Switch } from "@/components/ui/switch";
 import { RuleModal, FieldGroup } from "./RuleModal";
-import { ChannelMultiSelect, ChipInput, ExceptionsBlock } from "./fields";
+import { ChannelMultiSelect, ChipInput, ExceptionsBlock, TargetRolesBlock } from "./fields";
 import type { ReplyRule } from "../constants";
 import { useGate } from "@/hooks/use-premium-gates";
 import droxGold from "@/pages/drox-butterfly-gold.png";
@@ -126,6 +126,8 @@ export function ReplyRuleModal({ initial, channels, roles, onSave, onCancel }: {
         </div>
         <Switch checked={rule.deleteTrigger} onCheckedChange={(v) => patch({ deleteTrigger: v })} />
       </div>
+
+      <TargetRolesBlock roles={roles} targetRoles={rule.targetRoles || []} onChange={(ids) => patch({ targetRoles: ids })} />
 
       <ExceptionsBlock roles={roles} ignoredRoles={rule.ignoredRoles} ignoredMembers={rule.ignoredMembers} onRolesChange={(ids) => patch({ ignoredRoles: ids })} onMembersChange={(ids) => patch({ ignoredMembers: ids })} />
     </RuleModal>

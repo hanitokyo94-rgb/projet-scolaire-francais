@@ -6,7 +6,7 @@ import { ImageUploader } from "@/components/ui/image-uploader";
 import { SmartTextarea } from "@/components/ui/smart-textarea";
 import { EmbedEditor } from "@/components/embed-editor/EmbedEditor";
 import { RuleModal, FieldGroup } from "./RuleModal";
-import { ChannelMultiSelect, ChipInput, ExceptionsBlock } from "./fields";
+import { ChannelMultiSelect, ChipInput, ExceptionsBlock, TargetRolesBlock } from "./fields";
 import type { LineRule } from "../constants";
 interface Entity {
   id: string;
@@ -166,6 +166,11 @@ export function LineRuleModal({
           </div>{" "}
         </div>
       )}{" "}
+      <TargetRolesBlock
+        roles={roles}
+        targetRoles={rule.targetRoles || []}
+        onChange={(ids) => patch({ targetRoles: ids })}
+      />{" "}
       <ExceptionsBlock
         roles={roles}
         ignoredRoles={rule.ignoredRoles}

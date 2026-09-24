@@ -1,19 +1,18 @@
 // ColorRoles — the /colors page, gradient-showcase edition.
 // Colors tab: enable, Color-on-Join, enabled roles, Send Color Panel (REAL
 // Components V2 send), the named-gradient palette editor, role naming,
-// hierarchy, limits, cooldown, the Panel design (Components V2) editor with
-// the color controls edited INSIDE it (like the Streak panel), auto-cleanup
-// and permissions override.
+// hierarchy, limits, cooldown, the Panel design (Components V2) embed editor
+// holding EVERYTHING (panel text + canvas banner + color controls, per
+// publish mode — no separate live preview), auto-cleanup and permissions.
 // Showcase tab: the fully canvas-drawn Gradient Text Showcase (vanilla JS
 // engine — animated numbered gradients, user backgrounds, WCAG contrast
-// check with Auto-fix, PNG/WebM export, one-click "use as panel image").
+// check with Auto-fix, one-click "use as panel image").
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useParams } from "wouter";
 import { Send, Plus, X, Eye, Trash2, Palette, RotateCcw } from "lucide-react";
 
 import { api } from "@/lib/api";
-import droxBrandLogo from "@/pages/drox.png";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -32,7 +31,6 @@ import {
   defaultColorRolesSettings,
   mergeColorRolesSettings,
   GRADIENT_PRESETS,
-  buildColorPanelControls,
   type ColorRolesSettings,
   type ColorTemplate,
   type ColorLabelMode,
@@ -71,8 +69,6 @@ const T = {
       add: "اختر دوراً لإضافته…",
     },
     panel: {
-      title: "Send Color Panel",
-      desc: "نص اللوحة ونوع التحكم — وتُرسل كرسالة Components V2 حقيقية بالصورة والأزرار",
       mode: "طريقة النشر",
       modeV2: "Components V2",
       modeImage: "صورة فقط",
@@ -83,8 +79,6 @@ const T = {
       typeHint: "الأزرار بترقيم/أسماء/إيموجي، أو قائمة منسدلة بخيارات التدرجات",
       buttons: "الأزرار",
       select: "قائمة منسدلة",
-      message: "نص اللوحة",
-      messageHint: "يظهر أعلى صورة المعرض وأزرار/قائمة الألوان — يُستخدم في وضع Components V2 فقط",
       channel: "القناة",
       send: "إرسال",
       sent: "تم إرسال لوحة الألوان 🎨",
@@ -109,12 +103,12 @@ const T = {
     },
     design: {
       title: "Panel design (Components V2)",
-      desc: "صمّم جسم اللوحة داخل محرر Components V2 — أزرار التدرجات والقائمة تُحرَّر من داخل المحرر",
+      desc: "حوّل وضع النشر بين Components V2 وصورة فقط، وصمّم كل شيء داخل المحرر: نص اللوحة وبنر الكانفس وأزرار/قائمة الألوان وأشكالها وأسمائها — ثم أرسل",
       custom: "تصميم مخصص",
       default: "التصميم الافتراضي",
       reset: "إعادة التصميم الافتراضي",
-      imageModeOff: "وضع النشر الحالي «صورة فقط» — محرر Components V2 غير مستخدم. أعِد الطريقة إلى Components V2 لتصميم اللوحة.",
-      hint: "⬇️ أزرار/قائمة التدرجات تظهر داخل المعاينة — اضغط أي عنصر لتعديل نصه وإيموجيه ولونه من داخل المحرر مباشرة",
+      imageModeEditor: "وضع «صورة فقط»: تُرسل صورة البنر مع الأزرار/القائمة مباشرة بلا حاوية V2 — عدّل الأزرار/القائمة من هنا وتُطبّق على الإرسال",
+      hint: "⬇️ أزرار/قائمة التدرجات تظهر داخل المحرر — اضغط أي عنصر لتعديل نصه وإيموجيه ولونه من داخل المحرر مباشرة",
     },
     naming: {
       title: "Role Naming",
@@ -148,11 +142,6 @@ const T = {
       desc: "معرض التدرجات مرسوم بالكامل على canvas — مرقّم ومتحرك مع فحص تباين وتصدير PNG/WebM",
       setDone: "تم توليد الصورة وربطها باللوحة — احفظ ثم أرسل اللوحة",
       setFail: "تعذر رفع الصورة",
-    },
-    preview: {
-      title: "Preview Panel",
-      desc: "معاينة حية لشكل اللوحة كما ستظهر في ديسكورد",
-      imageOnly: "بنر الألوان مع أزرار/قائمة الاختيار — بدون حاوية وبدون نص",
     },
     cleanup: {
       title: "Auto-Cleanup",
@@ -188,8 +177,6 @@ const T = {
       add: "Pick a role to add…",
     },
     panel: {
-      title: "Send Color Panel",
-      desc: "Panel text and control type — sent as a REAL Components V2 message with the image + controls",
       mode: "Publish mode",
       modeV2: "Components V2",
       modeImage: "Image only",
@@ -200,8 +187,6 @@ const T = {
       typeHint: "Buttons numbered / named / emoji, or a select menu of the gradients",
       buttons: "Buttons",
       select: "Select menu",
-      message: "Panel Message",
-      messageHint: "Shown above the showcase image and the color controls — used in Components V2 mode only",
       channel: "Channel",
       send: "Send",
       sent: "Color panel sent 🎨",
@@ -226,12 +211,12 @@ const T = {
     },
     design: {
       title: "Panel design (Components V2)",
-      desc: "Design the panel body inside the Components V2 editor — gradient buttons/menu edited in place",
+      desc: "Switch the publish mode between Components V2 and Image only, and design everything inside the editor: panel text, canvas banner, gradient buttons/menu — labels, emojis, styles — then send",
       custom: "Custom design",
       default: "Default design",
       reset: "Reset to default design",
-      imageModeOff: "Publish mode is currently «Image only» — the Components V2 editor is not used. Switch the mode back to design the panel.",
-      hint: "⬇️ Gradient buttons/menu render inside the preview — click any of them to edit label, emoji and style right inside the editor",
+      imageModeEditor: "«Image only» mode: the banner ships with the buttons/menu directly — no V2 container. Edit the buttons/menu here and it applies to the send.",
+      hint: "⬇️ Gradient buttons/menu render inside the editor — click any of them to edit label, emoji and style right inside",
     },
     naming: {
       title: "Role Naming",
@@ -265,11 +250,6 @@ const T = {
       desc: "The gradient showcase drawn entirely on canvas — numbered, animated, with contrast check and PNG/WebM export",
       setDone: "Showcase image generated and attached to the panel — save, then send the panel",
       setFail: "Failed to upload the image",
-    },
-    preview: {
-      title: "Preview Panel",
-      desc: "Live preview of the panel exactly as it appears in Discord",
-      imageOnly: "Colors banner + buttons / select menu — no container, no text",
     },
     cleanup: {
       title: "Auto-Cleanup",
@@ -381,8 +361,9 @@ export default function ColorRolesPage() {
     }
   };
 
-  /** Showcase canvas → PNG data URL or GIF blob → upload → config.panel.image. */
-  const useShowcaseAsPanelImage = async (data: string | Blob, filename: string) => {
+  /** Showcase canvas → PNG data URL or GIF blob → upload → config.panel.image.
+   *  Returns true when the image was uploaded and attached successfully. */
+  const useShowcaseAsPanelImage = async (data: string | Blob, filename: string): Promise<boolean> => {
     try {
       setUploadingShowcase(true);
       const blob = typeof data === "string" ? await (await fetch(data)).blob() : data;
@@ -399,8 +380,10 @@ export default function ColorRolesPage() {
         : new URL(raw, window.location.origin).toString();
       set((c) => ({ ...c, panel: { ...c.panel, image: url } }));
       toast({ title: t.showcase.setDone });
+      return true;
     } catch {
       toast({ variant: "destructive", title: t.showcase.setFail });
+      return false;
     } finally {
       setUploadingShowcase(false);
     }
@@ -413,6 +396,29 @@ export default function ColorRolesPage() {
     selectPlaceholder: config.panel.selectPlaceholder,
     custom: config.panel.custom,
   };
+
+  /* the gradient buttons / select-menu editor — shared by BOTH publish modes
+     (wrapped in the V2 container editor, or rendered bare in image-only) */
+  const controlsEditor = (
+    <ColorPanelControlsEditor
+      value={panelControlsState}
+      onChange={(patch) =>
+        set((c) => {
+          const next: typeof c.panel = { ...c.panel };
+          if (patch.type !== undefined) next.type = patch.type;
+          if (patch.labelMode !== undefined) next.labelMode = patch.labelMode;
+          if (patch.showReset !== undefined) next.showReset = patch.showReset;
+          if (patch.selectPlaceholder !== undefined) next.selectPlaceholder = patch.selectPlaceholder;
+          if (patch.custom !== undefined) next.custom = patch.custom;
+          return { ...c, panel: next };
+        })
+      }
+      gradients={config.gradients}
+      guildId={guildId || ""}
+      isAr={isAr}
+      readOnly={readOnly}
+    />
+  );
 
   if (loading || guildDataLoading) return <PageShell loading />;
 
@@ -528,9 +534,35 @@ export default function ColorRolesPage() {
             />
           </SectionCard>
 
-          {/* ── Send Color Panel ── */}
-          <SectionCard title={t.panel.title} description={t.panel.desc}>
+          {/* ── Gradient Palette editor ── */}
+          <GradientPaletteEditor
+            t={t}
+            gradients={config.gradients}
+            readOnly={readOnly}
+            locked={gradientsLocked}
+            premiumLocked={premiumLocked}
+            colors={colors}
+            isDark={isDark}
+            isAr={isAr}
+            onChange={(next) => set((c) => ({ ...c, gradients: next }))}
+          />
+
+          {/* ── Panel design + publish — ONE card: publish mode + the embed
+                editor that holds EVERYTHING (panel text, the canvas banner
+                and the buttons/select editor — per publish mode) + the
+                channel + send row. No separate live preview: the embed
+                editor IS the preview. ── */}
+          <SectionCard
+            title={
+              <span className="flex items-center gap-2">
+                <Palette size={15} style={{ color: "#5865F2" }} />
+                {t.design.title}
+              </span>
+            }
+            description={t.design.desc}
+          >
             <div className="space-y-5">
+              {/* publish mode — Components V2 | Image only */}
               <FieldShell label={t.panel.mode} hint={config.panel.mode === "image" ? t.panel.modeImageHint : t.panel.modeV2Hint}>
                 <Segmented
                   value={config.panel.mode}
@@ -542,34 +574,132 @@ export default function ColorRolesPage() {
                   ]}
                 />
               </FieldShell>
-              <FieldShell label={t.panel.type} hint={t.panel.typeHint}>
-                <Segmented
-                  value={config.panel.type}
-                  onChange={(v) => set((c) => ({ ...c, panel: { ...c.panel, type: v } }))}
-                  disabled={readOnly}
-                  options={[
-                    { value: "buttons" as const, label: t.panel.buttons },
-                    { value: "select" as const, label: t.panel.select },
-                  ]}
-                />
-              </FieldShell>
-              {/* panel text is a V2-mode feature — image-only sends NO text */}
-              {config.panel.mode !== "image" && (
-                <FieldShell label={t.panel.message} hint={t.panel.messageHint}>
-                  <textarea
-                    value={config.panel.message}
-                    disabled={readOnly}
-                    onChange={(e) => set((c) => ({ ...c, panel: { ...c.panel, message: e.target.value } }))}
-                    rows={3}
-                    className="w-full rounded-xl p-3 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:cursor-not-allowed disabled:opacity-50 resize-y"
+              {/* panel text lives INSIDE the embed editor (the container
+                  body) — no separate textarea, and image-only sends no text */}
+
+              {/* V2 container design state (V2 mode only) */}
+              {config.panel.mode === "v2" && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div
+                    className="inline-flex items-center gap-2 h-7 px-3 rounded-full text-[11px] font-bold"
                     style={{
-                      background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
-                      border: `1px solid ${colors.border}`,
-                      color: colors.text,
+                      background: config.panel.design ? "rgba(88,101,242,0.14)" : isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
+                      color: config.panel.design ? "#5865F2" : colors.sub,
                     }}
-                  />
-                </FieldShell>
+                  >
+                    {config.panel.design ? t.design.custom : t.design.default}
+                  </div>
+                  {config.panel.design && !readOnly && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = { ...config.panel };
+                        delete (next as Record<string, unknown>).design;
+                        set((c) => ({ ...c, panel: next }));
+                      }}
+                      className="h-9 px-4 rounded-xl text-[11px] font-bold transition-all active:scale-95 flex items-center gap-1.5"
+                      style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", color: colors.text, border: `1px solid ${colors.border}` }}
+                    >
+                      <RotateCcw size={12} />
+                      {t.design.reset}
+                    </button>
+                  )}
+                  <p className="text-[11px] leading-relaxed basis-full" style={{ color: colors.sub }}>
+                    {t.design.hint}
+                  </p>
+                </div>
               )}
+
+              {/* the embed editor — EVERYTHING inside it:
+                  V2 → panel text + canvas banner + buttons/select editor;
+                  image-only → canvas banner + buttons/select (no text) */}
+              {config.panel.mode === "v2" ? (
+                <EmbedEditor
+                  value={{
+                    mode: "v2",
+                    isComponentsV2: true,
+                    color: "#5865F2",
+                    fields: [],
+                    description: config.panel.message,
+                    componentsV2: config.panel.design,
+                  }}
+                  onChange={(emb: EmbedData) =>
+                    set((c) => ({
+                      ...c,
+                      panel: {
+                        ...c.panel,
+                        design: emb.componentsV2,
+                        // keep the legacy fallback text in sync with the
+                        // container body — a design reset keeps the text
+                        message: typeof emb.description === "string" ? emb.description : c.panel.message,
+                      },
+                    }))
+                  }
+                  supportedModes={["v2"]}
+                  config={{
+                    isAr,
+                    botName: "Drox Bot",
+                    placeholders: [],
+                    showContent: false,
+                    showAuthor: false,
+                    showThumbnail: true,
+                    showImage: true,
+                    showFooter: true,
+                    showFields: false,
+                    showTimestampToggle: true,
+                    // The bot owns the image role in this panel — it appends
+                    // panel.image (the canvas showcase) as a media gallery at
+                    // the end of the container, so the manual upload hides and
+                    // the banner renders in its exact spot instead.
+                    hideImageWhenChildren: true,
+                    previewImage: config.panel.image || "",
+                  }}
+                >
+                  {controlsEditor}
+                </EmbedEditor>
+              ) : (
+                <div className="space-y-2.5">
+                  <p
+                    className="rounded-xl p-3 text-[11px] font-bold leading-relaxed"
+                    style={{ background: "rgba(240,178,50,0.10)", border: "1px solid rgba(240,178,50,0.35)", color: colors.text }}
+                  >
+                    {t.design.imageModeEditor}
+                  </p>
+                  <EmbedEditor
+                    value={{
+                      mode: "image_only",
+                      isComponentsV2: false,
+                      color: "#5865F2",
+                      fields: [],
+                      content: "",
+                      imageUrl: config.panel.image || "",
+                    }}
+                    onChange={() => {
+                      /* nothing editable here: the banner is owned by the
+                         Showcase tab and text is never sent in this mode */
+                    }}
+                    supportedModes={["image_only"]}
+                    config={{
+                      isAr,
+                      botName: "Drox Bot",
+                      showContent: false,
+                      showAuthor: false,
+                      // the banner comes from the Showcase tab — no
+                      // change/remove controls that could wreck it
+                      lockImage: true,
+                      showThumbnail: false,
+                      showImage: false,
+                      showFooter: false,
+                      showFields: false,
+                      emptyLabels: { image: t.panel.modeImageNoImage },
+                    }}
+                  >
+                    {controlsEditor}
+                  </EmbedEditor>
+                </div>
+              )}
+
+              {/* channel + send */}
               <div className="flex items-end gap-2">
                 <div className="flex-1">
                   <FieldShell label={t.panel.channel}>
@@ -609,19 +739,6 @@ export default function ColorRolesPage() {
               )}
             </div>
           </SectionCard>
-
-          {/* ── Gradient Palette editor ── */}
-          <GradientPaletteEditor
-            t={t}
-            gradients={config.gradients}
-            readOnly={readOnly}
-            locked={gradientsLocked}
-            premiumLocked={premiumLocked}
-            colors={colors}
-            isDark={isDark}
-            isAr={isAr}
-            onChange={(next) => set((c) => ({ ...c, gradients: next }))}
-          />
 
           {/* ── Role Naming + Hierarchy ── */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -718,106 +835,6 @@ export default function ColorRolesPage() {
               />
             </SectionCard>
           </div>
-
-          {/* ── Panel body design — Components V2 editor with inline controls ── */}
-          <SectionCard
-            title={
-              <span className="flex items-center gap-2">
-                <Palette size={15} style={{ color: "#5865F2" }} />
-                {t.design.title}
-              </span>
-            }
-            description={t.design.desc}
-          >
-            <div className="space-y-4">
-              <div
-                className="inline-flex items-center gap-2 h-7 px-3 rounded-full text-[11px] font-bold"
-                style={{
-                  background: config.panel.design ? "rgba(88,101,242,0.14)" : isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
-                  color: config.panel.design ? "#5865F2" : colors.sub,
-                }}
-              >
-                {config.panel.design ? t.design.custom : t.design.default}
-              </div>
-              {config.panel.design && !readOnly && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = { ...config.panel };
-                    delete (next as Record<string, unknown>).design;
-                    set((c) => ({ ...c, panel: next }));
-                  }}
-                  className="h-9 px-4 rounded-xl text-[11px] font-bold transition-all active:scale-95 flex items-center gap-1.5"
-                  style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", color: colors.text, border: `1px solid ${colors.border}` }}
-                >
-                  <RotateCcw size={12} />
-                  {t.design.reset}
-                </button>
-              )}
-              <p className="text-[11px] leading-relaxed" style={{ color: colors.sub }}>
-                {t.design.hint}
-              </p>
-              {config.panel.mode === "image" && (
-                <p
-                  className="rounded-xl p-3 text-[11px] font-bold leading-relaxed"
-                  style={{ background: "rgba(240,178,50,0.10)", border: "1px solid rgba(240,178,50,0.35)", color: colors.text }}
-                >
-                  {t.design.imageModeOff}
-                </p>
-              )}
-              <div className={config.panel.mode === "image" ? "opacity-50 pointer-events-none select-none" : ""}>
-                <EmbedEditor
-                  value={{
-                    mode: "v2",
-                    isComponentsV2: true,
-                    color: "#5865F2",
-                    fields: [],
-                    componentsV2: config.panel.design,
-                  }}
-                  onChange={(emb: EmbedData) => set((c) => ({ ...c, panel: { ...c.panel, design: emb.componentsV2 } }))}
-                  supportedModes={["v2"]}
-                  config={{
-                    isAr,
-                    botName: "Drox Bot",
-                    placeholders: [],
-                    showContent: false,
-                    showAuthor: false,
-                    showThumbnail: true,
-                    showImage: true,
-                    showFooter: true,
-                    showFields: false,
-                    showTimestampToggle: true,
-                    // The bot owns the image role in this panel — it appends
-                    // panel.image (the canvas showcase) as a media gallery at
-                    // the end of the container, so the manual upload hides.
-                    hideImageWhenChildren: true,
-                  }}
-                >
-                  <ColorPanelControlsEditor
-                    value={panelControlsState}
-                    onChange={(patch) =>
-                      set((c) => {
-                        const next: typeof c.panel = { ...c.panel };
-                        if (patch.type !== undefined) next.type = patch.type;
-                        if (patch.labelMode !== undefined) next.labelMode = patch.labelMode;
-                        if (patch.showReset !== undefined) next.showReset = patch.showReset;
-                        if (patch.selectPlaceholder !== undefined) next.selectPlaceholder = patch.selectPlaceholder;
-                        if (patch.custom !== undefined) next.custom = patch.custom;
-                        return { ...c, panel: next };
-                      })
-                    }
-                    gradients={config.gradients}
-                    guildId={guildId || ""}
-                    isAr={isAr}
-                    readOnly={readOnly}
-                  />
-                </EmbedEditor>
-              </div>
-            </div>
-          </SectionCard>
-
-          {/* ── Preview ── */}
-          <PanelPreview t={t} config={config} colors={colors} />
 
           {/* ── Auto-Cleanup (Premium only) ── */}
           <SectionCard
@@ -1342,185 +1359,5 @@ function PortalPopover({
       </div>
     </>,
     document.body,
-  );
-}
-
-/* ── live Discord-style panel preview (Components V2 shape) ───────────── */
-function PanelPreview({
-  t,
-  config,
-  colors,
-}: {
-  t: (typeof T)["en"];
-  config: ColorRolesSettings;
-  colors: any;
-}) {
-  const controls = useMemo(
-    () =>
-      buildColorPanelControls({
-        gradients: config.gradients,
-        panel: {
-          type: config.panel.type,
-          labelMode: config.panel.labelMode,
-          showReset: config.panel.showReset,
-          selectPlaceholder: config.panel.selectPlaceholder,
-          custom: config.panel.custom,
-        },
-      } as any),
-    [config.gradients, config.panel],
-  );
-  const btnBg = (style: string) =>
-    style === "primary" ? "#5865F2" : style === "success" ? "#248046" : style === "danger" ? "#DA373C" : "#4E5058";
-
-  const accent = config.image.titleColor || "#5865F2";
-
-  return (
-    <div className="space-y-2.5">
-      {/* mock Discord window — no extra card frame around it */}
-      <div
-        className="rounded-xl p-3.5 relative overflow-hidden"
-        style={{ background: "#313338", border: "1px solid rgba(255,255,255,0.08)" }}
-        dir="rtl"
-      >
-        <div className="flex gap-3">
-          <img
-            src={droxBrandLogo}
-            alt="Drox"
-            className="w-9 h-9 rounded-full shrink-0 object-cover"
-            style={{ background: "#1E1F22", border: "1px solid rgba(255,255,255,0.10)" }}
-          />
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5 mb-1">
-              <span className="text-[13px] font-bold text-white">Dorx</span>
-              <span className="text-[9px] font-bold px-1 py-px rounded bg-[#5865F2] text-white">BOT</span>
-              <span className="text-[10px] text-[#949BA4]">12:30</span>
-            </div>
-            {config.panel.mode === "image" ? (
-              /* image-only publish mode — banner attachment + the same
-                 interactive controls as V2; NO text in this mode */
-              <div className="space-y-1.5">
-                {config.panel.image ? (
-                  <img
-                    src={config.panel.image}
-                    alt=""
-                    className="w-full rounded-lg object-cover max-h-72"
-                    onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
-                  />
-                ) : (
-                  <div
-                    className="rounded-lg p-6 text-center text-[11px] font-bold"
-                    style={{ background: "#2B2D31", border: "1.5px dashed #3F4147", color: "#949BA4" }}
-                  >
-                    {t.panel.modeImageNoImage}
-                  </div>
-                )}
-                <DiscordControls controls={controls} btnBg={btnBg} />
-                <div className="text-[10px] text-[#949BA4]">{t.preview.imageOnly}</div>
-              </div>
-            ) : (
-              <>
-                {/* V2 container — body only; the control rows are appended
-                    AFTER the container exactly like the real payload */}
-                <div
-                  className="rounded-md p-3 space-y-2.5"
-                  style={{ background: "#2B2D31", borderInlineStart: `4px solid ${accent}` }}
-                >
-                  {config.panel.message && (
-                    <div className="text-[12.5px] text-[#DBDEE1] whitespace-pre-wrap leading-relaxed">
-                      {config.panel.message}
-                    </div>
-                  )}
-                  {config.panel.image && (
-                    <img
-                      src={config.panel.image}
-                      alt=""
-                      className="w-full rounded object-cover max-h-44"
-                      onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
-                    />
-                  )}
-                </div>
-                <div className="pt-0.5">
-                  <DiscordControls controls={controls} btnBg={btnBg} />
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-      <div className="flex items-center gap-1.5 text-[10px]" style={{ color: colors.sub }}>
-        <Eye size={11} />
-        {t.preview.desc}
-      </div>
-    </div>
-  );
-}
-
-function chunkButtons<T>(arr: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-  return out;
-}
-
-/* ── the interactive control rows (buttons / select menu + reset), shared
-   by both publish-mode previews — the select option list is fully
-   browsable (scrollable) like Discord's real dropdown ────────────────── */
-function DiscordControls({
-  controls,
-  btnBg,
-}: {
-  controls: ReturnType<typeof buildColorPanelControls>;
-  btnBg: (style: string) => string;
-}) {
-  return (
-    <div className="space-y-1.5" dir="ltr">
-      {controls.select ? (
-        <div>
-          <div className="h-9 px-2.5 rounded-md flex items-center justify-between" style={{ background: "#1E1F22", border: "1px solid #3F4147" }}>
-            <span className="text-[11px] text-[#949BA4] truncate">{controls.select.placeholder}</span>
-            <span className="text-[#949BA4]">▾</span>
-          </div>
-          {/* every option visible & scrollable — nothing hidden in a frame */}
-          <div className="rounded-md mt-1 overflow-y-auto max-h-44" style={{ border: "1px solid #3F4147" }}>
-            {controls.select.options.map((o, i) => (
-              <div
-                key={o.value}
-                className="px-2.5 py-1.5 flex items-center gap-2"
-                style={{ background: i % 2 ? "#2B2D31" : "#232428", borderTop: i > 0 ? "1px solid #3F4147" : "none" }}
-              >
-                <span className="text-[12px]">{o.emoji && !o.emoji.startsWith("<") ? o.emoji : "🎨"}</span>
-                <span className="min-w-0">
-                  <span className="block text-[11px] text-[#DBDEE1] truncate">{o.label}</span>
-                  {o.desc && <span className="block text-[9.5px] text-[#949BA4] truncate" dir="ltr">{o.desc}</span>}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <>
-          {chunkButtons(controls.buttons, 5).map((row, ri) => (
-            <div key={ri} className="flex flex-wrap gap-1.5">
-              {row.map((b) => (
-                <span
-                  key={b.customId}
-                  className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white"
-                  style={{ background: btnBg(b.style) }}
-                >
-                  {b.emoji && !b.emoji.startsWith("<") && <span>{b.emoji}</span>}
-                  {b.label && <span>{b.label}</span>}
-                </span>
-              ))}
-            </div>
-          ))}
-        </>
-      )}
-      {controls.reset && (
-        <div className="flex flex-wrap gap-1.5">
-          <span className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white" style={{ background: "#DA373C" }}>
-            🗑️ {controls.reset.label}
-          </span>
-        </div>
-      )}
-    </div>
   );
 }
