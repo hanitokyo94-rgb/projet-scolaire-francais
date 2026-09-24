@@ -84,7 +84,10 @@ export async function registerRoutes(
         resolveLogsTestResult(m.reqId, { ok: Boolean(m.ok), channel: m.channel, error: m.error });
       } else if (m?.type === "STREAK_PANEL_RESULT") {
         const { resolveStreakPanelResult } = await import("./lib/streak-panel-bus.js");
-        resolveStreakPanelResult(m.reqId, { ok: Boolean(m.ok), channelId: m.channelId, messageId: m.messageId, error: m.error });
+        resolveStreakPanelResult(m.reqId, { ok: Boolean(m.ok), channelId: m.channelId, messageId: m.messageId, updated: m.updated, created: m.created, error: m.error });
+      } else if (m?.type === "STREAK_LB_RESULT") {
+        const { resolveStreakPanelResult } = await import("./lib/streak-panel-bus.js");
+        resolveStreakPanelResult(m.reqId, { ok: Boolean(m.ok), rows: Array.isArray(m.rows) ? m.rows : [], error: m.error });
       }
     } catch (err) {
       console.error("Failed to handle bot IPC message:", err);

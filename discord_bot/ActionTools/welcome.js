@@ -13,6 +13,7 @@ const {
     SectionBuilder,
     ThumbnailBuilder,
     SeparatorBuilder,
+    MediaGalleryBuilder,
     MessageFlags
 } = require('discord.js');
 
@@ -61,27 +62,80 @@ async function getGuildSettings(guildId) {
 let canvas;
 try { canvas = require('canvas'); } catch { canvas = null; }
 
+/**
+ * Design box shared with the dashboard preview: every size configured in px
+ * (avatar, fonts) is expressed against a 700-unit-wide card, then scaled to
+ * the real canvas. Preview and sent image therefore match 1:1.
+ */
+const CARD_REF_W = 700;
+const CARD_MAX_DIM = 1600;
+
+/**
+ * Resolve the custom background to a loadable source: local uploads dir,
+ * remote URL, or object storage (S3/R2) — uploaded backgrounds may live only
+ * in the bucket, in which case the local file never exists.
+ */
+async function loadBackgroundSource(cfg) {
+    const p = cfg?.backgroundPath;
+    if (!p) return null;
+    try {
+        if (/^https?:\/\//i.test(p)) {
+            const res = await fetch(p);
+            if (!res.ok) return null;
+            return Buffer.from(await res.arrayBuffer());
+        }
+        const localPath = path.join(global.PROJECT_ROOT || path.join(__dirname, '..', '..'), 'uploads', 'welcome', path.basename(p));
+        if (fs.existsSync(localPath)) return localPath;
+        if (process.env.S3_BUCKET && process.env.S3_ACCESS_KEY && process.env.S3_SECRET_KEY) {
+            try {
+                const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
+                const bucket = process.env.S3_BUCKET;
+                let endpoint = process.env.S3_ENDPOINT;
+                if (endpoint && bucket && endpoint.endsWith(`/${bucket}`)) endpoint = endpoint.slice(0, -(bucket.length + 1));
+                const client = new S3Client({
+                    region: process.env.S3_REGION || 'auto',
+                    ...(endpoint ? { endpoint, forcePathStyle: true } : {}),
+                    credentials: { accessKeyId: process.env.S3_ACCESS_KEY, secretAccessKey: process.env.S3_SECRET_KEY },
+                });
+                const obj = await client.send(new GetObjectCommand({ Bucket: bucket, Key: `uploads/welcome/${path.basename(p)}` }));
+                return Buffer.from(await obj.Body.transformToByteArray());
+            } catch (e) {
+                console.error('[Welcome] bg S3 fetch failed:', e.message);
+            }
+        }
+        return null;
+    } catch {
+        return null;
+    }
+}
+
 async function generateWelcomeImage(member, cfg) {
     if (!canvas) return null;
     const { createCanvas, loadImage } = canvas;
 
-    // Load background first to detect its dimensions
+    // Load background first — the canvas adopts its aspect ratio so the
+    // uploaded image is displayed COMPLETELY (no crop), exactly like the
+    // dashboard preview frame.
     let bgImage = null;
-    if (cfg.backgroundPath) {
-        try {
-            let bgSrc;
-            if (cfg.backgroundPath.startsWith('http')) {
-                bgSrc = cfg.backgroundPath;
-            } else {
-                const localPath = path.join(global.PROJECT_ROOT || path.join(__dirname, '..', '..'), 'uploads', 'welcome', path.basename(cfg.backgroundPath));
-                bgSrc = fs.existsSync(localPath) ? localPath : null;
-            }
-            if (bgSrc) bgImage = await loadImage(bgSrc);
-        } catch {}
-    }
+    try {
+        const bgSrc = await loadBackgroundSource(cfg);
+        if (bgSrc) bgImage = await loadImage(bgSrc);
+    } catch {}
 
-    const W = bgImage ? bgImage.naturalWidth || bgImage.width || 700 : 700;
-    const H = bgImage ? bgImage.naturalHeight || bgImage.height || 300 : 300;
+    let W = 1400, H = 600; // default card 2:1 (default gradient template)
+    if (bgImage) {
+        const bw = bgImage.naturalWidth || bgImage.width || CARD_REF_W;
+        const bh = bgImage.naturalHeight || bgImage.height || Math.round(CARD_REF_W / 2);
+        W = Math.min(bw, CARD_MAX_DIM);
+        H = Math.round((W * bh) / bw);
+        if (H > CARD_MAX_DIM) {
+            H = CARD_MAX_DIM;
+            W = Math.max(200, Math.round((H * bw) / bh));
+        }
+    }
+    // design-px → canvas-px scale (preview uses the same math against 700)
+    const k = W / CARD_REF_W;
+
     const c = createCanvas(W, H);
     const ctx = c.getContext('2d');
 
@@ -91,11 +145,11 @@ async function generateWelcomeImage(member, cfg) {
         drawDefaultBg(ctx, W, H);
     }
 
-    // Semi-transparent overlay
+    // Semi-transparent overlay — the preview renders the very same layer.
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.fillRect(0, 0, W, H);
 
-    // Avatar position (percentage → pixel)
+    // Position (percentage → pixel)
     const avatarPx = {
         x: Math.round((cfg.avatarPos?.x ?? 50) / 100 * W),
         y: Math.round((cfg.avatarPos?.y ?? 30) / 100 * H),
@@ -109,8 +163,9 @@ async function generateWelcomeImage(member, cfg) {
         y: Math.round((cfg.textPos?.y ?? 78) / 100 * H),
     };
 
-    // Avatar — circle or square based on setting
-    const RADIUS = Math.round((cfg.avatarSize || 80) / 2);
+    // Avatar — circle or square based on setting (size scales with the card,
+    // never a fixed pixel value, so it can't look "tiny" on big backgrounds)
+    const RADIUS = Math.max(12, Math.round(((cfg.avatarSize || 80) * k) / 2));
     const isSquare = cfg.avatarShape === 'square';
     const cornerR = isSquare ? Math.round(RADIUS * 0.25) : RADIUS;
 
@@ -154,21 +209,21 @@ async function generateWelcomeImage(member, cfg) {
             ctx.lineTo(x, y + cr);
             ctx.quadraticCurveTo(x, y, x + cr, y);
         } else {
-            ctx.arc(avatarPx.x, avatarPx.y, RADIUS + 3, 0, Math.PI * 2);
+            ctx.arc(avatarPx.x, avatarPx.y, RADIUS + Math.max(2, Math.round(3 * k)), 0, Math.PI * 2);
         }
-        ctx.strokeStyle = '#5865F2';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(2, Math.round(3 * k));
         ctx.stroke();
         ctx.restore();
     } catch {
         ctx.beginPath();
         ctx.arc(avatarPx.x, avatarPx.y, RADIUS, 0, Math.PI * 2);
-        ctx.fillStyle = '#5865F2';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fill();
     }
 
     // Username
-    const nameFontSize = cfg.nameFontSize || 26;
+    const nameFontSize = Math.max(10, Math.round((cfg.nameFontSize || 26) * k));
     ctx.fillStyle = '#FFFFFF';
     ctx.font = `bold ${nameFontSize}px sans-serif`;
     ctx.textAlign = 'center';
@@ -176,11 +231,11 @@ async function generateWelcomeImage(member, cfg) {
     ctx.fillText(member.user.username, namePx.x, namePx.y);
 
     // Welcome text
-    const textFontSize = cfg.textFontSize || 18;
+    const textFontSize = Math.max(8, Math.round((cfg.textFontSize || 18) * k));
     const welcomeText = (cfg.welcomeText || 'Welcome to the server!')
         .replace('{server}', member.guild.name)
         .replace('{count}', member.guild.memberCount.toString());
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
     ctx.font = `${textFontSize}px sans-serif`;
     ctx.fillText(welcomeText, textPx.x, textPx.y);
 
@@ -273,6 +328,12 @@ async function handleMemberAdd(member) {
                     if (cfg.welcomeMsg.embedFooter) {
                         payload.embeds[0].footer = { text: sub(cfg.welcomeMsg.embedFooter, member) };
                     }
+                    // Welcome card image inside the embed (not a stray attachment)
+                    if (imgBuf && !cfg.welcomeMsg.imageUrl) {
+                        payload.embeds[0].image = { url: 'attachment://welcome.png' };
+                    } else if (cfg.welcomeMsg.imageUrl) {
+                        payload.embeds[0].image = { url: cfg.welcomeMsg.imageUrl };
+                    }
                 } else {
                     const rawColor = cfg.welcomeMsg.embedColor || '#5865F2';
                     const accentColor = parseInt(rawColor.replace('#', ''), 16) || 0x5865F2;
@@ -287,6 +348,18 @@ async function handleMemberAdd(member) {
                             server: member.guild.name,
                             count: member.guild.memberCount.toString(),
                         }));
+                        // V2 messages only DISPLAY attachments referenced from a
+                        // component — append the welcome card as a media gallery
+                        // unless the design already includes it.
+                        if (imgBuf) {
+                            const serialized = JSON.stringify(payload.components || []);
+                            if (!serialized.includes('attachment://welcome.png')) {
+                                const container = (payload.components || []).find((cmp) => cmp?.type === 17);
+                                if (container) {
+                                    container.components = [...(container.components || []), { type: 12, items: [{ media: { url: 'attachment://welcome.png' } }] }];
+                                }
+                            }
+                        }
                     } else {
                         const welcomeSection = new SectionBuilder()
                             .addTextDisplayComponents(
@@ -299,6 +372,13 @@ async function handleMemberAdd(member) {
                         const welcomeContainer = new ContainerBuilder()
                             .setAccentColor(accentColor)
                             .addSectionComponents(welcomeSection);
+
+                        // Welcome card image inside the container (media gallery)
+                        if (imgBuf) {
+                            welcomeContainer.addMediaGalleryComponents(
+                                new MediaGalleryBuilder().addItems((item) => item.setURL('attachment://welcome.png'))
+                            );
+                        }
 
                         payload.components = [welcomeContainer];
                         payload.flags = MessageFlags.IsComponentsV2;

@@ -5,6 +5,9 @@
 // two leaderboards. Stored as one jsonb document per guild
 // (key "streak_settings") exactly like color_roles_settings.
 
+import type { ComponentsV2Message } from "./components-v2";
+import { normalizeComponentsV2Message } from "./components-v2";
+
 export interface StreakActiveDay {
   message: boolean;
   voice: boolean;
@@ -32,10 +35,14 @@ export interface StreakFeedback {
 export interface StreakPanel {
   /** Channel hosting the persistent Components V2 control panel. */
   channelId: string;
-  /** Last posted panel message (tracked so redeploys replace it). */
+  /** Last posted panel message (tracked so updates EDIT it in place). */
   messageId: string;
   /** Controls layout: buttons row, one select menu, or mixed. */
   style: "buttons" | "select" | "mixed";
+  /** Custom panel body designed with the Components V2 editor. When absent
+   *  the bot renders its built-in default panel design. Control buttons /
+   *  select menus are always appended automatically below the design. */
+  design?: ComponentsV2Message;
   controls: {
     view: boolean;
     leaderboard: boolean;
@@ -69,7 +76,16 @@ export interface StreakFreezes {
 export interface StreakNotifications {
   onMilestone: boolean;
   onLoss: boolean;
+  /** Announce every daily streak advance (+1 day) in the notify channel. */
+  onAdvance: boolean;
   channelId: string;
+}
+
+export interface StreakBranding {
+  /** The streak icon — unicode emoji or a custom Discord emoji tag
+   *  (<:name:id> / <a:name:id>). Used in the panel, reactions,
+   *  notifications and leaderboards. Defaults to 🔥. */
+  emoji: string;
 }
 
 export interface StreakVisualIdentity {
@@ -137,6 +153,7 @@ export interface StreakLeaderboard {
 export interface StreakSettings {
   enabled: boolean;
   updatedAt?: string;
+  branding: StreakBranding;
   activeDay: StreakActiveDay;
   feedback: StreakFeedback;
   panel: StreakPanel;
@@ -160,6 +177,9 @@ export interface StreakSettings {
 
 export const defaultStreakSettings: StreakSettings = {
   enabled: false,
+  branding: {
+    emoji: "🔥",
+  },
   activeDay: {
     message: true,
     voice: false,
@@ -209,6 +229,7 @@ export const defaultStreakSettings: StreakSettings = {
   notifications: {
     onMilestone: true,
     onLoss: true,
+    onAdvance: false,
     channelId: "",
   },
   visualIdentity: {
@@ -287,5 +308,17 @@ export function mergeStreakSettings(stored: any): StreakSettings {
     merged.panel = { ...defaultStreakSettings.panel, ...merged.panel, style: "mixed" };
   }
   merged.panel.controls = { ...defaultStreakSettings.panel.controls, ...(merged.panel?.controls || {}) };
+  // Custom panel design: validated Components V2 tree, or dropped entirely so
+  // the bot falls back to its built-in default design.
+  const design = normalizeComponentsV2Message(merged.panel?.design);
+  if (design) merged.panel.design = design;
+  else delete merged.panel.design;
+  // Streak icon: a unicode emoji or a Discord custom emoji tag. Anything else
+  // (arbitrary text, empty string, non-string) falls back to the classic 🔥.
+  const rawEmoji = String(merged.branding?.emoji ?? "").trim();
+  const looksLikeTag = /^<a?:\w{1,32}:\d{5,25}>$/.test(rawEmoji);
+  const looksLikeUnicode = [...rawEmoji].length >= 1 && rawEmoji.length <= 16 && !/[a-zA-Z0-9]/.test(rawEmoji);
+  merged.branding = { emoji: looksLikeTag || looksLikeUnicode ? rawEmoji : defaultStreakSettings.branding.emoji };
+  merged.notifications.onAdvance = merged.notifications.onAdvance === true;
   return merged;
 }

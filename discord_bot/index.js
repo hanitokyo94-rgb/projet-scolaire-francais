@@ -137,11 +137,43 @@ try {
 // ─── IPC handlers ─────────────────────────────────────────────
 process.on('message', async (msg) => {
   if (msg.type === 'STREAK_UPDATE') {
-    // Dashboard just saved streak settings — drop the engine cache instantly.
+    // Dashboard just saved streak settings — drop the engine cache instantly
+    // and EDIT the live panel in place with the fresh settings/stats (the
+    // panel is never re-sent, so it never jumps in the channel).
     try {
       const streakTool = require('./ActionTools/streak');
       streakTool.invalidate(msg.guildId);
+      const streakPanel = require('./ActionTools/streak-panel');
+      streakPanel.refreshPanel(client, msg.guildId).catch((e) =>
+        console.error('[Bot IPC Streak Refresh Error]', e.message));
     } catch (e) { console.error('[Bot IPC Streak Error]', e.message); }
+    return;
+  }
+  if (msg.type === 'STREAK_LB') {
+    // Dashboard asked for leaderboard rows (with member names resolved).
+    try {
+      const streakTool = require('./ActionTools/streak');
+      const guild = client.guilds.cache.get(msg.guildId);
+      if (!guild) throw new Error('guild_not_found');
+      const mode = ['today', 'current', 'longest', 'points', 'month'].includes(msg.mode) ? msg.mode : 'current';
+      const rows = await streakTool.getLeaderboardRows(msg.guildId, mode, Math.min(25, Math.max(1, Number(msg.limit) || 10)));
+      const named = [];
+      for (const r of rows) {
+        let name = null;
+        let member = guild.members.cache.get(r.id) || null;
+        if (!member) member = await guild.members.fetch(r.id).catch(() => null);
+        if (member) name = member.displayName || member.user?.username || null;
+        named.push({ ...r, name: name || 'عضو' });
+      }
+      if (typeof process.send === 'function') {
+        process.send({ type: 'STREAK_LB_RESULT', reqId: msg.reqId, ok: true, rows: named });
+      }
+    } catch (e) {
+      console.error('[Bot IPC Streak LB Error]', e.message);
+      if (typeof process.send === 'function') {
+        process.send({ type: 'STREAK_LB_RESULT', reqId: msg.reqId, ok: false, error: e.message });
+      }
+    }
     return;
   }
   if (msg.type === 'STREAK_PANEL') {

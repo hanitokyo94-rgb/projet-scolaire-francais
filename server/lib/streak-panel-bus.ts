@@ -1,18 +1,22 @@
-// Correlation bus for STREAK_PANEL round-trips between the dashboard API and
-// the bot fork: the deploy route sends a reqId, the bot replies with
-// STREAK_PANEL_RESULT, and the parent-process message listener resolves the
-// awaiting HTTP request here.
+// Correlation bus for STREAK_* round-trips between the dashboard API and
+// the bot fork: the route sends a reqId, the bot replies with
+// STREAK_PANEL_RESULT / STREAK_LB_RESULT, and the parent-process message
+// listener resolves the awaiting HTTP request here.
 
 export interface StreakPanelResult {
   ok: boolean;
   channelId?: string;
   messageId?: string;
+  updated?: boolean;
+  created?: boolean;
+  /** Leaderboard rows (STREAK_LB_RESULT). */
+  rows?: Array<Record<string, unknown>>;
   error?: string;
 }
 
 const pending = new Map<string, (result: StreakPanelResult) => void>();
 
-/** Wait for the bot's STREAK_PANEL_RESULT for the given reqId (resolves {ok:false,error:'timeout'} on timeout). */
+/** Wait for the bot's STREAK_PANEL_RESULT / STREAK_LB_RESULT for the given reqId (resolves {ok:false,error:'timeout'} on timeout). */
 export function awaitStreakPanelResult(reqId: string, timeoutMs = 10000): Promise<StreakPanelResult> {
   return new Promise((resolve) => {
     const timer = setTimeout(() => {

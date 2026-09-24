@@ -20,11 +20,11 @@
 //                 the creative suite: Streak Vault, Point Decay
 //                 Protection, Streak Gifting, Milestone Raffle, Points
 //                 Shop Customization and Streak Squads.
-//   Leaderboard — Streak Leaderboard (Current/Longest) and Points
-//                 Leaderboard (All-Time/This Month), both with dashed
-//                 empty states.
+//   Leaderboard — Streak Leaderboard (Today/Current/Longest) and Points
+//                 Leaderboard (All-Time/This Month), fed by the bot with
+//                 real member names, plus dashed empty states.
 // Stored under streak_settings via /api/streak/*.
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { useParams } from "wouter";
 import {
@@ -70,6 +70,9 @@ import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
+import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { EmojiBadge } from "@/components/ui/discord-emoji";
+import { EmbedEditor, type EmbedData } from "@/components/embed-editor/EmbedEditor";
 import { FieldShell, Segmented, NumberField, ToggleRow } from "../SuggestionsSettings/settings-ui";
 import {
   defaultStreakSettings,
@@ -92,19 +95,29 @@ const T = {
       title: "لوحة الستريك في ديسكورد",
       desc: "انشر لوحة تحكم Components V2 في روم من اختيارك — الأعضاء يشاهدون إحصائيات السيرفر ويتفاعلون بالأزرار والقوائم المنسدلة",
       channel: "روم اللوحة",
-      channelHint: "اللوحة تُنشر في هذا الروم وتُستبدل تلقائياً عند كل تحديث — قائمة واحدة دائمة",
+      channelHint: "اللوحة تُحدّث في نفس الرسالة عند كل تعديل — لا تتكرر ولا تتنقل أبداً",
       style: "شكل التحكم",
       styleButtons: "أزرار",
       styleSelect: "قائمة منسدلة",
       styleMixed: "مختلط",
       controls: "أزرار التحكم",
       controlsHint: "اختر الإجراءات التي تظهر في اللوحة",
-      deploy: "نشر اللوحة",
-      deploying: "جارٍ النشر…",
-      deploySuccess: "تم نشر لوحة الستريك في",
+      iconTitle: "أيقونة الستريك",
+      iconDesc: "الإيموجي الذي يمثل السلسلة في اللوحة والإشعارات والرياكشنات — اضغط لتغييره",
+      iconReset: "استعادة 🔥",
+      designTitle: "تصميم اللوحة (Components V2)",
+      designDesc: "صمّم جسم اللوحة بمحرر Components V2 — الأزرار والقوائم تُضاف تلقائياً أسفل تصميمك. اتركه فارغاً لاستخدام التصميم الافتراضي",
+      designHint: "متغيرات جاهزة: {server} {icon} {participants} {active} {activeToday} {topMention} {topStreak} {rooms}",
+      designReset: "إرجاع التصميم الافتراضي",
+      designCustom: "تصميم مخصص — سيُستخدم عند النشر",
+      designDefault: "التصميم الافتراضي المدمج",
+      deploy: "تحديث اللوحة",
+      deploying: "جارٍ التحديث…",
+      deploySuccess: "تم تحديث لوحة الستريك في",
+      deployCreated: "تم نشر لوحة الستريك في",
       deployNoChannel: "اختر روم اللوحة أولاً",
-      deployError: "تعذّر نشر اللوحة",
-      hint: "اضغط حفظ أولاً ثم انشر اللوحة",
+      deployError: "تعذّر تحديث اللوحة",
+      hint: "اضغط حفظ أولاً ثم حدّث اللوحة",
       saved: "محفوظة",
       unsaved: "تغييرات غير محفوظة",
       controlLabels: { view: "سلسلتي", leaderboard: "الصدارة", shop: "المتجر", freeze: "التجميد", recovery: "الاستعادة", vault: "الخزنة", squads: "الفرق" },
@@ -183,8 +196,10 @@ const T = {
       notifDesc: "متى يعلن البوت أحداث السلسلة",
       onMilestone: "إشعار عند بلوغ إنجاز",
       onLoss: "إشعار عند انقطاع السلسلة",
+      onAdvance: "إشعار عند تقدم أي سلسلة يومياً",
+      onAdvanceHint: "يُعلن في قناة الإشعارات كلما تقدمت سلسلة عضو يوماً جديداً — مناسب لروم ستريك نشط",
       channel: "قناة الإعلان",
-      channelHint: "القناة التي تُنشر فيها إشعارات الإنجاز والانقطاع",
+      channelHint: "القناة التي تُنشر فيها إشعارات الإنجاز والانقطاع والتقدم",
       visualTitle: "الهوية البصرية",
       visualDesc: "إظهار السلسلة بجانب اسم العضو",
       nickname: "إظهار الستريك بالكنية",
@@ -252,9 +267,10 @@ const T = {
     },
     leaderboard: {
       streakTitle: "لوحة صدارة السلسلة",
-      streakDesc: "ترتيب الأعضاء حسب طول سلسلتهم الحالية أو أطول سلسلة في تاريخ السيرفر",
+      streakDesc: "ترتيب الأعضاء حسب سلاسل اليوم أو سلسلتهم الحالية أو أطول سلسلة في تاريخ السيرفر",
       pointsTitle: "لوحة صدارة النقاط",
       pointsDesc: "نفس بنية لوحة السلسلة لكن بترتيب الأعضاء حسب رصيد النقاط المتراكم بدل طول السلسلة",
+      day: "اليوم",
       current: "الحالية",
       longest: "الأطول",
       allTime: "كل العصور",
@@ -263,6 +279,10 @@ const T = {
       emptyStreakHint: "فعّل النظام وحدد اليوم النشط من تبويب النشاط لتبدأ السلاسل بالتراكم",
       emptyPoints: "لا توجد نقاط بعد",
       emptyPointsHint: "النقاط تتراكم تلقائياً مع كل يوم نشط — ستظهر هنا فور بدء الأعضاء",
+      emptyDay: "لا أحد فعّل سلسلته اليوم بعد",
+      emptyDayHint: "أول من يرسل اليوم في غرف الستريك سيظهر هنا فوراً",
+      loadError: "تعذّر تحميل بيانات الصدارة",
+      activeToday: "نشط اليوم",
       rank: "المركز",
       member: "العضو",
       streakCol: "السلسلة",
@@ -281,19 +301,29 @@ const T = {
       title: "Discord Streak Panel",
       desc: "Post a Components V2 control panel in a room of your choice — members see live server stats and interact through buttons and select menus",
       channel: "Panel room",
-      channelHint: "The panel is posted in this room and replaced automatically on every update — always exactly one panel",
+      channelHint: "The panel is updated in the same message on every change — it never duplicates or jumps around",
       style: "Controls layout",
       styleButtons: "Buttons",
       styleSelect: "Select menu",
       styleMixed: "Mixed",
       controls: "Controls",
       controlsHint: "Pick the actions shown on the panel",
-      deploy: "Post panel",
-      deploying: "Posting…",
-      deploySuccess: "Streak panel posted in",
+      iconTitle: "Streak icon",
+      iconDesc: "The emoji representing the streak in the panel, notifications and reactions — click to change it",
+      iconReset: "Reset to 🔥",
+      designTitle: "Panel design (Components V2)",
+      designDesc: "Design the panel body with the Components V2 editor — buttons and menus are appended automatically below your design. Leave empty to use the built-in default design",
+      designHint: "Ready variables: {server} {icon} {participants} {active} {activeToday} {topMention} {topStreak} {rooms}",
+      designReset: "Reset to default design",
+      designCustom: "Custom design — used when deployed",
+      designDefault: "Built-in default design",
+      deploy: "Update panel",
+      deploying: "Updating…",
+      deploySuccess: "Streak panel updated in",
+      deployCreated: "Streak panel posted in",
       deployNoChannel: "Pick the panel room first",
-      deployError: "Failed to post the panel",
-      hint: "Save first, then post the panel",
+      deployError: "Failed to update the panel",
+      hint: "Save first, then update the panel",
       saved: "Saved",
       unsaved: "Unsaved changes",
       controlLabels: { view: "My Streak", leaderboard: "Leaderboard", shop: "Shop", freeze: "Freeze", recovery: "Recovery", vault: "Vault", squads: "Squads" },
@@ -372,8 +402,10 @@ const T = {
       notifDesc: "When the bot announces streak events",
       onMilestone: "Notify on milestone reached",
       onLoss: "Notify on streak loss",
+      onAdvance: "Notify on every daily streak advance",
+      onAdvanceHint: "Announces in the notify channel whenever a member's streak advances a new day — great for an active streak room",
       channel: "Announcement channel",
-      channelHint: "Channel where milestone and loss notices are posted",
+      channelHint: "Channel where milestone, loss and advance notices are posted",
       visualTitle: "Visual Identity",
       visualDesc: "Show the streak next to the member's name",
       nickname: "Show streak in nickname",
@@ -441,9 +473,10 @@ const T = {
     },
     leaderboard: {
       streakTitle: "Streak Leaderboard",
-      streakDesc: "Rank members by their current streak or the longest streak in server history",
+      streakDesc: "Rank members by today's streaks, their current streak, or the longest streak in server history",
       pointsTitle: "Points Leaderboard",
       pointsDesc: "Same layout as the streak board but ranking members by accumulated point balance instead of streak length",
+      day: "Today",
       current: "Current",
       longest: "Longest",
       allTime: "All-Time",
@@ -452,6 +485,10 @@ const T = {
       emptyStreakHint: "Enable the system and define the active day from the Activity tab to start accumulating streaks",
       emptyPoints: "No points yet",
       emptyPointsHint: "Points build up automatically with every active day — they will appear here as soon as members start",
+      emptyDay: "Nobody has started a streak today yet",
+      emptyDayHint: "The first member to send a message today in the streak rooms will appear here instantly",
+      loadError: "Failed to load leaderboard data",
+      activeToday: "Active today",
       rank: "Rank",
       member: "Member",
       streakCol: "Streak",
@@ -671,6 +708,76 @@ function DashedEmpty({ icon, title, hint }: { icon: ReactNode; title: string; hi
   );
 }
 
+/* ── leaderboard rows — real bot-fed data with medal ranks ─────────────── */
+
+type AppColors = ReturnType<typeof useAppTheme>["colors"];
+
+function LbList({
+  rows,
+  kind,
+  icon,
+  isDark,
+  colors,
+  activeTodayLabel,
+}: {
+  rows: Array<Record<string, any>>;
+  kind: "streak" | "points" | "monthPoints";
+  icon: string;
+  isDark: boolean;
+  colors: AppColors;
+  activeTodayLabel: string;
+}) {
+  const medals = ["🥇", "🥈", "🥉"];
+  const rankStyle = (i: number) => {
+    if (i === 0) return { background: "rgba(240,178,50,0.14)" };
+    if (i === 1) return { background: "rgba(148,155,164,0.16)" };
+    if (i === 2) return { background: "rgba(203,109,73,0.14)" };
+    return { background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)" };
+  };
+  return (
+    <div className="space-y-1.5">
+      {rows.map((r, i) => (
+        <div
+          key={String(r.id ?? i)}
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5"
+          style={{ ...rankStyle(i), border: `1px solid ${isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)"}` }}
+        >
+          <span className="text-base w-7 text-center shrink-0 select-none">{medals[i] || `${i + 1}`}</span>
+          <div className="min-w-0 flex-1">
+            <div className="font-bold text-xs truncate" style={{ color: colors.text }}>
+              {String(r.name || "عضو")}
+              {r.badge ? " 💎" : ""}
+            </div>
+            {kind === "streak" && r.activeToday ? (
+              <div className="text-[10px] font-semibold" style={{ color: colors.sub }}>
+                ✓ {activeTodayLabel}
+              </div>
+            ) : null}
+          </div>
+          <div className="flex items-center gap-3 shrink-0 text-xs font-bold" style={{ color: colors.text }}>
+            {kind === "streak" ? (
+              <>
+                <span title="Streak">{icon} {Number(r.current) || 0}</span>
+                <span className="opacity-60" title="Best">🏆 {Number(r.best) || 0}</span>
+              </>
+            ) : kind === "monthPoints" ? (
+              <>
+                <span title="Points this month">⭐ {Number(r.monthPoints) || 0}</span>
+                <span className="opacity-60" title="Streak">{icon} {Number(r.current) || 0}</span>
+              </>
+            ) : (
+              <>
+                <span title="Points">⭐ {Number(r.points) || 0}</span>
+                <span className="opacity-60" title="Streak">{icon} {Number(r.current) || 0}</span>
+              </>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* ── page ─────────────────────────────────────────────────────────────── */
 
 type MainTab = "activity" | "rewards" | "points" | "leaderboard" | "panel";
@@ -709,10 +816,17 @@ export default function StreakPage() {
   const [deploying, setDeploying] = useState(false);
   const [tab, setTab] = useState<MainTab>("activity");
   const [newMilestone, setNewMilestone] = useState(30);
-  const [lbMode, setLbMode] = useState<"current" | "longest">("current");
+  const [lbMode, setLbMode] = useState<"day" | "current" | "longest">("current");
   const [pointsMode, setPointsMode] = useState<"alltime" | "month">("alltime");
   const [shopDraft, setShopDraft] = useState({ name: "", description: "", cost: 100, action: "manual" as "manual" | "auto" });
   const [rewardDraft, setRewardDraft] = useState({ days: 30, roleId: "" });
+  // Leaderboard data fetched from the bot (real member names + counts).
+  const [lbRows, setLbRows] = useState<Array<Record<string, any>>>([]);
+  const [lbLoading, setLbLoading] = useState(false);
+  const [lbError, setLbError] = useState(false);
+  const [ptRows, setPtRows] = useState<Array<Record<string, any>>>([]);
+  const [ptLoading, setPtLoading] = useState(false);
+  const [ptError, setPtError] = useState(false);
 
   const { data: config, setData: setConfig, initial, loading, commit } = useGuildConfig<StreakSettings>({
     endpoint: `/streak/settings/${guildId}`,
@@ -738,6 +852,44 @@ export default function StreakPage() {
   const roleMap = useMemo(() => new Map(roles.map((r) => [r.id, r.name])), [roles]);
 
   const set = (updater: (c: StreakSettings) => StreakSettings) => setConfig((c) => updater(c));
+
+  // Fetch real leaderboard rows from the bot whenever the leaderboard tab or
+  // one of its mode switches is active. Streak modes: day | current | longest
+  // — points modes: points (all-time) | month.
+  const fetchBoard = (mode: string, onRows: (rows: Array<Record<string, any>>) => void, onErr: (v: boolean) => void, onDone: (v: boolean) => void) => {
+    if (!guildId) return;
+    let alive = true;
+    onErr(false);
+    onDone(true);
+    api
+      .get(`/streak/leaderboard/${guildId}?mode=${mode}&limit=10`)
+      .then((res: any) => {
+        if (!alive) return;
+        onRows(Array.isArray(res.data?.rows) ? res.data.rows : []);
+        onDone(false);
+      })
+      .catch(() => {
+        if (!alive) return;
+        onRows([]);
+        onErr(true);
+        onDone(false);
+      });
+    return () => {
+      alive = false;
+    };
+  };
+
+  useEffect(() => {
+    if (tab !== "leaderboard" || !guildId) return;
+    const cleanup = fetchBoard(lbMode, setLbRows, setLbError, setLbLoading);
+    return cleanup;
+  }, [tab, guildId, lbMode]);
+
+  useEffect(() => {
+    if (tab !== "leaderboard" || !guildId) return;
+    const cleanup = fetchBoard(pointsMode === "month" ? "month" : "points", setPtRows, setPtError, setPtLoading);
+    return cleanup;
+  }, [tab, guildId, pointsMode]);
 
   const handleSave = async () => {
     if (!guildId || readOnly) return;
@@ -768,7 +920,8 @@ export default function StreakPage() {
     try {
       const res = await api.post("/streak/panel/deploy", { guildId });
       const chName = channelOptions.find((o) => o.value === res.data?.channelId)?.label || "";
-      toast({ title: `${t.panel.deploySuccess} ${chName}` });
+      // updated = edited in place; created = first post in the channel.
+      toast({ title: `${res.data?.updated ? t.panel.deploySuccess : t.panel.deployCreated} ${chName}` });
     } catch (e: unknown) {
       const errKey = (e as { response?: { data?: { error?: string } } })?.response?.data?.error;
       const msg = (t.panel.errors as Record<string, string>)[errKey || ""] || t.panel.deployError;
@@ -827,9 +980,11 @@ export default function StreakPage() {
 
       {readOnly && <ReadOnlyBanner />}
 
-      {/* partial-width main tab switcher — active option raised + rounded */}
+      {/* partial-width main tab switcher — active option raised + rounded.
+          Horizontally scrollable on narrow screens so labels never overflow
+          off-screen. */}
       <div
-        className="inline-flex rounded-xl p-1 gap-1 max-w-[560px] w-full"
+        className="flex rounded-xl p-1 gap-1 w-full max-w-full overflow-x-auto no-scrollbar"
         style={{
           background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.045)",
           border: `1px solid ${colors.border}`,
@@ -842,7 +997,7 @@ export default function StreakPage() {
               key={k}
               type="button"
               onClick={() => setTab(k)}
-              className="flex-1 h-9 px-3 rounded-lg text-xs font-bold transition-all whitespace-nowrap"
+              className="flex-1 min-w-fit h-9 px-3 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0"
               style={
                 active
                   ? { background: colors.card, color: colors.text, border: `1px solid ${colors.border}`, boxShadow: "0 1px 5px rgba(0,0,0,0.22)" }
@@ -1367,6 +1522,14 @@ export default function StreakPage() {
                 />
                 <div style={{ height: 1, background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)" }} />
                 <ToggleRow
+                  label={t.rewards.onAdvance}
+                  hint={t.rewards.onAdvanceHint}
+                  checked={config.notifications.onAdvance === true}
+                  onChange={(v) => set((c) => ({ ...c, notifications: { ...c.notifications, onAdvance: v } }))}
+                  disabled={readOnly}
+                />
+                <div style={{ height: 1, background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)" }} />
+                <ToggleRow
                   label={t.rewards.onLoss}
                   checked={config.notifications.onLoss}
                   onChange={(v) => set((c) => ({ ...c, notifications: { ...c.notifications, onLoss: v } }))}
@@ -1831,7 +1994,7 @@ export default function StreakPage() {
       {/* ══════════════════ LEADERBOARD ══════════════════ */}
       {tab === "leaderboard" && (
         <div className="space-y-6">
-          {/* 12 — Streak Leaderboard */}
+          {/* 12 — Streak Leaderboard (Today / Current / Longest) */}
           <CollapsibleCard
             title={t.leaderboard.streakTitle}
             description={t.leaderboard.streakDesc}
@@ -1842,17 +2005,42 @@ export default function StreakPage() {
                 value={lbMode}
                 onChange={(v) => setLbMode(v)}
                 options={[
+                  { value: "day", label: t.leaderboard.day },
                   { value: "current", label: t.leaderboard.current },
                   { value: "longest", label: t.leaderboard.longest },
                 ]}
                 disabled={false}
                 fullWidth={false}
               />
-              <DashedEmpty
-                icon={<NucleoIcon name="flame" size={26} />}
-                title={t.leaderboard.emptyStreak}
-                hint={t.leaderboard.emptyStreakHint}
-              />
+              {lbError ? (
+                <DashedEmpty
+                  icon={<NucleoIcon name="flame" size={26} />}
+                  title={t.leaderboard.loadError}
+                  hint={t.panel.errors.timeout}
+                />
+              ) : lbLoading ? (
+                <div className="space-y-2 py-2">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="h-10 rounded-xl animate-pulse" style={{ background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)" }} />
+                  ))}
+                </div>
+              ) : lbRows.length === 0 ? (
+                lbMode === "day" ? (
+                  <DashedEmpty
+                    icon={<NucleoIcon name="flame" size={26} />}
+                    title={t.leaderboard.emptyDay}
+                    hint={t.leaderboard.emptyDayHint}
+                  />
+                ) : (
+                  <DashedEmpty
+                    icon={<NucleoIcon name="flame" size={26} />}
+                    title={t.leaderboard.emptyStreak}
+                    hint={t.leaderboard.emptyStreakHint}
+                  />
+                )
+              ) : (
+                <LbList rows={lbRows} kind="streak" icon={config.branding?.emoji || "🔥"} isDark={isDark} colors={colors} activeTodayLabel={t.leaderboard.activeToday} />
+              )}
             </div>
           </CollapsibleCard>
 
@@ -1873,11 +2061,27 @@ export default function StreakPage() {
                 disabled={false}
                 fullWidth={false}
               />
-              <DashedEmpty
-                icon={<NucleoIcon name="circle-coin" size={26} />}
-                title={t.leaderboard.emptyPoints}
-                hint={t.leaderboard.emptyPointsHint}
-              />
+              {ptError ? (
+                <DashedEmpty
+                  icon={<NucleoIcon name="circle-coin" size={26} />}
+                  title={t.leaderboard.loadError}
+                  hint={t.panel.errors.timeout}
+                />
+              ) : ptLoading ? (
+                <div className="space-y-2 py-2">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="h-10 rounded-xl animate-pulse" style={{ background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)" }} />
+                  ))}
+                </div>
+              ) : ptRows.length === 0 ? (
+                <DashedEmpty
+                  icon={<NucleoIcon name="circle-coin" size={26} />}
+                  title={t.leaderboard.emptyPoints}
+                  hint={t.leaderboard.emptyPointsHint}
+                />
+              ) : (
+                <LbList rows={ptRows} kind={pointsMode === "month" ? "monthPoints" : "points"} icon={config.branding?.emoji || "🔥"} isDark={isDark} colors={colors} activeTodayLabel={t.leaderboard.activeToday} />
+              )}
             </div>
           </CollapsibleCard>
 
@@ -1932,6 +2136,39 @@ export default function StreakPage() {
             icon={<NucleoIcon name="flame" size={19} />}
           >
             <div className="space-y-4">
+              {/* streak identity — customizable icon via the emoji picker */}
+              <div
+                className="flex items-center gap-3 rounded-xl p-3"
+                style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)", border: `1px solid ${colors.border}` }}
+              >
+                <div className="shrink-0">
+                  <EmojiPicker
+                    guildId={guildId || ""}
+                    isAr={isAr}
+                    value={config.branding?.emoji || "🔥"}
+                    onSelect={(emoji) => {
+                      if (emoji) set((c) => ({ ...c, branding: { ...c.branding, emoji } }));
+                    }}
+                    triggerClassName="w-11 h-11 rounded-xl flex items-center justify-center text-xl transition-all hover:opacity-80 active:scale-95 border"
+                    placeholderText={config.branding?.emoji || "🔥"}
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-xs" style={{ color: colors.text }}>{t.panel.iconTitle}</div>
+                  <p className="text-[11px] leading-relaxed" style={{ color: colors.sub }}>{t.panel.iconDesc}</p>
+                </div>
+                {config.branding?.emoji && config.branding.emoji !== "🔥" && !readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => set((c) => ({ ...c, branding: { ...c.branding, emoji: "🔥" } }))}
+                    className="shrink-0 h-8 px-3 rounded-lg text-[11px] font-semibold transition-all active:scale-95"
+                    style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", color: colors.sub }}
+                  >
+                    {t.panel.iconReset}
+                  </button>
+                )}
+              </div>
+
               <FieldShell label={t.panel.channel} hint={t.panel.channelHint}>
                 <CustomSelect
                   value={config.panel.channelId}
@@ -1990,14 +2227,83 @@ export default function StreakPage() {
                   onClick={deployPanel}
                   disabled={readOnly || deploying || dirty || !config.enabled || !config.panel.channelId}
                   className="h-10 px-5 rounded-xl text-xs font-bold text-white transition-all disabled:opacity-40"
-                  style={{ background: "linear-gradient(135deg, #F0B232, #E07B39)", boxShadow: "0 4px 14px rgba(240,178,50,0.25)" }}
+                  style={{ background: "#5865F2", boxShadow: "0 4px 14px rgba(88,101,242,0.28)" }}
                 >
-                  {deploying ? t.panel.deploying : `🚀 ${t.panel.deploy}`}
+                  {deploying ? t.panel.deploying : `${config.branding?.emoji || "🔥"} ${t.panel.deploy}`}
                 </button>
                 <span className="text-[11px]" style={{ color: colors.sub }}>
                   {dirty ? t.panel.hint : t.panel.saved}
                 </span>
               </div>
+            </div>
+          </CollapsibleCard>
+
+          {/* panel body design — Components V2 editor only */}
+          <CollapsibleCard
+            title={t.panel.designTitle}
+            description={t.panel.designDesc}
+            icon={<NucleoIcon name="layers" size={19} />}
+            defaultOpen={false}
+          >
+            <div className="space-y-4">
+              <div
+                className="inline-flex items-center gap-2 h-7 px-3 rounded-full text-[11px] font-bold"
+                style={{
+                  background: config.panel.design ? "rgba(88,101,242,0.14)" : isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
+                  color: config.panel.design ? "#5865F2" : colors.sub,
+                }}
+              >
+                {config.panel.design ? t.panel.designCustom : t.panel.designDefault}
+              </div>
+              {config.panel.design && !readOnly && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = { ...config.panel };
+                    delete (next as Record<string, unknown>).design;
+                    set((c) => ({ ...c, panel: next }));
+                  }}
+                  className="h-9 px-4 rounded-xl text-[11px] font-bold transition-all active:scale-95"
+                  style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", color: colors.text, border: `1px solid ${colors.border}` }}
+                >
+                  ♻️ {t.panel.designReset}
+                </button>
+              )}
+              <p className="text-[11px] font-mono leading-relaxed" dir="ltr" style={{ color: colors.sub, textAlign: "left" }}>
+                {t.panel.designHint}
+              </p>
+              <EmbedEditor
+                value={{
+                  mode: "v2",
+                  isComponentsV2: true,
+                  color: "#5865F2",
+                  fields: [],
+                  componentsV2: config.panel.design,
+                }}
+                onChange={(emb: EmbedData) => set((c) => ({ ...c, panel: { ...c.panel, design: emb.componentsV2 } }))}
+                supportedModes={["v2"]}
+                config={{
+                  isAr,
+                  botName: "Drox Bot",
+                  placeholders: [
+                    { value: "{server}", descAr: "اسم السيرفر", descEn: "Server name" },
+                    { value: "{icon}", descAr: "أيقونة الستريك", descEn: "Streak icon" },
+                    { value: "{participants}", descAr: "عدد المشاركين", descEn: "Participants" },
+                    { value: "{active}", descAr: "سلاسل نشطة الآن", descEn: "Active streaks" },
+                    { value: "{activeToday}", descAr: "نشِط اليوم", descEn: "Active today" },
+                    { value: "{topMention}", descAr: "منشن صاحب الأعلى", descEn: "Top member mention" },
+                    { value: "{topStreak}", descAr: "أعلى سلسلة", descEn: "Top streak" },
+                    { value: "{rooms}", descAr: "غرف الستريك", descEn: "Streak rooms" },
+                  ],
+                  showContent: false,
+                  showAuthor: false,
+                  showThumbnail: true,
+                  showImage: true,
+                  showFooter: true,
+                  showFields: false,
+                  showTimestampToggle: true,
+                }}
+              />
             </div>
           </CollapsibleCard>
         </div>

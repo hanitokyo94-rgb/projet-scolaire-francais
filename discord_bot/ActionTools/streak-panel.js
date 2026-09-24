@@ -1,17 +1,21 @@
 'use strict';
 /**
  * Streak Panel — persistent Components V2 control panel posted in a Discord
- * channel from the dashboard (Streak → "لوحة ديسكورد"). Replaces the old
- * /streak slash command as the member-facing surface:
+ * channel from the dashboard (Streak → "لوحة ديسكورد"):
  *
  *   • Live server stats (participants, top streak) rendered into the panel
  *   • Buttons / select-menu controls (dashboard decides the layout: style)
- *   • Ephemeral V2 replies: streak card, leaderboard, shop, freeze, recovery,
- *     vault status, squads info
+ *   • Optional custom body designed in the dashboard with the Components V2
+ *     editor (panel.design) — placeholders {server} {icon} {participants}
+ *     {active} {activeToday} {topMention} {topStreak} {rooms} are substituted
+ *   • Ephemeral V2 replies: streak card, leaderboard (today + all-time),
+ *     shop, freeze, recovery, vault status, squads info
  *
- * The panel message is tracked (panel.messageId) and replaced on every deploy
- * so the channel never accumulates stale panels. All state lives in the
- * streak_settings / streak_data documents (Postgres-backed json documents).
+ * The panel message is tracked (panel.messageId). Every deploy or settings
+ * save EDITS that message in place — the panel is never re-sent, so it never
+ * jumps to the bottom of the channel. A fresh message is only posted when the
+ * tracked one was deleted or the panel channel changed. All state lives in
+ * the streak_settings / streak_data documents (Postgres-backed json docs).
  */
 
 const {
@@ -23,9 +27,10 @@ const {
 } = require('discord.js');
 const { getRepos } = require('../services/db');
 const { mergeStreakSettings } = require('../../shared/config/streak-defaults');
+const { buildComponentsV2Payload } = require('./components-v2-renderer');
 const streak = require('./streak');
 
-const ACCENT = 0xF0B232;
+const ACCENT = 0x5865F2;
 const PREFIX = 'stk';
 
 /* ── control catalogue ─────────────────────────────────────────────────────── */
@@ -39,6 +44,12 @@ const CONTROLS = {
     vault:       { emoji: '🏦', label: 'الخزنة',   style: ButtonStyle.Secondary, desc: 'رصيد نقاطك المحفوظة' },
     squads:      { emoji: '⚔️', label: 'الفرق',    style: ButtonStyle.Secondary, desc: 'فرق المنافسة الجماعية' },
 };
+
+/** The "سلسلتي" control wears the guild's chosen streak icon. */
+function controlEmoji(key, settings) {
+    if (key === 'view') return streak.brandEmoji(settings);
+    return CONTROLS[key]?.emoji || '✨';
+}
 
 /** Which controls land in the button row / select menu for a given layout. */
 function splitControls(panel) {
@@ -65,19 +76,42 @@ function footerText(settings) {
     return '-# يُحتسب النشاط في كل رومات السيرفر · Drox Agent';
 }
 
-function buildStatsLine(data) {
+function computeStats(data) {
     const users = Object.entries(data || {}).filter(
         ([id, u]) => !id.startsWith('__') && u && typeof u === 'object' && ((u.current || 0) > 0 || (u.best || 0) > 0)
     );
-    if (!users.length) return '**الإحصائيات:** لا يوجد أعضاء بعد — كن أول من يبدأ سلسلة! 🔥';
     const active = users.filter(([, u]) => (u.current || 0) > 0).length;
-    const top = users.reduce((a, b) => ((b[1].current || 0) > (a[1].current || 0) ? b : a));
+    const top = users.length ? users.reduce((a, b) => ((b[1].current || 0) > (a[1].current || 0) ? b : a)) : null;
     const today = new Date().toISOString().slice(0, 10);
     const activeToday = users.filter(([, u]) => u.lastDay === today).length;
+    return { users, active, top, activeToday };
+}
+
+function buildStatsLine(data, settings) {
+    const icon = streak.brandEmoji(settings);
+    const { users, active, top, activeToday } = computeStats(data);
+    if (!users.length) return `**الإحصائيات:** لا يوجد أعضاء بعد — كن أول من يبدأ سلسلة! ${icon}`;
     return [
         `**الإحصائيات:** ${users.length} عضو انضم • ${active} سلسلة نشطة • ${activeToday} نشِط اليوم`,
-        `**الأعلى الآن:** <@${top[0]}> — 🔥 ${top[1].current || 0} يوم`,
+        `**الأعلى الآن:** <@${top[0]}> — ${icon} ${top[1].current || 0} يوم`,
     ].join('\n');
+}
+
+/** Placeholder vars available inside a custom panel design. */
+function designVars(guild, settings, data) {
+    const icon = streak.brandEmoji(settings);
+    const { users, active, top, activeToday } = computeStats(data);
+    const rooms = Array.isArray(settings.qualification?.channels) ? settings.qualification.channels : [];
+    return {
+        server: guild.name,
+        icon,
+        participants: String(users.length),
+        active: String(active),
+        activeToday: String(activeToday),
+        topMention: top ? `<@${top[0]}>` : '—',
+        topStreak: top ? String(top[1].current || 0) : '0',
+        rooms: rooms.length ? rooms.slice(0, 5).map((id) => `<#${id}>`).join(' ') : 'كل الرومات',
+    };
 }
 
 function chunkButtons(buttons) {
@@ -88,24 +122,67 @@ function chunkButtons(buttons) {
     return rows;
 }
 
+/** Control rows (buttons + select) as plain JSON for appending to a custom tree. */
+function buildControlRowsJson(panel, settings) {
+    const { buttons: btnKeys, selects: selKeys } = splitControls(panel);
+    const rows = [];
+    if (btnKeys.length) {
+        for (const row of chunkButtons(btnKeys.map((k) => {
+            const c = CONTROLS[k];
+            return new ButtonBuilder().setCustomId(`${PREFIX}_${k}`).setLabel(c.label).setEmoji(controlEmoji(k, settings)).setStyle(c.style);
+        }))) {
+            rows.push(row.toJSON());
+        }
+    }
+    if (selKeys.length) {
+        const options = selKeys.map((k) => {
+            const c = CONTROLS[k];
+            return new StringSelectMenuOptionBuilder().setValue(k).setLabel(c.label).setDescription(c.desc).setEmoji(controlEmoji(k, settings));
+        });
+        const menu = new StringSelectMenuBuilder()
+            .setCustomId(`${PREFIX}_more`)
+            .setPlaceholder('اختر إجراء…')
+            .addOptions(options);
+        rows.push(new ActionRowBuilder().addComponents(menu).toJSON());
+    }
+    return rows;
+}
+
 /** Build the persistent Components V2 panel message payload. */
 function buildPanel(guild, settings, data) {
     const panel = settings.panel || {};
+    const icon = streak.brandEmoji(settings);
+
+    // Custom design from the dashboard's Components V2 editor — placeholders
+    // substituted, then the control buttons/selects appended automatically.
+    if (panel.design && Array.isArray(panel.design.components)) {
+        try {
+            const payload = buildComponentsV2Payload(panel.design, designVars(guild, settings, data));
+            const container = payload.components.find((c) => c?.type === 17);
+            if (container) {
+                container.components = [...(container.components || []), ...buildControlRowsJson(panel, settings)];
+                return { components: payload.components, flags: MessageFlags.IsComponentsV2 };
+            }
+        } catch (e) {
+            console.error('[StreakPanel] custom design failed, falling back to default:', e.message);
+        }
+    }
+
     const container = new ContainerBuilder().setAccentColor(ACCENT);
 
-    const icon = guild.iconURL?.({ size: 128, extension: 'png' }) || undefined;
+    const guildIcon = guild.iconURL?.({ size: 128, extension: 'png' }) || undefined;
     const head = new SectionBuilder()
         .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`## 🔥 سلسلة النشاط — ${guild.name}`),
+            new TextDisplayBuilder().setContent(`## ${icon} سلسلة النشاط — ${guild.name}`),
             new TextDisplayBuilder().setContent(
                 'ابنِ سلسلتك اليومية بالبقاء نشطاً كل يوم — الرسائل والصوت والتفاعلات تُحتسب حسب إعدادات السيرفر. لا تنقطع سلسلتك!'
             ),
         );
-    if (icon) head.setThumbnailAccessory(new ThumbnailBuilder().setURL(icon));
+    if (guildIcon) head.setThumbnailAccessory(new ThumbnailBuilder().setURL(guildIcon));
     container.addSectionComponents(head);
 
     container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(buildStatsLine(data)));
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(buildStatsLine(data, settings)));
 
     const { buttons: btnKeys, selects: selKeys } = splitControls(panel);
 
@@ -113,7 +190,7 @@ function buildPanel(guild, settings, data) {
         container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
         const buttons = btnKeys.map((k) => {
             const c = CONTROLS[k];
-            return new ButtonBuilder().setCustomId(`${PREFIX}_${k}`).setLabel(c.label).setEmoji(c.emoji).setStyle(c.style);
+            return new ButtonBuilder().setCustomId(`${PREFIX}_${k}`).setLabel(c.label).setEmoji(controlEmoji(k, settings)).setStyle(c.style);
         });
         for (const row of chunkButtons(buttons)) container.addActionRowComponents(row);
     }
@@ -122,7 +199,7 @@ function buildPanel(guild, settings, data) {
         container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
         const options = selKeys.map((k) => {
             const c = CONTROLS[k];
-            return new StringSelectMenuOptionBuilder().setValue(k).setLabel(c.label).setDescription(c.desc).setEmoji(c.emoji);
+            return new StringSelectMenuOptionBuilder().setValue(k).setLabel(c.label).setDescription(c.desc).setEmoji(controlEmoji(k, settings));
         });
         const menu = new StringSelectMenuBuilder()
             .setCustomId(`${PREFIX}_more`)
@@ -137,7 +214,7 @@ function buildPanel(guild, settings, data) {
     return { components: [container], flags: MessageFlags.IsComponentsV2 };
 }
 
-/* ── deploy (IPC) ──────────────────────────────────────────────────────────── */
+/* ── deploy / refresh (IPC) ────────────────────────────────────────────────── */
 
 async function resolvePanelChannel(guild, settings) {
     const channelId = settings?.panel?.channelId;
@@ -148,7 +225,11 @@ async function resolvePanelChannel(guild, settings) {
     return channel;
 }
 
-/** Post or replace the persistent panel. Returns { ok, ... } for the API. */
+/**
+ * Post, replace or EDIT the persistent panel. When the tracked panel message
+ * still exists in the target channel it is edited in place — the panel never
+ * moves and never duplicates. Returns { ok, ... } for the API.
+ */
 async function deployPanel(client, guildId) {
     const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
     if (!guild) return { ok: false, error: 'guild_not_found' };
@@ -166,22 +247,68 @@ async function deployPanel(client, guildId) {
         return { ok: false, error: 'missing_permissions' };
     }
 
-    // Delete the previous panel message so the channel keeps exactly one.
-    if (settings.panel.messageId) {
-        const old = await channel.messages.fetch(settings.panel.messageId).catch(() => null);
-        if (old) await old.delete().catch(() => {});
-    }
-
     // Live stats come straight from the data document.
     const panelPayload = buildPanel(guild, settings, await streak.loadGuildData(guildId));
-    const message = await channel.send(panelPayload);
 
-    // Persist the tracked message id (raw doc mutation → single save).
+    // 1) Same channel + tracked message still alive → EDIT in place.
+    if (settings.panel.messageId) {
+        const existing = await channel.messages.fetch(settings.panel.messageId).catch(() => null);
+        if (existing) {
+            try {
+                await existing.edit(panelPayload);
+                stored.panel = { ...(stored.panel || {}), channelId: channel.id, messageId: existing.id, style: settings.panel.style, controls: settings.panel.controls };
+                await repos.jsonDocumentRepo.save('streak_settings', guildId, stored).catch(() => {});
+                streak.invalidate(guildId);
+                return { ok: true, channelId: channel.id, messageId: existing.id, updated: true };
+            } catch (e) {
+                // Edit failed (lost perms / stale payload) → fall through to
+                // the fresh-post path below so the panel still shows up.
+                console.error('[StreakPanel] edit-in-place failed, re-posting:', e?.message);
+            }
+        }
+    }
+
+    // 3) No usable tracked message → clean up any stale one, then post a
+    //    fresh panel exactly once.
+    if (settings.panel.messageId) {
+        const staleChannel = guild.channels.cache.get(settings.panel.channelId)
+            || await guild.channels.fetch(settings.panel.channelId).catch(() => null);
+        if (staleChannel?.isTextBased?.()) {
+            const stale = await staleChannel.messages.fetch(settings.panel.messageId).catch(() => null);
+            if (stale) await stale.delete().catch(() => {});
+        }
+    }
+    const message = await channel.send(panelPayload);
     stored.panel = { ...(stored.panel || {}), channelId: channel.id, messageId: message.id, style: settings.panel.style, controls: settings.panel.controls };
     await repos.jsonDocumentRepo.save('streak_settings', guildId, stored);
     streak.invalidate(guildId);
 
-    return { ok: true, channelId: channel.id, messageId: message.id };
+    return { ok: true, channelId: channel.id, messageId: message.id, created: true };
+}
+
+/**
+ * Silent in-place refresh after a dashboard save (STREAK_UPDATE): rebuilds
+ * the panel from the fresh settings and EDITS the tracked message. Never
+ * posts a new message — if the tracked one is gone, nothing happens here and
+ * the next explicit deploy recreates it.
+ */
+async function refreshPanel(client, guildId) {
+    try {
+        const guild = client.guilds.cache.get(guildId);
+        if (!guild) return;
+        const repos = getRepos();
+        const stored = await repos.jsonDocumentRepo.getOrDefault('streak_settings', guildId, {});
+        const settings = mergeStreakSettings(stored || {});
+        if (!settings?.panel?.channelId || !settings.panel.messageId) return;
+        const channel = await resolvePanelChannel(guild, settings);
+        if (!channel) return;
+        const existing = await channel.messages.fetch(settings.panel.messageId).catch(() => null);
+        if (!existing) return;
+        const panelPayload = buildPanel(guild, settings, await streak.loadGuildData(guildId));
+        await existing.edit(panelPayload).catch((e) => console.error('[StreakPanel] refresh edit failed:', e?.message));
+    } catch (e) {
+        console.error('[StreakPanel] refresh error:', e.message);
+    }
 }
 
 /* ── ephemeral V2 replies ──────────────────────────────────────────────────── */
@@ -219,17 +346,19 @@ async function deferEphemeral(interaction) {
 
 async function viewStreakCard(interaction, guild) {
     await deferEphemeral(interaction);
+    const settings = await streak.loadSettings(guild.id);
+    const icon = streak.brandEmoji(settings);
     const view = await streak.getStreakView(guild.id, interaction.user.id);
     const u = view.user;
     if (!u || ((u.current || 0) <= 0 && (u.best || 0) <= 0 && (u.points || 0) <= 0)) {
         return replyV2(interaction, miniContainer({
-            title: `🔥 سلسلتك`,
-            description: 'لا توجد لديك سلسلة بعد — أرسل رسائل في غرف الستريك (بالحد الأدنى المطلوب) لتبدأ يوم 1! كل يوم نشط يزيد السلسلة 🔥',
+            title: `${icon} سلسلتك`,
+            description: 'لا توجد لديك سلسلة بعد — أرسل رسائل في غرف الستريك (بالحد الأدنى المطلوب) لتبدأ يوم 1! كل يوم نشط يزيد السلسلة ' + icon,
         }));
     }
     const wk = view.weekDays;
     const lines = [
-        `**الحالية:** 🔥 ${u.current || 0} يوم • **الأطول:** 🏆 ${u.best || 0} يوم`,
+        `**الحالية:** ${icon} ${u.current || 0} يوم • **الأطول:** 🏆 ${u.best || 0} يوم`,
         `**النقاط:** ⭐ ${u.points || 0}${(u.vaultPoints || 0) > 0 ? ` • 🏦 الخزنة: ${u.vaultPoints}` : ''} • **التجميدات:** 🧊 ${u.freezes || 0}`,
         `**اليوم:** ${view.countedToday}/${view.settings.antiFarm?.maxCountedPerDay ?? 20} رسالة محتسبة`,
         `**هذا الأسبوع:** ${wk} يوم نشاط${view.qualified ? ' ✅ مؤهل' : ''}`,
@@ -239,26 +368,47 @@ async function viewStreakCard(interaction, guild) {
         `-# ${view.hint}`,
     ].filter(Boolean);
     return replyV2(interaction, miniContainer({
-        title: `🔥 سلسلتك — ${interaction.member?.displayName || interaction.user.username}`,
+        title: `${icon} سلسلتك — ${interaction.member?.displayName || interaction.user.username}`,
         description: lines.join('\n'),
     }));
 }
 
 async function viewLeaderboard(interaction, guild) {
     await deferEphemeral(interaction);
+    const settings = await streak.loadSettings(guild.id);
+    const icon = streak.brandEmoji(settings);
+    const today = new Date().toISOString().slice(0, 10);
+
+    // Daily section — streaks that advanced today (Snapchat-style daily board).
+    const todayRows = await streak.getLeaderboardRows(guild.id, 'today', 5);
+    // All-time section — longest current streaks.
     const rows = await streak.getLeaderboardRows(guild.id, 'current', 10);
-    if (!rows.length) {
-        return replyV2(interaction, miniContainer({ title: '🏆 صدارة السلسلة', description: 'لا توجد سلاسل بعد — كن أول من يبدأ!' }));
+
+    if (!rows.length && !todayRows.length) {
+        return replyV2(interaction, miniContainer({ title: `🏆 صدارة ${icon} السلسلة`, description: 'لا توجد سلاسل بعد — كن أول من يبدأ!' }));
     }
+
     const medals = ['🥇', '🥈', '🥉'];
-    const lines = rows.map((r, i) => {
-        const badge = medals[i] || `**${i + 1}.**`;
-        const parts = [`${badge} <@${r.id}>${r.badge ? ' 💎' : ''}`, `🔥 **${r.current}** يوم`, `الأطول ${r.best}`];
-        if (r.points) parts.push(`⭐ ${r.points}`);
-        return parts.join(' — ');
-    });
+    const lines = [];
+    if (todayRows.length) {
+        lines.push(`**${icon} سلاسل اليوم:**`);
+        for (let i = 0; i < todayRows.length; i++) {
+            const r = todayRows[i];
+            lines.push(`${medals[i] || `**${i + 1}.**`} <@${r.id}>${r.badge ? ' 💎' : ''} — ${icon} **${r.current}** يوم`);
+        }
+        lines.push('');
+    }
+    if (rows.length) {
+        lines.push('**🔥 أطول السلاسل الحالية:**');
+        for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            const parts = [`${medals[i] || `**${i + 1}.**`} <@${r.id}>${r.badge ? ' 💎' : ''}`, `${icon} **${r.current}** يوم`, `الأطول ${r.best}`];
+            if (r.points) parts.push(`⭐ ${r.points}`);
+            lines.push(parts.join(' — '));
+        }
+    }
     return replyV2(interaction, miniContainer({
-        title: '🏆 صدارة السلسلة',
+        title: `🏆 صدارة ${icon} السلسلة`,
         description: lines.join('\n'),
     }));
 }
@@ -422,6 +572,7 @@ async function handleInteraction(interaction) {
 module.exports = {
     buildPanel,
     deployPanel,
+    refreshPanel,
     handleInteraction,
     splitControls,
     CONTROLS,

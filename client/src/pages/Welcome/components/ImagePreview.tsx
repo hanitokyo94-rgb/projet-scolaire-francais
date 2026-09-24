@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useLayoutEffect, useEffect } from "react";
 import type { AppColors } from "@/lib/use-app-theme";
 import { motion } from "framer-motion";
 import { ImageIcon, Smile, Type } from "@/components/ui/glass-icons";
@@ -6,6 +6,27 @@ import { O, type WS, type DK } from "../constants";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { ProLockedArea } from "@/components/dashboard";
 import { useGate } from "@/hooks/use-premium-gates";
+
+/** Card design box shared with the bot's canvas renderer: every configured
+ *  px size lives on a 700-unit-wide card and is scaled to the real frame.
+ *  The bot scales by canvasWidth/700 — same math, so preview = sent image. */
+const CARD_REF_W = 700;
+const DEFAULT_ASPECT = 700 / 300;
+
+/** Measure an element's rendered width (updated on resize). */
+function useElementWidth(ref: React.RefObject<HTMLElement | null>) {
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setW(el.getBoundingClientRect().width);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return w;
+}
 
 export default function ImagePreview({
   img,
@@ -45,6 +66,29 @@ export default function ImagePreview({
   // Custom background input mode: "upload" or "url"
   const [bgMode, setBgMode] = useState<"upload" | "url">("upload");
 
+  // The frame adopts the background's real aspect ratio so the uploaded image
+  // shows COMPLETELY — exactly what the bot renders when sending the card.
+  const [bgAspect, setBgAspect] = useState<number | null>(null);
+  useEffect(() => {
+    if (!bgPreviewUrl) {
+      setBgAspect(null);
+      return;
+    }
+    const probe = new window.Image();
+    probe.onload = () => {
+      const w = probe.naturalWidth || 0;
+      const h = probe.naturalHeight || 0;
+      if (w > 0 && h > 0) setBgAspect(w / h);
+    };
+    probe.onerror = () => setBgAspect(null);
+    probe.src = bgPreviewUrl;
+  }, [bgPreviewUrl]);
+
+  // Rendered frame width → design→CSS scale factor (identical to the bot's
+  // canvasWidth/700 scaling, so element proportions match the sent image).
+  const frameW = useElementWidth(pr);
+  const scale = frameW > 0 ? frameW / CARD_REF_W : 0.6;
+
   // Dragging / Resizing logic
   const onPointerDown = (k: DK) => (e: React.PointerEvent) => {
     e.stopPropagation();
@@ -72,7 +116,7 @@ export default function ImagePreview({
         const centerY = rect.top + rect.height / 2;
         const dx = e.clientX - centerX;
         const dy = e.clientY - centerY;
-        const newSize = Math.max(30, Math.min(200, Math.round(Math.max(Math.abs(dx), Math.abs(dy)) * 2)));
+        const newSize = Math.max(30, Math.min(200, Math.round(Math.max(Math.abs(dx), Math.abs(dy)) * 2 / scale)));
         setImg({ avatarSize: newSize });
         return;
       }
@@ -82,7 +126,7 @@ export default function ImagePreview({
       const y = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
       setImg({ [`${drag}Pos`]: { x, y } } as any);
     },
-    [drag, resizing]
+    [drag, resizing, scale]
   );
 
   const onPointerUp = () => {
@@ -105,30 +149,36 @@ export default function ImagePreview({
 
   const setS = (k: keyof WS["image"], v: any) => setImg({ [k]: v } as any);
 
-  // Conversions for pixel adjusting
-  // X: 0 - 700 (pct 0 - 100)
-  // Y: 0 - 300 (pct 0 - 100)
-  const getPxX = (pctX: number) => Math.round((pctX / 100) * 700);
-  const getPxY = (pctY: number) => Math.round((pctY / 100) * 300);
-  const getPctX = (pxX: number) => (pxX / 700) * 100;
-  const getPctY = (pxY: number) => (pxY / 300) * 100;
-
   return (
     <div className="space-y-4">
-      {/* Canvas — responsive, adapts to screen width automatically (no device toggle) */}
+      {/* Canvas — mirrors the bot's renderer 1:1: same aspect as the uploaded
+          background, same 45% overlay, same relative element sizes. */}
       <div
         ref={pr}
-        className="relative overflow-hidden rounded-2xl select-none w-full max-w-full mx-auto bg-cover bg-center border border-border shadow-inner"
+        className="relative overflow-hidden rounded-2xl select-none w-full max-w-full mx-auto border shadow-inner"
         style={{
-          aspectRatio: "700/300",
+          aspectRatio: String(bgAspect || DEFAULT_ASPECT),
           backgroundColor: isDark ? "#1a1a1a" : "#f0f0f0",
           backgroundImage: bgPreviewUrl ? `url(${bgPreviewUrl})` : undefined,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
           touchAction: "none",
         }}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerDown={() => setSelected(null)}
       >
+        {/* Default template gradient (matches the bot's drawDefaultBg) */}
+        {!bgPreviewUrl && (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: "linear-gradient(135deg, #1a1c2e 0%, #2d1b69 50%, #11101d 100%)" }}
+          />
+        )}
+
+        {/* Dark overlay — the exact layer the bot draws before text/avatar */}
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "rgba(0,0,0,0.45)" }} />
+
         {/* Avatar */}
         <div
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
@@ -138,14 +188,14 @@ export default function ImagePreview({
             <div
               className="flex items-center justify-center font-bold animate-smooth"
               style={{
-                width: img.avatarSize,
-                height: img.avatarSize,
+                width: Math.round(img.avatarSize * scale),
+                height: Math.round(img.avatarSize * scale),
                 borderRadius: isCircle ? "50%" : "20%",
                 background: `linear-gradient(135deg, ${O}, #b6b6bc)`,
-                fontSize: img.avatarSize * 0.42,
+                fontSize: Math.round(img.avatarSize * scale * 0.42),
                 color: "white",
                 transition: "border-radius 0.3s, width 0.2s, height 0.2s",
-                border: "3px solid white",
+                border: `${Math.max(2, Math.round(3 * scale))}px solid white`,
                 boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
               }}
             >
@@ -174,7 +224,7 @@ export default function ImagePreview({
               style={{
                 fontFamily: "'Inter', system-ui, sans-serif",
                 color: "white",
-                fontSize: img.nameFontSize,
+                fontSize: Math.round(img.nameFontSize * scale),
                 textShadow: "0 2px 8px rgba(0,0,0,0.8)",
               }}
             >
@@ -191,11 +241,11 @@ export default function ImagePreview({
         >
           <div className="relative cursor-grab active:cursor-grabbing touch-none" onPointerDown={onPointerDown("text")}>
             <span
-              className="font-medium select-none px-3 py-1 inline-block max-w-[80vw] md:max-w-md whitespace-pre-wrap"
+              className="font-medium select-none px-3 py-1 inline-block whitespace-pre-wrap"
               style={{
                 fontFamily: "'Inter', system-ui, sans-serif",
                 color: "rgba(255,255,255,0.9)",
-                fontSize: img.textFontSize,
+                fontSize: Math.round(img.textFontSize * scale),
                 textShadow: "0 2px 6px rgba(0,0,0,0.8)",
               }}
             >
@@ -322,6 +372,9 @@ export default function ImagePreview({
                     />
                   </div>
                 )}
+                <p className="text-[10px] text-center text-muted-foreground">
+                  {_("إطار المعاينة يتبع أبعاد صورتك تماماً مثل الصورة المُرسلة في الروم — ما تراه هنا هو ما يصل.", "The preview frame follows your image's exact aspect ratio like the sent card — what you see is what arrives.")}
+                </p>
               </div>
               </ProLockedArea>
             )}
@@ -369,19 +422,19 @@ export default function ImagePreview({
               />
 
               <Adjuster
-                label={_("إحداثيات (أفقي)", "X Position (px)")}
-                value={getPxX(img.avatarPos.x)}
+                label={_("الموضع الأفقي %", "X Position %")}
+                value={Math.round(img.avatarPos.x)}
                 min={0}
-                max={700}
-                onChange={v => setImg({ avatarPos: { ...img.avatarPos, x: getPctX(v) } })}
+                max={100}
+                onChange={v => setImg({ avatarPos: { ...img.avatarPos, x: v } })}
               />
 
               <Adjuster
-                label={_("إحداثيات (رأسي)", "Y Position (px)")}
-                value={getPxY(img.avatarPos.y)}
+                label={_("الموضع الرأسي %", "Y Position %")}
+                value={Math.round(img.avatarPos.y)}
                 min={0}
-                max={300}
-                onChange={v => setImg({ avatarPos: { ...img.avatarPos, y: getPctY(v) } })}
+                max={100}
+                onChange={v => setImg({ avatarPos: { ...img.avatarPos, y: v } })}
               />
             </div>
             <div className="text-[10px] text-center text-muted-foreground mt-2">
@@ -405,19 +458,19 @@ export default function ImagePreview({
               </div>
 
               <Adjuster
-                label={_("إحداثيات (أفقي)", "X Position (px)")}
-                value={getPxX(img.namePos.x)}
+                label={_("الموضع الأفقي %", "X Position %")}
+                value={Math.round(img.namePos.x)}
                 min={0}
-                max={700}
-                onChange={v => setImg({ namePos: { ...img.namePos, x: getPctX(v) } })}
+                max={100}
+                onChange={v => setImg({ namePos: { ...img.namePos, x: v } })}
               />
 
               <Adjuster
-                label={_("إحداثيات (رأسي)", "Y Position (px)")}
-                value={getPxY(img.namePos.y)}
+                label={_("الموضع الرأسي %", "Y Position %")}
+                value={Math.round(img.namePos.y)}
                 min={0}
-                max={300}
-                onChange={v => setImg({ namePos: { ...img.namePos, y: getPctY(v) } })}
+                max={100}
+                onChange={v => setImg({ namePos: { ...img.namePos, y: v } })}
               />
             </div>
             <div className="text-[10px] text-center text-muted-foreground mt-2">
@@ -450,19 +503,19 @@ export default function ImagePreview({
               </div>
 
               <Adjuster
-                label={_("إحداثيات (أفقي)", "X Position (px)")}
-                value={getPxX(img.textPos.x)}
+                label={_("الموضع الأفقي %", "X Position %")}
+                value={Math.round(img.textPos.x)}
                 min={0}
-                max={700}
-                onChange={v => setImg({ textPos: { ...img.textPos, x: getPctX(v) } })}
+                max={100}
+                onChange={v => setImg({ textPos: { ...img.textPos, x: v } })}
               />
 
               <Adjuster
-                label={_("إحداثيات (رأسي)", "Y Position (px)")}
-                value={getPxY(img.textPos.y)}
+                label={_("الموضع الرأسي %", "Y Position %")}
+                value={Math.round(img.textPos.y)}
                 min={0}
-                max={300}
-                onChange={v => setImg({ textPos: { ...img.textPos, y: getPctY(v) } })}
+                max={100}
+                onChange={v => setImg({ textPos: { ...img.textPos, y: v } })}
               />
             </div>
             <div className="text-[10px] text-center text-muted-foreground mt-2">

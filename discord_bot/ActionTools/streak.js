@@ -29,6 +29,21 @@ const { mergeStreakSettings } = require('../../shared/config/streak-defaults');
 const SETTINGS_NS = 'streak_settings';
 const DATA_NS = 'streak_data';
 
+/** Discord blurple — consistent with the rest of the bot's embeds (no orange). */
+const ACCENT = 0x5865F2;
+
+/** The guild's chosen streak icon (unicode emoji or custom emoji tag). */
+function brandEmoji(settings) {
+    const e = settings?.branding?.emoji;
+    return typeof e === 'string' && e.trim() ? e.trim() : '🔥';
+}
+
+/** Nicknames can't render custom Discord emojis — only unicode works there. */
+function unicodeEmoji(settings) {
+    const e = brandEmoji(settings);
+    return e.startsWith('<') ? '🔥' : e;
+}
+
 const settingsCache = new Map(); // guildId → { settings, at }
 const SETTINGS_TTL = 60_000;
 
@@ -170,8 +185,10 @@ function trackWeek(u, settings) {
 async function applyNicknameFlair(guild, member, u, settings, on) {
     try {
         const flairOn = on ?? (settings.visualIdentity?.showInNickname || u.nicknameFlair);
-        const base = member.displayName.replace(/\s*🔥\d+\s*$/, '').trim();
-        const next = flairOn && u.current > 0 ? `${base} 🔥${u.current}` : base;
+        const icon = unicodeEmoji(settings);
+        const esc = icon.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const base = member.displayName.replace(new RegExp(`\\s*${esc}\\d+\\s*$`), '').replace(/\s*🔥\d+\s*$/, '').trim();
+        const next = flairOn && u.current > 0 ? `${base} ${icon}${u.current}` : base;
         if (next !== member.displayName && guild.members?.me?.permissions?.has?.('ManageNicknames')) {
             await member.setNickname(next, 'Streak — شارة السلسلة').catch(() => {});
         }
@@ -207,7 +224,7 @@ async function notify(guild, user, settings, text) {
         const channel = await resolveNotifyChannel(guild, settings);
         if (!channel) return;
         const embed = {
-            color: 0xF0B232,
+            color: ACCENT,
             description: `<@${user.id}> ${text}`,
         };
         await channel.send({ embeds: [embed] }).catch(() => {});
@@ -325,7 +342,7 @@ async function recordActivity(guild, user, kind, messageContent = null, channelI
                 await member.roles.add(reward.roleId, 'Streak — إنجاز جديد').catch(() => {});
             }
             if (settings.notifications?.onMilestone) {
-                notify(guild, user, settings, `🏆 مبروك! وصلت لإنجاز **${u.current} يوم** سلسلة متواصلة!`).catch(() => {});
+                notify(guild, user, settings, `${brandEmoji(settings)} مبروك! وصلت لإنجاز **${u.current} يوم** سلسلة متواصلة!`).catch(() => {});
             }
             applyNicknameFlair(guild, member, u, settings).catch(() => {});
         } else if (u.current > 0) {
@@ -333,6 +350,15 @@ async function recordActivity(guild, user, kind, messageContent = null, channelI
         }
 
         await saveGuildData(guild.id, data);
+
+        // Optional per-day advance announcement ("ستريك يتصدر روم الإشعارات")
+        if (settings.notifications?.onAdvance) {
+            const icon = brandEmoji(settings);
+            const advanceText = u.current <= 1
+                ? `${icon} بدأ سلسلة جديدة — اليوم 1!`
+                : `${icon} كمّل سلسلته إلى **${u.current}** يوم متواصل!`;
+            notify(guild, user, settings, advanceText).catch(() => {});
+        }
         return { counted: true, advanced: true };
     }
 
@@ -364,12 +390,25 @@ async function getStreakView(guildId, userId) {
 
 async function getLeaderboardRows(guildId, mode = 'current', limit = 10) {
     const data = await loadGuildData(guildId);
-    const rows = Object.entries(data)
+    const today = todayKey();
+    let rows = Object.entries(data)
         .filter(([id, u]) => !id.startsWith('__') && u && typeof u === 'object')
-        .map(([id, u]) => ({ id, current: u.current || 0, best: u.best || 0, points: u.points || 0, badge: !!u.badge }));
+        .map(([id, u]) => ({
+            id,
+            current: u.current || 0,
+            best: u.best || 0,
+            points: u.points || 0,
+            monthPoints: u.monthPoints || 0,
+            badge: !!u.badge,
+            activeToday: u.lastDay === today,
+        }));
     if (mode === 'longest') rows.sort((a, b) => b.best - a.best || b.current - a.current);
     else if (mode === 'points') rows.sort((a, b) => b.points - a.points || b.current - a.current);
-    else rows.sort((a, b) => b.current - a.current || b.points - a.points);
+    else if (mode === 'month') rows.sort((a, b) => b.monthPoints - a.monthPoints || b.current - a.current);
+    else if (mode === 'today') {
+        rows = rows.filter((r) => r.activeToday);
+        rows.sort((a, b) => b.current - a.current || b.points - a.points);
+    } else rows.sort((a, b) => b.current - a.current || b.points - a.points);
     return rows.slice(0, limit);
 }
 
@@ -653,17 +692,18 @@ function startLeaderboard(client) {
                 if (!rows.length && !raffleLine) continue;
 
                 const minDays = settings.qualification?.minActiveDaysPerWeek || 0;
+                const icon = brandEmoji(settings);
                 const lines = rows.map(([id, u], i) => {
                     const parts = [`**${i + 1}.** <@${id}>${u.badge ? ' 💎' : ''}`];
-                    if (lb.showStreak !== false) parts.push(`🔥 ${u.current} يوم`);
+                    if (lb.showStreak !== false) parts.push(`${icon} ${u.current} يوم`);
                     if (lb.showPoints) parts.push(`⭐ ${u.points || 0}`);
                     if (minDays > 0 && (u.weekActive?.week === week ? (u.weekActive.days || []).length : 0) >= minDays) parts.push('✅ مؤهل');
                     return parts.join(' — ');
                 }).join('\n');
 
                 const embed = {
-                    color: 0xF0B232,
-                    title: '🏆 صدارة السلسلة الأسبوعية',
+                    color: ACCENT,
+                    title: `${brandEmoji(settings)} صدارة السلسلة الأسبوعية`,
                     description: (lines || '_لا توجد سلاسل نشطة بعد_') + raffleLine,
                 };
                 await channel.send({ embeds: [embed] }).catch(() => {});
@@ -687,9 +727,10 @@ function setup(client) {
             if (!isRoomAllowed(settings, message.channelId)) return;
             if (settings.qualification?.excludedChannels?.includes(message.channelId)) return;
             const res = await recordActivity(message.guild, message.author, 'message', message.content || '', message.channelId);
-            // Snapchat-style instant feedback: 🔥 on the message that advanced the day.
+            // Snapchat-style instant feedback: react to the message that advanced the day
+            // with the guild's chosen streak icon (unicode emoji or custom emoji tag).
             if (res?.counted && res?.advanced && settings.feedback?.reactFire !== false) {
-                message.react('🔥').catch(() => {});
+                message.react(brandEmoji(settings)).catch(() => {});
             }
         } catch (e) { console.error('[Streak] message error:', e.message); }
     });
@@ -777,6 +818,8 @@ module.exports = {
     recordActivity,
     ensureUser,
     isRoomAllowed,
+    brandEmoji,
+    unicodeEmoji,
     // command-facing helpers
     getStreakView,
     getLeaderboardRows,

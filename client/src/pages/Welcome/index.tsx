@@ -22,6 +22,7 @@ import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { O, RED, BP, DEF, normalizeWS, type WS } from "./constants";
 import droxGold from "@/pages/drox-butterfly-gold.png";
 import ImagePreview from "./components/ImagePreview";
+import { WelcomeCardStatic } from "./components/image-preview/CardStatic";
 import { EnableCard } from "./components/EnableCard";
 import { MessageSection } from "./components/MessageSection";
 
@@ -71,7 +72,9 @@ export default function WelcomePage() {
 
   const isLoading = configLoading || guildDataLoading;
 
-  const bgUrl = s.image.backgroundPath
+  // The welcome card preview is only meaningful when a custom background is
+  // actually used — the default template renders as the bot's gradient.
+  const bgUrl = !s.image.useDefault && s.image.backgroundPath
     ? (s.image.backgroundPath.startsWith("http") || s.image.backgroundPath.startsWith("data:") || s.image.backgroundPath.startsWith("/uploads/")
       ? s.image.backgroundPath
       : `/api/welcome/bg-image/${guildId}`)
@@ -119,6 +122,23 @@ export default function WelcomePage() {
   const patchWelcome = (patch: Partial<WS["welcomeMsg"]>) => setS((p) => ({ ...p, welcomeMsg: { ...p.welcomeMsg, ...patch } }));
   const patchGoodbye = (patch: Partial<WS["goodbyeMsg"]>) => setS((p) => ({ ...p, goodbyeMsg: { ...p.goodbyeMsg, ...patch } }));
   const patchBoost = (patch: Partial<WS["boostMsg"]>) => setS((p) => ({ ...p, boostMsg: { ...p.boostMsg, ...patch } }));
+
+  // When the image card is enabled, show it inside the message editors — the
+  // bot attaches the rendered card to the outgoing welcome message (embed
+  // image for Standard Embed, media gallery for Components V2).
+  const welcomeImagePreview = s.enabled && s.image.enabled ? (
+    <div className="space-y-2 pt-1">
+      <div className="flex items-center gap-2">
+        <span className="text-[11px] font-bold" style={{ color: colors.text }}>
+          {_("صورة الترحيب المرفقة", "Attached welcome image", "Image de bienvenue jointe")}
+        </span>
+        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ background: "rgba(88,101,242,0.14)", color: "#5865F2" }}>
+          {_("تُرسل مع الرسالة تلقائياً", "Sent with the message automatically", "Envoyée automatiquement")}
+        </span>
+      </div>
+      <WelcomeCardStatic img={s.image} bgPreviewUrl={bgUrl} />
+    </div>
+  ) : null;
 
   return (
     <PageShell>
@@ -191,6 +211,7 @@ export default function WelcomePage() {
                 onChange={patchWelcome}
                 channels={channelOptions}
                 readOnly={readOnly}
+                welcomeImage={welcomeImagePreview}
               />
             </ProLockedArea>
           )}

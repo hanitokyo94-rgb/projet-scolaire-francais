@@ -60,8 +60,9 @@ export function registerStreakRoutes(app: Express): void {
   );
 
   // Deploy (or refresh) the persistent Components V2 streak panel in the
-  // channel configured under settings.panel.channelId. The bot replaces the
-  // previous panel message, so the channel always shows exactly one panel.
+  // channel configured under settings.panel.channelId. The bot EDITS the
+  // tracked panel message in place, so the channel always shows exactly one
+  // panel that never jumps around.
   app.post(
     "/api/streak/panel/deploy",
     requireAuth,
@@ -85,7 +86,37 @@ export function registerStreakRoutes(app: Express): void {
           return res.status(400).json({ success: false, error: result.error || "deploy_failed" });
         }
         await auditGuildAction(req, guildId, "Deployed streak panel", { channelId: result.channelId });
-        res.json({ success: true, channelId: result.channelId, messageId: result.messageId });
+        res.json({ success: true, channelId: result.channelId, messageId: result.messageId, updated: result.updated, created: result.created });
+      } catch (error: any) {
+        res.status(500).json({ error: error.message });
+      }
+    },
+  );
+
+  // Leaderboard rows for the dashboard page. The bot process resolves member
+  // display names from its member cache (the API process has no Discord data).
+  // Modes: today | current | longest | points | month
+  app.get(
+    "/api/streak/leaderboard/:guildId",
+    requireAuth,
+    requireGuildAccess,
+    async (req: Request, res: Response) => {
+      try {
+        const { guildId } = req.params;
+        const modeRaw = String(req.query.mode || "current");
+        // "day" (dashboard label) is normalized to the engine's "today" mode.
+        const mode = modeRaw === "day" ? "today" : ["today", "current", "longest", "points", "month"].includes(modeRaw) ? modeRaw : "current";
+        const limit = Math.min(25, Math.max(1, Number(req.query.limit) || 10));
+
+        const botProcess = (global as any).botProcess;
+        if (!botProcess) return res.status(503).json({ error: "bot_offline" });
+        const reqId = randomUUID();
+        botProcess.send({ type: "STREAK_LB", guildId, reqId, mode, limit });
+        const result = await awaitStreakPanelResult(reqId);
+        if (!result.ok) {
+          return res.status(400).json({ error: result.error || "leaderboard_failed" });
+        }
+        res.json({ mode, rows: result.rows || [] });
       } catch (error: any) {
         res.status(500).json({ error: error.message });
       }

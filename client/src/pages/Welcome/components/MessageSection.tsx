@@ -69,6 +69,7 @@ export function MessageSection<T extends Msg>({
   showThumbnail = false,
   showFooter = false,
   extra,
+  welcomeImage,
 }: {
   icon: ReactNode;
   accentColor: string;
@@ -83,6 +84,10 @@ export function MessageSection<T extends Msg>({
   showThumbnail?: boolean;
   showFooter?: boolean;
   extra?: ReactNode;
+  /** When the welcome image card is enabled, the editor previews it — the
+   *  bot attaches the rendered card to this message (embed image / V2
+   *  media gallery), so the editor must show it too. */
+  welcomeImage?: ReactNode;
 }) {
   const { colors, isDark } = useAppTheme();
   const { isAr, _ } = useTranslation();
@@ -183,7 +188,9 @@ export function MessageSection<T extends Msg>({
               showFields: false,
               showTimestampToggle: false,
             }}
-          />
+          >
+            {welcomeImage}
+          </EmbedEditor>
         </div>
 
         {extra}

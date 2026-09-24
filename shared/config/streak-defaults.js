@@ -4,8 +4,12 @@
 // a full points economy (earn/spend/vault/gifting/raffle/squads) and
 // two leaderboards. Stored as one jsonb document per guild
 // (key "streak_settings") exactly like color_roles_settings.
+import { normalizeComponentsV2Message } from "./components-v2";
 export const defaultStreakSettings = {
     enabled: false,
+    branding: {
+        emoji: "🔥",
+    },
     activeDay: {
         message: true,
         voice: false,
@@ -55,6 +59,7 @@ export const defaultStreakSettings = {
     notifications: {
         onMilestone: true,
         onLoss: true,
+        onAdvance: false,
         channelId: "",
     },
     visualIdentity: {
@@ -133,5 +138,17 @@ export function mergeStreakSettings(stored) {
         merged.panel = { ...defaultStreakSettings.panel, ...merged.panel, style: "mixed" };
     }
     merged.panel.controls = { ...defaultStreakSettings.panel.controls, ...(merged.panel?.controls || {}) };
+    // Custom panel design: validated Components V2 tree, or dropped entirely.
+    const design = normalizeComponentsV2Message(merged.panel?.design);
+    if (design)
+        merged.panel.design = design;
+    else
+        delete merged.panel.design;
+    // Streak icon: unicode emoji or Discord custom emoji tag, else 🔥.
+    const rawEmoji = String(merged.branding?.emoji ?? "").trim();
+    const looksLikeTag = /^<a?:\w{1,32}:\d{5,25}>$/.test(rawEmoji);
+    const looksLikeUnicode = [...rawEmoji].length >= 1 && rawEmoji.length <= 16 && !/[a-zA-Z0-9]/.test(rawEmoji);
+    merged.branding = { emoji: looksLikeTag || looksLikeUnicode ? rawEmoji : defaultStreakSettings.branding.emoji };
+    merged.notifications.onAdvance = merged.notifications.onAdvance === true;
     return merged;
 }
