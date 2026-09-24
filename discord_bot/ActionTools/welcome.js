@@ -296,8 +296,15 @@ async function handleMemberAdd(member) {
             try {
                 let payload = {};
 
+                // Welcome card image — generated ONCE here so EVERY message
+                // mode below can reference it (classic embed image slot / V2
+                // media gallery / plain attachment). It used to be declared
+                // inside this if-block, so classic & V2 sends crashed with
+                // "imgBuf is not defined" and NO welcome was ever delivered.
+                let imgBuf = null;
                 if (cfg.image?.enabled) {
-                    const imgBuf = await generateWelcomeImage(member, cfg.image);
+                    try { imgBuf = await generateWelcomeImage(member, cfg.image); }
+                    catch (e) { console.error('[Welcome] image generation failed:', e.message); }
                     if (imgBuf) {
                         const { AttachmentBuilder } = require('discord.js');
                         const attachment = new AttachmentBuilder(imgBuf, { name: 'welcome.png' });
@@ -305,7 +312,10 @@ async function handleMemberAdd(member) {
                     }
                 }
 
-                const msgMode = cfg.welcomeMsg.mode || (cfg.welcomeMsg.type === 'text' ? 'text_only' : cfg.welcomeMsg.type === 'image' ? 'image_only' : (cfg.welcomeMsg.isComponentsV2 === false ? 'classic' : 'v2'));
+                // Legacy rows (no explicit mode): treat as V2 ONLY when
+                // isComponentsV2 is EXPLICITLY true — old type='embed' rows
+                // predate V2 and must render as classic embeds.
+                const msgMode = cfg.welcomeMsg.mode || (cfg.welcomeMsg.type === 'text' ? 'text_only' : cfg.welcomeMsg.type === 'image' ? 'image_only' : (cfg.welcomeMsg.isComponentsV2 === true ? 'v2' : 'classic'));
 
                 if (msgMode === 'text_only') {
                     payload.content = sub(cfg.welcomeMsg.content || cfg.welcomeMsg.embedDescription, member);
@@ -413,7 +423,7 @@ async function handleMemberRemove(member) {
 
     try {
         let payload = {};
-        const msgMode = cfg.goodbyeMsg.mode || (cfg.goodbyeMsg.type === 'text' ? 'text_only' : cfg.goodbyeMsg.type === 'image' ? 'image_only' : (cfg.goodbyeMsg.isComponentsV2 === false ? 'classic' : 'v2'));
+        const msgMode = cfg.goodbyeMsg.mode || (cfg.goodbyeMsg.type === 'text' ? 'text_only' : cfg.goodbyeMsg.type === 'image' ? 'image_only' : (cfg.goodbyeMsg.isComponentsV2 === true ? 'v2' : 'classic'));
 
         if (msgMode === 'text_only') {
             payload.content = sub(cfg.goodbyeMsg.content || cfg.goodbyeMsg.embedDescription, member);
@@ -478,7 +488,7 @@ async function handleBoost(oldMember, newMember) {
     try {
         const bm = cfg.boostMsg;
         let payload = {};
-        const msgMode = bm.mode || (bm.type === 'text' ? 'text_only' : bm.type === 'image' ? 'image_only' : (bm.isComponentsV2 === false ? 'classic' : 'v2'));
+        const msgMode = bm.mode || (bm.type === 'text' ? 'text_only' : bm.type === 'image' ? 'image_only' : (bm.isComponentsV2 === true ? 'v2' : 'classic'));
 
         if (msgMode === 'text_only') {
             payload.content = subBoost(bm.content || bm.embedDescription, newMember);
