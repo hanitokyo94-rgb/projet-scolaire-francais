@@ -15,6 +15,7 @@
 
 const MAX_ITERATIONS = 8;
 const SEARCH_ACTION = 'search_tools';
+const { neutralizeMassMentions } = require('../utils/ai-sanitize');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Utility — Parser
@@ -148,8 +149,13 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
           };
         }
         console.error(`[AgentLoop] askAI error at iteration ${iteration}:`, err.message);
+        // Friendly message only — raw provider/connection errors (HTTP codes,
+        // axios dumps) must never reach the chat. Details live in the console.
+        const isAr = String(language || 'ar').toLowerCase().startsWith('ar');
         return {
-          finalContent: `⚠️ حدث خطأ في الاتصال بالنموذج: ${err.message}`,
+          finalContent: isAr
+            ? '⚠️ صارت مشكلة تقنية بسيطة أثناء التفكير. جرب مرة ثانية بعد شوي.'
+            : '⚠️ I hit a small technical hiccup while thinking. Please try again in a moment.',
           history: loopHistory,
           report: lastReport,
           executed,
@@ -182,7 +188,7 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
       const searchResult = searchTools(query);
       await safeUpdateStatus(
         statusMsg,
-        `${textPart || '<a:loading_tik:1519369614067499160> جاري البحث...'}\n-# 🔍 searching tools for: ${query}`
+        `${neutralizeMassMentions(textPart) || '<a:loading_tik:1519369614067499160> جاري البحث...'}\n-# 🔍 searching tools for: ${query}`
       );
 
       // Feed results back to AI
@@ -220,7 +226,7 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
 
     await safeUpdateStatus(
       statusMsg,
-      `${textPart ? textPart + '\n' : ''}-# <a:loading_tik:1519369614067499160> executing: ${actionLabel}...`
+      `${textPart ? neutralizeMassMentions(textPart) + '\n' : ''}-# <a:loading_tik:1519369614067499160> executing: ${actionLabel}...`
     );
 
     // Build executor plan

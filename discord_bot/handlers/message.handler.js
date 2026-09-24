@@ -9,6 +9,7 @@ const { checkAndExpireSubscriptions, removeSupportRoleViaApi } = require('../ser
 const { isUserAllowed, USER_ACTIONS } = require('../utils/permissions');
 const { buildActions, autoRoleConfigs, handleGiveawayReaction } = require('../action');
 const { isOwner } = require('../owner/utils');
+const { sanitizeAIReply } = require('../utils/ai-sanitize');
 
 // ── Cloud DB Migration: distributed lock + metrics + queue support ───────────
 let withLock = null;
@@ -398,8 +399,10 @@ async function handleImageGeneration(message, aiPrompt, size = '1024x1024', chat
       });
     } catch (chargeErr) { console.error('[ImageGen] charge failed:', chargeErr.message); }
   } catch (err) {
-    const errText = err.response?.data?.error?.message || err.message;
-    await statusMsg.edit(`${chatText ? chatText + '\n\n' : ''}❌ فشل توليد الصورة: ${errText}`);
+    // Friendly failure — raw provider errors (API dumps, HTTP codes, English
+    // stack-ish text) must never reach the chat. Details go to the console only.
+    console.error('[ImageGen] failed:', err.response?.data?.error?.message || err.message);
+    await statusMsg.edit(`${chatText ? chatText + '\n\n' : ''}❌ تعذر توليد الصورة الآن، حاول مرة أخرى بعد قليل.`.trim()).catch(() => {});
   }
 }
 
@@ -852,36 +855,13 @@ module.exports = function (client, state) {
       await repos.serverMemoryRepo.save(message.guild.id, 'flyt', flytData);
     }
 
-    // Gate (Phase 4): when billing enforcement is ON, gate on the server's AI
-    // credit balance instead of the legacy daily action count. When OFF (default
-    // until credit grants exist), fall back to the existing daily-limit gate so
-    // behavior is unchanged. Daily counting stays on for analytics regardless.
-    {
-      const pricing = require('../services/pricing.service');
-      const enforced = await pricing.isEnforced();
-      if (enforced) {
-        const ok = await pricing.hasCredit(message.guild.id, 'ai_message');
-        if (!ok) {
-          return await message.reply(require('../lib/error-notes').aiCreditsExhaustedMessage());
-        }
-      } else if (serverSettings.plan !== 'MAX') {
-        const limitStatus = await getDailyLimitStatus(message.guild.id, serverSettings.plan);
-        if (limitStatus.isReached) {
-          const timeLeft = formatTimeRemaining(limitStatus.msUntilReset);
-          const limitLabel = serverSettings.plan === 'free' ? 'المجانية' : 'PRO';
-          const limitCount = serverSettings.plan === 'free' ? FREE_DAILY_LIMIT : PRO_DAILY_LIMIT;
-          return await message.reply(`⚠️ **وصلت للحد اليومي للباقة ${limitLabel} (${limitCount} إجراء/يوم)**\nسيتجدد الليمت غداً — الوقت المتبقي: **${timeLeft}** ⏳\n${serverSettings.plan === 'free' ? `يمكنك الترقية إلى باقة PRO للحصول على ${PRO_DAILY_LIMIT} إجراء/يوم أو MAX لا نهائي! 🚀` : `يمكنك الترقية إلى باقة MAX للحصول على استخدام لا نهائي! 🚀`}`);
-        }
-      }
-    }
-
     let shouldRespond = false;
     let isReplyToBot = false;
     if (message.reference && message.reference.messageId) {
       if (message.mentions.repliedUser) {
         isReplyToBot = message.mentions.repliedUser.id === client.user.id;
       } else {
-        const refMsg = message.channel.messages.cache.get(message.reference.messageId) || 
+        const refMsg = message.channel.messages.cache.get(message.reference.messageId) ||
                        await message.channel.messages.fetch(message.reference.messageId).catch(() => null);
         if (refMsg) {
           isReplyToBot = refMsg.author.id === client.user.id;
@@ -889,15 +869,28 @@ module.exports = function (client, state) {
       }
     }
 
+    // Response-mode gate — the ONLY trigger conditions for the agent:
+    // mention mode  → mentioned (or replied to)
+    // channel mode  → messages in the configured channel (or replied to);
+    //                 a missing/deleted channel falls back to mention mode
+    // nickname mode → message contains the configured trigger word (or replied to);
+    //                 a missing trigger falls back to mention mode
     if (serverSettings.Response === 'mention') {
       shouldRespond = message.mentions.users.has(client.user.id) || isReplyToBot;
     }
     else if (serverSettings.Response === 'channel') {
-      shouldRespond = message.channel.id === serverSettings.responseChannel || isReplyToBot;
+      const cfgChannel = (serverSettings.responseChannel || '').trim();
+      shouldRespond = (cfgChannel && message.channel.id === cfgChannel) || isReplyToBot;
+      if (!cfgChannel && !isReplyToBot) shouldRespond = message.mentions.users.has(client.user.id);
     }
     else if (serverSettings.Response === 'nickname') {
       const trigger = serverSettings.responseNickname?.toLowerCase();
       shouldRespond = (trigger && message.content.toLowerCase().includes(trigger)) || isReplyToBot;
+      if (!trigger && !isReplyToBot) shouldRespond = message.mentions.users.has(client.user.id);
+    }
+    else {
+      // Unknown mode — safe default: only respond when explicitly mentioned.
+      shouldRespond = message.mentions.users.has(client.user.id) || isReplyToBot;
     }
 
     if (shouldRespond && (serverSettings.Response === 'mention' || serverSettings.Response === 'nickname')) {
@@ -910,7 +903,38 @@ module.exports = function (client, state) {
       }
     }
 
+    // Not triggered → the agent stays completely silent. No gates, no notices,
+    // no replies — this is what prevents random/spam responses.
     if (!shouldRespond) return;
+
+    // ── Credit / daily-limit gate (runs ONLY when the agent is triggered) ────
+    // Never sends more than one notice per window per guild, so even repeated
+    // mentions during an outage cannot turn into spam.
+    {
+      const { shouldSendNotice } = require('../utils/notice-cooldown');
+      const pricing = require('../services/pricing.service');
+      const enforced = await pricing.isEnforced();
+      if (enforced) {
+        const ok = await pricing.hasCredit(message.guild.id, 'ai_message');
+        if (!ok) {
+          if (shouldSendNotice(`credits:${message.guild.id}`)) {
+            return await message.reply(require('../lib/error-notes').aiCreditsExhaustedMessage());
+          }
+          return; // silent — a notice was sent recently
+        }
+      } else if (serverSettings.plan !== 'MAX') {
+        const limitStatus = await getDailyLimitStatus(message.guild.id, serverSettings.plan);
+        if (limitStatus.isReached) {
+          if (shouldSendNotice(`dailylimit:${message.guild.id}`)) {
+            const timeLeft = formatTimeRemaining(limitStatus.msUntilReset);
+            const limitLabel = serverSettings.plan === 'free' ? 'المجانية' : 'PRO';
+            const limitCount = serverSettings.plan === 'free' ? FREE_DAILY_LIMIT : PRO_DAILY_LIMIT;
+            return await message.reply(`⚠️ **وصلت للحد اليومي للباقة ${limitLabel} (${limitCount} إجراء/يوم)**\nسيتجدد الليمت غداً — الوقت المتبقي: **${timeLeft}** ⏳\n${serverSettings.plan === 'free' ? `يمكنك الترقية إلى باقة PRO للحصول على ${PRO_DAILY_LIMIT} إجراء/يوم أو MAX لا نهائي! 🚀` : `يمكنك الترقية إلى باقة MAX للحصول على استخدام لا نهائي! 🚀`}`);
+          }
+          return; // silent — a notice was sent recently
+        }
+      }
+    }
 
     const rawText = message.content || '';
     const voiceAI = require('../voice');
@@ -1081,7 +1105,7 @@ module.exports = function (client, state) {
               const trialAction = ActionTools['create_free_trial'];
               if (trialAction) {
                 const result = await trialAction(message, params);
-                const finalReply = (aiContent.replace(/\[create_free_trial:\s*[^\]]+\]/g, '').trim() ? aiContent.replace(/\[create_free_trial:\s*[^\]]+\]/g, '').trim() + '\n\n' : '') + result;
+                const finalReply = sanitizeAIReply((aiContent.replace(/\[create_free_trial:\s*[^\]]+\]/g, '').trim() ? aiContent.replace(/\[create_free_trial:\s*[^\]]+\]/g, '').trim() + '\n\n' : '') + result);
                 await message.reply(finalReply);
                 await logActivity(message.guild.id, 'FREE_TRIAL', null, message.author.username);
                 history.push({ role: 'assistant', content: aiContent });
@@ -1090,7 +1114,7 @@ module.exports = function (client, state) {
               }
             } catch (e) { console.error('[FreeTrial Error]', e.message); }
           }
-          const chatReply = aiContent.replace(/\[\w+(?::\s*[^\]]*)?\]/g, '').trim() || "مرحباً! أنا هنا للدردشة والمساعدة 😊";
+          const chatReply = sanitizeAIReply(aiContent.replace(/\[\w+(?::\s*[^\]]*)?\]/g, '').trim()) || "مرحباً! أنا هنا للدردشة والمساعدة 😊";
           await message.reply(chatReply);
           await logActivity(message.guild.id, 'AI_CHAT', null, message.author.username);
           history.push({ role: 'assistant', content: aiContent });
@@ -1135,7 +1159,7 @@ module.exports = function (client, state) {
       const isDroxyDesign = aiContent.includes('[droxy_generate:');
 
       // Send initial status message
-      const baseText      = stripToolSyntax(aiContent);
+      const baseText      = sanitizeAIReply(stripToolSyntax(aiContent)) || '';
       const hasFirstTools = Boolean(firstActionsInMsg?.length);
       let sentMessage     = null;
       if (!isTicketSetup && !isDroxyDesign) {
@@ -1159,7 +1183,7 @@ module.exports = function (client, state) {
         }));
       } catch (err) {
         console.error('[AgentLoop Error]', err);
-        const errMsg = `⚠️ حدث خطأ أثناء التنفيذ: ${err.message}`;
+        const errMsg = '⚠️ صارت مشكلة مؤقتة أثناء التنفيذ. جرب مرة ثانية بعد شوي.';
         if (sentMessage) await sentMessage.edit({ content: errMsg, components: [] }).catch(() => {});
         else await message.reply(errMsg);
         history.push({ role: 'assistant', content: aiContent });
@@ -1179,7 +1203,9 @@ module.exports = function (client, state) {
       const cleanFinal   = stripToolSyntax(finalContent);
       const displayExtra = message._actionResult?.displayContent || '';
       const baseDisplay  = summary ? `${cleanFinal || ''}\n${summary}` : (cleanFinal || '');
-      const displayText  = displayExtra ? `${baseDisplay}\n\n${displayExtra}` : (baseDisplay || (hasFirstTools ? '✅ تم التنفيذ بنجاح!' : ''));
+      // Final structural pass: no mass mentions, no repeated-line walls,
+      // no provider-error text — regardless of which model produced it.
+      const displayText  = sanitizeAIReply(displayExtra ? `${baseDisplay}\n\n${displayExtra}` : (baseDisplay || (hasFirstTools ? '✅ تم التنفيذ بنجاح!' : '')));
 
       // ── Music panel ──────────────────────────────────────────────────────────
       const hasMusicAction = extractedActionNames.some(a => a === 'play_music') ||

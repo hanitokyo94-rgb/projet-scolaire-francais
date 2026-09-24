@@ -36,7 +36,11 @@ export function normalizeServerSetup(slice: Record<string, unknown> | undefined)
     responseChannel: (g.responseChannel as string) || "",
     responseNickname: (g.responseNickname as string) || "",
     language: (g.language as string) || "ar",
-    enabled: g.enabled !== undefined ? Boolean(g.enabled) : true,
+    // enabled must mirror the bot's semantics exactly: the bot only disables
+    // the agent on an EXPLICIT `false`, treating null/undefined as enabled.
+    // `== null` (not `!== undefined`) keeps null-ish DB values on the enabled
+    // side too, so the toggle can never show OFF while the bot actually runs.
+    enabled: g.enabled == null ? true : Boolean(g.enabled),
     plan: (g.plan as string) || "free",
     preferredTier: (g.preferredTier as string) || "auto",
     allowedChannels: (g.allowedChannels as string[]) || [],

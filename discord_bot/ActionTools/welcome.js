@@ -569,6 +569,17 @@ function startMonitor(client) {
     _client = client;
     if (_monitorInterval) clearInterval(_monitorInterval);
 
+    // Log each missing channel only ONCE per key — the monitor runs every
+    // second, so re-logging permanently spams the output (~86400 lines/day
+    // per missing channel). Re-arm automatically once the channel returns.
+    const missingLogged = new Set();
+    const warnMissingOnce = (key, message) => {
+        if (missingLogged.has(key)) return;
+        missingLogged.add(key);
+        console.warn(message);
+    };
+    const clearMissing = (key) => missingLogged.delete(key);
+
     _monitorInterval = setInterval(async () => {
         try {
             const all = await loadAll();
@@ -579,18 +590,24 @@ function startMonitor(client) {
 
                 // Verify welcome channel still exists
                 const wChId = cfg.welcomeMsg?.channelId || cfg.channelId;
-                if (wChId && !guild.channels.cache.has(wChId)) {
-                    console.warn(`[Welcome] Welcome channel ${wChId} not found in guild ${guildId}`);
+                if (wChId) {
+                    if (!guild.channels.cache.has(wChId)) {
+                        warnMissingOnce(`w:${guildId}:${wChId}`, `[Welcome] Welcome channel ${wChId} not found in guild ${guildId}`);
+                    } else clearMissing(`w:${guildId}:${wChId}`);
                 }
                 // Verify goodbye channel still exists
                 const gChId = cfg.goodbyeMsg?.channelId || cfg.channelId;
-                if (gChId && !guild.channels.cache.has(gChId)) {
-                    console.warn(`[Welcome] Goodbye channel ${gChId} not found in guild ${guildId}`);
+                if (gChId) {
+                    if (!guild.channels.cache.has(gChId)) {
+                        warnMissingOnce(`g:${guildId}:${gChId}`, `[Welcome] Goodbye channel ${gChId} not found in guild ${guildId}`);
+                    } else clearMissing(`g:${guildId}:${gChId}`);
                 }
 
                 // Verify greet channel still exists
-                if (cfg.greet?.enabled && cfg.greet.channelId && !guild.channels.cache.has(cfg.greet.channelId)) {
-                    console.warn(`[Welcome] Greet channel ${cfg.greet.channelId} not found in guild ${guildId}`);
+                if (cfg.greet?.enabled && cfg.greet.channelId) {
+                    if (!guild.channels.cache.has(cfg.greet.channelId)) {
+                        warnMissingOnce(`gr:${guildId}:${cfg.greet.channelId}`, `[Welcome] Greet channel ${cfg.greet.channelId} not found in guild ${guildId}`);
+                    } else clearMissing(`gr:${guildId}:${cfg.greet.channelId}`);
                 }
             }
         } catch {}

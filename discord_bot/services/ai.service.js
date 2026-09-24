@@ -2,6 +2,7 @@ const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
 const { getRepos } = require('./db');
+const { looksLikeProviderError, sanitizeAIReply } = require('../utils/ai-sanitize');
 const Redis = require('ioredis');
 const { config, MODEL, MODEL_TIMEOUT } = require('../config');
 const { cleanAIResponse, trackUsage } = require('./usage.service');
@@ -495,6 +496,14 @@ async function executeWithFallback({
 
       const msg = response.data.choices?.[0]?.message;
       if (msg && msg.content) {
+        // Providers occasionally return their own error page as chat content
+        // ("505 no have credits", "model_not_found"...). The agent must never
+        // SPEAK provider errors — discard and try the next model instead.
+        if (looksLikeProviderError(msg.content)) {
+          console.warn(`[AI Fallback] Model ${model.modelId} returned a provider-error text — skipping it.`);
+          lastError = new Error(`provider-error content from ${model.modelId}`);
+          continue;
+        }
         msg.content = cleanAIResponse(msg.content);
         await chargeOnSuccess(model.modelId, response.data.usage);
         return {
@@ -546,6 +555,11 @@ async function executeWithFallback({
 
       const msg = response.data.choices?.[0]?.message;
       if (msg && msg.content) {
+        if (looksLikeProviderError(msg.content)) {
+          console.warn(`[AI Fallback] Absolute fallback (${cand.label}) also returned a provider-error text — skipping.`);
+          lastError = new Error(`provider-error content from ${cand.label}`);
+          continue;
+        }
         msg.content = cleanAIResponse(msg.content);
         await chargeOnSuccess(cand.modelId, response.data.usage);
         return {
@@ -744,7 +758,11 @@ async function handleCharacterAI(message, charConfig) {
     } catch (e) {
       const { isInsufficientCreditsError } = require('./pricing.service');
       if (isInsufficientCreditsError(e)) {
-        await message.reply(require('../lib/error-notes').aiCreditsExhaustedMessage());
+        // Notice at most once per window per guild — never spam character channels.
+        const { shouldSendNotice } = require('../utils/notice-cooldown');
+        if (shouldSendNotice(`credits:${guildId}`)) {
+          await message.reply(require('../lib/error-notes').aiCreditsExhaustedMessage());
+        }
         return;
       }
       console.error('[CharAI] AI request failed:', e.message);
@@ -793,7 +811,8 @@ async function handleCharacterAI(message, charConfig) {
             });
           } catch (ce) { console.error('[CharAI] image charge failed:', ce.message); }
         } catch (imgErr) {
-          await statusMsg.edit(`${chatPart || ''}\n❌ فشل توليد الصورة: ${imgErr.message}`.trim());
+          console.error('[CharAI] image gen failed:', imgErr.response?.data?.error?.message || imgErr.message);
+          await statusMsg.edit(`${chatPart ? chatPart + '\n' : ''}❌ تعذر توليد الصورة الآن، حاول مرة أخرى بعد قليل.`.trim()).catch(() => {});
         }
         return;
       }
@@ -812,6 +831,8 @@ async function handleCharacterAI(message, charConfig) {
       }
     }
     cleanReply = cleanReply.replace(/\[generate_image:\s*[^\]]+\]/g, '').replace(/\[create_file:\s*[^\]]+\]/gi, '').trim();
+    // Structural safety pass (mass mentions, repeated lines, provider errors).
+    cleanReply = looksLikeProviderError(cleanReply) ? '' : sanitizeAIReply(cleanReply);
     if (!cleanReply) return;
     if (cleanReply.length <= 2000) {
       await message.reply(cleanReply);

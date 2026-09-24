@@ -71,6 +71,10 @@ const client = new Client({
     GatewayIntentBits.DirectMessageReactions,
   ],
   partials: [Partials.Channel, Partials.Message, Partials.Reaction],
+  // DROX policy (absolute): the bot must NEVER ping @everyone / @here / roles
+  // — not in agent replies, not in action outputs, not even when a user begs
+  // or claims to be an admin. Users (<@id>) and channels (<#id>) still ping.
+  allowedMentions: { parse: ['users'], repliedUser: true },
   ws: {
     // Identify as the Discord Android client so the bot's presence carries the
     // mobile indicator. discord.js forwards `ws.buildStrategy` to @discordjs/ws;
