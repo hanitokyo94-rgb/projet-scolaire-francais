@@ -260,7 +260,11 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
                   placeholder={isAr ? "## عنوان\nاكتب محتوى الحاوية هنا..." : "## Title\nWrite the container content here..."}
                 />
               </div>
-              {config.showImage && <EmbedImage imageUrl={imageUrl} onChange={updateImage} isAr={isAr} />}
+              {/* Welcome mode (children = rendered welcome card): the bot owns
+                  the image role — it appends the card as a media gallery at the
+                  END of the container, so the manual Media Gallery upload must
+                  NOT appear here. Only rendered when no children (goodbye/boost). */}
+              {config.showImage && !children && <EmbedImage imageUrl={imageUrl} onChange={updateImage} isAr={isAr} />}
               {config.showFooter && (
                 <div className="space-y-1.5 border-t border-border pt-3.5 mt-2 flex flex-col gap-2">
                   <div className="flex items-center gap-2 group/footer">
