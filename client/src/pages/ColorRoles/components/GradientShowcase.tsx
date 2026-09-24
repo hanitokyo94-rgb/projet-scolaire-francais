@@ -5,9 +5,10 @@
 // preview, PNG + GIF + WebM export, "use PNG/GIF as panel image".
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Download, Film, ImagePlus, Link2, Loader2, Pause, Play,
+  AlertTriangle, Download, Film, ImagePlus, Link2, Loader2, Pause, Play,
   Sparkles, Square, Trash2, Wand2, X,
 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 import {
   SHOWCASE_MAX_WIDTH,
@@ -61,10 +62,16 @@ export function GradientShowcase({
   const [overlay, setOverlay] = useState(0);
   const [tone, setTone] = useState<Tone>("dark");
   const [blur, setBlur] = useState(0);
-  const [showFrames, setShowFrames] = useState(true);
+  // Contrast pills ("2.5:1") stay OFF unless explicitly requested — they
+  // clutter the banner under every gradient name.
+  const [showFrames, setShowFrames] = useState(false);
   const [recording, setRecording] = useState(false);
   const [makingGif, setMakingGif] = useState(false);
   const [contrast, setContrast] = useState<Map<number, ContrastInfo>>(new Map());
+  // Background image load feedback: idle | loading | ok | fail
+  const [bgLoad, setBgLoad] = useState<"idle" | "loading" | "ok" | "fail">("idle");
+  const [bgLoadedOk, setBgLoadedOk] = useState(false);
+  const { toast } = useToast();
 
   const stateRef = useRef<ShowcaseState>({
     gradients,
@@ -109,16 +116,41 @@ export function GradientShowcase({
     engineRef.current?.update(st);
   }, [gradients, speed, playing, bgType, bgColor, bgColor2, bgImageUrl, overlay, tone, blur, showFrames]);
 
-  /* background image loading (file data-URL or remote URL) */
+  /* background image loading (file data-URL or remote URL).
+     Remote hosts without CORS headers still DISPLAY: first attempt uses
+     crossOrigin=anonymous (keeps exports + contrast sampling working), and
+     on failure we retry without it — the canvas then renders the image but
+     pixel-reading features degrade gracefully instead of showing nothing. */
   useEffect(() => {
     if (bgType !== "image" || !bgImageUrl) {
       engineRef.current?.setBgImage(null);
+      setBgLoad("idle");
+      setBgLoadedOk(false);
       return;
     }
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => engineRef.current?.setBgImage(img);
-    img.src = bgImageUrl;
+    let cancelled = false;
+    setBgLoad("loading");
+    setBgLoadedOk(false);
+    const tryLoad = (useCors: boolean) => {
+      const img = new Image();
+      if (useCors) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        if (cancelled) return;
+        engineRef.current?.setBgImage(img);
+        setBgLoad("ok");
+        setBgLoadedOk(true);
+      };
+      img.onerror = () => {
+        if (cancelled) return;
+        if (useCors && !bgImageUrl.startsWith("data:")) tryLoad(false);
+        else setBgLoad("fail");
+      };
+      img.src = bgImageUrl;
+    };
+    tryLoad(true);
+    return () => {
+      cancelled = true;
+    };
   }, [bgType, bgImageUrl]);
 
   const pickFile = (file: File | undefined | null) => {
@@ -150,21 +182,41 @@ export function GradientShowcase({
   const exportPng = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "gradient-showcase.png";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-    }, "image/png");
+    try {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "gradient-showcase.png";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }, "image/png");
+    } catch {
+      toast({
+        variant: "destructive",
+        title: isAr ? "تعذر التصدير — الخلفية من رابط خارجي" : "Export failed — external background",
+        description: isAr
+          ? "الصورة من رابط خارجي يمنع المتصفح قراءة بكسلاتها. ارفع الصورة من جهازك (زر رفع صورة) ثم صدّر."
+          : "The background is from an external URL the browser can't read pixels from. Upload the image from your device instead, then export.",
+      });
+    }
   };
 
   const exportPngDataUrl = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    onUseAsPanelImage?.(canvas.toDataURL("image/png"), "color-showcase.png");
+    try {
+      onUseAsPanelImage?.(canvas.toDataURL("image/png"), "color-showcase.png");
+    } catch {
+      toast({
+        variant: "destructive",
+        title: isAr ? "تعذر توليد الصورة — الخلفية من رابط خارجي" : "Couldn't generate the image — external background",
+        description: isAr
+          ? "ارفع الخلفية من جهازك (زر رفع صورة) ثم أعد المحاولة — الروابط الخارجية بدون CORS لا يمكن تصديرها."
+          : "Upload the background from your device and retry — external URLs without CORS can't be exported.",
+      });
+    }
   };
 
   /** Render one full seamless loop off-screen and encode it as an animated
@@ -199,7 +251,19 @@ export function GradientShowcase({
       for (let f = 0; f < frames; f++) {
         const phase = (period * f) / frames;
         renderFrame(sctx, st, layout, engine.bgImage, phase, new Map());
-        const { data } = sctx.getImageData(0, 0, w, layout.height);
+        let data: Uint8ClampedArray;
+        try {
+          data = sctx.getImageData(0, 0, w, layout.height).data;
+        } catch {
+          toast({
+            variant: "destructive",
+            title: isAr ? "تعذر تصدير GIF — الخلفية من رابط خارجي" : "GIF export failed — external background",
+            description: isAr
+              ? "ارفع الخلفية من جهازك (زر رفع صورة) ثم أعد المحاولة."
+              : "Upload the background from your device and retry.",
+          });
+          return;
+        }
         const palette = quantize(data, 256);
         const index = applyPalette(data, palette);
         gif.writeFrame(index, w, layout.height, { palette, delay });
@@ -422,6 +486,29 @@ export function GradientShowcase({
                   </button>
                 )}
               </div>
+              {/* dedicated upload feedback chip: thumbnail + load state —
+                  so a picked file is visibly confirmed, not silent */}
+              {bgImageUrl && (
+                <div
+                  className="h-8 ps-1 pe-2.5 rounded-lg flex items-center gap-2 text-[11px] font-bold max-w-full"
+                  style={{
+                    border: `1px solid ${bgLoad === "fail" ? "rgba(242,63,67,0.5)" : bgLoad === "ok" ? "rgba(35,165,90,0.5)" : colors.border}`,
+                    background: bgLoad === "ok" ? "rgba(35,165,90,0.08)" : bgLoad === "fail" ? "rgba(242,63,67,0.08)" : "transparent",
+                    color: colors.text,
+                  }}
+                >
+                  {bgLoadedOk ? (
+                    <img src={bgImageUrl} alt="" className="w-6 h-6 rounded object-cover shrink-0" />
+                  ) : (
+                    <span className="w-6 h-6 rounded shrink-0 flex items-center justify-center" style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
+                      {bgLoad === "loading" ? <Loader2 size={11} className="animate-spin" /> : <AlertTriangle size={11} className="text-red-400" />}
+                    </span>
+                  )}
+                  <span className="truncate">
+                    {bgLoad === "loading" ? t.bgLoading : bgLoad === "ok" ? t.bgLoaded : bgLoad === "fail" ? t.bgFailed : ""}
+                  </span>
+                </div>
+              )}
               <input
                 ref={fileRef}
                 type="file"
@@ -534,6 +621,9 @@ const AR = {
   gifHint: "GIF متحرك بحلقة لا نهائية — دورة كاملة من التدرج",
   usePngHint: "ارفع لقطة PNG واستخدمها كصورة اللوحة",
   useGifHint: "ارفع GIF متحرك واستخدمه كبنر اللوحة — يتحرك داخل ديسكورد",
+  bgLoading: "جارٍ تحميل الخلفية…",
+  bgLoaded: "تم تحميل الخلفية",
+  bgFailed: "تعذر تحميل الصورة — ارفعها من جهازك",
   background: "الخلفية",
   light: "فاتح",
   dark: "داكن",
@@ -567,6 +657,9 @@ const EN = {
   gifHint: "Animated GIF with a seamless infinite loop — one full gradient cycle",
   usePngHint: "Upload a PNG still and use it as the panel image",
   useGifHint: "Upload an animated GIF banner — it animates inside Discord",
+  bgLoading: "Loading background…",
+  bgLoaded: "Background loaded",
+  bgFailed: "Couldn't load the image — upload it from your device",
   background: "Background",
   light: "Light",
   dark: "Dark",

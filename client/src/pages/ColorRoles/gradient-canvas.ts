@@ -112,6 +112,11 @@ const PAD_Y = 34;
 /** Banner proportions: wide and short (~2:1 on desktop) — the canvas fills
  *  its container up to this cap so 10 items read like a colors banner. */
 export const SHOWCASE_MAX_WIDTH = 1000;
+/** Narrow screens (phones) still render at banner width — the engine draws
+ *  at least this wide (2 columns, banner ratio) and CSS scales the canvas
+ *  down, so mobile shows a miniature banner identical in shape to the PC
+ *  one instead of a tall single-column poster. */
+export const SHOWCASE_MIN_RENDER_WIDTH = 680;
 
 export function computeLayout(
   ctx: CanvasRenderingContext2D,
@@ -284,7 +289,14 @@ export function computeContrast(
     let b = 0;
     let count = 0;
     if (x1 > x0 && y1 > y0) {
-      const data = samplerCtx.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+      // A background loaded WITHOUT CORS taints the canvas — getImageData
+      // throws SecurityError. Skip sampling instead of killing the render.
+      let data: Uint8ClampedArray;
+      try {
+        data = samplerCtx.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+      } catch {
+        return out;
+      }
       const stride = 8; // sample every 2px in each direction (RGBA * 4)
       for (let i = 0; i < data.length; i += stride) {
         r += data[i];
@@ -320,6 +332,9 @@ export function autoFixOverlay(
   bgImage: HTMLImageElement | null,
   dpr: number,
 ): number {
+  // Sampling unavailable (tainted canvas) — touching the overlay would be
+  // a blind guess, so leave it untouched.
+  if (!computeContrast(w, h, state, layout, bgImage, dpr).size) return 0;
   for (let o = 0; o <= 100; o += 5) {
     const probe: ShowcaseState = { ...state, overlay: o, overlayTone: "dark" };
     const map = computeContrast(w, h, probe, layout, bgImage, dpr);
@@ -523,12 +538,18 @@ export class ShowcaseEngine {
     const parent = this.canvas.parentElement;
     const raw = Math.max(280, Math.floor(parent?.clientWidth || 600));
     const cssW = Math.min(raw, SHOWCASE_MAX_WIDTH);
+    // Banner geometry on EVERY screen: phones render wider than their
+    // container (min 680px → always 2 columns) and the browser scales the
+    // canvas down via CSS — a miniature banner, same shape as desktop.
+    const renderW = Math.max(cssW, SHOWCASE_MIN_RENDER_WIDTH);
     this.dpr = Math.min(2.5, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
-    this.layout = computeLayout(this.ctx, this.state.gradients, cssW);
-    this.canvas.width = Math.round(cssW * this.dpr);
+    this.layout = computeLayout(this.ctx, this.state.gradients, renderW);
+    this.canvas.width = Math.round(renderW * this.dpr);
     this.canvas.height = Math.round(this.layout.height * this.dpr);
-    this.canvas.style.width = `${cssW}px`;
-    this.canvas.style.height = `${this.layout.height}px`;
+    // CSS size follows the CONTAINER (capped by max-w-full), height auto →
+    // the intrinsic canvas ratio is preserved while scaling down.
+    this.canvas.style.width = "100%";
+    this.canvas.style.height = "auto";
   }
 
   /** Resize re-measure (ResizeObserver callback). */
@@ -547,14 +568,18 @@ export class ShowcaseEngine {
     const key = this.contrastSignature();
     if (key === this.contrastKey) return;
     this.contrastKey = key;
-    this.contrast = computeContrast(
-      this.layout.width,
-      this.layout.height,
-      this.state,
-      this.layout,
-      this.bgImage,
-      this.dpr,
-    );
+    try {
+      this.contrast = computeContrast(
+        this.layout.width,
+        this.layout.height,
+        this.state,
+        this.layout,
+        this.bgImage,
+        this.dpr,
+      );
+    } catch {
+      this.contrast = new Map();
+    }
     this.onContrast?.(this.contrast);
   }
 

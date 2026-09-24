@@ -211,17 +211,27 @@ export function registerColorsRoutes(app: Express): void {
         if (config.gradients.length === 0)
           return res.status(400).json({ error: "لا توجد تدرجات في اللوحة — أضف واحداً أولاً" });
 
-        let image = String(freshImage || "").trim();
-        if (image && /^https?:\/\//.test(image) && image !== config.panel.image) {
+        let image = String(freshImage || "").trim() || config.panel.image || "";
+        // The upload endpoint can hand out a site-relative path — Discord
+        // only accepts absolute https URLs, so resolve it against the
+        // dashboard origin before persisting/sending.
+        if (image && !/^https?:\/\//i.test(image)) {
+          image = new URL(
+            image,
+            process.env.DISCORD_REDIRECT_URI || process.env.DASHBOARD_URL || `http://localhost:${process.env.PORT || 3000}`,
+          ).toString();
+        }
+        if (image && image !== config.panel.image) {
           config.panel.image = image;
           await repos.jsonDocumentRepo.save(NS, guildId, config);
           await auditGuildAction(req, guildId, "Color panel showcase image set", { image });
         }
-        if (!image) image = config.panel.image || "";
 
-        // Image-only publish mode: NO container, NO buttons — just the
-        // showcase banner attached as a real file (PNG still or animated GIF)
-        // with the optional panel message as the text.
+        // Image-only publish mode: NO V2 container, NO text — just the
+        // showcase banner attached as a real file (PNG still or animated
+        // GIF) with the same interactive color controls as the V2 panel
+        // (buttons / select menu + reset), so members can still claim a
+        // color. Text is intentionally NOT sent in this mode.
         if (config.panel.mode === "image") {
           if (!image) {
             return res.status(400).json({
@@ -232,12 +242,13 @@ export function registerColorsRoutes(app: Express): void {
           if (!file) {
             return res.status(400).json({ error: "تعذر تحميل صورة المعرض من الرابط المحفوظ — ولّدها من جديد من تاب Showcase" });
           }
+          const controlRows = buildControlRows(buildColorPanelControls(config));
           const msg = await sendMessageWithFiles(
             channelId,
-            { content: (config.panel.message || "").trim() || undefined },
+            controlRows.length ? { components: controlRows } : {},
             [file],
           );
-          await auditGuildAction(req, guildId, "Color panel sent (image only)", { channelId, messageId: msg?.id, image });
+          await auditGuildAction(req, guildId, "Color panel sent (image only + controls)", { channelId, messageId: msg?.id, image });
           return res.json({ success: true, messageId: msg?.id, imageUrl: image, mode: "image" });
         }
 

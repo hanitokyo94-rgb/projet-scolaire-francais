@@ -7,7 +7,8 @@
 // Showcase tab: the fully canvas-drawn Gradient Text Showcase (vanilla JS
 // engine — animated numbered gradients, user backgrounds, WCAG contrast
 // check with Auto-fix, PNG/WebM export, one-click "use as panel image").
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useParams } from "wouter";
 import { Send, Plus, X, Eye, Trash2, Palette, RotateCcw } from "lucide-react";
 
@@ -75,16 +76,15 @@ const T = {
       mode: "طريقة النشر",
       modeV2: "Components V2",
       modeImage: "صورة فقط",
-      modeV2Hint: "رسالة V2 كاملة: صورة المعرض + أزرار/قائمة التدرجات",
-      modeImageHint: "بدون أزرار ولا حاوية — فقط بنر الألوان PNG/GIF المولّد من تاب Showcase",
+      modeV2Hint: "رسالة V2 كاملة: صورة المعرض داخل الحاوية + أزرار/قائمة التدرجات",
+      modeImageHint: "بنر الألوان PNG/GIF + أزرار/قائمة اختيار التدرجات — بدون حاوية V2 وبدون نص",
       modeImageNoImage: "ولّد صورة المعرض أولاً من تاب Showcase (PNG أو GIF) ثم أرسل",
       type: "نوع التحكم",
       typeHint: "الأزرار بترقيم/أسماء/إيموجي، أو قائمة منسدلة بخيارات التدرجات",
       buttons: "الأزرار",
       select: "قائمة منسدلة",
       message: "نص اللوحة",
-      messageHint: "يظهر أعلى صورة المعرض وأزرار/قائمة الألوان",
-      messageImageHint: "نص اختياري يظهر مع صورة البانر",
+      messageHint: "يظهر أعلى صورة المعرض وأزرار/قائمة الألوان — يُستخدم في وضع Components V2 فقط",
       channel: "القناة",
       send: "إرسال",
       sent: "تم إرسال لوحة الألوان 🎨",
@@ -152,7 +152,7 @@ const T = {
     preview: {
       title: "Preview Panel",
       desc: "معاينة حية لشكل اللوحة كما ستظهر في ديسكورد",
-      imageOnly: "صورة البانر فقط — بدون حاوية ولا أزرار",
+      imageOnly: "بنر الألوان مع أزرار/قائمة الاختيار — بدون حاوية وبدون نص",
     },
     cleanup: {
       title: "Auto-Cleanup",
@@ -193,16 +193,15 @@ const T = {
       mode: "Publish mode",
       modeV2: "Components V2",
       modeImage: "Image only",
-      modeV2Hint: "A full V2 message: the showcase image + gradient buttons / select menu",
-      modeImageHint: "No buttons, no container — just the PNG/GIF colors banner generated in the Showcase tab",
+      modeV2Hint: "A full V2 message: the showcase image inside the container + gradient buttons / select menu",
+      modeImageHint: "The PNG/GIF colors banner + gradient buttons / select menu — no V2 container, no text",
       modeImageNoImage: "Generate the showcase image first (Showcase tab, PNG or GIF) — then send",
       type: "Control type",
       typeHint: "Buttons numbered / named / emoji, or a select menu of the gradients",
       buttons: "Buttons",
       select: "Select menu",
       message: "Panel Message",
-      messageHint: "Shown above the showcase image and the color controls",
-      messageImageHint: "Optional text shown with the banner image",
+      messageHint: "Shown above the showcase image and the color controls — used in Components V2 mode only",
       channel: "Channel",
       send: "Send",
       sent: "Color panel sent 🎨",
@@ -270,7 +269,7 @@ const T = {
     preview: {
       title: "Preview Panel",
       desc: "Live preview of the panel exactly as it appears in Discord",
-      imageOnly: "Banner image only — no container, no buttons",
+      imageOnly: "Colors banner + buttons / select menu — no container, no text",
     },
     cleanup: {
       title: "Auto-Cleanup",
@@ -363,7 +362,13 @@ export default function ColorRolesPage() {
     }
     setSending(true);
     try {
-      await api.post("/colors/panel/send", { guildId, channelId: sendChannel });
+      await api.post("/colors/panel/send", {
+        guildId,
+        channelId: sendChannel,
+        // Always hand the CURRENT panel image to the sender — the server
+        // resolves and persists it, so an unsaved showcase image still ships.
+        imageUrl: config.panel.image || undefined,
+      });
       toast({ title: t.panel.sent });
     } catch (e: any) {
       toast({
@@ -537,33 +542,34 @@ export default function ColorRolesPage() {
                   ]}
                 />
               </FieldShell>
-              {config.panel.mode === "v2" && (
-                <FieldShell label={t.panel.type} hint={t.panel.typeHint}>
-                  <Segmented
-                    value={config.panel.type}
-                    onChange={(v) => set((c) => ({ ...c, panel: { ...c.panel, type: v } }))}
+              <FieldShell label={t.panel.type} hint={t.panel.typeHint}>
+                <Segmented
+                  value={config.panel.type}
+                  onChange={(v) => set((c) => ({ ...c, panel: { ...c.panel, type: v } }))}
+                  disabled={readOnly}
+                  options={[
+                    { value: "buttons" as const, label: t.panel.buttons },
+                    { value: "select" as const, label: t.panel.select },
+                  ]}
+                />
+              </FieldShell>
+              {/* panel text is a V2-mode feature — image-only sends NO text */}
+              {config.panel.mode !== "image" && (
+                <FieldShell label={t.panel.message} hint={t.panel.messageHint}>
+                  <textarea
+                    value={config.panel.message}
                     disabled={readOnly}
-                    options={[
-                      { value: "buttons" as const, label: t.panel.buttons },
-                      { value: "select" as const, label: t.panel.select },
-                    ]}
+                    onChange={(e) => set((c) => ({ ...c, panel: { ...c.panel, message: e.target.value } }))}
+                    rows={3}
+                    className="w-full rounded-xl p-3 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:cursor-not-allowed disabled:opacity-50 resize-y"
+                    style={{
+                      background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
+                      border: `1px solid ${colors.border}`,
+                      color: colors.text,
+                    }}
                   />
                 </FieldShell>
               )}
-              <FieldShell label={t.panel.message} hint={config.panel.mode === "image" ? t.panel.messageImageHint : t.panel.messageHint}>
-                <textarea
-                  value={config.panel.message}
-                  disabled={readOnly}
-                  onChange={(e) => set((c) => ({ ...c, panel: { ...c.panel, message: e.target.value } }))}
-                  rows={3}
-                  className="w-full rounded-xl p-3 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:cursor-not-allowed disabled:opacity-50 resize-y"
-                  style={{
-                    background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
-                    border: `1px solid ${colors.border}`,
-                    color: colors.text,
-                  }}
-                />
-              </FieldShell>
               <div className="flex items-end gap-2">
                 <div className="flex-1">
                   <FieldShell label={t.panel.channel}>
@@ -961,9 +967,11 @@ function ColorChip({
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(hex);
+  const anchorRef = useRef<HTMLButtonElement>(null);
   return (
     <div className="relative group">
       <button
+        ref={anchorRef}
         type="button"
         disabled={disabled}
         onClick={() => {
@@ -984,34 +992,31 @@ function ColorChip({
           <X size={9} />
         </button>
       )}
-      {open && !disabled && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute z-50 top-10 start-0 w-64 space-y-2">
-            <ColorPickerPanel value={draft} onChange={(c) => setDraft(c.toLowerCase())} isAr={isAr} />
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  onChange(draft.toLowerCase());
-                  setOpen(false);
-                }}
-                className="flex-1 h-8 rounded-lg text-xs font-bold"
-                style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
-              >
-                ✓
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="w-10 h-8 rounded-lg text-xs font-bold"
-                style={{ background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)", color: colors.sub }}
-              >
-                ✕
-              </button>
-            </div>
+      {!disabled && (
+        <PortalPopover anchorRef={anchorRef} open={open} onClose={() => setOpen(false)}>
+          <ColorPickerPanel value={draft} onChange={(c) => setDraft(c.toLowerCase())} isAr={isAr} />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onChange(draft.toLowerCase());
+                setOpen(false);
+              }}
+              className="flex-1 h-8 rounded-lg text-xs font-bold"
+              style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
+            >
+              ✓
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="w-10 h-8 rounded-lg text-xs font-bold"
+              style={{ background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)", color: colors.sub }}
+            >
+              ✕
+            </button>
           </div>
-        </>
+        </PortalPopover>
       )}
     </div>
   );
@@ -1073,6 +1078,17 @@ function GradientPaletteEditor({
      adjustment works identically in RTL and LTR. */
   const rowRef = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, startX: 0, startScroll: 0 });
+
+  /* a freshly appended gradient card lands at the END of the swipe row —
+     auto-reveal it instead of leaving it out of view */
+  const prevCount = useRef(gradients.length);
+  useEffect(() => {
+    const el = rowRef.current;
+    if (el && gradients.length > prevCount.current) {
+      el.lastElementChild?.scrollIntoView({ behavior: "smooth", inline: "end", block: "nearest" });
+    }
+    prevCount.current = gradients.length;
+  }, [gradients.length]);
   const onRowPointerDown = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return; // touch → native swipe
     if ((e.target as HTMLElement).closest("input,button,label")) return; // keep controls interactive
@@ -1251,9 +1267,11 @@ function ColorAskButton({
   const isAr = lang === "ar";
   const [hex, setHex] = useState("#F59E0B");
   const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
   return (
     <div className="relative">
       <button
+        ref={anchorRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors"
@@ -1262,30 +1280,68 @@ function ColorAskButton({
         <Plus size={13} />
         {label !== "+" && label}
       </button>
-      {open && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute z-50 top-10 start-0 w-64 space-y-2">
-            <ColorPickerPanel
-              value={hex}
-              onChange={(c) => setHex(c.toLowerCase())}
-              isAr={isAr}
-            />
-            <button
-              type="button"
-              onClick={() => {
-                onPick(hex.toLowerCase());
-                setOpen(false);
-              }}
-              className="w-full h-8 rounded-lg text-xs font-bold"
-              style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
-            >
-              +
-            </button>
-          </div>
-        </>
-      )}
+      <PortalPopover anchorRef={anchorRef} open={open} onClose={() => setOpen(false)}>
+        <ColorPickerPanel
+          value={hex}
+          onChange={(c) => setHex(c.toLowerCase())}
+          isAr={isAr}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            onPick(hex.toLowerCase());
+            setOpen(false);
+          }}
+          className="w-full h-8 rounded-lg text-xs font-bold"
+          style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
+        >
+          +
+        </button>
+      </PortalPopover>
     </div>
+  );
+}
+
+/* ── fixed-position portal popover — survives every overflow-x-auto /
+   overflow-hidden ancestor (the palette swipe row used to clip the color
+   picker inside the card frame so it could not be seen or scrolled to) ── */
+function PortalPopover({
+  anchorRef,
+  open,
+  onClose,
+  width = 256,
+  children,
+}: {
+  anchorRef: React.RefObject<HTMLElement | null>;
+  open: boolean;
+  onClose: () => void;
+  width?: number;
+  children: React.ReactNode;
+}) {
+  const [pos, setPos] = useState({ top: -9999, left: -9999 });
+  useLayoutEffect(() => {
+    if (!open) return;
+    const el = anchorRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const estH = 370; // picker card ≈ 350px + confirm row
+    let top = r.bottom + 6;
+    if (top + estH > window.innerHeight - 8) {
+      const above = r.top - estH - 6;
+      top = above >= 8 ? above : Math.max(8, window.innerHeight - estH - 8);
+    }
+    const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
+    setPos({ top, left });
+  }, [open, anchorRef, width]);
+  if (!open) return null;
+  return createPortal(
+    <>
+      <div className="fixed inset-0 z-40" onClick={onClose} />
+      <div className="fixed z-50 space-y-2" style={{ top: pos.top, left: pos.left, width }}>
+        {children}
+      </div>
+    </>,
+    document.body,
   );
 }
 
@@ -1340,13 +1396,9 @@ function PanelPreview({
               <span className="text-[10px] text-[#949BA4]">12:30</span>
             </div>
             {config.panel.mode === "image" ? (
-              /* image-only publish mode — the banner attachment, nothing else */
+              /* image-only publish mode — banner attachment + the same
+                 interactive controls as V2; NO text in this mode */
               <div className="space-y-1.5">
-                {config.panel.message && (
-                  <div className="text-[12.5px] text-[#DBDEE1] whitespace-pre-wrap leading-relaxed">
-                    {config.panel.message}
-                  </div>
-                )}
                 {config.panel.image ? (
                   <img
                     src={config.panel.image}
@@ -1362,11 +1414,13 @@ function PanelPreview({
                     {t.panel.modeImageNoImage}
                   </div>
                 )}
+                <DiscordControls controls={controls} btnBg={btnBg} />
                 <div className="text-[10px] text-[#949BA4]">{t.preview.imageOnly}</div>
               </div>
             ) : (
               <>
-                {/* V2 container */}
+                {/* V2 container — body only; the control rows are appended
+                    AFTER the container exactly like the real payload */}
                 <div
                   className="rounded-md p-3 space-y-2.5"
                   style={{ background: "#2B2D31", borderInlineStart: `4px solid ${accent}` }}
@@ -1384,58 +1438,9 @@ function PanelPreview({
                       onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
                     />
                   )}
-                  {config.panel.type === "buttons" ? (
-                    <div className="space-y-1.5" dir="ltr">
-                      {chunkButtons(controls.buttons, 5).map((row, ri) => (
-                        <div key={ri} className="flex flex-wrap gap-1.5">
-                          {row.map((b) => (
-                            <span
-                              key={b.customId}
-                              className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white"
-                              style={{ background: btnBg(b.style) }}
-                            >
-                              {b.emoji && !b.emoji.startsWith("<") && <span>{b.emoji}</span>}
-                              {b.label && <span>{b.label}</span>}
-                            </span>
-                          ))}
-                        </div>
-                      ))}
-                      {controls.reset && (
-                        <div className="flex flex-wrap gap-1.5">
-                          <span className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white" style={{ background: "#DA373C" }}>
-                            🗑️ {controls.reset.label}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  ) : controls.select ? (
-                    <div className="space-y-1.5" dir="ltr">
-                      <div className="h-9 px-2.5 rounded-md flex items-center justify-between" style={{ background: "#1E1F22", border: "1px solid #3F4147" }}>
-                        <span className="text-[11px] text-[#949BA4] truncate">{controls.select.placeholder}</span>
-                        <span className="text-[#949BA4]">▾</span>
-                      </div>
-                      <div className="rounded-md overflow-hidden" style={{ border: "1px solid #3F4147" }}>
-                        {controls.select.options.slice(0, 5).map((o, i) => (
-                          <div
-                            key={o.value}
-                            className="px-2.5 py-1.5 flex items-center gap-2"
-                            style={{ background: i % 2 ? "#2B2D31" : "#232428", borderTop: i > 0 ? "1px solid #3F4147" : "none" }}
-                          >
-                            <span className="text-[12px]">{o.emoji && !o.emoji.startsWith("<") ? o.emoji : "🎨"}</span>
-                            <span className="min-w-0">
-                              <span className="block text-[11px] text-[#DBDEE1] truncate">{o.label}</span>
-                              {o.desc && <span className="block text-[9.5px] text-[#949BA4] truncate" dir="ltr">{o.desc}</span>}
-                            </span>
-                          </div>
-                        ))}
-                        {controls.select.options.length > 5 && (
-                          <div className="px-2.5 py-1 text-[9.5px] text-[#949BA4]" style={{ background: "#232428" }}>
-                            +{controls.select.options.length - 5} …
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ) : null}
+                </div>
+                <div className="pt-0.5">
+                  <DiscordControls controls={controls} btnBg={btnBg} />
                 </div>
               </>
             )}
@@ -1454,4 +1459,68 @@ function chunkButtons<T>(arr: T[], size: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
   return out;
+}
+
+/* ── the interactive control rows (buttons / select menu + reset), shared
+   by both publish-mode previews — the select option list is fully
+   browsable (scrollable) like Discord's real dropdown ────────────────── */
+function DiscordControls({
+  controls,
+  btnBg,
+}: {
+  controls: ReturnType<typeof buildColorPanelControls>;
+  btnBg: (style: string) => string;
+}) {
+  return (
+    <div className="space-y-1.5" dir="ltr">
+      {controls.select ? (
+        <div>
+          <div className="h-9 px-2.5 rounded-md flex items-center justify-between" style={{ background: "#1E1F22", border: "1px solid #3F4147" }}>
+            <span className="text-[11px] text-[#949BA4] truncate">{controls.select.placeholder}</span>
+            <span className="text-[#949BA4]">▾</span>
+          </div>
+          {/* every option visible & scrollable — nothing hidden in a frame */}
+          <div className="rounded-md mt-1 overflow-y-auto max-h-44" style={{ border: "1px solid #3F4147" }}>
+            {controls.select.options.map((o, i) => (
+              <div
+                key={o.value}
+                className="px-2.5 py-1.5 flex items-center gap-2"
+                style={{ background: i % 2 ? "#2B2D31" : "#232428", borderTop: i > 0 ? "1px solid #3F4147" : "none" }}
+              >
+                <span className="text-[12px]">{o.emoji && !o.emoji.startsWith("<") ? o.emoji : "🎨"}</span>
+                <span className="min-w-0">
+                  <span className="block text-[11px] text-[#DBDEE1] truncate">{o.label}</span>
+                  {o.desc && <span className="block text-[9.5px] text-[#949BA4] truncate" dir="ltr">{o.desc}</span>}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <>
+          {chunkButtons(controls.buttons, 5).map((row, ri) => (
+            <div key={ri} className="flex flex-wrap gap-1.5">
+              {row.map((b) => (
+                <span
+                  key={b.customId}
+                  className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white"
+                  style={{ background: btnBg(b.style) }}
+                >
+                  {b.emoji && !b.emoji.startsWith("<") && <span>{b.emoji}</span>}
+                  {b.label && <span>{b.label}</span>}
+                </span>
+              ))}
+            </div>
+          ))}
+        </>
+      )}
+      {controls.reset && (
+        <div className="flex flex-wrap gap-1.5">
+          <span className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white" style={{ background: "#DA373C" }}>
+            🗑️ {controls.reset.label}
+          </span>
+        </div>
+      )}
+    </div>
+  );
 }
