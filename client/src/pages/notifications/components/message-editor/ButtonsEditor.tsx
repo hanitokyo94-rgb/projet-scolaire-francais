@@ -85,7 +85,7 @@ export function ButtonsEditor({
             </button>{" "}
             {emojiPickerFor === i && (
               <div
-                className="absolute bottom-full left-0 mb-2 z-50"
+                className="absolute top-full left-0 mt-2 z-50"
                 onClick={() => setEmojiPickerFor(null)}
               >
                 {" "}

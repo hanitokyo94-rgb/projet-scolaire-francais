@@ -306,7 +306,7 @@ export function EmojiChips({
   // Clamped viewport position for the floating palette — the old
   // `absolute top-11` anchor rendered the 430px picker off-screen whenever
   // the Add button sat near the bottom/side of the window.
-  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -396,6 +396,7 @@ export function EmojiChips({
               <EmojiPickerContent
                 guildId={guildId}
                 isAr={isAr}
+                height={pos?.height}
                 onSelect={(e) => {
                   if (!emojis.includes(e)) onChange([...emojis, e]);
                   setOpen(false);

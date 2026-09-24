@@ -25,18 +25,26 @@ const EDGE = 10;
 /**
  * Computes a fixed position for the picker relative to the trigger, clamped
  * inside the viewport so it can never render off-screen (mobile or desktop).
+ * The picker PREFERS opening BELOW the trigger: when the space under the
+ * button is short, it shrinks (down to MIN_H) before it ever flips above —
+ * it only opens above when the button sits in the very bottom of a short
+ * viewport, and centers as a last resort on tiny screens.
  * On narrow viewports the picker is horizontally centered — a sheet-like
  * behavior that always fits — instead of anchored to the trigger edge.
  */
 export function computePosition(
   rect: DOMRect,
   align: "left" | "right",
-): { top: number; left: number; width: number } {
+): { top: number; left: number; width: number; height: number } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const width = Math.min(340, vw - EDGE * 2);
-  // Approximate total height of the picker (content 340 + tabs/search + padding).
-  const height = 430;
+  const GAP = 8;
+  const DESIRED_H = 430; // full picker height (search + nav + 340 grid + padding)
+  const MIN_H = 320; // compact but still fully usable
+
+  // Height that fits into a given space, never shrinking below MIN_H.
+  const fit = (space: number) => Math.min(DESIRED_H, Math.max(MIN_H, space));
 
   let left: number;
   if (vw < 640) {
@@ -48,14 +56,22 @@ export function computePosition(
   }
   left = Math.max(EDGE, Math.min(left, vw - width - EDGE));
 
-  let top = rect.bottom + 8;
-  // Flip above the trigger when there is no room below.
-  if (top + height > vh - EDGE) top = rect.top - height - 8;
-  // Last resort: clamp / vertically center (small landscape screens).
-  if (top + height > vh - EDGE) top = Math.max(EDGE, (vh - height) / 2);
-  if (top < EDGE) top = EDGE;
+  // 1) Below the trigger — shrink to the space under the button first.
+  const spaceBelow = vh - EDGE - (rect.bottom + GAP);
+  if (spaceBelow >= MIN_H) {
+    return { top: rect.bottom + GAP, left, width, height: fit(spaceBelow) };
+  }
 
-  return { top, left, width };
+  // 2) Flip above only when below can't fit even the compact picker.
+  const spaceAbove = rect.top - GAP - EDGE;
+  if (spaceAbove >= MIN_H) {
+    const height = fit(spaceAbove);
+    return { top: rect.top - GAP - height, left, width, height };
+  }
+
+  // 3) Last resort on tiny viewports: take (almost) the whole height.
+  const height = Math.min(DESIRED_H, vh - EDGE * 2);
+  return { top: Math.max(EDGE, (vh - height) / 2), left, width, height };
 }
 
 export function EmojiPicker({
@@ -69,7 +85,7 @@ export function EmojiPicker({
   compact = false,
 }: EmojiPickerProps) {
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   // The full-screen click-catcher closes the picker on pointerdown; without
@@ -125,6 +141,7 @@ export function EmojiPicker({
       <EmojiPickerContent
         guildId={guildId}
         isAr={isAr}
+        height={pos?.height}
         onSelect={(e) => {
           onSelect(e);
           setOpen(false);

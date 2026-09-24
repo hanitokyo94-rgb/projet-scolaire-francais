@@ -32,6 +32,9 @@ interface InnerPickerProps {
   onSelect: (emoji: string) => void;
   guildId?: string;
   isAr?: boolean;
+  /** Desired total picker height (px). The emoji grid adapts so the whole
+   *  picker fits the space under (or above) its trigger button. */
+  height?: number;
 }
 
 /**
@@ -47,10 +50,13 @@ export function EmojiPickerContent({
   onSelect,
   guildId = "",
   isAr = false,
+  height,
 }: InnerPickerProps) {
   const { isDark } = useAppTheme();
   const { lang } = useTranslation();
   const effIsAr = isAr || lang === "ar";
+  // Grid height = total minus search bar + category nav + wrapper padding.
+  const gridHeight = Math.max(180, Math.round(height ?? 430) - 96);
   const [customEmojis, setCustomEmojis] = useState<ServerEmoji[]>([]);
   const [emojisLoaded, setEmojisLoaded] = useState<string>("");
 
@@ -169,7 +175,7 @@ export function EmojiPickerContent({
           previewConfig={{ showPreview: false }}
           searchPlaceHolder={effIsAr ? "ابحث عن إيموجي..." : "Search emoji..."}
           width="100%"
-          height={340}
+          height={gridHeight}
           categories={categories as any}
           customEmojis={customEmojisPayload}
           categoryIcons={
