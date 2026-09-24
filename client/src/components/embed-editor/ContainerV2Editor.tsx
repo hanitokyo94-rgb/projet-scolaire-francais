@@ -209,7 +209,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
             V2
           </span>
         </div>
-        <div className="ps-12 space-y-3">
+        <div className="ps-3 sm:ps-12 space-y-3">
           <div className="flex items-start gap-3">
             <EmbedColor
               color={accent}
@@ -221,11 +221,11 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
               style={{ background: embedSurface, borderColor: accent }}
             >
               {config.showThumbnail && (
-                <div className="absolute top-3.5 right-4 z-10">
+                <div className="absolute top-2 right-2 sm:top-3.5 sm:right-4 z-10">
                   <Popover>
                     <PopoverTrigger asChild>
                       <div
-                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden group transition-none select-none"
+                        className="w-12 h-12 sm:w-20 sm:h-20 rounded-xl border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden group transition-none select-none"
                         style={{ borderColor: colors.border, background: isDark ? "rgba(0,0,0,0.15)" : "rgba(0,0,0,0.04)" }}
                       >
                         {thumbnailUrl ? (
@@ -249,7 +249,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
                   </Popover>
                 </div>
               )}
-              <div className={config.showThumbnail ? "pr-20 sm:pr-24 space-y-3" : "space-y-3"}>
+              <div className={config.showThumbnail ? "pr-14 sm:pr-24 space-y-3" : "space-y-3"}>
                 <EmbedDescription
                   value={bodyText}
                   onChange={updateBody}

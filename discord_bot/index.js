@@ -160,10 +160,21 @@ process.on('message', async (msg) => {
       const named = [];
       for (const r of rows) {
         let name = null;
+        let avatar = null;
         let member = guild.members.cache.get(r.id) || null;
         if (!member) member = await guild.members.fetch(r.id).catch(() => null);
-        if (member) name = member.displayName || member.user?.username || null;
-        named.push({ ...r, name: name || 'عضو' });
+        if (member) {
+          name = member.displayName || member.user?.username || null;
+          avatar = member.displayAvatarURL?.({ extension: 'png', size: 64, forceStatic: true }) || null;
+        }
+        if (!avatar && r.id) {
+          // not in cache — fall back to the deterministic default avatar
+          try {
+            const idx = Number((BigInt(r.id) >> 22n) % 6n);
+            avatar = `https://cdn.discordapp.com/embed/avatars/${idx}.png`;
+          } catch { avatar = null; }
+        }
+        named.push({ ...r, name: name || 'عضو', avatar });
       }
       if (typeof process.send === 'function') {
         process.send({ type: 'STREAK_LB_RESULT', reqId: msg.reqId, ok: true, rows: named });

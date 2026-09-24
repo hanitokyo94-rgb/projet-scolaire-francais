@@ -121,12 +121,12 @@ export function PanelControlsEditor({
         className="rounded-xl p-3 space-y-3"
         style={{ background: cardBg, border: cardBorder }}
       >
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold flex items-center gap-1.5" style={{ color: colors.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <span className="text-[11px] font-bold flex items-center gap-1.5 min-w-0" style={{ color: colors.text }}>
             <EmojiBadge value={m.emoji} size={16} fallback={<span>{STREAK_CONTROLS[k].emoji}</span>} />
-            {STREAK_CONTROLS[k].label}
+            <span className="truncate">{STREAK_CONTROLS[k].label}</span>
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <span className="text-[10px] font-semibold" style={{ color: subText }}>
               {isAr ? "ظاهر في اللوحة" : "Visible on panel"}
             </span>
@@ -155,7 +155,7 @@ export function PanelControlsEditor({
               placeholderText={m.emoji}
             />
           </div>
-          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 min-w-[150px] flex-1">
             <span className="text-[10px] font-bold uppercase shrink-0" style={{ color: subText }}>
               {isAr ? "النص" : "Label"}
             </span>
@@ -195,7 +195,7 @@ export function PanelControlsEditor({
         </div>
 
         {!isButton && (
-          <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-[150px]">
             <span className="text-[10px] font-bold uppercase shrink-0" style={{ color: subText }}>
               {isAr ? "الوصف" : "Desc"}
             </span>
@@ -259,32 +259,43 @@ export function PanelControlsEditor({
           return (
             <div
               key={k}
-              className="flex items-center gap-2 rounded-lg px-2 py-1.5"
+              className="rounded-lg px-2 py-2 space-y-1.5"
               style={{
                 background: isDark ? "rgba(0,0,0,0.15)" : "rgba(0,0,0,0.02)",
                 border: cardBorder,
                 opacity: on ? 1 : 0.55,
               }}
             >
-              <EmojiPicker
-                guildId={guildId}
-                isAr={isAr}
-                value={m.emoji}
-                onSelect={(emoji) => {
-                  if (emoji) patchMeta(k, { emoji });
-                }}
-                triggerClassName="w-8 h-8 rounded-lg flex items-center justify-center text-base border transition-all hover:opacity-80 active:scale-95 shrink-0"
-                placeholderText={m.emoji}
-              />
-              <input
-                type="text"
-                value={m.label}
-                maxLength={80}
-                disabled={readOnly}
-                onChange={(e) => patchMeta(k, { label: e.target.value })}
-                className="h-8 w-24 sm:w-32 rounded-lg px-2 text-xs outline-none focus:ring-2 focus:ring-ring/20 shrink-0"
-                style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#ffffff", border: cardBorder, color: colors.text }}
-              />
+              {/* line 1 — emoji + label (flexible, never fixed-width) + switch:
+                  the switch can no longer be pushed off-screen on phones */}
+              <div className="flex items-center gap-2 min-w-0">
+                <EmojiPicker
+                  guildId={guildId}
+                  isAr={isAr}
+                  value={m.emoji}
+                  onSelect={(emoji) => {
+                    if (emoji) patchMeta(k, { emoji });
+                  }}
+                  triggerClassName="w-8 h-8 rounded-lg flex items-center justify-center text-base border transition-all hover:opacity-80 active:scale-95 shrink-0"
+                  placeholderText={m.emoji}
+                />
+                <input
+                  type="text"
+                  value={m.label}
+                  maxLength={80}
+                  disabled={readOnly}
+                  onChange={(e) => patchMeta(k, { label: e.target.value })}
+                  className="h-8 min-w-0 flex-1 rounded-lg px-2 text-xs outline-none focus:ring-2 focus:ring-ring/20"
+                  style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#ffffff", border: cardBorder, color: colors.text }}
+                />
+                <Switch
+                  checked={on}
+                  disabled={readOnly}
+                  onCheckedChange={(v) => toggleControl(k, v)}
+                  className="data-[state=checked]:bg-[#5865F2] scale-75 shrink-0 -m-1"
+                />
+              </div>
+              {/* line 2 — description gets the FULL row width on mobile */}
               <input
                 type="text"
                 value={m.desc}
@@ -292,14 +303,8 @@ export function PanelControlsEditor({
                 disabled={readOnly}
                 placeholder={isAr ? "الوصف…" : "Description…"}
                 onChange={(e) => patchMeta(k, { desc: e.target.value })}
-                className="h-8 min-w-0 flex-1 rounded-lg px-2 text-xs outline-none focus:ring-2 focus:ring-ring/20"
+                className="h-8 w-full rounded-lg px-2 text-xs outline-none focus:ring-2 focus:ring-ring/20"
                 style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#ffffff", border: cardBorder, color: colors.text }}
-              />
-              <Switch
-                checked={on}
-                disabled={readOnly}
-                onCheckedChange={(v) => toggleControl(k, v)}
-                className="data-[state=checked]:bg-[#5865F2] scale-75 shrink-0"
               />
             </div>
           );
@@ -323,7 +328,7 @@ export function PanelControlsEditor({
                 type="button"
                 disabled={readOnly}
                 onClick={() => setSelected(active ? null : bk)}
-                className="h-8 px-3.5 rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
+                className="h-8 px-3.5 max-w-full rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
                 style={{
                   background: c.background,
                   color: c.color,

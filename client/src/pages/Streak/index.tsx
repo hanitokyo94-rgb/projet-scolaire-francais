@@ -709,7 +709,7 @@ function DashedEmpty({ icon, title, hint }: { icon: ReactNode; title: string; hi
   );
 }
 
-/* ── leaderboard rows — real bot-fed data with medal ranks ─────────────── */
+/* ── leaderboard — avatar + score bar chart (bot-fed data, medal ranks) ── */
 
 type AppColors = ReturnType<typeof useAppTheme>["colors"];
 
@@ -735,46 +735,94 @@ function LbList({
     if (i === 2) return { background: "rgba(203,109,73,0.14)" };
     return { background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)" };
   };
+  // bar accent per rank — gold / silver / bronze / blurple
+  const barColor = (i: number) =>
+    i === 0 ? "#F0B232" : i === 1 ? "#949BA4" : i === 2 ? "#CB6D49" : "#5865F2";
+  const avatarRing = (i: number) =>
+    i < 3 ? `0 0 0 2px ${barColor(i)}` : `0 0 0 1px ${isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)"}`;
+
+  // the metric the bar visualizes, per list kind
+  const valueOf = (r: Record<string, any>) =>
+    kind === "streak" ? Number(r.current) || 0 : kind === "monthPoints" ? Number(r.monthPoints) || 0 : Number(r.points) || 0;
+  const maxV = Math.max(1, ...rows.map(valueOf));
+
   return (
-    <div className="space-y-1.5">
-      {rows.map((r, i) => (
-        <div
-          key={String(r.id ?? i)}
-          className="flex items-center gap-3 rounded-xl px-3 py-2.5"
-          style={{ ...rankStyle(i), border: `1px solid ${isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)"}` }}
-        >
-          <span className="text-base w-7 text-center shrink-0 select-none">{medals[i] || `${i + 1}`}</span>
-          <div className="min-w-0 flex-1">
-            <div className="font-bold text-xs truncate" style={{ color: colors.text }}>
-              {String(r.name || "عضو")}
-              {r.badge ? " 💎" : ""}
-            </div>
-            {kind === "streak" && r.activeToday ? (
-              <div className="text-[10px] font-semibold" style={{ color: colors.sub }}>
-                ✓ {activeTodayLabel}
-              </div>
-            ) : null}
-          </div>
-          <div className="flex items-center gap-3 shrink-0 text-xs font-bold" style={{ color: colors.text }}>
-            {kind === "streak" ? (
-              <>
-                <span title="Streak">{icon} {Number(r.current) || 0}</span>
-                <span className="opacity-60" title="Best">🏆 {Number(r.best) || 0}</span>
-              </>
-            ) : kind === "monthPoints" ? (
-              <>
-                <span title="Points this month">⭐ {Number(r.monthPoints) || 0}</span>
-                <span className="opacity-60" title="Streak">{icon} {Number(r.current) || 0}</span>
-              </>
+    <div className="space-y-2">
+      {rows.map((r, i) => {
+        const v = valueOf(r);
+        const pct = Math.max(4, Math.round((v / maxV) * 100));
+        const name = String(r.name || "عضو");
+        return (
+          <div
+            key={String(r.id ?? i)}
+            className="flex items-center gap-2.5 sm:gap-3 rounded-xl px-2.5 sm:px-3 py-2.5"
+            style={{ ...rankStyle(i), border: `1px solid ${isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)"}` }}
+          >
+            <span className="text-base w-6 sm:w-7 text-center shrink-0 select-none">{medals[i] || `${i + 1}`}</span>
+
+            {/* member avatar — falls back to a gradient initial when unknown */}
+            {r.avatar ? (
+              <img
+                src={String(r.avatar)}
+                alt=""
+                loading="lazy"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover shrink-0"
+                style={{ boxShadow: avatarRing(i) }}
+              />
             ) : (
-              <>
-                <span title="Points">⭐ {Number(r.points) || 0}</span>
-                <span className="opacity-60" title="Streak">{icon} {Number(r.current) || 0}</span>
-              </>
+              <div
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold text-white"
+                style={{ background: "linear-gradient(135deg,#5865F2,#7B68EE)", boxShadow: avatarRing(i) }}
+              >
+                {name.slice(0, 1)}
+              </div>
             )}
+
+            {/* name + the score bar — the chart body */}
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-bold text-xs truncate" style={{ color: colors.text }}>
+                  {name}
+                  {r.badge ? " 💎" : ""}
+                </span>
+                {kind === "streak" && r.activeToday ? (
+                  <span className="text-[10px] font-semibold shrink-0" style={{ color: colors.sub }}>
+                    ✓ {activeTodayLabel}
+                  </span>
+                ) : null}
+              </div>
+              <div
+                className="h-1.5 rounded-full overflow-hidden"
+                style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)" }}
+              >
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: `${pct}%`, background: `linear-gradient(90deg,${barColor(i)}99,${barColor(i)})` }}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0 text-xs font-bold" style={{ color: colors.text }}>
+              {kind === "streak" ? (
+                <>
+                  <span title="Streak">{icon} {Number(r.current) || 0}</span>
+                  <span className="opacity-60 hidden sm:inline" title="Best">🏆 {Number(r.best) || 0}</span>
+                </>
+              ) : kind === "monthPoints" ? (
+                <>
+                  <span title="Points this month">⭐ {Number(r.monthPoints) || 0}</span>
+                  <span className="opacity-60 hidden sm:inline" title="Streak">{icon} {Number(r.current) || 0}</span>
+                </>
+              ) : (
+                <>
+                  <span title="Points">⭐ {Number(r.points) || 0}</span>
+                  <span className="opacity-60 hidden sm:inline" title="Streak">{icon} {Number(r.current) || 0}</span>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -2196,28 +2244,9 @@ export default function StreakPage() {
                 />
               </FieldShell>
 
-              {/* controls visibility */}
-              <div className="space-y-2">
-                <div className="font-semibold text-xs" style={{ color: colors.text }}>{t.panel.controls}</div>
-                <p className="text-[11px]" style={{ color: colors.sub }}>{t.panel.controlsHint}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {(Object.keys(t.panel.controlLabels) as Array<keyof typeof t.panel.controlLabels>).map((k) => (
-                    <label
-                      key={k}
-                      className="flex items-center justify-between h-10 px-3 rounded-xl text-xs font-semibold cursor-pointer"
-                      style={{ background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)", border: `1px solid ${colors.border}`, color: colors.text }}
-                    >
-                      {t.panel.controlLabels[k]}
-                      <Switch
-                        checked={config.panel.controls[k] !== false}
-                        disabled={readOnly}
-                        onCheckedChange={(v) => set((c) => ({ ...c, panel: { ...c.panel, controls: { ...c.panel.controls, [k]: v } } }))}
-                        className="data-[state=checked]:bg-[#5865F2] scale-75"
-                      />
-                    </label>
-                  ))}
-                </div>
-              </div>
+              {/* NOTE: the Controls visibility grid used to live here — it now
+                  renders INSIDE the Components V2 editor below (PanelControlsEditor
+                  as children), where every control can be toggled/edited in place. */}
 
               {/* deploy */}
               <div
