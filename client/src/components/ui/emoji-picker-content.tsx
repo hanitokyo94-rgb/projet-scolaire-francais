@@ -166,7 +166,24 @@ export function EmojiPickerContent({
     >
       <div className="emoji-picker-react-host [&_.EmojiPickerReact]:!bg-transparent [&_.EmojiPickerReact]:!border-0 [&_.EmojiPickerReact_.epr-body::-webkit-scrollbar]:!w-1.5">
         <EmojiPicker
-          onEmojiClick={(emojiData) => onSelect(emojiData.emoji)}
+          onEmojiClick={(emojiData) => {
+            // Custom (server) emojis only carry their snowflake id in
+            // `emojiData.emoji` — rebuild the canonical Discord tag
+            // `<a?:name:id>` the whole dashboard stores and renders.
+            // Saving the bare id would break rendering everywhere.
+            if (emojiData.isCustom) {
+              if (emojiData.unified === EMPTY_PLACEHOLDER_ID) return;
+              const src = customEmojis.find((e) => e.id === emojiData.unified);
+              const name =
+                (src?.name || emojiData.names?.[0] || "emoji").replace(/[^\w]/g, "_") ||
+                "emoji";
+              const animated =
+                src?.animated ?? /\.gif(\?|$)/.test(emojiData.imageUrl || "");
+              onSelect(`${animated ? "<a" : "<"}:${name}:${emojiData.unified}>`);
+              return;
+            }
+            onSelect(emojiData.emoji);
+          }}
           theme={isDark ? Theme.DARK : Theme.LIGHT}
           emojiStyle={EmojiStyle.NATIVE}
           lazyLoadEmojis
