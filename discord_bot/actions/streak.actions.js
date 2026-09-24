@@ -3,6 +3,7 @@
 const { getRepos } = require('../services/db');
 const { mergeStreakSettings } = require('../../shared/config/streak-defaults');
 const { mem } = require('../utils/helpers');
+const streakEngine = require('../ActionTools/streak');
 
 const SETTINGS_NS = 'streak_settings';
 const DATA_NS = 'streak_data';
@@ -26,16 +27,32 @@ async function loadStreakData(guildId) {
   }
 }
 
+/** Same record shape the engine uses (ActionTools/streak.js ensureUser). */
+function emptyStats(settings) {
+  return {
+    current: 0,
+    best: 0,
+    lastDay: null,
+    freezes: settings?.freezes?.starting || 0,
+    points: 0,
+    milestonesHit: [],
+    msgCount: 0,
+    countedEvents: 0,
+  };
+}
+
 module.exports = {
   // ── ليدربورد الستريك ──
   show_streak_leaderboard: async (msg) => {
     const data = await loadStreakData(msg.guild.id);
-    const members = Object.entries(data).map(([userId, stats]) => ({
-      userId,
-      currentStreak: stats.currentStreak || 0,
-      longestStreak: stats.longestStreak || 0,
-      points: stats.points || 0,
-    }));
+    const members = Object.entries(data)
+      .filter(([id, u]) => !id.startsWith('__') && u && typeof u === 'object')
+      .map(([userId, u]) => ({
+        userId,
+        currentStreak: u.current || 0,
+        longestStreak: u.best || 0,
+        points: u.points || 0,
+      }));
 
     if (members.length === 0) {
       return '🔥 لا توجد سجلات ستريك مسجلة للأعضاء حتى الآن في هذا السيرفر.';
@@ -59,14 +76,14 @@ module.exports = {
     const targetId = member ? member.id : String(target).replace(/[<@!>\s]/g, '');
 
     const data = await loadStreakData(msg.guild.id);
-    const userStats = data[targetId] || { currentStreak: 0, longestStreak: 0, points: 0, freezes: 0 };
+    const s = data[targetId] || emptyStats(await loadStreakSettings(msg.guild.id));
 
     return [
       `🔥 **سجل ستريك <@${targetId}>:**`,
-      `• السلسلة الحالية: **${userStats.currentStreak || 0}** يوم متواصل`,
-      `• أطول سلسلة سابقة: **${userStats.longestStreak || 0}** يوم`,
-      `• رصيد النقاط: 💎 **${userStats.points || 0}** نقطة`,
-      `• دروع التجميد: 🧊 **${userStats.freezes || 0}** تجميد متاح`,
+      `• السلسلة الحالية: **${s.current || 0}** يوم متواصل`,
+      `• أطول سلسلة سابقة: **${s.best || 0}** يوم`,
+      `• رصيد النقاط: 💎 **${s.points || 0}** نقطة`,
+      `• دروع التجميد: 🧊 **${s.freezes || 0}** تجميد متاح`,
     ].join('\n');
   },
 
@@ -78,9 +95,10 @@ module.exports = {
     const targetId = member ? member.id : String(target).replace(/[<@!>\s]/g, '');
     const amount = parseInt(p?.points || p?.amount || p?.pts) || 10;
 
+    const settings = await loadStreakSettings(msg.guild.id);
     const data = await loadStreakData(msg.guild.id);
-    if (!data[targetId]) {
-      data[targetId] = { currentStreak: 0, longestStreak: 0, points: 0, freezes: 0 };
+    if (!data[targetId] || typeof data[targetId] !== 'object') {
+      data[targetId] = emptyStats(settings);
     }
     data[targetId].points = (data[targetId].points || 0) + amount;
 
@@ -98,8 +116,9 @@ module.exports = {
     const targetId = member ? member.id : String(target).replace(/[<@!>\s]/g, '');
 
     const data = await loadStreakData(msg.guild.id);
-    if (data[targetId]) {
-      data[targetId].currentStreak = 0;
+    if (data[targetId] && typeof data[targetId] === 'object') {
+      data[targetId].current = 0;
+      data[targetId].milestonesHit = [];
       const repos = getRepos();
       await repos.jsonDocumentRepo.save(DATA_NS, msg.guild.id, data);
     }
@@ -116,8 +135,10 @@ module.exports = {
   save_streak_config: async (msg, p) => {
     const current = await loadStreakSettings(msg.guild.id);
     const updated = mergeStreakSettings({ ...current, ...(p?.data || p || {}) });
+    updated.updatedAt = new Date().toISOString();
     const repos = getRepos();
     await repos.jsonDocumentRepo.save(SETTINGS_NS, msg.guild.id, updated);
+    try { streakEngine.invalidate(msg.guild.id); } catch { /* optional */ }
     return `✅ تم تحديث إعدادات نظام الستريك بنجاح!`;
   },
 };
