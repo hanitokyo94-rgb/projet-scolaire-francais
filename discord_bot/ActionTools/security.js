@@ -16,6 +16,91 @@ const RESTORE_DEBOUNCE_MS = 2500; // batch mass-deletions so categories restore 
 // Placeholder words shipped in the dashboard defaults — never enforce them.
 const PLACEHOLDER_WORDS = new Set(['كلمة1', 'كلمة2', 'word1', 'word2']);
 
+// ══════════════════════════════════════════════════════════════
+//  Smart banned-words engine — punish for what the admin listed, by
+//  MEANING, never for random letters inside innocent words.
+// ══════════════════════════════════════════════════════════════
+// Arabic-aware normalization: strip diacritics/tatweel, unify alef/ya/ta
+// variants, punctuation → spaces. Used for BOTH the list and the message.
+function normalizeWord(s) {
+    return String(s || '')
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '')  // harakat + tatweel
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ؤ/g, 'و')
+        .replace(/ئ/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+// Split the (normalized) message into tokens and classify each banned entry:
+//  - exact:    the word stands alone (or a multi-word phrase appears) — the
+//              admin listed it, punish deterministically.
+//  - embedded: its letters appear INSIDE a longer token (e.g. "ذكرى" contains
+//              "ذكر", "مكسب" contains "كس", "class" contains "ass") —
+//              ambiguous, only an AI meaning-judge may condemn it.
+function matchBannedWords(content, entries) {
+    const normContent = normalizeWord(content);
+    const tokens = normContent.split(' ').filter(Boolean);
+    const exact = [];
+    const embedded = [];
+    for (const e of entries) {
+        if (!e.norm) continue;
+        if (e.norm.includes(' ')) {
+            // multi-word phrase: meaningful as a sequence, substring check ok
+            if (normContent.includes(e.norm)) exact.push(e);
+            continue;
+        }
+        if (tokens.includes(e.norm)) { exact.push(e); continue; }
+        // 2+ letter words go to the AI meaning-judge when embedded (كس in
+        // مكسب/كسك). 1-letter entries are ignored — always an admin typo.
+        if (e.norm.length >= 2 && tokens.some(t => t.length > e.norm.length && t.includes(e.norm))) {
+            embedded.push(e);
+        }
+    }
+    return { exact, embedded };
+}
+
+// AI meaning-judge for embedded letters. Fail-safe: any doubt or AI outage
+// ⇒ NOT a violation (never punish on guesswork).
+async function judgeWordUsage(content, embeddedEntries, { isAr }) {
+    const list = embeddedEntries.map(e => e.raw).join(' | ');
+    const system = `You are a careful multilingual linguistics judge inside a Discord moderation system.
+A server bans specific words. The message below does NOT contain any banned word as a standalone word, but the LETTERS of some banned words appear inside longer words.
+
+Decide whether the message ACTUALLY uses the banned word with its bad/profane meaning (including when prefixes/suffixes attach to it), or whether it is an innocent word that merely contains those letters. Understand the full meaning of what the member is saying, including Arabic dialects.
+
+NOT a violation (innocent words that merely contain banned letters): "ذكرى" when "ذكر" is banned; "مكسب" or "كسر" when "كس" is banned; "class" when "ass" is banned.
+A violation: "كسك" when "كس" is banned — same root, insulting use.
+${isAr ? 'اكتب reason بالعربية.' : 'Write reason in English.'}
+If you are not sure, the answer is NOT a violation. Respond with JSON only:
+{"violation":false,"severity":"low","reason":"","matched":""}`;
+
+    const raw = await askSecurityAI([
+        { role: 'system', content: system },
+        { role: 'user', content: `banned_letters_found_inside_words: ${list}\nmessage: "${String(content).slice(0, 300)}"` },
+    ], { maxTokens: 200, temperature: 0.1 });
+
+    if (raw) {
+        try {
+            const m = raw.match(/\{[\s\S]*\}/);
+            if (m) {
+                const j = JSON.parse(m[0]);
+                return {
+                    violation: !!j.violation,
+                    severity: ['low', 'medium', 'high', 'critical'].includes(j.severity) ? j.severity : 'low',
+                    reason: String(j.reason || '').slice(0, 200),
+                    matched: String(j.matched || '').slice(0, 60),
+                };
+            }
+        } catch { /* fall through */ }
+    }
+    return { violation: false, severity: 'low', reason: '', matched: '' };
+}
+
 const ACTION_TYPES = {
     antiChannelDelete: 12,
     antiChannelCreate: 10,
@@ -179,36 +264,40 @@ async function askSecurityAI(messages, { maxTokens = 450, temperature = 0.6 } = 
 //  AI: التحليل الذكي للرسالة
 // ══════════════════════════════════════════════════════════════
 async function analyzeMessage(content, context) {
-    const bannedList = context.bannedWords?.length
-        ? `الكلمات والمواضيع المحظورة في هذا السيرفر:\n${[...context.bannedWords, ...(context.bannedTopics || [])].map(w => `- "${w}"`).join('\n')}`
-        : 'لا توجد كلمات محظورة محددة.';
+    const listBlock = context.bannedWords?.length
+        ? `الكلمات المحظورة التي حددتها الإدارة (القائمة هي المرجع الوحيد للكلمات):
+${[...context.bannedWords, ...(context.bannedTopics || [])].map(w => `- "${w}"`).join('\n')}`
+        : (context.bannedTopics?.length
+            ? `المواضيع المحظورة في هذا السيرفر:
+${context.bannedTopics.map(w => `- "${w}"`).join('\n')}`
+            : 'لا توجد قائمة كلمات محظورة محددة.');
 
-    const systemPrompt = `أنت محلل أمني ذكي لسيرفرات Discord. مهمتك تحليل رسائل المستخدمين وتحديد إذا كانت تحتوي على مخالفات حقيقية.
+    const systemPrompt = `أنت حكم لغوي ذكي ودقيق لنظام إشراف في سيرفر ديسكورد. مهمتك أن تفهم ما يقوله العضو فعلاً — بالمعنى لا بالحروف — ثم تحكم بعدالة.
 
-قواعد التحليل:
-1. لا تعاقب على أي كلمة عادية أو حديث طبيعي
-2. فقط اعتبر مخالفة إذا كانت الرسالة:
-   - تحتوي على كلمة من قائمة الكلمات المحظورة المحددة (مطابقة تقريبية مقبولة)
-   - أو شتيمة/إهانة/كلام بذيء واضح (إذا كان antiSwear مفعل)
-   - أو رابط خارجي (إذا كان antiLink مفعل)
-   - أو تهديد حقيقي أو كلام عنصري أو تحرش
-3. الحديث العادي، النقاش، المزاح البسيط = ليس مخالفة
-4. تفهم السياق: "وين رايح" ليست مخالفة، "كس أمك" مخالفة واضحة
-5. قيّم شدة المخالفة بدقة:
-   - low: كلمة بسيطة أو رابط (حذف الرسالة فقط)
-   - medium: شتيمة أو مخالفة متكررة (timeout)
-   - high: تهديد أو إهانة شديدة (kick)
-   - critical: كلام عنصري شديد أو هجوم ممنهج (ban)
+قواعد الحكم الصارمة:
+1. افهم معنى الرسالة كاملة أولاً: ما معنى الكلمة التي ذكرها؟ ما المقصود بجملته بالضبط؟ حلل السياق واللهجة وربط المفاهيم قبل أي حكم.
+2. الكلمة المحظورة تُعد مخالفة فقط إذا استُخدمت بمعناها السيئ/الخبيث فعلاً، حتى لو أُلصقت بها سوابق أو لواحق.
+3. كلمة بريئة تحتوي حروف كلمة محظورة ليست مخالفة أبداً. أمثلة: "ذكرى" ليست "ذكر"، "مكسب" و"كسر" ليستا "كس"، "class" ليست "ass".
+4. لا تعاقب على كلام عادي أو نقاش أو سؤال أو مزاح خفيف أو كلمة استُخدمت بمعناها الحقيقي البريء.
+5. إذا توجد قائمة من الإدارة فالقائمة هي المصدر الوحيد — لا تخترع مخالفات من خارجها ولا تعاقب على كلمات عشوائية.
+6. الإهانة/السب الصريح الموجه لشخص = مخالفة إذا كان antiSwear مفعلاً.
+7. عند أي شك → ليست مخالفة. العدل قبل الصرامة.
 
-${bannedList}
+قيّم الشدة بدقة:
+- low: كلمة بسيطة أو رابط (حذف الرسالة فقط)
+- medium: سب واضح أو مخالفة متكررة (timeout)
+- high: تهديد أو إهانة شديدة (kick)
+- critical: كلام عنصري شديد أو هجوم ممنهج (ban)
+
+${listBlock}
 
 antiSwear مفعّل: ${context.antiSwear ? 'نعم' : 'لا'}
 antiLink مفعّل: ${context.antiLink ? 'نعم' : 'لا'}
 الرسالة تحتوي رابط: ${context.hasLink ? 'نعم' : 'لا'}
 عدد المخالفات السابقة للمستخدم: ${context.userHistory || 0}
 
-أعد JSON فقط بدون أي نص إضافي:
-{"violation":false,"severity":"low","reason":"","category":"none"}`;
+أعد JSON فقط بدون أي نص إضافي (اكتب reason بلغة السيرفر):
+{"violation":false,"severity":"low","reason":"اذكر بالتحديد ما قاله ولماذا يعد مخالفة حقيقية","category":"none","matched":""}`;
 
     const raw = await askSecurityAI([
         { role: 'system', content: systemPrompt },
@@ -262,79 +351,76 @@ action_taken: ${data.actionLabel}`;
 }
 
 // ══════════════════════════════════════════════════════════════
-//  AI: توليد سجل الحماية (بدون إيموجيات — بلغة السيرفر)
+//  AI: سرد قصير لسجل الحماية — البيانات نفسها تُطبع بالكود
+//  (facts block أدناه) حتى لا يسقط أي منشن/رقم بيد النموذج.
 // ══════════════════════════════════════════════════════════════
 async function generateSecurityLog(data) {
-    const memberLine = data.userMention
-        ? `- Always include the member mention "${data.userMention}" exactly as-is (this is the executor/actor).`
-        : `- The executor could not be identified: say so naturally (e.g. "لم يتم التعرف على المنفذ" / "the executor could not be identified"). NEVER write the word "unknown" or a fake mention.`;
-    const channelLine = Array.isArray(data.channelMentions) && data.channelMentions.length
-        ? `- Include these channel mentions exactly as-is where relevant: ${data.channelMentions.join(' ')}.`
-        : '';
-    const restoredLine = Array.isArray(data.restoredMentions) && data.restoredMentions.length
-        ? `- Deleted items were automatically restored. Include EVERY restored channel mention exactly as-is so admins can jump to them: ${data.restoredMentions.join(' ')}.`
-        : '';
-    const escalationLine = data.escalationNote
-        ? `- Include the punishment escalation fact: "${data.escalationNote}" (reword it naturally).`
-        : '';
-    const system = `You are the security log writer of the Discord server "${data.guildName}".
-Write a detailed security log entry that will be posted in the private security-log channel so admins instantly understand what happened, who did it, and what was done about it.
+    const actorLine = data.userMention
+        ? `actor: ${data.userMention}`
+        : `actor: ${data.isAr ? 'لم يتم التعرف على المنفذ' : 'not identified — do not invent a mention'}`;
+    const system = `You are the security log narrator of the Discord server "${data.guildName}".
+Write a SHORT natural narrative (1 to 3 sentences) describing the security event below, for the server's private security-log channel.
 
 Hard rules:
 - ${langDirective(data.lang)} — no other language at all.
 - ABSOLUTELY NO emojis. Plain text only.
-- 3 to 7 short lines, factual and professional, no bullet symbols.
-${memberLine}
-${channelLine}
-${restoredLine}
-${escalationLine}
-- Cover: what happened (the event), where it happened (channel mention when given), why, the action taken against the actor, and — when told — that deleted items were automatically restored (or which restores failed and why).
-- When extra facts are provided, weave them all in naturally (violation totals, account age, join date, offending message excerpt, restore results).`; 
+- 1 to 3 short sentences, factual, professional, varied wording every time.
+- Do NOT list data: the system appends a structured facts block (mentions, numbers, restored channels) automatically after your narrative. NEVER print mention strings, IDs or statistics yourself — just narrate what happened and why it matters.
+- If the actor was not identified, say so naturally; never invent a mention.
+- If told items were auto-restored or a punishment was applied, you may reference that naturally without repeating any numbers.`;
 
-    const facts = [
-        `member: ${data.userMention || (data.isAr ? 'غير معروف' : 'not identified')}`,
+    const user = [
+        `event: ${data.event}`,
+        actorLine,
         `reason: ${data.reason}`,
-        `action_taken: ${data.actionLabel}`,
-        ...(Array.isArray(data.extraFacts) ? data.extraFacts.filter(Boolean).map(f => `- ${f}`) : []),
-        data.details ? `details: ${data.details}` : '',
-        data.content ? `offending_message: "${String(data.content).slice(0, 200)}"` : '',
+        `action: ${data.actionLabel}`,
+        data.escalationNote ? `escalation: ${data.escalationNote}` : '',
+        Array.isArray(data.restoredChannels) && data.restoredChannels.length ? `auto_restored_items: ${data.restoredChannels.length}` : '',
+        data.content ? `offending_message: "${String(data.content).slice(0, 160)}"` : '',
     ].filter(Boolean).join('\n');
-
-    const user = `event: ${data.event}\n${facts}`;
 
     const text = await askSecurityAI([
         { role: 'system', content: system },
         { role: 'user', content: user },
-    ], { maxTokens: 300, temperature: 0.55 });
+    ], { maxTokens: 180, temperature: 0.65 });
 
-    if (text) return text;
+    // Narrative only — when the AI is down the facts block alone still
+    // carries every detail, so return empty rather than a stale template.
+    return text || '';
+}
 
-    if (data.isAr) {
-        const lines = [
-            `سجل حماية`,
-            `الحدث: ${data.event}`,
-            `العضو: ${data.userMention || 'لم يتم التعرف على المنفذ'}`,
-            ...(Array.isArray(data.channelMentions) && data.channelMentions.length ? [`المكان: ${data.channelMentions.join(' ')}`] : []),
-            `السبب: ${data.reason}`,
-            `الإجراء: ${data.actionLabel}${data.escalationNote ? ` (${data.escalationNote})` : ''}`,
-        ];
-        if (Array.isArray(data.restoredMentions) && data.restoredMentions.length) lines.push(`تم استرجاع تلقائياً: ${data.restoredMentions.join(' ')}`);
-        if (Array.isArray(data.extraFacts)) for (const f of data.extraFacts.filter(Boolean)) lines.push(f);
-        if (data.details) lines.push(`تفاصيل: ${data.details}`);
-        return lines.join('\n');
+// Deterministic facts block — printed by CODE, never paraphrased by a model.
+// Guarantees: actor mention, channel mentions, restored <#id> mentions,
+// escalation level, totals, account details, failures.
+function buildFactsBlock(p, isAr) {
+    const L = [];
+    const push = (line) => { const s = String(line || '').trim(); if (s) L.push(s); };
+    if (p.userMention || p.userId) {
+        push(`${isAr ? 'العضو' : 'Member'}: ${p.userMention || `<@${p.userId}>`}`);
+    } else {
+        push(`${isAr ? 'العضو' : 'Member'}: ${isAr ? 'لم يتم التعرف على المنفذ' : 'executor not identified'}`);
     }
-    const lines = [
-        `Security log`,
-        `Event: ${data.event}`,
-        `Member: ${data.userMention || 'executor not identified'}`,
-        ...(Array.isArray(data.channelMentions) && data.channelMentions.length ? [`Location: ${data.channelMentions.join(' ')}`] : []),
-        `Reason: ${data.reason}`,
-        `Action: ${data.actionLabel}${data.escalationNote ? ` (${data.escalationNote})` : ''}`,
-    ];
-    if (Array.isArray(data.restoredMentions) && data.restoredMentions.length) lines.push(`Auto-restored: ${data.restoredMentions.join(' ')}`);
-    if (Array.isArray(data.extraFacts)) for (const f of data.extraFacts.filter(Boolean)) lines.push(f);
-    if (data.details) lines.push(`Details: ${data.details}`);
-    return lines.join('\n');
+    if (p.event)      push(`${isAr ? 'الحدث' : 'Event'}: ${p.event}`);
+    if (p.reason)     push(`${isAr ? 'السبب' : 'Reason'}: ${p.reason}`);
+    if (p.actionLabel) push(`${isAr ? 'الإجراء' : 'Action'}: ${p.actionLabel}${p.escalationNote ? ` — ${p.escalationNote}` : ''}`);
+    if (Array.isArray(p.channelMentions) && p.channelMentions.length) {
+        push(`${isAr ? 'المكان' : 'Location'}: ${p.channelMentions.join(' ')}`);
+    }
+    if (Array.isArray(p.restoredChannels) && p.restoredChannels.length) {
+        push(`${isAr ? 'تم استرجاع تلقائياً' : 'Auto-restored'}: ${p.restoredChannels.map(c => `${c.mention} ${c.name} (${c.type})`).join(isAr ? '، ' : ', ')}`);
+    } else if (Array.isArray(p.restoredMentions) && p.restoredMentions.length) {
+        push(`${isAr ? 'تم استرجاع تلقائياً' : 'Auto-restored'}: ${p.restoredMentions.join(' ')}`);
+    }
+    if (Array.isArray(p.restoredRoles) && p.restoredRoles.length) {
+        push(`${isAr ? 'الرتب المستعادة' : 'Roles restored'}: ${p.restoredRoles.join(isAr ? '، ' : ', ')}`);
+    }
+    if (Array.isArray(p.failedNames) && p.failedNames.length) {
+        push(`${isAr ? 'تعذر استرجاع' : 'Could not restore'}: ${p.failedNames.join(isAr ? '، ' : ', ')}`);
+    }
+    if (p.content) push(`${isAr ? 'الرسالة' : 'Message'}: "${String(p.content).slice(0, 200)}"`);
+    if (Array.isArray(p.extraFacts)) for (const f of p.extraFacts) push(f);
+    if (p.details) push(`${isAr ? 'تفاصيل' : 'Details'}: ${p.details}`);
+    return L.join('\n');
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -361,15 +447,21 @@ async function sendSecurityLog(guild, protectionCfg, payload) {
         const ch = await resolveSecurityLogChannel(guild, protectionCfg);
         if (!ch) return;
         const { isAr } = serverLanguage({ language: payload.language });
-        const text = await generateSecurityLog({
+        // No attributable executor — never render a fake "unknown" mention.
+        const full = {
             ...payload,
             guildName: guild.name,
             isAr,
-            // No attributable executor — never render a fake "unknown" mention.
             userMention: payload.userMention || (payload.userId ? `<@${payload.userId}>` : null),
-        });
+        };
+        const narrative = (await generateSecurityLog(full)).trim();
+        // Deterministic facts block — mentions and numbers printed by code,
+        // so they can NEVER be dropped or paraphrased away by the AI.
+        const facts = buildFactsBlock(full, isAr);
+        const content = [narrative, facts].filter(Boolean).join('\n\n');
+        if (!content) return;
         // Plain chat text — the user explicitly does NOT want embeds / Components V2 here.
-        const options = { content: text };
+        const options = { content };
         // "View profile" button — a link button that opens the member's Discord profile.
         const profileId = payload.userId && /^\d+$/.test(String(payload.userId)) ? String(payload.userId) : null;
         if (profileId) {
@@ -581,10 +673,12 @@ async function restoreChannelsBatch(guild, bucket) {
                 ? `حذف ${items.length} عنصر من هيكل السيرفر`
                 : `${items.length} item(s) deleted from the server structure`,
             actionLabel: isAr ? 'استرجاع تلقائي' : 'automatic restore',
-            restoredMentions,
-            details: isAr
-                ? `تم استرجاع: ${restored.map((n, i) => `${n} (${restoredTypes[i] || 'channel'})`).join('، ') || '—'}${failed.length ? ` | تعذر استرجاع: ${failed.join('، ')}` : ''}`
-                : `Restored: ${restored.map((n, i) => `${n} (${restoredTypes[i] || 'channel'})`).join(', ') || '—'}${failed.length ? ` | Could not restore: ${failed.join(', ')}` : ''}`,
+            restoredChannels: restored.map((n, i) => ({
+                mention: restoredMentions[i] || '',
+                name: n,
+                type: restoredTypes[i] || 'channel',
+            })).filter(c => c.mention),
+            failedNames: failed,
         });
     }
 }
@@ -628,9 +722,8 @@ async function restoreRolesBatch(guild, bucket) {
                 ? `حذف ${items.length} رتبة من السيرفر`
                 : `${items.length} role(s) deleted from the server`,
             actionLabel: isAr ? 'استرجاع تلقائي' : 'automatic restore',
-            details: isAr
-                ? `تم استرجاع الرتب: ${restored.join('، ') || '—'}${failed.length ? ` | فشل استرجاع: ${failed.join('، ')}` : ''}`
-                : `Roles restored: ${restored.join(', ') || '—'}${failed.length ? ` | Failed: ${failed.join(', ')}` : ''}`,
+            restoredRoles: restored,
+            failedNames: failed,
         });
     }
 }
@@ -767,18 +860,42 @@ async function checkMessage(message) {
         return;
     }
 
-    // Deterministic banned-words (antiWords + antiSwear custom lists).
-    const bannedWords = [
+    // ── Smart banned-words engine (antiWords + antiSwear custom lists) ──
+    // The admin's list is the only source of truth. A word that stands alone
+    // (after Arabic-aware normalization) punishes deterministically; letters
+    // embedded inside a longer innocent word ("ذكرى" contains "ذكر") go to
+    // an AI meaning-judge — never punished on substring guesswork, and never
+    // punished at all when the AI is unavailable.
+    const bannedEntries = [
         ...(guildProtection.antiWords?.enabled && guildProtection.antiWords?.words || []),
         ...(guildProtection.antiSwear?.enabled && guildProtection.antiSwear?.words || []),
-    ].filter(Boolean).map(w => String(w).toLowerCase()).filter(w => !PLACEHOLDER_WORDS.has(w));
-    if (bannedWords.length) {
-        const norm = content.toLowerCase();
-        if (bannedWords.some(w => norm.includes(w))) {
+    ]
+        .map(w => String(w || '').trim())
+        .filter(w => w && !PLACEHOLDER_WORDS.has(w))
+        .map(raw => ({ raw, norm: normalizeWord(raw) }));
+
+    if (bannedEntries.length) {
+        const { exact, embedded } = matchBannedWords(content, bannedEntries);
+        if (exact.length) {
+            const names = exact.map(e => e.raw).join(isAr ? '، ' : ', ');
             await handleViolation(message, {
-                violation: true, severity: 'low', reason: R.word, category: 'word',
+                violation: true, severity: 'low',
+                reason: isAr ? `استخدام كلمة محظورة (${names})` : `Using a banned word (${names})`,
+                category: 'word',
             });
             return;
+        }
+        if (embedded.length) {
+            const verdict = await judgeWordUsage(content, embedded, { isAr });
+            if (verdict.violation) {
+                const who = verdict.matched || embedded.map(e => e.raw).join(isAr ? '، ' : ', ');
+                await handleViolation(message, {
+                    violation: true, severity: verdict.severity || 'low',
+                    reason: verdict.reason || (isAr ? `استخدام كلمة محظورة بمعناها السيئ (${who})` : `Using a banned word with its bad meaning (${who})`),
+                    category: 'word',
+                });
+            }
+            return; // judged on meaning — never fall through to generic analysis
         }
     }
 
@@ -806,7 +923,7 @@ async function checkMessage(message) {
     const userWarnCount = logs.userWarnings[message.author.id]?.count || 0;
 
     const context = {
-        bannedWords,
+        bannedWords: bannedEntries.map(e => e.raw),
         bannedTopics:  guildProtection.bannedTopics || [],
         userHistory:   userWarnCount,
         antiSwear:     !!guildProtection.antiSwear?.enabled,
@@ -1061,4 +1178,5 @@ module.exports._internals = {
     sendSecurityLog, resolveSecurityLogChannel,
     escalationAction, escalationStep, ESCALATION_LADDER, ESCALATION_MAX,
     punish, pendingChannelDeletes, pendingRoleDeletes, RESTORE_DEBOUNCE_MS,
+    normalizeWord, matchBannedWords, judgeWordUsage, buildFactsBlock,
 };

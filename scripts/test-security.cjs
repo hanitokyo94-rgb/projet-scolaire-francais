@@ -21,12 +21,13 @@ const aiStub = {
     },
 };
 let axiosMode = 'ok'; // 'ok' | 'fail'
+let axiosReply = null; // when set, returned verbatim as the model content
 const axiosCalls = [];
 const axiosStub = {
     post: async (url, body) => {
         axiosCalls.push({ url, body });
         if (axiosMode === 'fail') throw new Error('stub down');
-        return { data: { choices: [{ message: { content: 'AI_OK generated response' } }] } };
+        return { data: { choices: [{ message: { content: axiosReply != null ? axiosReply : 'AI_OK generated response' } }] } };
     },
 };
 
@@ -165,41 +166,108 @@ function test(name, fn) {
         assert.ok(text.includes('<@123>') && text.includes('2') && text.includes('30 دقيقة'));
     });
 
-    // ── generateSecurityLog ──
-    await test('generateSecurityLog: AI path prompt carries mentions + escalation + facts', async () => {
+    // ── normalize + smart banned-words matching ──
+    await test('normalizeWord: Arabic-aware normalization', () => {
+        assert.strictEqual(I.normalizeWord('أَلْسُ ذُكْرَى'), 'الس ذكري');
+        assert.strictEqual(I.normalizeWord('المدرّسة'), 'المدرسه');
+        assert.strictEqual(I.normalizeWord('Hello, World!'), 'hello world');
+        assert.strictEqual(I.normalizeWord(null), '');
+    });
+    await test('matchBannedWords: exact standalone word punishes, innocent container goes to judge', () => {
+        const entries = ['ذكر', 'كس'].map(raw => ({ raw, norm: I.normalizeWord(raw) }));
+        // "ذكرى" contains "ذكر" → embedded, NOT exact; "كس أمك" → exact
+        const a = I.matchBannedWords('نتذكر الذكرى الجميلة', entries);
+        assert.strictEqual(a.exact.length, 0, 'ذكرى must not be an exact hit for ذكر');
+        assert.deepStrictEqual(a.embedded.map(e => e.raw), ['ذكر']);
+        const b = I.matchBannedWords('كس أمك يا حمار', entries);
+        assert.deepStrictEqual(b.exact.map(e => e.raw), ['كس']);
+        assert.strictEqual(b.embedded.length, 0);
+        // "مكسب" contains "كس" → embedded only
+        const c = I.matchBannedWords('هذا مكسب كبير للفريق', entries);
+        assert.strictEqual(c.exact.length, 0);
+        assert.deepStrictEqual(c.embedded.map(e => e.raw), ['كس']);
+        // latin: "class" contains "ass" → embedded only
+        const d = I.matchBannedWords('we have a class today', [{ raw: 'ass', norm: 'ass' }]);
+        assert.strictEqual(d.exact.length, 0);
+        assert.deepStrictEqual(d.embedded.map(e => e.raw), ['ass']);
+        // multi-word phrase exact hit
+        const e2 = I.matchBannedWords('احترم نفسك يا صاحي', [{ raw: 'احترم نفسك', norm: 'احترم نفسك' }]);
+        assert.strictEqual(e2.exact.length, 1);
+        // normalization makes alef/hamza variants match: أذكار has no consecutive ذكر letters at all
+        const f = I.matchBannedWords('أذكار', entries);
+        assert.strictEqual(f.exact.length, 0, 'أذكار is not the standalone word ذكر');
+        assert.strictEqual(f.embedded.length, 0, 'أذكار does not even contain the ذكر letter sequence');
+        // morphology: يتذكر contains ذكر consecutively → embedded (AI judge decides)
+        const g = I.matchBannedWords('يتذكر الماضي', entries);
+        assert.strictEqual(g.exact.length, 0);
+        assert.deepStrictEqual(g.embedded.map(e => e.raw), ['ذكر']);
+    });
+    await test('judgeWordUsage: AI confirms real usage → violation', async () => {
+        axiosMode = 'ok'; axiosReply = '{"violation":true,"severity":"medium","reason":"استخدم الكلمة بمعناها السيئ","matched":"كسك"}';
+        const v = await I.judgeWordUsage('وشو كسك انت', [{ raw: 'كس', norm: 'كس' }], { isAr: true });
+        assert.strictEqual(v.violation, true);
+        assert.strictEqual(v.severity, 'medium');
+        assert.match(v.reason, /السيئ/);
+        const sys = axiosCalls[axiosCalls.length - 1].body.messages[0].content;
+        assert.match(sys, /innocent word/);
+        assert.match(sys, /NOT a violation/);
+        axiosReply = null;
+    });
+    await test('judgeWordUsage: AI says innocent / AI down / garbage JSON → no punishment', async () => {
+        axiosMode = 'ok'; axiosReply = '{"violation":false,"severity":"low","reason":"كلمة بريئة","matched":""}';
+        let v = await I.judgeWordUsage('الذكرى جميلة', [{ raw: 'ذكر', norm: 'ذكر' }], { isAr: true });
+        assert.strictEqual(v.violation, false);
+        axiosReply = 'not json at all';
+        v = await I.judgeWordUsage('مكسب كبير', [{ raw: 'كس', norm: 'كس' }], { isAr: true });
+        assert.strictEqual(v.violation, false, 'garbage JSON must fail safe');
+        axiosMode = 'fail';
+        v = await I.judgeWordUsage('مكسب كبير', [{ raw: 'كس', norm: 'كس' }], { isAr: true });
+        assert.strictEqual(v.violation, false, 'AI outage must fail safe (never punish)');
+        axiosMode = 'ok'; axiosReply = null;
+    });
+
+    // ── buildFactsBlock — deterministic details ──
+    await test('buildFactsBlock: prints member, restored channels with mentions, failures', () => {
+        const block = I.buildFactsBlock({
+            userMention: '<@777>', event: 'استرجاع تلقائي (Auto Restore)',
+            reason: 'حذف 2 عنصر', actionLabel: 'استرجاع تلقائي',
+            escalationNote: 'المستوى 3 من 7',
+            restoredChannels: [
+                { mention: '<#111>', name: 'general', type: 'text' },
+                { mention: '<#222>', name: 'lobby', type: 'voice' },
+            ],
+            failedNames: ['fortnite (error)'],
+            extraFacts: ['عدد المخالفات الكلي: 3'],
+        }, true);
+        for (const token of ['العضو: <@777>', 'الحدث: استرجاع تلقائي (Auto Restore)', 'الإجراء: استرجاع تلقائي — المستوى 3 من 7', '<#111> general (text)', '<#222> lobby (voice)', 'تعذر استرجاع: fortnite (error)', 'عدد المخالفات الكلي: 3']) {
+            assert.ok(block.includes(token), `facts block missing: ${token}`);
+        }
+        assert.ok(!/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(block));
+    });
+
+    // ── generateSecurityLog: short narrative only ──
+    await test('generateSecurityLog: narrator told NOT to print data (code prints facts)', async () => {
         axiosMode = 'ok'; axiosCalls.length = 0;
         const text = await I.generateSecurityLog({
             event: 'Auto Restore', userMention: '<@42>', lang: 'en', isAr: false, guildName: 'G',
             reason: 'channels deleted', actionLabel: 'automatic restore',
-            channelMentions: ['<#100>'], restoredMentions: ['<#200>', '<#300>'],
+            restoredChannels: [{ mention: '<#200>', name: 'x', type: 'text' }],
             escalationNote: 'Punishment level 3 of 7',
-            extraFacts: ['Total recorded violations: 3', 'Account age: 40 days'],
-            details: 'Restored: general (text)',
         });
         assert.strictEqual(text, 'AI_OK generated response');
         const sys = axiosCalls[0].body.messages[0].content;
-        assert.match(sys, /<@42>/);
-        assert.match(sys, /<#100>/);
-        assert.match(sys, /<#200> <#300>/);
-        assert.match(sys, /Punishment level 3 of 7/);
-        assert.match(sys, /NO emojis/);
+        assert.match(sys, /facts block/);
+        assert.match(sys, /NEVER print mention strings/);
+        assert.match(sys, /English/);
         const user = axiosCalls[0].body.messages[1].content;
-        assert.match(user, /Total recorded violations: 3/);
-        assert.match(user, /Account age: 40 days/);
+        assert.match(user, /event: Auto Restore/);
+        assert.match(user, /actor: <@42>/);
     });
-    await test('generateSecurityLog: fallback includes every mention + escalation', async () => {
+    await test('generateSecurityLog: AI down → empty narrative (facts block carries everything)', async () => {
         axiosMode = 'fail';
-        const text = await I.generateSecurityLog({
-            event: 'Auto Restore', userMention: '<@42>', lang: 'ar', isAr: true, guildName: 'G',
-            reason: 'حذف قنوات', actionLabel: 'استرجاع تلقائي',
-            channelMentions: ['<#100>'], restoredMentions: ['<#200>'],
-            escalationNote: 'المستوى 3 من 7',
-            extraFacts: ['عدد المخالفات الكلي: 3'],
-        });
-        assert.ok(!/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(text), 'fallback must be emoji-free');
-        for (const token of ['<@42>', '<#100>', '<#200>', 'المستوى 3 من 7', 'عدد المخالفات الكلي: 3']) {
-            assert.ok(text.includes(token), `fallback missing: ${token}`);
-        }
+        const text = await I.generateSecurityLog({ event: 'x', lang: 'ar', isAr: true, guildName: 'G', reason: 'y', actionLabel: 'z' });
+        assert.strictEqual(text, '');
+        axiosMode = 'ok';
     });
 
     // ── sendSecurityLog: profile button ──
@@ -214,6 +282,46 @@ function test(name, fn) {
         };
         return { guild, sent };
     }
+    await test('sendSecurityLog: EVEN with AI up, facts block guarantees mentions/details', async () => {
+        axiosMode = 'ok'; axiosReply = 'Incident handled by the security team.'; // narrative that contains NO mentions
+        const { guild, sent } = makeLogGuild('logchan');
+        await I.sendSecurityLog(guild, { logChannelId: 'logchan' }, {
+            event: 'استرجاع تلقائي (Auto Restore)', userId: '111222333444555666', language: 'ar',
+            reason: 'حذف 2 عنصر', actionLabel: 'استرجاع تلقائي',
+            escalationNote: 'المستوى 3 من 7 على سلم العقوبات',
+            restoredChannels: [
+                { mention: '<#444>', name: 'general', type: 'text' },
+                { mention: '<#555>', name: 'lobby', type: 'voice' },
+            ],
+            extraFacts: ['عدد المخالفات الكلي: 3', 'عمر الحساب: 40 يوم'],
+        });
+        assert.strictEqual(sent.length, 1);
+        const c = sent[0].content;
+        // narrative first, facts after
+        assert.ok(c.startsWith('Incident handled by the security team.'));
+        for (const token of ['العضو: <@111222333444555666>', 'الحدث: استرجاع تلقائي (Auto Restore)', 'السبب: حذف 2 عنصر', 'الإجراء: استرجاع تلقائي — المستوى 3 من 7', 'تم استرجاع تلقائياً: <#444> general (text)، <#555> lobby (voice)', 'عدد المخالفات الكلي: 3', 'عمر الحساب: 40 يوم']) {
+            assert.ok(c.includes(token), `guaranteed detail missing: ${token}`);
+        }
+        const row = sent[0].components[0].toJSON();
+        assert.strictEqual(row.components[0].url, 'https://discord.com/users/111222333444555666');
+        axiosReply = null;
+    });
+    await test('sendSecurityLog: AI down → pure facts block, still complete + profile button', async () => {
+        axiosMode = 'fail';
+        const { guild, sent } = makeLogGuild('logchan');
+        await I.sendSecurityLog(guild, { logChannelId: 'logchan' }, {
+            event: 'مخالفة في الرسائل', userId: '111222333444555666', language: 'ar',
+            reason: 'سبام', actionLabel: 'إسكات مؤقت لمدة 10 دقيقة',
+            channelMentions: ['<#555>'],
+            extraFacts: ['عدد المخالفات الكلي: 1'],
+            content: 'hello hello hello',
+        });
+        const c = sent[0].content;
+        for (const token of ['العضو: <@111222333444555666>', 'المكان: <#555>', 'الإجراء: إسكات مؤقت لمدة 10 دقيقة', 'عدد المخالفات الكلي: 1', 'الرسالة: "hello hello hello"']) {
+            assert.ok(c.includes(token), `facts missing: ${token}`);
+        }
+        assert.strictEqual(sent[0].embeds, undefined, 'no embeds');
+    });
     await test('sendSecurityLog: plain text + View-profile link button (ar label)', async () => {
         axiosMode = 'fail'; // deterministic fallback text
         const { guild, sent } = makeLogGuild('logchan');
@@ -280,9 +388,9 @@ function test(name, fn) {
         assert.strictEqual(created.length, 2);
         const row = sent[0].components[0].toJSON();
         assert.strictEqual(row.components[0].url, 'https://discord.com/users/777');
-        assert.ok(sent[0].content.includes('<#new1>') && sent[0].content.includes('<#new2>'),
-            `log must mention restored channels, got: ${sent[0].content}`);
-        assert.ok(sent[0].content.includes('general') && sent[0].content.includes('lobby'));
+        assert.ok(sent[0].content.includes('<#new1> general (text)'), `mention+name+type line, got: ${sent[0].content}`);
+        assert.ok(sent[0].content.includes('<#new2> lobby (voice)'));
+        assert.ok(sent[0].content.includes('العضو: <@777>'));
     });
     await test('restoreChannelsBatch: categories restore first, children re-attached', async () => {
         axiosMode = 'fail';
