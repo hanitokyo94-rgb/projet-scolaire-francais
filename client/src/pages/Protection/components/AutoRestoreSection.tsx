@@ -1,31 +1,20 @@
 import { Switch } from "@/components/ui/switch";
 import type { AppColors } from "@/lib/use-app-theme";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Check } from "lucide-react";
 import { RotateCcw } from "@/components/ui/glass-icons";
 import { BRAND_ORANGE } from "@/lib/brand";
 export function AutoRestoreSection({
   settings,
-  backups,
   onUpdate,
   colors,
   isDark,
 }: {
   settings: any;
-  backups: any[];
   onUpdate: (path: string, value: any) => void;
   colors: AppColors;
   isDark: boolean;
 }) {
   const selBg = isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0";
-  const selectedTs = settings.autoRestore?.backupTimestamp;
-  const selectedBackup = backups.find((b: any) => b.timestamp === selectedTs);
   return (
     <div
       className="p-5 rounded-2xl space-y-4 transition-all"
@@ -48,9 +37,10 @@ export function AutoRestoreSection({
             className="text-xs mt-0.5 leading-relaxed"
             style={{ color: colors.sub }}
           >
-            عند حذف قناة أو رتبة، يسترجعها تلقائياً من النسخة الاحتياطية ويرسل
-            سجل للقناة المحددة. المستخدمين والرتب المضافة في قائمة الاستثناءات
-            لا يتم معاقبتهم ولا استرجاع ما حذفوه
+            عند حذف قناة أو رتبة يعيد البوت إنشائها تلقائياً بنفس الإعدادات (حتى
+            بدون نسخة احتياطية) ويعاقب المتسبب ويرسل سجل مولّد بالذكاء
+            الاصطناعي إلى قناة السجلات المحددة. المستخدمين والرتب المضافة في
+            قائمة الاستثناءات لا يتم معاقبتهم ولا استرجاع ما حذفوه
           </p>{" "}
         </div>{" "}
         <Switch
@@ -65,84 +55,6 @@ export function AutoRestoreSection({
           style={{ borderTop: `1px solid ${colors.border}` }}
         >
           {" "}
-          <div className="space-y-1.5">
-            {" "}
-            <label
-              className="text-[10px] block text-right"
-              style={{ color: colors.sub }}
-            >
-              النسخة الاحتياطية
-            </label>{" "}
-            <Select
-              value={selectedTs || ""}
-              onValueChange={(v) =>
-                onUpdate("autoRestore.backupTimestamp", v || null)
-              }
-            >
-              {" "}
-              <SelectTrigger
-                className="h-10 rounded-xl text-sm"
-                style={{
-                  background: selBg,
-                  borderColor: colors.border,
-                  color: colors.text,
-                }}
-              >
-                {" "}
-                <SelectValue
-                  placeholder={
-                    backups.length === 0
-                      ? "لا توجد نسخ احتياطية"
-                      : "اختر نسخة..."
-                  }
-                />{" "}
-              </SelectTrigger>{" "}
-              <SelectContent
-                style={{
-                  background: colors.card,
-                  borderColor: colors.border,
-                  color: colors.text,
-                }}
-              >
-                {" "}
-                {backups.length === 0 ? (
-                  <div
-                    className="px-3 py-4 text-center text-xs"
-                    style={{ color: colors.sub }}
-                  >
-                    {" "}
-                    لا توجد نسخ احتياطية — أنشئ نسخة من صفحة Rollback{" "}
-                  </div>
-                ) : (
-                  backups.map((b: any) => (
-                    <SelectItem key={b.timestamp} value={b.timestamp}>
-                      {" "}
-                      <div className="flex items-center justify-between w-full gap-4">
-                        {" "}
-                        <span>
-                          {new Date(b.timestamp).toLocaleDateString("ar-SA", {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>{" "}
-                        <span
-                          className="text-[10px]"
-                          style={{ color: colors.sub }}
-                        >
-                          {" "}
-                          {b.data?.channels?.length || 0} قنوات ·{" "}
-                          {b.data?.roles?.length || 0} رتب{" "}
-                        </span>{" "}
-                      </div>{" "}
-                    </SelectItem>
-                  ))
-                )}{" "}
-              </SelectContent>{" "}
-            </Select>{" "}
-          </div>{" "}
           <div className="flex gap-4 justify-end">
             {" "}
             <label

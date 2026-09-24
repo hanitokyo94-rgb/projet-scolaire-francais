@@ -71,11 +71,6 @@ export default function Protection() {
     enabled: Boolean(guildId),
     queryFn: async () => (await api.get(`/guilds/${guildId}`)).data,
   });
-  const { data: backups = [] } = useQuery<any[]>({
-    queryKey: ["protection-backups", guildId],
-    enabled: Boolean(guildId),
-    queryFn: async () => (await api.get(`/rollback/${guildId}`)).data ?? [],
-  });
   useEffect(() => {
     if (initial) setShowIntro(!initial.activated);
     else if (configError) setShowIntro(true);
@@ -325,7 +320,6 @@ export default function Protection() {
             >
               <AutoRestoreSection
                 settings={settings}
-                backups={backups}
                 onUpdate={updateSetting}
                 colors={colors}
                 isDark={isDark}
