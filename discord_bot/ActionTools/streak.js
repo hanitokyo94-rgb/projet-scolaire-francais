@@ -127,10 +127,22 @@ function ensureUser(data, userId, settings) {
 
 function isExcluded(settings, member, channelId) {
     if (!member) return true;
+    if (channelId && !isRoomAllowed(settings, channelId)) return true;
     if (channelId && settings.qualification?.excludedChannels?.includes(channelId)) return true;
     const excludedRoles = settings.qualification?.excludedRoles || [];
     if (excludedRoles.length && member.roles?.cache?.some((r) => excludedRoles.includes(r.id))) return true;
     return false;
+}
+
+/**
+ * Streak rooms gate — `qualification.channels` is an INCLUDE list: when set,
+ * only those rooms count (Snapchat-style dedicated streak rooms). Empty list
+ * = every room counts (old behaviour).
+ */
+function isRoomAllowed(settings, channelId) {
+    const rooms = settings?.qualification?.channels;
+    if (!Array.isArray(rooms) || rooms.length === 0) return true;
+    return rooms.includes(String(channelId));
 }
 
 /** Does this message content qualify as an active-day signal per settings? */
@@ -220,23 +232,28 @@ function awardPoints(u, settings) {
     return pts;
 }
 
-/** Record one activity event for the user. Returns true if it counted. */
+/** Record one activity event for the user. Returns { counted, advanced }. */
 async function recordActivity(guild, user, kind, messageContent = null, channelId = null) {
     const settings = await loadSettings(guild.id);
-    if (!settings?.enabled) return false;
-    if (user?.bot && settings.antiFarm?.ignoreBots !== false) return false;
+    if (!settings?.enabled) return { counted: false, advanced: false };
+    if (user?.bot && settings.antiFarm?.ignoreBots !== false) return { counted: false, advanced: false };
 
     let member = null;
-    try { member = guild.members.cache.get(user.id) || await guild.members.fetch(user.id); } catch { return false; }
-    if (isExcluded(settings, member, channelId)) return false;
+    try { member = guild.members.cache.get(user.id) || await guild.members.fetch(user.id); } catch { return { counted: false, advanced: false }; }
+    if (isExcluded(settings, member, channelId)) return { counted: false, advanced: false };
 
     // The activity kind must be enabled as a signal
     const ad = settings.activeDay || {};
     const kindEnabled = {
         message: ad.message, voice: ad.voice, reaction: ad.reaction, presence: ad.presence,
     }[kind];
-    if (!kindEnabled) return false;
-    if (kind === 'message' && !qualifiesContent(ad, messageContent)) return false;
+    if (!kindEnabled) return { counted: false, advanced: false };
+    if (kind === 'message' && !qualifiesContent(ad, messageContent)) return { counted: false, advanced: false };
+    // Presence is not tied to a room — when streak rooms are restricted it can no
+    // longer qualify, otherwise the room restriction would be a lie.
+    if (kind === 'presence' && Array.isArray(settings.qualification?.channels) && settings.qualification.channels.length) {
+        return { counted: false, advanced: false };
+    }
 
     const data = await loadGuildData(guild.id);
     const u = ensureUser(data, user.id, settings); // ← writes into `data` (the fix)
@@ -244,7 +261,7 @@ async function recordActivity(guild, user, kind, messageContent = null, channelI
     // Anti-farm: cap counted events per day
     const maxCounted = settings.antiFarm?.maxCountedPerDay ?? 20;
     const today = todayKey();
-    if (u.lastDay === today && (u.countedEvents || 0) >= maxCounted) return false;
+    if (u.lastDay === today && (u.countedEvents || 0) >= maxCounted) return { counted: false, advanced: false };
     u.countedEvents = (u.lastDay === today ? (u.countedEvents || 0) + 1 : 1);
     u.msgCount = (u.msgCount || 0) + 1;
 
@@ -316,12 +333,12 @@ async function recordActivity(guild, user, kind, messageContent = null, channelI
         }
 
         await saveGuildData(guild.id, data);
-        return true;
+        return { counted: true, advanced: true };
     }
 
     // Same-day repeat activity — only anti-farm counting changed; persist at most every 20 events
     if (u.countedEvents % 20 === 0) await saveGuildData(guild.id, data);
-    return streakAdvanced || true;
+    return { counted: true, advanced: false };
 }
 
 // ─── Command-facing helpers (used by /streak and the AI actions) ─────────────
@@ -667,8 +684,13 @@ function setup(client) {
             if (!message.guild || message.author?.bot) return;
             const settings = await loadSettings(message.guild.id);
             if (!settings?.enabled) return;
+            if (!isRoomAllowed(settings, message.channelId)) return;
             if (settings.qualification?.excludedChannels?.includes(message.channelId)) return;
-            await recordActivity(message.guild, message.author, 'message', message.content || '', message.channelId);
+            const res = await recordActivity(message.guild, message.author, 'message', message.content || '', message.channelId);
+            // Snapchat-style instant feedback: 🔥 on the message that advanced the day.
+            if (res?.counted && res?.advanced && settings.feedback?.reactFire !== false) {
+                message.react('🔥').catch(() => {});
+            }
         } catch (e) { console.error('[Streak] message error:', e.message); }
     });
 
@@ -679,6 +701,7 @@ function setup(client) {
             if (oldMsg.content === newMsg.content) return;
             const settings = await loadSettings(newMsg.guild.id);
             if (!settings?.enabled || settings.antiFarm?.ignoreEdits !== false) return;
+            if (!isRoomAllowed(settings, newMsg.channelId)) return;
             if (settings.qualification?.excludedChannels?.includes(newMsg.channelId)) return;
             await recordActivity(newMsg.guild, newMsg.author, 'message', newMsg.content || '', newMsg.channelId);
         } catch (e) { console.error('[Streak] edit error:', e.message); }
@@ -691,6 +714,7 @@ function setup(client) {
             if (!oldState.channelId && newState.channelId && newState.guild) {
                 const settings = await loadSettings(newState.guild.id);
                 if (!settings?.enabled || !settings.activeDay?.voice) return;
+                if (!isRoomAllowed(settings, newState.channelId)) return;
                 if (settings.qualification?.excludedChannels?.includes(newState.channelId)) return;
                 // Voice counts only for meaningful sessions (≥ 10 min) — schedule check
                 setTimeout(async () => {
@@ -710,6 +734,8 @@ function setup(client) {
             if (!reaction.message?.guild) return;
             const settings = await loadSettings(reaction.message.guild.id);
             if (!settings?.enabled || !settings.activeDay?.reaction) return;
+            if (!isRoomAllowed(settings, reaction.message.channelId)) return;
+            if (settings.qualification?.excludedChannels?.includes(reaction.message.channelId)) return;
             await recordActivity(reaction.message.guild, user, 'reaction', null, reaction.message.channelId).catch(() => {});
         } catch (e) { console.error('[Streak] reaction error:', e.message); }
     });
@@ -750,6 +776,7 @@ module.exports = {
     invalidate,
     recordActivity,
     ensureUser,
+    isRoomAllowed,
     // command-facing helpers
     getStreakView,
     getLeaderboardRows,

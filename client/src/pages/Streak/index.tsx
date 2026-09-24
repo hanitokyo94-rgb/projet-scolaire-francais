@@ -87,7 +87,38 @@ const T = {
     disabled: "معطل",
     saveSuccess: "تم حفظ إعدادات الستريك بنجاح",
     saveError: "تعذّر حفظ الإعدادات",
-    tabs: { activity: "النشاط", rewards: "المكافآت", points: "النقاط", leaderboard: "الصدارة" },
+    tabs: { activity: "النشاط", rewards: "المكافآت", points: "النقاط", leaderboard: "الصدارة", panel: "لوحة ديسكورد" },
+    panel: {
+      title: "لوحة الستريك في ديسكورد",
+      desc: "انشر لوحة تحكم Components V2 في روم من اختيارك — الأعضاء يشاهدون إحصائيات السيرفر ويتفاعلون بالأزرار والقوائم المنسدلة",
+      channel: "روم اللوحة",
+      channelHint: "اللوحة تُنشر في هذا الروم وتُستبدل تلقائياً عند كل تحديث — قائمة واحدة دائمة",
+      style: "شكل التحكم",
+      styleButtons: "أزرار",
+      styleSelect: "قائمة منسدلة",
+      styleMixed: "مختلط",
+      controls: "أزرار التحكم",
+      controlsHint: "اختر الإجراءات التي تظهر في اللوحة",
+      deploy: "نشر اللوحة",
+      deploying: "جارٍ النشر…",
+      deploySuccess: "تم نشر لوحة الستريك في",
+      deployNoChannel: "اختر روم اللوحة أولاً",
+      deployError: "تعذّر نشر اللوحة",
+      hint: "اضغط حفظ أولاً ثم انشر اللوحة",
+      saved: "محفوظة",
+      unsaved: "تغييرات غير محفوظة",
+      controlLabels: { view: "سلسلتي", leaderboard: "الصدارة", shop: "المتجر", freeze: "التجميد", recovery: "الاستعادة", vault: "الخزنة", squads: "الفرق" },
+      errors: {
+        disabled: "النظام معطل — فعّله أولاً",
+        no_channel: "اختر روم اللوحة واحفظ الإعدادات أولاً",
+        channel_missing: "روم اللوحة غير موجود — تحقق من صلاحيات البوت",
+        missing_permissions: "البوت لا يملك صلاحية الإرسال في ذلك الروم",
+        timeout: "انتهت مهلة الرد من البوت — حاول مجدداً",
+        bot_offline: "البوت غير متصل حالياً",
+        deploy_failed: "فشل النشر — حاول مجدداً",
+        guild_not_found: "السيرفر غير موجود لدى البوت",
+      },
+    },
     plainTitle: "بلغة مبسطة",
     activity: {
       dayTitle: "تعريف اليوم النشط",
@@ -115,6 +146,10 @@ const T = {
       channels: "قنوات مستثناة",
       rolesPh: "اختر دوراً لاستثنائه…",
       channelsPh: "اختر قناة لاستثنائها…",
+      roomsTitle: "غرف الستريك",
+      roomsDesc: "حدد رومات معيّنة يُحتسب فيها النشاط فقط — مثل روم ستريك بأسلوب سناب شات حيث يرسل الأعضاء صورهم يومياً. بدون تحديد يُحتسب النشاط في كل الرومات",
+      roomsPh: "اختر روم الستريك…",
+      roomsAll: "بدون تحديد — يُحتسب النشاط في كل الرومات",
       farmTitle: "مكافحة التلاعب",
       farmDesc: "حماية السلسلة من الحشو العشوائي والتكرار",
       maxPerDay: "أقصى رسائل تُحسب يومياً",
@@ -241,7 +276,38 @@ const T = {
     disabled: "Disabled",
     saveSuccess: "Streak settings saved successfully",
     saveError: "Failed to save settings",
-    tabs: { activity: "Activity", rewards: "Rewards", points: "Points", leaderboard: "Leaderboard" },
+    tabs: { activity: "Activity", rewards: "Rewards", points: "Points", leaderboard: "Leaderboard", panel: "Discord Panel" },
+    panel: {
+      title: "Discord Streak Panel",
+      desc: "Post a Components V2 control panel in a room of your choice — members see live server stats and interact through buttons and select menus",
+      channel: "Panel room",
+      channelHint: "The panel is posted in this room and replaced automatically on every update — always exactly one panel",
+      style: "Controls layout",
+      styleButtons: "Buttons",
+      styleSelect: "Select menu",
+      styleMixed: "Mixed",
+      controls: "Controls",
+      controlsHint: "Pick the actions shown on the panel",
+      deploy: "Post panel",
+      deploying: "Posting…",
+      deploySuccess: "Streak panel posted in",
+      deployNoChannel: "Pick the panel room first",
+      deployError: "Failed to post the panel",
+      hint: "Save first, then post the panel",
+      saved: "Saved",
+      unsaved: "Unsaved changes",
+      controlLabels: { view: "My Streak", leaderboard: "Leaderboard", shop: "Shop", freeze: "Freeze", recovery: "Recovery", vault: "Vault", squads: "Squads" },
+      errors: {
+        disabled: "The system is disabled — enable it first",
+        no_channel: "Pick the panel room and save settings first",
+        channel_missing: "The panel room no longer exists — check the bot's access",
+        missing_permissions: "The bot cannot send messages in that room",
+        timeout: "The bot did not respond in time — try again",
+        bot_offline: "The bot is currently offline",
+        deploy_failed: "Post failed — try again",
+        guild_not_found: "The server was not found by the bot",
+      },
+    },
     plainTitle: "In plain language",
     activity: {
       dayTitle: "Active Day Definition",
@@ -269,6 +335,10 @@ const T = {
       channels: "Excluded channels",
       rolesPh: "Pick a role to exclude…",
       channelsPh: "Pick a channel to exclude…",
+      roomsTitle: "Streak Rooms",
+      roomsDesc: "Pick specific rooms where activity counts — like a Snapchat-style streak room where members drop their daily photos. Left empty, activity counts in every room",
+      roomsPh: "Pick a streak room…",
+      roomsAll: "Not set — activity counts in every room",
       farmTitle: "Anti-Farm",
       farmDesc: "Protect the streak from spam and repetition",
       maxPerDay: "Max messages counted per day",
@@ -603,7 +673,7 @@ function DashedEmpty({ icon, title, hint }: { icon: ReactNode; title: string; hi
 
 /* ── page ─────────────────────────────────────────────────────────────── */
 
-type MainTab = "activity" | "rewards" | "points" | "leaderboard";
+type MainTab = "activity" | "rewards" | "points" | "leaderboard" | "panel";
 
 const SIGNALS = [
   { key: "message", Icon: MessageSquare },
@@ -636,6 +706,7 @@ export default function StreakPage() {
 
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
+  const [deploying, setDeploying] = useState(false);
   const [tab, setTab] = useState<MainTab>("activity");
   const [newMilestone, setNewMilestone] = useState(30);
   const [lbMode, setLbMode] = useState<"current" | "longest">("current");
@@ -685,6 +756,26 @@ export default function StreakPage() {
 
   const reset = () => {
     if (initial) setConfig(() => initial);
+  };
+
+  const deployPanel = async () => {
+    if (!guildId || readOnly) return;
+    if (!config.panel.channelId) {
+      toast({ variant: "destructive", title: t.panel.deployNoChannel });
+      return;
+    }
+    setDeploying(true);
+    try {
+      const res = await api.post("/streak/panel/deploy", { guildId });
+      const chName = channelOptions.find((o) => o.value === res.data?.channelId)?.label || "";
+      toast({ title: `${t.panel.deploySuccess} ${chName}` });
+    } catch (e: unknown) {
+      const errKey = (e as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      const msg = (t.panel.errors as Record<string, string>)[errKey || ""] || t.panel.deployError;
+      toast({ variant: "destructive", title: t.panel.deployError, description: msg });
+    } finally {
+      setDeploying(false);
+    }
   };
 
   const addMilestoneDay = () => {
@@ -738,13 +829,13 @@ export default function StreakPage() {
 
       {/* partial-width main tab switcher — active option raised + rounded */}
       <div
-        className="inline-flex rounded-xl p-1 gap-1 max-w-[420px] w-full"
+        className="inline-flex rounded-xl p-1 gap-1 max-w-[560px] w-full"
         style={{
           background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.045)",
           border: `1px solid ${colors.border}`,
         }}
       >
-        {(["activity", "rewards", "points", "leaderboard"] as const).map((k) => {
+        {(["activity", "rewards", "points", "leaderboard", "panel"] as const).map((k) => {
           const active = tab === k;
           return (
             <button
@@ -867,6 +958,53 @@ export default function StreakPage() {
                   onChange={(v) => set((c) => ({ ...c, qualification: { ...c.qualification, todayOnlyCounts: v } }))}
                   disabled={readOnly}
                 />
+              </div>
+
+              {/* streak rooms — include list (Snapchat-style restricted rooms) */}
+              <div className="space-y-2">
+                <div className="font-semibold text-xs" style={{ color: colors.text }}>{t.activity.roomsTitle}</div>
+                <p className="text-[11px]" style={{ color: colors.sub }}>{t.activity.roomsDesc}</p>
+                <FieldShell label={t.activity.roomsTitle}>
+                  <CustomSelect
+                    value=""
+                    onChange={(v) => {
+                      if (!v || config.qualification.channels.includes(v)) return;
+                      set((c) => ({ ...c, qualification: { ...c.qualification, channels: [...c.qualification.channels, v] } }));
+                    }}
+                    disabled={readOnly}
+                    options={channelOptions.filter((o) => !config.qualification.channels.includes(o.value))}
+                    placeholder={t.activity.roomsPh}
+                    searchPlaceholder={t.activity.roomsPh}
+                    emptyLabel={t.activity.roomsPh}
+                  />
+                </FieldShell>
+                {config.qualification.channels.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {config.qualification.channels.map((id) => {
+                      const ch = channelOptions.find((o) => o.value === id);
+                      return (
+                        <span
+                          key={`room-${id}`}
+                          className="h-7 pl-2.5 pr-1 rounded-full flex items-center gap-1 text-[11px] font-semibold"
+                          style={{ background: isDark ? "rgba(240,178,50,0.10)" : "rgba(240,178,50,0.08)", border: "1px solid rgba(240,178,50,0.35)", color: colors.text }}
+                        >
+                          🔥 {ch?.label || id}
+                          <button
+                            type="button"
+                            disabled={readOnly}
+                            onClick={() => set((c) => ({ ...c, qualification: { ...c.qualification, channels: c.qualification.channels.filter((x) => x !== id) } }))}
+                            className="w-4 h-4 rounded-full flex items-center justify-center hover:bg-red-500/15 disabled:opacity-30"
+                            style={{ color: colors.sub }}
+                          >
+                            <X size={10} />
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[11px] italic" style={{ color: colors.sub }}>{t.activity.roomsAll}</p>
+                )}
               </div>
 
               {/* exclusion lists */}
@@ -1780,6 +1918,86 @@ export default function StreakPage() {
                   emptyLabel={t.activity.channelsPh}
                 />
               </FieldShell>
+            </div>
+          </CollapsibleCard>
+        </div>
+      )}
+
+      {/* ══════════════════ DISCORD PANEL (Components V2) ══════════════════ */}
+      {tab === "panel" && (
+        <div className="space-y-6">
+          <CollapsibleCard
+            title={t.panel.title}
+            description={t.panel.desc}
+            icon={<NucleoIcon name="flame" size={19} />}
+          >
+            <div className="space-y-4">
+              <FieldShell label={t.panel.channel} hint={t.panel.channelHint}>
+                <CustomSelect
+                  value={config.panel.channelId}
+                  onChange={(v) => set((c) => ({ ...c, panel: { ...c.panel, channelId: v || "" } }))}
+                  disabled={readOnly}
+                  options={channelOptions}
+                  placeholder={t.activity.channelsPh}
+                  searchPlaceholder={t.activity.channelsPh}
+                  emptyLabel={t.activity.channelsPh}
+                />
+              </FieldShell>
+
+              <FieldShell label={t.panel.style}>
+                <Segmented
+                  value={config.panel.style}
+                  onChange={(v) => set((c) => ({ ...c, panel: { ...c.panel, style: v } }))}
+                  options={[
+                    { value: "buttons", label: t.panel.styleButtons },
+                    { value: "select", label: t.panel.styleSelect },
+                    { value: "mixed", label: t.panel.styleMixed },
+                  ]}
+                  disabled={readOnly}
+                  fullWidth={false}
+                />
+              </FieldShell>
+
+              {/* controls visibility */}
+              <div className="space-y-2">
+                <div className="font-semibold text-xs" style={{ color: colors.text }}>{t.panel.controls}</div>
+                <p className="text-[11px]" style={{ color: colors.sub }}>{t.panel.controlsHint}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {(Object.keys(t.panel.controlLabels) as Array<keyof typeof t.panel.controlLabels>).map((k) => (
+                    <label
+                      key={k}
+                      className="flex items-center justify-between h-10 px-3 rounded-xl text-xs font-semibold cursor-pointer"
+                      style={{ background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)", border: `1px solid ${colors.border}`, color: colors.text }}
+                    >
+                      {t.panel.controlLabels[k]}
+                      <Switch
+                        checked={config.panel.controls[k] !== false}
+                        disabled={readOnly}
+                        onCheckedChange={(v) => set((c) => ({ ...c, panel: { ...c.panel, controls: { ...c.panel.controls, [k]: v } } }))}
+                        className="data-[state=checked]:bg-[#5865F2] scale-75"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* deploy */}
+              <div
+                className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1"
+              >
+                <button
+                  type="button"
+                  onClick={deployPanel}
+                  disabled={readOnly || deploying || dirty || !config.enabled || !config.panel.channelId}
+                  className="h-10 px-5 rounded-xl text-xs font-bold text-white transition-all disabled:opacity-40"
+                  style={{ background: "linear-gradient(135deg, #F0B232, #E07B39)", boxShadow: "0 4px 14px rgba(240,178,50,0.25)" }}
+                >
+                  {deploying ? t.panel.deploying : `🚀 ${t.panel.deploy}`}
+                </button>
+                <span className="text-[11px]" style={{ color: colors.sub }}>
+                  {dirty ? t.panel.hint : t.panel.saved}
+                </span>
+              </div>
             </div>
           </CollapsibleCard>
         </div>

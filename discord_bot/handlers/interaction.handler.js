@@ -132,6 +132,18 @@ module.exports = function (client, state) {
       return;
     }
 
+    // Streak control panel (buttons + select menus) — prefix stk_
+    if (interaction.customId && interaction.customId.startsWith('stk_')) {
+      try {
+        const streakPanel = require('../ActionTools/streak-panel');
+        await streakPanel.handleInteraction(interaction);
+      } catch (e) {
+        console.error('[StreakPanel Interaction Error]', e.message);
+        await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+      }
+      return;
+    }
+
     // Ticket actions
     if (ticketTool && typeof ticketTool.handleTicketActions === 'function') {
       await ticketTool.handleTicketActions(interaction);

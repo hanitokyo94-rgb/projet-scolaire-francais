@@ -18,8 +18,33 @@ export interface StreakQualification {
   minActiveDaysPerWeek: number;
   maxMissedDaysPerWeek: number;
   todayOnlyCounts: boolean;
+  /** Include list — when non-empty, ONLY these rooms count (streak rooms). */
+  channels: string[];
   excludedChannels: string[];
   excludedRoles: string[];
+}
+
+export interface StreakFeedback {
+  /** React 🔥 to the message that advanced a member's streak day. */
+  reactFire: boolean;
+}
+
+export interface StreakPanel {
+  /** Channel hosting the persistent Components V2 control panel. */
+  channelId: string;
+  /** Last posted panel message (tracked so redeploys replace it). */
+  messageId: string;
+  /** Controls layout: buttons row, one select menu, or mixed. */
+  style: "buttons" | "select" | "mixed";
+  controls: {
+    view: boolean;
+    leaderboard: boolean;
+    shop: boolean;
+    freeze: boolean;
+    recovery: boolean;
+    vault: boolean;
+    squads: boolean;
+  };
 }
 
 export interface StreakAntiFarm {
@@ -113,6 +138,8 @@ export interface StreakSettings {
   enabled: boolean;
   updatedAt?: string;
   activeDay: StreakActiveDay;
+  feedback: StreakFeedback;
+  panel: StreakPanel;
   qualification: StreakQualification;
   antiFarm: StreakAntiFarm;
   milestoneDays: number[];
@@ -145,8 +172,26 @@ export const defaultStreakSettings: StreakSettings = {
     minActiveDaysPerWeek: 3,
     maxMissedDaysPerWeek: 1,
     todayOnlyCounts: true,
+    channels: [],
     excludedChannels: [],
     excludedRoles: [],
+  },
+  feedback: {
+    reactFire: true,
+  },
+  panel: {
+    channelId: "",
+    messageId: "",
+    style: "mixed",
+    controls: {
+      view: true,
+      leaderboard: true,
+      shop: true,
+      freeze: true,
+      recovery: true,
+      vault: false,
+      squads: false,
+    },
   },
   antiFarm: {
     maxCountedPerDay: 20,
@@ -238,5 +283,9 @@ export function mergeStreakSettings(stored: any): StreakSettings {
   merged.freezes.pointsCostPerFreeze = Math.max(0, Math.min(100000, Number(merged.freezes.pointsCostPerFreeze) || 0));
   merged.points.perActiveDay = Math.max(0, Math.min(1000, Number(merged.points.perActiveDay) || 0));
   merged.points.bonusPerMilestone = Math.max(0, Math.min(100000, Number(merged.points.bonusPerMilestone) || 0));
+  if (!["buttons", "select", "mixed"].includes(merged.panel?.style)) {
+    merged.panel = { ...defaultStreakSettings.panel, ...merged.panel, style: "mixed" };
+  }
+  merged.panel.controls = { ...defaultStreakSettings.panel.controls, ...(merged.panel?.controls || {}) };
   return merged;
 }

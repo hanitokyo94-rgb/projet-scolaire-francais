@@ -18,8 +18,26 @@ export const defaultStreakSettings = {
         minActiveDaysPerWeek: 3,
         maxMissedDaysPerWeek: 1,
         todayOnlyCounts: true,
+        channels: [],
         excludedChannels: [],
         excludedRoles: [],
+    },
+    feedback: {
+        reactFire: true,
+    },
+    panel: {
+        channelId: "",
+        messageId: "",
+        style: "mixed",
+        controls: {
+            view: true,
+            leaderboard: true,
+            shop: true,
+            freeze: true,
+            recovery: true,
+            vault: false,
+            squads: false,
+        },
     },
     antiFarm: {
         maxCountedPerDay: 20,
@@ -111,5 +129,9 @@ export function mergeStreakSettings(stored) {
     merged.freezes.pointsCostPerFreeze = Math.max(0, Math.min(100000, Number(merged.freezes.pointsCostPerFreeze) || 0));
     merged.points.perActiveDay = Math.max(0, Math.min(1000, Number(merged.points.perActiveDay) || 0));
     merged.points.bonusPerMilestone = Math.max(0, Math.min(100000, Number(merged.points.bonusPerMilestone) || 0));
+    if (!["buttons", "select", "mixed"].includes(merged.panel?.style)) {
+        merged.panel = { ...defaultStreakSettings.panel, ...merged.panel, style: "mixed" };
+    }
+    merged.panel.controls = { ...defaultStreakSettings.panel.controls, ...(merged.panel?.controls || {}) };
     return merged;
 }

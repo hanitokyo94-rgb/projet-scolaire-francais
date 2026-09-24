@@ -144,6 +144,22 @@ process.on('message', async (msg) => {
     } catch (e) { console.error('[Bot IPC Streak Error]', e.message); }
     return;
   }
+  if (msg.type === 'STREAK_PANEL') {
+    // Dashboard asked to deploy/refresh the persistent Components V2 panel.
+    try {
+      const streakPanel = require('./ActionTools/streak-panel');
+      const result = await streakPanel.deployPanel(client, msg.guildId);
+      if (typeof process.send === 'function') {
+        process.send({ type: 'STREAK_PANEL_RESULT', reqId: msg.reqId, ...result });
+      }
+    } catch (e) {
+      console.error('[Bot IPC Streak Panel Error]', e.message);
+      if (typeof process.send === 'function') {
+        process.send({ type: 'STREAK_PANEL_RESULT', reqId: msg.reqId, ok: false, error: 'deploy_failed' });
+      }
+    }
+    return;
+  }
   if (msg.type === 'ISLAMIC_UPDATE') {
     // Dashboard just saved Islamic settings — drop the cache instantly.
     try {
