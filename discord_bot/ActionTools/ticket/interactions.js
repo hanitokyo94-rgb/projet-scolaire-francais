@@ -30,6 +30,23 @@ try {
     transcriptsQueue = require('../../../server/queues/setup.js').transcriptsQueue;
 } catch { /* not yet available */ }
 
+// Returns the user's still-existing open ticket entry, or null after pruning
+// a stale entry whose channel was deleted outside the bot (manually or by a
+// failed flow). Without this, a deleted channel blocks new tickets forever
+// until the 5-minute idle sweep happens to run.
+async function findExistingTicket(interaction, guildId, activeTickets, tickets) {
+    const entry = Object.entries(activeTickets).find(([, data]) => data.userId === interaction.user.id);
+    if (!entry) return null;
+
+    const channelId = entry[0];
+    const channel = await interaction.guild.channels.fetch(channelId).catch(() => null);
+    if (channel) return entry;
+
+    delete activeTickets[channelId];
+    try { await saveActiveTickets(tickets, guildId, activeTickets); } catch { /* idle sweep will retry */ }
+    return null;
+}
+
 async function handleInteraction(interaction) {
 
     // Every ticket-generated component uses a `ticket_` customId prefix — skip
@@ -277,7 +294,7 @@ async function handleInteraction(interaction) {
         const selectedOption = config.options?.[optionIndex];
         if (!selectedOption) return interaction.reply({ content: '❌ الخيار غير موجود.', flags: MessageFlags.Ephemeral });
 
-        const existingTicket = Object.entries(activeTickets).find(([, data]) => data.userId === interaction.user.id);
+        const existingTicket = await findExistingTicket(interaction, guildId, activeTickets, tickets);
         if (existingTicket) return interaction.reply({ content: `❌ لديك تذكرة مفتوحة بالفعل: <#${existingTicket[0]}>`, flags: MessageFlags.Ephemeral });
 
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -408,7 +425,7 @@ async function handleInteraction(interaction) {
         const selectedOption = config.options?.[optionIndex];
         if (!selectedOption) return interaction.reply({ content: '❌ الخيار المحدد غير موجود.', flags: MessageFlags.Ephemeral });
 
-        const existingTicket = Object.entries(activeTickets).find(([, data]) => data.userId === interaction.user.id);
+        const existingTicket = await findExistingTicket(interaction, guildId, activeTickets, tickets);
         if (existingTicket) return interaction.reply({ content: `❌ لديك تذكرة مفتوحة بالفعل: <#${existingTicket[0]}>`, flags: MessageFlags.Ephemeral });
 
         if (selectedOption.modal?.enabled && selectedOption.modal.questions?.length > 0) {

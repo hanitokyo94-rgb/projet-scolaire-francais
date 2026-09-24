@@ -222,9 +222,36 @@ async function scheduleGuildIdleJob(guildId) {
     );
 }
 
+/**
+ * Immediate cleanup when a ticket channel disappears (manual delete, category
+ * purge, failed-flow rollback). Without this the stale activeTickets entry
+ * keeps blocking the owner from opening a new ticket ("لديك تذكرة مفتوحة
+ * بالفعل") until the next 5-minute idle sweep.
+ */
+function registerChannelDeleteGuard(client) {
+    client.on('channelDelete', async (channel) => {
+        try {
+            const guildId = channel?.guild?.id;
+            if (!guildId) return;
+            const channelId = channel.id;
+
+            const tickets = await loadTickets();
+            const active = tickets[guildId]?.activeTickets;
+            if (!active || !active[channelId]) return;
+
+            delete active[channelId];
+            await saveTickets(tickets);
+            console.log(`[Ticket] Pruned deleted channel ${channelId} from active tickets`);
+        } catch (e) {
+            console.error('[Ticket] channelDelete guard:', e.message);
+        }
+    });
+}
+
 module.exports = {
     updateLastMessage,
     startIdleChecker,
     scheduleGuildIdleJob,
     processGuildIdleTickets,
+    registerChannelDeleteGuard,
 };

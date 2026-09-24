@@ -41,6 +41,7 @@ module.exports = function (client) {
     try {
       const ticketTool = require('../ActionTools/ticket');
       ticketTool.startIdleChecker(client);
+      ticketTool.registerChannelDeleteGuard(client);
     } catch (e) { console.error('[Ticket] Failed to start idle checker:', e.message); }
 
     try {
