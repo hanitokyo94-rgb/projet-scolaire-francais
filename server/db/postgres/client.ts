@@ -26,7 +26,9 @@ export function getPgPool(): Pool {
   pool = new Pool({
     connectionString,
     max: parseInt(env.PG_POOL_SIZE, 10),
-    idleTimeoutMillis: 30000,
+    // Release idle connections quickly — the managed Postgres instance has a
+    // tiny max_connections budget shared by the server AND bot processes.
+    idleTimeoutMillis: 15000,
     connectionTimeoutMillis: 30000,
     ssl: requiresSsl ? { rejectUnauthorized: false } : undefined,
   });

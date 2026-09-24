@@ -295,25 +295,37 @@ async function handleInteraction(interaction) {
             const channel = await createTicketChannel(interaction, guildData, config, selectedOption, panelId, optionIndex);
             if (!channel) return;
 
-            activeTickets[channel.id] = {
-                userId: interaction.user.id,
-                roleId: selectedOption.role || null,
-                panelId: panelId || null,
-                optionIndex: optionIndex,
-                optionLabel: selectedOption.label || 'تذكرة',
-                openedAt: Date.now(),
-                lastMessageAt: Date.now(),
-                claimedBy: [],
-                ownerNotifiedAt: null,
-                idleWarnSent: false,
-                answers
-            };
-            await saveActiveTickets(tickets, guildId, activeTickets);
-
-            const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, selectedOption, answers);
-            if (welcomeMsg) {
-                activeTickets[channel.id].ticketMessageId = welcomeMsg.id;
+            try {
+                activeTickets[channel.id] = {
+                    userId: interaction.user.id,
+                    roleId: selectedOption.role || null,
+                    panelId: panelId || null,
+                    optionIndex: optionIndex,
+                    optionLabel: selectedOption.label || 'تذكرة',
+                    openedAt: Date.now(),
+                    lastMessageAt: Date.now(),
+                    claimedBy: [],
+                    ownerNotifiedAt: null,
+                    idleWarnSent: false,
+                    answers
+                };
                 await saveActiveTickets(tickets, guildId, activeTickets);
+            } catch (saveErr) {
+                // Never leave an orphan channel behind when the state can't be
+                // persisted (e.g. DB pool exhaustion) — claim/close would be dead.
+                await channel.delete('ticket state save failed').catch(() => {});
+                throw saveErr;
+            }
+
+            try {
+                const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, selectedOption, answers);
+                if (welcomeMsg) {
+                    activeTickets[channel.id].ticketMessageId = welcomeMsg.id;
+                    await saveActiveTickets(tickets, guildId, activeTickets);
+                }
+            } catch (welcomeErr) {
+                // Ticket is persisted — a failed welcome message shouldn't kill it.
+                console.error('[Ticket Welcome Error]', welcomeErr);
             }
             await interaction.editReply({ content: `✅ تم فتح تذكرتك بنجاح: ${channel}` });
         } catch (e) {
@@ -432,25 +444,37 @@ async function handleInteraction(interaction) {
             const channel = await createTicketChannel(interaction, guildData, config, selectedOption, panelId, optionIndex);
             if (!channel) return;
 
-            activeTickets[channel.id] = {
-                userId: interaction.user.id,
-                roleId: selectedOption.role || null,
-                panelId: panelId,
-                optionIndex: optionIndex,
-                optionLabel: selectedOption.label || 'تذكرة',
-                openedAt: Date.now(),
-                lastMessageAt: Date.now(),
-                claimedBy: [],
-                ownerNotifiedAt: null,
-                idleWarnSent: false,
-                answers: []
-            };
-            await saveActiveTickets(tickets, guildId, activeTickets);
-
-            const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, selectedOption, []);
-            if (welcomeMsg) {
-                activeTickets[channel.id].ticketMessageId = welcomeMsg.id;
+            try {
+                activeTickets[channel.id] = {
+                    userId: interaction.user.id,
+                    roleId: selectedOption.role || null,
+                    panelId: panelId,
+                    optionIndex: optionIndex,
+                    optionLabel: selectedOption.label || 'تذكرة',
+                    openedAt: Date.now(),
+                    lastMessageAt: Date.now(),
+                    claimedBy: [],
+                    ownerNotifiedAt: null,
+                    idleWarnSent: false,
+                    answers: []
+                };
                 await saveActiveTickets(tickets, guildId, activeTickets);
+            } catch (saveErr) {
+                // Never leave an orphan channel behind when the state can't be
+                // persisted (e.g. DB pool exhaustion) — claim/close would be dead.
+                await channel.delete('ticket state save failed').catch(() => {});
+                throw saveErr;
+            }
+
+            try {
+                const welcomeMsg = await sendWelcomeMessage(interaction, channel, config, selectedOption, []);
+                if (welcomeMsg) {
+                    activeTickets[channel.id].ticketMessageId = welcomeMsg.id;
+                    await saveActiveTickets(tickets, guildId, activeTickets);
+                }
+            } catch (welcomeErr) {
+                // Ticket is persisted — a failed welcome message shouldn't kill it.
+                console.error('[Ticket Welcome Error]', welcomeErr);
             }
             await interaction.editReply({ content: `✅ تم فتح تذكرتك بنجاح: ${channel}` });
         } catch (e) {
