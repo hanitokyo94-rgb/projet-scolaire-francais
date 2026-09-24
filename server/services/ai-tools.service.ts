@@ -178,7 +178,8 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
       const configs = Object.entries(guildTickets)
         .filter(([k, v]: [string, any]) => {
           if (!v || typeof v !== "object") return false;
-          const isGuildState = k === g && Boolean(v.activeTickets || v.staffPoints || v.lastClosedTickets);
+          const isGuildState = k === g && Boolean(v.activeTickets || v.staffPoints || v.lastClosedTickets ||
+            v.configs || v.config || v.idleConfig);
           return !isGuildState;
         })
         .map(([, v]: [string, any]) => ({ ...v }));

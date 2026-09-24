@@ -28,7 +28,8 @@ export function registerTicketRoutes(app: Express): void {
         .filter(([k, v]) => {
           if (!v || typeof v !== "object") return false;
           const isGuildState = k === guildId && Boolean(
-            (v as any).activeTickets || (v as any).staffPoints || (v as any).lastClosedTickets,
+            (v as any).activeTickets || (v as any).staffPoints || (v as any).lastClosedTickets ||
+            (v as any).configs || (v as any).config || (v as any).idleConfig,
           );
           return !isGuildState;
         })
@@ -64,7 +65,8 @@ export function registerTicketRoutes(app: Express): void {
         ? Object.entries(existingPanels).filter(([k, v]) => {
             if (!v || typeof v !== "object") return false;
             const isGuildState = k === guildId && Boolean(
-              (v as any).activeTickets || (v as any).staffPoints || (v as any).lastClosedTickets,
+              (v as any).activeTickets || (v as any).staffPoints || (v as any).lastClosedTickets ||
+              (v as any).configs || (v as any).config || (v as any).idleConfig,
             );
             return !isGuildState;
           }).length

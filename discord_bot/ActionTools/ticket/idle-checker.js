@@ -6,7 +6,7 @@ const {
     TextDisplayBuilder,
     MessageFlags,
 } = require('discord.js');
-const { loadTickets, saveTickets, resolveConfig } = require('./utils');
+const { loadTickets, saveGuildState, resolveConfig } = require('./utils');
 const { sendCloseDM, sendLogToLogChannel } = require('./log-dm');
 
 // ── Cloud DB Migration: BullMQ repeatable job support ────────────────────────
@@ -41,7 +41,7 @@ async function updateLastMessage(guildId, channelId, userId) {
 
     guildData.activeTickets[channelId] = ticketData;
     tickets[guildId] = guildData;
-    await saveTickets(tickets);
+    await saveGuildState(guildId, guildData);
 }
 
 async function processGuildIdleTickets(client, guildId) {
@@ -84,7 +84,7 @@ async function processGuildIdleTickets(client, guildId) {
                     activeTickets[channelId] = ticketData;
                     guildData.activeTickets = activeTickets;
                     tickets[guildId] = guildData;
-                    await saveTickets(tickets);
+                    await saveGuildState(guildId, guildData);
 
                     try {
                         await channel.send({ content: `⏰ **إغلاق تلقائي** — لم يكن هناك نشاط خلال **2 ساعة**. سيتم إغلاقها تلقائياً خلال **5 دقائق**.` });
@@ -101,8 +101,10 @@ async function processGuildIdleTickets(client, guildId) {
                             await sendLogToLogChannel(client, guild, fresh[guildId], td, channel);
                             await channel.delete();
                         } catch {}
-                        delete fresh[guildId].activeTickets[channelId];
-                        await saveTickets(fresh);
+                        if (fresh[guildId]?.activeTickets) {
+                            delete fresh[guildId].activeTickets[channelId];
+                            await saveGuildState(guildId, fresh[guildId]);
+                        }
                     }, 5 * 60 * 1000);
                     continue;
                 }
@@ -137,7 +139,7 @@ async function processGuildIdleTickets(client, guildId) {
                     activeTickets[channelId] = ticketData;
                     guildData.activeTickets = activeTickets;
                     tickets[guildId] = guildData;
-                    await saveTickets(tickets);
+                    await saveGuildState(guildId, guildData);
 
                     setTimeout(async () => {
                         const fresh = await loadTickets();
@@ -156,8 +158,10 @@ async function processGuildIdleTickets(client, guildId) {
                                 await ch.delete().catch(() => {});
                             }
                         } catch {}
-                        delete fresh[guildId].activeTickets[channelId];
-                        await saveTickets(fresh);
+                        if (fresh[guildId]?.activeTickets) {
+                            delete fresh[guildId].activeTickets[channelId];
+                            await saveGuildState(guildId, fresh[guildId]);
+                        }
                     }, OWNER_WAIT_NOTIFY);
                 }
             } catch (e) {
@@ -167,7 +171,10 @@ async function processGuildIdleTickets(client, guildId) {
 
         guildData.activeTickets = activeTickets;
         tickets[guildId] = guildData;
-        await saveTickets(tickets);
+        // Guild-scoped write — the old whole-map saveTickets(tickets) here
+        // re-persisted a potentially stale snapshot of EVERY row every sweep,
+        // clobbering/deleting concurrent writes from other flows and guilds.
+        await saveGuildState(guildId, guildData);
     };
 
     // Use distributed lock if available, else run directly
@@ -194,7 +201,13 @@ function startIdleChecker(client) {
     // Fallback: local interval (single-instance only)
     setInterval(async () => {
         const tickets = await loadTickets();
-        const guildIds = Object.keys(tickets);
+        // Only real guild-state rows (keyed by guildId) — panel config rows
+        // share this namespace and must never be treated as guilds.
+        const guildIds = Object.keys(tickets).filter((k) => {
+            const g = tickets[k];
+            return g && typeof g === 'object' &&
+                (g.activeTickets || g.staffPoints || g.lastClosedTickets || g.configs || g.config || g.idleConfig);
+        });
         for (const guildId of guildIds) {
             try {
                 await processGuildIdleTickets(client, guildId);
@@ -240,7 +253,7 @@ function registerChannelDeleteGuard(client) {
             if (!active || !active[channelId]) return;
 
             delete active[channelId];
-            await saveTickets(tickets);
+            await saveGuildState(guildId, tickets[guildId]);
             console.log(`[Ticket] Pruned deleted channel ${channelId} from active tickets`);
         } catch (e) {
             console.error('[Ticket] channelDelete guard:', e.message);

@@ -13,7 +13,7 @@ const {
 } = require('discord.js');
 const {
     loadTickets,
-    saveTickets,
+    saveGuildState,
     saveActiveTickets,
     resolveConfig,
     hasClaimRole,
@@ -514,6 +514,13 @@ async function handleInteraction(interaction) {
             return interaction.reply({ content: '❌ ليس لديك صلاحية استلام هذه التذكرة.', flags: MessageFlags.Ephemeral });
         }
 
+        // Anti-farming: the ticket OPENER can never claim their own ticket —
+        // otherwise a staff member could open → self-claim → close to mint
+        // points forever. Claiming is for the support team, not the owner.
+        if (ticketData.userId === interaction.user.id) {
+            return interaction.reply({ content: '❌ لا يمكنك استلام تذكرتك الخاصة — الاستلام مخصص لفريق الدعم لحل مشكلتك.', flags: MessageFlags.Ephemeral });
+        }
+
         if (ticketData.claimedBy?.includes(interaction.user.id)) {
             return interaction.reply({ content: '⚠️ لقد استلمت هذه التذكرة بالفعل.', flags: MessageFlags.Ephemeral });
         }
@@ -682,10 +689,12 @@ async function handleInteraction(interaction) {
                     }
 
                     await closeChannel.delete();
-                    if (fresh[guildId]?.activeTickets) {
+                    if (fresh[guildId]) {
+                        if (!fresh[guildId].activeTickets) fresh[guildId].activeTickets = {};
                         delete fresh[guildId].activeTickets[channelId];
+                        // Guild-scoped write — never persists (or deletes) other rows.
+                        await saveGuildState(guildId, fresh[guildId]);
                     }
-                    await saveTickets(fresh);
                 } catch (e) { console.error(e); }
             }, 5000);
             return;
@@ -795,10 +804,12 @@ async function handleInteraction(interaction) {
                     fresh[guildId].lastClosedTickets.unshift({ ...ticketData, closedAt: Date.now() });
                     fresh[guildId].lastClosedTickets = fresh[guildId].lastClosedTickets.slice(0, 20);
                     await sendLogToLogChannel(client, guild, fresh[guildId], ticketData, closeChannel);
-                    if (fresh[guildId]?.activeTickets) {
+                    if (fresh[guildId]) {
+                        if (!fresh[guildId].activeTickets) fresh[guildId].activeTickets = {};
                         delete fresh[guildId].activeTickets[channelId];
+                        // Guild-scoped write — never persists (or deletes) other rows.
+                        await saveGuildState(guildId, fresh[guildId]);
                     }
-                    await saveTickets(fresh);
                 }
                 await closeChannel.delete();
             } catch (e) { console.error(e); }

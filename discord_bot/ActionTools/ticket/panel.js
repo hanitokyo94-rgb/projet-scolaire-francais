@@ -1,4 +1,4 @@
-const { loadTickets, saveTickets, resolveConfig } = require('./utils');
+const { loadTickets, saveGuildState, resolveConfig } = require('./utils');
 const { generateMessageOptions } = require('./components');
 const { findChannel } = require('../../utils/helpers');
 
@@ -48,7 +48,10 @@ async function handleTicketUpdate(guild, config) {
         }
 
         tickets[guild.id] = guildData;
-        await saveTickets(tickets);
+        // Guild-scoped write — a whole-map save here used to re-persist a
+        // stale snapshot of every row (and delete rows created meanwhile),
+        // wiping state rows that hold staffPoints.
+        await saveGuildState(guild.id, guildData);
     } catch (e) {
         console.error('[handleTicketUpdate Error]', e);
     }

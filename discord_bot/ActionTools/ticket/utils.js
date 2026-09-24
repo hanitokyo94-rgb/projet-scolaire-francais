@@ -31,14 +31,14 @@ async function loadTickets() {
 async function saveTickets(data) {
     const repo = getRepos().ticketRepo;
     const next = data || {};
-    // Replace-whole-map semantics: upsert every present guild, drop any that
-    // were removed since the last read (mirrors the old whole-file rewrite).
-    // Read fresh (not cached) so the delete-diff reflects the real DB state.
-    let prevKeys = [];
-    try {
-        prevKeys = Object.keys(await repo.getAll());
-    } catch { /* first write / read failure — fall through to upserts */ }
 
+    // Upsert-only: every key present in the snapshot is persisted. The old
+    // delete-diff ("drop DB rows missing from the snapshot") is GONE — with a
+    // 5s read cache and multi-second Discord awaits between load and save, a
+    // stale snapshot used to DELETE rows written in the meantime (state rows
+    // holding staffPoints, panels saved from the dashboard). Nothing in this
+    // namespace should ever be deleted just because one snapshot lacks it.
+    // Guild-scoped callers use saveGuildState() instead — single-key upsert.
     const upsertAll = () => Promise.all(Object.entries(next).map(([guildId, guildData]) =>
         repo.save(guildId, guildData)
     ));
@@ -53,12 +53,31 @@ async function saveTickets(data) {
         await upsertAll();
     }
 
-    const nextKeys = new Set(Object.keys(next));
-    await Promise.all(prevKeys
-        .filter((k) => !nextKeys.has(k))
-        .map((k) => repo.delete(k).catch(() => {}))
-    );
+    // Invalidate so the next read reflects this write.
+    _cache = null;
+    _cacheAt = 0;
+}
 
+// Guild-scoped persistence — the SAFE way for the bot to write ticket state.
+// The bot is the ONLY writer of the guild-state row (dashboard writes panel
+// rows keyed by panel id), so a single-key upsert can never clobber or delete
+// another guild's data. This replaces the old whole-map saveTickets() on every
+// bot path: the whole-map variant upserted EVERY key from a possibly 5s-stale
+// in-memory snapshot AND deleted any DB row missing from it — concurrent flows
+// (idle sweep, panel IPC updates, message hooks) were routinely deleting the
+// guild-state row that holds staffPoints, which is why claim points silently
+// vanished from the Overview page.
+async function saveGuildState(guildId, guildData) {
+    if (!guildId || !guildData || typeof guildData !== 'object') return;
+    guildData.guildId = guildId; // keep the data-level guildId in sync (PgTicketRepo.getByGuildId filters on it)
+    const repo = getRepos().ticketRepo;
+    try {
+        await repo.save(guildId, guildData);
+    } catch (e) {
+        // One retry absorbs transient DB hiccups, same contract as saveTickets.
+        await new Promise((r) => setTimeout(r, 400));
+        await repo.save(guildId, guildData);
+    }
     // Invalidate so the next read reflects this write.
     _cache = null;
     _cacheAt = 0;
@@ -78,7 +97,8 @@ function resolveConfig(guildData, panelId = null) {
 async function saveActiveTickets(tickets, guildId, activeTickets) {
     if (!tickets[guildId]) tickets[guildId] = {};
     tickets[guildId].activeTickets = activeTickets;
-    await saveTickets(tickets);
+    // Guild-scoped write — never touches other rows (panels, other guilds).
+    await saveGuildState(guildId, tickets[guildId]);
 }
 
 function formatDuration(ms) {
@@ -156,7 +176,9 @@ async function adjustPoints(guild, guildId, userId, delta, config) {
     const prev = tickets[guildId].staffPoints[userId] || 0;
     const next = Math.max(0, prev + delta);
     tickets[guildId].staffPoints[userId] = next;
-    await saveTickets(tickets);
+    // Guild-scoped write — the old whole-map save here let a stale snapshot
+    // wipe other guilds' rows (and vice versa), losing claim points.
+    await saveGuildState(guildId, tickets[guildId]);
 
     const rewards = config.pointsSystem.rewards || [];
     for (const reward of rewards) {
@@ -202,6 +224,7 @@ module.exports = {
     TICKET_FILE,
     loadTickets,
     saveTickets,
+    saveGuildState,
     resolveConfig,
     saveActiveTickets,
     formatDuration,

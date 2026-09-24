@@ -23,7 +23,13 @@ export class PgTicketRepo implements ITicketRepo {
     const all = await this.getAll();
     const filtered: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(all)) {
-      if ((v as Record<string, unknown>)?.guildId === guildId) filtered[k] = v;
+      // A row belongs to a guild when its DATA carries guildId (panel rows,
+      // saved by the dashboard) OR when it is KEYED by the guildId — the bot's
+      // runtime state row (activeTickets/staffPoints/lastClosedTickets). The
+      // key-based match is what feeds the stats endpoint its staff points;
+      // without it the state row was invisible here and the Overview page
+      // always rendered an empty leaderboard.
+      if ((v as Record<string, unknown>)?.guildId === guildId || k === guildId) filtered[k] = v;
     }
     return filtered;
   }

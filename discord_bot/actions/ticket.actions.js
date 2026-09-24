@@ -50,7 +50,20 @@ module.exports = {
     if (!guildTickets || Object.keys(guildTickets).length === 0) {
       return '🎫 لا توجد إعدادات لوحات تذاكر مسجلة حالياً لهذا السيرفر.';
     }
-    const configs = Object.values(guildTickets).map(t => t);
+    // Exclude the bot's runtime guild-state row (keyed by guildId) — the agent
+    // should only see real panel config rows.
+    const configs = Object.entries(guildTickets)
+      .filter(([k, v]) => {
+        if (!v || typeof v !== 'object') return false;
+        const isGuildState = k === msg.guild.id && Boolean(
+          v.activeTickets || v.staffPoints || v.lastClosedTickets || v.configs || v.config || v.idleConfig
+        );
+        return !isGuildState;
+      })
+      .map(([, v]) => v);
+    if (configs.length === 0) {
+      return '🎫 لا توجد إعدادات لوحات تذاكر مسجلة حالياً لهذا السيرفر.';
+    }
     return `🎫 **لوحات التذاكر المتاحة:**\n\`\`\`json\n${JSON.stringify(configs, null, 2)}\n\`\`\``;
   },
 
