@@ -39,14 +39,24 @@ async function saveTickets(data) {
         prevKeys = Object.keys(await repo.getAll());
     } catch { /* first write / read failure — fall through to upserts */ }
 
-    await Promise.all(Object.entries(next).map(([guildId, guildData]) =>
+    const upsertAll = () => Promise.all(Object.entries(next).map(([guildId, guildData]) =>
         repo.save(guildId, guildData)
     ));
+
+    // One retry absorbs transient DB hiccups (quota reset, brief network loss);
+    // a persistent failure still throws so callers can surface an error to the
+    // user instead of silently losing the write.
+    try {
+        await upsertAll();
+    } catch (e) {
+        await new Promise((r) => setTimeout(r, 400));
+        await upsertAll();
+    }
 
     const nextKeys = new Set(Object.keys(next));
     await Promise.all(prevKeys
         .filter((k) => !nextKeys.has(k))
-        .map((k) => repo.delete(k))
+        .map((k) => repo.delete(k).catch(() => {}))
     );
 
     // Invalidate so the next read reflects this write.

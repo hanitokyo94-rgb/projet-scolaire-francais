@@ -32,7 +32,9 @@ try {
 
 async function handleInteraction(interaction) {
 
-    if (!interaction.customId) return;
+    // Every ticket-generated component uses a `ticket_` customId prefix — skip
+    // everything else immediately (avoids a DB read on unrelated interactions).
+    if (!interaction.customId || !interaction.customId.startsWith('ticket_')) return;
 
     // ── Rating (works in DMs and guilds) ──────────────────────
     if (interaction.isButton() && interaction.customId.startsWith('ticket_rate_') && !interaction.customId.endsWith('_done')) {
@@ -68,6 +70,10 @@ async function handleInteraction(interaction) {
         let ticketData = null;
         let staffId = null;
 
+        // Ack first — sending to the feedback channel below can take longer
+        // than Discord's 3-second interaction window.
+        await interaction.deferUpdate().catch(() => {});
+
         for (const [gId, gData] of Object.entries(allTickets)) {
             if (gData.lastClosedTickets) {
                 const found = gData.lastClosedTickets.find((t) => t.userId === interaction.user.id);
@@ -100,7 +106,7 @@ async function handleInteraction(interaction) {
                     .setDisabled(true)
             )
         );
-        await interaction.update({
+        await interaction.editReply({
             content: `شكراً على تقييمك! ${starsText} (${stars}/5)`,
             components: [disabledRow]
         }).catch(() => {});
@@ -111,6 +117,10 @@ async function handleInteraction(interaction) {
     if (interaction.isModalSubmit() && interaction.customId.startsWith('ticket_rate_modal_')) {
         const stars = parseInt(interaction.customId.replace('ticket_rate_modal_', ''));
         const feedbackText = interaction.fields.getTextInputValue('feedback_text') || '';
+
+        // Ack first — feedback-channel delivery must not race the 3s window.
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
         const allTickets = await loadTickets();
         let ticketData = null;
         let staffId = null;
@@ -137,9 +147,8 @@ async function handleInteraction(interaction) {
             }
         }
 
-        await interaction.reply({
-            content: `✅ شكراً على تقييمك! ${'⭐'.repeat(stars)} (${stars}/5)${feedbackText ? '\nتم إرسال تعليقك.' : ''}`,
-            flags: MessageFlags.Ephemeral
+        await interaction.editReply({
+            content: `✅ شكراً على تقييمك! ${'⭐'.repeat(stars)} (${stars}/5)${feedbackText ? '\nتم إرسال تعليقك.' : ''}`
         }).catch(() => {});
         return;
     }
@@ -179,10 +188,13 @@ async function handleInteraction(interaction) {
             return;
         }
 
+        // Ack first — permission edits / parent move / save below can exceed 3s.
+        await interaction.deferUpdate().catch(() => {});
+
         try {
             const ticketChannel = await interaction.guild.channels.fetch(targetChannelId).catch(() => null);
             if (!ticketChannel) {
-                await interaction.update({ content: '❌ قناة التذكرة غير موجودة.', components: [] }).catch(() => {});
+                await interaction.editReply({ content: '❌ قناة التذكرة غير موجودة.', components: [] }).catch(() => {});
                 return;
             }
 
@@ -220,10 +232,10 @@ async function handleInteraction(interaction) {
                 reassignContainer.addTextDisplayComponents(new TextDisplayBuilder().setContent(mentionContent));
             }
             await ticketChannel.send({ components: [reassignContainer], flags: MessageFlags.IsComponentsV2 });
-            await interaction.update({ content: `✅ تم إعادة تعيين تذكرتك إلى **${newOption.label}** بنجاح!`, components: [] }).catch(() => {});
+            await interaction.editReply({ content: `✅ تم إعادة تعيين تذكرتك إلى **${newOption.label}** بنجاح!`, components: [] }).catch(() => {});
         } catch (e) {
             console.error('[Reassign Error]', e);
-            await interaction.update({ content: '❌ حدث خطأ أثناء إعادة التعيين.', components: [] }).catch(() => {});
+            await interaction.editReply({ content: '❌ حدث خطأ أثناء إعادة التعيين.', components: [] }).catch(() => {});
         }
         return;
     }
@@ -467,6 +479,10 @@ async function handleInteraction(interaction) {
 
         if (!ticketData.claimedBy) ticketData.claimedBy = [];
         ticketData.claimedBy.push(interaction.user.id);
+
+        // Ack first — save + points + welcome-message edit below can exceed 3s.
+        await interaction.deferReply().catch(() => {});
+
         await saveActiveTickets(tickets, guildId, activeTickets);
 
         await adjustPoints(interaction.guild, guildId, interaction.user.id, config?.pointsSystem?.claimPoints || 1, config);
@@ -493,9 +509,9 @@ async function handleInteraction(interaction) {
                     flags: MessageFlags.IsComponentsV2
                 });
             }
-            await interaction.reply({ content: `🙋‍♂️ تم استلام التذكرة بواسطة ${interaction.user}${pointsMsg}` });
+            await interaction.editReply({ content: `🙋‍♂️ تم استلام التذكرة بواسطة ${interaction.user}${pointsMsg}` }).catch(() => {});
         } catch (e) {
-            await interaction.reply({ content: `🙋‍♂️ تم استلام التذكرة بواسطة ${interaction.user}${pointsMsg}`, flags: MessageFlags.Ephemeral });
+            await interaction.editReply({ content: `🙋‍♂️ تم استلام التذكرة بواسطة ${interaction.user}${pointsMsg}` }).catch(() => {});
         }
         return;
     }
@@ -512,6 +528,10 @@ async function handleInteraction(interaction) {
 
         ticketData.claimedBy = ticketData.claimedBy.filter(id => id !== interaction.user.id);
         const stillClaimed = ticketData.claimedBy.length > 0;
+
+        // Ack first — save + points + welcome-message edit below can exceed 3s.
+        await interaction.deferReply().catch(() => {});
+
         await saveActiveTickets(tickets, guildId, activeTickets);
 
         const { config } = resolveConfig(guildData, ticketData.panelId);
@@ -539,9 +559,9 @@ async function handleInteraction(interaction) {
                     flags: MessageFlags.IsComponentsV2
                 });
             }
-            await interaction.reply({ content: `↩️ تم إلغاء الاستلام بواسطة ${interaction.user}${pointsMsg}` });
+            await interaction.editReply({ content: `↩️ تم إلغاء الاستلام بواسطة ${interaction.user}${pointsMsg}` }).catch(() => {});
         } catch (e) {
-            await interaction.reply({ content: `↩️ تم إلغاء الاستلام بواسطة ${interaction.user}${pointsMsg}`, flags: MessageFlags.Ephemeral });
+            await interaction.editReply({ content: `↩️ تم إلغاء الاستلام بواسطة ${interaction.user}${pointsMsg}` }).catch(() => {});
         }
         return;
     }
@@ -659,25 +679,33 @@ async function handleInteraction(interaction) {
         if (interaction.customId === 'ticket_add_member' || interaction.customId === 'ticket_remove_member') {
             const isAdd = interaction.customId === 'ticket_add_member';
             const userId = interaction.fields.getTextInputValue('user_id');
+
+            // Ack first — member fetch + overwrite edit can exceed the 3s window.
+            await interaction.deferReply().catch(() => {});
+
             try {
                 const member = await interaction.guild.members.fetch(userId);
                 if (isAdd) {
                     await interaction.channel.permissionOverwrites.edit(member, {
                         ViewChannel: true, SendMessages: true, AttachFiles: true, EmbedLinks: true
                     });
-                    await interaction.reply({ content: `✅ تم إضافة ${member} إلى التذكرة.` });
+                    await interaction.editReply({ content: `✅ تم إضافة ${member} إلى التذكرة.` }).catch(() => {});
                 } else {
                     await interaction.channel.permissionOverwrites.delete(member);
-                    await interaction.reply({ content: `❌ تم إزالة ${member} من التذكرة.` });
+                    await interaction.editReply({ content: `❌ تم إزالة ${member} من التذكرة.` }).catch(() => {});
                 }
             } catch (e) {
-                await interaction.reply({ content: '❌ لم يتم العثور على العضو أو حدث خطأ.', flags: MessageFlags.Ephemeral });
+                await interaction.followUp({ content: '❌ لم يتم العثور على العضو أو حدث خطأ.', flags: MessageFlags.Ephemeral }).catch(() => {});
             }
             return;
         }
 
         if (interaction.customId === 'ticket_come_modal') {
             const userId = interaction.fields.getTextInputValue('come_user_id');
+
+            // Ack first — member fetch + DM delivery can exceed the 3s window.
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral }).catch(() => {});
+
             try {
                 const target = await interaction.guild.members.fetch(userId);
                 const channelLink = `https://discord.com/channels/${interaction.guild.id}/${interaction.channel.id}`;
@@ -698,9 +726,9 @@ async function handleInteraction(interaction) {
                     )
                     .addActionRowComponents(linkRow);
                 await target.user.send({ components: [comeContainer], flags: MessageFlags.IsComponentsV2 });
-                await interaction.reply({ content: `✅ تم إرسال نداء لـ ${target}`, flags: MessageFlags.Ephemeral });
+                await interaction.editReply({ content: `✅ تم إرسال نداء لـ ${target}` }).catch(() => {});
             } catch (e) {
-                await interaction.reply({ content: '❌ لم يتم العثور على العضو أو تعذّر إرسال رسالة خاصة له.', flags: MessageFlags.Ephemeral });
+                await interaction.editReply({ content: '❌ لم يتم العثور على العضو أو تعذّر إرسال رسالة خاصة له.' }).catch(() => {});
             }
             return;
         }

@@ -92,7 +92,16 @@ module.exports = function (client, state) {
       ticketTool = require('../ActionTools/ticket');
       await ticketTool.execute(interaction);
     } catch (e) {
-      console.error('Error handling interaction:', e);
+      // Never swallow ticket errors silently — an unacknowledged interaction
+      // shows the user "The application didn't respond in time".
+      console.error('[Ticket Interaction Error]', e);
+      try {
+        if (interaction.deferred && !interaction.replied) {
+          await interaction.editReply({ content: '❌ حدث خطأ أثناء تنفيذ العملية. حاول مرة أخرى.' }).catch(() => {});
+        } else if (!interaction.replied) {
+          await interaction.reply({ content: '❌ حدث خطأ أثناء تنفيذ العملية. حاول مرة أخرى.', flags: MessageFlags.Ephemeral }).catch(() => {});
+        }
+      } catch {}
     }
 
     // Owner DM buttons (subscriptions / codes)
