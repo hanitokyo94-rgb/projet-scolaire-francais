@@ -211,12 +211,18 @@ export function ClassicEmbedEditor({
                   config={config}
                 />
               )}
-              {config.showImage && (
+              {/* Bot send path: a manual image URL wins the embed image slot;
+                  otherwise the rendered welcome card is attached and referenced
+                  as embed.image (attachment://welcome.png) — so the card
+                  previews INSIDE the embed frame, in the image slot itself. */}
+              {config.showImage && (!children || value.imageUrl) ? (
                 <EmbedImage
                   imageUrl={value.imageUrl}
                   onChange={(url) => setClassic({ imageUrl: url })}
                   isAr={isAr}
                 />
+              ) : (
+                children && <div className="min-w-0">{children}</div>
               )}
               {config.showFooter && (
                 <EmbedFooter
@@ -236,10 +242,11 @@ export function ClassicEmbedEditor({
             </div>
           </div>
 
-          {/* Same `flex items-start gap-3` + `w-8` spacer as the colour-swatch row
-              above, so `children` lines up with the embed's left edge instead of
-              hanging outside it — and so it still flips correctly under RTL. */}
-          {children && (
+          {/* Standalone attachment mirror: when a manual embed image URL
+              occupies the embed slot, the welcome card file is sent
+              unreferenced and Discord renders it below the message — keep the
+              card below the frame only in that case. */}
+          {children && config.showImage && !!value.imageUrl && (
             <div className="flex items-start gap-3 mt-3">
               <div className="w-8 shrink-0" aria-hidden />
               <div className="max-w-[520px] w-full min-w-0">{children}</div>

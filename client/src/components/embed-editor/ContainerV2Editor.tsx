@@ -293,6 +293,10 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
                   )}
                 </div>
               )}
+              {/* Bot appends the rendered welcome card as a media gallery at
+                  the END of the container (attachment://welcome.png) — preview
+                  it in the same position, inside the container frame. */}
+              {children && <div className="min-w-0">{children}</div>}
               {config.showFields && (
                 <div className="rounded-xl border border-border bg-muted/40 p-3">
                   <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
@@ -308,16 +312,6 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
               )}
             </div>
           </div>
-
-          {/* Same `flex items-start gap-3` + `w-8` spacer as the colour-swatch row
-              above, so `children` lines up with the container's left edge instead of
-              hanging outside it — and so it still flips correctly under RTL. */}
-          {children && (
-            <div className="flex items-start gap-3 mt-3">
-              <div className="w-8 shrink-0" aria-hidden />
-              <div className="max-w-[520px] w-full min-w-0">{children}</div>
-            </div>
-          )}
         </div>
         <EmbedStats calculateTotalSize={calculateTotalSize} />
 

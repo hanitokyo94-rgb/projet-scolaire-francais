@@ -123,21 +123,12 @@ export default function WelcomePage() {
   const patchGoodbye = (patch: Partial<WS["goodbyeMsg"]>) => setS((p) => ({ ...p, goodbyeMsg: { ...p.goodbyeMsg, ...patch } }));
   const patchBoost = (patch: Partial<WS["boostMsg"]>) => setS((p) => ({ ...p, boostMsg: { ...p.boostMsg, ...patch } }));
 
-  // When the image card is enabled, show it inside the message editors — the
-  // bot attaches the rendered card to the outgoing welcome message (embed
-  // image for Standard Embed, media gallery for Components V2).
+  // When the image card is enabled, the editors preview it in the exact spot
+  // the bot renders it: inside the embed frame (Standard Embed → embed.image)
+  // or at the end of the V2 container (media gallery). image_only/text_only
+  // show it as the standalone attachment Discord displays under the message.
   const welcomeImagePreview = s.enabled && s.image.enabled ? (
-    <div className="space-y-2 pt-1">
-      <div className="flex items-center gap-2">
-        <span className="text-[11px] font-bold" style={{ color: colors.text }}>
-          {_("صورة الترحيب المرفقة", "Attached welcome image", "Image de bienvenue jointe")}
-        </span>
-        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ background: "rgba(88,101,242,0.14)", color: "#5865F2" }}>
-          {_("تُرسل مع الرسالة تلقائياً", "Sent with the message automatically", "Envoyée automatiquement")}
-        </span>
-      </div>
-      <WelcomeCardStatic img={s.image} bgPreviewUrl={bgUrl} />
-    </div>
+    <WelcomeCardStatic img={s.image} bgPreviewUrl={bgUrl} />
   ) : null;
 
   return (
