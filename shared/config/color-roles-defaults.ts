@@ -37,6 +37,36 @@ export type ColorPanelType = "buttons" | "select";
  *  buttons/select) or ONLY the showcase banner image (PNG/GIF attachment). */
 export type ColorPanelMode = "v2" | "image";
 
+/** The Gradient Text Showcase canvas design — persisted so the owner's
+ *  background/upload, speed, overlay… survive a refresh. The dashboard
+ *  auto-saves it (debounced) together with a fresh banner export. */
+export interface ShowcaseDesign {
+  speed: number; // 0 – 200 px/s
+  bgType: "white" | "dark" | "color" | "gradient" | "image";
+  bgColor: string;
+  bgColor2: string;
+  /** Server-hosted background image URL. data: URLs are never persisted. */
+  bgImageUrl: string;
+  overlay: number; // 0 – 100 %
+  tone: "dark" | "light";
+  blur: number; // 0 – 24 px
+  showFrames: boolean;
+}
+
+export function defaultShowcaseDesign(): ShowcaseDesign {
+  return {
+    speed: 60,
+    bgType: "white",
+    bgColor: "#FFFFFF",
+    bgColor2: "#1B1B1E",
+    bgImageUrl: "",
+    overlay: 0,
+    tone: "dark",
+    blur: 0,
+    showFrames: false,
+  };
+}
+
 /** The 10 launch gradients — exactly the list the owner specified. */
 export const GRADIENT_PRESETS: ColorTemplate[] = [
   { name: "Bloody Mary", colors: ["#FF512F", "#DD2476"] },
@@ -90,6 +120,8 @@ export interface ColorRolesSettings {
   };
   colorLimit: number;
   cooldownMinutes: number;
+  /** Persisted Gradient Text Showcase canvas design (auto-saved). */
+  showcase: ShowcaseDesign;
   /** The live named-gradient palette shown on the canvas + panel. */
   gradients: ColorTemplate[];
   /** LEGACY flat palette — kept for old documents only. */
@@ -163,6 +195,7 @@ export function defaultColorRolesSettings(): ColorRolesSettings {
     hierarchy: { position: "below", roleId: null },
     colorLimit: 25,
     cooldownMinutes: 60,
+    showcase: defaultShowcaseDesign(),
     gradients: GRADIENT_PRESETS.map((g) => ({ name: g.name, colors: [...g.colors] })),
     customColors: [],
     customTemplates: [],
@@ -201,6 +234,32 @@ function normalizeGradients(v: unknown, legacyColors: unknown): ColorTemplate[] 
     return legacy.slice(0, 25).map((hex, i) => ({ name: `لون ${i + 1}`, colors: [hex, hex] }));
   }
   return defaultColorRolesSettings().gradients;
+}
+
+function normalizeShowcase(v: unknown): ShowcaseDesign {
+  const d = defaultShowcaseDesign();
+  const s = v && typeof v === "object" ? (v as any) : {};
+  const bgType = ["white", "dark", "color", "gradient", "image"].includes(s.bgType)
+    ? s.bgType
+    : d.bgType;
+  const tone: "dark" | "light" = s.tone === "light" ? "light" : "dark";
+  // data: URLs can be megabytes — never persist them (the dashboard uploads
+  // picked files to the server instead; data URLs stay session-only).
+  const url =
+    typeof s.bgImageUrl === "string" && s.bgImageUrl.trim() && !/^data:/i.test(s.bgImageUrl)
+      ? s.bgImageUrl.slice(0, 2000)
+      : "";
+  return {
+    speed: Math.max(0, Math.min(200, num(s.speed, d.speed))),
+    bgType,
+    bgColor: hex(s.bgColor, d.bgColor),
+    bgColor2: hex(s.bgColor2, d.bgColor2),
+    bgImageUrl: url,
+    overlay: Math.max(0, Math.min(100, num(s.overlay, d.overlay))),
+    tone,
+    blur: Math.max(0, Math.min(24, num(s.blur, d.blur))),
+    showFrames: bool(s.showFrames, d.showFrames),
+  };
 }
 
 export function mergeColorRolesSettings(stored: unknown): ColorRolesSettings {
@@ -252,6 +311,7 @@ export function mergeColorRolesSettings(stored: unknown): ColorRolesSettings {
     },
     colorLimit: Math.max(1, Math.min(250, num(s.colorLimit, d.colorLimit))),
     cooldownMinutes: Math.max(0, Math.min(10080, num(s.cooldownMinutes, d.cooldownMinutes))),
+    showcase: normalizeShowcase(s.showcase),
     gradients: normalizeGradients(s.gradients, s.customColors),
     customColors: colorList(s.customColors).slice(0, 40),
     customTemplates: Array.isArray(s.customTemplates)

@@ -34,6 +34,7 @@ import {
   type ColorRolesSettings,
   type ColorTemplate,
   type ColorLabelMode,
+  type ShowcaseDesign,
 } from "@shared/config/color-roles-defaults";
 import {
   FieldShell,
@@ -139,9 +140,7 @@ const T = {
     },
     showcase: {
       title: "Gradient Text Showcase",
-      desc: "معرض التدرجات مرسوم بالكامل على canvas — مرقّم ومتحرك مع فحص تباين وتصدير PNG/WebM",
-      setDone: "تم توليد الصورة وربطها باللوحة — احفظ ثم أرسل اللوحة",
-      setFail: "تعذر رفع الصورة",
+      desc: "معرض التدرجات مرسوم بالكامل على canvas — مرقّم ومتحرك مع فحص تباين — كل تعديل يُحفظ تلقائياً",
     },
     cleanup: {
       title: "Auto-Cleanup",
@@ -247,9 +246,7 @@ const T = {
     },
     showcase: {
       title: "Gradient Text Showcase",
-      desc: "The gradient showcase drawn entirely on canvas — numbered, animated, with contrast check and PNG/WebM export",
-      setDone: "Showcase image generated and attached to the panel — save, then send the panel",
-      setFail: "Failed to upload the image",
+      desc: "The gradient showcase drawn entirely on canvas — numbered, animated, contrast-checked — every tweak auto-saves",
     },
     cleanup: {
       title: "Auto-Cleanup",
@@ -289,7 +286,6 @@ export default function ColorRolesPage() {
   const [tab, setTab] = useState<"colors" | "showcase">("colors");
   const [sending, setSending] = useState(false);
   const [sendChannel, setSendChannel] = useState("");
-  const [uploadingShowcase, setUploadingShowcase] = useState(false);
 
   const { data: config, setData: setConfig, initial, loading, commit } = useGuildConfig<ColorRolesSettings>({
     endpoint: `/colors/settings/${guildId}`,
@@ -298,6 +294,11 @@ export default function ColorRolesPage() {
     normalize: mergeColorRolesSettings,
   });
   const { dirty, commit: commitDirty } = useDirtyState(config, initial);
+
+  /* latest config for async flows — avoids stale-closure overwrites when
+     the showcase auto-save posts while other edits are in flight */
+  const configRef = useRef(config);
+  configRef.current = config;
 
   const { roles, channels: allChannels, loading: guildDataLoading, error: guildDataError, reload: reloadGuildData } = useGuildData(guildId);
 
@@ -361,11 +362,10 @@ export default function ColorRolesPage() {
     }
   };
 
-  /** Showcase canvas → PNG data URL or GIF blob → upload → config.panel.image.
-   *  Returns true when the image was uploaded and attached successfully. */
-  const useShowcaseAsPanelImage = async (data: string | Blob, filename: string): Promise<boolean> => {
+  /** Upload a showcase-generated file (banner export / picked background)
+   *  to the server — resolves the hosted URL or null on failure. */
+  const uploadShowcaseFile = async (data: string | Blob, filename: string): Promise<string | null> => {
     try {
-      setUploadingShowcase(true);
       const blob = typeof data === "string" ? await (await fetch(data)).blob() : data;
       const fd = new FormData();
       fd.append("file", blob, filename);
@@ -374,18 +374,46 @@ export default function ColorRolesPage() {
       const qs = guildId ? `?guildId=${encodeURIComponent(guildId)}` : "";
       const res = await api.post(`/upload${qs}`, fd);
       const raw = res.data?.url || res.data?.path;
-      if (typeof raw !== "string" || !raw.trim()) throw new Error("no url");
-      const url = /^(https?:|data:|blob:)/i.test(raw)
+      if (typeof raw !== "string" || !raw.trim()) return null;
+      return /^(https?:|data:|blob:)/i.test(raw)
         ? raw
         : new URL(raw, window.location.origin).toString();
-      set((c) => ({ ...c, panel: { ...c.panel, image: url } }));
-      toast({ title: t.showcase.setDone });
+    } catch {
+      return null;
+    }
+  };
+
+  /** Showcase background file → server URL (null = failed; the editor then
+   *  falls back to a session-only data-URL). */
+  const uploadShowcaseBg = (file: File) => uploadShowcaseFile(file, file.name || "showcase-bg");
+
+  /** AUTO-SAVE sink for the Showcase: uploads the fresh banner export and
+   *  persists design + panel.image to the server in one settings POST.
+   *  No manual save button — the showcase calls this (debounced) after any
+   *  tweak. `image` is null when the canvas export failed (external bg). */
+  const persistShowcaseAutoSave = async (
+    showcase: ShowcaseDesign,
+    image: { data: string | Blob; filename: string } | null,
+  ): Promise<boolean> => {
+    try {
+      let imageUrl: string | undefined;
+      if (image) {
+        imageUrl = (await uploadShowcaseFile(image.data, image.filename)) || undefined;
+        if (!imageUrl) return false;
+      }
+      const base = configRef.current;
+      const next: ColorRolesSettings = {
+        ...base,
+        showcase: { ...showcase },
+        panel: { ...base.panel, ...(imageUrl ? { image: imageUrl } : {}) },
+      };
+      setConfig(next);
+      await api.post("/colors/settings/update", { guildId, settings: next });
+      commit(next);
+      commitDirty(next);
       return true;
     } catch {
-      toast({ variant: "destructive", title: t.showcase.setFail });
       return false;
-    } finally {
-      setUploadingShowcase(false);
     }
   };
 
@@ -894,8 +922,10 @@ export default function ColorRolesPage() {
                 colors={colors}
                 isDark={isDark}
                 isAr={isAr}
-                readOnly={readOnly || uploadingShowcase}
-                onUseAsPanelImage={useShowcaseAsPanelImage}
+                readOnly={readOnly}
+                design={config.showcase}
+                onAutoSave={persistShowcaseAutoSave}
+                onUploadBg={uploadShowcaseBg}
               />
             </SectionCard>
           </ProLockedArea>

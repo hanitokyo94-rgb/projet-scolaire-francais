@@ -2,15 +2,19 @@
 // Canvas top (wide banner proportions — fills width up to the cap), controls below:
 // speed, play/pause, backgrounds (upload / URL / solid / gradient), overlay
 // tone+strength, blur, contrast frames toggle, Auto-fix, light/dark quick
-// preview. No download/export buttons — any tweak arms a "save changes"
-// bar that regenerates the panel image (PNG still or animated GIF).
+// preview. NO save buttons: every tweak AUTO-SAVES (debounced) — the panel
+// banner is re-exported (animated GIF, PNG fallback) and uploaded together
+// with the design, then a "changes saved" toast + a status pill on the
+// canvas confirm it. Uploaded backgrounds go to the server, so the whole
+// design survives a refresh or leaving and coming back.
 import { useEffect, useRef, useState } from "react";
 import {
-  AlertTriangle, Film, ImagePlus, Link2, Loader2, Pause, Play,
-  Sparkles, Trash2, Wand2, X,
+  AlertTriangle, Check, ImagePlus, Link2, Loader2, Pause, Play,
+  Trash2, Wand2, X,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+import type { ShowcaseDesign } from "@shared/config/color-roles-defaults";
 import {
   SHOWCASE_MAX_WIDTH,
   ShowcaseEngine,
@@ -29,12 +33,28 @@ export interface GradientShowcaseProps {
   isDark: boolean;
   isAr: boolean;
   readOnly?: boolean;
-  /** Called with the exported image (PNG data URL or GIF blob) to attach it
-   *  as the panel image — resolves to true when it succeeded. */
-  onUseAsPanelImage?: (data: string | Blob, filename: string) => Promise<boolean> | void;
+  /** Persisted showcase design (guild config) — the initial canvas state. */
+  design?: Partial<ShowcaseDesign>;
+  /** AUTO-SAVE sink: called (debounced after the last tweak) with the full
+   *  design + the freshly exported banner. Must persist to the server and
+   *  resolve true on success. `image` is null when the export failed. */
+  onAutoSave?: (
+    design: ShowcaseDesign,
+    image: { data: string | Blob; filename: string } | null,
+  ) => Promise<boolean>;
+  /** Upload a picked background file to the server — resolves its URL
+   *  (null = upload failed → session-only data-URL fallback). */
+  onUploadBg?: (file: File) => Promise<string | null>;
 }
 
 type Tone = "dark" | "light";
+
+const clampNum = (v: unknown, min: number, max: number, dflt: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : dflt;
+};
+const isHex = (v: unknown, dflt: string): string =>
+  typeof v === "string" && /^#[0-9A-Fa-f]{6}$/.test(v) ? v : dflt;
 
 export function GradientShowcase({
   gradients,
@@ -42,7 +62,9 @@ export function GradientShowcase({
   isDark,
   isAr,
   readOnly,
-  onUseAsPanelImage,
+  design,
+  onAutoSave,
+  onUploadBg,
 }: GradientShowcaseProps) {
   const t = isAr ? AR : EN;
 
@@ -51,19 +73,28 @@ export function GradientShowcase({
   const engineRef = useRef<ShowcaseEngine | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [speed, setSpeed] = useState(60);
+  /* initial knob values come from the persisted design — the page only
+     mounts this component after the guild config has loaded */
+  const d0 = design ?? {};
+  const [speed, setSpeed] = useState(clampNum(d0.speed, 0, 200, 60));
   const [playing, setPlaying] = useState(true);
-  const [bgType, setBgType] = useState<BgType>("white");
-  const [bgColor, setBgColor] = useState("#FFFFFF");
-  const [bgColor2, setBgColor2] = useState("#1B1B1E");
-  const [bgImageUrl, setBgImageUrl] = useState("");
-  const [overlay, setOverlay] = useState(0);
-  const [tone, setTone] = useState<Tone>("dark");
-  const [blur, setBlur] = useState(0);
+  const [bgType, setBgType] = useState<BgType>(
+    ["white", "dark", "color", "gradient", "image"].includes(String(d0.bgType))
+      ? (d0.bgType as BgType)
+      : "white",
+  );
+  const [bgColor, setBgColor] = useState(isHex(d0.bgColor, "#FFFFFF"));
+  const [bgColor2, setBgColor2] = useState(isHex(d0.bgColor2, "#1B1B1E"));
+  const [bgImageUrl, setBgImageUrl] = useState(typeof d0.bgImageUrl === "string" ? d0.bgImageUrl : "");
+  const [overlay, setOverlay] = useState(clampNum(d0.overlay, 0, 100, 0));
+  const [tone, setTone] = useState<Tone>(d0.tone === "light" ? "light" : "dark");
+  const [blur, setBlur] = useState(clampNum(d0.blur, 0, 24, 0));
   // Contrast pills ("2.5:1") stay OFF unless explicitly requested — they
   // clutter the banner under every gradient name.
-  const [showFrames, setShowFrames] = useState(false);
-  const [makingGif, setMakingGif] = useState(false);
+  const [showFrames, setShowFrames] = useState(d0.showFrames === true);
+  // auto-save status: idle | saving | ok | fail — shown as a pill on the canvas
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "ok" | "fail">("idle");
+  const [uploadingBg, setUploadingBg] = useState(false);
   const [contrast, setContrast] = useState<Map<number, ContrastInfo>>(new Map());
   // Background image load feedback: idle | loading | ok | fail
   const [bgLoad, setBgLoad] = useState<"idle" | "loading" | "ok" | "fail">("idle");
@@ -75,10 +106,25 @@ export function GradientShowcase({
     JSON.stringify({ gradients, speed, bgType, bgColor, bgColor2, bgImageUrl, overlay, tone, blur, showFrames });
   const savedRef = useRef<string | null>(null);
   if (savedRef.current === null) savedRef.current = buildSnapshot();
-  const dirty = Boolean(onUseAsPanelImage) && !readOnly && buildSnapshot() !== savedRef.current;
   const markSaved = () => {
     savedRef.current = buildSnapshot();
   };
+
+  /* plain refs the auto-save pipeline relies on — they survive the unmount
+     flush (React detaches JSX refs + state is gone, these are not) */
+  const bgImgRef = useRef<HTMLImageElement | null>(null);
+  const saveTimer = useRef<number | null>(null);
+  const savingRef = useRef(false);
+  const pendingRef = useRef(false);
+  const readOnlyRef = useRef(readOnly);
+  readOnlyRef.current = readOnly;
+  const dirtyRef = useRef(false);
+  dirtyRef.current = buildSnapshot() !== savedRef.current;
+  const runAutoSaveRef = useRef<() => Promise<void>>();
+  const onAutoSaveRef = useRef(onAutoSave);
+  onAutoSaveRef.current = onAutoSave;
+  const onUploadBgRef = useRef(onUploadBg);
+  onUploadBgRef.current = onUploadBg;
 
   const stateRef = useRef<ShowcaseState>({
     gradients,
@@ -130,6 +176,7 @@ export function GradientShowcase({
      pixel-reading features degrade gracefully instead of showing nothing. */
   useEffect(() => {
     if (bgType !== "image" || !bgImageUrl) {
+      bgImgRef.current = null;
       engineRef.current?.setBgImage(null);
       setBgLoad("idle");
       setBgLoadedOk(false);
@@ -143,6 +190,7 @@ export function GradientShowcase({
       if (useCors) img.crossOrigin = "anonymous";
       img.onload = () => {
         if (cancelled) return;
+        bgImgRef.current = img;
         engineRef.current?.setBgImage(img);
         setBgLoad("ok");
         setBgLoadedOk(true);
@@ -160,14 +208,25 @@ export function GradientShowcase({
     };
   }, [bgType, bgImageUrl]);
 
-  const pickFile = (file: File | undefined | null) => {
+  /* picked background files are UPLOADED to the server (via onUploadBg) so
+     the design survives a refresh; only if the upload fails do we fall back
+     to a session-only data-URL (never persisted) so the visit still works */
+  const pickFile = async (file: File | undefined | null) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setBgImageUrl(String(reader.result || ""));
-      setBgType("image");
-    };
-    reader.readAsDataURL(file);
+    setBgType("image");
+    setUploadingBg(true);
+    try {
+      const url = await onUploadBgRef.current?.(file);
+      if (!url) throw new Error("upload failed");
+      setBgImageUrl(url);
+    } catch {
+      const reader = new FileReader();
+      reader.onload = () => setBgImageUrl(String(reader.result || ""));
+      reader.readAsDataURL(file);
+      toast({ variant: "destructive", title: t.bgUploadFailTitle, description: t.bgUploadFailDesc });
+    } finally {
+      setUploadingBg(false);
+    }
   };
 
   /* contrast summary */
@@ -185,84 +244,139 @@ export function GradientShowcase({
     if (bgType === "white" || bgType === "dark") setBgType("color");
   };
 
-  /* save handlers — the ONLY ways the panel image is regenerated now.
-     The download/export buttons are gone: nothing is written to disk and
-     nothing is attached unless the owner presses "save changes". */
-  const savePng = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    try {
-      const ok = await onUseAsPanelImage?.(canvas.toDataURL("image/png"), "color-showcase.png");
-      if (ok !== false) markSaved();
-    } catch {
-      toast({
-        variant: "destructive",
-        title: isAr ? "تعذر توليد الصورة — الخلفية من رابط خارجي" : "Couldn't generate the image — external background",
-        description: isAr
-          ? "ارفع الخلفية من جهازك (زر رفع صورة) ثم أعد المحاولة — الروابط الخارجية بدون CORS لا يمكن تصديرها."
-          : "Upload the background from your device and retry — external URLs without CORS can't be exported.",
-      });
+  /* ── AUTO-SAVE — no save buttons anywhere: every tweak schedules a save
+     ~1.3s after the last change. The save re-exports the banner (animated
+     GIF, PNG fallback), uploads it and persists the design via onAutoSave,
+     then a toast + the status pill on the canvas confirm it. */
+  const exportGifBlob = async (): Promise<Blob> => {
+    const { GIFEncoder, quantize, applyPalette } = await import("gifenc");
+    const st: ShowcaseState = { ...stateRef.current, showFrames: false };
+    // Render at a fixed width (banner-friendly, keeps the GIF small).
+    const w = Math.min(SHOWCASE_MAX_WIDTH, 820);
+    const scratch = document.createElement("canvas");
+    scratch.width = w;
+    scratch.height = 10;
+    const sctx = scratch.getContext("2d", { willReadFrequently: true });
+    if (!sctx) throw new Error("no 2d context");
+    const base = computeLayout(sctx, st.gradients, w);
+    // Common loop period: the median text width, clamped — every line then
+    // sweeps one full color cycle per loop with identical speed.
+    const widths = [...base.items].map((it) => it.width).sort((a, b) => a - b);
+    const period = Math.max(120, widths[Math.floor(widths.length / 2)] || 240);
+    const layout = withCommonLoopPeriod(base, period);
+    scratch.height = layout.height;
+    const frames = 32;
+    const delay = 55; // ms per frame ≈ 18fps
+    const gif = GIFEncoder();
+    for (let f = 0; f < frames; f++) {
+      const phase = (period * f) / frames;
+      renderFrame(sctx, st, layout, bgImgRef.current, phase, new Map());
+      // Throws SecurityError on a CORS-tainted canvas (external background).
+      const data = sctx.getImageData(0, 0, w, layout.height).data;
+      const palette = quantize(data, 256);
+      const index = applyPalette(data, palette);
+      gif.writeFrame(index, w, layout.height, { palette, delay });
     }
+    gif.finish();
+    return new Blob([gif.bytes()], { type: "image/gif" });
   };
 
-  /** Render one full seamless loop off-screen, encode it as an animated GIF
-   *  (pure client-side, gifenc) and attach it as the panel banner. One loop
-   *  = the common gradient period, so the first and last frames match. */
-  const saveGif = async () => {
-    if (makingGif) return;
-    const engine = engineRef.current;
-    if (!engine) return;
-    setMakingGif(true);
-    await new Promise((r) => setTimeout(r, 30));
+  const runAutoSave = async () => {
+    const cb = onAutoSaveRef.current;
+    if (!cb || readOnlyRef.current) return;
+    if (savingRef.current) {
+      pendingRef.current = true; // rerun with the latest state after this one
+      return;
+    }
+    savingRef.current = true;
+    setSaveState("saving");
+    const st = stateRef.current;
+    const designNow: ShowcaseDesign = {
+      speed: st.speed,
+      bgType: st.bg.type,
+      bgColor: st.bg.color,
+      bgColor2: st.bg.color2,
+      // data: URLs are session-only — the shared config never stores them
+      bgImageUrl: /^data:/i.test(st.bg.imageUrl) ? "" : st.bg.imageUrl,
+      overlay: st.overlay,
+      tone: st.overlayTone,
+      blur: st.blur,
+      showFrames: st.showFrames,
+    };
+    let image: { data: string | Blob; filename: string } | null = null;
+    let tainted = false;
     try {
-      const { GIFEncoder, quantize, applyPalette } = await import("gifenc");
-      const st: ShowcaseState = { ...stateRef.current, showFrames: false };
-      // Render at a fixed width (banner-friendly, keeps the GIF small).
-      const w = Math.min(SHOWCASE_MAX_WIDTH, 820);
-      const scratch = document.createElement("canvas");
-      scratch.width = w;
-      scratch.height = 10;
-      const sctx = scratch.getContext("2d", { willReadFrequently: true });
-      if (!sctx) return;
-      const base = computeLayout(sctx, st.gradients, w);
-      // Common loop period: the median text width, clamped — every line then
-      // sweeps one full color cycle per loop with identical speed.
-      const widths = [...base.items].map((it) => it.width).sort((a, b) => a - b);
-      const period = Math.max(120, widths[Math.floor(widths.length / 2)] || 240);
-      const layout = withCommonLoopPeriod(base, period);
-      scratch.height = layout.height;
-      const frames = 32;
-      const delay = 55; // ms per frame ≈ 18fps
-      const gif = GIFEncoder();
-      for (let f = 0; f < frames; f++) {
-        const phase = (period * f) / frames;
-        renderFrame(sctx, st, layout, engine.bgImage, phase, new Map());
-        let data: Uint8ClampedArray;
+      image = { data: await exportGifBlob(), filename: "color-showcase.gif" };
+    } catch {
+      tainted = true;
+      // PNG fallback from the live canvas — same taint rules, but cheap
+      const canvas = canvasRef.current;
+      if (canvas) {
         try {
-          data = sctx.getImageData(0, 0, w, layout.height).data;
+          image = { data: canvas.toDataURL("image/png"), filename: "color-showcase.png" };
+          tainted = false;
         } catch {
-          toast({
-            variant: "destructive",
-            title: isAr ? "تعذر تصدير GIF — الخلفية من رابط خارجي" : "GIF export failed — external background",
-            description: isAr
-              ? "ارفع الخلفية من جهازك (زر رفع صورة) ثم أعد المحاولة."
-              : "Upload the background from your device and retry.",
-          });
-          return;
+          image = null;
         }
-        const palette = quantize(data, 256);
-        const index = applyPalette(data, palette);
-        gif.writeFrame(index, w, layout.height, { palette, delay });
       }
-      gif.finish();
-      const bytes = gif.bytes();
-      const blob = new Blob([bytes], { type: "image/gif" });
-      const ok = await onUseAsPanelImage?.(blob, "color-showcase.gif");
-      if (ok !== false) markSaved();
-    } finally {
-      setMakingGif(false);
+    }
+    let ok = false;
+    try {
+      ok = (await cb(designNow, image)) === true;
+    } catch {
+      ok = false;
+    }
+    savingRef.current = false;
+    if (ok) {
+      markSaved();
+      setSaveState("ok");
+      toast({ title: t.autoSavedToast, description: t.autoSavedToastDesc });
+      if (pendingRef.current) {
+        pendingRef.current = false;
+        void runAutoSave();
+      }
+    } else {
+      pendingRef.current = false;
+      setSaveState("fail");
+      toast(
+        tainted
+          ? { variant: "destructive", title: t.exportFailTitle, description: t.exportFailDesc }
+          : { variant: "destructive", title: t.saveFailTitle, description: t.saveFailDesc },
+      );
     }
   };
+  runAutoSaveRef.current = runAutoSave;
+
+  /* any visual knob change → (re)schedule the auto-save; the mount run and
+     no-op changes are filtered by the saved-snapshot comparison */
+  useEffect(() => {
+    if (!onAutoSaveRef.current || readOnlyRef.current) return;
+    if (buildSnapshot() === savedRef.current) return;
+    if (saveTimer.current) window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(() => void runAutoSaveRef.current?.(), 1300);
+    return () => {
+      if (saveTimer.current) window.clearTimeout(saveTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gradients, speed, bgType, bgColor, bgColor2, bgImageUrl, overlay, tone, blur, showFrames]);
+
+  /* "saved ✓" pill fades back out */
+  useEffect(() => {
+    if (saveState !== "ok") return;
+    const id = window.setTimeout(() => setSaveState("idle"), 2600);
+    return () => window.clearTimeout(id);
+  }, [saveState]);
+
+  /* unmount flush (tab switch / leave): run a pending save fire-and-forget —
+     safe after React detached the JSX refs because the exporter works from
+     plain refs (stateRef/bgImgRef) and its own offscreen canvas */
+  useEffect(() => {
+    return () => {
+      if (saveTimer.current) window.clearTimeout(saveTimer.current);
+      if (dirtyRef.current) void runAutoSaveRef.current?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const btnStyle: React.CSSProperties = {
     background: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)",
@@ -289,51 +403,41 @@ export function GradientShowcase({
 
   return (
     <div className="space-y-4" ref={wrapRef}>
-      {/* canvas — capped poster width, centered */}
+      {/* canvas — capped poster width, centered, with the auto-save pill */}
       <div className="w-full flex justify-center">
         <div
-          className="rounded-2xl overflow-hidden w-full"
+          className="relative rounded-2xl overflow-hidden w-full"
           style={{ maxWidth: SHOWCASE_MAX_WIDTH, border: `1px solid ${colors.border}`, background: isDark ? "#141416" : "#FFFFFF" }}
         >
           <canvas ref={canvasRef} className="block w-full max-w-full" />
+          {saveState !== "idle" && (
+            <div className="absolute top-3 end-3 z-10 pointer-events-none">
+              <div
+                className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-[11px] font-bold shadow-lg"
+                style={{
+                  background: isDark ? "rgba(20,20,22,0.85)" : "rgba(255,255,255,0.92)",
+                  border:
+                    saveState === "ok"
+                      ? "1px solid rgba(35,165,90,0.6)"
+                      : saveState === "fail"
+                        ? "1px solid rgba(242,63,67,0.6)"
+                        : "1px solid rgba(88,101,242,0.6)",
+                  color: saveState === "ok" ? "#23A55A" : saveState === "fail" ? "#F23F43" : "#5865F2",
+                }}
+              >
+                {saveState === "saving" ? (
+                  <Loader2 size={12} className="animate-spin" />
+                ) : saveState === "ok" ? (
+                  <Check size={12} />
+                ) : (
+                  <AlertTriangle size={12} />
+                )}
+                {saveState === "saving" ? t.autoSaving : saveState === "ok" ? t.autoSaved : t.autoSaveFail}
+              </div>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* unsaved-changes save bar — only appears after a real tweak, so the
-          panel image can never be overwritten by accident; the old download
-          buttons (PNG/GIF/WebM) are gone */}
-      {dirty && !readOnly && (
-        <div
-          className="rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5"
-          style={{ background: "rgba(88,101,242,0.10)", border: "1px solid rgba(88,101,242,0.45)" }}
-        >
-          <span className="text-xs font-bold flex items-center gap-1.5" style={{ color: colors.text }}>
-            <Sparkles size={13} style={{ color: "#5865F2" }} />
-            {t.unsaved}
-          </span>
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              type="button"
-              disabled={makingGif}
-              onClick={saveGif}
-              title={t.gifHint}
-              className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-50"
-              style={btnStyle}
-            >
-              {makingGif ? <Loader2 size={13} className="animate-spin" /> : <Film size={13} />} {t.saveGif}
-            </button>
-            <button
-              type="button"
-              disabled={makingGif}
-              onClick={savePng}
-              className="h-9 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110 disabled:opacity-50"
-              style={{ background: "#5865F2" }}
-            >
-              <Sparkles size={13} /> {t.saveChanges}
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* motion */}
       <div className="rounded-xl p-3.5" style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.025)", border: `1px solid ${colors.border}` }}>
@@ -394,8 +498,8 @@ export function GradientShowcase({
           )}
           {bgType === "image" && (
             <>
-              <button type="button" disabled={readOnly} onClick={() => fileRef.current?.click()} className="h-8 px-3 rounded-lg text-[11px] font-bold flex items-center gap-1.5" style={btnStyle}>
-                <ImagePlus size={13} /> {t.upload}
+              <button type="button" disabled={readOnly || uploadingBg} onClick={() => fileRef.current?.click()} className="h-8 px-3 rounded-lg text-[11px] font-bold flex items-center gap-1.5 disabled:opacity-50" style={btnStyle}>
+                {uploadingBg ? <Loader2 size={13} className="animate-spin" /> : <ImagePlus size={13} />} {t.upload}
               </button>
               <div className="flex items-center gap-1.5 h-8 px-2 rounded-lg min-w-0 flex-1 sm:flex-none" style={btnStyle}>
                 <Link2 size={12} className="shrink-0" />
@@ -543,10 +647,17 @@ const AR = {
   pause: "إيقاف",
   play: "تشغيل",
   stopHint: "متوقف",
-  unsaved: "عدّلت شكل البنر — احفظ التغييرات لتتحدّث صورة اللوحة",
-  saveChanges: "حفظ التغييرات",
-  saveGif: "حفظ GIF متحرك",
-  gifHint: "GIF متحرك بحلقة لا نهائية — دورة كاملة من التدرج",
+  autoSaving: "جارٍ حفظ التغييرات…",
+  autoSaved: "تم الحفظ",
+  autoSaveFail: "تعذر الحفظ",
+  autoSavedToast: "تم حفظ التغييرات تلقائياً",
+  autoSavedToastDesc: "تحديث صورة البانل بالتصميم الجديد",
+  saveFailTitle: "تعذر حفظ التغييرات",
+  saveFailDesc: "تحقق من الاتصال ثم عدّل أي خيار مرة أخرى لإعادة المحاولة",
+  exportFailTitle: "تعذر توليد الصورة — الخلفية من رابط خارجي",
+  exportFailDesc: "ارفع الخلفية من جهازك (زر رفع صورة) — الروابط الخارجية بدون CORS لا يمكن تصديرها.",
+  bgUploadFailTitle: "تعذر رفع الخلفية إلى السيرفر",
+  bgUploadFailDesc: "ستُعرض مؤقتاً في هذه الجلسة فقط ولن تظهر بعد تحديث الصفحة",
   bgLoading: "جارٍ تحميل الخلفية…",
   bgLoaded: "تم تحميل الخلفية",
   bgFailed: "تعذر تحميل الصورة — ارفعها من جهازك",
@@ -577,10 +688,17 @@ const EN = {
   pause: "Pause",
   play: "Play",
   stopHint: "stopped",
-  unsaved: "Banner modified — save your changes to refresh the panel image",
-  saveChanges: "Save changes",
-  saveGif: "Save animated GIF",
-  gifHint: "Animated GIF with a seamless infinite loop — one full gradient cycle",
+  autoSaving: "Saving…",
+  autoSaved: "Saved",
+  autoSaveFail: "Save failed",
+  autoSavedToast: "Changes saved automatically",
+  autoSavedToastDesc: "The panel banner was updated with your new design",
+  saveFailTitle: "Couldn't save your changes",
+  saveFailDesc: "Check the connection, then tweak any option again to retry",
+  exportFailTitle: "Couldn't generate the image — external background",
+  exportFailDesc: "Upload the background from your device — external URLs without CORS can't be exported.",
+  bgUploadFailTitle: "Couldn't upload the background",
+  bgUploadFailDesc: "It will be shown for this session only and won't survive a page refresh",
   bgLoading: "Loading background…",
   bgLoaded: "Background loaded",
   bgFailed: "Couldn't load the image — upload it from your device",
