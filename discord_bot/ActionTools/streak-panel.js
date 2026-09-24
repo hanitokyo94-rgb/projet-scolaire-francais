@@ -26,43 +26,41 @@ const {
     MessageFlags, PermissionFlagsBits,
 } = require('discord.js');
 const { getRepos } = require('../services/db');
-const { mergeStreakSettings } = require('../../shared/config/streak-defaults');
+const { mergeStreakSettings, STREAK_CONTROLS, splitStreakControls } = require('../../shared/config/streak-defaults');
 const { buildComponentsV2Payload } = require('./components-v2-renderer');
 const streak = require('./streak');
 
 const ACCENT = 0x5865F2;
 const PREFIX = 'stk';
+const BUTTON_STYLES = {
+    primary: ButtonStyle.Primary,
+    secondary: ButtonStyle.Secondary,
+    success: ButtonStyle.Success,
+    danger: ButtonStyle.Danger,
+};
+const DEFAULT_SELECT_PLACEHOLDER = 'اختر إجراء…';
 
 /* ── control catalogue ─────────────────────────────────────────────────────── */
 
-const CONTROLS = {
-    view:        { emoji: '🔥', label: 'سلسلتي',   style: ButtonStyle.Primary,   desc: 'عرض بطاقة سلسلتك' },
-    leaderboard: { emoji: '🏆', label: 'الصدارة',  style: ButtonStyle.Success,   desc: 'أعلى أعضاء السيرفر' },
-    shop:        { emoji: '🛒', label: 'المتجر',   style: ButtonStyle.Secondary, desc: 'سلع النقاط والمكافآت' },
-    freeze:      { emoji: '🧊', label: 'تجميد',    style: ButtonStyle.Secondary, desc: 'اشترِ تجميداً لحماية سلسلتك' },
-    recovery:    { emoji: '⚡', label: 'استعادة',  style: ButtonStyle.Secondary, desc: 'استرجع سلسلة مفقودة حديثاً' },
-    vault:       { emoji: '🏦', label: 'الخزنة',   style: ButtonStyle.Secondary, desc: 'رصيد نقاطك المحفوظة' },
-    squads:      { emoji: '⚔️', label: 'الفرق',    style: ButtonStyle.Secondary, desc: 'فرق المنافسة الجماعية' },
-};
-
-/** The "سلسلتي" control wears the guild's chosen streak icon. */
-function controlEmoji(key, settings) {
-    if (key === 'view') return streak.brandEmoji(settings);
-    return CONTROLS[key]?.emoji || '✨';
+/**
+ * Effective control appearance = built-in STREAK_CONTROLS catalogue merged
+ * with the dashboard's per-control overrides (panel.custom) edited inline
+ * in the panel editor. The "view" control wears the guild's streak icon
+ * unless an explicit emoji override was set.
+ */
+function controlMeta(key, panel, settings) {
+    const base = STREAK_CONTROLS[key] || {};
+    const over = panel?.custom?.[key] || {};
+    return {
+        label: (String(over.label || '').trim() || base.label || key).slice(0, 80),
+        emoji: over.emoji || (key === 'view' ? streak.brandEmoji(settings) : base.emoji || '✨'),
+        desc: (String(over.desc || '').trim() || base.desc || '').slice(0, 100),
+        style: BUTTON_STYLES[over.style] || BUTTON_STYLES[base.style] || ButtonStyle.Secondary,
+    };
 }
 
-/** Which controls land in the button row / select menu for a given layout. */
-function splitControls(panel) {
-    const enabled = Object.keys(CONTROLS).filter((k) => panel?.controls?.[k] !== false);
-    const style = panel?.style || 'mixed';
-    if (style === 'buttons') return { buttons: enabled, selects: [] };
-    if (style === 'select') return { buttons: [], selects: enabled };
-    const primary = ['view', 'leaderboard', 'shop'];
-    const buttons = enabled.filter((k) => primary.includes(k));
-    const selects = enabled.filter((k) => !primary.includes(k));
-    if (!buttons.length) return { buttons: [], selects: enabled };
-    if (!selects.length) return { buttons: enabled, selects: [] };
-    return { buttons, selects };
+function selectPlaceholder(panel) {
+    return String(panel?.selectPlaceholder || '').trim() || DEFAULT_SELECT_PLACEHOLDER;
 }
 
 /* ── builders ──────────────────────────────────────────────────────────────── */
@@ -124,24 +122,24 @@ function chunkButtons(buttons) {
 
 /** Control rows (buttons + select) as plain JSON for appending to a custom tree. */
 function buildControlRowsJson(panel, settings) {
-    const { buttons: btnKeys, selects: selKeys } = splitControls(panel);
+    const { buttons: btnKeys, selects: selKeys } = splitStreakControls(panel);
     const rows = [];
     if (btnKeys.length) {
         for (const row of chunkButtons(btnKeys.map((k) => {
-            const c = CONTROLS[k];
-            return new ButtonBuilder().setCustomId(`${PREFIX}_${k}`).setLabel(c.label).setEmoji(controlEmoji(k, settings)).setStyle(c.style);
+            const c = controlMeta(k, panel, settings);
+            return new ButtonBuilder().setCustomId(`${PREFIX}_${k}`).setLabel(c.label).setEmoji(c.emoji).setStyle(c.style);
         }))) {
             rows.push(row.toJSON());
         }
     }
     if (selKeys.length) {
         const options = selKeys.map((k) => {
-            const c = CONTROLS[k];
-            return new StringSelectMenuOptionBuilder().setValue(k).setLabel(c.label).setDescription(c.desc).setEmoji(controlEmoji(k, settings));
+            const c = controlMeta(k, panel, settings);
+            return new StringSelectMenuOptionBuilder().setValue(k).setLabel(c.label).setDescription(c.desc).setEmoji(c.emoji);
         });
         const menu = new StringSelectMenuBuilder()
             .setCustomId(`${PREFIX}_more`)
-            .setPlaceholder('اختر إجراء…')
+            .setPlaceholder(selectPlaceholder(panel))
             .addOptions(options);
         rows.push(new ActionRowBuilder().addComponents(menu).toJSON());
     }
@@ -184,13 +182,13 @@ function buildPanel(guild, settings, data) {
     container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(buildStatsLine(data, settings)));
 
-    const { buttons: btnKeys, selects: selKeys } = splitControls(panel);
+    const { buttons: btnKeys, selects: selKeys } = splitStreakControls(panel);
 
     if (btnKeys.length) {
         container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
         const buttons = btnKeys.map((k) => {
-            const c = CONTROLS[k];
-            return new ButtonBuilder().setCustomId(`${PREFIX}_${k}`).setLabel(c.label).setEmoji(controlEmoji(k, settings)).setStyle(c.style);
+            const c = controlMeta(k, panel, settings);
+            return new ButtonBuilder().setCustomId(`${PREFIX}_${k}`).setLabel(c.label).setEmoji(c.emoji).setStyle(c.style);
         });
         for (const row of chunkButtons(buttons)) container.addActionRowComponents(row);
     }
@@ -198,12 +196,12 @@ function buildPanel(guild, settings, data) {
     if (selKeys.length) {
         container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
         const options = selKeys.map((k) => {
-            const c = CONTROLS[k];
-            return new StringSelectMenuOptionBuilder().setValue(k).setLabel(c.label).setDescription(c.desc).setEmoji(controlEmoji(k, settings));
+            const c = controlMeta(k, panel, settings);
+            return new StringSelectMenuOptionBuilder().setValue(k).setLabel(c.label).setDescription(c.desc).setEmoji(c.emoji);
         });
         const menu = new StringSelectMenuBuilder()
             .setCustomId(`${PREFIX}_more`)
-            .setPlaceholder('اختر إجراء…')
+            .setPlaceholder(selectPlaceholder(panel))
             .addOptions(options);
         container.addActionRowComponents(new ActionRowBuilder().addComponents(menu));
     }

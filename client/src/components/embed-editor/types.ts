@@ -61,6 +61,10 @@ export interface EmbedEditorConfig {
     showAuthor?: boolean;
     showThumbnail?: boolean;
     showImage?: boolean;
+    /** When children (an appended preview, e.g. the welcome card) are present,
+     *  hide the manual Media Gallery upload — the bot owns the image role in
+     *  that flow. Used by the Welcome message editor only. */
+    hideImageWhenChildren?: boolean;
     showFooter?: boolean;
     showFields?: boolean;
     showTimestampToggle?: boolean;

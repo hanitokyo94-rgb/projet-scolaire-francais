@@ -73,6 +73,7 @@ import { Switch } from "@/components/ui/switch";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { EmbedEditor, type EmbedData } from "@/components/embed-editor/EmbedEditor";
+import { PanelControlsEditor } from "./components/PanelControlsEditor";
 import { FieldShell, Segmented, NumberField, ToggleRow } from "../SuggestionsSettings/settings-ui";
 import {
   defaultStreakSettings,
@@ -2272,6 +2273,11 @@ export default function StreakPage() {
               <p className="text-[11px] font-mono leading-relaxed" dir="ltr" style={{ color: colors.sub, textAlign: "left" }}>
                 {t.panel.designHint}
               </p>
+              <p className="text-[11px] leading-relaxed" style={{ color: colors.sub }}>
+                {isAr
+                  ? "⬇️ أزرار اللوحة والقائمة تظهر داخل المعاينة — اضغط أي زر أو الخيارات لتعديل النص والإيموجي واللون والتفعيل من داخل المحرر مباشرة"
+                  : "⬇️ The panel buttons and menu render inside the preview — click any button or the options to edit label, emoji, color and visibility right inside the editor"}
+              </p>
               <EmbedEditor
                 value={{
                   mode: "v2",
@@ -2303,7 +2309,29 @@ export default function StreakPage() {
                   showFields: false,
                   showTimestampToggle: true,
                 }}
-              />
+              >
+                <PanelControlsEditor
+                  value={{
+                    style: config.panel.style,
+                    controls: config.panel.controls,
+                    custom: config.panel.custom,
+                    selectPlaceholder: config.panel.selectPlaceholder,
+                  }}
+                  onChange={(patch) =>
+                    set((c) => {
+                      const next: typeof c.panel = { ...c.panel };
+                      if (patch.controls) next.controls = { ...c.panel.controls, ...patch.controls };
+                      if (patch.custom !== undefined) next.custom = patch.custom;
+                      if (patch.selectPlaceholder !== undefined) next.selectPlaceholder = patch.selectPlaceholder;
+                      return { ...c, panel: next };
+                    })
+                  }
+                  brandEmoji={config.branding?.emoji || "🔥"}
+                  guildId={guildId || ""}
+                  isAr={isAr}
+                  readOnly={readOnly}
+                />
+              </EmbedEditor>
             </div>
           </CollapsibleCard>
         </div>

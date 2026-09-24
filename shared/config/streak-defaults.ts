@@ -32,6 +32,32 @@ export interface StreakFeedback {
   reactFire: boolean;
 }
 
+export type StreakControlKey =
+  | "view"
+  | "leaderboard"
+  | "shop"
+  | "freeze"
+  | "recovery"
+  | "vault"
+  | "squads";
+
+/** Visual style of a control button (Discord ButtonStyle names). */
+export type StreakControlStyle = "primary" | "secondary" | "success" | "danger";
+
+/** Per-control appearance overrides editable from the dashboard's panel
+ *  editor. Every field is optional — absent fields fall back to the
+ *  built-in STREAK_CONTROLS catalogue value. */
+export interface StreakControlMeta {
+  /** Button label / select option label (max 80 chars). */
+  label?: string;
+  /** Unicode emoji or a Discord custom emoji tag (<:name:id> / <a:name:id>). */
+  emoji?: string;
+  /** Select-menu option description (max 100 chars). */
+  desc?: string;
+  /** Button color style. */
+  style?: StreakControlStyle;
+}
+
 export interface StreakPanel {
   /** Channel hosting the persistent Components V2 control panel. */
   channelId: string;
@@ -52,6 +78,47 @@ export interface StreakPanel {
     vault: boolean;
     squads: boolean;
   };
+  /** Per-control label/emoji/desc/style overrides edited inline in the
+   *  panel editor. Keys absent here use the built-in catalogue values. */
+  custom?: Partial<Record<StreakControlKey, StreakControlMeta>>;
+  /** Placeholder of the appended select menu (max 100 chars). */
+  selectPlaceholder?: string;
+}
+
+/** Built-in panel control catalogue — the single source of truth shared by
+ *  the bot renderer and the dashboard editor preview. */
+export const STREAK_CONTROLS: Record<
+  StreakControlKey,
+  { label: string; emoji: string; style: StreakControlStyle; desc: string }
+> = {
+  view: { emoji: "🔥", label: "سلسلتي", style: "primary", desc: "عرض بطاقة سلسلتك" },
+  leaderboard: { emoji: "🏆", label: "الصدارة", style: "success", desc: "أعلى أعضاء السيرفر" },
+  shop: { emoji: "🛒", label: "المتجر", style: "secondary", desc: "سلع النقاط والمكافآت" },
+  freeze: { emoji: "🧊", label: "تجميد", style: "secondary", desc: "اشترِ تجميداً لحماية سلسلتك" },
+  recovery: { emoji: "⚡", label: "استعادة", style: "secondary", desc: "استرجع سلسلة مفقودة حديثاً" },
+  vault: { emoji: "🏦", label: "الخزنة", style: "secondary", desc: "رصيد نقاطك المحفوظة" },
+  squads: { emoji: "⚔️", label: "الفرق", style: "secondary", desc: "فرق المنافسة الجماعية" },
+};
+
+export const STREAK_CONTROL_KEYS = Object.keys(STREAK_CONTROLS) as StreakControlKey[];
+
+/** Which controls land in the button row(s) vs the select menu for a given
+ *  layout — mirrors the bot renderer exactly so the dashboard preview always
+ *  matches what Discord shows. */
+export function splitStreakControls(panel?: {
+  style?: string;
+  controls?: Partial<Record<StreakControlKey, boolean>>;
+}): { buttons: StreakControlKey[]; selects: StreakControlKey[] } {
+  const enabled = STREAK_CONTROL_KEYS.filter((k) => panel?.controls?.[k] !== false);
+  const style = panel?.style || "mixed";
+  if (style === "buttons") return { buttons: enabled, selects: [] };
+  if (style === "select") return { buttons: [], selects: enabled };
+  const primary: StreakControlKey[] = ["view", "leaderboard", "shop"];
+  const buttons = enabled.filter((k) => primary.includes(k));
+  const selects = enabled.filter((k) => !primary.includes(k));
+  if (!buttons.length) return { buttons: [], selects: enabled };
+  if (!selects.length) return { buttons: enabled, selects: [] };
+  return { buttons, selects };
 }
 
 export interface StreakAntiFarm {
@@ -212,6 +279,8 @@ export const defaultStreakSettings: StreakSettings = {
       vault: false,
       squads: false,
     },
+    custom: {},
+    selectPlaceholder: "",
   },
   antiFarm: {
     maxCountedPerDay: 20,
@@ -308,6 +377,32 @@ export function mergeStreakSettings(stored: any): StreakSettings {
     merged.panel = { ...defaultStreakSettings.panel, ...merged.panel, style: "mixed" };
   }
   merged.panel.controls = { ...defaultStreakSettings.panel.controls, ...(merged.panel?.controls || {}) };
+  // Per-control overrides: only known keys, sane lengths, valid emoji/style.
+  const emojiOk = (raw: string) =>
+    /^<a?:\w{1,32}:\d{5,25}>$/.test(raw) ||
+    ([...raw].length >= 1 && raw.length <= 16 && !/[a-zA-Z0-9]/.test(raw));
+  const styleOk = (raw: string) => ["primary", "secondary", "success", "danger"].includes(raw);
+  const rawCustom = merged.panel?.custom;
+  const cleanCustom: StreakSettings["panel"]["custom"] = {};
+  if (rawCustom && typeof rawCustom === "object") {
+    for (const key of STREAK_CONTROL_KEYS) {
+      const entry = (rawCustom as Record<string, any>)[key];
+      if (!entry || typeof entry !== "object") continue;
+      const meta: NonNullable<StreakSettings["panel"]["custom"]>[StreakControlKey] = {};
+      const label = String(entry.label ?? "").trim();
+      if (label) meta.label = label.slice(0, 80);
+      const emoji = String(entry.emoji ?? "").trim();
+      if (emoji && emojiOk(emoji)) meta.emoji = emoji;
+      const desc = String(entry.desc ?? "").trim();
+      if (desc) meta.desc = desc.slice(0, 100);
+      const style = String(entry.style ?? "");
+      if (style && styleOk(style)) meta.style = style as StreakControlStyle;
+      if (Object.keys(meta).length) cleanCustom[key] = meta;
+    }
+  }
+  merged.panel.custom = cleanCustom;
+  const rawPlaceholder = String(merged.panel?.selectPlaceholder ?? "").trim();
+  merged.panel.selectPlaceholder = rawPlaceholder ? rawPlaceholder.slice(0, 100) : "";
   // Custom panel design: validated Components V2 tree, or dropped entirely so
   // the bot falls back to its built-in default design.
   const design = normalizeComponentsV2Message(merged.panel?.design);

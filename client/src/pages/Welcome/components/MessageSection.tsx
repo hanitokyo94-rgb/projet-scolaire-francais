@@ -184,6 +184,7 @@ export function MessageSection<T extends Msg>({
               showAuthor: false,
               showThumbnail,
               showImage: true,
+              hideImageWhenChildren: true,
               showFooter,
               showFields: false,
               showTimestampToggle: false,
