@@ -1068,6 +1068,28 @@ function GradientPaletteEditor({
     color: colors.text,
   };
 
+  /* horizontal swipe row — one line of cards, drag with the mouse
+     (touch devices use native swipe scrolling). Delta-based scrollLeft
+     adjustment works identically in RTL and LTR. */
+  const rowRef = useRef<HTMLDivElement>(null);
+  const drag = useRef({ down: false, startX: 0, startScroll: 0 });
+  const onRowPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return; // touch → native swipe
+    if ((e.target as HTMLElement).closest("input,button,label")) return; // keep controls interactive
+    const el = rowRef.current;
+    if (!el) return;
+    drag.current = { down: true, startX: e.clientX, startScroll: el.scrollLeft };
+    e.preventDefault();
+  };
+  const onRowPointerMove = (e: React.PointerEvent) => {
+    const el = rowRef.current;
+    if (!el || !drag.current.down) return;
+    el.scrollLeft = drag.current.startScroll - (e.clientX - drag.current.startX);
+  };
+  const endRowDrag = () => {
+    drag.current.down = false;
+  };
+
   return (
     <SectionCard
       title={
@@ -1096,15 +1118,23 @@ function GradientPaletteEditor({
           {gradients.length === 0 && (
             <p className="text-xs text-center py-4" style={{ color: colors.sub }}>{t.gradients.empty}</p>
           )}
-          <div className="space-y-2.5">
+          <div
+            ref={rowRef}
+            onPointerDown={onRowPointerDown}
+            onPointerMove={onRowPointerMove}
+            onPointerUp={endRowDrag}
+            onPointerLeave={endRowDrag}
+            onDragStart={(e) => e.preventDefault()}
+            className="flex items-stretch gap-2.5 overflow-x-auto pb-1.5 -mx-1 px-1 cursor-grab active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {gradients.map((g, i) => (
               <div
                 key={`${g.name}-${i}`}
-                className="rounded-xl p-3 flex flex-col gap-2.5 relative"
+                className="w-[212px] shrink-0 snap-start rounded-xl p-3 flex flex-col gap-2"
                 style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.025)", border: `1px solid ${colors.border}` }}
               >
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-extrabold w-6 shrink-0 tabular-nums" style={{ color: colors.sub }}>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-extrabold w-5 shrink-0 tabular-nums" style={{ color: colors.sub }}>
                     {i + 1}.
                   </span>
                   <input
@@ -1112,7 +1142,7 @@ function GradientPaletteEditor({
                     disabled={readOnly}
                     maxLength={60}
                     onChange={(e) => patchGradient(i, { name: e.target.value })}
-                    className="h-9 flex-1 min-w-0 rounded-lg px-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-50"
+                    className="h-8 flex-1 min-w-0 rounded-lg px-2 text-[11px] font-bold outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-50"
                     style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
                   />
                   {!readOnly && (
@@ -1120,19 +1150,18 @@ function GradientPaletteEditor({
                       type="button"
                       aria-label="remove gradient"
                       onClick={() => onChange(gradients.filter((_, j) => j !== i))}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-red-500/15 shrink-0"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-red-500/15 shrink-0"
                     >
-                      <Trash2 size={13} className="text-red-400" />
+                      <Trash2 size={12} className="text-red-400" />
                     </button>
                   )}
                 </div>
-                <div className="ps-8 flex flex-wrap items-center gap-1.5">
-                  {/* gradient preview bar — shows what the canvas draws */}
-                  <span
-                    className="h-8 rounded-lg flex-1 min-w-[80px]"
-                    style={{ background: `linear-gradient(90deg, ${g.colors.join(", ")})`, border: `1px solid ${colors.border}` }}
-                    aria-hidden
-                  />
+                <span
+                  className="h-7 rounded-lg w-full"
+                  style={{ background: `linear-gradient(90deg, ${g.colors.join(", ")})`, border: `1px solid ${colors.border}` }}
+                  aria-hidden
+                />
+                <div className="flex flex-wrap items-center gap-1.5">
                   {g.colors.map((hex, j) => (
                     <ColorChip
                       key={`${hex}-${j}`}
