@@ -93,7 +93,7 @@ export function LogsTab({
                 {" "}
                 <div
                   className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: color + "18" }}
+                  
                 >
                   {" "}
                   <span

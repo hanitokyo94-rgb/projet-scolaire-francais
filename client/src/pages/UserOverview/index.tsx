@@ -270,7 +270,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
                   <div className={`flex items-center gap-3 flex-1 ${isAr ? 'flex-row-reverse' : ''}`}>
                     <div
                       className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-sm"
-                      style={{ background: skeletonBg, border: `1px solid ${colors.border}` }}
+                      style={{ background: skeletonBg }}
                       aria-hidden
                     >
                       {isPositive ? "↑" : "↓"}

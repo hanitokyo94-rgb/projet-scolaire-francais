@@ -103,7 +103,7 @@ export function CapabilitiesTab({
             {" "}
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-              style={{ background: cap.color + "20", color: cap.color }}
+              style={{ color: cap.color }}
             >
               {" "}
               {cap.icon}{" "}

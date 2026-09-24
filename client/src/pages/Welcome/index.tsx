@@ -155,7 +155,7 @@ export default function WelcomePage() {
         >
           <div
             className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center"
-            style={{ background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)" }}
+            
           >
             <Sparkles className="w-6 h-6 text-zinc-400" />
           </div>

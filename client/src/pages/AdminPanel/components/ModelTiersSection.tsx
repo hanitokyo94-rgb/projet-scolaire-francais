@@ -205,7 +205,7 @@ export function ModelTiersSection({
                             className="flex items-center justify-between p-2 rounded-lg bg-black/30 border border-white/10 text-xs"
                           >
                             <div className="flex items-center gap-2">
-                              <span className="w-5 h-5 rounded-full bg-purple-500/20 text-purple-300 font-mono text-[10px] font-bold flex items-center justify-center">
+                              <span className="w-5 h-5 rounded-full text-purple-300 font-mono text-[10px] font-bold flex items-center justify-center">
                                 #{idx + 1}
                               </span>
                               <Cpu size={14} className="text-[var(--ap-muted)]" />

@@ -554,7 +554,7 @@ function SpentRow({
       <div className="flex items-start gap-3">
         <span
           className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-          style={{ background: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)", color: colors.text }}
+          style={{ color: colors.text }}
         >
           {icon}
         </span>

@@ -721,11 +721,8 @@ export function SuggestionsOverview() {
                       disabled={readOnly || busyId === detail.messageId}
                       onClick={() => changeStatus(detail, s)}
                       className="h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
-                      style={{
-                        background: active ? statusColor(s) : `${statusColor(s)}14`,
-                        color: active ? "#fff" : statusColor(s),
-                        border: `1px solid ${statusColor(s)}66`,
-                      }}
+                      style={{ background: active ? statusColor(s) : `${statusColor(s)}14`, 
+                        color: active ? "#fff" : statusColor(s) }}
                     >
                       {STATUS_EMOJI[s]} {isAr ? STATUS_AR[s] : STATUS_EN[s]}
                     </button>

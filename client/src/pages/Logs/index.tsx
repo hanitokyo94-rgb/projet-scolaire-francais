@@ -176,15 +176,7 @@ export default function LogsPage() {
             {hasDiff && (
               <span
                 className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold"
-                style={{
-                  color: isDark ? "#86efac" : "#047857",
-                  background: isDark
-                    ? "rgba(34,197,94,0.12)"
-                    : "rgba(22,163,74,0.10)",
-                  border: isDark
-                    ? "1px solid rgba(34,197,94,0.30)"
-                    : "1px solid rgba(22,163,74,0.25)",
-                }}
+                style={{ color: isDark ? "#86efac" : "#047857" }}
                 title={isAr ? "يوجد تغييرات" : "Has changes"}
               >
                 Δ

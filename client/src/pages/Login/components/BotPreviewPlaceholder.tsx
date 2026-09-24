@@ -786,10 +786,7 @@ export function BotPreviewPlaceholder({
       {" "}
       <div
         className="w-10 h-10 rounded-full flex items-center justify-center"
-        style={{
-          background: "rgba(232,56,13,0.1)",
-          border: "1px solid rgba(232,56,13,0.18)",
-        }}
+        
       >
         {" "}
         <svg

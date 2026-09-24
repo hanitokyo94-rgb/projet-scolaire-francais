@@ -83,12 +83,9 @@ export default function TrackedStreamerCard({
         {" "}
         <div
           className="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-[15px] font-bold select-none"
-          style={{
-            border: `1px solid ${borderColor}`,
-            color: brandColor,
-            background: `${brandColor}16`,
-            boxShadow: `0 2px 10px ${brandColor}22`,
-          }}
+          style={{ color: brandColor, 
+            background: `${brandColor}16`, 
+            boxShadow: `0 2px 10px ${brandColor}22` }}
         >
           {showAvatarImg ? (
             <img

@@ -250,11 +250,7 @@ export default function StreamerSearch({
                 ) : (
                   <div
                     className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-sm font-bold"
-                    style={{
-                      border: `1px solid ${borderColor}`,
-                      color: mutedColor,
-                      background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
-                    }}
+                    style={{ color: mutedColor }}
                   >
                     {(item.name || "?").trim().charAt(0).toUpperCase()}
                   </div>

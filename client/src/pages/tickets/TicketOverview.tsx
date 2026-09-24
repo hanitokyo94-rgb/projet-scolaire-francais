@@ -96,7 +96,7 @@ export default function TicketOverview({ stats }: TicketOverviewProps) {
           >
             <div
               className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: item.bg, color: item.color }}
+              style={{ color: item.color }}
             >
               {item.icon}
             </div>

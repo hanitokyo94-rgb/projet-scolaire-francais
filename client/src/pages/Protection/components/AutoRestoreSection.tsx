@@ -157,12 +157,9 @@ export function AutoRestoreSection({
               <span>القنوات</span>{" "}
               <div
                 className="w-5 h-5 rounded-md flex items-center justify-center transition-colors"
-                style={{
-                  background: settings.autoRestore?.restoreChannels
+                style={{ background: settings.autoRestore?.restoreChannels
                     ? BRAND_ORANGE
-                    : selBg,
-                  border: `1px solid ${colors.border}`,
-                }}
+                    : selBg }}
                 onClick={() =>
                   onUpdate(
                     "autoRestore.restoreChannels",
@@ -188,12 +185,9 @@ export function AutoRestoreSection({
               <span>الرتب</span>{" "}
               <div
                 className="w-5 h-5 rounded-md flex items-center justify-center transition-colors"
-                style={{
-                  background: settings.autoRestore?.restoreRoles
+                style={{ background: settings.autoRestore?.restoreRoles
                     ? BRAND_ORANGE
-                    : selBg,
-                  border: `1px solid ${colors.border}`,
-                }}
+                    : selBg }}
                 onClick={() =>
                   onUpdate(
                     "autoRestore.restoreRoles",

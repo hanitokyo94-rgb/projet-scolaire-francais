@@ -448,7 +448,7 @@ function NewsSection() {
                       : "bg-[var(--ap-active-bg)] border-[var(--ap-border)] hover:border-white/20"
                   }`}
                 >
-                  <div className="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
                     <Sparkles size={20} />
                   </div>
                   <div>
@@ -470,7 +470,7 @@ function NewsSection() {
                       : "bg-[var(--ap-active-bg)] border-[var(--ap-border)] hover:border-white/20"
                   }`}
                 >
-                  <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
                     <Bell size={20} />
                   </div>
                   <div>

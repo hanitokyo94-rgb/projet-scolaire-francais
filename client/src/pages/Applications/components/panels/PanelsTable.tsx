@@ -40,7 +40,7 @@ export function PanelsTable({
         <div className="flex items-center gap-2.5 min-w-0">
           <span
             className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-sm"
-            style={{ background: brandAlpha(0.12), color: BRAND }}
+            style={{ color: BRAND }}
           >
             {(() => {
               const emo = (p.buttons ?? []).find((b) => b.emoji)?.emoji;

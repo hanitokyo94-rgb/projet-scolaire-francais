@@ -205,7 +205,7 @@ function AgentStepsBlock({ steps }: { steps: string[] }) {
           {i < steps.length - 1 && (
             <span className="absolute start-[11px] top-6 h-[calc(100%-16px)] w-px" style={{ background: "var(--docs-border)" }} />
           )}
-          <span className="z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-[11px] font-bold text-sky-500">
+          <span className="z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-sky-500">
             {i + 1}
           </span>
           <span className="pt-0.5 text-[13.5px] leading-relaxed" style={{ color: "var(--docs-text)" }} dir="auto">
@@ -681,7 +681,7 @@ export default function DocsPage() {
             onClick={() => setPaletteOpen(true)}
             aria-label="Search"
             className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center"
-            style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
+            style={{ color: "var(--docs-sub)" }}
           >
             <GlassSearch className="w-4 h-4" />
           </button>
@@ -713,10 +713,7 @@ export default function DocsPage() {
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
             className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center"
-            style={{
-              border: "1px solid var(--docs-border)",
-              color: "var(--docs-text)",
-            }}
+            style={{ color: "var(--docs-text)" }}
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -761,7 +758,7 @@ export default function DocsPage() {
                   <button
                     onClick={() => setMobileMenuOpen(false)}
                     className="w-8 h-8 rounded-lg flex items-center justify-center"
-                    style={{ border: "1px solid var(--docs-border)", color: "var(--docs-text)" }}
+                    style={{ color: "var(--docs-text)" }}
                   >
                     <X className="w-4 h-4" />
                   </button>

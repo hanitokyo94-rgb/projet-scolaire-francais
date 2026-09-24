@@ -241,10 +241,7 @@ export function AssignModal({
                 ) : (
                   <div
                     className="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold"
-                    style={{
-                      background: "rgba(255,255,255,0.06)",
-                      color: "#f97316",
-                    }}
+                    style={{ color: "#f97316" }}
                   >
                     @
                   </div>

@@ -166,7 +166,7 @@ export function SelectionToolbar({ isAr, dark }: { isAr: boolean; dark: boolean 
               >
                 <span
                   className="w-4.5 h-4.5 w-[18px] h-[18px] rounded-md flex items-center justify-center text-[10px] font-black"
-                  style={{ background: `${meta.hue}26`, color: meta.hue, border: `1px solid ${meta.hue}55` }}
+                  style={{ background: `${meta.hue}26`,  color: meta.hue }}
                 >
                   {meta.badge}
                 </span>

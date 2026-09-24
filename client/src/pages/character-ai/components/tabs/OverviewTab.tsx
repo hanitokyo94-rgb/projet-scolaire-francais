@@ -72,7 +72,7 @@ export default function OverviewTab({
             {" "}
             <div
               className="w-7 h-7 rounded-lg flex items-center justify-center mb-2"
-              style={{ background: color + "18" }}
+              
             >
               {" "}
               <Icon className="w-3.5 h-3.5" style={{ color }} />{" "}

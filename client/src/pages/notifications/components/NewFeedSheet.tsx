@@ -322,10 +322,7 @@ export default function NewFeedSheet({
               >
                 <span
                   className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                  style={{
-                    background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)",
-                    color: accent,
-                  }}
+                  style={{ color: accent }}
                 >
                   {platformInfo.icon}
                 </span>
@@ -426,7 +423,7 @@ export default function NewFeedSheet({
                             ) : (
                               <span
                                 className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-sm font-bold"
-                                style={{ border: `1px solid ${divider}`, color: subColor, background: fieldBg }}
+                                style={{ color: subColor,  background: fieldBg }}
                               >
                                 {(item.name || "?").trim().charAt(0).toUpperCase()}
                               </span>

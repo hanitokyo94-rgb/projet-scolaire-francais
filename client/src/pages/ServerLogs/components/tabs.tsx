@@ -697,7 +697,7 @@ export function HealthTab({
             <div className="flex items-center gap-2">
               <div
                 className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: "rgba(16,185,129,0.12)", color: "#10b981" }}
+                style={{ color: "#10b981" }}
               >
                 <HeartPulse className="w-4 h-4" />
               </div>
@@ -737,7 +737,7 @@ export function HealthTab({
             <div className="flex items-center gap-2">
               <div
                 className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: "rgba(59,130,246,0.12)", color: "#3b82f6" }}
+                style={{ color: "#3b82f6" }}
               >
                 <FileDown className="w-4 h-4" />
               </div>
@@ -772,7 +772,7 @@ export function HealthTab({
             <div className="flex items-center gap-2">
               <div
                 className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: "rgba(168,85,247,0.12)", color: "#a855f7" }}
+                style={{ color: "#a855f7" }}
               >
                 <FileUp className="w-4 h-4" />
               </div>

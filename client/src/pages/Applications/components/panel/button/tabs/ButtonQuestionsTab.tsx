@@ -58,7 +58,7 @@ export function ButtonQuestionsTab({ button, patch, readOnly }: ButtonTabProps) 
               >
                 <div
                   className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold"
-                  style={{ background: brandAlpha(0.12), color: BRAND }}
+                  style={{ color: BRAND }}
                 >
                   {idx + 1}
                 </div>

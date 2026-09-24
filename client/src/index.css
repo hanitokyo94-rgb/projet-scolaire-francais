@@ -626,3 +626,37 @@ html[data-font-scale="large"] { font-size: 112.5%; }
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer::after { animation: none; }
 }
+
+/* ── Emoji picker: iOS-flavoured interactions ─────────────────────────────
+   Neutral (never blue) highlight colors are injected inline via --epr-*
+   variables on the picker root. These rules add the iOS feel: smooth
+   category-switch scrolling, springy category-button presses, and a soft
+   section fade when jumping between categories. */
+.emoji-picker-ios-host .emoji-picker-react .emoji-scroll-wrapper {
+  scroll-behavior: smooth;
+}
+.emoji-picker-ios-host .emoji-picker-react [role="tab"] {
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.emoji-picker-ios-host .emoji-picker-react [role="tab"]:active {
+  transform: scale(0.86);
+}
+.emoji-picker-ios-host .emoji-picker-react [role="tab"].epr-active {
+  opacity: 1;
+  transform: scale(1.06);
+}
+.emoji-picker-ios-host .emoji-picker-react .emoji-scroll-wrapper > section {
+  animation: epr-section-in 0.22s ease both;
+}
+@keyframes epr-section-in {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .emoji-picker-ios-host .emoji-picker-react .emoji-scroll-wrapper { scroll-behavior: auto; }
+  .emoji-picker-ios-host .emoji-picker-react [role="tab"],
+  .emoji-picker-ios-host .emoji-picker-react .emoji-scroll-wrapper > section {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Info, ChevronDown, X, Plus } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { EmojiPickerContent } from "@/components/ui/emoji-picker-content";
+import { computePosition } from "@/components/ui/emoji-picker";
 import { EmojiBadge } from "@/components/ui/discord-emoji";
 
 /* Shared field kit for the Suggestions Settings page.
@@ -298,6 +299,30 @@ export function EmojiChips({
   const isAr = lang === "ar";
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const addBtnRef = useRef<HTMLButtonElement>(null);
+  // Clamped viewport position for the floating palette — the old
+  // `absolute top-11` anchor rendered the 430px picker off-screen whenever
+  // the Add button sat near the bottom/side of the window.
+  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPos(null);
+      return;
+    }
+    const update = () => {
+      if (addBtnRef.current) {
+        setPos(computePosition(addBtnRef.current.getBoundingClientRect(), isAr ? "left" : "right"));
+      }
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [open, isAr]);
 
   useEffect(() => {
     if (!open) return;
@@ -331,33 +356,43 @@ export function EmojiChips({
           </button>
         </span>
       ))}
-      <div className="relative">
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => setOpen((v) => !v)}
-          className="h-9 px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold transition-colors disabled:opacity-40"
-          style={{ border: `1.5px dashed ${colors.border}`, color: colors.sub }}
-        >
-          <Plus size={13} />
-          {isAr ? "إضافة" : "Add"}
-        </button>
-        {open && (
-          <div
-            className="absolute top-11 z-30"
-            style={isAr ? { left: 0 } : { right: 0 }}
-          >
-            <EmojiPickerContent
-              guildId={guildId}
-              isAr={isAr}
-              onSelect={(e) => {
-                if (!emojis.includes(e)) onChange([...emojis, e]);
-                setOpen(false);
+      <button
+        ref={addBtnRef}
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen((v) => !v)}
+        className="h-9 px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold transition-colors disabled:opacity-40"
+        style={{ border: `1.5px dashed ${colors.border}`, color: colors.sub }}
+      >
+        <Plus size={13} />
+        {isAr ? "إضافة" : "Add"}
+      </button>
+      {open &&
+        createPortal(
+          <>
+            {/* Click-catcher behind the palette — closes on any outside tap. */}
+            <div className="fixed inset-0 z-[60]" onPointerDown={() => setOpen(false)} aria-hidden="true" />
+            <div
+              className="fixed z-[61] shadow-2xl [&>div]:!w-full [&>div]:!max-w-none"
+              style={{
+                top: pos?.top ?? -9999,
+                left: pos?.left ?? -9999,
+                width: pos?.width,
+                visibility: pos ? "visible" : "hidden",
               }}
-            />
-          </div>
+            >
+              <EmojiPickerContent
+                guildId={guildId}
+                isAr={isAr}
+                onSelect={(e) => {
+                  if (!emojis.includes(e)) onChange([...emojis, e]);
+                  setOpen(false);
+                }}
+              />
+            </div>
+          </>,
+          document.body,
         )}
-      </div>
     </div>
   );
 }

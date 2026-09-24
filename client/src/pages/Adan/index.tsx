@@ -582,7 +582,7 @@ export default function AdanPage() {
                       <div className="flex items-center justify-between mb-2">
                         <div
                           className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                          style={{ background: p.bg, color: p.color, border: `1px solid ${p.border}` }}
+                          style={{ color: p.color }}
                         >
                           <Icon className="w-4 h-4" />
                         </div>
@@ -840,7 +840,7 @@ export default function AdanPage() {
                       <div className="flex items-center gap-2">
                         <div
                           className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                          style={{ background: p.bg, color: p.color }}
+                          style={{ color: p.color }}
                         >
                           <Icon className="w-3.5 h-3.5" />
                         </div>
@@ -942,7 +942,7 @@ export default function AdanPage() {
                     <div className="flex items-center gap-3">
                       <div
                         className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                        style={{ background: p.bg, color: p.color }}
+                        style={{ color: p.color }}
                       >
                         <Icon className="w-4 h-4" />
                       </div>

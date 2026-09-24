@@ -235,10 +235,7 @@ export default function CommandManagePage() {
         </button>
         <div
           className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
-          style={{
-            background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
-            border: `1px solid ${colors.border}`,
-          }}
+          
         >
           <NucleoIcon name={CATEGORY_ICON[cmd.category]} size={22} />
         </div>
@@ -929,7 +926,7 @@ function ADRow({
           <span
             title={hint}
             className="w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 cursor-help"
-            style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)", color: colors.sub }}
+            style={{ color: colors.sub }}
           >
             <Info size={9} />
           </span>

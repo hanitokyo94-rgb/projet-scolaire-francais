@@ -230,10 +230,7 @@ export default function CommandsPage() {
             {/* small rounded-square glass icon on a lighter neutral tile */}
             <div
               className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-              style={{
-                background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
-                border: `1px solid ${colors.border}`,
-              }}
+              
             >
               <NucleoIcon name={CATEGORY_ICON[cmd.category]} size={20} />
             </div>

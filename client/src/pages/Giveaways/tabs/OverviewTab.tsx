@@ -363,7 +363,7 @@ export function OverviewTab({
           <div className="py-10 text-center space-y-2">
             <div
               className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center"
-              style={{ background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)" }}
+              
             >
               <Gift size={22} style={{ color: colors.sub }} />
             </div>
@@ -399,7 +399,7 @@ export function OverviewTab({
                       <div className="flex items-center gap-2">
                         <div
                           className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                          style={{ background: "rgba(88,101,242,0.15)", color: "#5865F2" }}
+                          style={{ color: "#5865F2" }}
                         >
                           <Gift size={16} />
                         </div>
@@ -525,7 +525,7 @@ export function OverviewTab({
                   <div className="flex items-center gap-3">
                     <div
                       className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ background: "rgba(16,185,129,0.15)", color: "#10B981" }}
+                      style={{ color: "#10B981" }}
                     >
                       <CheckCircle size={18} />
                     </div>
@@ -601,7 +601,7 @@ export function OverviewTab({
           >
             <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: colors.border }}>
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: "rgba(88,101,242,0.15)", color: "#5865F2" }}>
+                <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ color: "#5865F2" }}>
                   <Gift size={16} />
                 </div>
                 <h3 className="font-bold text-base" style={{ color: colors.text }}>

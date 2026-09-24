@@ -79,7 +79,7 @@ function MenuItem({
       {" "}
       <div
         className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-        style={{ background: "rgba(0,0,0,0.06)" }}
+        
       >
         {icon}
       </div>{" "}

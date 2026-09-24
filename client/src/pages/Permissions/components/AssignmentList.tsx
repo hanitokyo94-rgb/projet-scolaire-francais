@@ -133,11 +133,7 @@ export function AssignmentList({
                     <>
                       <div
                         className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold"
-                        style={{
-                          background: "rgba(255,255,255,0.06)",
-                          color: "#f97316",
-                          border: `1px solid ${colors.border}`,
-                        }}
+                        style={{ color: "#f97316" }}
                       >
                         @
                       </div>

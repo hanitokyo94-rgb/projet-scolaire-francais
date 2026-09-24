@@ -567,9 +567,7 @@ export function CreditsPanel() {
                           >
                             <div
                               className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
-                              style={{
-                                background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
-                              }}
+                              
                             >
                               <Icon className="w-3.5 h-3.5" style={{ color: colors.text }} />
                             </div>
@@ -626,10 +624,7 @@ function MenuItem({
     >
       <div
         className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-        style={{
-          background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
-          color: colors.text,
-        }}
+        style={{ color: colors.text }}
       >
         {icon}
       </div>

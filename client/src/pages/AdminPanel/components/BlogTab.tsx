@@ -411,7 +411,7 @@ export function BlogTab() {
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-white/[0.02]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-400">
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center text-blue-400">
                   <PenTool className="w-4 h-4" />
                 </div>
                 <div>

@@ -28,7 +28,7 @@ const EDGE = 10;
  * On narrow viewports the picker is horizontally centered — a sheet-like
  * behavior that always fits — instead of anchored to the trigger edge.
  */
-function computePosition(
+export function computePosition(
   rect: DOMRect,
   align: "left" | "right",
 ): { top: number; left: number; width: number } {

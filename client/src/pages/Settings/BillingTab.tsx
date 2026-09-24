@@ -73,10 +73,7 @@ export function BillingTab({ isDark }: { isDark: boolean }) {
         >
           <span
             className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-            style={{
-              background: cl(isDark, "#E5E5EA", "#3A3A3C"),
-              color: cl(isDark, "#1C1C1E", "#FFFFFF"),
-            }}
+            style={{ color: cl(isDark, "#1C1C1E", "#FFFFFF") }}
           >
             <CreditCard className="w-[18px] h-[18px]" />
           </span>
@@ -456,7 +453,7 @@ function BillingModal({
                     >
                       <span
                         className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-                        style={{ background: cl(isDark, "rgba(0,0,0,0.04)", "rgba(255,255,255,0.06)") }}
+                        
                       >
                         <Receipt className="w-4 h-4" style={{ color: "#8E8E93" }} />
                       </span>

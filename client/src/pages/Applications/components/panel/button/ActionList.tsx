@@ -83,7 +83,7 @@ export function ActionList({
                 <div className="flex items-center gap-2.5">
                   <div
                     className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                    style={{ background: brandAlpha(0.12), color: BRAND }}
+                    style={{ color: BRAND }}
                   >
                     <Icon className="w-3.5 h-3.5" />
                   </div>

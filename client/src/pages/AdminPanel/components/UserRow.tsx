@@ -13,9 +13,7 @@ export function UserRow({ u, setSelectedUser, setModType }: any) {
         {" "}
         <div
           className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-[#E8380D]/10 flex items-center justify-center"
-          style={{
-            border: `1px solid ${isBanned ? "rgba(239, 68, 68, 0.2)" : "rgba(232, 56, 13, 0.2)"}`,
-          }}
+          
         >
           {" "}
           {u.avatarUrl ? (

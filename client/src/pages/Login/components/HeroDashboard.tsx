@@ -85,11 +85,8 @@ export function HeroDashboard() {
             {" "}
             <div
               className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm flex-shrink-0"
-              style={{
-                background: `${ORANGE}22`,
-                border: `1px solid ${ORANGE}44`,
-                color: ORANGE,
-              }}
+              style={{ background: `${ORANGE}22`, 
+                color: ORANGE }}
             >
               K
             </div>{" "}
@@ -320,10 +317,7 @@ export function HeroDashboard() {
                 </div>{" "}
                 <div
                   className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                  style={{
-                    background: s.iconBg,
-                    border: `1px solid ${s.iconColor}22`,
-                  }}
+                  style={{ background: s.iconBg }}
                 >
                   {" "}
                   <s.Icon size={14} style={{ color: s.iconColor }} />{" "}
@@ -516,10 +510,7 @@ export function HeroDashboard() {
                   {" "}
                   <div
                     className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{
-                      background: "rgba(255,255,255,0.05)",
-                      border: "1px solid rgba(255,255,255,0.07)",
-                    }}
+                    
                   >
                     {" "}
                     <Bell
