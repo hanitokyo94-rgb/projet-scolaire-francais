@@ -5,16 +5,123 @@ import { repos } from "../../shared/repos/registry.js";
 import { auditGuildAction } from "../lib/audit.js";
 import {
   mergeColorRolesSettings,
-  defaultColorRolesSettings,
+  buildColorPanelControls,
 } from "../../shared/config/color-roles-defaults.js";
-import { sendMessage, fetchGuild } from "../lib/discord-rest.js";
+import { sendMessage } from "../lib/discord-rest.js";
 
 // Color Roles system — per-guild settings + real panel publishing.
 // Settings: one jsonb document per guild (key "color_roles_settings").
-// Panel send: composes the live palette into an embed + color buttons and
-// posts it to the chosen channel with the bot token (REST), so the Send
-// button does something real in Discord.
+// Panel send: a REAL Components V2 message — accent container with the panel
+// text + the canvas showcase image (media gallery) + numbered/name/emoji
+// buttons or a select menu, matching the dashboard editor exactly.
 const NS = "color_roles_settings";
+const COMPONENTS_V2_FLAG = 1 << 15;
+
+/** `{ name, id, animated }` from a unicode emoji or a <a:name:id> tag. */
+function emojiField(e: string): Record<string, unknown> | undefined {
+  const tag = /^<a?:([A-Za-z0-9_~]+):(\d+)>$/.exec(e.trim());
+  if (tag) return { name: tag[1], id: tag[2], animated: e.trim().startsWith("<a:") };
+  return e.trim() ? { name: e.trim() } : undefined;
+}
+
+function chunk<T>(arr: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
+}
+
+/** Action rows for the palette controls (buttons / select / reset). */
+function buildControlRows(controls: ReturnType<typeof buildColorPanelControls>): any[] {
+  const rows: any[] = [];
+  if (controls.select) {
+    rows.push({
+      type: 1,
+      components: [
+        {
+          type: 3,
+          custom_id: controls.select.customId,
+          placeholder: controls.select.placeholder,
+          min_values: 1,
+          max_values: 1,
+          options: controls.select.options.map((o) => ({
+            label: o.label,
+            value: o.value,
+            description: o.desc || undefined,
+            emoji: emojiField(o.emoji),
+          })),
+        },
+      ],
+    });
+  } else {
+    for (const row of chunk(controls.buttons, 5)) {
+      rows.push({
+        type: 1,
+        components: row.map((b) => ({
+          type: 2,
+          style: b.style === "primary" ? 1 : b.style === "success" ? 3 : b.style === "danger" ? 4 : 2,
+          custom_id: b.customId,
+          label: b.label || undefined,
+          emoji: emojiField(b.emoji),
+        })),
+      });
+    }
+  }
+  if (controls.reset) {
+    rows.push({
+      type: 1,
+      components: [
+        {
+          type: 2,
+          style: 4,
+          custom_id: controls.reset.customId,
+          label: controls.reset.label,
+          emoji: emojiField(controls.reset.emoji),
+        },
+      ],
+    });
+  }
+  return rows;
+}
+
+/** The Components V2 payload — container body + appended control rows. */
+function buildPanelPayload(config: ReturnType<typeof mergeColorRolesSettings>, imageUrl: string) {
+  const controls = buildColorPanelControls(config);
+  const accent = parseInt(String(config.image.titleColor || "#5865F2").replace("#", ""), 16) || 0x5865f2;
+
+  let containerComponents: any[];
+  if (config.panel.design?.components?.length) {
+    // Custom body from the dashboard V2 editor — reuse its container.
+    const designed = config.panel.design.components.find((c: any) => c.type === 17) as any;
+    containerComponents = Array.isArray(designed?.components) ? [...designed.components] : [];
+  } else {
+    containerComponents = [];
+    if (config.panel.message?.trim()) {
+      containerComponents.push({ type: 10, content: config.panel.message });
+    }
+    if (config.panel.message?.trim()) {
+      containerComponents.push({ type: 14, divider: true, spacing: 1 });
+    }
+  }
+  // The showcase image is appended at the END of the container (mirrors the
+  // welcome card flow) unless the design already includes a gallery with it.
+  const hasGallery = containerComponents.some((c: any) => c.type === 12);
+  const designHasImage = hasGallery && containerComponents.some((c: any) =>
+    c.type === 12 && JSON.stringify(c).includes(imageUrl));
+  if (imageUrl && !designHasImage) {
+    containerComponents.push({ type: 12, items: [{ media: { url: imageUrl } }] });
+  }
+  if (!containerComponents.length) {
+    containerComponents.push({ type: 10, content: "🎨 **ألوان السيرفر**" });
+  }
+
+  return {
+    flags: COMPONENTS_V2_FLAG,
+    components: [
+      { type: 17, accent_color: accent, components: containerComponents },
+      ...buildControlRows(controls),
+    ],
+  };
+}
 
 export function registerColorsRoutes(app: Express): void {
   app.get(
@@ -54,8 +161,10 @@ export function registerColorsRoutes(app: Express): void {
     },
   );
 
-  // Send the color panel to a channel — a REAL Discord message built from
-  // the live settings (embed + up-to-25 color buttons in rows of 5).
+  // Send the color panel to a channel — a REAL Components V2 message built
+  // from the live settings (container + showcase image + numbered/name/emoji
+  // buttons or select menu + reset). A freshly exported canvas PNG can be
+  // supplied via body.imageUrl — it is persisted as panel.image and sent.
   app.post(
     "/api/colors/panel/send",
     requireAuth,
@@ -63,9 +172,10 @@ export function registerColorsRoutes(app: Express): void {
     requireDashboardPermission("manage_colors"),
     async (req: Request, res: Response) => {
       try {
-        const { guildId, channelId } = req.body as {
+        const { guildId, channelId, imageUrl: freshImage } = req.body as {
           guildId: string;
           channelId: string;
+          imageUrl?: string;
         };
         if (!guildId || !channelId)
           return res.status(400).json({ error: "Missing guildId or channelId" });
@@ -75,56 +185,21 @@ export function registerColorsRoutes(app: Express): void {
         );
         if (!config.enabled)
           return res.status(400).json({ error: "نظام الألوان معطل — فعّله من الأعلى أولاً" });
-        if (config.customColors.length === 0)
-          return res.status(400).json({ error: "لا توجد ألوان في اللوحة المخصصة" });
+        if (config.gradients.length === 0)
+          return res.status(400).json({ error: "لا توجد تدرجات في اللوحة — أضف واحداً أولاً" });
 
-        let guildName = "السيرفر";
-        try {
-          guildName = (await fetchGuild(guildId))?.name || guildName;
-        } catch { /* ok */ }
-
-        const title =
-          config.image.title || "ألوان السيرفر";
-        const embed: Record<string, any> = {
-          color: parseInt(String(config.image.titleColor || "#F59E0B").replace("#", ""), 16),
-          title: `🎨 ${title}`,
-          description: config.panel.message || undefined,
-          footer: { text: `${guildName} • Dorx Color Roles` },
-          timestamp: new Date().toISOString(),
-        };
-        if (config.image.backgroundType !== "transparent" && config.image.imageUrl) {
-          if (config.image.backgroundType === "full_image") {
-            embed.image = { url: config.image.imageUrl };
-          } else {
-            embed.thumbnail = { url: config.image.imageUrl };
-          }
+        let image = String(freshImage || "").trim();
+        if (image && /^https?:\/\//.test(image) && image !== config.panel.image) {
+          config.panel.image = image;
+          await repos.jsonDocumentRepo.save(NS, guildId, config);
+          await auditGuildAction(req, guildId, "Color panel showcase image set", { image });
         }
+        if (!image) image = config.panel.image || "";
 
-        const rows: any[] = [];
-        if (config.panel.type === "buttons") {
-          const colors = config.customColors.slice(0, 25);
-          for (let i = 0; i < colors.length; i += 5) {
-            rows.push({
-              type: 1,
-              components: colors.slice(i, i + 5).map((hex, j) => ({
-                type: 2,
-                style: 2,
-                custom_id: `cr:pick:${i + j + 1}`,
-                label: `لون ${i + j + 1}`,
-                emoji: { name: "🎨" },
-              })),
-            });
-          }
-        } else {
-          embed.description = `${config.panel.message || ""}\n\nتفاعل بالرمز المناسب للون الذي تريده.`.trim();
-        }
-
-        const msg = await sendMessage(channelId, {
-          embeds: [embed],
-          ...(rows.length ? { components: rows } : {}),
-        });
-        await auditGuildAction(req, guildId, "Color panel sent", { channelId, messageId: msg?.id });
-        res.json({ success: true, messageId: msg?.id });
+        const payload = buildPanelPayload(config, image);
+        const msg = await sendMessage(channelId, payload);
+        await auditGuildAction(req, guildId, "Color panel sent (V2)", { channelId, messageId: msg?.id });
+        res.json({ success: true, messageId: msg?.id, imageUrl: image || undefined });
       } catch (error: any) {
         res.status(502).json({ error: `تعذر إرسال اللوحة: ${error.message}` });
       }

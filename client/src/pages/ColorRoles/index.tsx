@@ -1,14 +1,15 @@
-// ColorRoles — the /colors section: a dark, card-based Color Roles config
-// page per the exact spec — partial-width tab switcher (Colors | Image),
-// rounded cards with bold titles + faded gray subtitles, Color-on-Join
-// toggle row, Enabled Roles, Send Color Panel (real Discord send), the
-// horizontal Quick Start Templates carousel (swipe/snap + fade edges + dots
-// + arrows), Role Naming with live preview, Hierarchy, Limits, Cooldown,
-// Custom Palette Builder ("Save as Template"), a live Discord-style panel
-// preview, Auto-Cleanup, and Permissions Override.
+// ColorRoles — the /colors page, gradient-showcase edition.
+// Colors tab: enable, Color-on-Join, enabled roles, Send Color Panel (REAL
+// Components V2 send), the named-gradient palette editor, role naming,
+// hierarchy, limits, cooldown, the Panel design (Components V2) editor with
+// the color controls edited INSIDE it (like the Streak panel), auto-cleanup
+// and permissions override.
+// Showcase tab: the fully canvas-drawn Gradient Text Showcase (vanilla JS
+// engine — animated numbered gradients, user backgrounds, WCAG contrast
+// check with Auto-fix, PNG/WebM export, one-click "use as panel image").
 import { useMemo, useRef, useState } from "react";
 import { useParams } from "wouter";
-import { Dices, Send, Save, Plus, X, Eye, Trash2 } from "lucide-react";
+import { Send, Plus, X, Eye, Trash2, Palette, RotateCcw } from "lucide-react";
 
 import { api } from "@/lib/api";
 import droxBrandLogo from "@/pages/drox.png";
@@ -29,27 +30,31 @@ import { Switch } from "@/components/ui/switch";
 import {
   defaultColorRolesSettings,
   mergeColorRolesSettings,
-  COLOR_ROLE_TEMPLATES,
+  GRADIENT_PRESETS,
+  buildColorPanelControls,
   type ColorRolesSettings,
   type ColorTemplate,
+  type ColorLabelMode,
 } from "@shared/config/color-roles-defaults";
 import {
   FieldShell,
   Segmented,
   NumberField,
-  ColorField,
   ToggleRow,
 } from "../SuggestionsSettings/settings-ui";
+import { EmbedEditor, type EmbedData } from "@/components/embed-editor/EmbedEditor";
+import { GradientShowcase } from "./components/GradientShowcase";
+import { ColorPanelControlsEditor, type ColorPanelControlsState } from "./components/ColorPanelControlsEditor";
 
 /* ── i18n ─────────────────────────────────────────────────────────────── */
 
 const T = {
   ar: {
     title: "ألوان الرتب",
-    desc: "نظام Color Roles — لوحة الألوان، القوالب، التسمية، والصلاحيات",
+    desc: "نظام Color Roles — معرض تدرجات الكانفس، لوحة الاختيار، والتسمية والصلاحيات",
     active: "نشط",
     disabled: "معطل",
-    tabs: { colors: "Colors", image: "Image" },
+    tabs: { colors: "Colors", showcase: "Showcase" },
     chooseChannel: "اختر قناة…",
     chooseRole: "اختر دور…",
     noResults: "لا توجد نتائج",
@@ -66,35 +71,50 @@ const T = {
     },
     panel: {
       title: "Send Color Panel",
-      desc: "نص لوحة الألوان ونوعها — وأرسلها لقناة حقيقية في ديسكورد",
-      type: "نوع اللوحة",
-      typeHint: "الأزرار تظهر كبطاقات قابلة للنقر، والتفاعلات كإيموجي تحت الرسالة",
+      desc: "نص اللوحة ونوع التحكم — وتُرسل كرسالة Components V2 حقيقية بالصورة والأزرار",
+      type: "نوع التحكم",
+      typeHint: "الأزرار بترقيم/أسماء/إيموجي، أو قائمة منسدلة بخيارات التدرجات",
       buttons: "الأزرار",
-      reactions: "التفاعلات",
+      select: "قائمة منسدلة",
       message: "نص اللوحة",
-      messageHint: "الرسالة التي تظهر فوق أزرار/تفاعلات الألوان",
+      messageHint: "يظهر أعلى صورة المعرض وأزرار/قائمة الألوان",
       channel: "القناة",
       send: "إرسال",
-      sent: "تم إرسال لوحة الألوان إلى القناة 🎨",
+      sent: "تم إرسال لوحة الألوان 🎨",
       sendFail: "تعذر إرسال اللوحة",
       noChannel: "اختر قناة أولاً",
+      needImage: "لم تُحدد صورة معرض — سيُرسل البانل بدون صورة (يمكنك توليدها من تاب Showcase)",
     },
-    templates: {
-      title: "Quick Start Templates",
-      desc: "لوحات جاهزة — اسحب يميناً/يساراً واستعرض القوالب",
-      count: "عدد الألوان",
-      random: "ألوان عشوائية",
-      randomized: "تم توليد ألوان عشوائية في اللوحة المخصصة",
-      applied: "تم تطبيق قالب",
-      custom: "مخصص",
+    gradients: {
+      title: "Gradient Palette",
+      desc: "تدرجات اللوحة المسماة — تُرسم على الكانفس بترقيم وتُمنح كرتب حسب اختيار العضو",
+      name: "اسم التدرج",
+      colors: "الألوان",
+      add: "إضافة تدرج",
+      newName: "اسم التدرج…",
+      needName: "اكتب اسماً للتدرج أولاً",
+      needColors: "أضف لونين على الأقل",
+      added: "تمت إضافة التدرج",
+      reset: "استعادة التدرجات الافتراضية",
+      resetDone: "تمت استعادة التدرجات الافتراضية",
+      empty: "أضف تدرجاً واحداً على الأقل — يظهر كل شيء على الكانفس تلقائياً",
+      maxItems: "الحد الأقصى 25 تدرجاً (حد ديسكورد للأزرار/الخيارات)",
+    },
+    design: {
+      title: "Panel design (Components V2)",
+      desc: "صمّم جسم اللوحة داخل محرر Components V2 — أزرار التدرجات والقائمة تُحرَّر من داخل المحرر",
+      custom: "تصميم مخصص",
+      default: "التصميم الافتراضي",
+      reset: "إعادة التصميم الافتراضي",
+      hint: "⬇️ أزرار/قائمة التدرجات تظهر داخل المعاينة — اضغط أي عنصر لتعديل نصه وإيموجيه ولونه من داخل المحرر مباشرة",
     },
     naming: {
       title: "Role Naming",
-      desc: "نمط تسمية أدوار الألوان تلقائياً — بادئة قبل الاسم أو لاحقة بعده",
+      desc: "نمط تسمية أدوار الألوان تلقائياً — بادئة قبل اسم التدرج أو لاحقة بعده",
       prefix: "البادئة",
       suffix: "اللاحقة",
       previewLabel: "معاينة اسم الدور",
-      colorName: "أحمر",
+      colorName: "Bloody Mary",
     },
     hierarchy: {
       title: "Hierarchy Position",
@@ -107,24 +127,19 @@ const T = {
     },
     limit: {
       title: "Color Limit",
-      desc: "أقصى عدد أدوار ألوان يمكن للسيرفر إنشائه",
-      roles: "لون",
+      desc: "أقصى عدد أعضاء لكل رتبة لون واحدة",
+      roles: "عضو",
     },
     cooldown: {
       title: "Cooldown",
       desc: "فترة الانتظار بين تغييرات اللون لكل عضو",
       minutes: "دقيقة",
     },
-    palette: {
-      title: "Custom Palette Builder",
-      desc: "ابنِ لوحتك الخاصة — أضف دوائر ألوان أو احذفها يدوياً",
-      add: "أضف لوناً",
-      saveTpl: "حفظ كقالب",
-      tplName: "اسم القالب…",
-      saved: "تم حفظ القالب في قائمة Quick Start",
-      maxColors: "وصلت الحد الأقصى للألوان",
-      empty: "أضف ألواناً من زر الإضافة أو طبّق قالباً جاهزاً",
-      del: "حذف القالب",
+    showcase: {
+      title: "Gradient Text Showcase",
+      desc: "معرض التدرجات مرسوم بالكامل على canvas — مرقّم ومتحرك مع فحص تباين وتصدير PNG/WebM",
+      setDone: "تم توليد الصورة وربطها باللوحة — احفظ ثم أرسل اللوحة",
+      setFail: "تعذر رفع الصورة",
     },
     preview: {
       title: "Preview Panel",
@@ -142,28 +157,13 @@ const T = {
       rolesPh: "اختر دوراً لاستثنائه…",
       channelsPh: "اختر قناة لاستثنائها…",
     },
-    image: {
-      title: "Color Image",
-      desc: "ترويسة لوحة الألوان المصوّرة — العنوان ولونه وخلفية الصورة",
-      colorsTitle: "عنوان الألوان",
-      colorsTitleHint: "النص الذي يظهر أعلى لوحة الصورة",
-      titleColor: "لون العنوان",
-      titleColorHint: "لون نص عنوان اللوحة",
-      bgType: "نوع الخلفية",
-      bgTypeHint: "شفافة، صورة جانبية مصغرة، أو صورة بعرض كامل",
-      transparent: "Transparent",
-      image: "Image",
-      fullImage: "Full Image",
-      imageUrl: "رابط الصورة",
-      imageUrlHint: "رابط مباشر لصورة الخلفية",
-    },
   },
   en: {
     title: "Color Roles",
-    desc: "Color Roles system — palette, templates, naming and permissions",
+    desc: "Color Roles system — canvas gradient showcase, claim panel, naming and permissions",
     active: "Active",
     disabled: "Disabled",
-    tabs: { colors: "Colors", image: "Image" },
+    tabs: { colors: "Colors", showcase: "Showcase" },
     chooseChannel: "Choose a channel…",
     chooseRole: "Choose a role…",
     noResults: "No results",
@@ -180,35 +180,50 @@ const T = {
     },
     panel: {
       title: "Send Color Panel",
-      desc: "Panel text and type — publish it to a real Discord channel",
-      type: "Panel Type",
-      typeHint: "Buttons render as clickable cards, reactions as emoji under the message",
+      desc: "Panel text and control type — sent as a REAL Components V2 message with the image + controls",
+      type: "Control type",
+      typeHint: "Buttons numbered / named / emoji, or a select menu of the gradients",
       buttons: "Buttons",
-      reactions: "Reactions",
+      select: "Select menu",
       message: "Panel Message",
-      messageHint: "The message shown above the color buttons/reactions",
+      messageHint: "Shown above the showcase image and the color controls",
       channel: "Channel",
       send: "Send",
-      sent: "Color panel sent to the channel 🎨",
+      sent: "Color panel sent 🎨",
       sendFail: "Failed to send panel",
       noChannel: "Pick a channel first",
+      needImage: "No showcase image set — the panel will be sent without an image (generate one from the Showcase tab)",
     },
-    templates: {
-      title: "Quick Start Templates",
-      desc: "Ready palettes — swipe left/right to browse templates",
-      count: "Color count",
-      random: "Random Colors",
-      randomized: "Random colors generated into your custom palette",
-      applied: "Template applied",
-      custom: "Custom",
+    gradients: {
+      title: "Gradient Palette",
+      desc: "The named gradients — drawn numbered on the canvas and claimed as roles",
+      name: "Gradient name",
+      colors: "Colors",
+      add: "Add gradient",
+      newName: "Gradient name…",
+      needName: "Type a gradient name first",
+      needColors: "Add at least two colors",
+      added: "Gradient added",
+      reset: "Restore default gradients",
+      resetDone: "Default gradients restored",
+      empty: "Add at least one gradient — everything renders on the canvas automatically",
+      maxItems: "Maximum 25 gradients (Discord buttons/options limit)",
+    },
+    design: {
+      title: "Panel design (Components V2)",
+      desc: "Design the panel body inside the Components V2 editor — gradient buttons/menu edited in place",
+      custom: "Custom design",
+      default: "Default design",
+      reset: "Reset to default design",
+      hint: "⬇️ Gradient buttons/menu render inside the preview — click any of them to edit label, emoji and style right inside the editor",
     },
     naming: {
       title: "Role Naming",
-      desc: "Automatic color-role naming — a prefix before or suffix after the color",
+      desc: "Automatic color-role naming — a prefix before or suffix after the gradient name",
       prefix: "Prefix",
       suffix: "Suffix",
       previewLabel: "Role name preview",
-      colorName: "Red",
+      colorName: "Bloody Mary",
     },
     hierarchy: {
       title: "Hierarchy Position",
@@ -221,24 +236,19 @@ const T = {
     },
     limit: {
       title: "Color Limit",
-      desc: "Maximum number of color roles the server can create",
-      roles: "colors",
+      desc: "Maximum members per single color role",
+      roles: "members",
     },
     cooldown: {
       title: "Cooldown",
       desc: "Wait time between color changes per member",
       minutes: "min",
     },
-    palette: {
-      title: "Custom Palette Builder",
-      desc: "Build your own palette — add or remove color circles manually",
-      add: "Add color",
-      saveTpl: "Save as Template",
-      tplName: "Template name…",
-      saved: "Template saved to Quick Start",
-      maxColors: "Maximum colors reached",
-      empty: "Add colors with the button or apply a ready template",
-      del: "Delete template",
+    showcase: {
+      title: "Gradient Text Showcase",
+      desc: "The gradient showcase drawn entirely on canvas — numbered, animated, with contrast check and PNG/WebM export",
+      setDone: "Showcase image generated and attached to the panel — save, then send the panel",
+      setFail: "Failed to upload the image",
     },
     preview: {
       title: "Preview Panel",
@@ -255,21 +265,6 @@ const T = {
       channels: "Excluded channels",
       rolesPh: "Pick a role to exclude…",
       channelsPh: "Pick a channel to exclude…",
-    },
-    image: {
-      title: "Color Image",
-      desc: "The image-panel header — title, its color and the background",
-      colorsTitle: "Colors Title",
-      colorsTitleHint: "The text shown at the top of the image panel",
-      titleColor: "Title Color",
-      titleColorHint: "The color of the panel title text",
-      bgType: "Background Type",
-      bgTypeHint: "Transparent, a small thumbnail, or a full-width image",
-      transparent: "Transparent",
-      image: "Image",
-      fullImage: "Full Image",
-      imageUrl: "Image URL",
-      imageUrlHint: "A direct link to the background image",
     },
   },
 } as const;
@@ -289,16 +284,15 @@ export default function ColorRolesPage() {
   const { hasProAccess: colorsPro, loading: colorsPlanLoading } = useGuildPlan(guildId);
   const premiumLocked = !colorsPlanLoading && !colorsPro;
   const { locked: onJoinLocked } = useGate("colors", "colors.onJoin", premiumLocked);
-  const { locked: paletteLocked } = useGate("colors", "colors.palette", premiumLocked);
+  const { locked: gradientsLocked } = useGate("colors", "colors.palette", premiumLocked);
   const { locked: cleanupLocked } = useGate("colors", "colors.cleanup", premiumLocked);
-  const { locked: imageLocked } = useGate("colors", "colors.image");
+  const { locked: showcaseLocked } = useGate("colors", "colors.image");
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
-  const [tab, setTab] = useState<"colors" | "image">("colors");
+  const [tab, setTab] = useState<"colors" | "showcase">("colors");
   const [sending, setSending] = useState(false);
   const [sendChannel, setSendChannel] = useState("");
-  const [randomCount, setRandomCount] = useState(8);
-  const [tplName, setTplName] = useState("");
+  const [uploadingShowcase, setUploadingShowcase] = useState(false);
 
   const { data: config, setData: setConfig, initial, loading, commit } = useGuildConfig<ColorRolesSettings>({
     endpoint: `/colors/settings/${guildId}`,
@@ -364,38 +358,37 @@ export default function ColorRolesPage() {
     }
   };
 
-  const applyTemplate = (tpl: ColorTemplate) => {
-    set((c) => ({ ...c, customColors: [...tpl.colors] }));
-    toast({ title: `${t.templates.applied} — ${tpl.name}` });
-  };
-
-  const randomColors = () => {
-    const n = Math.max(3, Math.min(25, randomCount || 8));
-    const out: string[] = [];
-    const step = 360 / n;
-    const base = Math.floor(Math.random() * 360);
-    for (let i = 0; i < n; i++) {
-      const h = Math.round((base + i * step) % 360);
-      const s = 62 + Math.round(Math.random() * 30);
-      const l = 48 + Math.round(Math.random() * 14);
-      out.push(hslToHex(h, s, l));
+  /** Showcase canvas → PNG → upload → config.panel.image. */
+  const useShowcaseAsPanelImage = async (dataUrl: string) => {
+    try {
+      setUploadingShowcase(true);
+      const blob = await (await fetch(dataUrl)).blob();
+      const fd = new FormData();
+      fd.append("file", blob, "color-showcase.png");
+      fd.append("guildId", guildId || "");
+      fd.append("category", "gallery");
+      const qs = guildId ? `?guildId=${encodeURIComponent(guildId)}` : "";
+      const res = await api.post(`/upload${qs}`, fd);
+      const raw = res.data?.url || res.data?.path;
+      if (typeof raw !== "string" || !raw.trim()) throw new Error("no url");
+      const url = /^(https?:|data:|blob:)/i.test(raw)
+        ? raw
+        : new URL(raw, window.location.origin).toString();
+      set((c) => ({ ...c, panel: { ...c.panel, image: url } }));
+      toast({ title: t.showcase.setDone });
+    } catch {
+      toast({ variant: "destructive", title: t.showcase.setFail });
+    } finally {
+      setUploadingShowcase(false);
     }
-    set((c) => ({ ...c, customColors: out }));
-    toast({ title: t.templates.randomized });
   };
 
-  const saveTemplate = () => {
-    const name = tplName.trim() || t.templates.custom;
-    if (config.customColors.length === 0) return;
-    set((c) => ({
-      ...c,
-      customTemplates: [
-        { name, colors: [...c.customColors] },
-        ...c.customTemplates.filter((x) => x.name !== name),
-      ].slice(0, 24),
-    }));
-    setTplName("");
-    toast({ title: t.palette.saved });
+  const panelControlsState: ColorPanelControlsState = {
+    type: config.panel.type,
+    labelMode: config.panel.labelMode,
+    showReset: config.panel.showReset,
+    selectPlaceholder: config.panel.selectPlaceholder,
+    custom: config.panel.custom,
   };
 
   if (loading || guildDataLoading) return <PageShell loading />;
@@ -433,7 +426,7 @@ export default function ColorRolesPage() {
           border: `1px solid ${colors.border}`,
         }}
       >
-        {(["colors", "image"] as const).map((k) => {
+        {(["colors", "showcase"] as const).map((k) => {
           const active = tab === k;
           return (
             <button
@@ -500,7 +493,7 @@ export default function ColorRolesPage() {
                   disabled={readOnly}
                   options={[
                     { value: "buttons" as const, label: t.panel.buttons },
-                    { value: "reactions" as const, label: t.panel.reactions },
+                    { value: "select" as const, label: t.panel.select },
                   ]}
                 />
               </FieldShell>
@@ -543,22 +536,26 @@ export default function ColorRolesPage() {
                   {sending ? "…" : t.panel.send}
                 </button>
               </div>
+              {!config.panel.image && (
+                <p className="text-[11px] flex items-center gap-1.5" style={{ color: colors.sub }}>
+                  <Eye size={12} />
+                  {t.panel.needImage}
+                </p>
+              )}
             </div>
           </SectionCard>
 
-          {/* ── Quick Start Templates — horizontal carousel ── */}
-          <TemplatesCarousel
+          {/* ── Gradient Palette editor ── */}
+          <GradientPaletteEditor
             t={t}
-            config={config}
-            set={set}
+            gradients={config.gradients}
             readOnly={readOnly}
+            locked={gradientsLocked}
+            premiumLocked={premiumLocked}
             colors={colors}
             isDark={isDark}
             isAr={isAr}
-            randomCount={randomCount}
-            setRandomCount={setRandomCount}
-            onRandom={randomColors}
-            onApply={applyTemplate}
+            onChange={(next) => set((c) => ({ ...c, gradients: next }))}
           />
 
           {/* ── Role Naming + Hierarchy ── */}
@@ -591,10 +588,13 @@ export default function ColorRolesPage() {
                     className="h-10 rounded-xl px-3 flex items-center gap-2 text-sm font-bold"
                     style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.03)", border: `1px dashed ${colors.border}` }}
                   >
-                    <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ background: "#EF4444" }} />
+                    <span
+                      className="w-3.5 h-3.5 rounded-full shrink-0"
+                      style={{ background: "linear-gradient(90deg, #FF512F, #DD2476)" }}
+                    />
                     <span style={{ color: colors.text }}>
                       {config.roleNaming.prefix}
-                      <span style={{ color: "#EF4444" }}>{t.naming.colorName}</span>
+                      <span style={{ color: "#DD2476" }}>{t.naming.colorName}</span>
                       {config.roleNaming.suffix}
                     </span>
                   </div>
@@ -654,86 +654,91 @@ export default function ColorRolesPage() {
             </SectionCard>
           </div>
 
-          {/* ── Palette builder + live preview ── */}
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
-            <div className="lg:col-span-3">
-              <SectionCard
-                title={
-                  <ProLockedTitle
-                    locked={premiumLocked}
-                    feature={t.palette.title}
-                    title={t.palette.title}
-                  />
-                }
-                description={t.palette.desc}
+          {/* ── Panel body design — Components V2 editor with inline controls ── */}
+          <SectionCard
+            title={
+              <span className="flex items-center gap-2">
+                <Palette size={15} style={{ color: "#5865F2" }} />
+                {t.design.title}
+              </span>
+            }
+            description={t.design.desc}
+          >
+            <div className="space-y-4">
+              <div
+                className="inline-flex items-center gap-2 h-7 px-3 rounded-full text-[11px] font-bold"
+                style={{
+                  background: config.panel.design ? "rgba(88,101,242,0.14)" : isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
+                  color: config.panel.design ? "#5865F2" : colors.sub,
+                }}
               >
-                <ProLockedArea locked={paletteLocked} feature={t.palette.title}>
-                <div className="space-y-4">
-                  {config.customColors.length === 0 && (
-                    <p className="text-xs text-center py-4" style={{ color: colors.sub }}>{t.palette.empty}</p>
-                  )}
-                  <div className="flex flex-wrap gap-2.5">
-                    {config.customColors.map((hex, i) => (
-                      <div key={`${hex}-${i}`} className="relative group">
-                        <span
-                          className="w-9 h-9 rounded-full block transition-transform group-hover:scale-110"
-                          style={{ background: hex, border: "2px solid rgba(255,255,255,0.25)", boxShadow: "inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 6px rgba(0,0,0,0.3)" }}
-                          title={hex}
-                        />
-                        {!readOnly && (
-                          <button
-                            type="button"
-                            aria-label="remove"
-                            onClick={() => set((c) => ({ ...c, customColors: c.customColors.filter((_, j) => j !== i) }))}
-                            className="absolute -top-1.5 -end-1.5 w-[18px] h-[18px] rounded-full bg-red-500 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex"
-                          >
-                            <X size={9} />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                    {!readOnly && config.customColors.length < 40 && (
-                      <ColorAskButton
-                        label={t.palette.add}
-                        onPick={(hex) => {
-                          set((c) => ({ ...c, customColors: [...c.customColors, hex] }));
-                        }}
-                        colors={colors}
-                        isDark={isDark}
-                      />
-                    )}
-                  </div>
-                  {!readOnly && (
-                    <div className="flex items-end gap-2 pt-1 flex-wrap">
-                      <div className="flex-1 max-w-[220px] min-w-[150px]">
-                        <input
-                          value={tplName}
-                          onChange={(e) => setTplName(e.target.value)}
-                          placeholder={t.palette.tplName}
-                          className="h-10 w-full rounded-xl px-3 text-xs outline-none transition-colors focus:border-slate-400/60"
-                          style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        disabled={readOnly || config.customColors.length === 0}
-                        onClick={saveTemplate}
-                        className="h-10 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors hover:brightness-110 disabled:opacity-40"
-                        style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)", border: `1px solid ${colors.border}`, color: colors.text }}
-                      >
-                        <Save size={13} />
-                        {t.palette.saveTpl}
-                      </button>
-                    </div>
-                  )}
-                </div>
-                </ProLockedArea>
-              </SectionCard>
+                {config.panel.design ? t.design.custom : t.design.default}
+              </div>
+              {config.panel.design && !readOnly && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = { ...config.panel };
+                    delete (next as Record<string, unknown>).design;
+                    set((c) => ({ ...c, panel: next }));
+                  }}
+                  className="h-9 px-4 rounded-xl text-[11px] font-bold transition-all active:scale-95 flex items-center gap-1.5"
+                  style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", color: colors.text, border: `1px solid ${colors.border}` }}
+                >
+                  <RotateCcw size={12} />
+                  {t.design.reset}
+                </button>
+              )}
+              <p className="text-[11px] leading-relaxed" style={{ color: colors.sub }}>
+                {t.design.hint}
+              </p>
+              <EmbedEditor
+                value={{
+                  mode: "v2",
+                  isComponentsV2: true,
+                  color: "#5865F2",
+                  fields: [],
+                  componentsV2: config.panel.design,
+                }}
+                onChange={(emb: EmbedData) => set((c) => ({ ...c, panel: { ...c.panel, design: emb.componentsV2 } }))}
+                supportedModes={["v2"]}
+                config={{
+                  isAr,
+                  botName: "Drox Bot",
+                  placeholders: [],
+                  showContent: false,
+                  showAuthor: false,
+                  showThumbnail: true,
+                  showImage: true,
+                  showFooter: true,
+                  showFields: false,
+                  showTimestampToggle: true,
+                }}
+              >
+                <ColorPanelControlsEditor
+                  value={panelControlsState}
+                  onChange={(patch) =>
+                    set((c) => {
+                      const next: typeof c.panel = { ...c.panel };
+                      if (patch.type !== undefined) next.type = patch.type;
+                      if (patch.labelMode !== undefined) next.labelMode = patch.labelMode;
+                      if (patch.showReset !== undefined) next.showReset = patch.showReset;
+                      if (patch.selectPlaceholder !== undefined) next.selectPlaceholder = patch.selectPlaceholder;
+                      if (patch.custom !== undefined) next.custom = patch.custom;
+                      return { ...c, panel: next };
+                    })
+                  }
+                  gradients={config.gradients}
+                  guildId={guildId || ""}
+                  isAr={isAr}
+                  readOnly={readOnly}
+                />
+              </EmbedEditor>
             </div>
-            <div className="lg:col-span-2">
-              <PanelPreview t={t} config={config} colors={colors} isDark={isDark} />
-            </div>
-          </div>
+          </SectionCard>
+
+          {/* ── Preview ── */}
+          <PanelPreview t={t} config={config} colors={colors} />
 
           {/* ── Auto-Cleanup (Premium only) ── */}
           <SectionCard
@@ -784,55 +789,19 @@ export default function ColorRolesPage() {
           </SectionCard>
         </div>
       ) : (
-        /* ── Image tab ── */
+        /* ── Showcase tab — the canvas gradient showcase ── */
         <div className="space-y-6">
-          <ProLockedArea locked={imageLocked} plan="PRO" feature="اللوحة المصورة">
-          <SectionCard title={t.image.title} description={t.image.desc}>
-            <div className="space-y-5">
-              <FieldShell label={t.image.colorsTitle} hint={t.image.colorsTitleHint}>
-                <input
-                  value={config.image.title}
-                  disabled={readOnly}
-                  onChange={(e) => set((c) => ({ ...c, image: { ...c.image, title: e.target.value } }))}
-                  className="h-10 w-full rounded-xl px-3 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:opacity-50"
-                  style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
-                />
-              </FieldShell>
-              <FieldShell label={t.image.titleColor} hint={t.image.titleColorHint}>
-                <ColorField
-                  color={config.image.titleColor}
-                  onChange={(v) => set((c) => ({ ...c, image: { ...c.image, titleColor: v } }))}
-                  disabled={readOnly}
-                />
-              </FieldShell>
-              <FieldShell label={t.image.bgType} hint={t.image.bgTypeHint}>
-                <Segmented
-                  value={config.image.backgroundType}
-                  onChange={(v) => set((c) => ({ ...c, image: { ...c.image, backgroundType: v } }))}
-                  disabled={readOnly}
-                  options={[
-                    { value: "transparent" as const, label: t.image.transparent },
-                    { value: "image" as const, label: t.image.image },
-                    { value: "full_image" as const, label: t.image.fullImage },
-                  ]}
-                />
-              </FieldShell>
-              {config.image.backgroundType !== "transparent" && (
-                <FieldShell label={t.image.imageUrl} hint={t.image.imageUrlHint}>
-                  <input
-                    dir="ltr"
-                    value={config.image.imageUrl}
-                    disabled={readOnly}
-                    onChange={(e) => set((c) => ({ ...c, image: { ...c.image, imageUrl: e.target.value } }))}
-                    placeholder="https://…"
-                    className="h-10 w-full rounded-xl px-3 text-sm outline-none transition-colors focus:border-slate-400/60 disabled:opacity-50"
-                    style={{ background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
-                  />
-                </FieldShell>
-              )}
-              <PanelPreview t={t} config={config} colors={colors} isDark={isDark} imageMode />
-            </div>
-          </SectionCard>
+          <ProLockedArea locked={showcaseLocked} plan="PRO" feature="Gradient Showcase">
+            <SectionCard title={t.showcase.title} description={t.showcase.desc}>
+              <GradientShowcase
+                gradients={config.gradients}
+                colors={colors}
+                isDark={isDark}
+                isAr={isAr}
+                readOnly={readOnly || uploadingShowcase}
+                onUseAsPanelImage={useShowcaseAsPanelImage}
+              />
+            </SectionCard>
           </ProLockedArea>
         </div>
       )}
@@ -899,6 +868,263 @@ function RoleChips({
   );
 }
 
+/* ── single color chip with a picker popover (used by gradient rows) ──── */
+function ColorChip({
+  hex,
+  disabled,
+  isDark,
+  colors,
+  isAr,
+  onChange,
+  onRemove,
+}: {
+  hex: string;
+  disabled?: boolean;
+  isDark: boolean;
+  colors: any;
+  isAr: boolean;
+  onChange: (hex: string) => void;
+  onRemove: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(hex);
+  return (
+    <div className="relative group">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => {
+          setDraft(hex);
+          setOpen((v) => !v);
+        }}
+        className="w-8 h-8 rounded-full block transition-transform hover:scale-110 disabled:opacity-50"
+        style={{ background: hex, border: "2px solid rgba(255,255,255,0.25)", boxShadow: "inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 6px rgba(0,0,0,0.3)" }}
+        title={hex}
+      />
+      {!disabled && (
+        <button
+          type="button"
+          aria-label="remove"
+          onClick={onRemove}
+          className="absolute -top-1.5 -end-1.5 w-[18px] h-[18px] rounded-full bg-red-500 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex"
+        >
+          <X size={9} />
+        </button>
+      )}
+      {open && !disabled && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div className="absolute z-50 top-10 start-0 w-64 space-y-2">
+            <ColorPickerPanel value={draft} onChange={(c) => setDraft(c.toLowerCase())} isAr={isAr} />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(draft.toLowerCase());
+                  setOpen(false);
+                }}
+                className="flex-1 h-8 rounded-lg text-xs font-bold"
+                style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
+              >
+                ✓
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="w-10 h-8 rounded-lg text-xs font-bold"
+                style={{ background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)", color: colors.sub }}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ── Gradient Palette editor — named gradients, editable in place ─────── */
+function GradientPaletteEditor({
+  t,
+  gradients,
+  readOnly,
+  locked,
+  premiumLocked,
+  colors,
+  isDark,
+  isAr,
+  onChange,
+}: {
+  t: (typeof T)["en"];
+  gradients: ColorTemplate[];
+  readOnly: boolean;
+  locked: boolean;
+  premiumLocked: boolean;
+  colors: any;
+  isDark: boolean;
+  isAr: boolean;
+  onChange: (next: ColorTemplate[]) => void;
+}) {
+  const [newName, setNewName] = useState("");
+  const [newA, setNewA] = useState("#FF512F");
+  const [newB, setNewB] = useState("#DD2476");
+  const { toast } = useToast();
+
+  const addGradient = () => {
+    const name = newName.trim();
+    if (!name) {
+      toast({ variant: "destructive", title: t.gradients.needName });
+      return;
+    }
+    if (gradients.length >= 25) {
+      toast({ variant: "destructive", title: t.gradients.maxItems });
+      return;
+    }
+    onChange([...gradients, { name, colors: [newA.toLowerCase(), newB.toLowerCase()] }]);
+    setNewName("");
+    toast({ title: t.gradients.added });
+  };
+
+  const patchGradient = (i: number, patch: Partial<ColorTemplate>) =>
+    onChange(gradients.map((g, j) => (j === i ? { ...g, ...patch } : g)));
+
+  const btnStyle: React.CSSProperties = {
+    background: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)",
+    border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`,
+    color: colors.text,
+  };
+
+  return (
+    <SectionCard
+      title={
+        <ProLockedTitle locked={locked} feature={t.gradients.title} title={t.gradients.title} />
+      }
+      description={t.gradients.desc}
+      actions={
+        !readOnly && gradients.length > 0 && gradients.length < 25 ? (
+          <button
+            type="button"
+            onClick={() => {
+              onChange(GRADIENT_PRESETS.map((g) => ({ name: g.name, colors: [...g.colors] })));
+              toast({ title: t.gradients.resetDone });
+            }}
+            className="h-9 px-3 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition-all hover:brightness-110"
+            style={btnStyle}
+          >
+            <RotateCcw size={12} />
+            {t.gradients.reset}
+          </button>
+        ) : undefined
+      }
+    >
+      <ProLockedArea locked={premiumLocked} feature={t.gradients.title}>
+        <div className="space-y-4">
+          {gradients.length === 0 && (
+            <p className="text-xs text-center py-4" style={{ color: colors.sub }}>{t.gradients.empty}</p>
+          )}
+          <div className="space-y-2.5">
+            {gradients.map((g, i) => (
+              <div
+                key={`${g.name}-${i}`}
+                className="rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3"
+                style={{ background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.025)", border: `1px solid ${colors.border}` }}
+              >
+                <span className="text-xs font-extrabold w-6 shrink-0 tabular-nums" style={{ color: colors.sub }}>
+                  {i + 1}.
+                </span>
+                <input
+                  value={g.name}
+                  disabled={readOnly}
+                  maxLength={60}
+                  onChange={(e) => patchGradient(i, { name: e.target.value })}
+                  className="h-9 sm:w-44 w-full rounded-lg px-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-50 shrink-0"
+                  style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
+                />
+                <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                  {g.colors.map((hex, j) => (
+                    <ColorChip
+                      key={`${hex}-${j}`}
+                      hex={hex}
+                      disabled={readOnly}
+                      isDark={isDark}
+                      colors={colors}
+                      isAr={isAr}
+                      onChange={(next) =>
+                        patchGradient(i, { colors: g.colors.map((c, k) => (k === j ? next : c)) })
+                      }
+                      onRemove={() =>
+                        g.colors.length > 2 &&
+                        patchGradient(i, { colors: g.colors.filter((_, k) => k !== j) })
+                      }
+                    />
+                  ))}
+                  {!readOnly && g.colors.length < 12 && (
+                    <ColorAskButton
+                      label="+"
+                      onPick={(hex) => patchGradient(i, { colors: [...g.colors, hex] })}
+                      colors={colors}
+                      isDark={isDark}
+                    />
+                  )}
+                </div>
+                {!readOnly && (
+                  <button
+                    type="button"
+                    aria-label="remove gradient"
+                    onClick={() => onChange(gradients.filter((_, j) => j !== i))}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-red-500/15 shrink-0 self-end sm:self-auto"
+                  >
+                    <Trash2 size={13} className="text-red-400" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+          {!readOnly && gradients.length < 25 && (
+            <div className="rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3" style={{ border: `1.5px dashed ${colors.border}` }}>
+              <span className="text-xs font-extrabold w-6 shrink-0 opacity-50" style={{ color: colors.sub }}>
+                {gradients.length + 1}.
+              </span>
+              <input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder={t.gradients.newName}
+                maxLength={60}
+                className="h-9 sm:w-44 w-full rounded-lg px-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-ring/20 shrink-0"
+                style={{ background: isDark ? "rgba(0,0,0,0.2)" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
+              />
+              <div className="flex items-center gap-2 flex-wrap flex-1">
+                <label className="h-8 px-2 rounded-lg flex items-center gap-2 text-[11px] font-bold cursor-pointer" style={btnStyle}>
+                  <input type="color" value={newA} onChange={(e) => setNewA(e.target.value)} className="w-6 h-6 rounded cursor-pointer bg-transparent" />
+                  <span dir="ltr">{newA}</span>
+                </label>
+                <span className="text-[11px]" style={{ color: colors.sub }}>→</span>
+                <label className="h-8 px-2 rounded-lg flex items-center gap-2 text-[11px] font-bold cursor-pointer" style={btnStyle}>
+                  <input type="color" value={newB} onChange={(e) => setNewB(e.target.value)} className="w-6 h-6 rounded cursor-pointer bg-transparent" />
+                  <span dir="ltr">{newB}</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={addGradient}
+                  className="h-9 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110 sm:ms-auto"
+                  style={{ background: "#5865F2" }}
+                >
+                  <Plus size={13} />
+                  {t.gradients.add}
+                </button>
+              </div>
+            </div>
+          )}
+          {gradients.length >= 25 && (
+            <p className="text-[11px]" style={{ color: colors.sub }}>{t.gradients.maxItems}</p>
+          )}
+        </div>
+      </ProLockedArea>
+    </SectionCard>
+  );
+}
+
 /* ── small "+ color" chip that opens a color picker popover ───────────── */
 function ColorAskButton({
   label,
@@ -920,16 +1146,16 @@ function ColorAskButton({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="h-9 min-w-[92px] px-3 rounded-full flex items-center gap-2 text-xs font-bold transition-colors"
+        className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors"
         style={{ border: `1.5px dashed ${colors.border}`, color: colors.sub }}
       >
         <Plus size={13} />
-        {label}
+        {label !== "+" && label}
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute z-50 top-11 start-0 w-64 space-y-2">
+          <div className="absolute z-50 top-10 start-0 w-64 space-y-2">
             <ColorPickerPanel
               value={hex}
               onChange={(c) => setHex(c.toLowerCase())}
@@ -953,214 +1179,35 @@ function ColorAskButton({
   );
 }
 
-/* ── Quick Start Templates — horizontal snap carousel ─────────────────── */
-function TemplatesCarousel({
-  t,
-  config,
-  set,
-  readOnly,
-  colors,
-  isDark,
-  isAr,
-  randomCount,
-  setRandomCount,
-  onRandom,
-  onApply,
-}: {
-  t: (typeof T)["en"];
-  config: ColorRolesSettings;
-  set: (u: (c: ColorRolesSettings) => ColorRolesSettings) => void;
-  readOnly: boolean;
-  colors: any;
-  isDark: boolean;
-  isAr: boolean;
-  randomCount: number;
-  setRandomCount: (n: number) => void;
-  onRandom: () => void;
-  onApply: (tpl: ColorTemplate) => void;
-}) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const [page, setPage] = useState(0);
-
-  const allTemplates = useMemo(
-    () => [...config.customTemplates, ...COLOR_ROLE_TEMPLATES],
-    [config.customTemplates],
-  );
-
-  const CARD_W = 272; // card width (260) + gap (12)
-  const pages = Math.max(1, allTemplates.length);
-
-  const scrollByCards = (dir: 1 | -1) => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const step = dir * CARD_W * (isAr ? -1 : 1);
-    el.scrollBy({ left: step, behavior: "smooth" });
-  };
-
-  const onScroll = () => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const idx = Math.round(Math.abs(el.scrollLeft) / CARD_W);
-    setPage(Math.min(pages - 1, idx));
-  };
-
-  const goTo = (i: number) => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const target = i * CARD_W * (isAr ? -1 : 1);
-    el.scrollTo({ left: target, behavior: "smooth" });
-  };
-
-  return (
-    <SectionCard
-      title={t.templates.title}
-      description={t.templates.desc}
-      actions={
-        <div className="flex items-center gap-2">
-          <div className="w-[86px]">
-            <NumberField
-              value={randomCount}
-              onChange={setRandomCount}
-              min={3}
-              max={25}
-              disabled={readOnly}
-            />
-          </div>
-          <button
-            type="button"
-            disabled={readOnly}
-            onClick={onRandom}
-            className="h-10 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0"
-            style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
-          >
-            <Dices size={14} />
-            {t.templates.random}
-          </button>
-        </div>
-      }
-    >
-      <div className="relative">
-        {/* fade gradients on both edges */}
-        <div
-          className="pointer-events-none absolute inset-y-0 start-0 w-10 z-10"
-          style={{ background: isDark ? "linear-gradient(90deg, #1B1B1E 12%, transparent)" : "linear-gradient(90deg, #ffffff 12%, transparent)" }}
-        />
-        <div
-          className="pointer-events-none absolute inset-y-0 end-0 w-10 z-10"
-          style={{ background: isDark ? "linear-gradient(-90deg, #1B1B1E 12%, transparent)" : "linear-gradient(-90deg, #ffffff 12%, transparent)" }}
-        />
-        {/* arrows */}
-        <button
-          type="button"
-          aria-label="prev"
-          onClick={() => scrollByCards(-1)}
-          className="absolute top-1/2 -translate-y-1/2 start-[-14px] z-20 w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110"
-          style={{ background: isDark ? "#26272B" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
-        >
-          <span className={isAr ? "" : "rotate-180"}>›</span>
-        </button>
-        <button
-          type="button"
-          aria-label="next"
-          onClick={() => scrollByCards(1)}
-          className="absolute top-1/2 -translate-y-1/2 end-[-14px] z-20 w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110"
-          style={{ background: isDark ? "#26272B" : "#ffffff", border: `1px solid ${colors.border}`, color: colors.text }}
-        >
-          <span className={isAr ? "rotate-180" : ""}>›</span>
-        </button>
-
-        <div
-          ref={scrollerRef}
-          onScroll={onScroll}
-          className="flex gap-3 overflow-x-auto snap-x snap-mandatory py-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {allTemplates.map((tpl, i) => {
-            const isCustom = i < config.customTemplates.length;
-            return (
-              <div
-                key={`${tpl.name}-${i}`}
-                className="snap-center shrink-0 w-[260px] p-4 rounded-2xl flex flex-col gap-3"
-                style={{
-                  background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)",
-                  border: `1px solid ${colors.border}`,
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-extrabold" style={{ color: colors.text }}>{tpl.name}</span>
-                  {isCustom && (
-                    <button
-                      type="button"
-                      aria-label={t.palette.del}
-                      title={t.palette.del}
-                      disabled={readOnly}
-                      onClick={() => set((c) => ({ ...c, customTemplates: c.customTemplates.filter((x) => x.name !== tpl.name) }))}
-                      className="w-6 h-6 rounded-md flex items-center justify-center transition-colors hover:bg-red-500/15 disabled:opacity-40"
-                    >
-                      <Trash2 size={11} className="text-red-400" />
-                    </button>
-                  )}
-                </div>
-                <div className="flex-1 flex items-center justify-center gap-1.5 flex-wrap py-1">
-                  {tpl.colors.map((c, j) => (
-                    <span
-                      key={`${c}-${j}`}
-                      className="w-6 h-6 rounded-full"
-                      style={{ background: c, border: "1.5px solid rgba(255,255,255,0.3)", boxShadow: "inset 0 1px 3px rgba(255,255,255,0.45)" }}
-                      title={c}
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  disabled={readOnly}
-                  onClick={() => onApply(tpl)}
-                  className="w-full h-9 rounded-xl text-xs font-bold transition-all hover:brightness-110 disabled:opacity-40"
-                  style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
-                >
-                  Apply
-                </button>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* dots indicator */}
-        <div className="flex items-center justify-center gap-1.5 mt-3 flex-wrap">
-          {allTemplates.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`go ${i + 1}`}
-              onClick={() => goTo(i)}
-              className="h-1.5 rounded-full transition-all"
-              style={{
-                width: i === page ? 18 : 6,
-                background: i === page ? "#F59E0B" : "rgba(128,128,128,0.35)",
-              }}
-            />
-          ))}
-        </div>
-      </div>
-    </SectionCard>
-  );
-}
-
-/* ── live Discord-style panel preview ─────────────────────────────────── */
+/* ── live Discord-style panel preview (Components V2 shape) ───────────── */
 function PanelPreview({
   t,
   config,
   colors,
-  isDark,
-  imageMode = false,
 }: {
   t: (typeof T)["en"];
   config: ColorRolesSettings;
   colors: any;
-  isDark: boolean;
-  imageMode?: boolean;
 }) {
-  const title = imageMode ? config.image.title : "ألوان السيرفر";
-  const accent = config.image.titleColor || "#F59E0B";
+  const controls = useMemo(
+    () =>
+      buildColorPanelControls({
+        gradients: config.gradients,
+        panel: {
+          type: config.panel.type,
+          labelMode: config.panel.labelMode,
+          showReset: config.panel.showReset,
+          selectPlaceholder: config.panel.selectPlaceholder,
+          custom: config.panel.custom,
+        },
+      } as any),
+    [config.gradients, config.panel],
+  );
+  const accent = config.image.titleColor || "#5865F2";
+
+  const btnBg = (style: string) =>
+    style === "primary" ? "#5865F2" : style === "success" ? "#248046" : style === "danger" ? "#DA373C" : "#4E5058";
+
   return (
     <SectionCard title={t.preview.title} description={t.preview.desc}>
       {/* mock Discord window */}
@@ -1170,7 +1217,6 @@ function PanelPreview({
         dir="rtl"
       >
         <div className="flex gap-3">
-          {/* bot avatar — Drox brand mark */}
           <img
             src={droxBrandLogo}
             alt="Drox"
@@ -1183,62 +1229,76 @@ function PanelPreview({
               <span className="text-[9px] font-bold px-1 py-px rounded bg-[#5865F2] text-white">BOT</span>
               <span className="text-[10px] text-[#949BA4]">12:30</span>
             </div>
-            {/* embed */}
+            {/* V2 container */}
             <div
-              className="rounded-md p-3 relative"
+              className="rounded-md p-3 space-y-2.5"
               style={{ background: "#2B2D31", borderInlineStart: `4px solid ${accent}` }}
             >
-              {config.image.backgroundType === "image" && config.image.imageUrl ? (
-                <img
-                  src={config.image.imageUrl}
-                  alt=""
-                  className="w-20 h-20 rounded object-cover mb-2"
-                  onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
-                />
-              ) : null}
-              <div className="text-[13px] font-bold mb-1" style={{ color: accent }}>
-                🎨 {title}
-              </div>
-              <div className="text-[11.5px] text-[#DBDEE1] whitespace-pre-wrap leading-relaxed">
-                {config.panel.message}
-              </div>
-              {config.image.backgroundType === "full_image" && config.image.imageUrl ? (
-                <img
-                  src={config.image.imageUrl}
-                  alt=""
-                  className="w-full h-24 object-cover rounded mt-2"
-                  onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
-                />
-              ) : null}
-
-              {/* components preview */}
-              {config.panel.type === "buttons" ? (
-                <div className="flex flex-wrap gap-1.5 mt-2.5">
-                  {config.customColors.slice(0, 10).map((c, i) => (
-                    <span
-                      key={`${c}-${i}`}
-                      className="h-7 px-2.5 rounded-md bg-[#4E5058] flex items-center gap-1.5 text-[10.5px] font-bold text-white"
-                    >
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ background: c }} />
-                      لون {i + 1}
-                    </span>
-                  ))}
-                  {config.customColors.length > 10 && (
-                    <span className="text-[10px] text-[#949BA4] self-center">+{config.customColors.length - 10}</span>
-                  )}
-                </div>
-              ) : (
-                <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-                  {config.customColors.slice(0, 8).map((c, i) => (
-                    <span
-                      key={`${c}-${i}`}
-                      className="h-6 px-2 rounded-full bg-[#2B2D31] border border-[#4E5058] flex items-center gap-1 text-[11px]"
-                    >
-                      🎨<span className="text-[#DBDEE1] tabular-nums">{i + 1}</span>
-                    </span>
-                  ))}
+              {config.panel.message && (
+                <div className="text-[12.5px] text-[#DBDEE1] whitespace-pre-wrap leading-relaxed">
+                  {config.panel.message}
                 </div>
               )}
+              {config.panel.image && (
+                <img
+                  src={config.panel.image}
+                  alt=""
+                  className="w-full rounded object-cover max-h-44"
+                  onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
+                />
+              )}
+              {config.panel.type === "buttons" ? (
+                <div className="space-y-1.5">
+                  {chunkButtons(controls.buttons, 5).map((row, ri) => (
+                    <div key={ri} className="flex flex-wrap gap-1.5">
+                      {row.map((b) => (
+                        <span
+                          key={b.customId}
+                          className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white"
+                          style={{ background: btnBg(b.style) }}
+                        >
+                          {b.emoji && !b.emoji.startsWith("<") && <span>{b.emoji}</span>}
+                          {b.label && <span>{b.label}</span>}
+                        </span>
+                      ))}
+                    </div>
+                  ))}
+                  {controls.reset && (
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className="h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[10.5px] font-bold text-white" style={{ background: "#DA373C" }}>
+                        🗑️ {controls.reset.label}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : controls.select ? (
+                <div className="space-y-1.5">
+                  <div className="h-9 px-2.5 rounded-md flex items-center justify-between" style={{ background: "#1E1F22", border: "1px solid #3F4147" }}>
+                    <span className="text-[11px] text-[#949BA4] truncate">{controls.select.placeholder}</span>
+                    <span className="text-[#949BA4]">▾</span>
+                  </div>
+                  <div className="rounded-md overflow-hidden" style={{ border: "1px solid #3F4147" }}>
+                    {controls.select.options.slice(0, 5).map((o, i) => (
+                      <div
+                        key={o.value}
+                        className="px-2.5 py-1.5 flex items-center gap-2"
+                        style={{ background: i % 2 ? "#2B2D31" : "#232428", borderTop: i > 0 ? "1px solid #3F4147" : "none" }}
+                      >
+                        <span className="text-[12px]">{o.emoji && !o.emoji.startsWith("<") ? o.emoji : "🎨"}</span>
+                        <span className="min-w-0">
+                          <span className="block text-[11px] text-[#DBDEE1] truncate">{o.label}</span>
+                          {o.desc && <span className="block text-[9.5px] text-[#949BA4] truncate" dir="ltr">{o.desc}</span>}
+                        </span>
+                      </div>
+                    ))}
+                    {controls.select.options.length > 5 && (
+                      <div className="px-2.5 py-1 text-[9.5px] text-[#949BA4]" style={{ background: "#232428" }}>
+                        +{controls.select.options.length - 5} …
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
@@ -1251,14 +1311,8 @@ function PanelPreview({
   );
 }
 
-/* ── utils ────────────────────────────────────────────────────────────── */
-function hslToHex(h: number, s: number, l: number): string {
-  s /= 100;
-  l /= 100;
-  const k = (n: number) => (n + h / 30) % 12;
-  const a = s * Math.min(l, 1 - l);
-  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-  const toHex = (x: number) =>
-    Math.round(255 * x).toString(16).padStart(2, "0");
-  return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+function chunkButtons<T>(arr: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
 }

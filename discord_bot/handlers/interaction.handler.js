@@ -74,8 +74,8 @@ module.exports = function (client, state) {
       return;
     }
 
-    // Color Roles panel (cr:pick:<N> color buttons)
-    if (interaction.customId && interaction.customId.startsWith('cr:pick:')) {
+    // Color Roles panel (cr:pick:<N> buttons, cr:menu select, cr:reset)
+    if (interaction.customId && interaction.customId.startsWith('cr:')) {
       try {
         await require('../ActionTools/colorroles').handleInteraction(interaction);
       } catch (e) {

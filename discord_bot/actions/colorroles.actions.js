@@ -1,8 +1,16 @@
 'use strict';
 
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
+const {
+  ActionRowBuilder, ButtonBuilder, ButtonStyle,
+  ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, SeparatorSpacingSize,
+  MediaGalleryBuilder, MediaGalleryItemBuilder,
+  StringSelectMenuBuilder, StringSelectMenuOptionBuilder,
+  MessageFlags,
+} = require('discord.js');
 const { getRepos } = require('../services/db');
-const { mergeColorRolesSettings } = require('../../shared/config/color-roles-defaults');
+const {
+  mergeColorRolesSettings, buildColorPanelControls,
+} = require('../../shared/config/color-roles-defaults');
 const { resolveChannel, mem } = require('../utils/helpers');
 
 const SETTINGS_NS = 'color_roles_settings';
@@ -22,54 +30,81 @@ function hexToInt(hex) {
   return Number.isFinite(n) ? n : 0x99aab5;
 }
 
+function buttonStyleOf(style) {
+  return style === 'primary' ? ButtonStyle.Primary
+    : style === 'success' ? ButtonStyle.Success
+    : style === 'danger' ? ButtonStyle.Danger
+    : ButtonStyle.Secondary;
+}
+
+/** Parse "🎨" or "<a:name:id>" into discord.js emoji input. */
+function emojiOf(e) {
+  const m = /^<a?:([A-Za-z0-9_~]+):(\d+)>$/.exec(String(e || '').trim());
+  return m ? { name: m[1], id: m[2], animated: String(e).trim().startsWith('<a:') } : (e || undefined);
+}
+
+function chunk(arr, size) {
+  const out = [];
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
+}
+
+/** Components V2 panel: container (text + showcase image) + control rows. */
+function buildPanelPayload(config) {
+  const controls = buildColorPanelControls(config);
+  const container = new ContainerBuilder().setAccentColor(hexToInt(config.image.titleColor || '#5865F2'));
+
+  if (config.panel.message?.trim()) {
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(config.panel.message));
+    container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
+  }
+  if (config.panel.image) {
+    container.addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(config.panel.image)),
+    );
+  }
+
+  const rows = [];
+  if (controls.select) {
+    rows.push(new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId(controls.select.customId)
+        .setPlaceholder(controls.select.placeholder.slice(0, 100))
+        .addOptions(controls.select.options.map((o) => {
+          const opt = new StringSelectMenuOptionBuilder()
+            .setLabel(o.label.slice(0, 100))
+            .setValue(o.value);
+          if (o.desc) opt.setDescription(o.desc.slice(0, 100));
+          if (o.emoji) opt.setEmoji(emojiOf(o.emoji));
+          return opt;
+        })),
+    ));
+  } else {
+    for (const row of chunk(controls.buttons, 5)) {
+      rows.push(new ActionRowBuilder().addComponents(row.map((b) => {
+        const btn = new ButtonBuilder().setCustomId(b.customId).setStyle(buttonStyleOf(b.style));
+        if (b.label) btn.setLabel(b.label);
+        if (b.emoji) btn.setEmoji(emojiOf(b.emoji));
+        return btn;
+      })));
+    }
+  }
+  if (controls.reset) {
+    rows.push(new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId(controls.reset.customId).setStyle(ButtonStyle.Danger).setLabel(controls.reset.label).setEmoji(controls.reset.emoji),
+    ));
+  }
+
+  return { flags: MessageFlags.IsComponentsV2, components: [container, ...rows] };
+}
+
 module.exports = {
-  // ── إرسال لوحة اختيار الألوان ──
+  // ── إرسال لوحة اختيار الألوان (Components V2 + الأزرار/القائمة) ──
   send_color_palette: async (msg, p) => {
     const target = resolveChannel(msg, p?.channelId || p?.channel);
     const settings = await loadColorRolesSettings(msg.guild.id);
-    const colors = settings.customColors && settings.customColors.length > 0
-      ? settings.customColors
-      : ['#FF5555', '#FFAA00', '#55FF55', '#55FFFF', '#5555FF', '#FF55FF', '#FFFFFF', '#AAAAAA'];
-
-    const embed = new EmbedBuilder()
-      .setColor('#5865F2')
-      .setTitle('🎨 لوحة اختيار لون الرتبة')
-      .setDescription('اختر لونك المفضل من الأزرار التفاعلية أدناه ليتم تعيينه لك فوراً:')
-      .setFooter({ text: 'DORX Color Roles • نظام ألوان الرتب' });
-
-    // Buttons (up to 5 per row, max 25)
-    const rows = [];
-    let currentRow = new ActionRowBuilder();
-
-    colors.slice(0, 25).forEach((colorHex, idx) => {
-      if (currentRow.components.length === 5) {
-        rows.push(currentRow);
-        currentRow = new ActionRowBuilder();
-      }
-      currentRow.addComponents(
-        new ButtonBuilder()
-          .setCustomId(`cr:pick:${idx}`)
-          .setLabel(`لون ${idx + 1}`)
-          .setStyle(ButtonStyle.Secondary)
-          .setEmoji('🎨')
-      );
-    });
-
-    if (currentRow.components.length > 0) {
-      rows.push(currentRow);
-    }
-
-    // Reset button
-    const resetRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('cr:reset')
-        .setLabel('إزالة اللون')
-        .setStyle(ButtonStyle.Danger)
-        .setEmoji('🗑️')
-    );
-    rows.push(resetRow);
-
-    await target.send({ embeds: [embed], components: rows });
+    const payload = buildPanelPayload(settings);
+    await target.send(payload);
     return `🎨 تم إرسال لوحة اختيار الألوان إلى <#${target.id}> بنجاح!`;
   },
 
@@ -80,11 +115,14 @@ module.exports = {
     if (!member) throw new Error('العضو غير موجود');
 
     const settings = await loadColorRolesSettings(msg.guild.id);
-    const colors = settings.customColors || [];
+    const items = settings.gradients && settings.gradients.length
+      ? settings.gradients
+      : (settings.customColors || []).map((hex, i) => ({ name: `لون ${i + 1}`, colors: [hex, hex] }));
     const index = parseInt(p?.colorIndex || p?.index || 0);
-    const hex = colors[index] || p?.colorHex || '#5865F2';
+    const item = items[index] || null;
+    const hex = item ? item.colors[Math.floor((item.colors.length - 1) / 2)] : (p?.colorHex || '#5865F2');
 
-    const roleName = `color・${index + 1}`;
+    const roleName = item ? `${settings.roleNaming?.prefix || ''}${item.name}${settings.roleNaming?.suffix || ''}` : `color・${index + 1}`;
     let role = msg.guild.roles.cache.find(r => r.name === roleName);
     if (!role) {
       role = await msg.guild.roles.create({
@@ -101,7 +139,7 @@ module.exports = {
   // ── قراءة وحفظ إعدادات الألوان ──
   get_color_roles_config: async (msg) => {
     const cfg = await loadColorRolesSettings(msg.guild.id);
-    return `🎨 **إعدادات رتب الألوان:**\n• الحالة: ${cfg.enabled ? 'مفعّل ✅' : 'معطّل ❌'}\n• إعطاء لون عند الدخول: ${cfg.colorOnJoin ? 'نعم' : 'لا'}\n• عدد الألوان المتوفرة: ${cfg.customColors?.length || 0} لون`;
+    return `🎨 **إعدادات رتب الألوان:**\n• الحالة: ${cfg.enabled ? 'مفعّل ✅' : 'معطّل ❌'}\n• إعطاء لون عند الدخول: ${cfg.colorOnJoin ? 'نعم' : 'لا'}\n• عدد التدرجات المتوفرة: ${cfg.gradients?.length || 0} تدرج`;
   },
 
   save_color_roles_config: async (msg, p) => {

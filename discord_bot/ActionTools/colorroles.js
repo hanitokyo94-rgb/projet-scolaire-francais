@@ -1,11 +1,15 @@
 /**
- * Color Roles — ActionTool
- * نظام ألوان الرتب: يستجيب لأزرار اللوحة (cr:pick:N)، يمنح لون عند الدخول،
- * وينظف الرتب الملونة المهملة. يقرأ نفس إعدادات الداشبورد
+ * Color Roles — ActionTool (gradient palette edition)
+ * نظام ألوان الرتب: يستجيب لأزرار اللوحة (cr:pick:<N>) وقائمة الاختيار
+ * (cr:menu → cr:sel:<N>) وزر الإزالة (cr:reset)، يمنح لوناً عند الدخول،
+ * وينظف الرتب الملونة المهملة. كل عنصر في اللوحة تدرج مسمّى
+ * { name, colors[] } — لون الرتبة هو اللون الأوسط والتدرج يظهر على
+ * الكانفس في الداشبورد. يقرأ نفس إعدادات الداشبورد
  * (jsonDocumentRepo namespace "color_roles_settings") — لا إعدادات مكررة.
  */
 
 const { getRepos } = require('../services/db');
+const { gradientRepresentative } = require('../../shared/config/color-roles-defaults');
 
 const SETTINGS_NS = 'color_roles_settings';
 // In-memory cooldowns (per guild:user → timestamp). Cooldowns are a soft
@@ -22,14 +26,23 @@ async function loadSettings(guildId) {
     }
 }
 
-function colorRoleName(settings, index) {
-    const { prefix = '', suffix = '' } = settings?.roleNaming || {};
-    return `${prefix}${index + 1}${suffix}`;
-}
-
 function hexToInt(hex) {
     const n = parseInt(String(hex).replace('#', ''), 16);
     return Number.isFinite(n) ? n : 0x99aab5;
+}
+
+/** Effective palette: named gradients (auto-migrated from legacy flat
+ *  customColors on the dashboard side, with a belt-and-braces fallback). */
+function palette(settings) {
+    const g = Array.isArray(settings?.gradients) ? settings.gradients.filter((x) => x && x.name && Array.isArray(x.colors) && x.colors.length) : [];
+    if (g.length) return g;
+    const legacy = Array.isArray(settings?.customColors) ? settings.customColors : [];
+    return legacy.map((hex, i) => ({ name: `لون ${i + 1}`, colors: [hex, hex] }));
+}
+
+function colorRoleName(settings, item) {
+    const { prefix = '', suffix = '' } = settings?.roleNaming || {};
+    return `${prefix}${item.name}${suffix}`.slice(0, 100);
 }
 
 async function isAllowedMember(settings, member) {
@@ -47,18 +60,19 @@ async function isAllowedMember(settings, member) {
 }
 
 async function applyColorRole(guild, member, settings, colorIndex) {
-    const colors = settings.customColors || [];
-    const hex = colors[colorIndex];
-    if (!hex) return { ok: false, reason: 'هذا اللون غير موجود في اللوحة.' };
+    const items = palette(settings);
+    const item = items[colorIndex];
+    if (!item) return { ok: false, reason: 'هذا اللون غير موجود في اللوحة.' };
 
-    const name = colorRoleName(settings, colorIndex);
+    const hex = gradientRepresentative(item.colors);
+    const name = colorRoleName(settings, item);
     let role = guild.roles.cache.find((r) => r.name === name);
 
     if (!role) {
         role = await guild.roles.create({
             name,
             color: hexToInt(hex),
-            reason: 'Color Roles — لون جديد من اللوحة',
+            reason: 'Color Roles — تدرج جديد من اللوحة',
         }).catch((e) => { throw new Error(`تعذر إنشاء الرتبة: ${e.message}`); });
     } else if (role.hexColor.toLowerCase() !== hex.toLowerCase()) {
         role = await role.edit({ color: hexToInt(hex) }).catch(() => role);
@@ -101,12 +115,10 @@ function isManagedColorRole(settings, role) {
     return role.name.startsWith(prefix) && role.name.endsWith(suffix) && role.editable;
 }
 
-// ─── Panel button handler (custom_id: cr:pick:<N>) ─────────────
-async function handleInteraction(interaction) {
-    if (!interaction.isButton() || !interaction.customId?.startsWith('cr:pick:')) return false;
-
+// ─── Shared claim flow (buttons + select) ───────────────────────
+async function handlePick(interaction, oneBasedIndex) {
     const guildId = interaction.guildId;
-    const index = parseInt(interaction.customId.split(':')[2], 10) - 1;
+    const index = (parseInt(oneBasedIndex, 10) || 1) - 1;
     const settings = await loadSettings(guildId);
 
     if (!settings || !settings.enabled) {
@@ -154,6 +166,44 @@ async function handleInteraction(interaction) {
     return true;
 }
 
+// ─── Reset: strip every managed color role from the member ──────
+async function handleReset(interaction) {
+    const settings = await loadSettings(interaction.guildId);
+    if (!settings || !settings.enabled) {
+        await interaction.reply({ content: '❌ نظام الألوان معطل حالياً.', ephemeral: true }).catch(() => {});
+        return true;
+    }
+    const mine = interaction.member.roles.cache.filter((r) => isManagedColorRole(settings, r));
+    if (!mine.size) {
+        await interaction.reply({ content: 'ℹ️ لا تحمل أي لون حالياً.', ephemeral: true }).catch(() => {});
+        return true;
+    }
+    await interaction.member.roles.remove(mine, 'Color Roles — إزالة اللون').catch(() => {});
+    await interaction.reply({ content: '🗑️ تمت إزالة لونك بنجاح.', ephemeral: true }).catch(() => {});
+    return true;
+}
+
+// ─── Panel interaction dispatcher (buttons + select menu) ───────
+async function handleInteraction(interaction) {
+    if (!interaction.customId?.startsWith('cr:')) return false;
+
+    if (interaction.isButton() && interaction.customId.startsWith('cr:pick:')) {
+        return handlePick(interaction, interaction.customId.split(':')[2]);
+    }
+    if (interaction.isButton() && interaction.customId === 'cr:reset') {
+        return handleReset(interaction);
+    }
+    if (interaction.isStringSelectMenu() && interaction.customId === 'cr:menu') {
+        const value = interaction.values?.[0] || '';
+        if (!value.startsWith('cr:sel:')) {
+            await interaction.reply({ content: '❌ اختيار غير معروف.', ephemeral: true }).catch(() => {});
+            return true;
+        }
+        return handlePick(interaction, value.split(':')[2]);
+    }
+    return false;
+}
+
 // ─── On-join color (colorOnJoin) ───────────────────────────────
 async function handleGuildMemberAdd(member) {
     if (!member.guild) return;
@@ -162,8 +212,8 @@ async function handleGuildMemberAdd(member) {
     const allowed = await isAllowedMember(settings, member);
     if (!allowed.ok) return;
 
-    const colors = settings.customColors || [];
-    if (!colors.length) return;
+    const items = palette(settings);
+    if (!items.length) return;
     // Members keep their previous color role if they rejoin with it.
     const existing = member.roles.cache.find((r) => isManagedColorRole(settings, r));
     if (existing) return;
@@ -171,15 +221,15 @@ async function handleGuildMemberAdd(member) {
     // Reuse the lowest-index color role that still has free capacity.
     const limit = Number(settings.colorLimit) || 0;
     let index = -1;
-    for (let i = 0; i < colors.length; i++) {
-        const name = colorRoleName(settings, i);
+    for (let i = 0; i < items.length; i++) {
+        const name = colorRoleName(settings, items[i]);
         const role = member.guild.roles.cache.find((r) => r.name === name);
         const count = role
             ? member.guild.members.cache.filter((m) => m.roles.cache.has(role.id)).size
             : 0;
         if (limit <= 0 || count < limit) { index = i; break; }
     }
-    if (index < 0) index = Math.floor(Math.random() * colors.length);
+    if (index < 0) index = Math.floor(Math.random() * items.length);
     try {
         await applyColorRole(member.guild, member, settings, index);
     } catch (e) {
