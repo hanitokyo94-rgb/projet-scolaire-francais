@@ -28,6 +28,7 @@ export const SCOPE_LABELS: Record<string, { ar: string; en: string }> = {
   manage_colors: { ar: "ألوان الرتب", en: "Color Roles" },
   manage_streak: { ar: "الستريك", en: "Streak" },
   manage_adan: { ar: "القسم الإسلامي", en: "Islamic Section" },
+  manage_invite_tracker: { ar: "متتبع الدعوات", en: "Invite Tracker" },
   // Was grouped but unlabeled (rendered without a name):
   manage_applications: { ar: "التقديمات", en: "Applications" },
 };
@@ -90,6 +91,7 @@ export const SCOPE_GROUPS = [
       { id: "manage_giveaways", icon: "Gift" },
       { id: "manage_colors", icon: "Palette" },
       { id: "manage_streak", icon: "Flame" },
+      { id: "manage_invite_tracker", icon: "Users" },
     ],
   },
   {

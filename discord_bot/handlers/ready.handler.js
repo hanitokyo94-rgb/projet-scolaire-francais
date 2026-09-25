@@ -55,12 +55,9 @@ module.exports = function (client) {
     } catch (e) { console.error('[Level] Failed to initialize level system:', e.message); }
 
     try {
-      const autoroleTool = require('../ActionTools/autorole');
-      const inviteCache = new Map();
-      for (const guild of client.guilds.cache.values()) {
-        await autoroleTool.refreshInviteCache(guild, inviteCache).catch(() => {});
-      }
-      console.log('[AutoRole] Invite cache initialized ✅');
-    } catch (e) { console.error('[AutoRole] Failed to init invite cache:', e.message); }
+      const state = require('../state');
+      const inviteTracker = require('../ActionTools/invite-tracker');
+      await inviteTracker.initAll(client, state);
+    } catch (e) { console.error('[InviteTracker] Failed to init invite cache:', e.message); }
   });
 };

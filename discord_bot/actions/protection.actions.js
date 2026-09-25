@@ -42,6 +42,8 @@ module.exports = {
         interval: p.antiMassMentionInterval !== undefined ? parseInt(p.antiMassMentionInterval) : (current.antiMassMention?.interval ?? 10),
         duration: p.antiMassMentionDuration !== undefined ? parseInt(p.antiMassMentionDuration) : (current.antiMassMention?.duration ?? 300),
       },
+      antiSwear: current.antiSwear || { enabled: true, action: 'delete', sensitivity: 'medium', logMild: true, mildWords: [], profanityWords: [], slurWords: [], whitelistWords: [], disabledDefaultWords: [], words: [] },
+      antiWords: current.antiWords || { enabled: false, words: [], action: 'delete' },
       logChannelId: p.logChannelId !== undefined ? p.logChannelId.replace(/[<#>]/g, '') : (current.logChannelId || ''),
       whitelistedRoles: current.whitelistedRoles || [],
       whitelistedUsers: current.whitelistedUsers || [],

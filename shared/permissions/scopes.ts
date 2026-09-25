@@ -30,6 +30,7 @@ export const PERMISSION_SCOPES = [
   "manage_colors",
   "manage_streak",
   "manage_adan",
+  "manage_invite_tracker",
 ] as const;
 
 export type PermissionScope = (typeof PERMISSION_SCOPES)[number];

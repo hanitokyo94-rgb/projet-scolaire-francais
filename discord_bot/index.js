@@ -94,6 +94,7 @@ const client = new Client({
 });
 
 global.discordClient = client;
+global.musicQueues = require('./lavalink').queues;
 
 // ─── Discord client error guards ──────────────────────────────────────────────
 // Prevent Discord.js errors from escaping to uncaughtException
@@ -340,6 +341,19 @@ process.on('message', async (msg) => {
       const { sendApplicationPanel } = require('./ActionTools/applications-handler');
       await sendApplicationPanel(client, msg.guildId, msg.panel);
     } catch (e) { console.error('[Bot IPC Send Application Panel Error]', e); }
+  } else if (msg.type === 'INVITES_UPDATE') {
+    try {
+      const guild = client.guilds.cache.get(msg.guildId) || await client.guilds.fetch(msg.guildId).catch(() => null);
+      if (guild) {
+        const inviteTracker = require('./ActionTools/invite-tracker');
+        await inviteTracker.refreshGuildInvites(guild, state.inviteCache);
+      }
+    } catch (e) { console.error('[Bot IPC Invites Update Error]', e); }
+  } else if (msg.type === 'INVITE_TEST_WELCOME') {
+    try {
+      const inviteTracker = require('./ActionTools/invite-tracker');
+      await inviteTracker.sendTestWelcomeMessage(client, msg);
+    } catch (e) { console.error('[Bot IPC Invite Test Welcome Error]', e); }
   } else if (msg.type === 'LOGS_TEST') {
     // Real test: resolve the first configured log channel, deliver there, and
     // report the outcome back so the dashboard never shows a false success.

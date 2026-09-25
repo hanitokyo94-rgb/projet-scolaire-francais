@@ -249,6 +249,7 @@ const IconGiveaways = nuc("giveaway");          // Giveaways custom glass icon
 const IconColors = nuc("color-palette");        // Color Roles system (new section)
 const IconCommands = nuc("button");             // Commands manager (new section)
 const IconStreak = nuc("flame");               // Streak & points economy (new section)
+const IconInviteTracker = nuc("users");        // Invite Tracker (new section)
 const IconBilling = nuc("circle-coin");         // Admin Pricing
 const IconProtection = nuc("crosshairs");       // Protection / AI Providers
 const IconRollback = nuc("tree");               // Rollback
@@ -428,6 +429,21 @@ export function buildNavData(opts: BuildNavDataOpts): {
           { title: lang === "ar" ? "ألوان الرتب" : "Color Roles",       url: `/dashboard/${guildId}/colors`,      icon: IconColors, requiredPerm: "manage_colors", badge: "New" },
           // Streak & points economy — brand-new /streak section (same dark card style).
           { title: lang === "ar" ? "الستريك" : "Streak",                 url: `/dashboard/${guildId}/streak`,      icon: IconStreak, requiredPerm: "manage_streak", badge: "New" },
+          // Invite Tracker — overview, invites list, welcome message, settings
+          {
+            title: lang === "ar" ? "متتبع الدعوات" : "Invite Tracker",
+            url: `/dashboard/${guildId}/invites`,
+            icon: IconInviteTracker,
+            requiredPerm: "manage_invite_tracker",
+            badge: "New",
+            treeLines: true,
+            children: [
+              { title: lang === "ar" ? "نظرة عامة" : "Overview", url: `/dashboard/${guildId}/invites?tab=overview`, icon: nuc("square-chart-line"), section: true, requiredPerm: "manage_invite_tracker" },
+              { title: lang === "ar" ? "قائمة الدعوات" : "Invites", url: `/dashboard/${guildId}/invites?tab=invites`, icon: nuc("users"), section: true, requiredPerm: "manage_invite_tracker" },
+              { title: lang === "ar" ? "رسالة الترحيب" : "Welcome Message", url: `/dashboard/${guildId}/invites?tab=welcome`, icon: nuc("msgs"), section: true, requiredPerm: "manage_invite_tracker" },
+              { title: lang === "ar" ? "الإعدادات" : "Settings", url: `/dashboard/${guildId}/invites?tab=settings`, icon: nuc("gear"), section: true, requiredPerm: "manage_invite_tracker" },
+            ],
+          },
         ],
       },
       {

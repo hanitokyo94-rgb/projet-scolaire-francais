@@ -66,16 +66,22 @@ export function registerIslamicRoutes(app: Express): void {
 
   app.get("/api/islamic/proxy/reciters", async (_req: Request, res: Response) => {
     try {
-      const cacheKey = "reciters:all";
+      const cacheKey = "reciters:all:v2";
       const cached = getCached(cacheKey);
       if (cached) return res.json(cached);
 
-      const r = await fetch("https://api.quran.com/api/v4/resources/recitations");
+      const r = await fetch("https://api.quran.com/api/v4/resources/recitations?language=ar");
       if (!r.ok) throw new Error(`Quran.com returned ${r.status}`);
       const json = await r.json();
       if (Array.isArray(json?.recitations)) {
-        setCached(cacheKey, json.recitations, 86400 * 30);
-        return res.json(json.recitations);
+        const mapped = json.recitations.map((item: any) => ({
+          id: item.id,
+          reciter_name: item.reciter_name,
+          arabic_name: item.translated_name?.name || item.reciter_name,
+          style: item.style || null,
+        }));
+        setCached(cacheKey, mapped, 86400 * 30);
+        return res.json(mapped);
       }
       throw new Error("Invalid reciters response");
     } catch (e: any) {
@@ -94,12 +100,57 @@ export function registerIslamicRoutes(app: Express): void {
       if (!r.ok) throw new Error(`Quran.com audio returned ${r.status}`);
       const json = await r.json();
       if (json?.audio_file) {
+        if (json.audio_file.audio_url && json.audio_file.audio_url.startsWith("http://")) {
+          json.audio_file.audio_url = json.audio_file.audio_url.replace(/^http:\/\//, "https://");
+        }
         setCached(cacheKey, json.audio_file, 86400 * 14);
         return res.json(json.audio_file);
       }
       throw new Error("Invalid audio response");
     } catch (e: any) {
       res.status(502).json({ error: e.message });
+    }
+  });
+
+  app.get("/api/islamic/proxy/stream", async (req: Request, res: Response) => {
+    try {
+      const url = req.query.url as string;
+      if (!url || (!url.startsWith("https://") && !url.startsWith("http://"))) {
+        return res.status(400).json({ error: "Invalid url parameter" });
+      }
+
+      const headers: Record<string, string> = {};
+      if (req.headers.range) {
+        headers["Range"] = req.headers.range;
+      }
+
+      const upstream = await fetch(url, { headers });
+      if (!upstream.ok && upstream.status !== 206) {
+        return res.status(upstream.status).end();
+      }
+
+      res.status(upstream.status);
+      const passHeaders = [
+        "content-type",
+        "content-length",
+        "content-range",
+        "accept-ranges",
+        "cache-control",
+      ];
+      passHeaders.forEach((h) => {
+        const val = upstream.headers.get(h);
+        if (val) res.setHeader(h, val);
+      });
+
+      if (upstream.body) {
+        const { Readable } = await import("stream");
+        // @ts-ignore
+        Readable.fromWeb(upstream.body).pipe(res);
+      } else {
+        res.end();
+      }
+    } catch (e: any) {
+      if (!res.headersSent) res.status(502).json({ error: e.message });
     }
   });
 

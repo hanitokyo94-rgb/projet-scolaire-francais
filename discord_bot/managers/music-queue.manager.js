@@ -1,4 +1,5 @@
 const musicQueues = new Map();
+global.musicQueues = musicQueues;
 
 function getMusicQueue(guildId) {
     if (!musicQueues.has(guildId)) {

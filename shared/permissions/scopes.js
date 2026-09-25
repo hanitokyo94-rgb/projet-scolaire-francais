@@ -29,6 +29,7 @@ export const PERMISSION_SCOPES = [
     "manage_colors",
     "manage_streak",
     "manage_adan",
+    "manage_invite_tracker",
 ];
 export const DASHBOARD_ROLE_LEVELS = ["co-admin", "moderator", "viewer", "custom"];
 export function isValidScope(scope) {

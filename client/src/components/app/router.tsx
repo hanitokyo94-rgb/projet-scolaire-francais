@@ -32,6 +32,7 @@ const SuggestionsSettingsPage = lazy(() => import("@/pages/SuggestionsSettings")
 const GiveawaysPage = lazy(() => import("@/pages/Giveaways"));
 const ColorRolesPage = lazy(() => import("@/pages/ColorRoles"));
 const StreakPage = lazy(() => import("@/pages/Streak"));
+const InviteTrackerPage = lazy(() => import("@/pages/InviteTracker"));
 const CommandsPage = lazy(() => import("@/pages/Commands"));
 const CommandManagePage = lazy(() => import("@/pages/Commands/manage"));
 const ImageLibraryPage = lazy(() => import("@/pages/ImageLibrary"));
@@ -240,6 +241,10 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/streak">
           {" "}
           <GuildProtectedRoute component={StreakPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/invites">
+          {" "}
+          <GuildProtectedRoute component={InviteTrackerPage} />{" "}
         </Route>{" "}
         <Route path="/dashboard/:guildId/commands/:cmdId">
           {" "}

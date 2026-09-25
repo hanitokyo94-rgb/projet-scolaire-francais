@@ -128,18 +128,18 @@ export const ALL_SURAHS: SurahMeta[] = [
 ];
 
 export const FAMOUS_RECITERS = [
-  { id: 7, name: "مشاري راشد العفاسي", englishName: "Mishary Rashid Alafasy", style: "مرتل" },
-  { id: 2, name: "عبد الباسط عبد الصمد", englishName: "Abdul Basit Abdul Samad", style: "مرتل" },
-  { id: 1, name: "عبد الباسط عبد الصمد (المجود)", englishName: "Abdul Basit (Mujawwad)", style: "مجود" },
-  { id: 3, name: "عبد الرحمن السديس", englishName: "Abdur-Rahman as-Sudais", style: "مرتل" },
-  { id: 4, name: "أبو بكر الشاطري", englishName: "Abu Bakr al-Shatri", style: "مرتل" },
-  { id: 5, name: "هاني الرفاعي", englishName: "Hani ar-Rifai", style: "مرتل" },
+  { id: 7, name: "مشاري راشد العفاسي", englishName: "Mishari Rashid al-`Afasy", style: null },
+  { id: 2, name: "عبد الباسط عبد الصمد", englishName: "AbdulBaset AbdulSamad", style: "مرتل" },
+  { id: 1, name: "عبد الباسط عبد الصمد (المجود)", englishName: "AbdulBaset AbdulSamad", style: "مجود" },
   { id: 6, name: "محمود خليل الحصري", englishName: "Mahmoud Khalil Al-Husary", style: "مرتل" },
-  { id: 8, name: "محمد صديق المنشاوي", englishName: "Mohamed Siddiq El-Minshawi", style: "مرتل" },
-  { id: 9, name: "محمد صديق المنشاوي (المجود)", englishName: "Mohamed Siddiq (Mujawwad)", style: "مجود" },
-  { id: 10, name: "سعود الشريم", englishName: "Sa'ud ash-Shuraym", style: "مرتل" },
-  { id: 11, name: "محمد أيوب", englishName: "Muhammad Ayyub", style: "مرتل" },
-  { id: 12, name: "ماهر المعيقلي", englishName: "Maher Al Muaiqly", style: "مرتل" },
+  { id: 12, name: "محمود خليل الحصري (المعلم)", englishName: "Mahmoud Khalil Al-Husary (Muallim)", style: "معلم" },
+  { id: 9, name: "محمد صديق المنشاوي", englishName: "Mohamed Siddiq al-Minshawi", style: "مرتل" },
+  { id: 8, name: "محمد صديق المنشاوي (المجود)", englishName: "Mohamed Siddiq al-Minshawi", style: "مجود" },
+  { id: 3, name: "عبد الرحمن السديس", englishName: "Abdur-Rahman as-Sudais", style: null },
+  { id: 4, name: "أبو بكر الشاطري", englishName: "Abu Bakr al-Shatri", style: null },
+  { id: 5, name: "هاني الرفاعي", englishName: "Hani ar-Rifai", style: null },
+  { id: 10, name: "سعود الشريم", englishName: "Sa`ud ash-Shuraym", style: null },
+  { id: 11, name: "محمد الطبلاوي", englishName: "Mohamed al-Tablawi", style: null },
 ];
 
 // Fallback authentic Uthmani text for Al-Fatiha so page is NEVER empty

@@ -20,3 +20,6 @@ export { PgPricingConfigRepo } from "./pg-pricing-config.repo.js";
 export { PgDiscountCodeRepo } from "./pg-discount-code.repo.js";
 export { PgTopupPackageRepo } from "./pg-topup-package.repo.js";
 export { PgDataTransferRepo } from "./pg-data-transfer.repo.js";
+export { PgInvitesRepo, pgInvitesRepo } from "./pg-invites.repo.js";
+export { PgAfkRepo, pgAfkRepo } from "./pg-afk.repo.js";
+export { PgWordFilterRepo } from "./pg-word-filter.repo.js";

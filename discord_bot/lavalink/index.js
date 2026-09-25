@@ -38,6 +38,7 @@ const CONN_STATE = { CONNECTING: 0, CONNECTED: 1, DISCONNECTING: 2, DISCONNECTED
 
 // قائمة التشغيل لكل سيرفر
 const queues = new Map();
+global.musicQueues = queues;
 
 // قفل الانضمام لكل سيرفر — يمنع تكرار joinVoiceChannel عند طلبات متزامنة
 const joinLocks = new Map();
@@ -765,4 +766,6 @@ module.exports = {
     leaveVoice,
     getReadyNode,
     getQueue,
+    queues,
+    musicQueues: queues,
 };

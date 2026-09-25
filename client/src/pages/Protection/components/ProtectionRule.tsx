@@ -11,6 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RULES, ACTION_LABELS } from "../constants";
+import { WordFilterEditor } from "./WordFilterEditor";
 export function ProtectionRule({
   ruleId,
   ruleSettings,
@@ -59,35 +60,13 @@ export function ProtectionRule({
         >
           {" "}
           {ruleId === "antiSwear" && (
-            <div className="col-span-2 space-y-1.5">
-              {" "}
-              <label
-                className="text-[10px] block text-right"
-                style={{ color: colors.sub }}
-              >
-                كلمات محظورة
-              </label>{" "}
-              <Textarea
-                placeholder="كلمة1, كلمة2, ..."
-                value={(ruleSettings.words || []).join(", ")}
-                onChange={(e) =>
-                  onUpdate(
-                    `${ruleId}.words`,
-                    e.target.value
-                      .split(",")
-                      .map((w: string) => w.trim())
-                      .filter(Boolean),
-                  )
-                }
-                className="text-right min-h-[70px] rounded-xl text-xs resize-none"
-                style={{
-                  background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0",
-                  borderColor: colors.border,
-                  color: colors.text,
-                }}
-              />{" "}
-            </div>
-          )}{" "}
+            <WordFilterEditor
+              settings={ruleSettings || {}}
+              onUpdate={onUpdate}
+              colors={colors}
+              isDark={isDark}
+            />
+          )}
           {ruleId === "antiRaid" && (
             <div className="col-span-2 space-y-1.5">
               {" "}

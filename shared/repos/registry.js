@@ -1,6 +1,6 @@
 import { JsonUserRepo, JsonGuildSettingsRepo, JsonLevelRepo, JsonTicketRepo, JsonProtectionRepo, JsonWelcomeRepo, JsonSubscriptionRepo, JsonCustomActionRepo, JsonAutoroleRepo, JsonWarnRepo, JsonRedeemCodeRepo, JsonCharacterPersonaRepo, JsonStreamingSubscriptionRepo, JsonAIConversationRepo, JsonServerMemoryRepo, JsonUsageRepo, JsonTransactionRepo, JsonTempVoiceConfigRepo, } from "./json/index.js";
 // Cloud repos — imported lazily so the server DB modules only load on the server
-import { PgUserRepo, PgGuildSettingsRepo, PgLevelRepo, PgTicketRepo, PgProtectionRepo, PgWelcomeRepo, PgSubscriptionRepo, PgCustomActionRepo, PgAutoroleRepo, PgWarnRepo, PgRedeemCodeRepo, PgCharacterPersonaRepo, PgStreamingSubscriptionRepo, PgTransactionRepo, PgJsonDocumentRepo, PgGuildBalanceRepo, PgPricingConfigRepo, PgDiscountCodeRepo, PgTopupPackageRepo, PgDataTransferRepo, } from "../../server/db/postgres/repos/index.js";
+import { PgUserRepo, PgGuildSettingsRepo, PgLevelRepo, PgTicketRepo, PgProtectionRepo, PgWelcomeRepo, PgSubscriptionRepo, PgCustomActionRepo, PgAutoroleRepo, PgWarnRepo, PgRedeemCodeRepo, PgCharacterPersonaRepo, PgStreamingSubscriptionRepo, PgTransactionRepo, PgJsonDocumentRepo, PgGuildBalanceRepo, PgPricingConfigRepo, PgDiscountCodeRepo, PgTopupPackageRepo, PgDataTransferRepo, PgInvitesRepo, PgAfkRepo, PgWordFilterRepo, } from "../../server/db/postgres/repos/index.js";
 import { MongoAIConversationRepo, MongoServerMemoryRepo, MongoUsageRepo, MongoTempVoiceConfigRepo, } from "../../server/db/mongo/repos/index.js";
 import { createMigratingRepo } from "../migration/migrating-repo.factory.js";
 import { applyEnvOverrides } from "../migration/migration.js";
@@ -35,5 +35,8 @@ class RepoRegistry {
     usageRepo = createMigratingRepo("usage", new JsonUsageRepo(), new MongoUsageRepo());
     transactionRepo = createMigratingRepo("transactions", new JsonTransactionRepo(), new PgTransactionRepo());
     tempVoiceConfigRepo = createMigratingRepo("temp_voice_config", new JsonTempVoiceConfigRepo(), new MongoTempVoiceConfigRepo());
+    invitesRepo = new PgInvitesRepo();
+    afkRepo = new PgAfkRepo();
+    wordFilterRepo = new PgWordFilterRepo();
 }
 export const repos = new RepoRegistry();

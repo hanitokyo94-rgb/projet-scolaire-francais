@@ -279,19 +279,23 @@ export default function Protection() {
                       ? "حماية القنوات والرتب"
                       : rule.title;
               return (
-                <ProLockedArea
+                <div
                   key={rule.id}
-                  locked={ruleLocked}
-                  feature={ruleFeature}
+                  className={rule.id === "antiSwear" ? "lg:col-span-2" : "col-span-1"}
                 >
-                  <ProtectionRule
-                    ruleId={rule.id}
-                    ruleSettings={(settings as any)[rule.id]}
-                    onUpdate={updateSetting}
-                    colors={colors}
-                    isDark={isDark}
-                  />
-                </ProLockedArea>
+                  <ProLockedArea
+                    locked={ruleLocked}
+                    feature={ruleFeature}
+                  >
+                    <ProtectionRule
+                      ruleId={rule.id}
+                      ruleSettings={(settings as any)[rule.id]}
+                      onUpdate={updateSetting}
+                      colors={colors}
+                      isDark={isDark}
+                    />
+                  </ProLockedArea>
+                </div>
               );
             })}{" "}
           </div>{" "}

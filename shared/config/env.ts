@@ -13,7 +13,7 @@ const envSchema = z.object({
 
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   DATABASE_REPLICA_URL: z.string().optional(),
-  PG_POOL_SIZE: z.string().default("20"),
+  PG_POOL_SIZE: z.string().default("3"),
 
   MONGO_URI: z.string().min(1, "MONGO_URI is required"),
   MONGO_DB: z.string().default("dorx"),

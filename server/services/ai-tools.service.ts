@@ -209,7 +209,82 @@ const ALL_TOOLS: Record<string, (...args: any[]) => ToolResponse | Promise<ToolR
   },
   get_giveaway: (_d: string, g: string) => jsonFile(g, "discord_bot/data/giveaway.json"),
   get_warns: async (_d: string, g: string) => ({ success: true, data: await repos.warnRepo.getByGuildId(g) }),
-  get_invites: (_d: string, g: string) => jsonFile(g, "discord_bot/data/invites.json"),
+  get_invites: async (_d: string, g: string) => {
+    try {
+      const overview = await repos.invitesRepo.getOverview(g);
+      const leaderboard = await repos.invitesRepo.getLeaderboard(g, 10);
+      return { success: true, data: { overview, topInviters: leaderboard } };
+    } catch {
+      return jsonFile(g, "discord_bot/data/invites.json");
+    }
+  },
+  get_invite_tracker_settings: async (_d: string, g: string) => {
+    try {
+      const settings = await repos.invitesRepo.getSettings(g);
+      return { success: true, data: settings };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_invite_tracker_settings: async (_d: string, g: string, data: any) => {
+    try {
+      const settings = await repos.invitesRepo.saveSettings(g, data);
+      const botProcess = (global as any).botProcess;
+      if (botProcess) botProcess.send({ type: "INVITES_UPDATE", guildId: g });
+      return { success: true, data: settings };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  save_invite_welcome_config: async (_d: string, g: string, data: any) => {
+    try {
+      const settings = await repos.invitesRepo.saveSettings(g, {
+        welcomeEnabled: data?.enabled !== undefined ? data.enabled : undefined,
+        welcomeChannelId: data?.channel_id ?? data?.channelId,
+        welcomeMessageType: data?.message_type ?? data?.messageType,
+        welcomeContentJson: data?.content_json ?? data?.contentJson,
+      });
+      const botProcess = (global as any).botProcess;
+      if (botProcess) botProcess.send({ type: "INVITES_UPDATE", guildId: g });
+      return { success: true, data: settings };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  get_member_invites: async (_d: string, g: string, data: any) => {
+    try {
+      const userId = typeof data === "string" ? data : (data?.userId || data?.user);
+      if (!userId) return { success: false, error: "userId is required" };
+      const points = await repos.invitesRepo.getPoints(g, userId);
+      return { success: true, data: points };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  manage_member_invites: async (_d: string, g: string, data: any) => {
+    try {
+      const userId = data?.userId || data?.user;
+      if (!userId) return { success: false, error: "userId is required" };
+      if (data.action === "reset") {
+        const points = await repos.invitesRepo.resetPoints(g, userId);
+        return { success: true, data: points };
+      }
+      const bonus = parseInt(data.bonus ?? data.amount ?? 0, 10);
+      const points = await repos.invitesRepo.adjustPoints(g, userId, { bonus });
+      return { success: true, data: points };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
+  get_invite_leaderboard: async (_d: string, g: string, data?: any) => {
+    try {
+      const limit = Math.min(Math.max(parseInt(data?.limit || 10, 10), 1), 50);
+      const leaderboard = await repos.invitesRepo.getLeaderboard(g, limit);
+      return { success: true, data: leaderboard };
+    } catch (e: any) {
+      return { success: false, error: e.message };
+    }
+  },
   get_playlists: (_d: string, g: string) => jsonFile(g, "discord_bot/data/playlists.json"),
   owner_get_subs: async (_d: string, _g: string) => {
     const all = await repos.subscriptionRepo.getAll();
@@ -1394,7 +1469,7 @@ save_permissions_role • delete_permissions_role • assign_permissions_role �
   "enabled": true,
   "antiSpam": { "enabled": true, "action": "delete", "limit": 5, "interval": 5, "duration": 60 },
   "antiLink": { "enabled": true, "action": "delete", "limit": 3, "interval": 10 },
-  "antiSwear": { "enabled": true, "action": "timeout", "words": ["كلمة1", "كلمة2"], "limit": 3, "interval": 10, "duration": 300 },
+  "antiSwear": { "enabled": true, "action": "delete", "sensitivity": "medium", "logMild": true, "mildWords": ["غبي", "حمار"], "profanityWords": ["حيوان", "سافل"], "slurWords": [], "whitelistWords": [], "disabledDefaultWords": [] },
   "antiRaid": { "enabled": false, "action": "kick", "limit": 10, "interval": 10, "minAccountAgeDays": 1 },
   "antiBot": { "enabled": true, "action": "ban" },
   "antiMassMention": { "enabled": true, "action": "timeout", "limit": 5, "interval": 10, "duration": 300 },
@@ -1888,7 +1963,13 @@ const TOOL_NAMES: [string, string][] = [
   ["get_notifications", "قراءة كل الإشعارات (كيك, بلوسكاي, تيليجرام, ستيم, بودكاست)"],
   ["get_giveaway", "قراءة الجيف أواي"],
   ["get_warns", "قراءة الإنذارات"],
-  ["get_invites", "قراءة الدعوات"],
+  ["get_invites", "قراءة إحصائيات متتبع الدعوات وأفضل الداعين"],
+  ["get_invite_tracker_settings", "قراءة إعدادات متتبع الدعوات والترحيب بالدعوة"],
+  ["save_invite_tracker_settings", "حفظ إعدادات متتبع الدعوات (التفعيل، مكافحة الوهمي، الخروج، رول المكافأة)"],
+  ["save_invite_welcome_config", "حفظ إعدادات رسالة الترحيب بالدعوة (القناة، نوع الرسالة، المحتوى)"],
+  ["get_member_invites", "قراءة إحصائيات دعوات عضو محدد (حقيقي، وهمي، خروج، بونص)"],
+  ["manage_member_invites", "تعديل دعوات عضو (إضافة/خصم بونص أو تصفير الدعوات)"],
+  ["get_invite_leaderboard", "عرض لوحة متصدري الدعوات في السيرفر"],
   ["get_playlists", "قراءة البلاي لست"],
   ["get_custom_actions", "قراءة الأكشنات المخصصة"],
   ["get_role_backup", "قراءة النسخ الاحتياطي للرتب"],
@@ -1961,6 +2042,7 @@ function makeToolsDef(isUserOwner: boolean = false) {
     "delete_permissions_role", "assign_permissions_role", "unassign_permissions_role",
     "search_members", "review_application", "get_prayer_times",
     "send_verification_panel", "send_application_panel", "send_color_roles_panel",
+    "get_member_invites", "manage_member_invites", "get_invite_leaderboard",
   ]);
   const needsData = (s: string) => s.startsWith("save_") || s.startsWith("owner_") || DATA_TOOLS.has(s);
   const noGuild = (s: string) => s === "get_guilds" || s === "owner_get_subs" || s === "owner_get_codes" || s === "get_me" || s === "owner_create_code" || s === "owner_get_balance" || s === "owner_add_balance" || s === "owner_remove_balance" || s === "owner_set_balance" || s === "ask_user" || s === "ask_question" || s === "get_prayer_times";

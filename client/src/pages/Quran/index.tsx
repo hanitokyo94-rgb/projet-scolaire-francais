@@ -86,6 +86,7 @@ interface TafsirAyah {
 interface ReciterItem {
   id: number;
   reciter_name: string;
+  arabic_name?: string;
   style: string | null;
 }
 
@@ -130,7 +131,8 @@ export default function QuranPage() {
   const [reciters, setReciters] = useState<ReciterItem[]>(
     FAMOUS_RECITERS.map((r) => ({
       id: r.id,
-      reciter_name: r.name,
+      reciter_name: r.englishName || r.name,
+      arabic_name: r.name,
       style: r.style,
     }))
   );
@@ -141,11 +143,14 @@ export default function QuranPage() {
 
   // ── Audio Player State ────────────────────────────────────────────────────
   const [audioUrl, setAudioUrl] = useState<string>("");
+  const [audioLoading, setAudioLoading] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // Load config on mount
@@ -192,6 +197,7 @@ export default function QuranPage() {
             res.data.map((r: any) => ({
               id: r.id,
               reciter_name: r.reciter_name,
+              arabic_name: r.arabic_name || r.reciter_name,
               style: r.style || null,
             }))
           );
@@ -199,7 +205,7 @@ export default function QuranPage() {
       })
       .catch(() => {
         // Fallback to public endpoint
-        fetch("https://api.quran.com/api/v4/resources/recitations")
+        fetch("https://api.quran.com/api/v4/resources/recitations?language=ar")
           .then((r) => r.json())
           .then((d) => {
             if (Array.isArray(d?.recitations)) {
@@ -207,6 +213,7 @@ export default function QuranPage() {
                 d.recitations.map((r: any) => ({
                   id: r.id,
                   reciter_name: r.reciter_name,
+                  arabic_name: r.translated_name?.name || r.reciter_name,
                   style: r.style || null,
                 }))
               );
@@ -285,32 +292,81 @@ export default function QuranPage() {
   useEffect(() => {
     if (!selectedSurahNumber || !selectedReciterId) return;
 
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    setAudioLoading(true);
+    setAudioError(null);
+
+    let isMounted = true;
+
     api.get(`/islamic/proxy/audio/${selectedReciterId}/${selectedSurahNumber}`)
       .then((res) => {
+        if (!isMounted) return;
         if (res.data?.audio_url) {
-          setAudioUrl(res.data.audio_url);
+          const url = res.data.audio_url.startsWith("http://")
+            ? res.data.audio_url.replace(/^http:\/\//, "https://")
+            : res.data.audio_url;
+          setAudioUrl(url);
+        } else {
+          throw new Error("No audio_url");
         }
       })
       .catch(() => {
+        if (!isMounted) return;
         fetch(`https://api.quran.com/api/v4/chapter_recitations/${selectedReciterId}/${selectedSurahNumber}`)
           .then((r) => r.json())
           .then((d) => {
+            if (!isMounted) return;
             if (d?.audio_file?.audio_url) {
-              setAudioUrl(d.audio_file.audio_url);
+              const url = d.audio_file.audio_url.startsWith("http://")
+                ? d.audio_file.audio_url.replace(/^http:\/\//, "https://")
+                : d.audio_file.audio_url;
+              setAudioUrl(url);
+            } else {
+              throw new Error("Audio unavailable");
             }
           })
-          .catch(() => {});
+          .catch(() => {
+            if (!isMounted) return;
+            setAudioLoading(false);
+            setAudioError(isAr ? "تعذر العثور على رابط التلاوة الصوتية" : "Audio recitation not available");
+          });
       });
-  }, [selectedSurahNumber, selectedReciterId]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedSurahNumber, selectedReciterId, isAr]);
 
   // Handle Audio playback
-  const togglePlayAudio = () => {
+  const togglePlayAudio = async () => {
     if (!audioRef.current) return;
     if (isPlaying) {
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+      try {
+        if (duration > 0 && currentTime >= duration - 0.5) {
+          audioRef.current.currentTime = 0;
+          setCurrentTime(0);
+        }
+        await audioRef.current.play();
+        setIsPlaying(true);
+      } catch (err: any) {
+        console.error("Audio playback error:", err);
+        setIsPlaying(false);
+        toast({
+          title: isAr ? "تعذر تشغيل الصوت" : "Audio playback error",
+          description: isAr
+            ? "تأكد من اتصال الإنترنت أو اختر قارئاً آخر"
+            : "Please check your network or select another reciter",
+          variant: "destructive",
+        });
+      }
     }
   };
 
@@ -323,7 +379,7 @@ export default function QuranPage() {
   };
 
   const formatSeconds = (sec: number) => {
-    if (isNaN(sec)) return "00:00";
+    if (isNaN(sec) || sec < 0) return "00:00";
     const m = Math.floor(sec / 60);
     const s = Math.floor(sec % 60);
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
@@ -425,11 +481,15 @@ export default function QuranPage() {
 
   const reciterSelectOptions: SelectOption[] = useMemo(
     () =>
-      reciters.map((r) => ({
-        value: String(r.id),
-        label: `${r.reciter_name} ${r.style ? `(${r.style})` : ""}`,
-      })),
-    [reciters]
+      reciters.map((r) => {
+        const name = isAr ? (r.arabic_name || r.reciter_name) : r.reciter_name;
+        const style = r.style ? ` (${r.style})` : "";
+        return {
+          value: String(r.id),
+          label: `${name}${style}`,
+        };
+      }),
+    [reciters, isAr]
   );
 
   // Initial page load shows ONE shared skeleton until BOTH the config and the
@@ -449,19 +509,63 @@ export default function QuranPage() {
 
   return (
     <PageShell>
-      {/* Audio Element */}
+      {/* Audio Element with Full Event Tracking & Stream Fallback */}
       {audioUrl && (
         <audio
+          key={audioUrl}
           ref={audioRef}
           src={audioUrl}
-          onTimeUpdate={() => {
+          preload="auto"
+          onLoadedMetadata={() => {
             if (audioRef.current) {
-              setCurrentTime(audioRef.current.currentTime);
+              setDuration(audioRef.current.duration || 0);
+              setAudioLoading(false);
+              audioRef.current.volume = isMuted ? 0 : volume;
+            }
+          }}
+          onCanPlay={() => {
+            if (audioRef.current && (!duration || isNaN(duration))) {
+              setDuration(audioRef.current.duration || 0);
+            }
+            setAudioLoading(false);
+            setIsBuffering(false);
+          }}
+          onDurationChange={() => {
+            if (audioRef.current) {
               setDuration(audioRef.current.duration || 0);
             }
           }}
+          onTimeUpdate={() => {
+            if (audioRef.current) {
+              setCurrentTime(audioRef.current.currentTime);
+              if (audioRef.current.duration && !isNaN(audioRef.current.duration)) {
+                setDuration(audioRef.current.duration);
+              }
+            }
+          }}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onWaiting={() => setIsBuffering(true)}
+          onPlaying={() => {
+            setIsPlaying(true);
+            setIsBuffering(false);
+          }}
           onEnded={() => {
             setIsPlaying(false);
+            setCurrentTime(0);
+            if (audioRef.current) audioRef.current.currentTime = 0;
+          }}
+          onError={() => {
+            console.warn("[QuranAudio] Direct CDN error, attempting proxy stream fallback...");
+            const currentSrc = audioRef.current?.src || audioUrl;
+            if (!currentSrc.includes("/api/islamic/proxy/stream")) {
+              const proxyUrl = `/api/islamic/proxy/stream?url=${encodeURIComponent(audioUrl)}`;
+              setAudioUrl(proxyUrl);
+            } else {
+              setAudioLoading(false);
+              setIsPlaying(false);
+              setAudioError(isAr ? "تعذر تشغيل هذا المقطع الصوتي" : "Unable to play audio stream");
+            }
           }}
         />
       )}
@@ -828,16 +932,25 @@ export default function QuranPage() {
 
             {/* Audio Console Card */}
             <div className="mt-6 p-6 rounded-2xl bg-secondary/30 border border-border/60 flex flex-col items-center text-center">
-              <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mb-3 shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mb-3 shadow-sm relative">
                 <Headphones className="w-8 h-8" />
+                {isPlaying && (
+                  <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                  </span>
+                )}
               </div>
 
               <h3 className="text-lg font-bold text-foreground font-serif">
                 {activeSurah ? `سورة ${activeSurah.name}` : "القرآن الكريم"}
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {reciters.find((r) => r.id === selectedReciterId)?.reciter_name ||
-                  "القارئ المختار"}
+                {(() => {
+                  const r = reciters.find((x) => x.id === selectedReciterId);
+                  if (!r) return isAr ? "القارئ المختار" : "Selected Reciter";
+                  return isAr ? (r.arabic_name || r.reciter_name) : r.reciter_name;
+                })()}
               </p>
 
               {/* Progress Bar & Timers */}
@@ -845,19 +958,39 @@ export default function QuranPage() {
                 <input
                   type="range"
                   min={0}
-                  max={duration || 100}
-                  value={currentTime}
+                  max={duration > 0 ? duration : 100}
+                  step={0.1}
+                  value={duration > 0 ? Math.min(currentTime, duration) : 0}
+                  disabled={!audioUrl || audioLoading || duration === 0}
                   onChange={handleAudioSeek}
-                  className="w-full h-1.5 bg-secondary rounded-lg appearance-none cursor-pointer accent-primary"
+                  className="w-full h-1.5 bg-secondary rounded-lg appearance-none cursor-pointer accent-primary disabled:opacity-50 disabled:cursor-not-allowed"
                 />
                 <div
                   className="flex items-center justify-between text-[11px] font-mono text-muted-foreground mt-1.5"
                   dir="ltr"
                 >
                   <span>{formatSeconds(currentTime)}</span>
-                  <span>{formatSeconds(duration)}</span>
+                  <span>{audioLoading ? "--:--" : formatSeconds(duration)}</span>
                 </div>
               </div>
+
+              {/* Error message if any */}
+              {audioError && (
+                <div className="mt-3 text-xs text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1.5 rounded-lg flex items-center gap-2">
+                  <span>{audioError}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAudioError(null);
+                      setAudioLoading(true);
+                      setSelectedSurahNumber((n) => n);
+                    }}
+                    className="underline text-red-300 hover:text-white"
+                  >
+                    {isAr ? "إعادة المحاولة" : "Retry"}
+                  </button>
+                </div>
+              )}
 
               {/* Playback Controls */}
               <div className="flex items-center gap-3 mt-4">
@@ -866,9 +999,13 @@ export default function QuranPage() {
                   size="icon"
                   className="rounded-full w-9 h-9"
                   onClick={() => {
-                    if (audioRef.current)
-                      audioRef.current.currentTime = Math.max(0, currentTime - 10);
+                    if (audioRef.current && duration > 0) {
+                      const next = Math.max(0, currentTime - 10);
+                      audioRef.current.currentTime = next;
+                      setCurrentTime(next);
+                    }
                   }}
+                  disabled={!audioUrl || audioLoading || duration === 0}
                   title={isAr ? "تأخير 10 ثوانٍ" : "Rewind 10s"}
                 >
                   <SkipBack className="w-4 h-4" />
@@ -876,11 +1013,14 @@ export default function QuranPage() {
 
                 <Button
                   size="icon"
-                  className="rounded-full w-14 h-14 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
+                  className="rounded-full w-14 h-14 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-transform active:scale-95"
                   onClick={togglePlayAudio}
-                  disabled={!audioUrl}
+                  disabled={!audioUrl || audioLoading}
+                  title={isPlaying ? (isAr ? "إيقاف مؤقت" : "Pause") : (isAr ? "تشغيل" : "Play")}
                 >
-                  {isPlaying ? (
+                  {audioLoading || isBuffering ? (
+                    <Loader2 className="w-6 h-6 animate-spin" />
+                  ) : isPlaying ? (
                     <Pause className="w-6 h-6" />
                   ) : (
                     <Play className="w-6 h-6 ms-0.5" />
@@ -892,12 +1032,13 @@ export default function QuranPage() {
                   size="icon"
                   className="rounded-full w-9 h-9"
                   onClick={() => {
-                    if (audioRef.current)
-                      audioRef.current.currentTime = Math.min(
-                        duration,
-                        currentTime + 10
-                      );
+                    if (audioRef.current && duration > 0) {
+                      const next = Math.min(duration, currentTime + 10);
+                      audioRef.current.currentTime = next;
+                      setCurrentTime(next);
+                    }
                   }}
+                  disabled={!audioUrl || audioLoading || duration === 0}
                   title={isAr ? "تقديم 10 ثوانٍ" : "Forward 10s"}
                 >
                   <SkipForward className="w-4 h-4" />
@@ -909,12 +1050,14 @@ export default function QuranPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    const nextMute = !isMuted;
+                    setIsMuted(nextMute);
                     if (audioRef.current) {
-                      const nextMute = !isMuted;
-                      setIsMuted(nextMute);
                       audioRef.current.muted = nextMute;
                     }
                   }}
+                  className="p-1 rounded-md hover:text-foreground transition-colors"
+                  title={isMuted ? (isAr ? "إلغاء الكتم" : "Unmute") : (isAr ? "كتم الصوت" : "Mute")}
                 >
                   {isMuted || volume === 0 ? (
                     <VolumeX className="w-4 h-4" />

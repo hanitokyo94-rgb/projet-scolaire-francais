@@ -3,6 +3,13 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { getRepos } = require('../services/db');
 const { getActiveModelsList, LANGUAGE_INSTRUCTIONS } = require('../services/ai.service');
 
+let DEFAULT_WORD_FILTER_LISTS;
+try {
+    DEFAULT_WORD_FILTER_LISTS = require('../../shared/config/word-filter-defaults').DEFAULT_WORD_FILTER_LISTS;
+} catch {
+    DEFAULT_WORD_FILTER_LISTS = { mild: [], profanity: [], slur: [] };
+}
+
 // ──────────────────────────────────────────────────────────────
 //  In-Memory Trackers
 // ──────────────────────────────────────────────────────────────
@@ -66,12 +73,18 @@ function matchBannedWords(content, entries) {
 
 // AI meaning-judge for embedded letters. Fail-safe: any doubt or AI outage
 // ⇒ NOT a violation (never punish on guesswork).
-async function judgeWordUsage(content, embeddedEntries, { isAr }) {
-    const list = embeddedEntries.map(e => e.raw).join(' | ');
+async function judgeWordUsage(content, embeddedEntries, { isAr, sensitivity = 'medium' }) {
+    const list = embeddedEntries.map(e => `${e.raw} [${e.severity || 'profanity'}]`).join(' | ');
     const system = `You are a careful multilingual linguistics judge inside a Discord moderation system.
-A server bans specific words. The message below does NOT contain any banned word as a standalone word, but the LETTERS of some banned words appear inside longer words.
+A server bans specific words categorized into severity tiers (mild, profanity, slur). The server sensitivity level is "${sensitivity}".
+The message below does NOT contain any banned word as a standalone word, but the LETTERS of some banned words appear inside longer words.
 
 Decide whether the message ACTUALLY uses the banned word with its bad/profane meaning (including when prefixes/suffixes attach to it), or whether it is an innocent word that merely contains those letters. Understand the full meaning of what the member is saying, including Arabic dialects.
+
+Rules based on sensitivity level "${sensitivity}":
+- If sensitivity is "low": do NOT flag mild words (like حمار, stupid) or casual banter. Only flag severe profanity or slurs.
+- If sensitivity is "medium": do NOT flag mild teasing or innocent words. Flag genuine direct profanity and slurs.
+- If sensitivity is "high": strictly flag any bad word usage including mild insults.
 
 NOT a violation (innocent words that merely contain banned letters): "ذكرى" when "ذكر" is banned; "مكسب" or "كسر" when "كس" is banned; "class" when "ass" is banned.
 A violation: "كسك" when "كس" is banned — same root, insulting use.
@@ -272,7 +285,9 @@ ${[...context.bannedWords, ...(context.bannedTopics || [])].map(w => `- "${w}"`)
 ${context.bannedTopics.map(w => `- "${w}"`).join('\n')}`
             : 'لا توجد قائمة كلمات محظورة محددة.');
 
+    const sensitivity = context.sensitivity || 'medium';
     const systemPrompt = `أنت حكم لغوي ذكي ودقيق لنظام إشراف في سيرفر ديسكورد. مهمتك أن تفهم ما يقوله العضو فعلاً — بالمعنى لا بالحروف — ثم تحكم بعدالة.
+مستوى حساسية الفلتر المعتمد في السيرفر هو: "${sensitivity}".
 
 قواعد الحكم الصارمة:
 1. افهم معنى الرسالة كاملة أولاً: ما معنى الكلمة التي ذكرها؟ ما المقصود بجملته بالضبط؟ حلل السياق واللهجة وربط المفاهيم قبل أي حكم.
@@ -280,8 +295,12 @@ ${context.bannedTopics.map(w => `- "${w}"`).join('\n')}`
 3. كلمة بريئة تحتوي حروف كلمة محظورة ليست مخالفة أبداً. أمثلة: "ذكرى" ليست "ذكر"، "مكسب" و"كسر" ليستا "كس"، "class" ليست "ass".
 4. لا تعاقب على كلام عادي أو نقاش أو سؤال أو مزاح خفيف أو كلمة استُخدمت بمعناها الحقيقي البريء.
 5. إذا توجد قائمة من الإدارة فالقائمة هي المصدر الوحيد — لا تخترع مخالفات من خارجها ولا تعاقب على كلمات عشوائية.
-6. الإهانة/السب الصريح الموجه لشخص = مخالفة إذا كان antiSwear مفعلاً.
-7. عند أي شك → ليست مخالفة. العدل قبل الصرامة.
+6. راعِ مستوى الحساسية "${sensitivity}":
+   - في الحساسية "low": لا تعاقب إطلاقاً على الألفاظ الخفيفة (مثل حمار، غبي، تافه) أو المزاح العادي؛ احكم بمخالفة فقط في حالة الشتائم البذيئة الصريحة والتهديد المباشر.
+   - في الحساسية "medium": الألفاظ الخفيفة والشتائم المعتادة بين الأصدقاء (حمار، غبي) لا تُعتبر مخالفة تستوجب العقاب؛ احكم بمخالفة فقط على السب والشتائم الصريحة الموجهة لشخص.
+   - في الحساسية "high": كل سب أو إهانة حتى لو خفيفة يُعتبر مخالفة.
+7. الإهانة/السب الصريح الموجه لشخص = مخالفة إذا كان antiSwear مفعلاً.
+8. عند أي شك → ليست مخالفة. العدل قبل الصرامة.
 
 قيّم الشدة بدقة:
 - low: كلمة بسيطة أو رابط (حذف الرسالة فقط)
@@ -294,6 +313,7 @@ ${listBlock}
 antiSwear مفعّل: ${context.antiSwear ? 'نعم' : 'لا'}
 antiLink مفعّل: ${context.antiLink ? 'نعم' : 'لا'}
 الرسالة تحتوي رابط: ${context.hasLink ? 'نعم' : 'لا'}
+مستوى الحساسية: ${sensitivity}
 عدد المخالفات السابقة للمستخدم: ${context.userHistory || 0}
 
 أعد JSON فقط بدون أي نص إضافي (اكتب reason بلغة السيرفر):
@@ -731,13 +751,16 @@ async function restoreRolesBatch(guild, bucket) {
 // ══════════════════════════════════════════════════════════════
 //  Handle Violation (message-based)
 // ══════════════════════════════════════════════════════════════
-async function handleViolation(message, aiResult) {
+async function handleViolation(message, aiResult, forcedAction = null) {
     const guildId  = message.guild.id;
     const userId   = message.author.id;
     const logs     = await loadSecurityLogs(guildId);
     const repos    = getRepos();
     const settings = await loadSettings(guildId);
     const { lang, isAr } = serverLanguage(settings);
+    const guildProtection = await repos.protectionRepo.getByGuildId(guildId);
+
+    const effectiveForcedAction = forcedAction || aiResult.forcedAction || (aiResult.category === 'word' ? guildProtection?.antiSwear?.action : null);
 
     if (!logs.userWarnings[userId]) logs.userWarnings[userId] = { count: 0, history: [] };
     logs.userWarnings[userId].count++;
@@ -752,28 +775,33 @@ async function handleViolation(message, aiResult) {
 
     const warnCount = logs.userWarnings[userId].count;
     await message.delete().catch(() => {});
-    const actionDone = await punish(message.guild, userId, aiResult.reason, aiResult.severity, warnCount);
 
-    const guildProtection = await repos.protectionRepo.getByGuildId(guildId);
+    let actionDone;
+    if (effectiveForcedAction === 'delete') {
+        actionDone = 'delete';
+    } else {
+        actionDone = await punish(message.guild, userId, aiResult.reason, aiResult.severity, warnCount, effectiveForcedAction);
+    }
 
-    // AI-generated warning in the channel where it happened — it is
-    // transient: auto-deleted 20 seconds after being posted.
-    const warningText = await generateWarningMessage({
-        userMention: `<@${userId}>`,
-        reason:      aiResult.reason,
-        category:    aiResult.category,
-        severity:    aiResult.severity,
-        warnCount,
-        escalationStep: escalationStep(warnCount, aiResult.severity),
-        action:      actionDone,
-        actionLabel: friendlyAction(actionDone, lang),
-        lang,
-        isAr,
-        guildName:   message.guild.name,
-    });
-    const sentWarning = await message.channel.send(warningText).catch(() => null);
-    if (sentWarning && typeof sentWarning.delete === 'function') {
-        setTimeout(() => { sentWarning.delete().catch(() => {}); }, 20000).unref?.();
+    // AI-generated warning in the channel where it happened — only post if not purely 'delete'
+    if (actionDone !== 'delete') {
+        const warningText = await generateWarningMessage({
+            userMention: `<@${userId}>`,
+            reason:      aiResult.reason,
+            category:    aiResult.category,
+            severity:    aiResult.severity,
+            warnCount,
+            escalationStep: escalationStep(warnCount, aiResult.severity),
+            action:      actionDone,
+            actionLabel: friendlyAction(actionDone, lang),
+            lang,
+            isAr,
+            guildName:   message.guild.name,
+        });
+        const sentWarning = await message.channel.send(warningText).catch(() => null);
+        if (sentWarning && typeof sentWarning.delete === 'function') {
+            setTimeout(() => { sentWarning.delete().catch(() => {}); }, 20000).unref?.();
+        }
     }
 
     // Detailed AI log entry for the security-log channel.
@@ -860,40 +888,150 @@ async function checkMessage(message) {
         return;
     }
 
-    // ── Smart banned-words engine (antiWords + antiSwear custom lists) ──
-    // The admin's list is the only source of truth. A word that stands alone
-    // (after Arabic-aware normalization) punishes deterministically; letters
-    // embedded inside a longer innocent word ("ذكرى" contains "ذكر") go to
-    // an AI meaning-judge — never punished on substring guesswork, and never
-    // punished at all when the AI is unavailable.
-    const bannedEntries = [
-        ...(guildProtection.antiWords?.enabled && guildProtection.antiWords?.words || []),
-        ...(guildProtection.antiSwear?.enabled && guildProtection.antiSwear?.words || []),
-    ]
-        .map(w => String(w || '').trim())
-        .filter(w => w && !PLACEHOLDER_WORDS.has(w))
-        .map(raw => ({ raw, norm: normalizeWord(raw) }));
+    // ── Smart banned-words engine (Severity Tiers & Sensitivity Levels) ──
+    const as = guildProtection.antiSwear || {};
+    const aw = guildProtection.antiWords || {};
+    const sensitivity = as.sensitivity || 'medium'; // 'low' | 'medium' | 'high'
+    const disabledDefaults = new Set((as.disabledDefaultWords || []).map(w => normalizeWord(w)));
+    const whitelistNorms = new Set([
+        ...(as.whitelistWords || []),
+        ...(as.whitelist || []),
+        ...(guildProtection.whitelistedWords || []),
+    ].map(w => normalizeWord(w)).filter(Boolean));
 
-    if (bannedEntries.length) {
+    // Gather entries by severity:
+    const defaultMild = (DEFAULT_WORD_FILTER_LISTS?.mild || []).filter(w => !disabledDefaults.has(normalizeWord(w)));
+    const defaultProfanity = (DEFAULT_WORD_FILTER_LISTS?.profanity || []).filter(w => !disabledDefaults.has(normalizeWord(w)));
+    const defaultSlur = (DEFAULT_WORD_FILTER_LISTS?.slur || []).filter(w => !disabledDefaults.has(normalizeWord(w)));
+
+    const mildRaw = [...defaultMild, ...(as.mildWords || [])];
+    const profanityRaw = [...defaultProfanity, ...(as.profanityWords || []), ...(as.words || []), ...(aw.words || [])];
+    const slurRaw = [...defaultSlur, ...(as.slurWords || [])];
+
+    const bannedEntries = [
+        ...mildRaw.map(raw => ({ raw: String(raw || '').trim(), severity: 'mild' })),
+        ...profanityRaw.map(raw => ({ raw: String(raw || '').trim(), severity: 'profanity' })),
+        ...slurRaw.map(raw => ({ raw: String(raw || '').trim(), severity: 'slur' })),
+    ]
+        .filter(e => e.raw && !PLACEHOLDER_WORDS.has(e.raw))
+        .map(e => ({ ...e, norm: normalizeWord(e.raw) }))
+        .filter(e => e.norm && !whitelistNorms.has(e.norm));
+
+    if (bannedEntries.length && (as.enabled || aw.enabled)) {
         const { exact, embedded } = matchBannedWords(content, bannedEntries);
-        if (exact.length) {
-            const names = exact.map(e => e.raw).join(isAr ? '، ' : ', ');
-            await handleViolation(message, {
-                violation: true, severity: 'low',
-                reason: isAr ? `استخدام كلمة محظورة (${names})` : `Using a banned word (${names})`,
-                category: 'word',
-            });
-            return;
-        }
-        if (embedded.length) {
-            const verdict = await judgeWordUsage(content, embedded, { isAr });
-            if (verdict.violation) {
-                const who = verdict.matched || embedded.map(e => e.raw).join(isAr ? '، ' : ', ');
+        const cleanExact = exact.filter(e => !whitelistNorms.has(e.norm));
+        const cleanEmbedded = embedded.filter(e => !whitelistNorms.has(e.norm));
+
+        const SEVERITY_RANK = { slur: 3, profanity: 2, mild: 1 };
+
+        if (cleanExact.length) {
+            const highestExact = cleanExact.reduce((max, cur) =>
+                (SEVERITY_RANK[cur.severity] || 1) > (SEVERITY_RANK[max.severity] || 1) ? cur : max, cleanExact[0]
+            );
+            const highestSev = highestExact.severity;
+            const names = cleanExact.map(e => e.raw).join(isAr ? '، ' : ', ');
+
+            if (highestSev === 'mild') {
+                if (sensitivity === 'low') {
+                    // Ignored completely under low sensitivity
+                } else if (sensitivity === 'medium') {
+                    // Medium sensitivity: log only without punishment
+                    if (as.logMild !== false) {
+                        await sendSecurityLog(message.guild, guildProtection, {
+                            event: isAr ? 'رصد لفظ خفيف (سجل فقط)' : 'Mild word detected (log only)',
+                            userId: message.author.id,
+                            language: lang,
+                            accent: 0xeab308,
+                            reason: isAr
+                                ? `استخدام لفظ غير لائق خفيف (${names}) — تم الرصد بدون عقاب لمستوى الحساسية المتوسط`
+                                : `Mild inappropriate word used (${names}) — logged without punishment under medium sensitivity`,
+                            actionLabel: isAr ? 'تسجيل في السجل فقط' : 'logged only',
+                            channelMentions: [`<#${message.channel.id}>`],
+                            content: message.content,
+                        });
+                    }
+                    return;
+                } else {
+                    // High sensitivity: punish as low severity
+                    await handleViolation(message, {
+                        violation: true, severity: 'low',
+                        reason: isAr ? `استخدام لفظ غير لائق (${names})` : `Using an inappropriate word (${names})`,
+                        category: 'word',
+                    }, as.action || 'delete');
+                    return;
+                }
+            } else if (highestSev === 'profanity') {
+                if (sensitivity === 'low') {
+                    // Low sensitivity: delete message only
+                    await handleViolation(message, {
+                        violation: true, severity: 'low', forcedAction: 'delete',
+                        reason: isAr ? `استخدام ألفاظ نابية (${names})` : `Profanity detected (${names})`,
+                        category: 'word',
+                    }, 'delete');
+                    return;
+                } else {
+                    // Medium / High sensitivity: full action
+                    await handleViolation(message, {
+                        violation: true,
+                        severity: sensitivity === 'high' ? 'high' : 'medium',
+                        reason: isAr ? `استخدام ألفاظ نابية (${names})` : `Profanity detected (${names})`,
+                        category: 'word',
+                    }, as.action);
+                    return;
+                }
+            } else if (highestSev === 'slur') {
+                // Slur: severe action across all sensitivity levels
                 await handleViolation(message, {
-                    violation: true, severity: verdict.severity || 'low',
-                    reason: verdict.reason || (isAr ? `استخدام كلمة محظورة بمعناها السيئ (${who})` : `Using a banned word with its bad meaning (${who})`),
+                    violation: true, severity: 'high',
+                    reason: isAr ? `استخدام شتائم ثقيلة أو بذيئة (${names})` : `Heavy profanity/slur detected (${names})`,
                     category: 'word',
-                });
+                }, as.action);
+                return;
+            }
+        }
+
+        if (cleanEmbedded.length) {
+            const verdict = await judgeWordUsage(content, cleanEmbedded, { isAr, sensitivity });
+            if (verdict.violation) {
+                const who = verdict.matched || cleanEmbedded.map(e => e.raw).join(isAr ? '، ' : ', ');
+                const matchedEntry = cleanEmbedded.find(e => e.raw === verdict.matched) || cleanEmbedded[0];
+                const sev = matchedEntry?.severity || verdict.severity || 'profanity';
+
+                if (sev === 'mild') {
+                    if (sensitivity === 'low') {
+                        // ignored
+                    } else if (sensitivity === 'medium') {
+                        if (as.logMild !== false) {
+                            await sendSecurityLog(message.guild, guildProtection, {
+                                event: isAr ? 'رصد لفظ خفيف (سجل فقط)' : 'Mild word detected (log only)',
+                                userId: message.author.id,
+                                language: lang,
+                                accent: 0xeab308,
+                                reason: isAr
+                                    ? `استخدام لفظ غير لائق خفيف (${who}) — تم الرصد بدون عقاب`
+                                    : `Mild inappropriate word used (${who}) — logged without penalty`,
+                                actionLabel: isAr ? 'تسجيل في السجل فقط' : 'logged only',
+                                channelMentions: [`<#${message.channel.id}>`],
+                                content: message.content,
+                            });
+                        }
+                        return;
+                    } else {
+                        await handleViolation(message, {
+                            violation: true, severity: 'low',
+                            reason: verdict.reason || (isAr ? `استخدام لفظ غير لائق بمعناه السيئ (${who})` : `Using an inappropriate word with bad meaning (${who})`),
+                            category: 'word',
+                        }, as.action || 'delete');
+                        return;
+                    }
+                } else {
+                    await handleViolation(message, {
+                        violation: true, severity: sev === 'slur' ? 'high' : (verdict.severity || 'medium'),
+                        reason: verdict.reason || (isAr ? `استخدام كلمة محظورة بمعناها السيئ (${who})` : `Using a banned word with its bad meaning (${who})`),
+                        category: 'word',
+                    }, as.action);
+                    return;
+                }
             }
             return; // judged on meaning — never fall through to generic analysis
         }
@@ -928,6 +1066,7 @@ async function checkMessage(message) {
         userHistory:   userWarnCount,
         antiSwear:     !!guildProtection.antiSwear?.enabled,
         antiLink:      !!guildProtection.antiLink?.enabled,
+        sensitivity,
         hasLink,
     };
 

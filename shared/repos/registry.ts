@@ -41,6 +41,9 @@ import {
   PgDiscountCodeRepo,
   PgTopupPackageRepo,
   PgDataTransferRepo,
+  PgInvitesRepo,
+  PgAfkRepo,
+  PgWordFilterRepo,
 } from "../../server/db/postgres/repos/index.js";
 
 import {
@@ -202,6 +205,12 @@ class RepoRegistry {
     new JsonTempVoiceConfigRepo(),
     new MongoTempVoiceConfigRepo()
   );
+
+  readonly invitesRepo: PgInvitesRepo = new PgInvitesRepo();
+
+  readonly afkRepo: PgAfkRepo = new PgAfkRepo();
+
+  readonly wordFilterRepo: PgWordFilterRepo = new PgWordFilterRepo();
 }
 
 export const repos = new RepoRegistry();

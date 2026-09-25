@@ -409,4 +409,178 @@ module.exports = [
       return null;
     },
   },
+  // ── afk ────────────────────────────────────────────────────────────────────
+  {
+    id: 'afk',
+    name: 'afk',
+    category: 'utility',
+    defaultPermission: null,
+    registration: () => ({
+      name: 'afk',
+      description: 'Set your AFK status (auto-reply to mentions while you are away)',
+      description_localizations: { ar: 'تفعيل وضع الغياب — يرد تلقائياً على من يذكرك' },
+      dm_permission: false,
+      options: [
+        {
+          type: OPT.STRING,
+          name: 'reason',
+          description: 'Why are you AFK? (default: AFK)',
+          description_localizations: { ar: 'سبب الغياب (افتراضي: AFK)' },
+          required: false,
+          max_length: 100,
+        },
+      ],
+    }),
+    execute: async (interaction, ctx) => {
+      await interaction.deferReply({ ephemeral: false });
+      const reason = (interaction.options.getString('reason') || ctx.bi(['AFK', 'غائب'])).trim();
+      const { getRepos } = require('../../services/db');
+      const repos = getRepos();
+      const member = interaction.member;
+
+      // Truncate nickname to fit "[AFK] {reason}" within 32 chars (Discord limit)
+      const prefix = '[AFK] ';
+      const maxNickLen = 32;
+      const afkNick = (prefix + reason).slice(0, maxNickLen);
+      const originalNick = member.nickname ?? null;
+
+      // Try to update nickname (may fail due to permissions — still set AFK status)
+      try {
+        await member.setNickname(afkNick);
+      } catch (_) { /* bot may lack permissions on this server — not fatal */ }
+
+      await repos.afkRepo.setAfk(interaction.guild.id, interaction.user.id, reason, originalNick);
+
+      return interaction.editReply({
+        content: `😴 ${ctx.bi([`You are now AFK: **${reason}**`, `تم تفعيل وضع الغياب: **${reason}**`])}`,
+      });
+    },
+  },
+
+  // ── invite ──────────────────────────────────────────────────────────────────
+  {
+    id: 'invite',
+    name: 'invite',
+    category: 'utility',
+    defaultPermission: null,
+    registration: () => ({
+      name: 'invite',
+      description: "Show a member's invite statistics",
+      description_localizations: { ar: 'عرض إحصائيات دعوات العضو' },
+      dm_permission: false,
+      options: [
+        {
+          type: OPT.USER,
+          name: 'member',
+          description: 'Target member (default: you)',
+          description_localizations: { ar: 'العضو المستهدف (افتراضي: أنت)' },
+          required: false,
+        },
+      ],
+    }),
+    execute: async (interaction, ctx) => {
+      const member = (await interaction.options.getMember('member')) || interaction.member;
+      const { getRepos } = require('../../services/db');
+      const repos = getRepos();
+      const stats = await repos.invitesRepo.getPoints(interaction.guild.id, member.id);
+
+      const rows = [
+        `🟢 **${ctx.bi(['Net Invites', 'صافي الدعوات'])}:** **${stats.net}**`,
+        `📥 **${ctx.bi(['Regular', 'حقيقي'])}:** **${stats.regular}**`,
+        `🎁 **${ctx.bi(['Bonus', 'إضافي'])}:** **${stats.bonus}**`,
+        `🚪 **${ctx.bi(['Leaves', 'غادروا'])}:** **${stats.leaves}**`,
+        `⚠️ **${ctx.bi(['Fake', 'وهمي'])}:** **${stats.fake}**`,
+        `📈 **${ctx.bi(['Total', 'الإجمالي'])}:** **${stats.total}**`,
+      ].join('\n');
+
+      return v2(droxContainer({
+        title: `📊 ${ctx.bi([`Invite Stats · ${member.displayName}`, `إحصائيات دعوات ${member.displayName}`])}`,
+        description: rows,
+        thumbnailUrl: member.user.displayAvatarURL({ size: 256 }) || undefined,
+        footer: `${interaction.guild.name} · Invite Tracker`,
+      }));
+    },
+  },
+
+  // ── invites-leaderboard ─────────────────────────────────────────────────────
+  {
+    id: 'invites-leaderboard',
+    name: 'invites-leaderboard',
+    category: 'utility',
+    defaultPermission: null,
+    registration: () => ({
+      name: 'invites-leaderboard',
+      description: 'Show the top inviters leaderboard in the server',
+      description_localizations: { ar: 'عرض لوحة صدارة متصدري الدعوات في السيرفر' },
+      dm_permission: false,
+      options: [
+        {
+          type: OPT.INTEGER,
+          name: 'limit',
+          description: 'Number of top inviters to display (default: 10)',
+          description_localizations: { ar: 'عدد الأعضاء (افتراضي: 10)' },
+          required: false,
+        },
+      ],
+    }),
+    execute: async (interaction, ctx) => {
+      return executeInvitesLeaderboard(interaction, ctx);
+    },
+  },
+
+  // ── invite-leaderboard (slash alias) ────────────────────────────────────────
+  {
+    id: 'invite-leaderboard',
+    name: 'invite-leaderboard',
+    category: 'utility',
+    defaultPermission: null,
+    registration: () => ({
+      name: 'invite-leaderboard',
+      description: 'Show the top inviters leaderboard in the server',
+      description_localizations: { ar: 'عرض لوحة صدارة متصدري الدعوات في السيرفر' },
+      dm_permission: false,
+      options: [
+        {
+          type: OPT.INTEGER,
+          name: 'limit',
+          description: 'Number of top inviters to display (default: 10)',
+          description_localizations: { ar: 'عدد الأعضاء (افتراضي: 10)' },
+          required: false,
+        },
+      ],
+    }),
+    execute: async (interaction, ctx) => {
+      return executeInvitesLeaderboard(interaction, ctx);
+    },
+  },
 ];
+
+async function executeInvitesLeaderboard(interaction, ctx) {
+  const limitRaw = interaction.options.getInteger('limit');
+  const limit = Math.min(Math.max(limitRaw || 10, 1), 25);
+  const { getRepos } = require('../../services/db');
+  const repos = getRepos();
+  const list = await repos.invitesRepo.getLeaderboard(interaction.guild.id, limit);
+
+  if (!list || list.length === 0) {
+    return v2(droxContainer({
+      title: `🏆 ${ctx.bi(['Top Inviters', 'لوحة صدارة الدعوات'])}`,
+      description: ctx.bi(['No invites recorded yet in this server.', 'لا توجد أي دعوات مسجلة في هذا السيرفر حتى الآن.']),
+      thumbnailUrl: interaction.guild.iconURL({ size: 256 }) || undefined,
+      footer: `${interaction.guild.name} · Invite Tracker`,
+    }));
+  }
+
+  const badges = ['🥇', '🥈', '🥉'];
+  const lines = list.map((item, index) => {
+    const rank = badges[index] || `\`#${index + 1}\``;
+    return `${rank} <@${item.userId}> — **${item.net}** ${ctx.bi(['invites', 'دعوة'])} (📥 ${item.regular} • 🎁 ${item.bonus} • 🚪 ${item.leaves})`;
+  });
+
+  return v2(droxContainer({
+    title: `🏆 ${ctx.bi([`Top Inviters · ${interaction.guild.name}`, `متصدرو الدعوات في ${interaction.guild.name}`])}`,
+    description: lines.join('\n'),
+    thumbnailUrl: interaction.guild.iconURL({ size: 256 }) || undefined,
+    footer: `${interaction.guild.name} · Top ${list.length}`,
+  }));
+}

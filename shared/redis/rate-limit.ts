@@ -11,9 +11,13 @@ export async function checkRateLimit(
   windowSec: number,
   maxRequests: number
 ): Promise<boolean> {
-  const redis = getRedis();
-  const result = await redis.eval(LUA_SLIDING_WINDOW, 1, `ratelimit:${key}`, String(windowSec), String(maxRequests));
-  return Boolean(result);
+  try {
+    const redis = getRedis();
+    const result = await redis.eval(LUA_SLIDING_WINDOW, 1, `ratelimit:${key}`, String(windowSec), String(maxRequests));
+    return Boolean(result);
+  } catch (err) {
+    return true; // Fail-open on Redis OOM or connection issues
+  }
 }
 
 export function rateLimitMiddleware(limits: Record<string, { windowSec: number; maxRequests: number }>) {

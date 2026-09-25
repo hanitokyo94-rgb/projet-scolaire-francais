@@ -25,7 +25,7 @@ const {
 const axios = require('axios');
 const fs   = require('fs');
 const path = require('path');
-const { getMusicQueue } = require('../managers/music-queue.manager');
+const { getMusicQueue, musicQueues } = require('../managers/music-queue.manager');
 
 // ══════════════════════════════════════════════════════════════
 //  Timer Manager — إدارة المؤقتات مع حفظ في temp.json
@@ -887,27 +887,8 @@ function buildActions() {
         unban_member: async (msg, p) => {
             const user = await msg.client.users.fetch(p.userId).catch(() => null);
             if (!user) throw new Error('لم يتم العثور على المستخدم');
-        },
-
-        unban_member: async (msg, p) => {
-            const user = await msg.client.users.fetch(p.userId).catch(() => null);
-            if (!user) throw new Error('لم يتم العثور على المستخدم');
             await msg.guild.bans.remove(user.id, p.reason || '');
             return `🔓 تم فك الحظر عن **${user.tag}**`;
-        },
-
-        dm_embed_member: async (msg, p) => {
-            const member = await mem(msg.guild, p.userId);
-            if (!member) throw new Error('لم يتم العثور على العضو');
-            const rawColor = p.color || '#5865F2';
-            const accentColor = parseInt(String(rawColor).replace('#', ''), 16) || 0x5865F2;
-            const container = new ContainerBuilder()
-                .setAccentColor(accentColor)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`## ${p.title || 'رسالة'}\n${p.description || p.message || ''}`)
-                );
-            await member.send({ components: [container], flags: MessageFlags.IsComponentsV2 }).catch(() => { throw new Error('لا يمكن إرسال رسالة خاصة'); });
-            return `📧 تم إرسال إمبد خاص إلى **${member.user.tag}**`;
         },
 
         warn_member: async (msg, p) => {
@@ -1541,7 +1522,21 @@ function buildActions() {
             return result;
         },
 
+        play: async (msg, p) => {
+            const query = p.query || p.song || p.message || p.url;
+            if (!query) throw new Error('يرجى كتابة اسم أو رابط أغنية');
+            const result = await lavalink().playMusic(msg, query, p.userId || msg.author?.id);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
+        },
+
         skip_music: async (msg, p) => {
+            const result = await lavalink().skipTrack(msg.guildId);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
+        },
+
+        skip: async (msg, p) => {
             const result = await lavalink().skipTrack(msg.guildId);
             if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
             return result;
@@ -1551,7 +1546,17 @@ function buildActions() {
             return await lavalink().stopMusic(msg.guildId);
         },
 
+        stop: async (msg, p) => {
+            return await lavalink().stopMusic(msg.guildId);
+        },
+
         pause_music: async (msg, p) => {
+            const result = await lavalink().pauseMusic(msg.guildId);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
+        },
+
+        pause: async (msg, p) => {
             const result = await lavalink().pauseMusic(msg.guildId);
             if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
             return result;
@@ -1563,7 +1568,20 @@ function buildActions() {
             return result;
         },
 
+        resume: async (msg, p) => {
+            const result = await lavalink().resumeMusic(msg.guildId);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
+        },
+
         set_volume: async (msg, p) => {
+            const raw = p.volume || p.level || '100';
+            const result = await lavalink().setVolume(msg.guildId, raw);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
+        },
+
+        volume: async (msg, p) => {
             const raw = p.volume || p.level || '100';
             const result = await lavalink().setVolume(msg.guildId, raw);
             if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
@@ -1736,6 +1754,205 @@ function buildActions() {
 
         toggle_antiraid: async (msg, p) => {
             return `🛡️ تم تبديل وضع الحماية`;
+        },
+
+        // ── Invite Tracker & Welcome Messages Actions ──
+
+        get_invite_config: async (msg) => {
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const s = await repos.invitesRepo.getSettings(msg.guildId);
+            const status = s.enabled ? '🟢 مفعل' : '🔴 معطل';
+            const welcomeStatus = s.welcomeEnabled ? `🟢 مفعل (${s.welcomeChannelId ? `<#${s.welcomeChannelId}>` : 'بدون روم'})` : '🔴 معطل';
+            const reward = s.rewardRoleId ? `<@&${s.rewardRoleId}> عند ${s.rewardThreshold} دعوات` : 'لا يوجد';
+            return `📊 **إعدادات نظام متتبع الدعوات (Invite Tracker):**\n` +
+                   `> • الحالة: **${status}**\n` +
+                   `> • حماية الوهمي (Anti-Fake): **عمر حساب ${s.minAccountAgeDays} أيام على الأقل**\n` +
+                   `> • احتساب الخروج (Leaves): **${s.countLeaves ? 'نعم' : 'لا'}**\n` +
+                   `> • رتبة المكافأة: **${reward}**\n` +
+                   `> • رسالة الترحيب بالدعوة: **${welcomeStatus}** (نوع: \`${s.welcomeMessageType}\`)`;
+        },
+
+        set_invite_config: async (msg, p) => {
+            if (msg.member && !msg.member.permissions.has(PermissionFlagsBits.ManageGuild) && !msg.member.permissions.has(PermissionFlagsBits.Administrator)) {
+                throw new Error('❌ تحتاج صلاحية إدارة السيرفر (Manage Server) لتعديل إعدادات الدعوات.');
+            }
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const patch = {};
+            if (p.enabled !== undefined) patch.enabled = p.enabled === true || p.enabled === 'true';
+            if (p.minAccountAgeDays !== undefined) patch.minAccountAgeDays = Number(p.minAccountAgeDays) || 0;
+            if (p.countLeaves !== undefined) patch.countLeaves = p.countLeaves === true || p.countLeaves === 'true';
+            if (p.rewardRoleId !== undefined) {
+                const role = ro(msg.guild, p.rewardRoleId);
+                patch.rewardRoleId = role ? role.id : null;
+            }
+            if (p.rewardThreshold !== undefined) patch.rewardThreshold = Number(p.rewardThreshold) || 0;
+
+            const updated = await repos.invitesRepo.saveSettings(msg.guildId, patch);
+            const inviteTracker = require('../ActionTools/invite-tracker');
+            const state = require('../state');
+            await inviteTracker.refreshGuildInvites(msg.guild, state.inviteCache);
+
+            return `✅ **تم تحديث إعدادات متتبع الدعوات بنجاح!**\n` +
+                   `> • الحالة: **${updated.enabled ? 'مفعل' : 'معطل'}**\n` +
+                   `> • الحد الأدنى لعمر الحساب: **${updated.minAccountAgeDays} أيام**\n` +
+                   `> • احتساب الخروج: **${updated.countLeaves ? 'مفعل' : 'معطل'}**`;
+        },
+
+        set_invite_welcome_msg: async (msg, p) => {
+            if (msg.member && !msg.member.permissions.has(PermissionFlagsBits.ManageGuild) && !msg.member.permissions.has(PermissionFlagsBits.Administrator)) {
+                throw new Error('❌ تحتاج صلاحية إدارة السيرفر (Manage Server) لتعديل رسالة الترحيب.');
+            }
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const patch = {};
+            if (p.enabled !== undefined) patch.welcomeEnabled = p.enabled === true || p.enabled === 'true';
+            if (p.channelId) {
+                const target = ch(msg.guild, p.channelId);
+                if (target) patch.welcomeChannelId = target.id;
+            }
+            if (p.messageType) patch.welcomeMessageType = p.messageType;
+            if (p.content) {
+                try {
+                    patch.welcomeContentJson = typeof p.content === 'object' ? p.content : JSON.parse(p.content);
+                } catch {
+                    patch.welcomeContentJson = { content: String(p.content) };
+                }
+            }
+
+            const updated = await repos.invitesRepo.saveSettings(msg.guildId, patch);
+            return `✅ **تم تحديث رسالة ترحيب الدعوات بنجاح!**\n` +
+                   `> • القناة: ${updated.welcomeChannelId ? `<#${updated.welcomeChannelId}>` : 'غير محددة'}\n` +
+                   `> • النوع: \`${updated.welcomeMessageType}\`\n` +
+                   `> • الحالة: **${updated.welcomeEnabled ? 'مفعلة' : 'معطلة'}**`;
+        },
+
+        get_member_invites: async (msg, p) => {
+            const targetMember = p.user ? (await mem(msg.guild, p.user)) : msg.member;
+            if (!targetMember) throw new Error('❌ لم يتم العثور على العضو المحدد.');
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const stats = await repos.invitesRepo.getPoints(msg.guildId, targetMember.id);
+            return `📊 **إحصائيات دعوات ${targetMember.user.tag}:**\n` +
+                   `> 🟢 **صافي الدعوات (Net):** **${stats.net}**\n` +
+                   `> 📥 حقيقي (Regular): **${stats.regular}**\n` +
+                   `> 🎁 إضافي (Bonus): **${stats.bonus}**\n` +
+                   `> 🚪 مغادرون (Leaves): **${stats.leaves}**\n` +
+                   `> ⚠️ وهمي (Fake): **${stats.fake}**\n` +
+                   `> 📈 الإجمالي: **${stats.total}**`;
+        },
+
+        add_bonus_invites: async (msg, p) => {
+            if (msg.member && !msg.member.permissions.has(PermissionFlagsBits.ManageGuild) && !msg.member.permissions.has(PermissionFlagsBits.Administrator)) {
+                throw new Error('❌ تحتاج صلاحية إدارة السيرفر لإضافة نقاط دعوات إضافية.');
+            }
+            const targetMember = await mem(msg.guild, p.user);
+            if (!targetMember) throw new Error('❌ يرجى تحديد العضو المطلوب (منشن أو ID أو اسم).');
+            const bonus = parseInt(p.bonus ?? p.amount ?? 0, 10);
+            if (isNaN(bonus) || bonus === 0) throw new Error('❌ يرجى تحديد عدد الدعوات الإضافية (مثال: bonus=5 أو bonus=-2).');
+
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const updated = await repos.invitesRepo.adjustPoints(msg.guildId, targetMember.id, { bonus });
+            return `🎁 **تم تعديل دعوات ${targetMember.user.tag} بنجاح!**\n` +
+                   `> • التغيير: **${bonus > 0 ? `+${bonus}` : bonus}**\n` +
+                   `> • الرصيد الإضافي الحالي: **${updated.bonus}**\n` +
+                   `> • الصافي النهائي: **${updated.net}**`;
+        },
+
+        reset_member_invites: async (msg, p) => {
+            if (msg.member && !msg.member.permissions.has(PermissionFlagsBits.ManageGuild) && !msg.member.permissions.has(PermissionFlagsBits.Administrator)) {
+                throw new Error('❌ تحتاج صلاحية إدارة السيرفر لإعادة ضبط دعوات الأعضاء.');
+            }
+            const targetMember = await mem(msg.guild, p.user);
+            if (!targetMember) throw new Error('❌ يرجى تحديد العضو المطلوب لإعادة ضبط دعواته.');
+
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            await repos.invitesRepo.resetPoints(msg.guildId, targetMember.id);
+            return `🔄 **تمت إعادة ضبط دعوات ${targetMember.user.tag} إلى الصفر بنجاح.**`;
+        },
+
+        invite_leaderboard: async (msg, p) => {
+            const limit = Math.min(Math.max(parseInt(p.limit || 10, 10), 1), 25);
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const list = await repos.invitesRepo.getLeaderboard(msg.guildId, limit);
+
+            if (!list || list.length === 0) {
+                return `🏆 **لوحة متصدري الدعوات (Leaderboard):**\nلا توجد أي بيانات دعوات مسجلة في السيرفر حالياً.`;
+            }
+
+            const badges = ['🥇', '🥈', '🥉'];
+            const lines = list.map((item, index) => {
+                const rank = badges[index] || `**#${index + 1}**`;
+                return `${rank} <@${item.userId}> — **${item.net}** دعوة (📥 ${item.regular} • 🎁 ${item.bonus} • 🚪 ${item.leaves})`;
+            });
+
+            return `🏆 **أفضل الداعين في سيرفر ${msg.guild.name} (Top ${list.length}):**\n\n${lines.join('\n')}`;
+        },
+
+        // ══════════════════════════════════════════════════════
+        //  AFK System Actions
+        // ══════════════════════════════════════════════════════
+
+        set_afk: async (msg, p) => {
+            // Set AFK status for a member (defaults to command author)
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const targetId = p.user_id || msg.author?.id;
+            if (!targetId) return '❌ يجب تحديد المستخدم.';
+            const reason = (p.reason || 'AFK').trim().slice(0, 100);
+
+            let originalNick = null;
+            try {
+                const targetMember = msg.guild?.members.cache.get(targetId)
+                    || await msg.guild?.members.fetch(targetId).catch(() => null);
+                if (targetMember) {
+                    originalNick = targetMember.nickname ?? null;
+                    const afkNick = ('[AFK] ' + reason).slice(0, 32);
+                    await targetMember.setNickname(afkNick).catch(() => {});
+                }
+            } catch (_) {}
+
+            await repos.afkRepo.setAfk(msg.guildId, targetId, reason, originalNick);
+            return `✅ تم تفعيل وضع الغياب لـ <@${targetId}> — **${reason}**`;
+        },
+
+        remove_afk: async (msg, p) => {
+            // Manually remove AFK status (admin or agent initiated)
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const targetId = p.user_id || msg.author?.id;
+            if (!targetId) return '❌ يجب تحديد المستخدم.';
+
+            const removed = await repos.afkRepo.removeAfk(msg.guildId, targetId);
+            if (!removed) return `ℹ️ <@${targetId}> ليس في وضع الغياب.`;
+
+            try {
+                const targetMember = msg.guild?.members.cache.get(targetId)
+                    || await msg.guild?.members.fetch(targetId).catch(() => null);
+                if (targetMember) {
+                    await targetMember.setNickname(removed.originalNickname ?? null).catch(() => {});
+                }
+            } catch (_) {}
+
+            return `✅ تم إلغاء وضع الغياب لـ <@${targetId}>`;
+        },
+
+        get_afk_status: async (msg, p) => {
+            const { getRepos } = require('../services/db');
+            const repos = getRepos();
+            const targetId = p.user_id || msg.author?.id;
+            if (!targetId) return '❌ يجب تحديد المستخدم.';
+
+            const afk = await repos.afkRepo.getAfk(msg.guildId, targetId);
+            if (!afk) return `ℹ️ <@${targetId}> ليس في وضع الغياب حالياً.`;
+
+            const since = Math.floor((Date.now() - new Date(afk.startedAt).getTime()) / 1000 / 60);
+            const mentions = await repos.afkRepo.countMentions(msg.guildId, targetId);
+            return `😴 <@${targetId}> في وضع الغياب منذ **${since}** دقيقة — السبب: **${afk.reason}** — ذكر فاته: **${mentions}**`;
         },
 
         // ══════════════════════════════════════════════════════

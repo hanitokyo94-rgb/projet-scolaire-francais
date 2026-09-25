@@ -25,11 +25,12 @@ export function getPgPool(): Pool {
   }
   pool = new Pool({
     connectionString,
-    max: parseInt(env.PG_POOL_SIZE, 10),
-    // Release idle connections quickly — the managed Postgres instance has a
-    // tiny max_connections budget shared by the server AND bot processes.
-    idleTimeoutMillis: 15000,
-    connectionTimeoutMillis: 30000,
+    max: parseInt(env.PG_POOL_SIZE || "2", 10),
+    // Release idle connections immediately — the managed Postgres instance has a
+    // tiny max_connections budget (20 total) shared by multiple instances and background workers.
+    idleTimeoutMillis: 2000,
+    connectionTimeoutMillis: 10000,
+    allowExitOnIdle: true,
     ssl: requiresSsl ? { rejectUnauthorized: false } : undefined,
   });
   pool.on("error", (err) => {

@@ -59,7 +59,9 @@ export interface CommandsSettings {
 }
 
 const DEFAULT_COMMANDS: Array<
-  Pick<CommandSettingsEntry, "id" | "name" | "description" | "descriptionAr" | "category">
+  Pick<CommandSettingsEntry, "id" | "name" | "description" | "descriptionAr" | "category"> & {
+    defaultAliases?: string[];
+  }
 > = [
   { id: "ban", name: "ban", description: "Ban a member from the server", descriptionAr: "حظر عضو من السيرفر", category: "moderation" },
   { id: "kick", name: "kick", description: "Kick a member from the server", descriptionAr: "طرد عضو من السيرفر", category: "moderation" },
@@ -91,6 +93,8 @@ const DEFAULT_COMMANDS: Array<
   { id: "help", name: "help", description: "List available commands", descriptionAr: "عرض الأوامر المتاحة", category: "utility" },
   { id: "open", name: "open", description: "Open a support ticket", descriptionAr: "فتح تذكرة دعم", category: "utility" },
   { id: "quran", name: "quran", description: "Read and listen to the Holy Quran with navigation, audio, tafsir and bookmarks", descriptionAr: "قراءة واستماع للقرآن الكريم مع التفسير والتنقل بين السور", category: "islamic" },
+  { id: "invite", name: "invite", description: "Show your or another member's invite statistics", descriptionAr: "عرض إحصائيات دعواتك أو دعوات عضو آخر", category: "utility", defaultAliases: ["invites", "دعوات", "دعواتي", "انفايت"] },
+  { id: "invites-leaderboard", name: "invites-leaderboard", description: "Show the top inviters leaderboard in the server", descriptionAr: "عرض لوحة صدارة متصدري الدعوات في السيرفر", category: "utility", defaultAliases: ["invite-leaderboard", "invite-leadrobord", "invites-lb", "top-invites", "متصدري-الدعوات", "توب-دعوات", "توب-انفايت"] },
 ];
 
 export const DEFAULT_PERMISSION_OPTIONS = [
@@ -111,7 +115,7 @@ export function defaultCommandsSettings(): CommandsSettings {
     commands: DEFAULT_COMMANDS.map((c) => ({
       ...c,
       enabled: true,
-      aliases: [],
+      aliases: c.defaultAliases ? [...c.defaultAliases] : [],
       disabledRoles: [],
       enabledRoles: [],
       disabledChannels: [],
@@ -155,7 +159,9 @@ export function mergeCommandsSettings(stored: any): CommandsSettings {
     return {
       ...def,
       enabled: typeof over.enabled === "boolean" ? over.enabled : def.enabled,
-      aliases: Array.isArray(over.aliases) ? over.aliases.filter((a: any) => typeof a === "string").slice(0, 20) : [],
+      aliases: Array.isArray(over.aliases) && over.aliases.length > 0
+        ? over.aliases.filter((a: any) => typeof a === "string").slice(0, 20)
+        : (def.aliases || []),
       disabledRoles: Array.isArray(over.disabledRoles) ? over.disabledRoles.slice(0, 50) : [],
       enabledRoles: Array.isArray(over.enabledRoles) ? over.enabledRoles.slice(0, 50) : [],
       disabledChannels: Array.isArray(over.disabledChannels) ? over.disabledChannels.slice(0, 100) : [],

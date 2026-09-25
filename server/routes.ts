@@ -279,6 +279,12 @@ export async function registerRoutes(
     registerIslamicRoutes(app);
   } catch (err) { console.error("Failed to load islamic routes:", err); }
 
+  // Invite Tracker & Welcome routes
+  try {
+    const { registerInviteRoutes } = await import("./routes/invites.routes.js");
+    registerInviteRoutes(app);
+  } catch (err) { console.error("Failed to load invite tracker routes:", err); }
+
   // Notification routes
   try {
     const { registerNotificationRoutes } = await import("./routes/notification.routes.js");

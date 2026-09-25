@@ -19,13 +19,29 @@ export const ACTION_LABELS: Record<string, string> = {
   ban: "باند",
 };
 
+export type SensitivityLevel = "low" | "medium" | "high";
+export type WordSeverity = "mild" | "profanity" | "slur";
+
+export interface AntiSwearConfig {
+  enabled: boolean;
+  action: string;
+  sensitivity: SensitivityLevel;
+  logMild: boolean;
+  mildWords: string[];
+  profanityWords: string[];
+  slurWords: string[];
+  whitelistWords: string[];
+  disabledDefaultWords: string[];
+  words: string[];
+}
+
 export interface ProtectionConfig {
   activated: boolean;
   enabled: boolean;
   antiSpam: { enabled: boolean; limit: number; action: string };
   antiLink: { enabled: boolean; action: string };
   antiWords: { enabled: boolean; words: string[]; action: string };
-  antiSwear: { enabled: boolean; words: string[]; action: string };
+  antiSwear: AntiSwearConfig;
   antiRaid: { enabled: boolean; minAccountAgeDays: number; action: string };
   antiBot: { enabled: boolean; action: string };
   antiMassMention: { enabled: boolean; limit: number; action: string };
@@ -51,7 +67,18 @@ export const DEFAULT_SETTINGS: ProtectionConfig = {
   antiSpam: { enabled: true, limit: 5, action: "timeout" },
   antiLink: { enabled: true, action: "delete" },
   antiWords: { enabled: true, words: [], action: "delete" },
-  antiSwear: { enabled: true, words: ["كلمة1", "كلمة2"], action: "delete" },
+  antiSwear: {
+    enabled: true,
+    action: "delete",
+    sensitivity: "medium",
+    logMild: true,
+    mildWords: [],
+    profanityWords: [],
+    slurWords: [],
+    whitelistWords: [],
+    disabledDefaultWords: [],
+    words: [],
+  },
   antiRaid: { enabled: true, minAccountAgeDays: 7, action: "kick" },
   antiBot: { enabled: true, action: "kick" },
   antiMassMention: { enabled: true, limit: 5, action: "timeout" },
@@ -73,13 +100,25 @@ export const DEFAULT_SETTINGS: ProtectionConfig = {
 
 export function normalizeProtection(raw: Partial<ProtectionConfig> | null | undefined): ProtectionConfig {
   const r = raw ?? {};
+  const rawAntiSwear = (r.antiSwear ?? {}) as Partial<AntiSwearConfig>;
   return {
     ...DEFAULT_SETTINGS,
     ...r,
     antiSpam: { ...DEFAULT_SETTINGS.antiSpam, ...(r.antiSpam ?? {}) },
     antiLink: { ...DEFAULT_SETTINGS.antiLink, ...(r.antiLink ?? {}) },
     antiWords: { ...DEFAULT_SETTINGS.antiWords, ...(r.antiWords ?? {}) },
-    antiSwear: { ...DEFAULT_SETTINGS.antiSwear, ...(r.antiSwear ?? {}) },
+    antiSwear: {
+      ...DEFAULT_SETTINGS.antiSwear,
+      ...rawAntiSwear,
+      sensitivity: rawAntiSwear.sensitivity || "medium",
+      logMild: rawAntiSwear.logMild !== false,
+      mildWords: Array.isArray(rawAntiSwear.mildWords) ? rawAntiSwear.mildWords : [],
+      profanityWords: Array.isArray(rawAntiSwear.profanityWords) ? rawAntiSwear.profanityWords : [],
+      slurWords: Array.isArray(rawAntiSwear.slurWords) ? rawAntiSwear.slurWords : [],
+      whitelistWords: Array.isArray(rawAntiSwear.whitelistWords) ? rawAntiSwear.whitelistWords : [],
+      disabledDefaultWords: Array.isArray(rawAntiSwear.disabledDefaultWords) ? rawAntiSwear.disabledDefaultWords : [],
+      words: Array.isArray(rawAntiSwear.words) ? rawAntiSwear.words : [],
+    },
     antiRaid: { ...DEFAULT_SETTINGS.antiRaid, ...(r.antiRaid ?? {}) },
     antiBot: { ...DEFAULT_SETTINGS.antiBot, ...(r.antiBot ?? {}) },
     antiMassMention: { ...DEFAULT_SETTINGS.antiMassMention, ...(r.antiMassMention ?? {}) },

@@ -1,148 +1,214 @@
-const { resolveChannel } = require('../utils/helpers');
-const { getQueue } = require('../managers/music-queue.manager');
+'use strict';
 
-module.exports = {
+/**
+ * Modular Music Actions — نظام الموسيقى عبر Lavalink
+ * متوافق بالكامل مع engine الموسيقى الموحد في discord_bot/lavalink
+ */
+
+function lavalink() {
+  return require('../lavalink');
+}
+
+const actions = {
   play: async (msg, p) => {
-    const query = p.query || p.song || p.url;
-    if (!query) throw new Error('يرجى تقديم رابط أو اسم أغنية');
-    const voice = msg.member.voice.channel;
-    if (!voice) throw new Error('يجب أن تكون في روم صوتي');
-    const queue = getQueue(msg.guild.id);
-    queue.textChannel = msg.channel;
-    queue.connection = queue.connection || null;
-    const { searchYouTube } = require('../utils/helpers');
-    const result = await searchYouTube(query);
-    queue.songs.push({ title: result.title, url: result.url, requestedBy: msg.author.id });
-    if (!queue.connection) {
-      try {
-        queue.connection = await voice.join();
-      } catch (e) {
-        throw new Error('لا يمكن الاتصال بالروم الصوتي');
-      }
-    }
-    return `🎵 تمت إضافة **${result.title}** إلى قائمة الانتظار`;
+    const query = p.query || p.song || p.message || p.url;
+    if (!query) throw new Error('يرجى كتابة اسم أو رابط أغنية');
+    const result = await lavalink().playMusic(msg, query, p.userId || msg.author?.id);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
+  },
+
+  play_music: async (msg, p) => {
+    const query = p.query || p.song || p.message || p.url;
+    if (!query) throw new Error('يرجى كتابة اسم أو رابط أغنية');
+    const result = await lavalink().playMusic(msg, query, p.userId || msg.author?.id);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
   },
 
   skip: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    if (!queue.songs.length) throw new Error('لا توجد أغاني في القائمة');
-    queue.songs.shift();
-    if (queue.songs.length > 0) {
-      const { searchYouTube } = require('../utils/helpers');
-      const next = queue.songs[0];
-      const result = await searchYouTube(next.url || next.title);
-      // Dispatch next song
-      return `⏭️ تم تخطي الأغنية. الآن: **${result.title}**`;
-    }
-    return `⏭️ تم تخطي الأغنية. القائمة فارغة`;
+    const result = await lavalink().skipTrack(msg.guildId);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
+  },
+
+  skip_music: async (msg, p) => {
+    const result = await lavalink().skipTrack(msg.guildId);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
   },
 
   stop: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    queue.songs = [];
-    if (queue.connection) {
-      queue.connection.destroy();
-      queue.connection = null;
-    }
-    return `⏹️ تم إيقاف الموسيقى وتنظيف القائمة`;
+    return await lavalink().stopMusic(msg.guildId);
   },
 
-  queue_list: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    if (!queue.songs.length) return 'قائمة الانتظار فارغة';
-    return queue.songs.map((s, i) => `${i + 1}. **${s.title}** — <@${s.requestedBy}>`).join('\n');
-  },
-
-  now_playing: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    if (!queue.songs.length) return 'لا شيء يُشغل حالياً';
-    return `🎶 الآن: **${queue.songs[0].title}**`;
-  },
-
-  volume: async (msg, p) => {
-    const vol = parseInt(p.volume || p.level) || 50;
-    const queue = getQueue(msg.guild.id);
-    if (queue.player) {
-      queue.player.state.volume = vol / 100;
-    }
-    return `🔊 تم ضبط الصوت: ${vol}%`;
+  stop_music: async (msg, p) => {
+    return await lavalink().stopMusic(msg.guildId);
   },
 
   pause: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    if (queue.player) {
-      queue.player.pause();
-      return `⏸️ تم الإيقاف المؤقت`;
-    }
-    return 'لا يوجد مشغل نشط';
+    const result = await lavalink().pauseMusic(msg.guildId);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
+  },
+
+  pause_music: async (msg, p) => {
+    const result = await lavalink().pauseMusic(msg.guildId);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
   },
 
   resume: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    if (queue.player) {
-      queue.player.unpause();
-      return `▶️ تم الاستئناف`;
-    }
-    return 'لا يوجد مشغل نشط';
+    const result = await lavalink().resumeMusic(msg.guildId);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
+  },
+
+  resume_music: async (msg, p) => {
+    const result = await lavalink().resumeMusic(msg.guildId);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
+  },
+
+  volume: async (msg, p) => {
+    const raw = p.volume || p.level || '100';
+    const result = await lavalink().setVolume(msg.guildId, raw);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
+  },
+
+  set_volume: async (msg, p) => {
+    const raw = p.volume || p.level || '100';
+    const result = await lavalink().setVolume(msg.guildId, raw);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
+  },
+
+  now_playing: async (msg, p) => {
+    const q = lavalink().getQueue(msg.guildId);
+    const t = q?.current;
+    if (!t) throw new Error('لا توجد موسيقى تُشغَّل حالياً');
+    return `🎵 **يُشغَّل الآن:** ${t.title}\n> 👤 بواسطة: ${t.requester || 'مجهول'}\n> ⏱️ المدة: ${t.durationStr || '?'}`;
+  },
+
+  nowplaying: async (msg, p) => {
+    const q = lavalink().getQueue(msg.guildId);
+    const t = q?.current;
+    if (!t) throw new Error('لا توجد موسيقى تُشغَّل حالياً');
+    return `🎵 **يُشغَّل الآن:** ${t.title}\n> 👤 بواسطة: ${t.requester || 'مجهول'}\n> ⏱️ المدة: ${t.durationStr || '?'}`;
+  },
+
+  queue: async (msg, p) => {
+    const text = lavalink().showQueue(msg.guildId);
+    if (text.startsWith('📋 القائمة فارغة')) throw new Error('قائمة التشغيل فارغة');
+    return text;
+  },
+
+  queue_list: async (msg, p) => {
+    const text = lavalink().showQueue(msg.guildId);
+    if (text.startsWith('📋 القائمة فارغة')) throw new Error('قائمة التشغيل فارغة');
+    return text;
+  },
+
+  show_queue: async (msg, p) => {
+    const text = lavalink().showQueue(msg.guildId);
+    if (text.startsWith('📋 القائمة فارغة')) throw new Error('قائمة التشغيل فارغة');
+    return text;
   },
 
   shuffle: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    if (queue.songs.length < 2) throw new Error('تحتاج إلى أغنيتين على الأقل');
-    const current = queue.songs.shift();
-    for (let i = queue.songs.length - 1; i > 0; i--) {
+    const q = lavalink().getQueue(msg.guildId);
+    if (!q?.tracks?.length) throw new Error('قائمة التشغيل فارغة');
+    for (let i = q.tracks.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [queue.songs[i], queue.songs[j]] = [queue.songs[j], queue.songs[i]];
+      [q.tracks[i], q.tracks[j]] = [q.tracks[j], q.tracks[i]];
     }
-    queue.songs.unshift(current);
-    return `🔀 تم خلط ${queue.songs.length - 1} أغنية`;
+    return `🔀 تم خلط ${q.tracks.length} أغنية في القائمة`;
+  },
+
+  shuffle_queue: async (msg, p) => {
+    const q = lavalink().getQueue(msg.guildId);
+    if (!q?.tracks?.length) throw new Error('قائمة التشغيل فارغة');
+    for (let i = q.tracks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [q.tracks[i], q.tracks[j]] = [q.tracks[j], q.tracks[i]];
+    }
+    return `🔀 تم خلط ${q.tracks.length} أغنية في القائمة`;
   },
 
   loop: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    queue.loop = !queue.loop;
-    return `🔁 التكرار: ${queue.loop ? 'مفعّل' : 'موقوف'}`;
+    return lavalink().toggleLoop(msg.guildId);
+  },
+
+  loop_queue: async (msg, p) => {
+    return lavalink().toggleLoop(msg.guildId);
+  },
+
+  toggle_loop: async (msg, p) => {
+    return lavalink().toggleLoop(msg.guildId);
   },
 
   remove_song: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    const idx = parseInt(p.index || p.position) - 1;
-    if (idx < 0 || idx >= queue.songs.length) throw new Error('رقم الأغنية غير صحيح');
-    const removed = queue.songs.splice(idx, 1)[0];
-    return `🗑️ تم إزالة **${removed.title}** من القائمة`;
+    const q = lavalink().getQueue(msg.guildId);
+    if (!q?.tracks?.length) throw new Error('قائمة التشغيل فارغة');
+    const idx = parseInt(p.index || p.position || '1', 10) - 1;
+    if (!Number.isFinite(idx) || idx < 0 || idx >= q.tracks.length) throw new Error('رقم غير صحيح');
+    const removed = q.tracks.splice(idx, 1)[0];
+    return `🗑️ تم حذف **${removed.title}** من القائمة`;
+  },
+
+  remove_track: async (msg, p) => {
+    const q = lavalink().getQueue(msg.guildId);
+    if (!q?.tracks?.length) throw new Error('قائمة التشغيل فارغة');
+    const idx = parseInt(p.index || p.position || '1', 10) - 1;
+    if (!Number.isFinite(idx) || idx < 0 || idx >= q.tracks.length) throw new Error('رقم غير صحيح');
+    const removed = q.tracks.splice(idx, 1)[0];
+    return `🗑️ تم حذف **${removed.title}** من القائمة`;
   },
 
   clear_queue: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    const count = queue.songs.length;
-    queue.songs = [];
+    const q = lavalink().getQueue(msg.guildId);
+    const count = q?.tracks?.length || 0;
+    if (q) q.tracks = [];
     return `🧹 تم مسح ${count} أغنية من القائمة`;
   },
 
   move_song: async (msg, p) => {
-    const queue = getQueue(msg.guild.id);
-    const from = parseInt(p.from) - 1;
-    const to = parseInt(p.to) - 1;
-    if (from < 0 || from >= queue.songs.length || to < 0 || to >= queue.songs.length) throw new Error('رقم غير صحيح');
-    const [song] = queue.songs.splice(from, 1);
-    queue.songs.splice(to, 0, song);
+    const q = lavalink().getQueue(msg.guildId);
+    if (!q?.tracks?.length) throw new Error('قائمة التشغيل فارغة');
+    const from = parseInt(p.from, 10) - 1;
+    const to = parseInt(p.to, 10) - 1;
+    if (from < 0 || from >= q.tracks.length || to < 0 || to >= q.tracks.length) throw new Error('رقم غير صحيح');
+    const [song] = q.tracks.splice(from, 1);
+    q.tracks.splice(to, 0, song);
     return `🔀 تم نقل **${song.title}** إلى الموقع ${to + 1}`;
   },
 
   join_vc: async (msg, p) => {
-    const voice = msg.member.voice.channel;
-    if (!voice) throw new Error('يجب أن تكون في روم صوتي');
-    await voice.join();
-    return `🔊 انضممت إلى **${voice.name}**`;
+    const result = await lavalink().joinVoice(msg, null, p.userId || msg.author?.id);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
+  },
+
+  join_voice: async (msg, p) => {
+    const result = await lavalink().joinVoice(msg, null, p.userId || msg.author?.id);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
+  },
+
+  come: async (msg, p) => {
+    const result = await lavalink().joinVoice(msg, null, p.userId || msg.author?.id);
+    if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+    return result;
   },
 
   leave_vc: async (msg, p) => {
-    const voice = msg.guild.members.me.voice.channel;
-    if (voice) {
-      const queue = getQueue(msg.guild.id);
-      if (queue.connection) { queue.connection.destroy(); queue.connection = null; }
-      queue.songs = [];
-    }
-    return `👋 غادرت الروم الصوتي`;
+    return await lavalink().leaveVoice(msg.guildId);
+  },
+
+  leave_voice: async (msg, p) => {
+    return await lavalink().leaveVoice(msg.guildId);
   },
 };
+
+module.exports = actions;

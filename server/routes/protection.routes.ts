@@ -6,12 +6,30 @@ import { auditGuildAction } from "../lib/audit.js";
 import { resolveGuildPlan, isFeatureAllowed } from "../../shared/entitlements.js";
 import { PremiumGatesService } from "../services/premium-gates.service.js";
 
+import { DEFAULT_WORD_FILTER_LISTS, SENSITIVITY_LEVELS } from "../../shared/config/word-filter-defaults.js";
+
 export function registerProtectionRoutes(app: Express): void {
   app.get("/api/protection/:guildId", requireAuth, requireGuildAccess, async (req, res) => {
     try {
       const { guildId } = req.params;
       const cfg = await repos.protectionRepo.getByGuildId(guildId);
       res.json(cfg ?? null);
+    } catch (error: any) { res.status(500).json({ error: error.message }); }
+  });
+
+  app.get("/api/protection/:guildId/word-filter", requireAuth, requireGuildAccess, async (req, res) => {
+    try {
+      const { guildId } = req.params;
+      let customWords = { mild: [] as string[], profanity: [] as string[], slur: [] as string[] };
+      try {
+        customWords = await repos.wordFilterRepo.getByGuildId(guildId);
+      } catch { /* DB table may be migrating */ }
+
+      res.json({
+        custom: customWords,
+        defaults: DEFAULT_WORD_FILTER_LISTS,
+        sensitivityLevels: SENSITIVITY_LEVELS,
+      });
     } catch (error: any) { res.status(500).json({ error: error.message }); }
   });
 
@@ -33,6 +51,19 @@ export function registerProtectionRoutes(app: Express): void {
       }
 
       await repos.protectionRepo.save(guildId, settings);
+
+      if (settings?.antiSwear) {
+        try {
+          await repos.wordFilterRepo.syncAll(guildId, {
+            mild: Array.isArray(settings.antiSwear.mildWords) ? settings.antiSwear.mildWords : [],
+            profanity: Array.isArray(settings.antiSwear.profanityWords) ? settings.antiSwear.profanityWords : [],
+            slur: Array.isArray(settings.antiSwear.slurWords) ? settings.antiSwear.slurWords : [],
+          });
+        } catch (e: any) {
+          console.warn("[WordFilter] Failed to sync wordFilterRepo:", e.message);
+        }
+      }
+
       await auditGuildAction(req, guildId, "Updated protection module", settings);
       res.json({ success: true });
     } catch (error: any) { res.status(500).json({ error: error.message }); }

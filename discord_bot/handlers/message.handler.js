@@ -99,7 +99,7 @@ const ACTION_META = {
   warn_member: { icon: '⚠️', label: 'تحذير', extract: r => r.match(/<@(\d+)>/) },
   mute_member: { icon: '🔇', label: 'عضو مكتوم', extract: r => r.match(/<@(\d+)>/) },
   unmute_member: { icon: '🔊', label: 'كتم مرفوع', extract: r => r.match(/<@(\d+)>/) },
-  get_member_info: { icon: '👤', label: 'معلومات العضو', extract: r => r.match(/<@(\d+)>/) },
+  get_member_info: { icon: '👤', label: 'معلومات العضو', extract: r => r.match(/<@!?(\d+)>/) },
   dm_member: { icon: '💌', label: 'رسالة خاصة', extract: null },
   set_nickname: { icon: '✏️', label: 'كنية معدلة', extract: r => r.match(/<@(\d+)>/) },
   move_member: { icon: '🚶', label: 'عضو منقول', extract: r => r.match(/<@(\d+)>/) },
@@ -162,6 +162,13 @@ const ACTION_META = {
   generate_image: { icon: '🎨', label: 'صورة مولدة', extract: null },
   create_poll: { icon: '📋', label: 'استفتاء', extract: null },
   show_invite_stats: { icon: '📊', label: 'إحصائيات الدعوات', extract: null },
+  get_member_invites: { icon: '📊', label: 'إحصائيات الدعوات', extract: r => r.match(/<@!?(\d+)>/) },
+  invite_leaderboard: { icon: '🏆', label: 'لوحة صدارة الدعوات', extract: null },
+  get_invite_config: { icon: '⚙️', label: 'إعدادات متتبع الدعوات', extract: null },
+  set_invite_config: { icon: '⚙️', label: 'تحديث إعدادات الدعوات', extract: null },
+  set_invite_welcome_msg: { icon: '💬', label: 'رسالة ترحيب الدعوات', extract: null },
+  add_bonus_invites: { icon: '🎁', label: 'بونص دعوات', extract: r => r.match(/<@!?(\d+)>/) },
+  reset_member_invites: { icon: '🔄', label: 'تصفير الدعوات', extract: r => r.match(/<@!?(\d+)>/) },
   show_staff_points: { icon: '⭐', label: 'نقاط الطاقم', extract: null },
   add_staff_points: { icon: '⭐', label: 'نقاط طاقم', extract: null },
 
@@ -202,7 +209,6 @@ const ACTION_META = {
   create_giveaway_channel: { icon: '🎉', label: 'قناة هدايا', extract: r => r.match(/\*\*(.+?)\*\*/) },
 
   // الأعضاء
-  get_member_info: { icon: '👤', label: 'معلومات العضو', extract: r => r.match(/<@!?(\d+)>/) },
   search_members: { icon: '🔍', label: 'بحث عن أعضاء', extract: null },
 
   // النظام الإسلامي
@@ -265,6 +271,11 @@ const ACTION_META = {
   set_bot_guild_bio: { icon: '🤖', label: 'بايو البوت بالسيرفر', extract: null },
   get_bot_profile: { icon: '🤖', label: 'بروفايل البوت بالسيرفر', extract: null },
   save_bot_profile: { icon: '🤖', label: 'حفظ بروفايل البوت', extract: null },
+
+  // AFK
+  set_afk: { icon: '😴', label: 'وضع الغياب', extract: r => r.match(/\*\*(.+?)\*\*/) },
+  remove_afk: { icon: '👋', label: 'إلغاء الغياب', extract: r => r.match(/<@!?(\d+)>/) },
+  get_afk_status: { icon: '😴', label: 'حالة الغياب', extract: r => r.match(/<@!?(\d+)>/) },
 };
 
 const ACTION_GROUP_LABELS = {
@@ -286,6 +297,7 @@ const ACTION_GROUP_LABELS = {
   tempvoice: { icon: '🔊', label: 'الرومات المؤقتة' },
   commands: { icon: '⌨️', label: 'الأوامر' },
   botprofile: { icon: '🤖', label: 'بروفايل البوت' },
+  afk: { icon: '😴', label: 'نظام الغياب' },
 };
 
 function getActionGroup(action) {
@@ -305,6 +317,7 @@ function getActionGroup(action) {
   if (/music|play|voice/.test(action)) return 'music';
   if (/gaming|game/.test(action)) return 'gaming';
   if (/giveaway/.test(action)) return 'giveaway';
+  if (/^(set_afk|remove_afk|get_afk)/.test(action)) return 'afk';
   return 'server';
 }
 
@@ -500,6 +513,75 @@ module.exports = function (client, state) {
       await require('../ActionTools/suggestions').handleMessage(message);
     } catch (err) {
       console.error('[messageCreate] Suggestions error:', err.message);
+    }
+
+    // ── AFK System ───────────────────────────────────────────────────────────
+    // Two independent checks on every non-bot guild message:
+    //   A) Author is AFK → remove status, restore nick, summarise missed pings
+    //   B) Message mentions one or more AFK users → log + reply with card
+    if (message.guild) {
+      try {
+        const { getRepos } = require('../services/db');
+        const afkRepos = getRepos();
+        const guildId = message.guild.id;
+        const authorId = message.author.id;
+
+        // ── A) Author returns from AFK ────────────────────────────────────
+        const afkEntry = await afkRepos.afkRepo.getAfk(guildId, authorId).catch(() => null);
+        if (afkEntry) {
+          const removed = await afkRepos.afkRepo.removeAfk(guildId, authorId).catch(() => null);
+          if (removed) {
+            // Restore original nickname
+            try {
+              await message.member.setNickname(removed.originalNickname ?? null);
+            } catch (_) { /* no perm — ok */ }
+
+            // Collect missed mentions
+            const mentions = await afkRepos.afkRepo.drainMentions(guildId, authorId).catch(() => []);
+            const afkDuration = Math.floor((Date.now() - new Date(removed.startedAt).getTime()) / 1000);
+            const fmt = (s) => {
+              if (s < 60) return `${s}s`;
+              if (s < 3600) return `${Math.floor(s / 60)}m`;
+              if (s < 86400) return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+              return `${Math.floor(s / 86400)}d ${Math.floor((s % 86400) / 3600)}h`;
+            };
+            let returnMsg = `👋 مرحباً بك مجدداً <@${authorId}>! لقد كنت غائباً لمدة **${fmt(afkDuration)}**.`;
+            if (mentions.length > 0) {
+              const maxShow = 3;
+              const shown = mentions.slice(0, maxShow).map(m => `<@${m.mentionerId}> في <#${m.channelId}>`);
+              returnMsg += `\n📬 **${mentions.length}** ذكر فاتك:`;
+              shown.forEach(s => { returnMsg += `\n• ${s}`; });
+              if (mentions.length > maxShow) returnMsg += `\n• و${mentions.length - maxShow} ذكر آخر...`;
+            }
+            message.channel.send(returnMsg).catch(() => {});
+          }
+        }
+
+        // ── B) Message mentions an AFK user ──────────────────────────────
+        const mentionedUsers = [...message.mentions.users.values()].filter(u => !u.bot && u.id !== authorId);
+        for (const mu of mentionedUsers) {
+          const muAfk = await afkRepos.afkRepo.getAfk(guildId, mu.id).catch(() => null);
+          if (!muAfk) continue;
+
+          // Log the mention
+          await afkRepos.afkRepo.logMention({
+            guildId, afkUserId: mu.id, mentionerId: authorId,
+            channelId: message.channel.id, messageId: message.id,
+          }).catch(() => {});
+
+          // Reply once per unique AFK user per message
+          const afkSince = Math.floor((Date.now() - new Date(muAfk.startedAt).getTime()) / 1000);
+          const fmt2 = (s) => {
+            if (s < 60) return `${s}s`;
+            if (s < 3600) return `${Math.floor(s / 60)}m`;
+            if (s < 86400) return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+            return `${Math.floor(s / 86400)}d`;
+          };
+          message.reply(`😴 **<@${mu.id}>** غائب حالياً — *${muAfk.reason}* (منذ ${fmt2(afkSince)})`).catch(() => {});
+        }
+      } catch (err) {
+        console.error('[messageCreate] AFK error:', err.message);
+      }
     }
 
     // ── Cloud DB Migration: distributed lock per message ──────────────────────

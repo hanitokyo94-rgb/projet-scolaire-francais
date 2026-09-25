@@ -253,6 +253,19 @@ const REGISTRY = {
     }
   },
 
+  invites: {
+    keywords: ['invite', 'invites', 'دعوات', 'دعوة', 'متتبع الدعوات', 'tracker', 'leaderboard', 'top inviter', 'bonus', 'fake', 'leaves', 'welcome config', 'ترحيب الدعوات'],
+    tools: {
+      get_invite_config:        { params: '',                                                               desc: 'Gets invite tracker & welcome message settings' },
+      set_invite_config:        { params: 'enabled=true|false, minAccountAgeDays=NUMBER, countLeaves=true|false, rewardRoleId=ROLE_ID, rewardThreshold=NUMBER', desc: 'Updates invite tracker configuration' },
+      set_invite_welcome_msg:   { params: 'channelId=ID, enabled=true|false, messageType=text_only|classic|v2, content="TEXT_OR_JSON"', desc: 'Sets welcome notification message for invite tracker' },
+      get_member_invites:       { params: 'user=NAME_OR_ID',                                                desc: 'Gets invite statistics for a specific member (regular, fake, leaves, bonus, net)' },
+      add_bonus_invites:        { params: 'user=NAME_OR_ID, bonus=NUMBER',                                  desc: 'Adds or subtracts bonus invites for a member' },
+      reset_member_invites:     { params: 'user=NAME_OR_ID',                                                desc: 'Resets invite counts for a member to 0' },
+      invite_leaderboard:       { params: 'limit=NUMBER',                                                   desc: 'Displays the top inviters leaderboard in the server' },
+    }
+  },
+
   utility: {
     keywords: ['weather', 'translate', 'calculate', 'random', 'choose', 'crypto', 'urban', 'generate image', 'ping', 'deploy', 'restart', 'backup', 'update'],
     tools: {
