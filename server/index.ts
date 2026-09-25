@@ -25,6 +25,7 @@ import { execSync, spawnSync } from "child_process";
 import express, { type Request, Response, NextFunction, type ErrorRequestHandler } from "express";
 import { registerRoutes } from "./routes.js";
 import { serveStatic } from "./static.js";
+import { registerSeo } from "./seo/seo-index.js";
 import { createServer } from "http";
 import { getRedis } from "./db/redis/client.js";
 import { getPgPool } from "./db/postgres/client.js";
@@ -421,6 +422,14 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ── Health & Metrics endpoints ────────────────────────────────────────────────
+// 🔗 SEO & AI-visibility routes (robots.txt, sitemap.xml, llms.txt, bot HTML)
+try {
+  registerSeo(app);
+  getLogger().info("seo_routes_registered");
+} catch (err) {
+  getLogger().error({ err }, "seo_routes_failed");
+}
+
 let startupComplete = false;
 
 app.get("/health/live", (_req, res) => {

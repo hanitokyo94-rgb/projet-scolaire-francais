@@ -3,17 +3,95 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <meta name="description" content="Drox - Advanced AI assistant for managing Discord servers with full automation and protection." />
-    <meta property="og:title" content="Drox Agent" />
-    <meta property="og:description" content="Your advanced intelligent assistant for managing Discord servers." />
-    <meta property="og:image" content="/drox-logo.png?v=2" />
-    <title>Drox Agent - Discord Server Management</title>
-    <link rel="icon" type="image/png" href="/drox.png?v=2" />
+    <title>Drox — AI Agent for Discord Server Management &amp; Protection</title>
+    <meta name="description" content="Drox is an AI-powered Discord bot that manages and protects your server: smart welcome, tickets, auto-roles, levels, anti-raid protection, AI features, temp voice and a full dashboard." />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#121218" />
+    <link rel="canonical" href="https://droxbot.online/" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="Drox" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://droxbot.online/" />
+    <meta property="og:title" content="Drox — AI Agent for Discord Server Management &amp; Protection" />
+    <meta property="og:description" content="The AI agent that manages, moderates and protects your Discord server — with a full web dashboard." />
+    <meta property="og:image" content="https://droxbot.online/drox-perview.png" />
+    <meta property="og:image:secure_url" content="https://droxbot.online/drox-perview.png" />
+    <meta property="og:image:width" content="1679" />
+    <meta property="og:image:height" content="875" />
+    <meta property="og:image:alt" content="Drox — AI agent for Discord server management" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Drox — AI Agent for Discord Server Management &amp; Protection" />
+    <meta name="twitter:description" content="The AI agent that manages, moderates and protects your Discord server — with a full web dashboard." />
+    <meta name="twitter:image" content="https://droxbot.online/drox-perview.png" />
+    <meta name="twitter:image:alt" content="Drox — AI agent for Discord server management" />
+
+    <!-- Icons & manifest -->
+    <link rel="icon" type="image/png" sizes="64x64" href="/drox-64.png?v=2" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/drox.png?v=2" />
+    <link rel="apple-touch-icon" href="/drox.png?v=2" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Drox",
+      "url": "https://droxbot.online/",
+      "logo": "https://droxbot.online/drox.png"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Drox",
+      "url": "https://droxbot.online/"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Drox",
+      "applicationCategory": "BotApplication",
+      "operatingSystem": "Discord",
+      "url": "https://droxbot.online/",
+      "description": "AI-powered Discord bot for server management, moderation, protection and on-server AI features.",
+      "featureList": [
+        "Server management dashboard",
+        "Welcome messages and auto-roles",
+        "Ticket system and applications",
+        "Levels, streaks and giveaways",
+        "Temporary voice channels",
+        "Anti-raid, anti-spam, anti-nuke protection and rollback",
+        "On-server AI agent with server memory",
+        "AI credits and model tiers",
+        "YouTube, Twitch, TikTok, Bluesky, Steam and Telegram feeds",
+        "Music playback",
+        "Prayer times (Adan), Adkar and Quran features"
+      ],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Drox" }
+    }
+    </script>
+
+    <!-- App fonts: local Arabic (IBM Plex Arabic) + Geist via jsdelivr -->
     <link rel="preload" href="/fonts/plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/plex-arabic.css">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/geist-sans@latest/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/geist-mono@latest/index.css">
+    <!-- UI banner editor uses Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fira+Code:wght@300..700&family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@100..900&family=Oxanium:wght@200..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&family=Space+Grotesk:wght@300..700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
   </head>
   <body>
     <div id="root"></div>

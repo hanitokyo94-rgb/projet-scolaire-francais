@@ -1,0 +1,23 @@
+{
+  "name": "Drox",
+  "short_name": "Drox",
+  "description": "AI agent for Discord server management, protection and AI features.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121218",
+  "theme_color": "#121218",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/drox-64.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/drox.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
