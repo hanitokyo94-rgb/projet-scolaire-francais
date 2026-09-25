@@ -386,6 +386,20 @@ const errRes = (status) => ({ ok: false, status, json: async () => ({}) });
         assert.ok(typeof rollback.restore_backup === 'function');
     });
 
+    // ═══ FREE-PLAN WHITELIST (USER_ACTIONS) ═══════════════════════════════
+    await test('USER_ACTIONS whitelist includes all new tools + aliases', () => {
+        const { USER_ACTIONS } = require('../discord_bot/utils/permissions');
+        const required = ['create_sticker', 'delete_sticker', 'rename_sticker', 'send_sticker', 'list_stickers',
+            'add_sticker', 'import_sticker', 'upload_sticker',
+            'read_channel_history', 'search_messages', 'read_user_messages',
+            'chat_history', 'find_messages', 'user_history',
+            'create_backup', 'list_backups', 'update_backup', 'restore_backup', 'delete_backup',
+            'make_backup', 'rollback', 'restore', 'backups', 'search_tools'];
+        for (const t of required) {
+            assert.ok(USER_ACTIONS.has(t), `missing from USER_ACTIONS: ${t}`);
+        }
+    });
+
     global.fetch = realFetch;
     console.log(`\n══════════════════════════════`);
     console.log(`TOTAL: ${passed} passed, ${failed} failed`);

@@ -524,8 +524,9 @@ class InfrastructureExecutor {
             const isSystem = this.message.author?.bot && this.message.author?.username === 'Scheduler';
 
             if (!isAdmin && !isGuildOwner && !isSystem) {
+                const isInsightAction = actionName.startsWith('read_') || actionName === 'search_messages'; // قراءة فقط — الفحص الداخلي أدمن
                 const isRoleAction = actionName.includes('role') || actionName.startsWith('assign') || actionName.startsWith('remove_role');
-                const isChannelAction = actionName.includes('channel') || actionName.includes('category') || actionName.includes('nuke') || actionName.includes('slowmode');
+                const isChannelAction = !isInsightAction && (actionName.includes('channel') || actionName.includes('category') || actionName.includes('nuke') || actionName.includes('slowmode'));
                 const isModerationAction = actionName.includes('ban') || actionName.includes('kick') || actionName.includes('mute') || actionName.includes('warn') || actionName.includes('timeout') || actionName.includes('purge') || actionName.includes('lockdown');
                 const isConfigAction = actionName.startsWith('set_welcome') || actionName.startsWith('disable_welcome') || actionName.startsWith('set_leave') || actionName.startsWith('disable_leave') || actionName.startsWith('set_auto_role') || actionName.startsWith('disable_auto_role');
 
@@ -581,11 +582,12 @@ class InfrastructureExecutor {
         if (botMember.permissions.has(PermissionFlagsBits.Administrator)) return;
 
         const actionName = (ACTION_ALIASES[action] || action).toLowerCase();
+        const isInsightAction = actionName.startsWith('read_') || actionName === 'search_messages'; // قراءة المحادثات لا تحتاج إدارة قنوات
 
-        if ((actionName.includes('role') || actionName.startsWith('assign') || actionName.startsWith('remove_role')) && !botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
+        if (!isInsightAction && (actionName.includes('role') || actionName.startsWith('assign') || actionName.startsWith('remove_role')) && !botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
             throw new Error('Missing Manage Roles permission');
         }
-        if ((actionName.includes('channel') || actionName.includes('category')) && !botMember.permissions.has(PermissionFlagsBits.ManageChannels)) {
+        if (!isInsightAction && (actionName.includes('channel') || actionName.includes('category')) && !botMember.permissions.has(PermissionFlagsBits.ManageChannels)) {
             throw new Error('Missing Manage Channels permission');
         }
         if ((actionName.includes('ban') || actionName.includes('kick') || actionName.includes('mute') || actionName.includes('warn') || actionName.includes('timeout')) && !botMember.permissions.has(PermissionFlagsBits.ModerateMembers)) {

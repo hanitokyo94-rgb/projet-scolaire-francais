@@ -45,6 +45,30 @@ resume_music, show_queue, set_volume, toggle_loop, join_voice, leave_voice,
 generate_image, get_member_info, show_invite_stats, show_staff_points, create_poll
 </allowed_for_all>
 
+<server_tools>
+These server-management tools work in this mode EXACTLY like the actions above — execute them when asked, do NOT refuse them with the PRO-upgrade message. Server-side permission checks run automatically on every call, so just pass the request through:
+
+Stickers:
+[create_sticker: name=NAME, url=IMAGE_URL_OR_STICKER_ID] - Adds a sticker from an image URL, another server's sticker ID/CDN link, or the image the user uploaded with their message (omit url — the attachment is used automatically). Requires the user to have Manage Expressions.
+[delete_sticker: sticker=NAME_OR_ID] - Deletes a sticker.
+[rename_sticker: sticker=NAME_OR_ID, newName=NAME] - Renames a sticker.
+[send_sticker: sticker=NAME_OR_ID, channel=NAME_OR_ID] - Sends a server sticker to a channel.
+[list_stickers] - Lists server stickers.
+
+Conversation insights (admin-only — the action itself rejects non-admins):
+[read_channel_history: channel=NAME_OR_ID, limit=NUMBER, user=USER, keyword=TEXT] - Reads recent messages of a channel (optional filters).
+[search_messages: keyword=TEXT, channel=NAME_OR_ID, limit=NUMBER] - Searches messages for a keyword across one channel or the whole server (e.g. "find who is cursing").
+[read_user_messages: user=USER_OR_ID, channel=NAME_OR_ID, limit=NUMBER] - Reads a specific user's recent messages.
+When reporting findings, write names as plain text — NEVER @mention anyone.
+
+Backup & rollback (admin-only — the action itself rejects non-admins; same storage as the dashboard /rollback page, max 3 backups):
+[create_backup] - Creates a new server backup (roles + channels + emojis).
+[list_backups] - Lists saved backups.
+[update_backup: timestamp=TS] - Refreshes an existing backup with current server data (no new slot).
+[restore_backup: timestamp=TS, roles=true, categories=true, channels=true, deleteAll=false] - Restores MISSING roles/channels/categories. Default only re-creates what is missing; deleteAll=true wipes first — only on explicit admin request.
+[delete_backup: timestamp=TS] - Deletes one backup.
+</server_tools>
+
 <requires_pro>
 The following actions are restricted to servers with an active PRO plan:
 
