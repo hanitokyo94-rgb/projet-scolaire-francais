@@ -33,6 +33,9 @@ const applicationsActions = require('./applications.actions');
 const tempvoiceActions = require('./tempvoice.actions');
 const commandsActions = require('./commands.actions');
 const botprofileActions = require('./botprofile.actions');
+const stickerActions = require('./sticker.actions');
+const insightActions = require('./insight.actions');
+const rollbackActions = require('./rollback.actions');
 
 function buildActions() {
     const actions = {
@@ -67,6 +70,9 @@ function buildActions() {
         ...tempvoiceActions,
         ...commandsActions,
         ...botprofileActions,
+        ...stickerActions,
+        ...insightActions,
+        ...rollbackActions,
     };
 
     // Parity aliases

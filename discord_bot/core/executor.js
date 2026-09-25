@@ -8,10 +8,14 @@ const STEP_EMOJIS = {
   timed: '⏰', deployment: '📦', warn: '⚠️',
   islamic: '🕌', suggestions: '💡', streak: '🔥', color: '🎨',
   applications: '📝', tempvoice: '🔊', commands: '⌨️', botprofile: '🤖',
+  sticker: '✨', insight: '🔎', rollback: '💾',
 };
 
 function getStepType(action) {
   const a = action.toLowerCase();
+  if (/sticker/.test(a)) return 'sticker';
+  if (/history|search_messages|user_messages|insight/.test(a)) return 'insight';
+  if (/backup|rollback|restore/.test(a)) return 'rollback';
   if (/prayer|adan|adkar|quran|islamic/.test(a)) return 'islamic';
   if (/suggest/.test(a)) return 'suggestions';
   if (/streak/.test(a)) return 'streak';
@@ -47,11 +51,12 @@ function getStepType(action) {
 
 const DESTRUCTIVE_ACTIONS = new Set([
   'delete_channel', 'delete_category', 'delete_all_channels',
-  'delete_role', 'delete_emoji', 'delete_webhooks', 'delete_all_invites',
+  'delete_role', 'delete_emoji', 'delete_sticker', 'delete_webhooks', 'delete_all_invites',
   'ban_member', 'kick_member', 'clear_messages', 'clear_messages_old', 'clear_all_messages',
   'disable_welcome', 'disable_auto_role',
   'remove_role_from_all', 'nuke_channel', 'purge_all', 'lockdown', 'lockdown_all',
   'prune_members', 'shutdown', 'restart', 'restart_bot',
+  'restore_backup', 'delete_backup',
 ]);
 
 const ACTION_ALIASES = {
@@ -311,6 +316,36 @@ const ACTION_ALIASES = {
   set_bot_guild_bio: 'set_bot_guild_bio',
   get_bot_profile: 'get_bot_profile',
   save_bot_profile: 'save_bot_profile',
+
+  // الستيكرات
+  add_sticker: 'create_sticker',
+  import_sticker: 'create_sticker',
+  upload_sticker: 'create_sticker',
+  stickers: 'list_stickers',
+  sticker_list: 'list_stickers',
+
+  // قراءة المحادثات
+  chat_history: 'read_channel_history',
+  read_history: 'read_channel_history',
+  channel_history: 'read_channel_history',
+  history: 'read_channel_history',
+  find_messages: 'search_messages',
+  message_search: 'search_messages',
+  search_chat: 'search_messages',
+  user_history: 'read_user_messages',
+  user_messages: 'read_user_messages',
+
+  // النسخ الاحتياطي والاسترجاع
+  make_backup: 'create_backup',
+  backup_create: 'create_backup',
+  new_backup: 'create_backup',
+  backups: 'list_backups',
+  backup_list: 'list_backups',
+  show_backups: 'list_backups',
+  refresh_backup: 'update_backup',
+  rollback: 'restore_backup',
+  restore: 'restore_backup',
+  remove_backup: 'delete_backup',
 };
 
 class InfrastructureExecutor {

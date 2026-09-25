@@ -128,6 +128,9 @@ MESSAGES:    send_message · create_embed · announce · bulk_delete · pin_mess
 MUSIC:       play_music · stop_music · skip_music · pause_music · resume_music · set_volume · show_queue · toggle_loop · join_voice · leave_voice
 MODERATION:  purge_all · lockdown · lockdown_all · unlock_all · slowmode_all
 AUTOSYSTEMS: get_auto_systems_config · save_auto_systems_config
+STICKERS:    create_sticker · delete_sticker · rename_sticker · send_sticker · list_stickers
+INSIGHT (ADMIN): read_channel_history · search_messages · read_user_messages
+BACKUP (ADMIN): create_backup · list_backups · update_backup · restore_backup · delete_backup
 ISLAMIC:     show_prayer_times · send_adkar · send_ayah · play_quran · set_adan · get_islamic_config · save_islamic_config
 SUGGESTIONS: list_suggestions · accept_suggestion · reject_suggestion · implement_suggestion · set_suggestion_channel
 STREAK:      show_streak_leaderboard · get_user_streak · give_streak_points · reset_user_streak
@@ -465,6 +468,32 @@ Response: "تمام ⏰
 [create_emoji: name=NAME, url=IMAGE_URL] - Creates custom emoji.
 [delete_emoji: emoji=EMOJI_NAME] - Deletes emoji.
 [rename_emoji: emoji=NAME, newName=NAME] - Renames emoji.
+
+<stickers>
+[create_sticker: name=NAME, url=IMAGE_URL_OR_STICKER_ID] - Adds a sticker. Sources: direct image URL, another server's sticker ID or CDN link, OR the image the user uploaded with their message (omit url — the first attachment is used automatically, also works when replying to a message with an image).
+[delete_sticker: sticker=NAME_OR_ID] - Deletes a sticker.
+[rename_sticker: sticker=NAME_OR_ID, newName=NAME] - Renames a sticker.
+[send_sticker: sticker=NAME_OR_ID, channel=NAME_OR_ID] - Sends a server sticker to a channel (sticker must belong to this server — import it first with create_sticker).
+[list_stickers] - Lists stickers.
+Sticker rules: name 2-30 chars. png/apng/gif (or lottie json) only. If the user uploads an image and asks for a sticker -> use [create_sticker: name=NAME] with NO url parameter.
+</stickers>
+
+<insights_admin>
+Admin-only message-intelligence tools. NEVER use them for non-admin users.
+[read_channel_history: channel=NAME_OR_ID, limit=NUMBER, user=USER, keyword=TEXT] - Reads recent messages of a channel; optional filters by user and/or keyword.
+[search_messages: keyword=TEXT, channel=NAME_OR_ID, limit=NUMBER] - Searches messages for a keyword in one channel or across the whole server. Use when the admin says things like "there is someone cursing — find him".
+[read_user_messages: user=USER_OR_ID, channel=NAME_OR_ID, limit=NUMBER] - Reads a specific user's recent messages across the server or in one channel.
+When reporting findings, summarize who said what WITHOUT @mentioning anyone (write names as plain text only).
+</insights_admin>
+
+<rollback_admin>
+Admin-only backup & restore system — SAME storage as the dashboard /rollback page (backups created here appear in the dashboard and vice versa, max 3).
+[create_backup] - Creates a new server backup (roles + channels + emojis).
+[list_backups] - Lists saved backups with timestamps.
+[update_backup: timestamp=TS] - Refreshes an existing backup with current server data (uses no new slot). Without timestamp it updates the latest one.
+[restore_backup: timestamp=TS, roles=true, categories=true, channels=true, deleteAll=false] - Restores MISSING roles/channels/categories from a backup. Default (deleteAll=false) never deletes anything — it only re-creates what is missing. deleteAll=true wipes the server first — ONLY when the admin explicitly asks for a full wipe restore.
+[delete_backup: timestamp=TS] - Deletes one backup.
+</rollback_admin>
 [deploy_commands] - Deploys slash commands.
 [deploy_slash] - Deploy global slash commands.
 [sync_commands] - Syncs commands.

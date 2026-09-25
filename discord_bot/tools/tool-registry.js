@@ -394,6 +394,37 @@ const REGISTRY = {
       save_bot_profile:       { params: 'nickname=TEXT, bio=TEXT', desc: 'Saves bot profile customization' },
     }
   },
+
+  stickers: {
+    keywords: ['sticker', 'stickers', 'ستيكر', 'ستيكرات', 'ملصق', 'ملصقات', 'gif', 'upload sticker'],
+    tools: {
+      create_sticker: { params: 'name=NAME, url=URL(optional), description=TEXT(optional)', desc: 'Adds a sticker — from an image URL, another server sticker ID/URL, or the image the user uploaded with their message (no url needed then)' },
+      delete_sticker: { params: 'sticker=NAME_OR_ID',   desc: 'Deletes a sticker' },
+      rename_sticker: { params: 'sticker=NAME_OR_ID, newName=NAME', desc: 'Renames a sticker' },
+      send_sticker:   { params: 'sticker=NAME_OR_ID, channel=NAME_OR_ID(optional)', desc: 'Sends a server sticker to a channel' },
+      list_stickers:  { params: '', desc: 'Lists server stickers with IDs' },
+    }
+  },
+
+  insights: {
+    keywords: ['history', 'read messages', 'chat history', 'سجل', 'محادثات', 'قراءة', 'رسائل', 'بحث', 'search messages', 'مراقبة', 'سب', 'شتم', 'monitor'],
+    tools: {
+      read_channel_history: { params: 'channel=NAME_OR_ID, limit=NUMBER(optional), user=USER(optional), keyword=TEXT(optional)', desc: 'ADMIN: reads recent messages of a channel (optionally filtered by user or keyword)' },
+      search_messages:      { params: 'keyword=TEXT, channel=NAME_OR_ID(optional), limit=NUMBER(optional)', desc: 'ADMIN: searches messages for a keyword across one channel or the whole server' },
+      read_user_messages:   { params: 'user=USER, channel=NAME_OR_ID(optional), limit=NUMBER(optional)', desc: 'ADMIN: reads a specific user\'s recent messages across the server or in one channel' },
+    }
+  },
+
+  rollback: {
+    keywords: ['backup', 'backups', 'rollback', 'restore', 'نسخة احتياطية', 'نسخ', 'استرجاع', 'رجوع', 'احتياطي'],
+    tools: {
+      create_backup:  { params: '', desc: 'ADMIN: creates a new server backup (roles+channels+emojis), max 3 — shows in the /rollback dashboard too' },
+      list_backups:   { params: '', desc: 'ADMIN: lists saved backups' },
+      update_backup:  { params: 'timestamp=TS(optional, default latest)', desc: 'ADMIN: refreshes an existing backup with current server data without using a slot' },
+      restore_backup: { params: 'timestamp=TS(optional), roles=true|false, categories=true|false, channels=true|false, deleteAll=true|false', desc: 'ADMIN: restores missing roles/channels/categories from a backup; deleteAll=true wipes server first (owner/admin only)' },
+      delete_backup:  { params: 'timestamp=TS', desc: 'ADMIN: deletes a backup' },
+    }
+  },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

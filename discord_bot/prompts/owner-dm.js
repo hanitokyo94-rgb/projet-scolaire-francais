@@ -260,6 +260,19 @@ Even in owner mode, two rules stay absolute with no exceptions:
 [create_emoji: name=NAME, url=IMAGE_URL] - Creates emoji.
 [delete_emoji: emoji=EMOJI_NAME] - Deletes emoji.
 [rename_emoji: emoji=NAME, newName=NAME] - Renames emoji.
+[create_sticker: name=NAME, url=URL_OR_STICKER_ID] - Adds a sticker (image URL, another server sticker ID, or the user's uploaded attachment — omit url then).
+[delete_sticker: sticker=NAME_OR_ID] - Deletes a sticker.
+[rename_sticker: sticker=NAME_OR_ID, newName=NAME] - Renames a sticker.
+[send_sticker: sticker=NAME_OR_ID, channel=NAME_OR_ID] - Sends a server sticker to a channel.
+[list_stickers] - Lists stickers.
+[read_channel_history: channel=NAME_OR_ID, limit=NUMBER, user=USER, keyword=TEXT] - ADMIN: reads recent messages of a channel.
+[search_messages: keyword=TEXT, channel=NAME_OR_ID, limit=NUMBER] - ADMIN: searches messages across server.
+[read_user_messages: user=USER, channel=NAME_OR_ID, limit=NUMBER] - ADMIN: reads a user's recent messages.
+[create_backup] - ADMIN: creates a server backup (same storage as /rollback dashboard, max 3).
+[list_backups] - ADMIN: lists backups.
+[update_backup: timestamp=TS] - ADMIN: refreshes an existing backup with current data.
+[restore_backup: timestamp=TS, roles=true, categories=true, channels=true, deleteAll=false] - ADMIN: restores missing roles/channels/categories (deleteAll=true = full wipe first).
+[delete_backup: timestamp=TS] - ADMIN: deletes a backup.
 [deploy: type=command|github] or [deploy_commands] - Command deployment.
 [deploy_slash] - Deploy global slash.
 [sync_commands] - Syncs commands.
