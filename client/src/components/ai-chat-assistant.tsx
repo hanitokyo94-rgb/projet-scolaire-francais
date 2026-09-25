@@ -42,6 +42,98 @@ function relTime(ts: number, ar: boolean): string {
   });
 }
 
+/* ── Rotating quick suggestions — the empty-chat centerpiece ──────────
+   A grid of text chips in the middle of the empty chat (per user: text
+   buttons, no icons). The visible set rotates every few seconds with a
+   staggered fade/slide animation, localized to the dashboard language
+   (ui-lang=ar → Arabic, else English). Clicking a chip sends it straight
+   to the agent. */
+const SUGGESTIONS_AR = [
+  "طلب مساعدة الآن",
+  "تخصيص نظام التذاكر",
+  "تخصيص الحماية",
+  "إعداد الرتب التلقائية",
+  "إنشاء نظام ترحيب",
+  "إدارة رتب الألوان",
+  "إعداد سحب (Giveaway)",
+  "حماية السيرفر من السبام",
+  "إنشاء نظام مستويات",
+  "تلخيص نشاط السيرفر",
+  "إعداد رسائل الترحيب",
+  "تفعيل الأوامر المخصصة",
+  "ربط نظام الأوتورول",
+  "جدولة إعلانات تلقائية",
+  "تخصيص لوحة السيرفر",
+  "ماذا تستطيع أن تفعل؟",
+];
+const SUGGESTIONS_EN = [
+  "Get help now",
+  "Set up the ticket system",
+  "Customize protection",
+  "Auto-assign roles",
+  "Create a welcome system",
+  "Manage color roles",
+  "Set up a giveaway",
+  "Stop spam & raids",
+  "Build a leveling system",
+  "Summarize server activity",
+  "Welcome messages setup",
+  "Enable custom commands",
+  "Autorole setup",
+  "Schedule auto announcements",
+  "Customize the dashboard",
+  "What can you do?",
+];
+const SUGGEST_BATCH = 6;
+const SUGGEST_INTERVAL = 4200;
+
+function ChatSuggestions() {
+  const { handleSend } = useChat();
+  const ar = isArLang();
+  const all = ar ? SUGGESTIONS_AR : SUGGESTIONS_EN;
+  const batches = Math.max(1, Math.ceil(all.length / SUGGEST_BATCH));
+  const [batch, setBatch] = useState(0);
+  const paused = useRef(false);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (!paused.current) setBatch((b) => (b + 1) % batches);
+    }, SUGGEST_INTERVAL);
+    return () => clearInterval(t);
+  }, [batches]);
+
+  const items = Array.from(
+    { length: SUGGEST_BATCH },
+    (_, i) => all[(batch * SUGGEST_BATCH + i) % all.length],
+  );
+
+  return (
+    <div
+      className="pb-1 pt-3"
+      onMouseEnter={() => (paused.current = true)}
+      onMouseLeave={() => (paused.current = false)}
+    >
+      <div className="mx-auto grid max-w-md grid-cols-2 gap-2 sm:grid-cols-3">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {items.map((text, i) => (
+            <motion.button
+              key={`${batch}-${text}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.35, delay: i * 0.05 }}
+              onClick={() => void handleSend(text)}
+              className="cursor-pointer rounded-full border border-card-border/60 bg-card/60 px-3 py-2 text-center text-[12.5px] font-medium text-foreground/85 transition-colors hover:border-card-border hover:bg-muted/70 hover:text-foreground"
+            >
+              {text}
+            </motion.button>
+          ))}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
 /* ── Recent chats list — the panel's empty state ──────────────────────── */
 function RecentChatsEmptyState() {
   const { sessions, setSessions, currentId, setCurrentId, setSessionsOpen, newSession } =
@@ -50,6 +142,9 @@ function RecentChatsEmptyState() {
 
   return (
     <div className="flex-1 overflow-y-auto px-4 pb-4 sm:px-5">
+      {/* Rotating localized suggestion chips — the centerpiece of the
+          empty chat (per user) */}
+      <ChatSuggestions />
       <div className="mx-auto max-w-md">
         <p className="px-1 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
           {ar ? "المحادثات الأخيرة" : "Recent chats"}
