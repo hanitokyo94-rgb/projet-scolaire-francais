@@ -16,6 +16,7 @@ import { ChatMessagesList } from "./chat-assistant/ChatMessagesList";
 import { ChatInputArea } from "./chat-assistant/ChatInputArea";
 import { AssistantSettings } from "./chat-assistant/AssistantSettings";
 import { QuestionFlowDock } from "./chat-assistant/QuestionFlowDock";
+import EdgeDragHandle from "./edge-drag-handle";
 
 interface AiChatAssistantProps {
   isOpen: boolean;
@@ -139,6 +140,20 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
   const dragControls = useDragControls();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const lang = isArLang() ? "ar" : "en";
+  /* Mobile: the floating AI pill is replaced by the edge drag handle
+     (per user) — a thin gradient bar on the right screen edge that opens
+     this same sheet when dragged left or tapped. Desktop keeps the pill. */
+  const [isMobile, setIsMobile] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 639px)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const h = () => setIsMobile(mq.matches);
+    mq.addEventListener("change", h);
+    return () => mq.removeEventListener("change", h);
+  }, []);
   const [dark, setDark] = useState(
     () =>
       typeof document !== "undefined" &&
@@ -174,18 +189,29 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
 
   return (
     <>
-      {/* Launcher — the approved white floating CTA pill */}
-      {!isOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: 14, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          transition={{ type: "spring", stiffness: 320, damping: 26 }}
-          className={`fixed bottom-5 z-[100] ${lang === "ar" ? "left-5" : "right-5"}`}
-        >
-          <ChatLauncher onToggle={toggleOpen} ar={lang === "ar"} dark={dark} />
-        </motion.div>
-      )}
+      {/* Launcher — mobile: edge drag handle on the right screen edge;
+          desktop: the approved white floating CTA pill */}
+      {!isOpen &&
+        (isMobile ? (
+          <EdgeDragHandle
+            onOpen={() => onOpenChange(true)}
+            label={
+              lang === "ar"
+                ? "اسحب لليسار لفتح محادثة الوكيل"
+                : "Drag left to open the AI chat"
+            }
+          />
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 14, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ type: "spring", stiffness: 320, damping: 26 }}
+            className={`fixed bottom-5 z-[100] ${lang === "ar" ? "left-5" : "right-5"}`}
+          >
+            <ChatLauncher onToggle={toggleOpen} ar={lang === "ar"} dark={dark} />
+          </motion.div>
+        ))}
       <AnimatePresence>
         {isOpen && (
           <div className="pointer-events-none fixed inset-0 z-[200]">
