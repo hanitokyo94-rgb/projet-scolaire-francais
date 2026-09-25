@@ -38,6 +38,28 @@ async function handleMusicButton(interaction) {
 
     if (id.startsWith('mp_skip_')) {
         await skipTrack(guildId);
+        // playNext fires from the player 'end' event — wait a beat, then
+        // redraw the canvas card (or show stopped if the queue ran dry).
+        setTimeout(async () => {
+            try {
+                const q2    = getQueue(guildId);
+                const track = q2?.current;
+                if (track && interaction.message) {
+                    const panel = await buildMusicPanel(guildId, userId, track, Boolean(q2.player?.paused));
+                    if (panel) {
+                        const opts = { components: panel.components };
+                        if (panel.attachment) opts.files = [panel.attachment];
+                        await interaction.message.edit(opts).catch(() => {});
+                    }
+                } else if (!q2?.tracks?.length && interaction.message) {
+                    await interaction.message.edit({
+                        content:    '⏹️ انتهت القائمة — ما صار فيه شيء يُشغَّل.',
+                        files:      [],
+                        components: [],
+                    }).catch(() => {});
+                }
+            } catch {}
+        }, 1500);
         return true;
     }
 

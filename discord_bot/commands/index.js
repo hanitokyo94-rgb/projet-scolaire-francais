@@ -287,6 +287,12 @@ async function handleCommandInteraction(interaction) {
       for (const emoji of react) await sent.react(emoji).catch(() => {});
     }
 
+    // afterSend hook — lets definitions grab the sent message (e.g. /play
+    // marks the canvas panel so it auto-updates when the track changes).
+    if (sent && typeof result.afterSend === 'function') {
+      try { await result.afterSend(sent); } catch (e) { console.warn('[Commands] afterSend:', e.message); }
+    }
+
     if (entry.autoDelete?.deleteOriginal && !ephemeral && sent) {
       const seconds = Math.max(1, Math.min(3600, Number(entry.autoDelete.deleteReplyAfterSeconds) || 10));
       setTimeout(() => interaction.deleteReply().catch(() => {}), seconds * 1000);

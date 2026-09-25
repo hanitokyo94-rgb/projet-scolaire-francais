@@ -146,159 +146,26 @@ async function runTimerAction(client, guildId, id, entry) {
 
 // ══════════════════════════════════════════════════════════════
 //  Music modules (lazy load)
+//  NOTE (2026-09): ALL agent music actions run on the shared Lavalink
+//  engine (discord_bot/lavalink) — the same engine /play uses. The old
+//  @discordjs/voice + ytdl engine was removed: it crashed with
+//  "ReferenceError: musicQueues is not defined" after the queue-manager
+//  consolidation and fought with Lavalink over the voice connection.
 // ══════════════════════════════════════════════════════════════
 
-let voiceModule = null;
-let playdl = null;
-let ytdl = null;
-try {
-    voiceModule = require('@discordjs/voice');
-    playdl = require('play-dl');
-    ytdl = require('@distube/ytdl-core');
-} catch (e) {
-    console.warn('[Music] Voice modules not loaded:', e.message);
+// Lavalink helper — resolves lazily so load order never matters.
+function lavalink() {
+    return require('../lavalink');
 }
 
 const KTAI_KEY = process.env.KTAI_API_KEY || process.env.OPENROUTER_API_KEY || '';
 const KTAI_BASE = 'https://ktai.koyeb.app/v1';
 
 // ══════════════════════════════════════════════════════════════
-//  Spotify Integration
+//  (Spotify resolution + YouTube search moved into the Lavalink
+//   engine — discord_bot/lavalink/index.js — so /play and the
+//   agent share one code path for everything.)
 // ══════════════════════════════════════════════════════════════
-
-const SPOTIFY_CLIENT_ID     = process.env.SPOTIFY_CLIENT_ID || '';
-const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET || '';
-let _spotifyToken  = null;
-let _spotifyExpiry = 0;
-
-async function getSpotifyToken() {
-    if (_spotifyToken && Date.now() < _spotifyExpiry) return _spotifyToken;
-    try {
-        const res = await axios.post(
-            'https://accounts.spotify.com/api/token',
-            'grant_type=client_credentials',
-            {
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'Authorization': 'Basic ' + Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString('base64'),
-                },
-            }
-        );
-        _spotifyToken  = res.data.access_token;
-        _spotifyExpiry = Date.now() + (res.data.expires_in - 60) * 1000;
-        return _spotifyToken;
-    } catch (e) {
-        console.error('[Spotify] Token error:', e.message);
-        return null;
-    }
-}
-
-async function resolveSpotifyUrl(url) {
-    const match = url.match(/spotify\.com\/(track|album|playlist)\/([A-Za-z0-9]+)/);
-    if (!match) return null;
-    const [, type, id] = match;
-    const token = await getSpotifyToken();
-    if (!token) return null;
-    const headers = { Authorization: `Bearer ${token}` };
-    if (type === 'track') {
-        const { data } = await axios.get(`https://api.spotify.com/v1/tracks/${id}`, { headers });
-        return [{ title: `${data.name} ${data.artists.map(a => a.name).join(', ')}`, durationSec: Math.floor(data.duration_ms / 1000) }];
-    }
-    if (type === 'playlist') {
-        let allItems = [];
-        let url = `https://api.spotify.com/v1/playlists/${id}/tracks?limit=100`;
-        while (url) {
-            const { data } = await axios.get(url, { headers });
-            allItems = allItems.concat(data.items);
-            url = data.next || null;
-        }
-        return allItems.filter(i => i.track).map(i => ({ title: `${i.track.name} ${i.track.artists.map(a => a.name).join(', ')}`, durationSec: Math.floor(i.track.duration_ms / 1000) }));
-    }
-    if (type === 'album') {
-        const albumRes = await axios.get(`https://api.spotify.com/v1/albums/${id}`, { headers });
-        const artist = albumRes.data.artists.map(a => a.name).join(', ');
-        let allTracks = [];
-        let url = `https://api.spotify.com/v1/albums/${id}/tracks?limit=50`;
-        while (url) {
-            const { data } = await axios.get(url, { headers });
-            allTracks = allTracks.concat(data.items);
-            url = data.next || null;
-        }
-        return allTracks.map(t => ({ title: `${t.name} ${artist}`, durationSec: Math.floor(t.duration_ms / 1000) }));
-    }
-    return null;
-}
-
-async function searchYoutube(title) {
-    if (playdl) {
-        try {
-            const results = await playdl.search(title, { source: { youtube: 'video' }, limit: 1 });
-            if (results.length) {
-                const v = results[0];
-                return { url: v.url, title: v.title || title, duration: v.durationRaw || '?' };
-            }
-        } catch (e) {
-            console.warn('[Music] play-dl search failed, trying yt-search:', e.message);
-        }
-    }
-    try {
-        const yts = require('yt-search');
-        const r = await yts(title);
-        const v = r.videos?.[0];
-        if (v) return { url: v.url, title: v.title || title, duration: v.timestamp || '?' };
-    } catch (e) {
-        console.warn('[Music] yt-search also failed:', e.message);
-    }
-    return null;
-}
-
-async function playNextTrack(guildId, channel) {
-    if (!voiceModule) return;
-    const queue = getMusicQueue(guildId);
-    if (!queue.tracks.length) {
-        queue.playing = false;
-        if (queue.connection) {
-            setTimeout(() => {
-                const q = getMusicQueue(guildId);
-                if (!q.tracks.length && q.connection) { q.connection.destroy(); q.connection = null; }
-            }, 30000);
-        }
-        return;
-    }
-    if (!queue.player) return;
-    const track = queue.tracks[0];
-    try {
-        let resource;
-        if (ytdl && ytdl.validateURL(track.url)) {
-            try {
-                const { spawn } = require('child_process');
-                const ytStream = ytdl(track.url, { filter: fmt => fmt.hasAudio, quality: 'highestaudio', highWaterMark: 1 << 25 });
-                const ffmpeg = spawn('ffmpeg', ['-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5', '-i', 'pipe:0', '-analyzeduration', '0', '-loglevel', '0', '-f', 's16le', '-ar', '48000', '-ac', '2', 'pipe:1'], { stdio: ['pipe', 'pipe', 'ignore'] });
-                ytStream.pipe(ffmpeg.stdin);
-                ytStream.on('error', () => ffmpeg.stdin.destroy());
-                resource = voiceModule.createAudioResource(ffmpeg.stdout, { inputType: voiceModule.StreamType.Raw, inlineVolume: true });
-            } catch (e) { console.warn('[Music] ytdl+ffmpeg failed:', e.message); resource = null; }
-        }
-        if (!resource && playdl) {
-            const s = await playdl.stream(track.url, { quality: 0 });
-            resource = voiceModule.createAudioResource(s.stream, { inputType: s.type, inlineVolume: true });
-        }
-        if (!resource) throw new Error('تعذر تشغيل الأغنية');
-        resource.volume?.setVolume(queue.volume);
-        queue.player.play(resource);
-        queue.playing = true;
-        if (channel) channel.send(`🎵 **يُشغَّل الآن:** ${track.title}\n⏱️ المدة: ${track.duration || 'غير معروف'} • 👤 ${track.requestedBy || 'مجهول'}`).catch(() => {});
-    } catch (err) {
-        console.error('[Music] playNextTrack error:', err.message);
-        if (channel) channel.send(`⚠️ فشل تشغيل **${track.title}**: ${err.message} — أحاول الأغنية التالية...`).catch(() => {});
-        queue.tracks.shift();
-        if (queue.tracks.length) await playNextTrack(guildId, channel);
-        else {
-            queue.playing = false;
-            if (channel) channel.send('❌ انتهت القائمة ولم يمكن تشغيل أي أغنية.').catch(() => {});
-        }
-    }
-}
 
 // Legacy in-memory maps
 const giveaways = new Map();
@@ -1647,27 +1514,16 @@ function buildActions() {
 
         // ── Voice / Music ──
 
+        // ── Music / Voice — كلها على محرك Lavalink المشترك (نفس /play) ──
+
         join_voice: async (msg, p) => {
-            if (!voiceModule) throw new Error('مكتبة الصوت غير متوفرة');
-            const member = msg.member;
-            if (!member.voice.channel) throw new Error('يجب أن تكون في روم صوتي');
-            const queue = musicQueues.get(msg.guildId) || { tracks: [], player: null, connection: null, playing: false, volume: 0.5, loop: false };
-            if (!queue.connection || queue.connection.joinConfig.channelId !== member.voice.channel.id) {
-                const conn = await voiceModule.joinVoiceChannel({ channelId: member.voice.channel.id, guildId: msg.guildId, adapterCreator: msg.guild.voiceAdapterCreator });
-                conn.on('stateChange', (oldS, newS) => { if (newS.status === 'destroyed') { queue.connection = null; queue.player = null; } });
-                queue.connection = conn;
-                queue.player = voiceModule.createAudioPlayer();
-                conn.subscribe(queue.player);
-                queue.player.on('stateChange', (oldS, newS) => { if (newS.status === 'Idle' && queue.tracks.length) { queue.tracks.shift(); playNextTrack(msg.guildId, msg.channel); } });
-            }
-            musicQueues.set(msg.guildId, queue);
-            return `🔊 تم الدخول إلى الروم الصوتي ${member.voice.channel.name}`;
+            const result = await lavalink().joinVoice(msg, p.channelId || p.channel, p.userId || msg.author?.id);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
         },
 
         leave_voice: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (queue?.connection) { queue.connection.destroy(); queue.connection = null; queue.player = null; queue.tracks = []; queue.playing = false; }
-            return `👋 غادرت الروم الصوتي`;
+            return await lavalink().leaveVoice(msg.guildId);
         },
 
         disconnect_all_voice: async (msg, p) => {
@@ -1677,116 +1533,76 @@ function buildActions() {
         },
 
         play_music: async (msg, p) => {
-            if (!voiceModule) throw new Error('مكتبة الصوت غير متوفرة');
             const query = p.query || p.song || p.message || p.url;
             if (!query) throw new Error('يرجى كتابة اسم أو رابط أغنية');
-            const member = msg.member;
-            if (!member.voice.channel) throw new Error('يجب أن تكون في روم صوتي');
-            let queue = musicQueues.get(msg.guildId);
-            if (!queue || !queue.connection) {
-                const conn = await voiceModule.joinVoiceChannel({ channelId: member.voice.channel.id, guildId: msg.guildId, adapterCreator: msg.guild.voiceAdapterCreator });
-                conn.on('stateChange', (oldS, newS) => { if (newS.status === 'destroyed') { const q = musicQueues.get(msg.guildId); if (q) { q.connection = null; q.player = null; } } });
-                queue = { tracks: [], player: voiceModule.createAudioPlayer(), connection: conn, playing: false, volume: 0.5, loop: false };
-                conn.subscribe(queue.player);
-                queue.player.on('stateChange', (oldS, newS) => { if (newS.status === 'Idle' && queue.tracks.length) { queue.tracks.shift(); playNextTrack(msg.guildId, msg.channel); } });
-                musicQueues.set(msg.guildId, queue);
-            }
-            let trackInfo = null;
-            if (query.includes('spotify.com')) {
-                const results = await resolveSpotifyUrl(query);
-                if (results && results.length) {
-                    for (const r of results) {
-                        const ytInfo = await searchYoutube(r.title);
-                        if (ytInfo) queue.tracks.push({ ...ytInfo, requestedBy: msg.author.tag, duration: r.durationSec ? `${Math.floor(r.durationSec / 60)}:${(r.durationSec % 60).toString().padStart(2, '0')}` : '?' });
-                    }
-                    trackInfo = results[0];
-                }
-            } else if (ytdl?.validateURL(query)) {
-                const info = await ytdl.getBasicInfo(query);
-                trackInfo = { title: info.videoDetails.title, url: query, duration: info.videoDetails.lengthSeconds ? `${Math.floor(info.videoDetails.lengthSeconds / 60)}:${(info.videoDetails.lengthSeconds % 60).toString().padStart(2, '0')}` : '?' };
-                queue.tracks.push({ ...trackInfo, requestedBy: msg.author.tag });
-            } else {
-                const ytInfo = await searchYoutube(query);
-                if (ytInfo) { trackInfo = ytInfo; queue.tracks.push({ ...ytInfo, requestedBy: msg.author.tag }); }
-            }
-            if (!trackInfo) throw new Error('لم أجد الأغنية');
-            if (!queue.playing) playNextTrack(msg.guildId, msg.channel);
-            return `🎵 **تمت الإضافة إلى قائمة التشغيل!**\n> 🎶 ${trackInfo.title}\n> 📍 الترتيب: #${queue.tracks.length}`;
+            // userId = صاحب الطلب — يستخدم لتحديد القناة الصوتية لو العضو غير موجود بالـ cache
+            const result = await lavalink().playMusic(msg, query, p.userId || msg.author?.id);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
         },
 
         skip_music: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (!queue?.player) throw new Error('لا توجد موسيقى تُشغَّل');
-            queue.player.stop();
-            return `⏭️ تم تخطي الأغنية`;
+            const result = await lavalink().skipTrack(msg.guildId);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
         },
 
         stop_music: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (queue) { queue.tracks = []; queue.playing = false; queue.player?.stop(); if (queue.connection) { queue.connection.destroy(); queue.connection = null; queue.player = null; } }
-            return `⏹️ تم إيقاف الموسيقى ومسح القائمة`;
+            return await lavalink().stopMusic(msg.guildId);
         },
 
         pause_music: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (!queue?.player) throw new Error('لا توجد موسيقى تُشغَّل');
-            queue.player.pause();
-            return `⏸️ تم الإيقاف المؤقت`;
+            const result = await lavalink().pauseMusic(msg.guildId);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
         },
 
         resume_music: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (!queue?.player) throw new Error('لا توجد موسيقى متوقفة');
-            queue.player.unpause();
-            return `▶️ تم الاستئناف`;
+            const result = await lavalink().resumeMusic(msg.guildId);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
         },
 
         set_volume: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (!queue) throw new Error('لا توجد موسيقى');
-            const vol = parseInt(p.volume || p.level || '50') / 100;
-            queue.volume = Math.min(Math.max(vol, 0), 1);
-            if (queue.player?.state?.resource?.volume) queue.player.state.resource.volume.setVolume(queue.volume);
-            return `🔊 تم ضبط الصوت إلى ${Math.round(queue.volume * 100)}%`;
+            const raw = p.volume || p.level || '100';
+            const result = await lavalink().setVolume(msg.guildId, raw);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
         },
 
         now_playing: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (!queue?.tracks.length || !queue.playing) throw new Error('لا توجد موسيقى تُشغَّل حالياً');
-            const track = queue.tracks[0];
-            return `🎵 **يُشغَّل الآن:** ${track.title}\n> 👤 بواسطة: ${track.requestedBy || 'مجهول'}\n> ⏱️ المدة: ${track.duration || '?'}`;
+            const q = lavalink().getQueue(msg.guildId);
+            const t = q?.current;
+            if (!t) throw new Error('لا توجد موسيقى تُشغَّل حالياً');
+            return `🎵 **يُشغَّل الآن:** ${t.title}\n> 👤 بواسطة: ${t.requester || 'مجهول'}\n> ⏱️ المدة: ${t.durationStr || '?'}`;
         },
 
         queue_list: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (!queue?.tracks.length) throw new Error('قائمة التشغيل فارغة');
-            let text = '**🎶 قائمة التشغيل:**\n';
-            queue.tracks.forEach((t, i) => { text += `\n${i + 1}. **${t.title}** — ${t.duration || '?'} (${t.requestedBy || '?'})`; });
+            const text = lavalink().showQueue(msg.guildId);
+            if (text.startsWith('📋 القائمة فارغة')) throw new Error('قائمة التشغيل فارغة');
             return text;
         },
 
         shuffle_queue: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (!queue?.tracks.length) throw new Error('قائمة التشغيل فارغة');
-            const current = queue.tracks.shift();
-            for (let i = queue.tracks.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue.tracks[i], queue.tracks[j]] = [queue.tracks[j], queue.tracks[i]]; }
-            queue.tracks.unshift(current);
-            return `🔀 تم خلط القائمة`;
+            const q = lavalink().getQueue(msg.guildId);
+            if (!q?.tracks?.length) throw new Error('قائمة التشغيل فارغة');
+            for (let i = q.tracks.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [q.tracks[i], q.tracks[j]] = [q.tracks[j], q.tracks[i]];
+            }
+            return `🔀 تم خلط ${q.tracks.length} أغنية في القائمة`;
         },
 
         loop_queue: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (!queue) throw new Error('لا توجد موسيقى');
-            queue.loop = !queue.loop;
-            return `🔁 التكرار ${queue.loop ? 'مفعل' : 'معطل'}`;
+            return lavalink().toggleLoop(msg.guildId);
         },
 
         remove_track: async (msg, p) => {
-            const queue = musicQueues.get(msg.guildId);
-            if (!queue?.tracks.length) throw new Error('قائمة التشغيل فارغة');
+            const q = lavalink().getQueue(msg.guildId);
+            if (!q?.tracks?.length) throw new Error('قائمة التشغيل فارغة');
             const idx = parseInt(p.index || p.position || '1') - 1;
-            if (idx < 0 || idx >= queue.tracks.length) throw new Error('رقم غير صحيح');
-            const removed = queue.tracks.splice(idx, 1)[0];
+            if (!Number.isFinite(idx) || idx < 0 || idx >= q.tracks.length) throw new Error('رقم غير صحيح');
+            const removed = q.tracks.splice(idx, 1)[0];
             return `🗑️ تم حذف **${removed.title}** من القائمة`;
         },
 
@@ -1913,13 +1729,9 @@ function buildActions() {
 
         come: async (msg, p) => {
             if (!msg.member.voice.channel) throw new Error('يجب أن تكون في روم صوتي');
-            if (voiceModule) {
-                const conn = await voiceModule.joinVoiceChannel({ channelId: msg.member.voice.channel.id, guildId: msg.guildId, adapterCreator: msg.guild.voiceAdapterCreator });
-                const q = musicQueues.get(msg.guildId) || { tracks: [], player: voiceModule.createAudioPlayer(), connection: conn, playing: false, volume: 0.5, loop: false };
-                conn.subscribe(q.player);
-                musicQueues.set(msg.guildId, q);
-            }
-            return `🔊 تم الدخول إلى ${msg.member.voice.channel.name}`;
+            const result = await lavalink().joinVoice(msg, null, msg.author?.id);
+            if (typeof result === 'string' && result.startsWith('❌')) throw new Error(result);
+            return result;
         },
 
         toggle_antiraid: async (msg, p) => {

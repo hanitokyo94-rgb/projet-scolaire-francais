@@ -21,14 +21,14 @@ module.exports = [
     execute: async (interaction, ctx) => {
       const query = interaction.options.getString('query');
       // Search + voice join can exceed 3s — defer (the dispatcher sends the
-      // final V2 card as a fresh message once the track resolves).
+      // final card as a fresh message once the track resolves).
       await interaction.deferReply().catch(() => {});
       const mockMsg = {
         guildId: interaction.guild.id,
         guild: interaction.guild,
         channelId: interaction.channel.id,
         channel: interaction.channel,
-        author: { id: interaction.user.id },
+        author: { id: interaction.user.id, username: interaction.user.username, tag: interaction.user.tag },
         member: interaction.member,
         client: ctx.client,
       };
@@ -39,22 +39,35 @@ module.exports = [
       }
 
       const { getQueue } = require('../../lavalink');
-      const { buildPlayerContainer } = require('../../music/player');
+      const { buildMusicPanel } = require('../../music');
       const q = getQueue(interaction.guild.id);
       const track = q?.current || q?.tracks?.[0];
       if (!track) return { content: typeof result === 'string' ? result : '✅ Queued.' };
 
-      // Components V2 player card with control buttons (pp_ handler).
-      const container = buildPlayerContainer(interaction.guild.id, {
-        lang: ctx.lang,
-        track,
-        paused: Boolean(q.player?.paused),
-        volume: q.volume ?? 100,
-        loop: Boolean(q.loop),
-        queueLength: q.tracks?.length || 0,
-        guildIcon: interaction.guild.iconURL({ size: 256 }) || null,
-      });
-      return { components: [container], flags: require('discord.js').MessageFlags.IsComponentsV2 };
+      // نفس بطاقة الوكيل تماماً: كارت canvas (غلاف + موجة صوتية) + أزرار
+      // التحكم mp_ + قائمة المفضلة/قوائم التشغيل.
+      const payload = { content: result };
+      try {
+        const panel = await buildMusicPanel(
+          interaction.guild.id,
+          interaction.user.id,
+          track,
+          Boolean(q.player?.paused),
+        );
+        if (panel) {
+          if (panel.attachment) payload.files = [panel.attachment];
+          if (panel.components?.length) payload.components = panel.components;
+        }
+      } catch (e) { console.warn('[play] canvas panel failed:', e.message); }
+
+      // بعد الإرسال: علّم رسالة اللوحة حتى تتحدث تلقائياً عند انتقال الأغاني
+      payload.afterSend = (sentMsg) => {
+        if (!sentMsg || !q) return;
+        q.panelMessage = sentMsg;
+        q.panelUserId  = interaction.user.id;
+        q.panelGuildId = interaction.guild.id;
+      };
+      return payload;
     },
   },
 

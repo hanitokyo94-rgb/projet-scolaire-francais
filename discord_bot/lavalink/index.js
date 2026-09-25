@@ -17,6 +17,7 @@
  */
 
 const { Shoukaku, Connectors } = require('shoukaku');
+const axios = require('axios');
 
 const LAVALINK_NODES = [
     { name: 'ktai',      url: 'node-1.ktai.pro:25571',               auth: process.env.LAVALINK_PASSWORD_1 || 'youshallnotpass', secure: false },
@@ -136,6 +137,112 @@ async function fetchYouTubeTitle(videoId) {
     } catch {
         return null;
     }
+}
+
+// ════════════════ SPOTIFY LAYER ════════════════
+// روابط Spotify لا يفهمها Lavalink مباشرة (بدون plugin) — نوسّعها عبر
+// Spotify API إلى أسماء مسارات + أغلفة، ثم تشغيلها عبر ytsearch.
+// المسار الأول يُحل فوراً (اسم → track كامل مع غلاف) وبقية القائمة
+// تُحل عند دورها (lazy) عبر resolveOnNode — enqueue سريع بلا انتظار.
+
+const SPOTIFY_TOKEN = { value: null, expiry: 0 };
+
+async function getSpotifyToken() {
+    const id = process.env.SPOTIFY_CLIENT_ID || '';
+    const secret = process.env.SPOTIFY_CLIENT_SECRET || '';
+    if (!id || !secret) return null;
+    if (SPOTIFY_TOKEN.value && Date.now() < SPOTIFY_TOKEN.expiry) return SPOTIFY_TOKEN.value;
+    try {
+        const { data } = await axios.post(
+            'https://accounts.spotify.com/api/token',
+            'grant_type=client_credentials',
+            {
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Authorization': 'Basic ' + Buffer.from(`${id}:${secret}`).toString('base64'),
+                },
+                timeout: 8000,
+            },
+        );
+        SPOTIFY_TOKEN.value = data.access_token;
+        SPOTIFY_TOKEN.expiry = Date.now() + (data.expires_in - 60) * 1000;
+        return SPOTIFY_TOKEN.value;
+    } catch (e) {
+        console.warn('[Lavalink] Spotify token error:', e.message);
+        return null;
+    }
+}
+
+// ترجع [{ title, author, durationStr, artworkUrl }] أو null إذا تعذر التوسيع
+async function expandSpotifyUrl(url) {
+    const match = String(url || '').match(/spotify\.com\/(track|album|playlist)\/([A-Za-z0-9]+)/);
+    if (!match) return null;
+    const [, type, id] = match;
+    try {
+        const token = await getSpotifyToken();
+        if (!token) return null;
+        const headers = { Authorization: `Bearer ${token}` };
+        const fmt = (t, fallbackArt) => ({
+            title: t.name + (Array.isArray(t.artists) && t.artists.length ? ' ' + t.artists.map(a => a.name).join(', ') : ''),
+            author: (Array.isArray(t.artists) && t.artists.map(a => a.name).join(', ')) || null,
+            durationStr: t.duration_ms ? formatDuration(t.duration_ms) : '?',
+            artworkUrl: t.album?.images?.[0]?.url || fallbackArt || null,
+        });
+
+        if (type === 'track') {
+            const { data } = await axios.get(`https://api.spotify.com/v1/tracks/${id}`, { headers, timeout: 8000 });
+            return [fmt(data)];
+        }
+
+        if (type === 'album') {
+            const { data } = await axios.get(`https://api.spotify.com/v1/albums/${id}`, { headers, timeout: 8000 });
+            const art    = data.images?.[0]?.url || null;
+            const artist = (data.artists || []).map(a => a.name).join(', ');
+            return (data.tracks?.items || []).slice(0, 50).map(t => ({
+                title: `${t.name} ${artist}`,
+                author: artist || null,
+                durationStr: t.duration_ms ? formatDuration(t.duration_ms) : '?',
+                artworkUrl: art,
+            }));
+        }
+
+        if (type === 'playlist') {
+            let items = [];
+            let next = `https://api.spotify.com/v1/playlists/${id}/tracks?limit=100`;
+            while (next && items.length < 100) {
+                const { data } = await axios.get(next, { headers, timeout: 8000 });
+                items = items.concat(data.items || []);
+                next = data.next;
+            }
+            return items.filter(i => i.track).slice(0, 50).map(i => fmt(i.track));
+        }
+    } catch (e) {
+        console.warn('[Lavalink] Spotify expand error:', e.message);
+    }
+    return null;
+}
+
+// ════════════════ IDLE AUTO-LEAVE ════════════════
+// لو انتهت القائمة ولم يُطلب شيء جديد، يغادر البوت القناة الصوتية تلقائياً
+// بدل أن يبقى معلقاً فيها إلى الأبد.
+const IDLE_LEAVE_MS = 90_000;
+
+function cancelIdleLeave(guildId) {
+    const q = queues.get(guildId);
+    if (q?._idleTimer) { clearTimeout(q._idleTimer); q._idleTimer = null; }
+}
+
+function scheduleIdleLeave(guildId) {
+    const q = queues.get(guildId);
+    if (!q || q._idleTimer) return;
+    q._idleTimer = setTimeout(async () => {
+        const cur = queues.get(guildId);
+        if (!cur?.player || cur.tracks.length || cur.current) return; // وصل شيء جديد
+        const ch = cur.textChannel;
+        try { await global.shoukaku?.leaveVoiceChannel(guildId); } catch {}
+        clearQueue(guildId);
+        if (ch) ch.send('👋 خرجت من القناة الصوتية — القائمة فاضية.').catch(() => {});
+    }, IDLE_LEAVE_MS);
 }
 
 // بحث ذكي — لا يفشل أبداً إلا إذا فشلت كل المصادر فعلاً:
@@ -329,6 +436,7 @@ async function playNext(guildId, opts = {}) {
 
     if (!q.player || !q.tracks.length) {
         q.current = null;
+        if (q.player) scheduleIdleLeave(guildId); // القائمة خلصت → اخرج تلقائياً بعد فترة
         return;
     }
 
@@ -407,9 +515,25 @@ async function playMusic(msg, query, userId) {
 
     const q = getQueue(msg.guild.id);
     q.textChannel = msg.channel;
+    cancelIdleLeave(msg.guild.id);
+
+    // ── 0. روابط Spotify → توسيع لقائمة أسماء (الأغلفة عبر API) ──
+    //   المسار الأول يُشغَّل فوراً عبر البحث بالاسم، والبقية تنضم للقائمة
+    //   وتُحل عند دورها — نفس سلوك قوائم التشغيل.
+    let spotifyExtras = [];
+    let searchQuery  = query;
+    const isSpotifyLink = /spotify\.com\/(track|album|playlist)\//.test(query);
+    if (isSpotifyLink) {
+        const items = await expandSpotifyUrl(query);
+        if (!items || !items.length) {
+            return '❌ تعذر قراءة رابط Spotify — تأكد من ضبط SPOTIFY_CLIENT_ID و SPOTIFY_CLIENT_SECRET أو استخدم اسم الأغنية مباشرة.';
+        }
+        searchQuery  = items[0].title;
+        spotifyExtras = items.slice(1);
+    }
 
     // ── 1. بحث ذكي (YouTube أولاً ثم SoundCloud — وللروابط oEmbed fallback) ──
-    const resolved = await smartResolve(query);
+    const resolved = await smartResolve(searchQuery);
     if (!resolved) {
         return '❌ ما لقيت نتائج لهذا البحث على YouTube و SoundCloud. جرب اسم ثاني أو أعد المحاولة بعد لحظات.';
     }
@@ -470,9 +594,25 @@ async function playMusic(msg, query, userId) {
 
     q.tracks.push(...tracksToAdd);
 
+    // بقايا رابط Spotify (ألبوم/قائمة تشغيل) — تنضم بعناوينها فقط وتُحل عند دورها
+    if (spotifyExtras.length) {
+        q.tracks.push(...spotifyExtras.map(t => ({
+            track:      null,
+            identifier: null,
+            title:      t.title,
+            author:     t.author || null,
+            duration:   0,
+            durationStr: t.durationStr || '?',
+            artworkUrl: t.artworkUrl || null,
+            requester:  requesterName,
+        })));
+    }
+
     if (!q.current) {
         await playNext(msg.guild.id, { force: true });
-        return `🎵 **يُشغَّل الآن:** ${tracksToAdd[0].title} في **${voiceChannel.name}** 🔊`;
+        const total = tracksToAdd.length + spotifyExtras.length;
+        const head  = total > 1 ? ` (${total} أغنية)` : '';
+        return `🎵 **يُشغَّل الآن:** ${tracksToAdd[0].title} في **${voiceChannel.name}** 🔊${head}`;
     } else {
         return `✅ تمت إضافة **${tracksToAdd[0].title}** إلى القائمة (المركز ${q.tracks.length})`;
     }
