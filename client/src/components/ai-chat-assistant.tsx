@@ -226,9 +226,10 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
               }`}
               onClick={toggleOpen}
             />
-            {/* iOS bottom sheet — rises from the bottom edge and floats as a
-                centered card just above the bottom (top edge ≈ mid-screen).
-                Mobile: full-width sheet; desktop: 660px floating card. */}
+            {/* iOS bottom sheet — rises from the bottom edge. Mobile:
+                full-width sheet; desktop: a TALL, WIDE card docked at the
+                LEFT edge of the screen (per user), slightly zoomed so the
+                text reads clearly. */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
               <motion.div
                 dir={lang === "ar" ? "rtl" : "ltr"}
@@ -242,7 +243,7 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
                 animate={{ y: 0 }}
                 exit={{ y: "104%" }}
                 transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                className="pointer-events-auto flex h-[min(74dvh,640px)] w-full flex-col overflow-hidden rounded-t-[26px] border border-card-border/40 bg-background text-foreground shadow-[0_24px_80px_-12px_rgba(0,0,0,0.5)] sm:bottom-4 sm:h-[min(74dvh,620px)] sm:w-[min(660px,calc(100vw-2rem))] sm:rounded-[26px]"
+                className="pointer-events-auto flex h-[min(74dvh,640px)] w-full flex-col overflow-hidden rounded-t-[26px] border border-card-border/40 bg-background text-foreground shadow-[0_24px_80px_-12px_rgba(0,0,0,0.5)] sm:bottom-4 sm:ml-4 sm:mr-auto sm:h-[min(86dvh,840px)] sm:w-[min(780px,calc(100vw-2rem))] sm:rounded-[26px] sm:[zoom:1.08]"
               >
                 {/* grabber + header — the drag-down-to-dismiss zone */}
                 <div
@@ -270,7 +271,7 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
                         className="h-9 w-9 shrink-0 object-contain"
                       />
                       <div className="min-w-0">
-                        <h2 className="truncate text-sm font-medium text-foreground">
+                        <h2 className="truncate text-sm font-medium text-foreground sm:text-base">
                           Dorx AI Assistant
                         </h2>
                         <button
@@ -352,10 +353,10 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
   );
 }
 
-/* Launcher — the approved floating CTA: a slim pill with a soft float
-   shadow and a small orange→purple gradient orb on the LEFT (no glyph
-   inside). Label: "Chat" / "ابدأ المحادثة". Theme-aware: white pill in
-   light mode, dark charcoal pill in dark mode (per user). */
+/* Launcher — desktop CTA (per user): SIMPLE TEXT ONLY, rectangular with
+   rounded corners, glassmorphism (translucent fill + backdrop blur +
+   hairline border), no icons/orbs. Theme-aware glass: frosted white in
+   light mode, frosted charcoal in dark mode. */
 function ChatLauncher({
   onToggle,
   ar,
@@ -366,32 +367,21 @@ function ChatLauncher({
   dark: boolean;
 }) {
   const shell = dark
-    ? "border border-white/10 bg-[#1C1C1E] shadow-[0_6px_22px_rgba(0,0,0,0.45)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
-    : "border border-black/[0.06] bg-white shadow-[0_6px_22px_rgba(0,0,0,0.13)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.18)]";
+    ? "border border-white/15 bg-white/[0.07] shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:bg-white/[0.13]"
+    : "border border-white/60 bg-white/55 shadow-[0_8px_28px_rgba(0,0,0,0.12)] hover:bg-white/75";
   return (
     <motion.button
-      whileHover={{ y: -2, scale: 1.03 }}
-      whileTap={{ scale: 0.95 }}
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.96 }}
       transition={{ type: "spring", stiffness: 320, damping: 24 }}
       onClick={onToggle}
       dir="ltr"
       aria-label={ar ? "ابدأ المحادثة" : "Chat"}
-      className={`flex cursor-pointer items-center gap-2 rounded-full py-1.5 pe-4 ps-1.5 transition-shadow duration-200 ${shell}`}
+      className={`flex cursor-pointer items-center rounded-2xl px-5 py-2.5 text-[14px] font-semibold backdrop-blur-xl transition-colors duration-200 ${shell} ${
+        dark ? "text-white" : "text-neutral-900"
+      }`}
     >
-      <span
-        className="h-7 w-7 shrink-0 rounded-full"
-        style={{
-          background:
-            "linear-gradient(135deg, #F97316 0%, #C263E8 55%, #A855F7 100%)",
-          boxShadow:
-            "inset 0 1px 1px rgba(255,255,255,0.35), 0 2px 8px rgba(249,115,22,0.28), 0 2px 8px rgba(168,85,247,0.28)",
-        }}
-      />
-      <span
-        className={`whitespace-nowrap text-[13px] font-semibold ${dark ? "text-white" : "text-neutral-900"}`}
-      >
-        {ar ? "ابدأ المحادثة" : "Chat"}
-      </span>
+      {ar ? "ابدأ المحادثة" : "Chat"}
     </motion.button>
   );
 }
