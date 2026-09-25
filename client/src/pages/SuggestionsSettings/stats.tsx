@@ -647,10 +647,10 @@ export function SuggestionsOverview() {
 
       {/* ── detail modal ── */}
       {detail && (
-        <div className="fixed inset-0 z-[500] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-[500] flex items-end justify-center sm:items-center p-0 sm:p-4" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={() => setDetail(null)} />
           <div
-            className="relative w-full max-w-lg max-h-[86vh] overflow-y-auto p-5 rounded-2xl shadow-2xl space-y-4"
+            className="relative w-full max-w-lg max-h-[86vh] overflow-y-auto p-5 rounded-t-[24px] sm:rounded-2xl shadow-2xl space-y-4"
             style={{ background: isDark ? "#17181B" : "#ffffff", border: `1px solid ${colors.border}` }}
           >
             <div className="flex items-start justify-between gap-3">

@@ -20,13 +20,13 @@ function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center p-0 sm:p-4"
       style={{ background: "rgba(0,0,0,0.7)" }}
       onClick={onClose}
     >
       {" "}
       <div
-        className="w-full max-w-md rounded-2xl shadow-2xl"
+        className="w-full max-w-md rounded-t-[24px] sm:rounded-2xl shadow-2xl"
         style={{
           background: isDark ? "#1e1f22" : "#ffffff",
           border: "1px solid rgba(255,255,255,0.06)",

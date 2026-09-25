@@ -24,7 +24,7 @@ export function ModalShell({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center p-0 sm:p-4 backdrop-blur-sm"
       style={{ background: "rgba(0,0,0,0.72)" }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -35,7 +35,7 @@ export function ModalShell({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97, y: 8 }}
         transition={{ duration: 0.18, ease: "easeOut" }}
-        className={`w-full ${sizeClass} rounded-2xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col`}
+        className={`w-full ${sizeClass} rounded-t-[24px] sm:rounded-2xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col`}
         style={{
           background: isDark ? "#1e1f22" : "#ffffff",
           border: isDark ? "1px solid rgba(255,255,255,0.08)" : `1px solid ${c.border}`,

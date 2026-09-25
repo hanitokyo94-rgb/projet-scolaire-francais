@@ -51,11 +51,11 @@ export function TaskEditor({
   const { locked: cronLocked } = useGate("scheduler", "scheduler.cron", false);
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center p-0 sm:p-4 bg-black/50"
       onClick={onClose}
     >
       {" "}
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto"
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-t-[24px] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
         dir={isAr ? "rtl" : "ltr"}
       >

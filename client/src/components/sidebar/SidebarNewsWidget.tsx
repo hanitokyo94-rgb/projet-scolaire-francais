@@ -193,7 +193,7 @@ export function MobileNewsOverlay() {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-6"
+      className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center p-0 sm:p-6"
       style={{
         background: "rgba(0,0,0,0.6)",
         backdropFilter: "blur(8px)",
@@ -211,7 +211,7 @@ export function MobileNewsOverlay() {
           transition: isDragging ? "none" : "transform 0.3s ease, opacity 0.3s ease",
           touchAction: "pan-y",
         }}
-        className="relative max-w-sm w-full rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing"
+        className="relative max-w-sm w-full rounded-t-[24px] sm:rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing"
       >
         <div
           className="relative"

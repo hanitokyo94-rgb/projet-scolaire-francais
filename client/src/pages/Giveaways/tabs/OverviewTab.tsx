@@ -593,9 +593,9 @@ export function OverviewTab({
 
       {/* ── Start Giveaway Modal ── */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
           <div
-            className="w-full max-w-md rounded-2xl p-5 border shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-t-[24px] sm:rounded-2xl p-5 border shadow-2xl space-y-4"
             style={{ background: isDark ? "#17181C" : "#ffffff", borderColor: colors.border }}
             dir={isAr ? "rtl" : "ltr"}
           >

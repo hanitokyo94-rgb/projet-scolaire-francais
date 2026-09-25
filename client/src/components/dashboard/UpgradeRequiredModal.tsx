@@ -56,13 +56,13 @@ export function UpgradeRequiredModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center p-0 sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="upgrade-required-title"
         aria-describedby="upgrade-required-description"
-        className="relative w-full max-w-[430px] overflow-hidden rounded-[28px] border"
+        className="relative w-full max-w-[430px] overflow-hidden rounded-t-[28px] sm:rounded-[28px] border"
         style={{
           borderColor: isDark ? "rgba(255,255,255,0.42)" : "rgba(20,24,32,0.24)",
           backgroundImage: "url('/upgrade-glass-background.webp')",
