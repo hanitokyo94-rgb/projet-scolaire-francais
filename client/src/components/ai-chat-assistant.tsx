@@ -450,8 +450,13 @@ function AiChatAssistantContent({ isOpen, onOpenChange }: AiChatAssistantProps) 
 
 /* Launcher — desktop CTA (per user): SIMPLE TEXT ONLY, rectangular with
    rounded corners, glassmorphism (translucent fill + backdrop blur +
-   hairline border), no icons/orbs. Theme-aware glass: frosted white in
-   light mode, frosted charcoal in dark mode. */
+   hairline border), no icons/orbs — AND its label keeps rotating through
+   the same localized suggestion texts with a fade/slide animation
+   (pauses on hover so clicking is never mid-swap). Theme-aware glass. */
+const LAUNCHER_TEXTS_AR = ["ابدأ المحادثة", ...SUGGESTIONS_AR];
+const LAUNCHER_TEXTS_EN = ["Chat", ...SUGGESTIONS_EN];
+const LAUNCHER_INTERVAL = 2600;
+
 function ChatLauncher({
   onToggle,
   ar,
@@ -461,22 +466,47 @@ function ChatLauncher({
   ar: boolean;
   dark: boolean;
 }) {
+  const texts = ar ? LAUNCHER_TEXTS_AR : LAUNCHER_TEXTS_EN;
+  const [idx, setIdx] = useState(0);
+  const paused = useRef(false);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (!paused.current) setIdx((i) => (i + 1) % texts.length);
+    }, LAUNCHER_INTERVAL);
+    return () => clearInterval(t);
+  }, [texts.length]);
+
   const shell = dark
     ? "border border-white/15 bg-white/[0.07] shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:bg-white/[0.13]"
     : "border border-white/60 bg-white/55 shadow-[0_8px_28px_rgba(0,0,0,0.12)] hover:bg-white/75";
   return (
     <motion.button
+      layout
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.96 }}
       transition={{ type: "spring", stiffness: 320, damping: 24 }}
       onClick={onToggle}
       dir="ltr"
       aria-label={ar ? "ابدأ المحادثة" : "Chat"}
+      onMouseEnter={() => (paused.current = true)}
+      onMouseLeave={() => (paused.current = false)}
       className={`flex cursor-pointer items-center rounded-2xl px-5 py-2.5 text-[14px] font-semibold backdrop-blur-xl transition-colors duration-200 ${shell} ${
         dark ? "text-white" : "text-neutral-900"
       }`}
     >
-      {ar ? "ابدأ المحادثة" : "Chat"}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={idx}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.22 }}
+          className="block whitespace-nowrap"
+        >
+          {texts[idx]}
+        </motion.span>
+      </AnimatePresence>
     </motion.button>
   );
 }
