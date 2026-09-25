@@ -2,8 +2,7 @@ import { motion } from "framer-motion";
 import { ORANGE } from "../constants";
 import { HeroDashboard } from "./HeroDashboard";
 
-const DISCORD_INVITE_URL =
-  "https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot";
+const DISCORD_INVITE_URL = "https://invite.droxbot.online/";
 
 export const HeroSection = ({
   isAuthenticated,

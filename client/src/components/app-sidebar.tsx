@@ -66,8 +66,8 @@ function useSidebarTheme() {
 
 
 /* ── Server Selector ───────────────────────────── */
-const BOT_INVITE_URL = (guildId: string) =>
-  `https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot&guild_id=${guildId}`;
+const BOT_INVITE_URL = (_guildId?: string) =>
+  `https://invite.droxbot.online/`;
 
 function ServerSelector({
   guilds,
@@ -776,7 +776,7 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
     }
     const guild = guilds.find(g => g.id === value);
     if (guild && !guild.hasBot) {
-      const inviteUrl = `https://discord.com/api/oauth2/authorize?client_id=1268503538523181101&permissions=8&scope=bot%20applications.commands&guild_id=${value}&disable_guild_select=true`;
+      const inviteUrl = `https://invite.droxbot.online/`;
       window.open(inviteUrl, "_blank");
     }
     currentSession.selectedGuildId = value;

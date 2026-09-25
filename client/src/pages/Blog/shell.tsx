@@ -41,7 +41,7 @@ export function BlogHeader({ active }: { active?: "blog" }) {
             <UserMenu navigate={(p) => navigate(p)} />
           ) : (
             <a
-              href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"
+              href="https://invite.droxbot.online/"
               target="_blank"
               rel="noreferrer"
               className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"

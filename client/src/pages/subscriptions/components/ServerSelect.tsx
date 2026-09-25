@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 
-const BOT_INVITE = (guildId: string) =>
-  `https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot&guild_id=${guildId}`;
+const BOT_INVITE = (_guildId?: string) =>
+  `https://invite.droxbot.online/`;
 
 function GuildAvatar({ guild, size = 32, selected = false }: { guild: any; size?: number; selected?: boolean }) {
   const dim = `${size}px`;

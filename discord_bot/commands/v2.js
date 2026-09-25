@@ -93,13 +93,12 @@ function droxContainer({
 
 /* ── Help-command links (support / invite / docs) ──────────────────────────── */
 function botLinks() {
-  const clientId = process.env.DISCORD_CLIENT_ID || '1268503538523181101';
   const redirect = process.env.DISCORD_REDIRECT_URI || process.env.DASHBOARD_URL || '';
   const origin = redirect
     .replace(/\/api\/auth\/discord.*$/i, '')
     .replace(/\/+$/, '');
   return {
-    invite: `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&integration_type=0&scope=bot%20applications.commands`,
+    invite: process.env.BOT_INVITE_URL || 'https://invite.droxbot.online/',
     docs: origin ? `${origin}/docs` : null,
     support: process.env.SUPPORT_SERVER_URL || origin || null,
   };

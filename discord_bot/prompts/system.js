@@ -9,7 +9,7 @@ Support server: https://discord.gg/tmQQubj87A
 Privacy policy: https://droxbot.online/docs/privacy
 Terms of service: https://droxbot.online/docs/terms
 Dashboard: https://droxbot.online
-Bot invite link: https://droxbot.online/docs/invite
+Bot invite link: https://invite.droxbot.online/
 </identity>
 
 <golden_rules>

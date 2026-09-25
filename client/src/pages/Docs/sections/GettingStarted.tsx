@@ -125,7 +125,7 @@ export const IntroContent = () => (
     <CtaStrip
       title="جاهز للبدء؟"
       desc="أضف Drox Agent إلى سيرفرك الآن وجرّب التجربة المجانية لمدة 3 أيام."
-      href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"
+      href="https://invite.droxbot.online/"
       label="إضافة البوت"
       external
     />
@@ -148,7 +148,7 @@ export const AddBotContent = () => (
     <CtaStrip
       title="إضافة Drox Agent الآن"
       desc="اضغط الزر لإضافة البوت مباشرةً إلى سيرفر Discord الخاص بك"
-      href="https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot"
+      href="https://invite.droxbot.online/"
       label="إضافة البوت ←"
       external
     />

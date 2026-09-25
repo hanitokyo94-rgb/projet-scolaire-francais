@@ -223,17 +223,7 @@ export default function NotFound() {
   }, []);
   const Arrow = isAr ? ChevronLeft : ChevronRight;
   const handleAddBot = () => {
-    if (guildId) {
-      const clientId = import.meta.env.VITE_DISCORD_CLIENT_ID || "1268503538523181101";
-      const redirectUri = encodeURIComponent(
-        window.location.origin + "/api/auth/discord/callback",
-      );
-      const permissions = "8";
-      window.open(
-        `https://discord.com/api/oauth2/authorize?client_id=${clientId}&permissions=${permissions}&scope=bot%20applications.commands&guild_id=${guildId}&disable_guild_select=true&redirect_uri=${redirectUri}&response_type=code`,
-        "_blank",
-      );
-    }
+    window.open("https://invite.droxbot.online/", "_blank");
   };
   return (
     <div

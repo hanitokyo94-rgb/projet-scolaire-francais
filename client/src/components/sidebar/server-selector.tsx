@@ -3,8 +3,8 @@ import { ChevronDown, Check } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useSidebarTheme, ORANGE } from "./theme";
 
-const BOT_INVITE_URL = (guildId: string) =>
-  `https://discord.com/oauth2/authorize?client_id=1268503538523181101&permissions=8&integration_type=0&scope=bot&guild_id=${guildId}`;
+const BOT_INVITE_URL = (_guildId?: string) =>
+  `https://invite.droxbot.online/`;
 
 export function ServerSelector({
   guilds,
