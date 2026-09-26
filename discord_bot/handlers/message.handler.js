@@ -14,6 +14,44 @@ const { sanitizeAIReply } = require('../utils/ai-sanitize');
 // ── Agent self-defense (internal mute system) + official links footer ────────
 const DROX_LINKS_FOOTER = '-# 🌐 [droxbot.online](https://droxbot.online/) • 💬 [سيرفر الدعم](https://discord.gg/7vADhNbPAs) • ➕ [أضف البوت](https://discord.com/oauth2/authorize?client_id=1386652339179622504)';
 
+// The links footer is appended ONLY when the user explicitly asks for a link
+// (support server / invite / dashboard / website / "your links") — never on normal replies.
+const LINK_REQUEST_RE = new RegExp([
+  // invite
+  'انفايت', 'إنفايت', 'اينفايت', 'الانفايت', 'إينفايت',
+  'دعوة\\s*البوت', 'دعوه\\s*البوت', 'رابط\\s*الدعو[ةه]', 'رابط\\s*دعو[ةه]',
+  'invite',
+  // add the bot
+  '(?:اضف|أضف|ضيف)\\s*(?:البوت|بوت|الوكيل|الكائن|دروكس?)',
+  'اضافتك', 'أضافتك', 'add\\s*(?:you|u|the\\s*bot|this\\s*bot|your\\s*bot)',
+  // dashboard
+  'داشبورد', 'dashboard', 'control\\s*panel', 'لوح[ةه]\\s*التحكم', 'لوح[ةه]\\s*الكنترول',
+  // website
+  'website', 'official\\s*(?:web\\s*)?site', 'موقعك', 'رابط\\s*الموقع', 'الموقع\\s*الرسمي',
+  'رابط\\s*دروكس?', 'لينك\\s*دروكس?', 'موقع\\s*دروكس?', 'موقع\\s*البوت',
+  // support (compound phrases only — bare "دعم"/"support" handled by compound check below)
+  'سيرفر\\s*الدعم', 'سيرفر\\s*دعم', 'سلفر\\s*الدعم', 'سلفر\\s*دعم',
+  'رابط\\s*الدعم', 'رابط\\s*دعم', 'لينك\\s*الدعم', 'لينك\\s*دعم', 'ينك\\s*الدعم', 'ينك\\s*دعم',
+  'دسكورد\\s*الدعم', 'دسكورد\\s*دعم',
+  'support\\s*(?:server|link|discord|url|me)',
+  // generic "your link(s)"
+  'رابطك', 'روابطك', 'لينكك', 'روابط\\s*حقك', 'your\\s*links?', 'الروابط\\s*الرسمي[ةه]',
+].join('|'), 'i');
+
+/** True when the user's message is an explicit request for official links. */
+function wantsOfficialLinks(raw) {
+  if (!raw) return false;
+  const t = String(raw).toLowerCase().replace(/<@!?\d+>/g, ' ');
+  if (!t.trim()) return false;
+  if (LINK_REQUEST_RE.test(t)) return true;
+  // Compound fallback: link word + target word (e.g. "ابعت الرابط حق الدعم", "رابط البوت")
+  if (!/(رابط|لينك|روابط)/.test(t)) return false;
+  if (/دعم/.test(t)) return true;                // link + support
+  if (/(بوت|الوكيل|كائن)/.test(t)) return true;  // link + bot/agent
+  if (/سيرفر[ك]/.test(t)) return true;           // link + "سيرفرك" (your server)
+  return false;
+}
+
 /**
  * Applies [agent_mute: ...] / [agent_unmute: ...] tags emitted by the AI and
  * strips them from the content so they never trip the plan/permission gates.
@@ -1286,7 +1324,8 @@ module.exports = function (client, state) {
             } catch (e) { console.error('[FreeTrial Error]', e.message); }
           }
           const chatReply = sanitizeAIReply(aiContent.replace(/\[\w+(?::\s*[^\]]*)?\]/g, '').trim()) || "مرحباً! أنا هنا للدردشة والمساعدة 😊";
-          await message.reply(`${chatReply}\n${DROX_LINKS_FOOTER}`);
+          // Links footer ONLY when the user explicitly asked for a link
+          await message.reply(wantsOfficialLinks(message.content) ? `${chatReply}\n${DROX_LINKS_FOOTER}` : chatReply);
           await logActivity(message.guild.id, 'AI_CHAT', null, message.author.username);
           history.push({ role: 'assistant', content: aiContent });
           conversationHistory.set(message.author.id, history);
@@ -1377,8 +1416,9 @@ module.exports = function (client, state) {
       // Final structural pass: no mass mentions, no repeated-line walls,
       // no provider-error text — regardless of which model produced it.
       let displayBase = sanitizeAIReply(displayExtra ? `${baseDisplay}\n\n${displayExtra}` : (baseDisplay || (hasFirstTools ? '✅ تم التنفيذ بنجاح!' : '')));
-      // Official links footer in every room the agent talks in
-      const displayText = displayBase ? `${displayBase}\n${DROX_LINKS_FOOTER}` : displayBase;
+      // Official links footer — ONLY when the user explicitly asked for a link
+      const wantsLinks  = wantsOfficialLinks(message.content);
+      const displayText = displayBase && wantsLinks ? `${displayBase}\n${DROX_LINKS_FOOTER}` : displayBase;
 
       // ── Music panel ──────────────────────────────────────────────────────────
       const hasMusicAction = extractedActionNames.some(a => a === 'play_music') ||
