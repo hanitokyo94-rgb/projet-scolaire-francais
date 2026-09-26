@@ -153,7 +153,7 @@ async function handleTextXp(message) {
 
     // 2) content quality gates
     const norm = normalizeContent(message.content);
-    if (norm.length < 5) return;                                  // too short / links-emoji-only
+    if (norm.length < 2) return;                                  // links/mentions/emoji-only spam
     if (norm.length > 1000) return;                               // copypasta walls
     const prev = lastGrant.get(userId);
     if (prev && prev.content === norm) return;                    // repeated content farming
@@ -166,8 +166,9 @@ async function handleTextXp(message) {
 
     const gain = Math.floor(Math.random() * (TEXT_XP.max - TEXT_XP.min + 1)) + TEXT_XP.min;
     const res = applyGain(user, 'text', gain);
-    if (res.capped) { await saveUserData(userId, user); return; }
     await saveUserData(userId, user);
+    // one compact line per grant — makes the system observable ("is it working?")
+    console.log(`[GlobalLevel] +${gain} XP (text) -> ${userId} · LVL ${res.level} · total ${user.xp} XP`);
     // Level-ups are silent for the GLOBAL system (no per-guild announcement
     // exists for it) — the card, /rank-style surfaces and rank reflect it live.
 }
@@ -213,11 +214,35 @@ async function tickVoiceXp(client) {
             const gain = Math.floor(Math.random() * (VOICE_XP.max - VOICE_XP.min + 1)) + VOICE_XP.min;
             applyGain(user, 'voice', gain);
             await saveUserData(userId, user);
+            console.log(`[GlobalLevel] +${gain} XP (voice) -> ${userId} · total ${user.xp} XP`);
         } catch (e) {
             // one user failing must never kill the tick
             console.error('[GlobalLevel] voice tick error:', e.message);
         }
     }
+}
+
+// ─── Voice tracker seeding ───────────────────────────────────────────────
+// After a restart the tracker is empty, so users already sitting in voice
+// channels earned NO voice XP until they hopped channels. Seed it from the
+// current voice states at boot (same anti-cheat rules as the tick apply).
+function seedVoiceTracker(client) {
+    try {
+        let seeded = 0;
+        for (const guild of client.guilds.cache.values()) {
+            for (const ch of guild.channels.cache.values()) {
+                if (!ch || ch.type !== 2 /* GuildVoice */) continue;
+                const humans = ch.members ? ch.members.filter((m) => !m.user?.bot) : null;
+                if (!humans || humans.size < 2) continue;              // same solo-farming rule
+                if (guild.afkChannelId && ch.id === guild.afkChannelId) continue;
+                for (const m of humans.values()) {
+                    voiceTracker.set(m.id, { guildId: guild.id, channelId: ch.id });
+                    seeded++;
+                }
+            }
+        }
+        if (seeded) console.log(`[GlobalLevel] 🎙️ voice tracker seeded with ${seeded} user(s) already in voice`);
+    } catch (e) { console.error('[GlobalLevel] seed error:', e.message); }
 }
 
 // ─── Init ────────────────────────────────────────────────────────────────────
@@ -230,6 +255,10 @@ function init(client) {
         try { handleVoiceStateUpdate(oldState, newState); } catch { /* never break the flow */ }
     });
 
+    // seed users already in voice, then re-seed once caches settle
+    setTimeout(() => seedVoiceTracker(client), 15_000);
+    setTimeout(() => seedVoiceTracker(client), 60_000);
+
     setInterval(() => {
         tickVoiceXp(client).catch((e) => console.error('[GlobalLevel] voiceXp tick error:', e.message));
     }, 60_000);
@@ -239,6 +268,7 @@ function init(client) {
 
 module.exports = {
     init,
+    seedVoiceTracker,
     GLOBAL_GUILD_ID,
     MAX_LEVEL,
     xpForLevel,

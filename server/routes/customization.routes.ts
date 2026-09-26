@@ -57,12 +57,14 @@ async function renderToDataUrl(data: any): Promise<string> {
   return `data:image/png;base64,${Buffer.from(buf).toString("base64")}`;
 }
 
-// ── Mee6 XP curve (mirrors discord_bot/level/index.js exactly) ───────────────
+// ── Mee6 XP curve (mirrors discord_bot/level/global.js exactly) ──────────────
+const GLOBAL_GUILD_ID = "__global__";   // the pseudo-guild the global level system stores under
+const MAX_LEVEL = 100;                  // same hard cap as the global system
 const xpForLevel = (level: number) => 5 * level * level + 50 * level + 100;
 function getLevelFromXp(xp: number): number {
   let level = 0;
   let rest = xp;
-  while (rest >= xpForLevel(level)) {
+  while (level < MAX_LEVEL && rest >= xpForLevel(level)) {
     rest -= xpForLevel(level);
     level++;
   }
@@ -287,6 +289,46 @@ export function registerCustomizationRoutes(app: Express): void {
     try {
       const items = await currentCatalog();
       res.json({ items: items.filter((i) => i.enabled) });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // The logged-in user's GLOBAL level & XP — the same account-wide system the
+  // /profile card reads, surfaced here so the site profile page can show it.
+  app.get("/api/customization/my-level", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as AReq).user?.discordId || "");
+      if (!userId) return res.status(401).json({ error: "unauthorized" });
+      const row: any = await repos.levelRepo.getByUserId(GLOBAL_GUILD_ID, userId);
+      const totalXp = Number(row?.xp) || ((Number(row?.textXp) || 0) + (Number(row?.voiceXp) || 0));
+      const level = getLevelFromXp(totalXp);
+      const spent = (() => { let s = 0; for (let i = 0; i < level; i++) s += xpForLevel(i); return s; })();
+      const currentXP = Math.max(0, totalXp - spent);
+      const maxXP = level >= MAX_LEVEL ? xpForLevel(MAX_LEVEL - 1) : xpForLevel(level);
+      let rank: number | null = null;
+      let totalTracked = 0;
+      try {
+        const all = (await repos.levelRepo.getByGuildId(GLOBAL_GUILD_ID)) || {};
+        const ranking = Object.entries(all)
+          .map(([uid, d]: [string, any]) => ({ uid, xp: Number(d?.xp) || ((Number(d?.textXp) || 0) + (Number(d?.voiceXp) || 0)) }))
+          .filter((x) => x.xp > 0)
+          .sort((a, b) => b.xp - a.xp);
+        totalTracked = ranking.length;
+        const idx = ranking.findIndex((x) => x.uid === userId);
+        rank = idx >= 0 ? idx + 1 : null;
+      } catch { /* rank is best-effort */ }
+      res.json({
+        level,
+        totalXp,
+        textXp: Number(row?.textXp) || 0,
+        voiceXp: Number(row?.voiceXp) || 0,
+        currentXP,
+        maxXP,
+        maxed: level >= MAX_LEVEL,
+        rank,
+        totalTracked,
+      });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
@@ -571,28 +613,30 @@ export function registerCustomizationRoutes(app: Express): void {
         ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatarHash}.png?size=256`
         : null;
 
-      // real level stats for this guild (same shared store /profile reads);
-      // without a guild context (personal page) → lively sample stats so the
-      // preview shows how the skin looks on a fully-populated card
+      // REAL GLOBAL level stats — the exact same store the /profile card reads
+      // (the pseudo-guild "__global__"), so preview numbers always match what
+      // Discord shows. Without any XP yet → lively sample stats so the preview
+      // still shows how the skin looks on a fully-populated card.
       let totalXP = 12480, level = 12, currentXP = 640, maxXP = 1200, rank: number | null = 3;
-      if (guildId) {
-        try {
-          const all = (await repos.levelRepo.getByGuildId(String(guildId))) || {};
-          const mine: any = (all as any)[userId] || {};
-          totalXP = (mine.textXp || 0) + (mine.voiceXp || 0) + (mine.reactionXp || 0);
+      try {
+        const all = (await repos.levelRepo.getByGuildId(GLOBAL_GUILD_ID)) || {};
+        const mine: any = (all as any)[userId] || {};
+        const myXp = Number(mine.xp) || ((Number(mine.textXp) || 0) + (Number(mine.voiceXp) || 0));
+        if (myXp > 0) {
+          totalXP = myXp;
           level = getLevelFromXp(totalXP);
           let spent = 0;
           for (let i = 0; i < level; i++) spent += xpForLevel(i);
-          currentXP = totalXP - spent;
-          maxXP = xpForLevel(level);
+          currentXP = Math.max(0, totalXP - spent);
+          maxXP = xpForLevel(Math.min(level, MAX_LEVEL - 1));
           const ranking = Object.entries(all)
-            .map(([uid, d]: [string, any]) => ({ uid, xp: (d.textXp || 0) + (d.voiceXp || 0) + (d.reactionXp || 0) }))
+            .map(([uid, d]: [string, any]) => ({ uid, xp: Number(d?.xp) || ((Number(d?.textXp) || 0) + (Number(d?.voiceXp) || 0)) }))
             .filter((x) => x.xp > 0)
             .sort((a, b) => b.xp - a.xp);
           const idx = ranking.findIndex((x) => x.uid === userId);
           rank = idx >= 0 ? idx + 1 : null;
-        } catch { /* stats are best-effort for a preview */ }
-      }
+        }
+      } catch { /* stats are best-effort for a preview */ }
 
       // candidate combo
       const items = await currentCatalog();

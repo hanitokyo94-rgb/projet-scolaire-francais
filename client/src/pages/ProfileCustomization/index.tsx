@@ -48,6 +48,12 @@ const cssGradient = (colors?: string[]) =>
 
 const CARD_BG_GRAD = "linear-gradient(180deg, #1a1a1a 0%, #0d0d0d 100%)";
 
+// The user's GLOBAL level & XP — same account-wide system the /profile card reads.
+type MyLevel = {
+  level: number; totalXp: number; textXp: number; voiceXp: number;
+  currentXP: number; maxXP: number; maxed: boolean; rank: number | null; totalTracked: number;
+};
+
 export default function ProfileCustomization() {
   const { isAr } = useTranslation();
   const { colors: theme } = useAppTheme();
@@ -56,6 +62,7 @@ export default function ProfileCustomization() {
   const [tab, setTab] = useState<"backgrounds" | "colors" | "badges">("backgrounds");
   const [items, setItems] = useState<PCItem[]>([]);
   const [me, setMe] = useState<Me | null>(null);
+  const [myLevel, setMyLevel] = useState<MyLevel | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -88,6 +95,10 @@ export default function ProfileCustomization() {
     } finally {
       setLoading(false);
     }
+    // global level & XP is best-effort — never blocks the store
+    api.get("/customization/my-level")
+      .then((res: any) => setMyLevel(res.data || null))
+      .catch(() => {});
   }, [isAr, toast]);
 
   useEffect(() => { loadAll(); }, [loadAll]);
@@ -548,6 +559,38 @@ export default function ProfileCustomization() {
       />
 
       <div dir={isAr ? "rtl" : "ltr"}>
+          {/* ── Global level & XP strip — live figures from the same store the
+              /profile card reads; XP comes from chatting & voice across servers */}
+          {myLevel && (
+            <div className="pc-card-in mb-5 rounded-2xl p-4" style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${borderColor}` }}>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-2xl font-black leading-none" style={{ color: theme.text }}>{myLevel.level}</span>
+                  <span className="text-xs font-semibold" style={{ color: theme.sub }}>{isAr ? "المستوى العالمي" : "Global Level"}</span>
+                </div>
+                <div className="hidden h-8 w-px shrink-0 sm:block" style={{ background: borderColor }} />
+                <div className="min-w-[180px] flex-1">
+                  <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold" style={{ color: theme.sub }}>
+                    <span>{isAr ? "التقدم للمستوى التالي" : "Progress to next level"}</span>
+                    <span>{myLevel.maxed ? (isAr ? "أقصى مستوى" : "MAX") : `${myLevel.currentXP.toLocaleString("en-US")} / ${myLevel.maxXP.toLocaleString("en-US")} XP`}</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ background: "rgba(127,127,127,0.25)" }}>
+                    <div
+                      className="h-full rounded-full transition-all duration-700"
+                      style={{ width: `${Math.max(myLevel.maxed ? 100 : 2, Math.min(100, Math.round((myLevel.currentXP / Math.max(1, myLevel.maxXP)) * 100)))}%`, background: "hsl(var(--primary))" }} />
+                  </div>
+                </div>
+                <div className="hidden h-8 w-px shrink-0 sm:block" style={{ background: borderColor }} />
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold" style={{ color: theme.sub }}>
+                  <span>{isAr ? "إجمالي XP" : "Total XP"} <b style={{ color: theme.text }}>{myLevel.totalXp.toLocaleString("en-US")}</b></span>
+                  <span>💬 <b style={{ color: theme.text }}>{myLevel.textXp.toLocaleString("en-US")}</b></span>
+                  <span>🎙️ <b style={{ color: theme.text }}>{myLevel.voiceXp.toLocaleString("en-US")}</b></span>
+                  {myLevel.rank != null && <span>{isAr ? "الترتيب" : "Rank"} <b style={{ color: theme.text }}>#{myLevel.rank}</b></span>}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* horizontal nav bar — text-only tabs, same moving-pill design as
               the dashboard's SubTabs (no icons, no colored frames) */}
           <div className="mb-5">

@@ -28,21 +28,57 @@ module.exports = [
     }),
     execute: async (interaction, ctx) => {
       const member = (await interaction.options.getMember('member')) || interaction.member;
-      const level = require('../../level');
-      const { user } = await level.getUserData(interaction.guild.id, member.id);
-      const line = (label, xp, lvl) => {
-        const inLevel = xp - level.totalXpForLevel(lvl);
-        const need = level.xpForLevel(lvl);
-        return `**${label}** — LVL **${lvl}** (${xp} XP)\n${progressBar(inLevel, need)} \`${inLevel}/${need}\``;
-      };
+
+      // ── PRIMARY: GLOBAL level & XP — the account-wide system that follows
+      //    the user across ALL servers (the same figures the /profile card
+      //    shows), always active, no per-guild setup needed. ─────────────────
+      const glevel = require('../../level/global');
+      const { user: g } = await glevel.getUserData(member.id);
+      const totalXp = Number(g.xp) || ((Number(g.textXp) || 0) + (Number(g.voiceXp) || 0));
+      const lvl = glevel.getLevelFromXp(totalXp);
+      let gRank = null;
+      try { gRank = await glevel.getGlobalRank(member.id); } catch {}
+      const maxed = lvl >= glevel.MAX_LEVEL;
+      const spent = glevel.totalXpForLevel(lvl);
+      const inLevel = Math.max(0, totalXp - spent);
+      const need = glevel.xpForLevel(lvl);
+
+      const gline = (label, xp) => `**${label}** — ${xp.toLocaleString('en-US')} XP`;
       const desc = [
-        line(ctx.bi(['💬 Text', '💬 النصي']), user.textXp || 0, user.textLevel || 0),
+        `> 🌍 **${ctx.bi(['Global', 'عالمي'])} — ${ctx.bi(['Level', 'المستوى'])} ${lvl}**${maxed ? ' 🏆 MAX' : ''}`,
         '',
-        line(ctx.bi(['🎙️ Voice', '🎙️ الصوتي']), user.voiceXp || 0, user.voiceLevel || 0),
-      ].join('\n');
+        gline(ctx.bi(['💬 Text', '💬 النصي']), Number(g.textXp) || 0),
+        gline(ctx.bi(['🎙️ Voice', '🎙️ الصوتي']), Number(g.voiceXp) || 0),
+        '',
+        `${progressBar(maxed ? need : inLevel, need)} \`${maxed ? 'MAX' : `${inLevel}/${need}`}\``,
+        `**${ctx.bi(['Total XP', 'إجمالي XP'])}** — ${totalXp.toLocaleString('en-US')}`,
+        gRank ? `**${ctx.bi(['Global Rank', 'الترتيب العالمي'])}** — #${gRank}` : '',
+      ].filter(Boolean).join('\n');
+
+      // ── OPTIONAL: per-server levels — only when the guild actually turned
+      //    the server-level system on from the dashboard. ────────────────────
+      let guildSection = '';
+      try {
+        const level = require('../../level');
+        const setup = await level.getSetup(interaction.guild.id);
+        if (setup.enabled) {
+          const { user } = await level.getUserData(interaction.guild.id, member.id);
+          const line = (label, xp, glvl) => {
+            const inL = xp - level.totalXpForLevel(glvl);
+            const nd = level.xpForLevel(glvl);
+            return `**${label}** — LVL **${glvl}** (${xp} XP)\n${progressBar(inL, nd)} \`${inL}/${nd}\``;
+          };
+          guildSection = '\n\n' + [
+            `**🖥️ ${ctx.bi(['Server', 'هذا السيرفر'])}**`,
+            line(ctx.bi(['💬 Text', '💬 النصي']), user.textXp || 0, user.textLevel || 0),
+            line(ctx.bi(['🎙️ Voice', '🎙️ الصوتي']), user.voiceXp || 0, user.voiceLevel || 0),
+          ].join('\n');
+        }
+      } catch { /* guild section is best-effort */ }
+
       return v2(droxContainer({
         title: `🏆 ${member.displayName}`,
-        description: desc,
+        description: desc + guildSection,
         thumbnailUrl: member.user.displayAvatarURL({ size: 128 }) || undefined,
       }));
     },
