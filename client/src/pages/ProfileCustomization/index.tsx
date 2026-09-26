@@ -2,18 +2,20 @@
 // Item cards use a dark glassmorphism design (Fortnite item-shop style):
 // near-black card, big radius, rarity pill, glass info panel with backdrop
 // blur over the art, ghost Preview + primary action buttons.
+// Previewing happens in the iOS bottom-sheet modal (per item) — there is no
+// separate live-preview pane on the page anymore.
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { api, getApiErrorMessage } from "@/lib/api";
 import { PageShell, PageHeader } from "@/components/dashboard";
-import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette, Vote, Eye, X, ExternalLink, RefreshCw, AlertTriangle, BadgeCheck, Gem } from "lucide-react";
+import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette, Vote, Eye, X, ExternalLink, RefreshCw, BadgeCheck, Gem } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 
 // Brand gradient (matches the profile card's built-in skin)
 const GRAD = "linear-gradient(135deg, #8a3ffc 0%, #ff4fa3 55%, #ff7a30 100%)";
-const FALLBACK_VOTE_URL = "https://findmeabot.space/bot/1386652339179622504";
+const FALLBACK_VOTE_URL = "https://www.findmeabot.space/en/bots/1386652339179622504";
 
 type Rarity = "common" | "rare" | "epic" | "legendary" | "mythic";
 interface PCItem {
@@ -56,15 +58,6 @@ export default function ProfileCustomization() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  // live preview — candidate combo (nothing saved)
-  const [previewBg, setPreviewBg] = useState<string | null>(null);
-  const [previewColor, setPreviewColor] = useState<string | null>(null); // itemId | "none"
-  const [previewUserColor, setPreviewUserColor] = useState<string | null>(null);
-  const [previewBadge, setPreviewBadge] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [previewLoading, setPreviewLoading] = useState(false);
-  const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   // color creator
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [cName, setCName] = useState("");
@@ -82,8 +75,6 @@ export default function ProfileCustomization() {
   const [sheetPreviewUrl, setSheetPreviewUrl] = useState<string | null>(null);
   const [sheetLoading, setSheetLoading] = useState(false);
   const [voteUrl, setVoteUrl] = useState<string | null>(null);
-  const [previewError, setPreviewError] = useState(false);
-  const [previewNonce, setPreviewNonce] = useState(0);
   const sheetCache = useRef(new Map<string, string>());
 
   const loadAll = useCallback(async () => {
@@ -99,49 +90,6 @@ export default function ProfileCustomization() {
   }, [isAr, toast]);
 
   useEffect(() => { loadAll(); }, [loadAll]);
-
-  // start the preview from the equipped combo (once)
-  const previewInit = useRef(false);
-  useEffect(() => {
-    if (me && !previewInit.current) {
-      previewInit.current = true;
-      setPreviewBg(me.equipped?.backgroundId ?? "none");
-      setPreviewBadge(me.equipped?.badgeId ?? "none");
-      if (me.equipped?.userColor) setPreviewUserColor("pending");
-      else setPreviewColor(me.equipped?.colorId ?? "none");
-    }
-  }, [me]);
-
-  // resolve "pending" equipped user color → its id
-  useEffect(() => {
-    if (previewUserColor === "pending" && me?.equipped?.userColor) {
-      const match = me.userColors.find(
-        (c) => c.name === me.equipped.userColor?.name && JSON.stringify(c.colors) === JSON.stringify(me.equipped.userColor?.colors),
-      );
-      setPreviewUserColor(match ? match.id : null);
-    }
-  }, [previewUserColor, me]);
-
-  // debounced live preview fetch
-  useEffect(() => {
-    if (previewBg === null) return; // not initialised yet
-    if (previewTimer.current) clearTimeout(previewTimer.current);
-    previewTimer.current = setTimeout(async () => {
-      setPreviewLoading(true);
-      setPreviewError(false);
-      try {
-        const res = await api.post("/customization/preview", {
-          backgroundId: previewBg && previewBg !== "none" ? previewBg : null,
-          colorId: previewColor && previewColor !== "none" ? previewColor : null,
-          userColorId: previewUserColor && previewUserColor !== "none" && previewUserColor !== "pending" ? previewUserColor : null,
-          badgeId: previewBadge && previewBadge !== "none" ? previewBadge : null,
-        });
-        setPreviewUrl(res.data?.dataUrl || null);
-        if (!res.data?.dataUrl) setPreviewError(true);
-      } catch { setPreviewUrl(null); setPreviewError(true); } finally { setPreviewLoading(false); }
-    }, 350);
-    return () => { if (previewTimer.current) clearTimeout(previewTimer.current); };
-  }, [previewBg, previewColor, previewUserColor, previewBadge, previewNonce]);
 
   // ── bottom sheet (iOS style): open/close + per-item real-card render ──
   const openSheet = (data: SheetData) => { setSheetClosing(false); setSheet(data); };
@@ -218,9 +166,6 @@ export default function ProfileCustomization() {
           await api.post("/customization/equip", payload);
         } catch { /* manual equip is still available */ }
         await refreshMe();
-        if (item.kind === "background") setPreviewBg(item.id);
-        else if (item.kind === "badge") setPreviewBadge(item.id);
-        else { setPreviewUserColor(null); setPreviewColor(item.id); }
         setSheet(null);
         toast({ title: isAr ? "تم الفتح بالتصويت ✓" : "Unlocked with your vote ✓" });
       } else {
@@ -244,9 +189,6 @@ export default function ProfileCustomization() {
       const payload = item.kind === "background" ? { backgroundId: item.id } : item.kind === "badge" ? { badgeId: item.id } : { colorId: item.id, userColorId: null };
       await api.post("/customization/equip", payload);
       await refreshMe();
-      if (item.kind === "background") setPreviewBg(item.id);
-      else if (item.kind === "badge") setPreviewBadge(item.id);
-      else { setPreviewUserColor(null); setPreviewColor(item.id); }
       toast({ title: isAr ? "تم التجهيز ✓" : "Equipped ✓" });
     } catch (e) {
       toast({ variant: "destructive", title: isAr ? "فشل التجهيز" : "Equip failed", description: getApiErrorMessage(e) });
@@ -258,9 +200,6 @@ export default function ProfileCustomization() {
       const payload = kind === "background" ? { backgroundId: null } : kind === "badge" ? { badgeId: null } : { colorId: null, userColorId: null };
       await api.post("/customization/equip", payload);
       await refreshMe();
-      if (kind === "background") setPreviewBg("none");
-      else if (kind === "badge") setPreviewBadge("none");
-      else { setPreviewUserColor(null); setPreviewColor("none"); }
     } catch (e) {
       toast({ variant: "destructive", title: isAr ? "فشل الإزالة" : "Unequip failed", description: getApiErrorMessage(e) });
     }
@@ -271,7 +210,6 @@ export default function ProfileCustomization() {
     try {
       await api.post("/customization/equip", { colorId: null, userColorId: uc.id });
       await refreshMe();
-      setPreviewColor(null); setPreviewUserColor(uc.id);
       toast({ title: isAr ? "تم التجهيز ✓" : "Equipped ✓" });
     } catch (e) {
       toast({ variant: "destructive", title: isAr ? "فشل التجهيز" : "Equip failed", description: getApiErrorMessage(e) });
@@ -287,7 +225,6 @@ export default function ProfileCustomization() {
       });
       await refreshMe();
       setCreatorOpen(false); setCName("");
-      if (res.data?.color) { setPreviewColor(null); setPreviewUserColor(res.data.color.id); }
       toast({ title: isAr ? "تم إنشاء اللون ✓" : "Color created ✓" });
     } catch (e) {
       toast({ variant: "destructive", title: isAr ? "فشل الإنشاء" : "Create failed", description: getApiErrorMessage(e) });
@@ -298,7 +235,6 @@ export default function ProfileCustomization() {
     try {
       await api.delete(`/customization/user-colors/${uc.id}`);
       await refreshMe();
-      if (previewUserColor === uc.id) setPreviewUserColor(null);
       toast({ title: isAr ? "تم الحذف" : "Deleted" });
     } catch (e) {
       toast({ variant: "destructive", title: isAr ? "فشل الحذف" : "Delete failed", description: getApiErrorMessage(e) });
@@ -340,24 +276,16 @@ export default function ProfileCustomization() {
   };
 
   // === Glassmorphism item card (Fortnite item-shop style) ===
+  // Tapping the card opens the iOS preview sheet (the real /profile card with
+  // this item applied) — the Preview button does the same, explicitly.
   const StoreCard = ({ item, idx }: { item: PCItem; idx: number }) => {
-    const selected = item.kind === "background" ? previewBg === item.id
-      : item.kind === "color" ? previewColor === item.id
-      : previewBadge === item.id;
-    const equipped = item.kind === "background" ? isBgEquipped(item)
-      : item.kind === "color" ? isColorEquipped(item)
-      : isBadgeEquipped(item);
     const rs = RARITY_STYLE[item.rarity] || RARITY_STYLE.common;
-    const select = () => {
-      if (item.kind === "background") setPreviewBg(item.id);
-      else if (item.kind === "color") { setPreviewUserColor(null); setPreviewColor(item.id); }
-      else setPreviewBadge(item.id);
-    };
+    const openPreview = () => openSheet({ mode: "preview", kind: "item", item });
     return (
-      <div key={item.id} role="button" tabIndex={0} onClick={select}
-        onKeyDown={(e) => e.key === "Enter" && select()}
-        className={`pc-card-in pc-gcard ${selected ? "pc-gcard-active" : ""}`}
-        style={{ ...(selected ? gradBorderActive : {}), animationDelay: `${Math.min(idx, 11) * 45}ms` }}>
+      <div key={item.id} role="button" tabIndex={0} onClick={openPreview}
+        onKeyDown={(e) => e.key === "Enter" && openPreview()}
+        className="pc-card-in pc-gcard"
+        style={{ animationDelay: `${Math.min(idx, 11) * 45}ms` }}>
         {/* preview area — fills the whole card, the glass panel floats over it */}
         <div className="pc-gcard-art">
           {item.kind === "background" && (
@@ -440,7 +368,24 @@ export default function ProfileCustomization() {
     );
   };
 
-  const previewActive = (previewBg && previewBg !== "none") || (previewColor && previewColor !== "none") || !!previewUserColor || (previewBadge && previewBadge !== "none");
+  // Currently equipped combo — chips with one-tap unequip (replaces the old
+  // live-preview pane's unequip shortcuts)
+  const equippedBg = items.find((i) => i.kind === "background" && i.id === me?.equipped?.backgroundId);
+  const equippedColor = me?.equipped?.userColor ? null : items.find((i) => i.kind === "color" && i.id === me?.equipped?.colorId);
+  const equippedBadge = items.find((i) => i.kind === "badge" && i.id === me?.equipped?.badgeId);
+  const anyEquipped = !!(equippedBg || equippedColor || me?.equipped?.userColor || equippedBadge);
+
+  const EquippedChip = ({ icon, label, onRemove }: { icon: React.ReactNode; label: string; onRemove: () => void }) => (
+    <span className="flex max-w-full items-center gap-1.5 rounded-full py-1 pe-1.5 ps-3 text-[11px] font-bold"
+      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", color: theme.text }}>
+      {icon}
+      <span className="max-w-[120px] truncate" title={label}>{label}</span>
+      <button type="button" onClick={onRemove} title={isAr ? "إزالة" : "Remove"}
+        className="rounded-full p-1 transition-all hover:bg-red-500/20">
+        <X className="h-3 w-3 text-red-400" />
+      </button>
+    </span>
+  );
 
   return (
     <PageShell>
@@ -521,9 +466,37 @@ export default function ProfileCustomization() {
         description={isAr ? "خلفيات وألوان وشارات بطاقة البروفايل — جهّز ما يعجبك ويظهر فوراً في أمر /profile بكل السيرفرات" : "Backgrounds, colors & badges for your /profile card — equip what you like, shown instantly in the slash command across every server"}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        {/* ── store column ── */}
-        <div dir={isAr ? "rtl" : "ltr"}>
+      {/* ── currently equipped strip — one-tap unequip per slot ── */}
+      <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl px-4 py-3"
+        style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${borderColor}` }}>
+        <span className="me-1 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider" style={{ color: theme.sub }}>
+          <Sparkles className="h-3.5 w-3.5" />
+          {isAr ? "المجهّز حالياً" : "Equipped now"}
+        </span>
+        {anyEquipped ? (
+          <>
+            {equippedBg && (
+              <EquippedChip icon={<ImageIcon className="h-3.5 w-3.5" style={{ color: "#c39dff" }} />}
+                label={equippedBg.name} onRemove={() => handleUnequip("background")} />
+            )}
+            {(equippedColor || me?.equipped?.userColor) && (
+              <EquippedChip icon={<Palette className="h-3.5 w-3.5" style={{ color: "#ff9cc8" }} />}
+                label={equippedColor ? equippedColor.name : me!.equipped!.userColor!.name}
+                onRemove={() => handleUnequip("color")} />
+            )}
+            {equippedBadge && (
+              <EquippedChip icon={<BadgeCheck className="h-3.5 w-3.5" style={{ color: "#ffcf7a" }} />}
+                label={equippedBadge.name} onRemove={() => handleUnequip("badge")} />
+            )}
+          </>
+        ) : (
+          <span className="text-[11px] font-bold" style={{ color: theme.sub }}>
+            {isAr ? "لا شيء بعد — اختر من المتجر بالأسفل" : "Nothing yet — pick something from the store below"}
+          </span>
+        )}
+      </div>
+
+      <div dir={isAr ? "rtl" : "ltr"}>
           <div className="mb-5 flex flex-wrap items-center gap-3">
             <TabPill id="backgrounds" label={isAr ? "الخلفيات" : "Backgrounds"} icon={<ImageIcon className="h-4 w-4" />} />
             <TabPill id="colors" label={isAr ? "الألوان" : "Colors"} icon={<Palette className="h-4 w-4" />} />
@@ -614,7 +587,11 @@ export default function ProfileCustomization() {
                   </h3>
                   <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {me!.userColors.map((uc) => (
-                      <div key={uc.id} className="pc-gcard" style={previewUserColor === uc.id || isUserColorEquipped(uc) ? gradBorderActive : {}}>
+                      <div key={uc.id} role="button" tabIndex={0}
+                        onClick={() => openSheet({ mode: "preview", kind: "userColor", uc })}
+                        onKeyDown={(e) => e.key === "Enter" && openSheet({ mode: "preview", kind: "userColor", uc })}
+                        className="pc-gcard cursor-pointer"
+                        style={isUserColorEquipped(uc) ? gradBorderActive : {}}>
                         <div className="relative h-24 w-full" style={{ background: cssGradient(uc.colors) }}>
                           <button type="button" onClick={(e) => { e.stopPropagation(); openSheet({ mode: "preview", kind: "userColor", uc }); }}
                             className="pc-rarity-pill flex items-center gap-1" style={{ background: "rgba(10,10,14,0.55)", color: "#fff", border: "1px solid rgba(255,255,255,0.2)" }}>
@@ -643,69 +620,6 @@ export default function ProfileCustomization() {
             </div>
           )}
         </div>
-
-        {/* ── live preview column (borderless — the card IS the visual) ── */}
-        <div className="self-start" style={{ position: "sticky", top: "1.5rem" }}>
-          <div className="rounded-3xl p-4" style={{ background: "rgba(255,255,255,0.03)" }}>
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: theme.sub }}>
-                {isAr ? "معاينة حيّة — بطاقة /profile" : "Live preview — /profile card"}
-              </span>
-              {previewLoading && <Loader2 className="h-4 w-4 animate-spin" style={{ color: theme.sub }} />}
-            </div>
-            <div className="relative overflow-hidden rounded-2xl" style={{ minHeight: 180 }}>
-              {previewUrl ? (
-                <img key={previewUrl} src={previewUrl} alt="profile card preview" className="pc-preview-in block w-full" />
-              ) : previewError ? (
-                <div className="flex h-64 flex-col items-center justify-center gap-2 text-xs" style={{ color: theme.sub }}>
-                  <AlertTriangle className="h-5 w-5" style={{ color: "#ffb27a" }} />
-                  {isAr ? "تعذّر رسم المعاينة" : "Couldn't render the preview"}
-                  <button type="button" onClick={() => setPreviewNonce((n) => n + 1)}
-                    className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-[12px] font-bold transition-all hover:bg-white/10"
-                    style={{ color: theme.text, background: "rgba(255,255,255,0.05)", border: `1px solid ${borderColor}` }}>
-                    <RefreshCw className="h-3.5 w-3.5" />{isAr ? "إعادة المحاولة" : "Retry"}
-                  </button>
-                </div>
-              ) : (
-                <div className="flex h-64 items-center justify-center text-xs" style={{ color: theme.sub }}>
-                  {isAr ? "جارٍ التحميل…" : "Loading…"}
-                </div>
-              )}
-            </div>
-            <p className="mt-3 text-[11px] leading-relaxed" style={{ color: theme.sub }}>
-              {isAr
-                ? "اضغط على أي عنصر لمعاينته فوراً — الخلفية واللون والشارة تُجهّز مع بعضها. المعاينة تُرسم بمحرك أمر /profile نفسه."
-                : "Click any item to preview instantly — background, color and badge equip together. Rendered by the actual /profile engine."}
-            </p>
-            {previewActive ? (
-              <button type="button"
-                onClick={() => { setPreviewBg("none"); setPreviewColor("none"); setPreviewUserColor(null); setPreviewBadge("none"); }}
-                className="mt-2 w-full rounded-xl px-4 py-2 text-[12px] font-bold transition-all hover:bg-white/10"
-                style={{ color: theme.sub, background: "rgba(255,255,255,0.04)", border: `1px solid ${borderColor}` }}>
-                {isAr ? "معاينة الشكل الافتراضي" : "Preview default look"}
-              </button>
-            ) : null}
-            {/* unequip shortcuts */}
-            <div className="mt-2 flex gap-2">
-              <button type="button" onClick={() => handleUnequip("background")}
-                className="flex-1 rounded-xl px-3 py-2 text-[11px] font-bold transition-all hover:bg-white/10"
-                style={{ color: theme.sub, border: `1px solid ${borderColor}` }}>
-                {isAr ? "إزالة الخلفية" : "Unequip background"}
-              </button>
-              <button type="button" onClick={() => handleUnequip("color")}
-                className="flex-1 rounded-xl px-3 py-2 text-[11px] font-bold transition-all hover:bg-white/10"
-                style={{ color: theme.sub, border: `1px solid ${borderColor}` }}>
-                {isAr ? "إزالة اللون" : "Unequip color"}
-              </button>
-              <button type="button" onClick={() => handleUnequip("badge")}
-                className="flex-1 rounded-xl px-3 py-2 text-[11px] font-bold transition-all hover:bg-white/10"
-                style={{ color: theme.sub, border: `1px solid ${borderColor}` }}>
-                {isAr ? "إزالة الشارة" : "Unequip badge"}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* ── iOS bottom sheet — rises from the bottom edge to mid-screen ── */}
       {sheet && (() => {
@@ -742,8 +656,8 @@ export default function ProfileCustomization() {
                     )}
                     <p className="mx-auto mt-2 max-w-[420px] text-xs leading-relaxed" style={{ color: theme.sub }}>
                       {isAr
-                        ? "اضغط الزر للانتقال إلى صفحة التصويت في FindMeABot، صوّت للبوت، ثم عد هنا واضغط «تحقّق مجدداً» ليُفتح العنصر لحسابك تلقائياً."
-                        : "Open the FindMeABot vote page, vote for the bot, then come back and press \"Check again\" — the item unlocks for your account automatically."}
+                        ? "1) اضغط الزر وانتقل إلى صفحة التصويت في FindMeABot — 2) صوّت للبوت — 3) عد هنا واضغط «تحقّق مجدداً» فيُفتح العنصر لحسابك تلقائياً."
+                        : "1) Open the FindMeABot vote page — 2) vote for the bot — 3) come back and press \"Check again\": the item unlocks for your account automatically."}
                     </p>
                     <a href={voteUrl || FALLBACK_VOTE_URL} target="_blank" rel="noopener noreferrer"
                       className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black text-white transition-all hover:opacity-90"

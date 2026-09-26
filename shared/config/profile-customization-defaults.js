@@ -10,6 +10,7 @@ export const PC_NS_CATALOG     = "pc_catalog";
 export const PC_NS_EQUIPPED    = "pc_equipped";
 export const PC_NS_OWNED       = "pc_owned";
 export const PC_NS_USER_COLORS = "pc_user_colors";
+export const PC_NS_VOTES       = "pc_votes";
 export const NS_VITO_WALLET    = "vito_wallet";
 
 export const STARTING_VITO   = 1000;

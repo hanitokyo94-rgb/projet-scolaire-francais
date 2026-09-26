@@ -11,6 +11,7 @@ import {
   PC_NS_EQUIPPED,
   PC_NS_OWNED,
   PC_NS_USER_COLORS,
+  PC_NS_VOTES,
   NS_VITO_WALLET,
   STARTING_VITO,
   MAX_USER_COLORS,
@@ -29,6 +30,7 @@ import {
 //    pc_equipped     / <userId>  → { backgroundId, colorId, userColor }
 //    pc_owned        / <userId>  → { itemIds: string[] }
 //    pc_user_colors  / <userId>  → { colors: [{id,name,type,colors}] }
+//    pc_votes        / <userId>  → { votes: [{at, source}] }  (FindmeABot webhook)
 //    vito_wallet     / <userId>  → { balance: number }
 //
 //  The card renderer is loaded at runtime from discord_bot/commands/
@@ -84,21 +86,79 @@ function absoluteMediaUrl(u?: string | null): string | null {
 
 // ── store helpers ────────────────────────────────────────────────────────────
 // ── Findmebot vote verification (claim-by-vote items) ──────────────────────
+//
+// How verification actually works with FindmeABot (verified against their
+// live site on 2026-09-26):
+//   · The documented GET /api/bots/:id/check-vote is NOT deployed (404).
+//   · GET /api/bots/:id/vote ignores ?userId= — it reports the state of the
+//     CALLER's site session (their own frontend calls it with cookies), so it
+//     always returns {canVote:true,hasVoted:false} for our server-to-server
+//     calls, even for users who really voted.
+//   · Their REAL per-user mechanism is the bot-owner WEBHOOK: findmeabot
+//     POSTs {userId, …} to the URL configured in their dashboard every time
+//     someone votes, with the owner-set value in the Authorization header.
+//
+// So: we receive their webhook, store every vote in postgres (pc_votes), and
+// checkUserVoted() consults OUR records first, then the upstream endpoints
+// (kept as a fallback in case they deploy the documented check-vote later).
 const FINDMEBOT_BOT_ID   = process.env.FINDMEBOT_BOT_ID   || "1386652339179622504";
 const FINDMEBOT_TOKEN    = process.env.FINDMEBOT_TOKEN    || "fmab_1386652339179622504_e46ce291f7c0c8d8044f14552dca01355ebe5fcd015cb50237c2bbfeeaf8cd4a";
-const FINDMEBOT_VOTE_URL = process.env.FINDMEBOT_VOTE_URL || `https://findmeabot.space/bot/${FINDMEBOT_BOT_ID}`;
+const FINDMEBOT_VOTE_URL = process.env.FINDMEBOT_VOTE_URL || `https://www.findmeabot.space/en/bots/${FINDMEBOT_BOT_ID}`;
+const FINDMEBOT_WEBHOOK_SECRET = process.env.FINDMEBOT_WEBHOOK_SECRET || "droxvote_943482cb8e6cc90bc8c15a3e4aae5f99240f2903";
 // lightweight anti-spam: one upstream check per user per 3s
 const voteCheckCooldown = new Map<string, number>();
 
-// FindmeABot vote check. Their DEPLOYED endpoint is GET /api/bots/:id/vote
-// (→ { canVote, hasVoted, nextVoteAt }); the documented /check-vote path
-// 404s on their site, so we try /vote first and fall back to /check-vote.
+// Upstream endpoints — kept as a SECONDARY source only. The documented
+// /check-vote (→ {voted, lastVotedAt}) may come online some day; /vote is
+// their session-scoped one (useless per-user, but harmless to try).
 const FINDMEBOT_CHECK_URLS = [
-  (process.env.FINDMEBOT_CHECK_URL || `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/vote`),
-  `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/check-vote`,
+  (process.env.FINDMEBOT_CHECK_URL || `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/check-vote`),
+  `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/vote`,
 ];
 
-async function checkUserVoted(userId: string): Promise<{ voted: boolean; unavailable?: boolean; cooldown?: boolean }> {
+async function getVoteRecord(userId: string): Promise<{ votes: Array<{ at: string; source: string }> }> {
+  const doc = (await repos.jsonDocumentRepo.get(PC_NS_VOTES, userId)) as any;
+  return { votes: Array.isArray(doc?.votes) ? doc.votes : [] };
+}
+
+async function recordVote(userId: string, source: string): Promise<void> {
+  const rec = await getVoteRecord(userId);
+  rec.votes.push({ at: new Date().toISOString(), source });
+  if (rec.votes.length > 10) rec.votes = rec.votes.slice(-10);
+  await repos.jsonDocumentRepo.save(PC_NS_VOTES, userId, rec);
+}
+
+// Cross-user summary for the admin panel (kept in one meta doc).
+async function noteVoteInMeta(userId: string): Promise<void> {
+  try {
+    const key = "webhook";
+    const doc = (await repos.jsonDocumentRepo.get(PC_NS_VOTES, key)) as any;
+    const list = Array.isArray(doc?.recent) ? doc.recent : [];
+    list.unshift({ userId, at: new Date().toISOString() });
+    await repos.jsonDocumentRepo.save(PC_NS_VOTES, key, {
+      total: (Number(doc?.total) || 0) + 1,
+      recent: list.slice(0, 20),
+    });
+  } catch { /* meta is best-effort */ }
+}
+
+// Pull the voter's Discord ID out of a webhook payload. FindmeABot does not
+// publish the exact shape, so accept every plausible field name.
+function extractDiscordId(body: any): string | null {
+  if (!body || typeof body !== "object") return null;
+  const candidates = [
+    body.userId, body.user_id, body.voterId, body.voter_id, body.discordId,
+    body.discord_id, body.voter, body.id,
+    body.user?.id, body.user?.userId, body.user?.discordId, body.member?.id,
+  ];
+  for (const c of candidates) {
+    const s = String(c ?? "").trim();
+    if (/^\d{15,21}$/.test(s)) return s;
+  }
+  return null;
+}
+
+async function checkUserVoted(userId: string): Promise<{ voted: boolean; via?: "webhook" | "upstream"; cooldown?: boolean; unverifiable?: boolean }> {
   const last = voteCheckCooldown.get(userId) || 0;
   if (Date.now() - last < 3_000) {
     // checked seconds ago → nothing changed; sending the user to the vote
@@ -106,6 +166,15 @@ async function checkUserVoted(userId: string): Promise<{ voted: boolean; unavail
     return { voted: false, cooldown: true };
   }
   voteCheckCooldown.set(userId, Date.now());
+
+  // 1) Our own vote records (from the FindmeABot webhook / admin verify) —
+  //    the authoritative source while their per-user API is not deployed.
+  try {
+    const rec = await getVoteRecord(userId);
+    if (rec.votes.length > 0) return { voted: true, via: "webhook" };
+  } catch { /* fall through to upstream */ }
+
+  // 2) Upstream endpoints (future-proof: if they ever deploy check-vote).
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
@@ -116,15 +185,19 @@ async function checkUserVoted(userId: string): Promise<{ voted: boolean; unavail
           headers: { Authorization: `Bearer ${FINDMEBOT_TOKEN}` },
           signal: ctrl.signal,
         });
-        if (!res.ok) continue; // try the next endpoint shape
+        if (!res.ok) continue; // 404 today for check-vote → try next shape
         const data: any = await res.json().catch(() => null);
         if (!data || typeof data !== "object") continue;
-        return { voted: !!(data.voted === true || data.hasVoted === true || data.voted === "true" || data.hasVoted === "true") };
+        if (data.voted === true || data.hasVoted === true || data.voted === "true" || data.hasVoted === "true") {
+          return { voted: true, via: "upstream" };
+        }
+        // a real JSON response that says "no vote" → stop asking upstream
+        return { voted: false, unverifiable: true };
       } catch {
         continue; // network hiccup on this shape → next
       }
     }
-    return { voted: false, unavailable: true };
+    return { voted: false, unverifiable: true };
   } finally {
     clearTimeout(timer);
   }
@@ -301,24 +374,44 @@ export function registerCustomizationRoutes(app: Express): void {
         return res.json({ success: true, alreadyOwned: true, owned: [...owned], voteUrl: FINDMEBOT_VOTE_URL });
       }
 
-      const { voted, unavailable, cooldown } = await checkUserVoted(userId);
-      if (!voted && unavailable) {
-        return res.status(503).json({ error: "vote_check_unavailable", voteUrl: FINDMEBOT_VOTE_URL });
+      const { voted, via, cooldown } = await checkUserVoted(userId);
+      if (voted) {
+        await addOwned(userId, item.id);
+        res.json({ success: true, voted: true, via: via || "webhook", owned: [...await getOwnedSet(userId)], voteUrl: FINDMEBOT_VOTE_URL });
+        return;
       }
-      if (!voted) {
-        // not voted yet (or checked within the last 3s) → the client opens
-        // the vote page/sheet; never surface an error for this case
-        return res.json({
-          success: false,
-          voted: false,
-          message: cooldown ? "cooldown" : "not_voted",
-          voteUrl: FINDMEBOT_VOTE_URL,
-        });
-      }
-
-      await addOwned(userId, item.id);
-      res.json({ success: true, voted: true, owned: [...await getOwnedSet(userId)], voteUrl: FINDMEBOT_VOTE_URL });
+      // Not voted yet (or checked seconds ago) → the client opens the vote
+      // sheet. This is NEVER an error: the user gets guided to the vote page
+      // with a working "Check again" loop instead of a dead-end 503.
+      res.json({
+        success: false,
+        voted: false,
+        message: cooldown ? "cooldown" : "not_voted",
+        verify: "pending",
+        voteUrl: FINDMEBOT_VOTE_URL,
+      });
     } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ── FindmeABot vote webhook receiver (PUBLIC — secret-verified) ──────────
+  // The bot owner pastes this URL in findmeabot.space → Edit Bot → Webhook
+  // tab, and puts FINDMEBOT_WEBHOOK_SECRET in the Authorization field.
+  // Every vote for the bot then lands here and is stored in postgres.
+  app.post("/api/customization/vote-webhook", async (req: Request, res: Response) => {
+    try {
+      const got = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
+      if (!FINDMEBOT_WEBHOOK_SECRET || got !== FINDMEBOT_WEBHOOK_SECRET) {
+        return res.status(401).json({ error: "unauthorized" });
+      }
+      const userId = extractDiscordId(req.body);
+      if (!userId) return res.status(400).json({ error: "missing_or_invalid_userId" });
+      await recordVote(userId, "webhook");
+      await noteVoteInMeta(userId);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("vote webhook failed:", error.message);
       res.status(500).json({ error: error.message });
     }
   });
@@ -601,7 +694,7 @@ export function registerCustomizationRoutes(app: Express): void {
       if (["free", "price", "vote"].includes(acquisition)) item.acquisition = acquisition;
       if (free === true) { item.price = 0; item.acquisition = "free"; }
       else if (price !== undefined) item.price = Math.max(0, Math.min(1_000_000, Math.round(Number(price) || 0)));
-      if (typeof url === "string" && item.kind === "background") {
+      if (typeof url === "string" && (item.kind === "background" || item.kind === "badge")) {
         const media = absoluteMediaUrl(url);
         if (!media) return res.status(400).json({ error: "Invalid url" });
         item.url = media;
@@ -640,6 +733,48 @@ export function registerCustomizationRoutes(app: Express): void {
       res.json({ dataUrl });
     } catch (error: any) {
       console.error("admin customization preview failed:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ── admin: FindmeABot vote-webhook setup + manual verification ──────────
+  function publicOriginFromReq(req: Request): string {
+    const envOrigin =
+      process.env.DASHBOARD_URL ||
+      (process.env.DISCORD_REDIRECT_URI || "").replace(/\/api\/auth\/discord.*$/i, "").replace(/\/+$/, "");
+    if (envOrigin) return envOrigin.replace(/\/$/, "");
+    const proto = String(req.headers["x-forwarded-proto"] || "https");
+    const host = String(req.headers["x-forwarded-host"] || req.headers.host || "localhost:3000");
+    return `${proto}://${host}`;
+  }
+
+  // Everything the admin panel needs to configure the webhook in one call.
+  app.get("/api/admin/customization/vote-webhook", requireAuth, requireGlobalAdmin, async (req: Request, res: Response) => {
+    try {
+      const meta: any = (await repos.jsonDocumentRepo.get(PC_NS_VOTES, "webhook")) || {};
+      res.json({
+        webhookUrl: `${publicOriginFromReq(req)}/api/customization/vote-webhook`,
+        secret: FINDMEBOT_WEBHOOK_SECRET,
+        voteUrl: FINDMEBOT_VOTE_URL,
+        botId: FINDMEBOT_BOT_ID,
+        total: Number(meta?.total) || 0,
+        recent: Array.isArray(meta?.recent) ? meta.recent : [],
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Manually verify one user's vote (e.g. the owner voted BEFORE the webhook
+  // was configured, or a vote arrived while the site was down).
+  app.post("/api/admin/customization/vote-webhook/verify", requireAuth, requireGlobalAdmin, async (req: Request, res: Response) => {
+    try {
+      const raw = String(req.body?.userId || "").trim();
+      if (!/^\d{15,21}$/.test(raw)) return res.status(400).json({ error: "invalid_userId" });
+      await recordVote(raw, "admin");
+      await noteVoteInMeta(raw);
+      res.json({ success: true, userId: raw });
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });

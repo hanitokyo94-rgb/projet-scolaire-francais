@@ -47,6 +47,7 @@ export const PC_NS_CATALOG      = "pc_catalog";      // key "items" → { items:
 export const PC_NS_EQUIPPED     = "pc_equipped";     // key <userId> → PCEquipped
 export const PC_NS_OWNED        = "pc_owned";        // key <userId> → { itemIds: string[] }
 export const PC_NS_USER_COLORS  = "pc_user_colors";  // key <userId> → { colors: [...] }
+export const PC_NS_VOTES        = "pc_votes";        // key <userId> → { votes: [{at,source}] }; key "webhook" → meta
 export const NS_VITO_WALLET     = "vito_wallet";     // key <userId> → { balance: number }
 
 /** Welcome grant the first time a user's wallet is touched. */
