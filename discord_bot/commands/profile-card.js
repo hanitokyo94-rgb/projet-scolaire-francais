@@ -303,17 +303,47 @@ function drawStatCard(ctx, x, y, w, h, label, value) {
 }
 
 // ── drawHexBadge — manual hexagon (60° vertices) + "+" or lock icon ─────────
-function drawHexBadge(ctx, cx, cy, r, unlocked) {
+function hexPoints(cx, cy, r) {
   const pts = [];
   for (let i = 0; i < 6; i++) {
     const a = Math.PI / 180 * (60 * i + 30); // pointy-top hexagon
     pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
   }
+  return pts;
+}
 
+function traceHexPath(ctx, pts) {
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < 6; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   ctx.closePath();
+}
+
+// ── drawHexImage — equipped custom badge: image clipped INSIDE the same
+//    hexagon shape, in the same slot (frame stays the light hexagon outline)
+function drawHexImage(ctx, cx, cy, r, img) {
+  const pts = hexPoints(cx, cy, r);
+  ctx.save();
+  traceHexPath(ctx, pts);
+  ctx.clip();
+  // cover-fit the badge art inside the hexagon bounding box
+  const side = r * 2;
+  const scale = Math.max(side / img.width, side / img.height);
+  const dw = img.width * scale, dh = img.height * scale;
+  ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+  ctx.restore();
+
+  // same light frame as unlocked hexagons → identical shape/place
+  traceHexPath(ctx, pts);
+  ctx.strokeStyle = C.plusLight;
+  ctx.lineWidth   = 4;
+  ctx.stroke();
+}
+
+function drawHexBadge(ctx, cx, cy, r, unlocked) {
+  const pts = hexPoints(cx, cy, r);
+
+  traceHexPath(ctx, pts);
 
   if (unlocked) {
     ctx.strokeStyle = C.plusLight;              // light frame
@@ -352,7 +382,9 @@ function drawHexBadge(ctx, cx, cy, r, unlocked) {
 }
 
 // ── drawBadgesSection — full-width card, title + dynamic hex row ─────────────
-function drawBadgesSection(ctx, x, y, w, h, badges) {
+// badgeImg (optional) — the user's equipped custom badge; drawn in the FIRST
+// hexagon slot, same place & same hexagon shape as the built-in badges.
+function drawBadgesSection(ctx, x, y, w, h, badges, badgeImg) {
   cardBase(ctx, x, y, w, h);
 
   ctx.font         = f(34);
@@ -370,7 +402,8 @@ function drawBadgesSection(ctx, x, y, w, h, badges) {
 
   for (let i = 0; i < count; i++) {
     const cx = x + 34 + r + i * (r * 2 + gap);
-    drawHexBadge(ctx, cx, cy, r, !!list[i].unlocked);
+    if (i === 0 && badgeImg) drawHexImage(ctx, cx, cy, r, badgeImg);
+    else drawHexBadge(ctx, cx, cy, r, !!list[i].unlocked);
   }
 }
 
@@ -410,9 +443,10 @@ function fitText(ctx, text, maxWidth) {
  * renderProfileCard(userData) → PNG Buffer
  * userData: { name, username, status, avatarUrl, totalXP, currentXP, maxXP,
  *             level, rep, rank, badges: [{ unlocked }],
- *             backgroundUrl?, color?: { type, colors[1..3] } }
+ *             backgroundUrl?, color?: { type, colors[1..3] }, badgeImage? }
  * backgroundUrl — optional image drawn behind the card (dark overlay applied)
  * color         — optional equipped color skin; replaces the brand gradient
+ * badgeImage    — optional equipped badge art; fills the FIRST hexagon slot
  */
 async function renderProfileCard(userData) {
   const { createCanvas, loadImage } = require('canvas');
@@ -427,6 +461,14 @@ async function renderProfileCard(userData) {
       const bgBuf = await fetchAvatar(userData.backgroundUrl);
       if (bgBuf) bgImg = await loadImage(bgBuf);
     } catch { bgImg = null; } // background failure never fails the card
+  }
+
+  let badgeImg = null;
+  if (userData.badgeImage) {
+    try {
+      const bBuf = await fetchAvatar(userData.badgeImage);
+      if (bBuf) badgeImg = await loadImage(bBuf);
+    } catch { badgeImg = null; } // badge failure never fails the card
   }
 
   let img = null;
@@ -488,8 +530,8 @@ async function renderProfileCard(userData) {
   drawStatCard(ctx, MARGIN, rowY + cardH + 38, 1178 - MARGIN, cardH, 'RANK',
     userData.rank ? `#${Number(userData.rank)}` : '—');
 
-  // 9 — badges section (dynamic unlocked/locked)
-  drawBadgesSection(ctx, MARGIN, 932, 1178 - MARGIN, 1178 - 932, userData.badges);
+  // 9 — badges section (dynamic unlocked/locked + optional equipped badge art)
+  drawBadgesSection(ctx, MARGIN, 932, 1178 - MARGIN, 1178 - 932, userData.badges, badgeImg);
 
   return canvas.toBuffer('image/png');
 }

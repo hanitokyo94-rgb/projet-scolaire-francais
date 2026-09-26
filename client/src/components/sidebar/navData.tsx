@@ -566,8 +566,15 @@ export function buildPersonalCategories(opts: BuildNavDataOpts): NavCategory[] {
         icon: IconCategoryMain,
         items: [
           { title: lang === "ar" ? "الرئيسية" : "Dashboard",        url: "/dashboard",            icon: IconHome },
-          { title: lang === "ar" ? "تخصيص البروفايل" : "Profile Customization", url: "/profile-customization", icon: IconColors, badge: "New" },
           { title: lang === "ar" ? "عضوية السيرفر" : "Membership",  url: "/dashboard/membership", icon: IconMembership },
+        ],
+      }]),
+      // UTILITIES (personal space) — profile customization lives here
+      ...(isAdminMode ? [] : [{
+        category: lang === "ar" ? "الأدوات" : "UTILITIES",
+        icon: IconCategoryUtilities,
+        items: [
+          { title: lang === "ar" ? "تخصيص البروفايل" : "Profile Customization", url: "/profile-customization", icon: IconColors, badge: "New" },
         ],
       }]),
       // Agent Admin gets its own category: a "New chat" entry plus every

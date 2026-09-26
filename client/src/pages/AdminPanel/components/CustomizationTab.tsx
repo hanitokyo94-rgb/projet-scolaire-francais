@@ -4,21 +4,21 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { api } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/api";
-import { Gem, Plus, Trash2, Loader2, Pencil, Check, X, Eye, Upload, Palette, Image as ImageIcon, Vote } from "lucide-react";
+import { Gem, Plus, Trash2, Loader2, Pencil, Check, X, Eye, Upload, Palette, Image as ImageIcon, Vote, BadgeCheck } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 
 const GRAD = "linear-gradient(135deg, #8a3ffc 0%, #ff4fa3 55%, #ff7a30 100%)";
 
-type Rarity = "common" | "epic" | "legendary" | "mythic";
+type Rarity = "common" | "rare" | "epic" | "legendary" | "mythic";
 type Acquisition = "free" | "price" | "vote";
 interface PCItem {
-  id: string; kind: "background" | "color"; name: string; rarity: Rarity;
+  id: string; kind: "background" | "color" | "badge"; name: string; rarity: Rarity;
   price: number; acquisition?: Acquisition; enabled: boolean; url?: string; colorType?: "single" | "two" | "three"; colors?: string[];
   createdAt?: string;
 }
 
 const RARITY_LABEL: Record<Rarity, string> = {
-  common: "COMMON", epic: "EPIC", legendary: "LEGENDARY", mythic: "MYTHIC",
+  common: "COMMON", rare: "RARE", epic: "EPIC", legendary: "LEGENDARY", mythic: "MYTHIC",
 };
 
 const inputStyle = {
@@ -52,7 +52,7 @@ export function CustomizationTab() {
   // shared live preview (sample card from the real /profile renderer)
   const [preview, setPreview] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
-  const [previewReq, setPreviewReq] = useState<{ backgroundUrl?: string | null; color?: { type: string; colors: string[] } | null; name?: string | null }>({});
+  const [previewReq, setPreviewReq] = useState<{ backgroundUrl?: string | null; color?: { type: string; colors: string[] } | null; badgeUrl?: string | null; name?: string | null }>({});
   const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // add-background form
@@ -63,6 +63,15 @@ export function CustomizationTab() {
   const [bgUrl, setBgUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  // add-badge form (equipped badge fills the card's first BADGES hexagon)
+  const [bdName, setBdName] = useState("");
+  const [bdRarity, setBdRarity] = useState<Rarity>("rare");
+  const [bdPrice, setBdPrice] = useState("300");
+  const [bdAcq, setBdAcq] = useState<Acquisition>("free");
+  const [bdUrl, setBdUrl] = useState("");
+  const [uploadingBadge, setUploadingBadge] = useState(false);
+  const badgeFileRef = useRef<HTMLInputElement | null>(null);
 
   // add-color form
   const [colName, setColName] = useState("");
@@ -135,6 +144,19 @@ export function CustomizationTab() {
     } catch (e) { setError(getApiErrorMessage(e)); } finally { setBusy(false); }
   };
 
+  const publishBadge = async () => {
+    if (!bdName.trim() || !bdUrl) { setError("Name and image are required"); return; }
+    setBusy(true);
+    try {
+      await api.post("/admin/customization/items", {
+        kind: "badge", name: bdName.trim(), rarity: bdRarity,
+        acquisition: bdAcq, price: bdAcq === "free" ? 0 : Number(bdPrice) || 0, url: bdUrl,
+      });
+      setBdName(""); setBdUrl(""); setBdAcq("free");
+      await load();
+    } catch (e) { setError(getApiErrorMessage(e)); } finally { setBusy(false); }
+  };
+
   const publishColor = async () => {
     if (!colName.trim()) { setError("Name is required"); return; }
     setBusy(true);
@@ -183,8 +205,9 @@ export function CustomizationTab() {
   };
 
   const previewItem = (item: PCItem) => {
-    if (item.kind === "background") setPreviewReq({ backgroundUrl: item.url, color: null });
-    else setPreviewReq({ backgroundUrl: null, color: { type: item.colorType || "two", colors: item.colors || [] } });
+    if (item.kind === "background") setPreviewReq({ backgroundUrl: item.url, color: null, badgeUrl: null });
+    else if (item.kind === "badge") setPreviewReq({ backgroundUrl: null, color: null, badgeUrl: item.url });
+    else setPreviewReq({ backgroundUrl: null, color: { type: item.colorType || "two", colors: item.colors || [] }, badgeUrl: null });
   };
 
   const setType = (t: "single" | "two" | "three") => {
@@ -230,6 +253,7 @@ export function CustomizationTab() {
               <input style={inputStyle} placeholder="Name · الاسم" value={bgName} onChange={(e) => setBgName(e.target.value)} maxLength={48} />
               <select style={inputStyle} value={bgRarity} onChange={(e) => setBgRarity(e.target.value as Rarity)}>
                 <option value="common">Common</option>
+                <option value="rare">Rare</option>
                 <option value="epic">Epic</option>
                 <option value="legendary">Legendary</option>
                 <option value="mythic">Mythic</option>
@@ -304,6 +328,61 @@ export function CustomizationTab() {
             </button>
           </div>
 
+          {/* add badge */}
+          <div style={{ ...cardStyle, padding: "1.15rem" }}>
+            <h3 style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.95rem", fontWeight: 800, color: "var(--ap-text)", margin: "0 0 0.9rem" }}>
+              <BadgeCheck className="h-4 w-4" /> Add Badge · شارة جديدة
+            </h3>
+            <p style={{ fontSize: "0.72rem", color: "var(--ap-muted)", margin: "0 0 0.8rem" }}>
+              تظهر الشارة المُجهّزة داخل خانة الشارات السداسية في بطاقة /profile — نفس المكان ونفس الشكل.
+              The equipped badge fills the card's first BADGES hexagon — same place, same shape.
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }} className="pc-form-2col">
+              <input style={inputStyle} placeholder="Name · الاسم" value={bdName} onChange={(e) => setBdName(e.target.value)} maxLength={48} />
+              <select style={inputStyle} value={bdRarity} onChange={(e) => setBdRarity(e.target.value as Rarity)}>
+                <option value="common">Common</option>
+                <option value="rare">Rare</option>
+                <option value="epic">Epic</option>
+                <option value="legendary">Legendary</option>
+                <option value="mythic">Mythic</option>
+              </select>
+              <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
+                <select style={{ ...inputStyle, width: "auto" }} value={bdAcq} onChange={(e) => setBdAcq(e.target.value as Acquisition)} title="How users get it">
+                  <option value="free">Free · مجانية</option>
+                  <option value="price">Vito Price · سعر</option>
+                  <option value="vote">Vote · تصويت</option>
+                </select>
+                <input style={{ ...inputStyle, opacity: bdAcq === "price" ? 1 : 0.45 }} type="number" min={0} placeholder="Price (Vito)" value={bdAcq === "free" ? "0" : bdPrice} disabled={bdAcq === "free"} onChange={(e) => setBdPrice(e.target.value)} />
+              </div>
+              <div style={{ display: "flex", gap: "0.6rem" }}>
+                <input style={inputStyle} placeholder="Badge image URL or upload →" value={bdUrl} onChange={(e) => setBdUrl(e.target.value)} />
+                <button type="button" onClick={() => badgeFileRef.current?.click()}
+                  style={{ ...inputStyle, width: "auto", display: "flex", alignItems: "center", gap: "0.4rem", cursor: "pointer", whiteSpace: "nowrap" }}>
+                  {uploadingBadge ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Upload
+                </button>
+                <input ref={badgeFileRef} type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                  const file = e.target.files?.[0]; e.currentTarget.value = "";
+                  if (!file) return;
+                  setUploadingBadge(true);
+                  try {
+                    const fd = new FormData(); fd.append("file", file); fd.append("category", "customization");
+                    const res = await api.post("/upload", fd);
+                    if (res.data?.url) setBdUrl(res.data.url);
+                  } catch (err) { setError(getApiErrorMessage(err)); } finally { setUploadingBadge(false); }
+                }} />
+              </div>
+            </div>
+            {bdUrl && (
+              <div style={{ marginTop: "0.75rem", height: 90, borderRadius: "0.75rem", overflow: "hidden", border: "1px solid var(--ap-border)", display: "flex", alignItems: "center", justifyContent: "center", background: "#0a0a0e" }}>
+                <img src={bdUrl} alt="badge preview" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+              </div>
+            )}
+            <button type="button" disabled={busy} onClick={publishBadge}
+              style={{ marginTop: "0.9rem", display: "flex", alignItems: "center", gap: "0.5rem", borderRadius: "0.75rem", padding: "0.6rem 1.2rem", fontWeight: 800, fontSize: "0.85rem", color: "#fff", background: "rgba(138,63,252,0.18)", border: "1px solid rgba(138,63,252,0.55)", cursor: "pointer" }}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Publish · نشر
+            </button>
+          </div>
+
           {/* items table */}
           <div style={{ ...cardStyle, padding: "1.15rem" }}>
             <h3 style={{ fontSize: "0.95rem", fontWeight: 800, color: "var(--ap-text)", margin: "0 0 0.9rem" }}>
@@ -313,9 +392,9 @@ export function CustomizationTab() {
               {items.map((item) => (
                 <div key={item.id} style={{ display: "flex", alignItems: "center", gap: "0.75rem", padding: "0.6rem 0.75rem", borderRadius: "0.9rem", border: "1px solid var(--ap-border)", background: "var(--ap-surface)", opacity: item.enabled ? 1 : 0.55 }}>
                   {/* thumb */}
-                  <div style={{ width: 44, height: 44, borderRadius: "0.6rem", overflow: "hidden", flexShrink: 0, border: "1px solid var(--ap-border)", background: item.kind === "color" ? cssGradient(item.colors) : "#0a0a0e" }}>
-                    {item.kind === "background" && item.url && (
-                      <img src={item.url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <div style={{ width: 44, height: 44, borderRadius: "0.6rem", overflow: "hidden", flexShrink: 0, border: "1px solid var(--ap-border)", background: item.kind === "color" ? cssGradient(item.colors) : "#0a0a0e", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    {(item.kind === "background" || item.kind === "badge") && item.url && (
+                      <img src={item.url} alt="" style={{ width: "100%", height: "100%", objectFit: item.kind === "badge" ? "contain" : "cover" }} />
                     )}
                   </div>
                   {/* name + meta */}
@@ -323,7 +402,7 @@ export function CustomizationTab() {
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                       <span style={{ fontSize: "0.88rem", fontWeight: 800, color: "var(--ap-text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.name}</span>
                       <span style={{ fontSize: "0.6rem", fontWeight: 900, letterSpacing: "0.06em", color: "var(--ap-muted)", border: "1px solid var(--ap-border)", borderRadius: 6, padding: "1px 5px" }}>
-                        {item.kind === "background" ? "BG" : "COLOR"} · {RARITY_LABEL[item.rarity]}
+                        {item.kind === "background" ? "BG" : item.kind === "badge" ? "BADGE" : "COLOR"} · {RARITY_LABEL[item.rarity]}
                       </span>
                     </div>
                     <div style={{ fontSize: "0.72rem", color: "var(--ap-muted)", display: "flex", alignItems: "center", gap: "0.4rem", marginTop: 2, flexWrap: "wrap" }}>

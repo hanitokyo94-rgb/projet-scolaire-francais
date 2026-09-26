@@ -5,12 +5,12 @@
 // /dashboard/:guildId/profile-customization — the /profile slash command then
 // renders the card with the equipped background / color stops.
 
-export type PCRarity = "common" | "epic" | "legendary" | "mythic";
+export type PCRarity = "common" | "rare" | "epic" | "legendary" | "mythic";
 export type PCColorType = "single" | "two" | "three";
 
 export interface PCItem {
   id: string;
-  kind: "background" | "color";
+  kind: "background" | "color" | "badge";
   name: string;
   rarity: PCRarity;
   /** Price in Vito — 0 means completely free. */
@@ -23,7 +23,7 @@ export interface PCItem {
    */
   acquisition?: "free" | "price" | "vote";
   enabled: boolean;
-  /** Background image URL (kind === "background"). */
+  /** Image URL (kind === "background" full-bleed art, kind === "badge" hexagon badge). */
   url?: string;
   /** Color skin shape (kind === "color"). */
   colorType?: PCColorType;
@@ -35,6 +35,8 @@ export interface PCItem {
 export interface PCEquipped {
   backgroundId?: string | null;
   colorId?: string | null;
+  /** Equipped catalog badge — drawn in the first BADGES hexagon slot. */
+  badgeId?: string | null;
   /** Personal (self-made) color — always owned, never part of the catalog. */
   userColor?: { name: string; type: PCColorType; colors: string[] } | null;
   updatedAt?: string;
@@ -100,12 +102,12 @@ export function normalizeCatalog(doc: unknown): { items: PCItem[] } {
   const raw = (doc as any)?.items;
   if (!Array.isArray(raw)) return { items: DEFAULT_CATALOG.map((i) => ({ ...i })) };
   const items = raw
-    .filter((i: any) => i && typeof i === "object" && i.id && (i.kind === "background" || i.kind === "color"))
+    .filter((i: any) => i && typeof i === "object" && i.id && ["background", "color", "badge"].includes(i.kind))
     .map((i: any) => ({
       id: String(i.id),
-      kind: i.kind === "background" ? "background" : "color",
+      kind: i.kind === "background" ? "background" : i.kind === "badge" ? "badge" : "color",
       name: String(i.name || "Unnamed").slice(0, 48),
-      rarity: ["common", "epic", "legendary", "mythic"].includes(i.rarity) ? i.rarity : "common",
+      rarity: ["common", "rare", "epic", "legendary", "mythic"].includes(i.rarity) ? i.rarity : "common",
       price: Math.max(0, Math.min(1_000_000, Math.round(Number(i.price) || 0))),
       acquisition: ["free", "price", "vote"].includes(i.acquisition)
         ? i.acquisition

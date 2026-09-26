@@ -107,12 +107,13 @@ module.exports = [
       // writes; any failure silently falls back to the default look.
       let backgroundUrl = null;
       let cardColor     = null;
+      let badgeImage    = null;
       try {
         const repos = ctx.repos();
         const { PC_NS_CATALOG, PC_NS_EQUIPPED, resolveColorStops } = require('../../../shared/config/profile-customization-defaults');
         const eq = await repos.jsonDocumentRepo.get(PC_NS_EQUIPPED, member.id);
-        if (eq && (eq.backgroundId || eq.colorId || eq.userColor)) {
-          const needCatalog = !!(eq.backgroundId || eq.colorId);
+        if (eq && (eq.backgroundId || eq.colorId || eq.userColor || eq.badgeId)) {
+          const needCatalog = !!(eq.backgroundId || eq.colorId || eq.badgeId);
           const cat = needCatalog
             ? await repos.jsonDocumentRepo.getOrDefault(PC_NS_CATALOG, 'items', { items: [] })
             : null;
@@ -127,6 +128,10 @@ module.exports = [
           } else if (eq.colorId) {
             const col = findItem(eq.colorId);
             if (col && col.kind === 'color') cardColor = { type: col.colorType, colors: resolveColorStops(col) };
+          }
+          if (eq.badgeId) {
+            const bd = findItem(eq.badgeId);
+            if (bd && bd.kind === 'badge' && bd.url) badgeImage = bd.url;
           }
         }
       } catch { /* customization is best-effort — the default card still renders */ }
@@ -146,6 +151,7 @@ module.exports = [
         badges,
         backgroundUrl,
         color:     cardColor,
+        badgeImage,
       });
 
       return { files: [{ attachment: buffer, name: `profile-${member.user.username}.png` }] };

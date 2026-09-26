@@ -328,24 +328,31 @@ export function registerCustomizationRoutes(app: Express): void {
     res.json({ voteUrl: FINDMEBOT_VOTE_URL });
   });
 
-  // Equip / unequip. backgroundId / colorId / userColorId accept null to clear.
+  // Equip / unequip — MERGE semantics: only the fields PRESENT in the body are
+  // touched (backgroundId / colorId / userColorId / badgeId). Absent = keep the
+  // currently equipped one, so equipping a color never wipes the background
+  // and vice-versa; sending null explicitly clears that slot.
   // The personal page treats every enabled item as free to equip — no currency
   // gate; vote-gated items require a verified vote claim first.
   app.post("/api/customization/equip", requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = String((req as AReq).user?.discordId || "");
-      const { backgroundId, colorId, userColorId } = req.body || {};
+      const body = (req.body || {}) as Record<string, unknown>;
       if (!userId) return res.status(401).json({ error: "unauthorized" });
 
       const items = await currentCatalog();
       const ownedSet = await getOwnedSet(userId);
+      const prev: any = (await repos.jsonDocumentRepo.get(PC_NS_EQUIPPED, userId)) || {};
+      const has = (k: string) => Object.prototype.hasOwnProperty.call(body, k);
 
-      let backgroundIdOut: string | null = null;
-      let colorIdOut: string | null = null;
-      let userColorOut: { name: string; type: "single" | "two" | "three"; colors: string[] } | null = null;
+      let backgroundIdOut: string | null = has("backgroundId") ? null : (prev.backgroundId ?? null);
+      let colorIdOut: string | null     = has("colorId") ? null : (prev.colorId ?? null);
+      let userColorOut: { name: string; type: "single" | "two" | "three"; colors: string[] } | null =
+        has("userColorId") ? null : (prev.userColor ?? null);
+      let badgeIdOut: string | null = has("badgeId") ? null : (prev.badgeId ?? null);
 
-      if (backgroundId) {
-        const bg = items.find((i) => i.id === String(backgroundId) && i.kind === "background" && i.enabled);
+      if (has("backgroundId") && body.backgroundId) {
+        const bg = items.find((i) => i.id === String(body.backgroundId) && i.kind === "background" && i.enabled);
         if (!bg) return res.status(404).json({ error: "Background not found" });
         if (bg.acquisition === "vote" && !ownedSet.has(bg.id)) {
           return res.status(403).json({ error: "claim_required", acquisition: "vote" });
@@ -353,23 +360,35 @@ export function registerCustomizationRoutes(app: Express): void {
         backgroundIdOut = bg.id;
       }
 
-      if (userColorId) {
-        const uc = (await getUserColors(userId)).find((c) => c.id === String(userColorId));
+      if (has("userColorId") && body.userColorId) {
+        const uc = (await getUserColors(userId)).find((c) => c.id === String(body.userColorId));
         if (!uc) return res.status(404).json({ error: "Color not found" });
         userColorOut = { name: uc.name, type: uc.type, colors: uc.colors };
-      } else if (colorId) {
-        const col = items.find((i) => i.id === String(colorId) && i.kind === "color" && i.enabled);
+        colorIdOut = null; // catalog color and personal color are mutually exclusive
+      } else if (has("colorId") && body.colorId) {
+        const col = items.find((i) => i.id === String(body.colorId) && i.kind === "color" && i.enabled);
         if (!col) return res.status(404).json({ error: "Color not found" });
         if (col.acquisition === "vote" && !ownedSet.has(col.id)) {
           return res.status(403).json({ error: "claim_required", acquisition: "vote" });
         }
         colorIdOut = col.id;
+        userColorOut = null;
+      }
+
+      if (has("badgeId") && body.badgeId) {
+        const bd = items.find((i) => i.id === String(body.badgeId) && i.kind === "badge" && i.enabled);
+        if (!bd) return res.status(404).json({ error: "Badge not found" });
+        if (bd.acquisition === "vote" && !ownedSet.has(bd.id)) {
+          return res.status(403).json({ error: "claim_required", acquisition: "vote" });
+        }
+        badgeIdOut = bd.id;
       }
 
       const equipped = {
         backgroundId: backgroundIdOut,
         colorId: colorIdOut,
         userColor: userColorOut,
+        badgeId: badgeIdOut,
         updatedAt: new Date().toISOString(),
       };
       await repos.jsonDocumentRepo.save(PC_NS_EQUIPPED, userId, equipped);
@@ -448,7 +467,7 @@ export function registerCustomizationRoutes(app: Express): void {
   app.post("/api/customization/preview", requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = String((req as AReq).user?.discordId || "");
-      const { guildId, backgroundId, colorId, userColorId } = req.body || {};
+      const { guildId, backgroundId, colorId, userColorId, badgeId } = req.body || {};
       if (!userId) return res.status(401).json({ error: "unauthorized" });
 
       // identity from the local users table (no Discord round trip)
@@ -489,6 +508,11 @@ export function registerCustomizationRoutes(app: Express): void {
         const bg = items.find((i) => i.id === String(backgroundId) && i.kind === "background");
         backgroundUrl = absoluteMediaUrl(bg?.url);
       }
+      let badgeImage: string | null = null;
+      if (badgeId) {
+        const bd = items.find((i) => i.id === String(badgeId) && i.kind === "badge");
+        badgeImage = absoluteMediaUrl(bd?.url);
+      }
       let color: { type: any; colors: string[] } | null = null;
       if (userColorId) {
         const uc = (await getUserColors(userId)).find((c) => c.id === String(userColorId));
@@ -501,7 +525,7 @@ export function registerCustomizationRoutes(app: Express): void {
       const dataUrl = await renderToDataUrl({
         name, username, status: "online", avatarUrl,
         totalXP, currentXP, maxXP, level, rep: 0, rank, badges: SAMPLE_BADGES,
-        backgroundUrl, color,
+        backgroundUrl, color, badgeImage,
       });
       res.json({ dataUrl });
     } catch (error: any) {
@@ -523,7 +547,7 @@ export function registerCustomizationRoutes(app: Express): void {
   app.post("/api/admin/customization/items", requireAuth, requireGlobalAdmin, async (req: Request, res: Response) => {
     try {
       const { kind, name, rarity, price, free, acquisition, url, colorType, colors } = req.body || {};
-      if (!["background", "color"].includes(kind)) return res.status(400).json({ error: "Invalid kind" });
+      if (!["background", "color", "badge"].includes(kind)) return res.status(400).json({ error: "Invalid kind" });
 
       const cleanName = String(name || "").trim().slice(0, 48);
       if (!cleanName) return res.status(400).json({ error: "Missing name" });
@@ -533,14 +557,14 @@ export function registerCustomizationRoutes(app: Express): void {
         id: randomUUID(),
         kind,
         name: cleanName,
-        rarity: ["common", "epic", "legendary", "mythic"].includes(rarity) ? rarity : "common",
+        rarity: ["common", "rare", "epic", "legendary", "mythic"].includes(rarity) ? rarity : "common",
         price: acq === "free" ? 0 : Math.max(0, Math.min(1_000_000, Math.round(Number(price) || 0))),
         acquisition: acq,
         enabled: true,
         createdAt: new Date().toISOString(),
       };
 
-      if (kind === "background") {
+      if (kind === "background" || kind === "badge") {
         const media = absoluteMediaUrl(url);
         if (!media) return res.status(400).json({ error: "A valid image URL or upload is required" });
         item.url = media;
@@ -572,7 +596,7 @@ export function registerCustomizationRoutes(app: Express): void {
       if (!item) return res.status(404).json({ error: "Item not found" });
 
       if (typeof name === "string" && name.trim()) item.name = name.trim().slice(0, 48);
-      if (["common", "epic", "legendary", "mythic"].includes(rarity)) item.rarity = rarity;
+      if (["common", "rare", "epic", "legendary", "mythic"].includes(rarity)) item.rarity = rarity;
       if (typeof enabled === "boolean") item.enabled = enabled;
       if (["free", "price", "vote"].includes(acquisition)) item.acquisition = acquisition;
       if (free === true) { item.price = 0; item.acquisition = "free"; }
@@ -603,16 +627,17 @@ export function registerCustomizationRoutes(app: Express): void {
     }
   });
 
-  // Admin live preview — sample identity + candidate background/color.
+  // Admin live preview — sample identity + candidate background/color/badge.
   app.post("/api/admin/customization/preview", requireAuth, requireGlobalAdmin, async (req: Request, res: Response) => {
     try {
-      const { name, backgroundUrl, color } = req.body || {};
+      const { name, backgroundUrl, color, badgeUrl } = req.body || {};
       const data = sampleCardData({
         name: typeof name === "string" && name.trim() ? name.trim().slice(0, 32) : undefined,
         backgroundUrl: absoluteMediaUrl(backgroundUrl),
         color: color && Array.isArray(color.colors) ? { type: color.type, colors: resolveColorStops(color) } : null,
       });
-      res.json({ dataUrl: await renderToDataUrl(data) });
+      const dataUrl = await renderToDataUrl({ ...data, badgeImage: absoluteMediaUrl(badgeUrl) });
+      res.json({ dataUrl });
     } catch (error: any) {
       console.error("admin customization preview failed:", error);
       res.status(500).json({ error: error.message });

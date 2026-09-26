@@ -55,12 +55,12 @@ export function normalizeCatalog(doc) {
   const raw = doc && Array.isArray(doc.items) ? doc.items : null;
   if (!raw) return { items: DEFAULT_CATALOG.map((i) => ({ ...i })) };
   const items = raw
-    .filter((i) => i && typeof i === "object" && i.id && (i.kind === "background" || i.kind === "color"))
+    .filter((i) => i && typeof i === "object" && i.id && ["background", "color", "badge"].includes(i.kind))
     .map((i) => ({
       id: String(i.id),
-      kind: i.kind === "background" ? "background" : "color",
+      kind: i.kind === "background" ? "background" : i.kind === "badge" ? "badge" : "color",
       name: String(i.name || "Unnamed").slice(0, 48),
-      rarity: ["common", "epic", "legendary", "mythic"].includes(i.rarity) ? i.rarity : "common",
+      rarity: ["common", "rare", "epic", "legendary", "mythic"].includes(i.rarity) ? i.rarity : "common",
       price: Math.max(0, Math.min(1_000_000, Math.round(Number(i.price) || 0))),
       acquisition: ["free", "price", "vote"].includes(i.acquisition)
         ? i.acquisition
