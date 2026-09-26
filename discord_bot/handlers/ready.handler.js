@@ -55,6 +55,11 @@ module.exports = function (client) {
     } catch (e) { console.error('[Level] Failed to initialize level system:', e.message); }
 
     try {
+      const globalLevel = require('../level/global');
+      globalLevel.init(client);
+    } catch (e) { console.error('[GlobalLevel] Failed to initialize global level system:', e.message); }
+
+    try {
       const state = require('../state');
       const inviteTracker = require('../ActionTools/invite-tracker');
       await inviteTracker.initAll(client, state);

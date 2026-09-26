@@ -395,7 +395,9 @@ function drawBadgesSection(ctx, x, y, w, h, badges, badgeImg) {
 
   const list  = Array.isArray(badges) && badges.length ? badges : new Array(6).fill({ unlocked: false });
   const count = Math.max(1, Math.min(8, list.length));
-  const r     = 42;
+  // Bigger hexagons — user asked for clearly visible badges (was 42).
+  // 8 hexes at r=52 still fit: 8*104 + 7*gap = 1034px inner width.
+  const r     = 52;
   const inner = w - 68;
   const gap   = count > 1 ? (inner - count * r * 2) / (count - 1) : 0;
   const cy    = y + 118 + (h - 118) / 2;

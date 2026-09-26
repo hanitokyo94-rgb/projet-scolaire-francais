@@ -62,44 +62,39 @@ module.exports = [
     }),
     execute: async (interaction, ctx) => {
       const member = (await interaction.options.getMember('member')) || interaction.member;
-      const level  = require('../../level');
 
       await interaction.deferReply();
 
-      // ── XP data (same shared store the dashboard + /rank read) ────────────
-      const { user } = await level.getUserData(interaction.guild.id, member.id);
-      const totalXp  = (user.textXp || 0) + (user.voiceXp || 0) + (user.reactionXp || 0);
-      const lvl      = level.getLevelFromXp(totalXp);
-      let spent = 0;
-      for (let i = 0; i < lvl; i++) spent += level.xpForLevel(i);
-      const inLevelXp = totalXp - spent;
-      const needXp    = level.xpForLevel(lvl);
+      // ── GLOBAL XP data — the user-level system that follows the account
+      //    across ALL servers (separate from per-guild server levels; the
+      //    guild-level /rank command still uses that other system). ─────────
+      const glevel = require('../../level/global');
+      const { user: g } = await glevel.getUserData(member.id);
+      const totalXp = Number(g.xp) || ((Number(g.textXp) || 0) + (Number(g.voiceXp) || 0));
+      const lvl     = glevel.getLevelFromXp(totalXp);
+      const spent   = glevel.totalXpForLevel(lvl);
+      const inLevelXp = Math.max(0, totalXp - spent);
+      const needXp    = glevel.xpForLevel(lvl);
+      const maxed     = lvl >= glevel.MAX_LEVEL;
 
-      // ── Rank = position when the whole guild is sorted by total XP ────────
+      // ── Rank = GLOBAL position when every tracked user is sorted by XP ───
       let rank = null;
       try {
-        const repos    = ctx.repos();
-        const allUsers = (await repos.levelRepo.getByGuildId(interaction.guild.id)) || {};
-        const ranking  = Object.entries(allUsers)
-          .map(([uid, d]) => ({ uid, xp: (d.textXp || 0) + (d.voiceXp || 0) + (d.reactionXp || 0) }))
-          .filter((u) => u.xp > 0)
-          .sort((a, b) => b.xp - a.xp);
-        const idx = ranking.findIndex((u) => u.uid === member.id);
-        if (idx >= 0) rank = idx + 1;
+        rank = await glevel.getGlobalRank(member.id);
       } catch {}
 
       // ── Presence (only when presences are actually available) ─────────────
       const pstatus = member.presence?.status;
       const online  = pstatus === 'online' || pstatus === 'idle' || pstatus === 'dnd';
 
-      // ── Badges — dynamic from this member's real numbers ─────────────────
+      // ── Badges — dynamic from the member's real GLOBAL numbers ───────────
       const badges = [
         { unlocked: totalXp > 0 },                                  // First XP
-        { unlocked: (user.textXp || 0) >= 1000 },                   // Chatterbox
-        { unlocked: (user.voiceXp || 0) >= 1000 },                  // Voice regular
-        { unlocked: (user.reactionXp || 0) >= 200 },                // Reactor
+        { unlocked: (Number(g.textXp) || 0) >= 1000 },              // Chatterbox
+        { unlocked: (Number(g.voiceXp) || 0) >= 1000 },             // Voice regular
         { unlocked: lvl >= 10 },                                    // Level 10+
-        { unlocked: rank !== null && rank <= 10 },                  // Top 10
+        { unlocked: lvl >= 50 },                                    // Level 50+
+        { unlocked: rank !== null && rank <= 10 },                  // Global Top 10
       ];
 
       // ── Equipped customization (background / color skin) — per-user global ─
@@ -143,7 +138,7 @@ module.exports = [
         status:    online ? 'online' : 'offline',
         avatarUrl: member.user.displayAvatarURL({ extension: 'png', size: 256, forceStatic: true }),
         totalXP:   totalXp,
-        currentXP: inLevelXp,
+        currentXP: maxed ? needXp : inLevelXp,
         maxXP:     needXp,
         level:     lvl,
         rep:       0,

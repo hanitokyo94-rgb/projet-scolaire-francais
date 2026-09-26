@@ -4,13 +4,13 @@
 // blur over the art, ghost Preview + primary action buttons.
 // Previewing happens in the iOS bottom-sheet modal (per item) — there is no
 // separate live-preview pane on the page anymore.
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useLayoutEffect, useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { api, getApiErrorMessage } from "@/lib/api";
 import { PageShell, PageHeader } from "@/components/dashboard";
-import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette, Vote, Eye, X, ExternalLink, RefreshCw, BadgeCheck, Gem } from "lucide-react";
+import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette, Vote, Eye, X, ExternalLink, RefreshCw, BadgeCheck } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 
 // Brand gradient (matches the profile card's built-in skin)
@@ -57,6 +57,26 @@ export default function ProfileCustomization() {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  // sliding nav indicator — the gradient chip that glides (slowly) to the
+  // active tab inside the segmented nav bar
+  const tabBarRef = useRef<HTMLDivElement | null>(null);
+  const pillRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [ind, setInd] = useState<{ left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = pillRefs.current[tab];
+      const bar = tabBarRef.current;
+      if (!el || !bar) return;
+      const er = el.getBoundingClientRect();
+      const br = bar.getBoundingClientRect();
+      setInd({ left: er.left - br.left, width: er.width });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [tab, isAr]);
 
   // color creator
   const [creatorOpen, setCreatorOpen] = useState(false);
@@ -259,16 +279,19 @@ export default function ProfileCustomization() {
     backgroundClip: "padding-box, border-box",
   } as React.CSSProperties;
 
+  // Tab pills sit side-by-side INSIDE one segmented nav bar; a gradient
+  // indicator glides slowly to the active tab; the content slides in from the
+  // left towards the right (slow) on every switch.
   const TabPill = ({ id, label, icon }: { id: "backgrounds" | "colors" | "badges"; label: string; icon: React.ReactNode }) => {
     const active = tab === id;
     return (
       <button
         type="button"
+        ref={(el) => { pillRefs.current[id] = el; }}
         onClick={() => setTab(id)}
-        className="pc-tab-pill flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all"
-        style={active
-          ? { color: "#fff", boxShadow: "0 4px 20px rgba(255,122,48,0.25)", ...({ backgroundImage: `${GRAD}, rgba(20,20,26,0.9)`, backgroundOrigin: "border-box", backgroundClip: "padding-box, border-box", border: "1.5px solid transparent" } as React.CSSProperties) }
-          : { color: theme.sub, background: "rgba(255,255,255,0.03)", border: "1.5px solid rgba(255,255,255,0.08)" }}
+        aria-pressed={active}
+        className="pc-tab-pill relative z-[1] flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold"
+        style={active ? { color: "#fff" } : { color: theme.sub }}
       >
         {icon}{label}
       </button>
@@ -315,9 +338,7 @@ export default function ProfileCustomization() {
             <span className="truncate text-[15px] font-black text-white">{item.name}</span>
             {needsVoteClaim(item)
               ? <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(138,63,252,0.16)", color: "#c39dff", border: "1px solid rgba(138,63,252,0.48)" }}><Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}</span>
-              : item.price > 0
-                ? <span className="flex shrink-0 items-center gap-1 text-[11px] font-black" style={{ color: "#ffd700" }}><Gem className="h-3 w-3" />{item.price.toLocaleString("en-US")}</span>
-                : <span className="shrink-0 text-[11px] font-black" style={{ color: "#2ee66b" }}>{isAr ? "مجاناً" : "Free"}</span>}
+              : <span className="shrink-0 text-[11px] font-black" style={{ color: "#2ee66b" }}>{isAr ? "مجاناً" : "Free"}</span>}
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={(e) => { e.stopPropagation(); openSheet({ mode: "preview", kind: "item", item }); }}
@@ -325,6 +346,94 @@ export default function ProfileCustomization() {
               <Eye className="h-4 w-4" />{isAr ? "عرض" : "Preview"}
             </button>
             <div className="flex-1"><ActionButton item={item} /></div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // === Color card art — the color is presented as a sleek gradient BAR inside
+  // the framed card (with a slow animated sheen, like a loading strip) + the
+  // individual stops as dots — instead of a flat color filling the whole card.
+  const GRAD_STOPS = ["#8a3ffc", "#ff4fa3", "#ff7a30"];
+  const ColorArt = ({ colors }: { colors?: string[] }) => (
+    <div className="pc-gcard-art" style={{ background: "radial-gradient(circle at 50% 40%, rgba(138,63,252,0.14), rgba(10,10,14,0.95) 70%)" }}>
+      <div className="flex h-full w-full flex-col items-center justify-center gap-3.5 px-6">
+        <div className="pc-color-bar" style={{ background: cssGradient(colors) }} />
+        <div className="flex items-center gap-2">
+          {((colors && colors.length ? colors : GRAD_STOPS) as string[]).map((c, i) => (
+            <span key={i} className="h-4 w-4 rounded-full"
+              style={{ background: c, border: "1.5px solid rgba(255,255,255,0.35)", boxShadow: "0 2px 8px rgba(0,0,0,0.45)" }} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  // Official catalog color → same glass frame, color-bar art, full actions.
+  const ColorCard = ({ item, idx }: { item: PCItem; idx: number }) => {
+    const rs = RARITY_STYLE[item.rarity] || RARITY_STYLE.common;
+    const openPreview = () => openSheet({ mode: "preview", kind: "item", item });
+    return (
+      <div key={item.id} role="button" tabIndex={0} onClick={openPreview}
+        onKeyDown={(e) => e.key === "Enter" && openPreview()}
+        className="pc-card-in pc-gcard"
+        style={{ animationDelay: `${Math.min(idx, 11) * 45}ms` }}>
+        <ColorArt colors={item.colors} />
+        <span className="pc-rarity-pill" style={{ background: rs.bg, color: rs.text, border: `1px solid ${rs.border}` }}>
+          {item.rarity.toUpperCase()}
+        </span>
+        <div className="pc-glass-panel">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <span className="truncate text-[15px] font-black text-white">{item.name}</span>
+            {needsVoteClaim(item)
+              ? <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(138,63,252,0.16)", color: "#c39dff", border: "1px solid rgba(138,63,252,0.48)" }}><Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}</span>
+              : <span className="shrink-0 text-[11px] font-black" style={{ color: "#2ee66b" }}>{isAr ? "مجاناً" : "Free"}</span>}
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={(e) => { e.stopPropagation(); openSheet({ mode: "preview", kind: "item", item }); }}
+              className="pc-btn-ghost flex-1">
+              <Eye className="h-4 w-4" />{isAr ? "عرض" : "Preview"}
+            </button>
+            <div className="flex-1"><ActionButton item={item} /></div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // My colors (user-made) → the same framed color-bar card, plus delete and
+  // an equip ⇄ unequip toggle ("الغاء Equipped").
+  const UserColorCard = ({ uc, idx }: { uc: UserColor; idx: number }) => {
+    const equippedUC = isUserColorEquipped(uc);
+    const busy = busyId === uc.id;
+    const openPreview = () => openSheet({ mode: "preview", kind: "userColor", uc });
+    return (
+      <div key={uc.id} role="button" tabIndex={0} onClick={openPreview}
+        onKeyDown={(e) => e.key === "Enter" && openPreview()}
+        className="pc-card-in pc-gcard"
+        style={{ animationDelay: `${Math.min(idx, 11) * 45}ms`, ...(equippedUC ? gradBorderActive : {}) }}>
+        <ColorArt colors={uc.colors} />
+        <div className="pc-glass-panel">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <span className="truncate text-[15px] font-black text-white">{uc.name}</span>
+            <button type="button" onClick={(e) => { e.stopPropagation(); handleDeleteUserColor(uc); }}
+              className="rounded-lg p-1.5 transition-all hover:bg-red-500/15" title={isAr ? "حذف" : "Delete"}>
+              <Trash2 className="h-4 w-4 text-red-400" />
+            </button>
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={(e) => { e.stopPropagation(); openPreview(); }} className="pc-btn-ghost flex-1">
+              <Eye className="h-4 w-4" />{isAr ? "عرض" : "Preview"}
+            </button>
+            <button type="button" disabled={busy}
+              onClick={(e) => { e.stopPropagation(); equippedUC ? handleUnequip("color") : handleEquipUserColor(uc); }}
+              className={(equippedUC ? "pc-btn-equipped" : "pc-btn-soft") + " flex-1"}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" />
+                : equippedUC ? <><Check className="h-4 w-4" /><span>{isAr ? "مُجهّز" : "Equipped"}</span><X className="h-3.5 w-3.5 opacity-80" /></>
+                : <Sparkles className="h-4 w-4" />}
+              {!equippedUC && <span>{isAr ? "تجهيز" : "Equip"}</span>}
+            </button>
           </div>
         </div>
       </div>
@@ -344,9 +453,16 @@ export default function ProfileCustomization() {
         </button>
       );
     }
+    // Equipped — clicking it CANCELS (unequips) — “الغاء Equipped”
     if (equipped) {
       return (
-        <div className="pc-btn-primary w-full"><Check className="h-4 w-4" />{isAr ? "مُجهّز" : "Equipped"}</div>
+        <button type="button" title={isAr ? "اضغط لإلغاء التجهيز" : "Click to unequip"}
+          onClick={(e) => { e.stopPropagation(); handleUnequip(item.kind); }}
+          className="pc-btn-equipped w-full">
+          <Check className="h-4 w-4" />
+          <span>{isAr ? "مُجهّز" : "Equipped"}</span>
+          <X className="h-3.5 w-3.5 opacity-80" />
+        </button>
       );
     }
     return (
@@ -389,19 +505,31 @@ export default function ProfileCustomization() {
 
   return (
     <PageShell>
-      {/* animations — tab transitions, card stagger, preview crossfade, iOS sheet */}
+      {/* animations — slow slide-to-right tab transition, card stagger, preview crossfade, iOS sheet */}
       <style>{`
-        @keyframes pcTabIn { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: none; } }
-        @keyframes pcCardIn { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
+        @keyframes pcSlideRight { from { opacity: 0; transform: translateX(-64px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pcCardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
         @keyframes pcPreviewIn { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: none; } }
-        @keyframes pcPop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
-        .pc-tab-content { animation: pcTabIn .38s cubic-bezier(.22,1,.36,1) both; }
-        .pc-card-in { animation: pcCardIn .45s cubic-bezier(.22,1,.36,1) both; }
-        .pc-preview-in { animation: pcPreviewIn .45s ease both; }
-        .pc-tab-pill { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, background .25s ease; }
-        .pc-tab-pill:active { animation: pcPop .3s ease; }
+        /* tab content: SLOW slide to the right — the incoming section glides in
+           from the left and settles (0.8s, soft ease-out) */
+        .pc-tab-content { animation: pcSlideRight .8s cubic-bezier(.22,1,.36,1) backwards; }
+        /* cards: fade + gentle rise ONLY — no scale keyframes and fill-mode
+           "backwards" (not "both") so the entrance never locks the transform
+           or fights the hover transition → the old shaking/jitter is gone */
+        .pc-card-in { animation: pcCardIn .55s cubic-bezier(.22,1,.36,1) backwards; }
+        .pc-preview-in { animation: pcPreviewIn .45s ease backwards; }
+        .pc-tab-pill { transition: opacity .25s ease, color .25s ease; }
+        .pc-tab-pill:active { opacity: .72; }
 
-        /* ── glassmorphism item card (dark, 24px radius, hover lift + glow) ── */
+        /* sliding gradient indicator inside the segmented nav bar */
+        .pc-tab-indicator {
+          position: absolute; top: 6px; bottom: 6px; z-index: 0; border-radius: 999px;
+          box-shadow: 0 4px 20px rgba(255,122,48,0.28);
+          transition: left .6s cubic-bezier(.22,1,.36,1), width .6s cubic-bezier(.22,1,.36,1);
+        }
+
+        /* ── glassmorphism item card (dark, 24px radius, hover glow — NO scale,
+              transform-hover on grid cards was the "shaking frames" glitch) ── */
         .pc-gcard {
           position: relative;
           border-radius: 24px;
@@ -410,12 +538,11 @@ export default function ProfileCustomization() {
           box-shadow: 0 10px 30px rgba(0,0,0,0.35);
           overflow: hidden;
           cursor: pointer;
-          transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s ease, border-color .3s ease;
+          transition: border-color .3s ease, box-shadow .3s ease;
         }
         .pc-gcard:hover {
-          transform: scale(1.02);
-          border-color: rgba(255,255,255,0.16);
-          box-shadow: 0 14px 44px rgba(0,0,0,0.5), 0 0 26px rgba(138,63,252,0.18);
+          border-color: rgba(255,255,255,0.18);
+          box-shadow: 0 14px 44px rgba(0,0,0,0.5), 0 0 26px rgba(138,63,252,0.2);
         }
         .pc-gcard-active { border-color: transparent; }
         .pc-gcard-art { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #0a0a0e; overflow: hidden; }
@@ -434,18 +561,37 @@ export default function ProfileCustomization() {
           border-top: 1px solid rgba(255,255,255,0.08);
           border-radius: 20px 20px 0 0;
         }
-        .pc-btn-primary, .pc-btn-ghost, .pc-btn-soft {
+        .pc-btn-primary, .pc-btn-ghost, .pc-btn-soft, .pc-btn-equipped {
           display: flex; align-items: center; justify-content: center; gap: 6px;
           border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700;
           transition: all .2s ease; width: 100%;
         }
-        .pc-btn-primary { color: #fff; background-image: ${GRAD}, rgba(20,20,26,0.85); background-origin: border-box; background-clip: padding-box, border-box; border: 1.5px solid transparent; }
+        .pc-btn-primary, .pc-btn-equipped { color: #fff; background-image: ${GRAD}, rgba(20,20,26,0.85); background-origin: border-box; background-clip: padding-box, border-box; border: 1.5px solid transparent; }
         .pc-btn-primary:hover { opacity: .92; }
+        /* Equipped state doubles as the cancel button — it glows on hover to
+           show it is pressable (tap = remove) */
+        .pc-btn-equipped:hover { filter: brightness(1.1) saturate(1.06); box-shadow: 0 0 20px rgba(255,122,48,0.38); }
+        .pc-btn-equipped:active { opacity: .8; }
         .pc-btn-ghost { color: #fff; background: transparent; border: 1px solid rgba(255,255,255,0.22); }
         .pc-btn-ghost:hover { background: rgba(255,255,255,0.08); }
         .pc-btn-soft { color: ${theme.text}; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10); }
         .pc-btn-soft:hover { background: rgba(255,255,255,0.10); }
         .pc-btn-primary:disabled, .pc-btn-ghost:disabled, .pc-btn-soft:disabled { opacity: .5; }
+
+        /* color items: gradient shown as a sleek rounded BAR with a slow
+           sheen sweep (the "loading strip" look) instead of a flat fill */
+        .pc-color-bar {
+          position: relative; overflow: hidden; height: 58px; width: 82%;
+          border-radius: 999px; border: 1px solid rgba(255,255,255,0.16);
+          box-shadow: inset 0 2px 12px rgba(255,255,255,0.16), inset 0 -6px 14px rgba(0,0,0,0.25), 0 8px 22px rgba(0,0,0,0.45);
+        }
+        .pc-color-bar::after {
+          content: ""; position: absolute; inset: 0;
+          background: linear-gradient(100deg, transparent 25%, rgba(255,255,255,0.38) 50%, transparent 75%);
+          transform: translateX(-130%);
+          animation: pcSheen 3s ease-in-out infinite;
+        }
+        @keyframes pcSheen { 0% { transform: translateX(-130%); } 60%, 100% { transform: translateX(130%); } }
 
         /* iOS bottom sheet — rises from the bottom edge up to mid-screen */
         @keyframes pcFadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -459,7 +605,7 @@ export default function ProfileCustomization() {
         .pc-sheet-up { animation: pcSheetUp .46s cubic-bezier(.32,.72,0,1) both; }
         .pc-sheet-down { animation: pcSheetDown .3s cubic-bezier(.5,0,.75,0) both; }
         .pc-grabber { width: 40px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.22); margin: 10px auto 4px; flex-shrink: 0; }
-        @media (prefers-reduced-motion: reduce) { .pc-tab-content, .pc-card-in, .pc-preview-in, .pc-tab-pill, .pc-backdrop, .pc-sheet, .pc-gcard { animation: none !important; transition: none !important; } }
+        @media (prefers-reduced-motion: reduce) { .pc-tab-content, .pc-card-in, .pc-preview-in, .pc-tab-indicator, .pc-backdrop, .pc-sheet, .pc-gcard, .pc-color-bar::after { animation: none !important; transition: none !important; } }
       `}</style>
       <PageHeader
         title={isAr ? "تخصيص البروفايل" : "Profile Customization"}
@@ -497,10 +643,19 @@ export default function ProfileCustomization() {
       </div>
 
       <div dir={isAr ? "rtl" : "ltr"}>
-          <div className="mb-5 flex flex-wrap items-center gap-3">
-            <TabPill id="backgrounds" label={isAr ? "الخلفيات" : "Backgrounds"} icon={<ImageIcon className="h-4 w-4" />} />
-            <TabPill id="colors" label={isAr ? "الألوان" : "Colors"} icon={<Palette className="h-4 w-4" />} />
-            <TabPill id="badges" label={isAr ? "الشارات" : "Badges"} icon={<BadgeCheck className="h-4 w-4" />} />
+          {/* segmented nav bar — Backgrounds · Colors · Badges side by side,
+              with the slow sliding gradient indicator */}
+          <div className="mb-5 flex justify-center">
+            <div ref={tabBarRef} className="relative inline-flex w-full max-w-xl items-center rounded-full p-1.5"
+              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)", boxShadow: "inset 0 2px 8px rgba(0,0,0,0.35)" }}>
+              {ind && (
+                <span className="pc-tab-indicator"
+                  style={{ left: ind.left, width: ind.width, backgroundImage: GRAD }} />
+              )}
+              <TabPill id="backgrounds" label={isAr ? "الخلفيات" : "Backgrounds"} icon={<ImageIcon className="h-4 w-4" />} />
+              <TabPill id="colors" label={isAr ? "الألوان" : "Colors"} icon={<Palette className="h-4 w-4" />} />
+              <TabPill id="badges" label={isAr ? "الشارات" : "Badges"} icon={<BadgeCheck className="h-4 w-4" />} />
+            </div>
           </div>
 
           {tab === "backgrounds" && (
@@ -574,46 +729,19 @@ export default function ProfileCustomization() {
                 )}
               </div>
 
-              {/* official colors */}
+              {/* official colors — framed cards with the gradient-bar art */}
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {colorItems.map((item, idx) => <StoreCard key={item.id} item={item} idx={idx} />)}
+                {colorItems.map((item, idx) => <ColorCard key={item.id} item={item} idx={idx} />)}
               </div>
 
-              {/* my colors */}
+              {/* my colors — same framed color-bar card + delete + equip toggle */}
               {(me?.userColors.length ?? 0) > 0 && (
                 <div>
                   <h3 className="mb-3 text-[11px] font-black uppercase tracking-wider" style={{ color: theme.sub }}>
                     {isAr ? "ألواني" : "My Colors"}
                   </h3>
                   <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                    {me!.userColors.map((uc) => (
-                      <div key={uc.id} role="button" tabIndex={0}
-                        onClick={() => openSheet({ mode: "preview", kind: "userColor", uc })}
-                        onKeyDown={(e) => e.key === "Enter" && openSheet({ mode: "preview", kind: "userColor", uc })}
-                        className="pc-gcard cursor-pointer"
-                        style={isUserColorEquipped(uc) ? gradBorderActive : {}}>
-                        <div className="relative h-24 w-full" style={{ background: cssGradient(uc.colors) }}>
-                          <button type="button" onClick={(e) => { e.stopPropagation(); openSheet({ mode: "preview", kind: "userColor", uc }); }}
-                            className="pc-rarity-pill flex items-center gap-1" style={{ background: "rgba(10,10,14,0.55)", color: "#fff", border: "1px solid rgba(255,255,255,0.2)" }}>
-                            <Eye className="h-3 w-3" />{isAr ? "عرض" : "Preview"}
-                          </button>
-                        </div>
-                        <div className="p-3.5">
-                          <div className="mb-2.5 flex items-center justify-between gap-2">
-                            <span className="truncate text-[15px] font-black text-white">{uc.name}</span>
-                            <button type="button" onClick={() => handleDeleteUserColor(uc)}
-                              className="rounded-lg p-1.5 transition-all hover:bg-red-500/15" title={isAr ? "حذف" : "Delete"}>
-                              <Trash2 className="h-4 w-4 text-red-400" />
-                            </button>
-                          </div>
-                          <button type="button" disabled={busyId === uc.id} onClick={() => handleEquipUserColor(uc)}
-                            className={(isUserColorEquipped(uc) ? "pc-btn-primary" : "pc-btn-soft") + " w-full"}>
-                            {busyId === uc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                            {isUserColorEquipped(uc) ? (isAr ? "مُجهّز ✓" : "Equipped ✓") : isAr ? "تجهيز" : "Equip"}
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                    {me!.userColors.map((uc, idx) => <UserColorCard key={uc.id} uc={uc} idx={idx} />)}
                   </div>
                 </div>
               )}
@@ -707,7 +835,11 @@ export default function ProfileCustomization() {
                           {isAr ? "احصلها بالتصويت" : "Get by voting"}
                         </button>
                       ) : equipped ? (
-                        <div className="pc-btn-primary flex-1"><Check className="h-4 w-4" />{isAr ? "مُجهّز" : "Equipped"}</div>
+                        <button type="button" title={isAr ? "اضغط لإلغاء التجهيز" : "Click to unequip"}
+                          onClick={() => { closeSheet(); handleUnequip(item ? item.kind : "color"); }}
+                          className="pc-btn-equipped flex-1">
+                          <Check className="h-4 w-4" />{isAr ? "مُجهّز" : "Equipped"}<X className="h-3.5 w-3.5 opacity-80" />
+                        </button>
                       ) : (
                         <button type="button" disabled={busy} onClick={doEquip} className="pc-btn-soft flex-1">
                           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
