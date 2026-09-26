@@ -7,11 +7,12 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { api, getApiErrorMessage } from "@/lib/api";
 import { PageShell, PageHeader } from "@/components/dashboard";
-import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette, Vote } from "lucide-react";
+import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette, Vote, Eye, X, ExternalLink, RefreshCw, AlertTriangle } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 
 // Brand gradient (matches the profile card's built-in skin)
 const GRAD = "linear-gradient(135deg, #8a3ffc 0%, #ff4fa3 55%, #ff7a30 100%)";
+const FALLBACK_VOTE_URL = "https://findmeabot.space/bot/1386652339179622504";
 
 type Rarity = "common" | "epic" | "legendary" | "mythic";
 interface PCItem {
@@ -65,6 +66,20 @@ export default function ProfileCustomization() {
   const [cStops, setCStops] = useState<string[]>(["#8a3ffc", "#ff4fa3"]);
   const [savingColor, setSavingColor] = useState(false);
 
+  // iOS bottom-sheet modal — per-item preview & the vote flow
+  type SheetData =
+    | { mode: "preview"; kind: "item"; item: PCItem }
+    | { mode: "preview"; kind: "userColor"; uc: UserColor }
+    | { mode: "vote"; item: PCItem; note: "unavailable" | null };
+  const [sheet, setSheet] = useState<SheetData | null>(null);
+  const [sheetClosing, setSheetClosing] = useState(false);
+  const [sheetPreviewUrl, setSheetPreviewUrl] = useState<string | null>(null);
+  const [sheetLoading, setSheetLoading] = useState(false);
+  const [voteUrl, setVoteUrl] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState(false);
+  const [previewNonce, setPreviewNonce] = useState(0);
+  const sheetCache = useRef(new Map<string, string>());
+
   const loadAll = useCallback(async () => {
     try {
       const [store, meRes] = await Promise.all([api.get("/customization/store"), api.get("/customization/me")]);
@@ -106,6 +121,7 @@ export default function ProfileCustomization() {
     if (previewTimer.current) clearTimeout(previewTimer.current);
     previewTimer.current = setTimeout(async () => {
       setPreviewLoading(true);
+      setPreviewError(false);
       try {
         const res = await api.post("/customization/preview", {
           backgroundId: previewBg && previewBg !== "none" ? previewBg : null,
@@ -113,10 +129,51 @@ export default function ProfileCustomization() {
           userColorId: previewUserColor && previewUserColor !== "none" && previewUserColor !== "pending" ? previewUserColor : null,
         });
         setPreviewUrl(res.data?.dataUrl || null);
-      } catch { setPreviewUrl(null); } finally { setPreviewLoading(false); }
+        if (!res.data?.dataUrl) setPreviewError(true);
+      } catch { setPreviewUrl(null); setPreviewError(true); } finally { setPreviewLoading(false); }
     }, 350);
     return () => { if (previewTimer.current) clearTimeout(previewTimer.current); };
-  }, [previewBg, previewColor, previewUserColor]);
+  }, [previewBg, previewColor, previewUserColor, previewNonce]);
+
+  // ── bottom sheet (iOS style): open/close + per-item real-card render ──
+  const openSheet = (data: SheetData) => { setSheetClosing(false); setSheet(data); };
+  const closeSheet = () => {
+    setSheetClosing(true);
+    setTimeout(() => { setSheet(null); setSheetClosing(false); setSheetPreviewUrl(null); setSheetLoading(false); }, 290);
+  };
+
+  useEffect(() => {
+    if (!sheet || sheet.mode !== "preview") { setSheetPreviewUrl(null); setSheetLoading(false); return; }
+    const key = sheet.kind === "item" ? `item:${sheet.item.id}` : `uc:${sheet.uc.id}`;
+    const cached = sheetCache.current.get(key);
+    if (cached) { setSheetPreviewUrl(cached); setSheetLoading(false); return; }
+    let alive = true;
+    setSheetPreviewUrl(null);
+    setSheetLoading(true);
+    const payload = sheet.kind === "item"
+      ? (sheet.item.kind === "background" ? { backgroundId: sheet.item.id } : { colorId: sheet.item.id, userColorId: null })
+      : { colorId: null, userColorId: sheet.uc.id };
+    api.post("/customization/preview", payload)
+      .then((res: any) => {
+        const url: string | null = res.data?.dataUrl || null;
+        if (url) sheetCache.current.set(key, url);
+        if (alive) setSheetPreviewUrl(url);
+      })
+      .catch(() => { if (alive) setSheetPreviewUrl(null); })
+      .finally(() => { if (alive) setSheetLoading(false); });
+    return () => { alive = false; };
+  }, [sheet]);
+
+  // body scroll lock + Escape while the sheet is open
+  useEffect(() => {
+    if (!sheet) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeSheet(); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheet ? `${sheet.mode}:${(sheet as any).kind}:${(sheet as any).item?.id || (sheet as any).uc?.id}` : "none"]);
 
   const backgrounds = useMemo(() => items.filter((i) => i.kind === "background"), [items]);
   const colorItems  = useMemo(() => items.filter((i) => i.kind === "color"), [items]);
@@ -141,20 +198,26 @@ export default function ProfileCustomization() {
     setBusyId(item.id);
     try {
       const res = await api.post("/customization/claim-vote", { itemId: item.id });
+      if (res.data?.voteUrl) setVoteUrl(res.data.voteUrl);
       if (res.data?.success) {
+        // unlocked → equip it right away so the user sees it applied
+        try {
+          await api.post("/customization/equip", item.kind === "background" ? { backgroundId: item.id } : { colorId: item.id, userColorId: null });
+        } catch { /* manual equip is still available */ }
         await refreshMe();
+        if (item.kind === "background") setPreviewBg(item.id); else { setPreviewUserColor(null); setPreviewColor(item.id); }
+        setSheet(null);
         toast({ title: isAr ? "تم الفتح بالتصويت ✓" : "Unlocked with your vote ✓" });
       } else {
-        // not voted yet → the vote page was opened; invite the user to come back
-        if (res.data?.voteUrl) window.open(res.data.voteUrl, "_blank", "noopener");
-        toast({
-          variant: "destructive",
-          title: isAr ? "لم نجد تصويتاً لحسابك" : "No vote found for your account",
-          description: isAr ? "صوّت للبوت من الصفحة التي فتحت، ثم اضغط الزر مجدداً" : "Vote for the bot in the opened tab, then press the button again",
-        });
+        // not voted (or checked seconds ago) → guide to the vote page in the sheet
+        setSheet({ mode: "vote", item, note: null });
       }
-    } catch (e) {
-      toast({ variant: "destructive", title: isAr ? "فشل التحقق من التصويت" : "Vote check failed", description: getApiErrorMessage(e) });
+    } catch (e: any) {
+      const data = e?.response?.data;
+      if (data?.voteUrl) setVoteUrl(data.voteUrl);
+      // vote service busy/down → STILL guide the user to vote, with a note;
+      // never leave them with a dead-end error
+      setSheet({ mode: "vote", item, note: e?.response?.status === 503 ? "unavailable" : null });
     } finally { setBusyId(null); }
   };
 
@@ -298,6 +361,15 @@ export default function ProfileCustomization() {
     </span>
   );
 
+  // small overlay pill that opens the iOS sheet with a real /profile render
+  const PreviewPill = ({ onClick, small }: { onClick: () => void; small?: boolean }) => (
+    <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }}
+      className={`absolute top-2 z-10 flex items-center gap-1.5 rounded-full font-bold text-white backdrop-blur-sm transition-all hover:opacity-90 ${small ? "px-2.5 py-1 text-[10px]" : "px-3 py-1.5 text-[11px]"}`}
+      style={{ insetInlineEnd: "0.5rem", background: "rgba(10,10,14,0.55)", border: "1px solid rgba(255,255,255,0.2)" }}>
+      <Eye className={small ? "h-3 w-3" : "h-3.5 w-3.5"} />{isAr ? "عرض" : "Preview"}
+    </button>
+  );
+
   const previewActive = (previewBg && previewBg !== "none") || (previewColor && previewColor !== "none") || !!previewUserColor;
 
   return (
@@ -314,6 +386,20 @@ export default function ProfileCustomization() {
         .pc-tab-pill { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, background .25s ease; }
         .pc-tab-pill:active { animation: pcPop .3s ease; }
         @media (prefers-reduced-motion: reduce) { .pc-tab-content, .pc-card-in, .pc-preview-in, .pc-tab-pill { animation: none !important; transition: none !important; } }
+
+        /* iOS bottom sheet — rises from the bottom edge up to mid-screen */
+        @keyframes pcFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pcFadeOut { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes pcSheetUp { from { transform: translateY(103%); } to { transform: translateY(0); } }
+        @keyframes pcSheetDown { from { transform: translateY(0); } to { transform: translateY(104%); } }
+        .pc-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .pc-fade-in { animation: pcFadeIn .26s ease both; }
+        .pc-fade-out { animation: pcFadeOut .26s ease both; }
+        .pc-sheet { max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain; border-radius: 26px 26px 0 0; background: #101016; box-shadow: 0 -16px 56px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06); }
+        .pc-sheet-up { animation: pcSheetUp .46s cubic-bezier(.32,.72,0,1) both; }
+        .pc-sheet-down { animation: pcSheetDown .3s cubic-bezier(.5,0,.75,0) both; }
+        .pc-grabber { width: 40px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.22); margin: 10px auto 4px; flex-shrink: 0; }
+        @media (prefers-reduced-motion: reduce) { .pc-backdrop, .pc-sheet { animation: none !important; } }
       `}</style>
       <PageHeader
         title={isAr ? "تخصيص البروفايل" : "Profile Customization"}
@@ -344,6 +430,7 @@ export default function ProfileCustomization() {
                     {item.url ? <img src={item.url} alt={item.name} className="h-full w-full object-cover" loading="lazy" />
                       : <div className="flex h-full items-center justify-center"><ImageIcon className="h-6 w-6" style={{ color: theme.sub }} /></div>}
                     <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.25)" }} />
+                    <PreviewPill onClick={() => openSheet({ mode: "preview", kind: "item", item })} />
                   </div>
                   <div className="p-4">
                     <div className="mb-3 flex items-center justify-between gap-2">
@@ -417,7 +504,9 @@ export default function ProfileCustomization() {
                     onKeyDown={(e) => e.key === "Enter" && setPreviewColor(item.id)}
                     className="pc-card-in cursor-pointer overflow-hidden rounded-2xl transition-all hover:shadow-lg"
                     style={{ ...(previewColor === item.id ? gradBorderActive : { background: cardBg, border: `1px solid ${borderColor}` }), animationDelay: `${Math.min(idx, 11) * 45}ms` }}>
-                    <div className="h-20 w-full" style={{ background: cssGradient(item.colors) }} />
+                    <div className="relative h-20 w-full" style={{ background: cssGradient(item.colors) }}>
+                      <PreviewPill onClick={() => openSheet({ mode: "preview", kind: "item", item })} />
+                    </div>
                     <div className="p-4">
                       <div className="mb-3 flex items-center justify-between gap-2">
                         <span className="truncate text-sm font-black" style={{ color: theme.text }}>{item.name}</span>
@@ -442,7 +531,9 @@ export default function ProfileCustomization() {
                     {me!.userColors.map((uc) => (
                       <div key={uc.id} className="overflow-hidden rounded-2xl"
                         style={previewUserColor === uc.id || isUserColorEquipped(uc) ? gradBorderActive : { background: cardBg, border: `1px solid ${borderColor}` }}>
-                        <div className="h-14 w-full" style={{ background: cssGradient(uc.colors) }} />
+                        <div className="relative h-14 w-full" style={{ background: cssGradient(uc.colors) }}>
+                          <PreviewPill small onClick={() => openSheet({ mode: "preview", kind: "userColor", uc })} />
+                        </div>
                         <div className="p-4">
                           <div className="mb-3 flex items-center justify-between gap-2">
                             <span className="truncate text-sm font-black" style={{ color: theme.text }}>{uc.name}</span>
@@ -467,18 +558,28 @@ export default function ProfileCustomization() {
           )}
         </div>
 
-        {/* ── live preview column ── */}
+        {/* ── live preview column (borderless — the card IS the visual) ── */}
         <div className="self-start" style={{ position: "sticky", top: "1.5rem" }}>
-          <div className="rounded-3xl p-4" style={{ background: cardBg, border: `1px solid ${borderColor}` }}>
+          <div className="rounded-3xl p-4" style={{ background: cardBg }}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: theme.sub }}>
                 {isAr ? "معاينة حيّة — بطاقة /profile" : "Live preview — /profile card"}
               </span>
               {previewLoading && <Loader2 className="h-4 w-4 animate-spin" style={{ color: theme.sub }} />}
             </div>
-            <div className="relative overflow-hidden rounded-2xl" style={{ border: "1px solid rgba(255,255,255,0.08)", minHeight: 180 }}>
+            <div className="relative overflow-hidden rounded-2xl" style={{ minHeight: 180 }}>
               {previewUrl ? (
                 <img key={previewUrl} src={previewUrl} alt="profile card preview" className="pc-preview-in block w-full" />
+              ) : previewError ? (
+                <div className="flex h-64 flex-col items-center justify-center gap-2 text-xs" style={{ color: theme.sub }}>
+                  <AlertTriangle className="h-5 w-5" style={{ color: "#ffb27a" }} />
+                  {isAr ? "تعذّر رسم المعاينة" : "Couldn't render the preview"}
+                  <button type="button" onClick={() => setPreviewNonce((n) => n + 1)}
+                    className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-[12px] font-bold transition-all hover:bg-white/10"
+                    style={{ color: theme.text, background: "rgba(255,255,255,0.05)", border: `1px solid ${borderColor}` }}>
+                    <RefreshCw className="h-3.5 w-3.5" />{isAr ? "إعادة المحاولة" : "Retry"}
+                  </button>
+                </div>
               ) : (
                 <div className="flex h-64 items-center justify-center text-xs" style={{ color: theme.sub }}>
                   {isAr ? "جارٍ التحميل…" : "Loading…"}
@@ -514,6 +615,116 @@ export default function ProfileCustomization() {
           </div>
         </div>
       </div>
+
+      {/* ── iOS bottom sheet — rises from the bottom edge to mid-screen ── */}
+      {sheet && (() => {
+        const s = sheet;
+        const item = s.mode === "vote" ? s.item : s.kind === "item" ? s.item : null;
+        const uc = s.mode === "preview" && s.kind === "userColor" ? s.uc : null;
+        const name = item ? item.name : uc?.name || "";
+        const equipped = item
+          ? (item.kind === "background" ? isBgEquipped(item) : isColorEquipped(item))
+          : uc ? isUserColorEquipped(uc) : false;
+        const busy = (!!item && busyId === item.id) || (!!uc && busyId === uc.id);
+        const doEquip = () => { closeSheet(); if (item) handleEquip(item); else if (uc) handleEquipUserColor(uc); };
+        return (
+          <div dir={isAr ? "rtl" : "ltr"} className="fixed inset-0 z-[100]">
+            <div onClick={closeSheet} className={`pc-backdrop ${sheetClosing ? "pc-fade-out" : "pc-fade-in"}`} />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
+              <div role="dialog" aria-modal="true" className={`pc-sheet pointer-events-auto w-full max-w-[560px] ${sheetClosing ? "pc-sheet-down" : "pc-sheet-up"}`}>
+                <div className="pc-grabber" />
+
+                {s.mode === "vote" ? (
+                  /* ── vote sheet: guide the user to the FindMeABot vote page ── */
+                  <div className="px-5 text-center" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom))" }}>
+                    <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl"
+                      style={{ background: "rgba(138,63,252,0.15)", border: "1px solid rgba(138,63,252,0.4)" }}>
+                      <Vote className="h-6 w-6" style={{ color: "#c39dff" }} />
+                    </div>
+                    <h3 className="text-base font-black" style={{ color: theme.text }}>
+                      {isAr ? `صوّت لتحصل على «${s.item.name}»` : `Vote to unlock "${s.item.name}"`}
+                    </h3>
+                    {s.note === "unavailable" && (
+                      <p className="mx-auto mt-2 max-w-[380px] text-xs" style={{ color: "#ffb27a" }}>
+                        {isAr ? "تعذّر التحقق من التصويت الآن — صوّت من الزر بالأسفل ثم اضغط «تحقّق مجدداً»" : "Couldn't verify votes right now — vote with the button below, then press \"Check again\""}
+                      </p>
+                    )}
+                    <p className="mx-auto mt-2 max-w-[420px] text-xs leading-relaxed" style={{ color: theme.sub }}>
+                      {isAr
+                        ? "اضغط الزر للانتقال إلى صفحة التصويت في FindMeABot، صوّت للبوت، ثم عد هنا واضغط «تحقّق مجدداً» ليُفتح العنصر لحسابك تلقائياً."
+                        : "Open the FindMeABot vote page, vote for the bot, then come back and press \"Check again\" — the item unlocks for your account automatically."}
+                    </p>
+                    <a href={voteUrl || FALLBACK_VOTE_URL} target="_blank" rel="noopener noreferrer"
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black text-white transition-all hover:opacity-90"
+                      style={{ backgroundImage: `${GRAD}, rgba(20,20,26,0.85)`, backgroundOrigin: "border-box", backgroundClip: "padding-box, border-box", border: "1.5px solid transparent" } as React.CSSProperties}>
+                      <ExternalLink className="h-4 w-4" />
+                      {isAr ? "صوّت الآن — فتح صفحة التصويت" : "Vote now — opens the vote page"}
+                    </a>
+                    <button type="button" disabled={busy} onClick={() => handleClaimVote(s.item)}
+                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold transition-all hover:bg-white/10 disabled:opacity-50"
+                      style={{ color: theme.text, background: "rgba(255,255,255,0.05)", border: `1px solid ${borderColor}` }}>
+                      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                      {isAr ? "تحقّق مجدداً" : "Check again"}
+                    </button>
+                  </div>
+                ) : (
+                  /* ── preview sheet: the REAL /profile card with this item applied ── */
+                  <div className="px-5" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom))" }}>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="truncate text-base font-black" style={{ color: theme.text }}>{name}</span>
+                        {item && <RarityChip rarity={item.rarity} />}
+                        {item && needsVoteClaim(item) && <VoteChip />}
+                      </span>
+                      <button type="button" onClick={closeSheet}
+                        className="shrink-0 rounded-full p-2 transition-all hover:bg-white/10" title={isAr ? "إغلاق" : "Close"}>
+                        <X className="h-4 w-4" style={{ color: theme.sub }} />
+                      </button>
+                    </div>
+                    <div className="relative overflow-hidden rounded-2xl" style={{ background: "#0a0a0e", minHeight: 220 }}>
+                      {sheetLoading || !sheetPreviewUrl ? (
+                        <div className="flex h-72 flex-col items-center justify-center gap-2" style={{ color: theme.sub }}>
+                          <Loader2 className="h-6 w-6 animate-spin" />
+                          <span className="text-xs">{isAr ? "جارٍ رسم البطاقة…" : "Rendering the card…"}</span>
+                        </div>
+                      ) : (
+                        <img key={sheetPreviewUrl} src={sheetPreviewUrl} alt="profile card preview" className="pc-preview-in block w-full" />
+                      )}
+                    </div>
+                    <div className="mt-4 flex gap-2">
+                      {item && needsVoteClaim(item) ? (
+                        <button type="button" disabled={busy} onClick={() => handleClaimVote(item)}
+                          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
+                          style={{ backgroundImage: `${GRAD}, rgba(20,20,26,0.85)`, backgroundOrigin: "border-box", backgroundClip: "padding-box, border-box", border: "1.5px solid transparent" } as React.CSSProperties}>
+                          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Vote className="h-4 w-4" />}
+                          {isAr ? "احصلها بالتصويت" : "Get by voting"}
+                        </button>
+                      ) : equipped ? (
+                        <div className="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-bold text-white"
+                          style={{ backgroundImage: `${GRAD}, rgba(20,20,26,0.85)`, backgroundOrigin: "border-box", backgroundClip: "padding-box, border-box", border: "1.5px solid transparent" } as React.CSSProperties}>
+                          <Check className="h-4 w-4" />{isAr ? "مُجهّز" : "Equipped"}
+                        </div>
+                      ) : (
+                        <button type="button" disabled={busy} onClick={doEquip}
+                          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-bold transition-all hover:bg-white/10 disabled:opacity-50"
+                          style={{ color: theme.text, background: "rgba(255,255,255,0.05)", border: `1px solid ${borderColor}` }}>
+                          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                          {isAr ? "تجهيز" : "Equip"}
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-3 text-center text-[11px]" style={{ color: theme.sub }}>
+                      {isAr
+                        ? "معاينة حقيقية بمحرك أمر /profile — لا يتم الحفظ إلا عند التجهيز."
+                        : "A real render by the /profile engine — nothing is saved until you equip."}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </PageShell>
   );
 }

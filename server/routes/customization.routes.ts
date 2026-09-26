@@ -37,10 +37,12 @@ import {
 // ═════════════════════════════════════════════════════════════════════════════
 
 // ── renderer (single source of truth: the bot's profile-card.js) ─────────────
+// NOTE: the server bundle is built with esbuild format:"cjs", where
+// import.meta.url is undefined — createRequire must anchor on a real CWD file.
 let renderProfileCardFn: ((data: any) => Promise<Buffer>) | null = null;
 async function getRenderer(): Promise<(data: any) => Promise<Buffer>> {
   if (!renderProfileCardFn) {
-    const require2 = createRequire(import.meta.url);
+    const require2 = createRequire(path.join(process.cwd(), "package.json"));
     const mod = require2(path.join(process.cwd(), "discord_bot", "commands", "profile-card.js"));
     renderProfileCardFn = mod.renderProfileCard;
   }
@@ -85,28 +87,44 @@ function absoluteMediaUrl(u?: string | null): string | null {
 const FINDMEBOT_BOT_ID   = process.env.FINDMEBOT_BOT_ID   || "1386652339179622504";
 const FINDMEBOT_TOKEN    = process.env.FINDMEBOT_TOKEN    || "fmab_1386652339179622504_e46ce291f7c0c8d8044f14552dca01355ebe5fcd015cb50237c2bbfeeaf8cd4a";
 const FINDMEBOT_VOTE_URL = process.env.FINDMEBOT_VOTE_URL || `https://findmeabot.space/bot/${FINDMEBOT_BOT_ID}`;
-// lightweight anti-spam: one upstream check per user per 10s
+// lightweight anti-spam: one upstream check per user per 3s
 const voteCheckCooldown = new Map<string, number>();
 
-async function checkUserVoted(userId: string): Promise<{ voted: boolean; upstreamError?: boolean }> {
+// FindmeABot vote check. Their DEPLOYED endpoint is GET /api/bots/:id/vote
+// (→ { canVote, hasVoted, nextVoteAt }); the documented /check-vote path
+// 404s on their site, so we try /vote first and fall back to /check-vote.
+const FINDMEBOT_CHECK_URLS = [
+  (process.env.FINDMEBOT_CHECK_URL || `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/vote`),
+  `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/check-vote`,
+];
+
+async function checkUserVoted(userId: string): Promise<{ voted: boolean; unavailable?: boolean; cooldown?: boolean }> {
   const last = voteCheckCooldown.get(userId) || 0;
-  if (Date.now() - last < 10_000) {
-    return { voted: false, upstreamError: true }; // cooldown hit → "try later"
+  if (Date.now() - last < 3_000) {
+    // checked seconds ago → nothing changed; sending the user to the vote
+    // page is always the right move here, so this is NOT an error
+    return { voted: false, cooldown: true };
   }
   voteCheckCooldown.set(userId, Date.now());
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
-    const url = `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/check-vote?userId=${encodeURIComponent(userId)}`;
-    const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${FINDMEBOT_TOKEN}` },
-      signal: ctrl.signal,
-    });
-    if (!res.ok) return { voted: false, upstreamError: true };
-    const data: any = await res.json().catch(() => null);
-    return { voted: !!(data && (data.voted === true || data.hasVoted === true || data.voted === "true")) };
-  } catch {
-    return { voted: false, upstreamError: true };
+    for (const base of FINDMEBOT_CHECK_URLS) {
+      try {
+        const url = `${base}?userId=${encodeURIComponent(userId)}`;
+        const res = await fetch(url, {
+          headers: { Authorization: `Bearer ${FINDMEBOT_TOKEN}` },
+          signal: ctrl.signal,
+        });
+        if (!res.ok) continue; // try the next endpoint shape
+        const data: any = await res.json().catch(() => null);
+        if (!data || typeof data !== "object") continue;
+        return { voted: !!(data.voted === true || data.hasVoted === true || data.voted === "true" || data.hasVoted === "true") };
+      } catch {
+        continue; // network hiccup on this shape → next
+      }
+    }
+    return { voted: false, unavailable: true };
   } finally {
     clearTimeout(timer);
   }
@@ -283,12 +301,19 @@ export function registerCustomizationRoutes(app: Express): void {
         return res.json({ success: true, alreadyOwned: true, owned: [...owned], voteUrl: FINDMEBOT_VOTE_URL });
       }
 
-      const { voted, upstreamError } = await checkUserVoted(userId);
-      if (!voted && upstreamError) {
+      const { voted, unavailable, cooldown } = await checkUserVoted(userId);
+      if (!voted && unavailable) {
         return res.status(503).json({ error: "vote_check_unavailable", voteUrl: FINDMEBOT_VOTE_URL });
       }
       if (!voted) {
-        return res.json({ success: false, voted: false, message: "not_voted", voteUrl: FINDMEBOT_VOTE_URL });
+        // not voted yet (or checked within the last 3s) → the client opens
+        // the vote page/sheet; never surface an error for this case
+        return res.json({
+          success: false,
+          voted: false,
+          message: cooldown ? "cooldown" : "not_voted",
+          voteUrl: FINDMEBOT_VOTE_URL,
+        });
       }
 
       await addOwned(userId, item.id);
