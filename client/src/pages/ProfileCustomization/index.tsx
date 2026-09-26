@@ -484,25 +484,6 @@ export default function ProfileCustomization() {
     );
   };
 
-  // Currently equipped combo — chips with one-tap unequip (replaces the old
-  // live-preview pane's unequip shortcuts)
-  const equippedBg = items.find((i) => i.kind === "background" && i.id === me?.equipped?.backgroundId);
-  const equippedColor = me?.equipped?.userColor ? null : items.find((i) => i.kind === "color" && i.id === me?.equipped?.colorId);
-  const equippedBadge = items.find((i) => i.kind === "badge" && i.id === me?.equipped?.badgeId);
-  const anyEquipped = !!(equippedBg || equippedColor || me?.equipped?.userColor || equippedBadge);
-
-  const EquippedChip = ({ icon, label, onRemove }: { icon: React.ReactNode; label: string; onRemove: () => void }) => (
-    <span className="flex max-w-full items-center gap-1.5 rounded-full py-1 pe-1.5 ps-3 text-[11px] font-bold"
-      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", color: theme.text }}>
-      {icon}
-      <span className="max-w-[120px] truncate" title={label}>{label}</span>
-      <button type="button" onClick={onRemove} title={isAr ? "إزالة" : "Remove"}
-        className="rounded-full p-1 transition-all hover:bg-red-500/20">
-        <X className="h-3 w-3 text-red-400" />
-      </button>
-    </span>
-  );
-
   return (
     <PageShell>
       {/* animations — slow slide-to-right tab transition, card stagger, preview crossfade, iOS sheet */}
@@ -611,36 +592,6 @@ export default function ProfileCustomization() {
         title={isAr ? "تخصيص البروفايل" : "Profile Customization"}
         description={isAr ? "خلفيات وألوان وشارات بطاقة البروفايل — جهّز ما يعجبك ويظهر فوراً في أمر /profile بكل السيرفرات" : "Backgrounds, colors & badges for your /profile card — equip what you like, shown instantly in the slash command across every server"}
       />
-
-      {/* ── currently equipped strip — one-tap unequip per slot ── */}
-      <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl px-4 py-3"
-        style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${borderColor}` }}>
-        <span className="me-1 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider" style={{ color: theme.sub }}>
-          <Sparkles className="h-3.5 w-3.5" />
-          {isAr ? "المجهّز حالياً" : "Equipped now"}
-        </span>
-        {anyEquipped ? (
-          <>
-            {equippedBg && (
-              <EquippedChip icon={<ImageIcon className="h-3.5 w-3.5" style={{ color: "#c39dff" }} />}
-                label={equippedBg.name} onRemove={() => handleUnequip("background")} />
-            )}
-            {(equippedColor || me?.equipped?.userColor) && (
-              <EquippedChip icon={<Palette className="h-3.5 w-3.5" style={{ color: "#ff9cc8" }} />}
-                label={equippedColor ? equippedColor.name : me!.equipped!.userColor!.name}
-                onRemove={() => handleUnequip("color")} />
-            )}
-            {equippedBadge && (
-              <EquippedChip icon={<BadgeCheck className="h-3.5 w-3.5" style={{ color: "#ffcf7a" }} />}
-                label={equippedBadge.name} onRemove={() => handleUnequip("badge")} />
-            )}
-          </>
-        ) : (
-          <span className="text-[11px] font-bold" style={{ color: theme.sub }}>
-            {isAr ? "لا شيء بعد — اختر من المتجر بالأسفل" : "Nothing yet — pick something from the store below"}
-          </span>
-        )}
-      </div>
 
       <div dir={isAr ? "rtl" : "ltr"}>
           {/* segmented nav bar — Backgrounds · Colors · Badges side by side,
