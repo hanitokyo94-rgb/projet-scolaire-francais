@@ -63,11 +63,10 @@ function SettingsRedirect() {
   const { guildId } = useParams<{ guildId: string }>();
   return <Redirect to={`/dashboard/${guildId}/suggestion?tab=settings`} replace />;
 }
-// /profile-customization (path-only alias) → the guild-scoped store page.
-// Without a guild in the URL, land on the dashboard so the user picks a server.
-function ProfileCustomizationRedirect() {
-  const { guildId } = useParams<{ guildId: string }>();
-  return <Redirect to={guildId ? `/dashboard/${guildId}/profile-customization` : "/dashboard"} replace />;
+// /dashboard/:guildId/profile-customization (old guild-scoped URL) → the
+// personal page. Profile Customization is per-user, NOT server management.
+function ProfileCustomizationGuildRedirect() {
+  return <Redirect to="/profile-customization" replace />;
 }
 export function AppRouter() {
   return (
@@ -247,11 +246,11 @@ export function AppRouter() {
         </Route>{" "}
         <Route path="/dashboard/:guildId/profile-customization">
           {" "}
-          <GuildProtectedRoute component={ProfileCustomizationPage} />{" "}
+          <ProfileCustomizationGuildRedirect />{" "}
         </Route>{" "}
         <Route path="/profile-customization">
           {" "}
-          <ProfileCustomizationRedirect />{" "}
+          <ProtectedRoute component={ProfileCustomizationPage} />{" "}
         </Route>{" "}
         <Route path="/dashboard/:guildId/streak">
           {" "}

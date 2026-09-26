@@ -235,6 +235,8 @@ export function registerCustomizationRoutes(app: Express): void {
   });
 
   // Equip / unequip. backgroundId / colorId / userColorId accept null to clear.
+  // The personal page treats every enabled item as free to equip — no currency
+  // gate; the catalog is admin-curated cosmetics.
   app.post("/api/customization/equip", requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = String((req as AReq).user?.discordId || "");
@@ -242,7 +244,6 @@ export function registerCustomizationRoutes(app: Express): void {
       if (!userId) return res.status(401).json({ error: "unauthorized" });
 
       const items = await currentCatalog();
-      const owned = await getOwnedSet(userId);
 
       let backgroundIdOut: string | null = null;
       let colorIdOut: string | null = null;
@@ -251,8 +252,6 @@ export function registerCustomizationRoutes(app: Express): void {
       if (backgroundId) {
         const bg = items.find((i) => i.id === String(backgroundId) && i.kind === "background" && i.enabled);
         if (!bg) return res.status(404).json({ error: "Background not found" });
-        if (!owned.has(bg.id) && bg.price > 0) return res.status(403).json({ error: "not_owned" });
-        if (bg.price === 0) await addOwned(userId, bg.id);
         backgroundIdOut = bg.id;
       }
 
@@ -263,8 +262,6 @@ export function registerCustomizationRoutes(app: Express): void {
       } else if (colorId) {
         const col = items.find((i) => i.id === String(colorId) && i.kind === "color" && i.enabled);
         if (!col) return res.status(404).json({ error: "Color not found" });
-        if (!owned.has(col.id) && col.price > 0) return res.status(403).json({ error: "not_owned" });
-        if (col.price === 0) await addOwned(userId, col.id);
         colorIdOut = col.id;
       }
 
@@ -361,8 +358,10 @@ export function registerCustomizationRoutes(app: Express): void {
         ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatarHash}.png?size=256`
         : null;
 
-      // real level stats for this guild (same shared store /profile reads)
-      let totalXP = 0, level = 0, currentXP = 0, maxXP = xpForLevel(0), rank: number | null = null;
+      // real level stats for this guild (same shared store /profile reads);
+      // without a guild context (personal page) → lively sample stats so the
+      // preview shows how the skin looks on a fully-populated card
+      let totalXP = 12480, level = 12, currentXP = 640, maxXP = 1200, rank: number | null = 3;
       if (guildId) {
         try {
           const all = (await repos.levelRepo.getByGuildId(String(guildId))) || {};
@@ -378,7 +377,7 @@ export function registerCustomizationRoutes(app: Express): void {
             .filter((x) => x.xp > 0)
             .sort((a, b) => b.xp - a.xp);
           const idx = ranking.findIndex((x) => x.uid === userId);
-          if (idx >= 0) rank = idx + 1;
+          rank = idx >= 0 ? idx + 1 : null;
         } catch { /* stats are best-effort for a preview */ }
       }
 

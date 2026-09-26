@@ -427,8 +427,8 @@ export function buildNavData(opts: BuildNavDataOpts): {
           },
           // Color Roles — brand-new /colors section (dark card style).
           { title: lang === "ar" ? "ألوان الرتب" : "Color Roles",       url: `/dashboard/${guildId}/colors`,      icon: IconColors, requiredPerm: "manage_colors", badge: "New" },
-          // Profile Customization — backgrounds & color skins for the /profile card.
-          { title: lang === "ar" ? "تخصيص البروفايل" : "Profile Customization", url: `/dashboard/${guildId}/profile-customization`, icon: IconColors, requiredPerm: "manage_profile_customization", badge: "New" },
+          // Profile Customization lives in the PERSONAL sidebar (buildPersonalCategories
+          // below) — it is a per-user surface, not a server-management page.
           // Streak & points economy — brand-new /streak section (same dark card style).
           { title: lang === "ar" ? "الستريك" : "Streak",                 url: `/dashboard/${guildId}/streak`,      icon: IconStreak, requiredPerm: "manage_streak", badge: "New" },
           // Invite Tracker — overview, invites list, welcome message, settings
@@ -566,6 +566,7 @@ export function buildPersonalCategories(opts: BuildNavDataOpts): NavCategory[] {
         icon: IconCategoryMain,
         items: [
           { title: lang === "ar" ? "الرئيسية" : "Dashboard",        url: "/dashboard",            icon: IconHome },
+          { title: lang === "ar" ? "تخصيص البروفايل" : "Profile Customization", url: "/profile-customization", icon: IconColors, badge: "New" },
           { title: lang === "ar" ? "عضوية السيرفر" : "Membership",  url: "/dashboard/membership", icon: IconMembership },
         ],
       }]),

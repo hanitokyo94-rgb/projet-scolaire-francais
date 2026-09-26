@@ -1,14 +1,13 @@
-// Profile Customization — the user-facing store for /profile card skins.
-// Backgrounds & color/gradient items are bought with Vito and equipped on the
-// real /profile card (live preview renders the exact slash-command renderer).
+// Profile Customization — the personal page for /profile card skins
+// (per-user, NOT server management). Pick a background & a color skin and
+// equip them — the live preview renders the exact slash-command renderer.
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { useParams } from "wouter";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { api, getApiErrorMessage } from "@/lib/api";
 import { PageShell, PageHeader } from "@/components/dashboard";
-import { Gem, Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette } from "lucide-react";
+import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 
 // Brand gradient (matches the profile card's built-in skin)
@@ -21,7 +20,6 @@ interface PCItem {
 }
 interface UserColor { id: string; name: string; type: "single" | "two" | "three"; colors: string[]; createdAt: string; }
 interface Me {
-  wallet: { balance: number };
   owned: string[];
   equipped: { backgroundId?: string | null; colorId?: string | null; userColor?: { name: string; type: string; colors: string[] } | null };
   userColors: UserColor[];
@@ -45,7 +43,6 @@ export default function ProfileCustomization() {
   const { isAr } = useTranslation();
   const { colors: theme } = useAppTheme();
   const { toast } = useToast();
-  const { guildId } = useParams<{ guildId: string }>();
 
   const [tab, setTab] = useState<"backgrounds" | "colors">("backgrounds");
   const [items, setItems] = useState<PCItem[]>([]);
@@ -111,7 +108,6 @@ export default function ProfileCustomization() {
       setPreviewLoading(true);
       try {
         const res = await api.post("/customization/preview", {
-          guildId,
           backgroundId: previewBg && previewBg !== "none" ? previewBg : null,
           colorId: previewColor && previewColor !== "none" ? previewColor : null,
           userColorId: previewUserColor && previewUserColor !== "none" && previewUserColor !== "pending" ? previewUserColor : null,
@@ -120,12 +116,11 @@ export default function ProfileCustomization() {
       } catch { setPreviewUrl(null); } finally { setPreviewLoading(false); }
     }, 350);
     return () => { if (previewTimer.current) clearTimeout(previewTimer.current); };
-  }, [previewBg, previewColor, previewUserColor, guildId]);
+  }, [previewBg, previewColor, previewUserColor]);
 
   const backgrounds = useMemo(() => items.filter((i) => i.kind === "background"), [items]);
   const colorItems  = useMemo(() => items.filter((i) => i.kind === "color"), [items]);
 
-  const isOwned = (item: PCItem) => !!me && (item.price === 0 || me.owned.includes(item.id));
   const isBgEquipped = (item: PCItem) => me?.equipped?.backgroundId === item.id;
   const isColorEquipped = (item: PCItem) => !me?.equipped?.userColor && me?.equipped?.colorId === item.id;
   const isUserColorEquipped = (uc: UserColor) =>
@@ -135,24 +130,6 @@ export default function ProfileCustomization() {
   const refreshMe = async () => {
     const res = await api.get("/customization/me");
     setMe(res.data);
-  };
-
-  const handleBuy = async (item: PCItem) => {
-    setBusyId(item.id);
-    try {
-      await api.post("/customization/buy", { itemId: item.id });
-      await api.post("/customization/equip", item.kind === "background" ? { backgroundId: item.id } : { colorId: item.id, userColorId: null });
-      await refreshMe();
-      if (item.kind === "background") setPreviewBg(item.id); else { setPreviewUserColor(null); setPreviewColor(item.id); }
-      toast({ title: isAr ? "تم الشراء والتجهيز ✓" : "Purchased & equipped ✓" });
-    } catch (e: any) {
-      const code = e?.response?.data?.error;
-      toast({
-        variant: "destructive",
-        title: code === "insufficient_vito" ? (isAr ? "رصيد Vito غير كافٍ" : "Not enough Vito") : (isAr ? "فشل الشراء" : "Purchase failed"),
-        description: getApiErrorMessage(e),
-      });
-    } finally { setBusyId(null); }
   };
 
   const handleEquip = async (item: PCItem) => {
@@ -247,7 +224,6 @@ export default function ProfileCustomization() {
   };
 
   const ActionButton = ({ item }: { item: PCItem }) => {
-    const owned = isOwned(item);
     const equipped = item.kind === "background" ? isBgEquipped(item) : isColorEquipped(item);
     const busy = busyId === item.id;
     if (equipped) {
@@ -258,22 +234,12 @@ export default function ProfileCustomization() {
         </div>
       );
     }
-    if (owned) {
-      return (
-        <button type="button" disabled={busy} onClick={(e) => { e.stopPropagation(); handleEquip(item); }}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-bold transition-all hover:bg-white/10 disabled:opacity-50"
-          style={{ color: theme.text, background: "rgba(255,255,255,0.05)", border: `1px solid ${borderColor}` }}>
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          {isAr ? "تجهيز" : "Equip"}
-        </button>
-      );
-    }
     return (
-      <button type="button" disabled={busy} onClick={(e) => { e.stopPropagation(); handleBuy(item); }}
-        className="flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-bold transition-all hover:opacity-90 disabled:opacity-50"
-        style={{ color: "#fff", background: "rgba(138,63,252,0.16)", border: "1px solid rgba(138,63,252,0.5)" }}>
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gem className="h-4 w-4" />}
-        {item.price === 0 ? (isAr ? "مجاني — تجهيز" : "Free — Equip") : (isAr ? `شراء بـ ${item.price} Vito` : `Buy for ${item.price} Vito`)}
+      <button type="button" disabled={busy} onClick={(e) => { e.stopPropagation(); handleEquip(item); }}
+        className="flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-bold transition-all hover:bg-white/10 disabled:opacity-50"
+        style={{ color: theme.text, background: "rgba(255,255,255,0.05)", border: `1px solid ${borderColor}` }}>
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+        {isAr ? "تجهيز" : "Equip"}
       </button>
     );
   };
@@ -294,20 +260,8 @@ export default function ProfileCustomization() {
     <PageShell>
       <PageHeader
         title={isAr ? "تخصيص البروفايل" : "Profile Customization"}
-        description={isAr ? "خلفيات وألوان بطاقة البروفايل — تُشترى بعملة Vito وتظهر فوراً في أمر /profile" : "Backgrounds & colors for your /profile card — buy with Vito, shown instantly in the slash command"}
+        description={isAr ? "خلفيات وألوان بطاقة البروفايل — جهّز ما يعجبك ويظهر فوراً في أمر /profile بكل السيرفرات" : "Backgrounds & colors for your /profile card — equip what you like, shown instantly in the slash command across every server"}
       />
-
-      {/* Vito balance */}
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 rounded-full px-4 py-2"
-          style={{ background: "rgba(255,215,0,0.08)", border: "1px solid rgba(255,215,0,0.3)" }}>
-          <Gem className="h-4 w-4" style={{ color: "#ffd700" }} />
-          <span className="text-sm font-black" style={{ color: "#ffd700" }}>
-            {(me?.wallet.balance ?? 0).toLocaleString("en-US")}
-          </span>
-          <span className="text-xs font-bold" style={{ color: theme.sub }}>Vito</span>
-        </div>
-      </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         {/* ── store column ── */}
@@ -335,13 +289,9 @@ export default function ProfileCustomization() {
                     <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.25)" }} />
                   </div>
                   <div className="p-4">
-                    <div className="mb-2 flex items-center justify-between gap-2">
+                    <div className="mb-3 flex items-center justify-between gap-2">
                       <span className="truncate text-sm font-black" style={{ color: theme.text }}>{item.name}</span>
                       <RarityChip rarity={item.rarity} />
-                    </div>
-                    <div className="mb-3 flex items-center gap-1.5 text-xs font-bold" style={{ color: item.price === 0 ? "#2ee66b" : "#ffd700" }}>
-                      <Gem className="h-3.5 w-3.5" />
-                      {item.price === 0 ? (isAr ? "مجاني" : "Free") : `${item.price.toLocaleString("en-US")} Vito`}
                     </div>
                     <ActionButton item={item} />
                   </div>
@@ -409,13 +359,9 @@ export default function ProfileCustomization() {
                     style={previewColor === item.id ? gradBorderActive : { background: cardBg, border: `1px solid ${borderColor}` }}>
                     <div className="h-20 w-full" style={{ background: cssGradient(item.colors) }} />
                     <div className="p-4">
-                      <div className="mb-2 flex items-center justify-between gap-2">
+                      <div className="mb-3 flex items-center justify-between gap-2">
                         <span className="truncate text-sm font-black" style={{ color: theme.text }}>{item.name}</span>
                         <RarityChip rarity={item.rarity} />
-                      </div>
-                      <div className="mb-3 flex items-center gap-1.5 text-xs font-bold" style={{ color: item.price === 0 ? "#2ee66b" : "#ffd700" }}>
-                        <Gem className="h-3.5 w-3.5" />
-                        {item.price === 0 ? (isAr ? "مجاني" : "Free") : `${item.price.toLocaleString("en-US")} Vito`}
                       </div>
                       <ActionButton item={item} />
                     </div>
