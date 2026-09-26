@@ -50,29 +50,20 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// ── cornerAccent — small gradient arc hugging a card's bottom-right corner ───
-function cornerAccent(ctx, x, y, w, h, radius = 46, lineWidth = 8) {
+// ── cardBase — one continuous brand-gradient border around the whole card ────
+// (replaces the old clipped corner arcs: same purple→pink→orange gradient as
+// the avatar frame & TOTAL XP slash, same bottom-left → top-right direction)
+function cardBase(ctx, x, y, w, h, r = CARD_R) {
   ctx.save();
-  roundRectPath(ctx, x, y, w, h, CARD_R);
+  // clip to the card so the border sits fully inside its bounds
+  roundRectPath(ctx, x, y, w, h, r);
   ctx.clip();
-  const grad = brandGradient(ctx, x + w - radius, y + h, x + w, y + h - radius);
-  ctx.strokeStyle = grad;
-  ctx.lineWidth   = lineWidth;
-  ctx.lineCap     = 'round';
-  ctx.beginPath();
-  // quarter arc curving INSIDE the card (left → up around the corner point)
-  ctx.arc(x + w, y + h, radius, Math.PI, Math.PI * 1.5, false);
+  // stroke the inset path → a 3px unbroken gradient outline on all 4 sides
+  roundRectPath(ctx, x + 1.5, y + 1.5, w - 3, h - 3, Math.max(1, r - 1.5));
+  ctx.strokeStyle = brandGradient(ctx, x, y + h, x + w, y);
+  ctx.lineWidth   = 3;
   ctx.stroke();
   ctx.restore();
-}
-
-// ── cardBase — thin dark border + corner accent shared by every card ─────────
-function cardBase(ctx, x, y, w, h, r = CARD_R) {
-  roundRectPath(ctx, x, y, w, h, r);
-  ctx.strokeStyle = C.border;
-  ctx.lineWidth   = 2;
-  ctx.stroke();
-  cornerAccent(ctx, x, y, w, h);
 }
 
 // ── drawTopRightRibbons — two 45° stripes hugging the top-right corner ───────
