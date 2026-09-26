@@ -11,9 +11,12 @@ export const PC_NS_EQUIPPED    = "pc_equipped";
 export const PC_NS_OWNED       = "pc_owned";
 export const PC_NS_USER_COLORS = "pc_user_colors";
 export const PC_NS_VOTES       = "pc_votes";
+/** Vote-points wallet — replaces old "Vito" currency. 1 vote = 1 point. */
+export const NS_VOTE_POINTS    = "vote_points";
+/** @deprecated kept for migration; use NS_VOTE_POINTS instead */
 export const NS_VITO_WALLET    = "vito_wallet";
 
-export const STARTING_VITO   = 1000;
+export const STARTING_VITO   = 0;
 export const MAX_USER_COLORS = 12;
 
 export const PC_DEFAULT_STOPS = ["#8a3ffc", "#ff4fa3", "#ff7a30"];

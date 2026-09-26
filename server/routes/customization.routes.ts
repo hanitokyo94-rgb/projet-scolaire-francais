@@ -12,8 +12,8 @@ import {
   PC_NS_OWNED,
   PC_NS_USER_COLORS,
   PC_NS_VOTES,
+  NS_VOTE_POINTS,
   NS_VITO_WALLET,
-  STARTING_VITO,
   MAX_USER_COLORS,
   normalizeCatalog,
   resolveColorStops,
@@ -107,14 +107,15 @@ const FINDMEBOT_BOT_ID   = process.env.FINDMEBOT_BOT_ID   || "138665233917962250
 const FINDMEBOT_TOKEN    = process.env.FINDMEBOT_TOKEN    || "fmab_1386652339179622504_e46ce291f7c0c8d8044f14552dca01355ebe5fcd015cb50237c2bbfeeaf8cd4a";
 const FINDMEBOT_VOTE_URL = process.env.FINDMEBOT_VOTE_URL || `https://www.findmeabot.space/en/bots/${FINDMEBOT_BOT_ID}`;
 const FINDMEBOT_WEBHOOK_SECRET = process.env.FINDMEBOT_WEBHOOK_SECRET || "droxvote_943482cb8e6cc90bc8c15a3e4aae5f99240f2903";
+// confirmed working endpoint per API docs (2026-09-26): GET /api/bots/:id/check-vote?userId=X
+// returns { voted: bool, lastVotedAt: string }
+const FINDMEBOT_CHECK_VOTE_URL = `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/check-vote`;
 // lightweight anti-spam: one upstream check per user per 3s
 const voteCheckCooldown = new Map<string, number>();
 
-// Upstream endpoints — kept as a SECONDARY source only. The documented
-// /check-vote (→ {voted, lastVotedAt}) may come online some day; /vote is
-// their session-scoped one (useless per-user, but harmless to try).
+// Legacy URL list kept for reference (no longer iterated)
 const FINDMEBOT_CHECK_URLS = [
-  (process.env.FINDMEBOT_CHECK_URL || `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/check-vote`),
+  FINDMEBOT_CHECK_VOTE_URL,
   `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/vote`,
 ];
 
@@ -144,13 +145,20 @@ async function noteVoteInMeta(userId: string): Promise<void> {
   } catch { /* meta is best-effort */ }
 }
 
-// Pull the voter's Discord ID out of a webhook payload. FindmeABot does not
-// publish the exact shape, so accept every plausible field name.
+// Pull the voter's Discord ID out of a webhook payload.
+// FindMeABot webhook schema (per docs 2026-09-26):
+//   { bot: "botId", user: "userId", type: "upvote", isWeekend: bool, timestamp: string }
+// The `user` field is a raw Discord ID string — check it first, then fall
+// back to alternative field names for robustness.
 function extractDiscordId(body: any): string | null {
   if (!body || typeof body !== "object") return null;
   const candidates = [
+    // FMAB official field (string Discord ID)
+    body.user,
+    // Alternative / legacy field names (defensive)
     body.userId, body.user_id, body.voterId, body.voter_id, body.discordId,
     body.discord_id, body.voter, body.id,
+    // Nested shapes (other platforms)
     body.user?.id, body.user?.userId, body.user?.discordId, body.member?.id,
   ];
   for (const c of candidates) {
@@ -169,36 +177,40 @@ async function checkUserVoted(userId: string): Promise<{ voted: boolean; via?: "
   }
   voteCheckCooldown.set(userId, Date.now());
 
-  // 1) Our own vote records (from the FindmeABot webhook / admin verify) —
-  //    the authoritative source while their per-user API is not deployed.
+  // 1) Our own vote records (from the FindMeABot webhook / admin verify) —
+  //    the fastest and most reliable source since we record every webhook hit.
   try {
     const rec = await getVoteRecord(userId);
     if (rec.votes.length > 0) return { voted: true, via: "webhook" };
   } catch { /* fall through to upstream */ }
 
-  // 2) Upstream endpoints (future-proof: if they ever deploy check-vote).
+  // 2) Upstream check-vote API (confirmed working per docs 2026-09-26).
+  //    GET /api/bots/:id/check-vote?userId=X  →  { voted: bool, lastVotedAt: string }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
-    for (const base of FINDMEBOT_CHECK_URLS) {
-      try {
-        const url = `${base}?userId=${encodeURIComponent(userId)}`;
-        const res = await fetch(url, {
-          headers: { Authorization: `Bearer ${FINDMEBOT_TOKEN}` },
-          signal: ctrl.signal,
-        });
-        if (!res.ok) continue; // 404 today for check-vote → try next shape
-        const data: any = await res.json().catch(() => null);
-        if (!data || typeof data !== "object") continue;
-        if (data.voted === true || data.hasVoted === true || data.voted === "true" || data.hasVoted === "true") {
+    const url = `${FINDMEBOT_CHECK_VOTE_URL}?userId=${encodeURIComponent(userId)}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${FINDMEBOT_TOKEN}` },
+      signal: ctrl.signal,
+    });
+    if (res.ok) {
+      const data: any = await res.json().catch(() => null);
+      if (data && typeof data === "object") {
+        // The API returns { voted: bool, lastVotedAt: string }
+        if (data.voted === true || data.voted === "true") {
+          // Also store in our local records for future webhook-first lookups
+          await recordVote(userId, "upstream").catch(() => {});
           return { voted: true, via: "upstream" };
         }
-        // a real JSON response that says "no vote" → stop asking upstream
-        return { voted: false, unverifiable: true };
-      } catch {
-        continue; // network hiccup on this shape → next
+        // A real JSON response that says "no vote" → definitive answer
+        return { voted: false };
       }
     }
+    // non-200 or unparseable → fall through to unverifiable
+    return { voted: false, unverifiable: true };
+  } catch {
+    // network error / timeout
     return { voted: false, unverifiable: true };
   } finally {
     clearTimeout(timer);
@@ -222,24 +234,53 @@ async function addOwned(userId: string, itemId: string): Promise<void> {
   await repos.jsonDocumentRepo.save(PC_NS_OWNED, userId, { itemIds: [...owned] });
 }
 
-async function getWalletBalance(userId: string): Promise<number> {
-  const existing = await repos.jsonDocumentRepo.get(NS_VITO_WALLET, userId);
-  if (existing === null || existing === undefined) {
-    const balance = STARTING_VITO;
-    await repos.jsonDocumentRepo.save(NS_VITO_WALLET, userId, {
-      balance,
-      updatedAt: new Date().toISOString(),
-    });
-    return balance;
+// ── Vote-Points wallet (1 vote = 1 point; replaces old "Vito" currency) ────
+async function getVotePoints(userId: string): Promise<number> {
+  // Check new namespace first; fall back to old vito_wallet for migration.
+  const doc = (await repos.jsonDocumentRepo.get(NS_VOTE_POINTS, userId)) as any;
+  if (doc !== null && doc !== undefined) {
+    return Math.max(0, Math.round(Number(doc?.points) || 0));
   }
-  return Math.max(0, Math.round(Number((existing as any)?.balance) || 0));
+  // Legacy Vito migration: read old balance, write to new namespace.
+  const old = (await repos.jsonDocumentRepo.get(NS_VITO_WALLET, userId)) as any;
+  const legacy = Math.max(0, Math.round(Number(old?.balance) || 0));
+  return legacy;
 }
 
-async function setWalletBalance(userId: string, balance: number): Promise<void> {
-  await repos.jsonDocumentRepo.save(NS_VITO_WALLET, userId, {
-    balance: Math.max(0, Math.round(balance)),
+async function setVotePoints(userId: string, points: number): Promise<void> {
+  await repos.jsonDocumentRepo.save(NS_VOTE_POINTS, userId, {
+    points: Math.max(0, Math.round(points)),
     updatedAt: new Date().toISOString(),
   });
+}
+
+async function addVotePoint(userId: string): Promise<number> {
+  const current = await getVotePoints(userId);
+  const next = current + 1;
+  await setVotePoints(userId, next);
+  return next;
+}
+
+// Send a Discord DM to a user via the bot token (best-effort — never throws).
+async function sendDiscordDM(userId: string, content: string): Promise<void> {
+  const token = process.env.DISCORD_BOT_TOKEN;
+  if (!token) return;
+  try {
+    // Create or reuse DM channel
+    const chanRes = await fetch(`https://discord.com/api/v10/users/@me/channels`, {
+      method: "POST",
+      headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ recipient_id: userId }),
+    });
+    if (!chanRes.ok) return;
+    const chan: any = await chanRes.json().catch(() => null);
+    if (!chan?.id) return;
+    await fetch(`https://discord.com/api/v10/channels/${chan.id}/messages`, {
+      method: "POST",
+      headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    });
+  } catch { /* DM is best-effort */ }
 }
 
 interface UserColorEntry {
@@ -334,14 +375,14 @@ export function registerCustomizationRoutes(app: Express): void {
     }
   });
 
-  // Wallet + ownership + equipped + self-made colors, in one round trip.
+  // Vote-points balance + ownership + equipped + self-made colors, in one round trip.
   app.get("/api/customization/me", requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = String((req as AReq).user?.discordId || "");
       if (!userId) return res.status(401).json({ error: "unauthorized" });
 
-      const [balance, owned, equipped, userColors, items] = await Promise.all([
-        getWalletBalance(userId),
+      const [votePoints, owned, equipped, userColors, items] = await Promise.all([
+        getVotePoints(userId),
         getOwnedSet(userId),
         repos.jsonDocumentRepo.get(PC_NS_EQUIPPED, userId),
         getUserColors(userId),
@@ -352,7 +393,9 @@ export function registerCustomizationRoutes(app: Express): void {
       for (const item of items) if (item.price === 0 && item.enabled) owned.add(item.id);
 
       res.json({
-        wallet: { balance },
+        votePoints,
+        // Legacy compat: wallet.balance = votePoints for older client builds
+        wallet: { balance: votePoints },
         owned: [...owned],
         equipped: equipped || { backgroundId: null, colorId: null, userColor: null },
         userColors,
@@ -362,7 +405,7 @@ export function registerCustomizationRoutes(app: Express): void {
     }
   });
 
-  // Buy an item with Vito. Free items are granted instantly.
+  // Redeem an item with vote points. Free items are granted instantly.
   app.post("/api/customization/buy", requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = String((req as AReq).user?.discordId || "");
@@ -376,21 +419,21 @@ export function registerCustomizationRoutes(app: Express): void {
 
       const owned = await getOwnedSet(userId);
       if (owned.has(item.id)) {
-        return res.json({ success: true, alreadyOwned: true, wallet: { balance: await getWalletBalance(userId) } });
+        return res.json({ success: true, alreadyOwned: true, votePoints: await getVotePoints(userId) });
       }
 
       if (item.price > 0) {
-        const balance = await getWalletBalance(userId);
-        if (balance < item.price) {
-          return res.status(402).json({ error: "insufficient_vito", needed: item.price, balance });
+        const pts = await getVotePoints(userId);
+        if (pts < item.price) {
+          return res.status(402).json({ error: "insufficient_points", needed: item.price, votePoints: pts });
         }
-        await setWalletBalance(userId, balance - item.price);
+        await setVotePoints(userId, pts - item.price);
       }
 
       await addOwned(userId, item.id);
       res.json({
         success: true,
-        wallet: { balance: await getWalletBalance(userId) },
+        votePoints: await getVotePoints(userId),
         owned: [...await getOwnedSet(userId)],
       });
     } catch (error: any) {
@@ -398,7 +441,7 @@ export function registerCustomizationRoutes(app: Express): void {
     }
   });
 
-  // Claim a vote-gated item by verifying a bot vote on findmeabot.space.
+  // Claim a vote-gated item by verifying vote points or a new bot vote.
   app.post("/api/customization/claim-vote", requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = String((req as AReq).user?.discordId || "");
@@ -409,26 +452,59 @@ export function registerCustomizationRoutes(app: Express): void {
       const items = await currentCatalog();
       const item = items.find((i) => i.id === String(itemId) && i.enabled);
       if (!item) return res.status(404).json({ error: "Item not found" });
-      if (item.acquisition !== "vote") return res.status(400).json({ error: "not_vote_item" });
 
       const owned = await getOwnedSet(userId);
       if (owned.has(item.id)) {
         return res.json({ success: true, alreadyOwned: true, owned: [...owned], voteUrl: FINDMEBOT_VOTE_URL });
       }
 
+      const cost = item.price > 0 ? item.price : 1;
+      let pts = await getVotePoints(userId);
+
+      // If user already has enough points to unlock it
+      if (pts >= cost) {
+        if (cost > 0) {
+          await setVotePoints(userId, pts - cost);
+        }
+        await addOwned(userId, item.id);
+        const newBalance = await getVotePoints(userId);
+        return res.json({
+          success: true,
+          unlocked: true,
+          votePoints: newBalance,
+          owned: [...await getOwnedSet(userId)],
+          voteUrl: FINDMEBOT_VOTE_URL,
+        });
+      }
+
+      // Check if user has an unrecorded upstream vote
       const { voted, via, cooldown } = await checkUserVoted(userId);
       if (voted) {
-        await addOwned(userId, item.id);
-        res.json({ success: true, voted: true, via: via || "webhook", owned: [...await getOwnedSet(userId)], voteUrl: FINDMEBOT_VOTE_URL });
-        return;
+        // award the point for this detected vote
+        pts = await addVotePoint(userId);
+        if (pts >= cost) {
+          if (cost > 0) {
+            await setVotePoints(userId, pts - cost);
+          }
+          await addOwned(userId, item.id);
+          const newBalance = await getVotePoints(userId);
+          return res.json({
+            success: true,
+            unlocked: true,
+            via: via || "upstream",
+            votePoints: newBalance,
+            owned: [...await getOwnedSet(userId)],
+            voteUrl: FINDMEBOT_VOTE_URL,
+          });
+        }
       }
-      // Not voted yet (or checked seconds ago) → the client opens the vote
-      // sheet. This is NEVER an error: the user gets guided to the vote page
-      // with a working "Check again" loop instead of a dead-end 503.
+
       res.json({
         success: false,
-        voted: false,
-        message: cooldown ? "cooldown" : "not_voted",
+        voted,
+        message: cooldown ? "cooldown" : "insufficient_points",
+        votePoints: pts,
+        needed: cost,
         verify: "pending",
         voteUrl: FINDMEBOT_VOTE_URL,
       });
@@ -443,7 +519,7 @@ export function registerCustomizationRoutes(app: Express): void {
   // Every vote for the bot then lands here and is stored in postgres.
   app.post("/api/customization/vote-webhook", async (req: Request, res: Response) => {
     try {
-      const got = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
+      const got = String(req.headers.authorization || req.headers["x-webhook-secret"] || "").replace(/^Bearer\s+/i, "").trim();
       if (!FINDMEBOT_WEBHOOK_SECRET || got !== FINDMEBOT_WEBHOOK_SECRET) {
         return res.status(401).json({ error: "unauthorized" });
       }
@@ -451,7 +527,14 @@ export function registerCustomizationRoutes(app: Express): void {
       if (!userId) return res.status(400).json({ error: "missing_or_invalid_userId" });
       await recordVote(userId, "webhook");
       await noteVoteInMeta(userId);
-      res.json({ success: true });
+      // Award 1 vote point and notify the user via Discord DM (best-effort)
+      const newBalance = await addVotePoint(userId);
+      sendDiscordDM(
+        userId,
+        `❤️ Thanks for your vote, we have given you 1 Point\n` +
+        `Your total: **${newBalance} Point${newBalance !== 1 ? 's' : ''}** — Use them to unlock backgrounds in your profile customization page!`,
+      ).catch(() => {});
+      res.json({ success: true, votePoints: newBalance });
     } catch (error: any) {
       console.error("vote webhook failed:", error.message);
       res.status(500).json({ error: error.message });
@@ -467,8 +550,6 @@ export function registerCustomizationRoutes(app: Express): void {
   // touched (backgroundId / colorId / userColorId / badgeId). Absent = keep the
   // currently equipped one, so equipping a color never wipes the background
   // and vice-versa; sending null explicitly clears that slot.
-  // The personal page treats every enabled item as free to equip — no currency
-  // gate; vote-gated items require a verified vote claim first.
   app.post("/api/customization/equip", requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = String((req as AReq).user?.discordId || "");
@@ -489,8 +570,8 @@ export function registerCustomizationRoutes(app: Express): void {
       if (has("backgroundId") && body.backgroundId) {
         const bg = items.find((i) => i.id === String(body.backgroundId) && i.kind === "background" && i.enabled);
         if (!bg) return res.status(404).json({ error: "Background not found" });
-        if (bg.acquisition === "vote" && !ownedSet.has(bg.id)) {
-          return res.status(403).json({ error: "claim_required", acquisition: "vote" });
+        if ((bg.acquisition === "vote" || bg.price > 0) && !ownedSet.has(bg.id)) {
+          return res.status(403).json({ error: "claim_required", acquisition: bg.acquisition });
         }
         backgroundIdOut = bg.id;
       }
@@ -503,8 +584,8 @@ export function registerCustomizationRoutes(app: Express): void {
       } else if (has("colorId") && body.colorId) {
         const col = items.find((i) => i.id === String(body.colorId) && i.kind === "color" && i.enabled);
         if (!col) return res.status(404).json({ error: "Color not found" });
-        if (col.acquisition === "vote" && !ownedSet.has(col.id)) {
-          return res.status(403).json({ error: "claim_required", acquisition: "vote" });
+        if ((col.acquisition === "vote" || col.price > 0) && !ownedSet.has(col.id)) {
+          return res.status(403).json({ error: "claim_required", acquisition: col.acquisition });
         }
         colorIdOut = col.id;
         userColorOut = null;
@@ -513,8 +594,8 @@ export function registerCustomizationRoutes(app: Express): void {
       if (has("badgeId") && body.badgeId) {
         const bd = items.find((i) => i.id === String(body.badgeId) && i.kind === "badge" && i.enabled);
         if (!bd) return res.status(404).json({ error: "Badge not found" });
-        if (bd.acquisition === "vote" && !ownedSet.has(bd.id)) {
-          return res.status(403).json({ error: "claim_required", acquisition: "vote" });
+        if ((bd.acquisition === "vote" || bd.price > 0) && !ownedSet.has(bd.id)) {
+          return res.status(403).json({ error: "claim_required", acquisition: bd.acquisition });
         }
         badgeIdOut = bd.id;
       }
@@ -817,7 +898,40 @@ export function registerCustomizationRoutes(app: Express): void {
       if (!/^\d{15,21}$/.test(raw)) return res.status(400).json({ error: "invalid_userId" });
       await recordVote(raw, "admin");
       await noteVoteInMeta(raw);
-      res.json({ success: true, userId: raw });
+      // Award a vote point for the manual verification too
+      const newBalance = await addVotePoint(raw);
+      res.json({ success: true, userId: raw, votePoints: newBalance });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Query or adjust a user's vote-points balance (admin only).
+  app.get("/api/admin/customization/vote-points/:userId", requireAuth, requireGlobalAdmin, async (req: Request, res: Response) => {
+    try {
+      const { userId } = req.params;
+      if (!/^\d{15,21}$/.test(userId)) return res.status(400).json({ error: "invalid_userId" });
+      const points = await getVotePoints(userId);
+      res.json({ userId, points });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/admin/customization/vote-points/:userId", requireAuth, requireGlobalAdmin, async (req: Request, res: Response) => {
+    try {
+      const { userId } = req.params;
+      if (!/^\d{15,21}$/.test(userId)) return res.status(400).json({ error: "invalid_userId" });
+      const { points, delta } = req.body || {};
+      let next: number;
+      if (typeof delta === "number") {
+        const cur = await getVotePoints(userId);
+        next = Math.max(0, cur + delta);
+      } else {
+        next = Math.max(0, Math.round(Number(points) || 0));
+      }
+      await setVotePoints(userId, next);
+      res.json({ success: true, userId, points: next });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }

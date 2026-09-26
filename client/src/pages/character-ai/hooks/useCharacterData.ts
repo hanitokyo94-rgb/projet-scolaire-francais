@@ -20,8 +20,8 @@ export function useCharacterData(guildId: string | undefined, readOnly: boolean,
   const [name, setName] = useState("Assistant");
   const [personality, setPersonality] = useState("friendly");
   const [customPrompt, setCustomPrompt] = useState("");
-  const [chatModel, setChatModel] = useState("ktai-inc-provider1/gpt-5.3-codex");
-  const [imageModel, setImageModel] = useState("ktai-inc-provider1/Flux-2-pro");
+  const [chatModel, setChatModel] = useState("auto");
+  const [imageModel, setImageModel] = useState("auto");
   const [features, setFeatures] = useState({ generateImages: false, createFiles: false, voiceMessages: false });
   const [selectedChannels, setSelectedChannels] = useState<string[]>([]);
 
@@ -76,12 +76,17 @@ export function useCharacterData(guildId: string | undefined, readOnly: boolean,
         imageModels: Array.isArray(mRes.data?.imageModels) ? mRes.data.imageModels : [],
       });
       const c = cRes.data.character;
+      const rawChat = c?.chatModel || "auto";
+      const normalizedChat = (rawChat.includes("ktai-inc-provider1") || rawChat === "default") ? "auto" : rawChat;
+      const rawImage = c?.imageModel || "auto";
+      const normalizedImage = (rawImage.includes("ktai-inc-provider1") || rawImage === "default") ? "auto" : rawImage;
+
       const loaded = {
         name: c?.name || "Assistant",
         personality: c?.personality || "friendly",
         customPrompt: c?.customPrompt || "",
-        chatModel: c?.chatModel || "ktai-inc-provider1/gpt-5.3-codex",
-        imageModel: c?.imageModel || "ktai-inc-provider1/Flux-2-pro",
+        chatModel: normalizedChat,
+        imageModel: normalizedImage,
         features: c?.features || { generateImages: false, createFiles: false, voiceMessages: false },
         channels: c?.channels || [],
       };

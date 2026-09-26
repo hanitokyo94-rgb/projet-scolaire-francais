@@ -1,9 +1,9 @@
 // Profile Customization — shared defaults & types (server ↔ bot ↔ client).
 // The customization catalog (profile-card backgrounds & color/gradient skins)
 // lives in cloud_json_documents (ns "pc_catalog", key "items") and is managed
-// from the admin panel; users buy items with Vito and equip them on
-// /dashboard/:guildId/profile-customization — the /profile slash command then
-// renders the card with the equipped background / color stops.
+// from the admin panel; users earn Vote Points by voting for the bot and spend
+// them to unlock items on /dashboard/:guildId/profile-customization — the
+// /profile slash command then renders the card with the equipped skin.
 
 export type PCRarity = "common" | "rare" | "epic" | "legendary" | "mythic";
 export type PCColorType = "single" | "two" | "three";
@@ -13,12 +13,12 @@ export interface PCItem {
   kind: "background" | "color" | "badge";
   name: string;
   rarity: PCRarity;
-  /** Price in Vito — 0 means completely free. */
+  /** Price in Vote Points — 0 means completely free. */
   price: number;
   /**
    * How the item is obtained:
    *  - "free":  everyone can equip it
-   *  - "price": purchasable with Vito (admin-side bookkeeping)
+   *  - "price": purchasable with Vote Points (1 vote = 1 point)
    *  - "vote":  claimed by voting for the bot on findmeabot.space
    */
   acquisition?: "free" | "price" | "vote";
@@ -48,10 +48,13 @@ export const PC_NS_EQUIPPED     = "pc_equipped";     // key <userId> → PCEquip
 export const PC_NS_OWNED        = "pc_owned";        // key <userId> → { itemIds: string[] }
 export const PC_NS_USER_COLORS  = "pc_user_colors";  // key <userId> → { colors: [...] }
 export const PC_NS_VOTES        = "pc_votes";        // key <userId> → { votes: [{at,source}] }; key "webhook" → meta
+/** Vote-points wallet — 1 vote = 1 point. key <userId> → { points: number } */
+export const NS_VOTE_POINTS     = "vote_points";
+/** @deprecated Use NS_VOTE_POINTS. Kept for migration reads. */
 export const NS_VITO_WALLET     = "vito_wallet";     // key <userId> → { balance: number }
 
-/** Welcome grant the first time a user's wallet is touched. */
-export const STARTING_VITO = 1000;
+/** @deprecated Starting balance is now 0 (points are earned by voting). */
+export const STARTING_VITO = 0;
 
 /** Maximum self-made colors per user. */
 export const MAX_USER_COLORS = 12;

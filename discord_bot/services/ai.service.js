@@ -345,6 +345,16 @@ async function executeWithFallback({
     }
   }
 
+  // If a tier was explicitly passed as preferredModelId (e.g. from Character AI)
+  const KNOWN_TIERS = ['lite', 'standard', 'pro', 'ultra', 'max'];
+  if (preferredModelId && KNOWN_TIERS.includes(String(preferredModelId).toLowerCase())) {
+    const normalized = String(preferredModelId).toLowerCase() === 'max' ? 'ultra' : String(preferredModelId).toLowerCase();
+    useCostTier = normalized;
+    preferredModelId = null;
+  } else if (preferredModelId === 'auto') {
+    preferredModelId = null;
+  }
+
   // ── Smart Multi-Model Tier & Dynamic Emergency Fallback ──────────────────
   // If the server selected/preferred a tier (e.g. "pro"):
   // 1. Gather all models configured for that tier.
@@ -789,12 +799,14 @@ async function handleCharacterAI(message, charConfig) {
         const imgPrompt = promptMatch ? promptMatch[1].replace(/,\s*size\s*=.*/i, '').trim() : rawParams;
         const imgSize = sizeMatch ? sizeMatch[1].trim() : '1024x1024';
         const chatPart = cleanReply.replace(/\[generate_image:\s*[^\]]+\]/g, '').trim();
-        const imgModel = charConfig.imageModel || config.imageModel;
+        const imgModel = (!charConfig.imageModel || charConfig.imageModel === 'auto' || charConfig.imageModel === 'default' || String(charConfig.imageModel).includes('ktai-inc-provider1'))
+          ? config.imageModel
+          : charConfig.imageModel;
         const { AttachmentBuilder } = require('discord.js');
         const statusMsg = await message.reply(chatPart ? `${chatPart}\n-# 🖼️ Generating...` : '🖼️ **Generating...**');
         try {
           const genRes = await axios.post(config.imageGenApi, {
-            model: config.imageModel, prompt: imgPrompt, n: 1, size: imgSize,
+            model: imgModel || config.imageModel, prompt: imgPrompt, n: 1, size: imgSize,
           }, {
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${config.openRouterKey}` },
             timeout: 120000,

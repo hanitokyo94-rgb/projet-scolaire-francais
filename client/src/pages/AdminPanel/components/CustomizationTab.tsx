@@ -215,8 +215,9 @@ export function CustomizationTab() {
     setVerifying(true);
     setVerifyMsg(null);
     try {
-      await api.post("/admin/customization/vote-webhook/verify", { userId: id });
-      setVerifyMsg({ ok: true, text: `تم تسجيل تصويت ${id} — يستطيع فتح عناصر التصويت الآن · Vote recorded` });
+      const res = await api.post("/admin/customization/vote-webhook/verify", { userId: id });
+      const pts = res.data?.votePoints;
+      setVerifyMsg({ ok: true, text: `تم تسجيل تصويت ${id} — رصيده الآن: ${pts ?? "?"} نقطة · Vote recorded, balance: ${pts ?? "?"} Points` });
       setVerifyId("");
       await load();
     } catch (e) {
@@ -249,11 +250,12 @@ export function CustomizationTab() {
     if (!bgName.trim() || !bgUrl) { setError("Name and image are required"); return; }
     setBusy(true);
     try {
+      const priceNum = bgAcq === "free" ? 0 : Math.max(0, Number(bgPrice) || (bgAcq === "vote" ? 1 : 0));
       await api.post("/admin/customization/items", {
         kind: "background", name: bgName.trim(), rarity: bgRarity,
-        acquisition: bgAcq, price: bgAcq === "free" ? 0 : Number(bgPrice) || 0, url: bgUrl,
+        acquisition: bgAcq, price: priceNum, url: bgUrl,
       });
-      setBgName(""); setBgUrl(""); setBgAcq("free");
+      setBgName(""); setBgUrl(""); setBgAcq("free"); setBgPrice("");
       await load();
     } catch (e) { setError(getApiErrorMessage(e)); } finally { setBusy(false); }
   };
@@ -262,11 +264,12 @@ export function CustomizationTab() {
     if (!bdName.trim() || !bdUrl) { setError("Name and image are required"); return; }
     setBusy(true);
     try {
+      const priceNum = bdAcq === "free" ? 0 : Math.max(0, Number(bdPrice) || (bdAcq === "vote" ? 1 : 0));
       await api.post("/admin/customization/items", {
         kind: "badge", name: bdName.trim(), rarity: bdRarity,
-        acquisition: bdAcq, price: bdAcq === "free" ? 0 : Number(bdPrice) || 0, url: bdUrl,
+        acquisition: bdAcq, price: priceNum, url: bdUrl,
       });
-      setBdName(""); setBdUrl(""); setBdAcq("free");
+      setBdName(""); setBdUrl(""); setBdAcq("free"); setBdPrice("");
       await load();
     } catch (e) { setError(getApiErrorMessage(e)); } finally { setBusy(false); }
   };
@@ -276,12 +279,13 @@ export function CustomizationTab() {
     setBusy(true);
     try {
       const colors = colStops.slice(0, colType === "single" ? 1 : colType === "two" ? 2 : 3);
+      const priceNum = colAcq === "free" ? 0 : Math.max(0, Number(colPrice) || (colAcq === "vote" ? 1 : 0));
       await api.post("/admin/customization/items", {
         kind: "color", name: colName.trim(), rarity: "common",
-        acquisition: colAcq, price: colAcq === "free" ? 0 : Number(colPrice) || 0,
+        acquisition: colAcq, price: priceNum,
         colorType: colType, colors,
       });
-      setColName(""); setColAcq("free");
+      setColName(""); setColAcq("free"); setColPrice("");
       await load();
     } catch (e) { setError(getApiErrorMessage(e)); } finally { setBusy(false); }
   };
@@ -290,7 +294,8 @@ export function CustomizationTab() {
 
   const changeAcquisition = async (item: PCItem, acq: Acquisition) => {
     try {
-      const res = await api.patch(`/admin/customization/items/${item.id}`, { acquisition: acq, price: acq === "free" ? 0 : item.price });
+      const price = acq === "free" ? 0 : (item.price > 0 ? item.price : (acq === "vote" ? 1 : 0));
+      const res = await api.patch(`/admin/customization/items/${item.id}`, { acquisition: acq, price });
       if (res.data?.items) setItems(res.data.items);
     } catch (e) { setError(getApiErrorMessage(e)); }
   };
@@ -341,9 +346,9 @@ export function CustomizationTab() {
 
   const acqSelect = (value: Acquisition, onChange: (a: Acquisition) => void) => (
     <select style={{ ...inputStyle, width: "auto" }} value={value} onChange={(e) => onChange(e.target.value as Acquisition)}>
-      <option value="free">Free · مجانية</option>
-      <option value="price">Vito · سعر</option>
-      <option value="vote">Vote · تصويت</option>
+      <option value="free">مجانية · Free</option>
+      <option value="vote">تصويتات FindMeABot · Vote Points</option>
+      <option value="price">نقاط عامة · Points</option>
     </select>
   );
 
@@ -431,7 +436,7 @@ export function CustomizationTab() {
               <Field label="طريقة الحصول · Acquisition">
                 <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
                   {acqSelect(bgAcq, setBgAcq)}
-                  <input style={{ ...inputStyle, opacity: bgAcq === "price" ? 1 : 0.45 }} type="number" min={0} placeholder="السعر · Price" value={bgAcq === "free" ? "0" : bgPrice} disabled={bgAcq === "free"} onChange={(e) => setBgPrice(e.target.value)} />
+                  <input style={{ ...inputStyle, opacity: bgAcq === "free" ? 0.45 : 1 }} type="number" min={0} placeholder={bgAcq === "vote" ? "عدد نقاط التصويت (مثال: 4)" : "السعر بالنقاط"} value={bgAcq === "free" ? "0" : bgPrice} disabled={bgAcq === "free"} onChange={(e) => setBgPrice(e.target.value)} />
                 </div>
               </Field>
               <Field label="الصورة · Image">
@@ -477,7 +482,7 @@ export function CustomizationTab() {
               <Field label="طريقة الحصول · Acquisition">
                 <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
                   {acqSelect(colAcq, setColAcq)}
-                  <input style={{ ...inputStyle, opacity: colAcq === "price" ? 1 : 0.45 }} type="number" min={0} placeholder="السعر · Price" value={colAcq === "free" ? "0" : colPrice} disabled={colAcq === "free"} onChange={(e) => setColPrice(e.target.value)} />
+                  <input style={{ ...inputStyle, opacity: colAcq === "free" ? 0.45 : 1 }} type="number" min={0} placeholder={colAcq === "vote" ? "عدد نقاط التصويت (مثال: 4)" : "السعر بالنقاط"} value={colAcq === "free" ? "0" : colPrice} disabled={colAcq === "free"} onChange={(e) => setColPrice(e.target.value)} />
                 </div>
               </Field>
               <div />
@@ -508,7 +513,7 @@ export function CustomizationTab() {
               <Field label="طريقة الحصول · Acquisition">
                 <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
                   {acqSelect(bdAcq, setBdAcq)}
-                  <input style={{ ...inputStyle, opacity: bdAcq === "price" ? 1 : 0.45 }} type="number" min={0} placeholder="السعر · Price" value={bdAcq === "free" ? "0" : bdPrice} disabled={bdAcq === "free"} onChange={(e) => setBdPrice(e.target.value)} />
+                  <input style={{ ...inputStyle, opacity: bdAcq === "free" ? 0.45 : 1 }} type="number" min={0} placeholder={bdAcq === "vote" ? "عدد نقاط التصويت (مثال: 4)" : "السعر بالنقاط"} value={bdAcq === "free" ? "0" : bdPrice} disabled={bdAcq === "free"} onChange={(e) => setBdPrice(e.target.value)} />
                 </div>
               </Field>
               <Field label="صورة الشارة · Badge image">
@@ -585,7 +590,11 @@ export function CustomizationTab() {
                       <div style={{ fontSize: "0.72rem", color: "var(--ap-muted)", display: "flex", alignItems: "center", gap: "0.4rem", marginTop: 3, flexWrap: "wrap" }}>
                         {editingId === item.id ? (
                           <>
-                            <Gem className="h-3 w-3" style={{ color: "#ffd700" }} />
+                            {itemAcq(item) === "vote" ? (
+                              <Vote className="h-3 w-3" style={{ color: "#c39dff" }} />
+                            ) : (
+                              <Gem className="h-3 w-3" style={{ color: "#ffd700" }} />
+                            )}
                             <input style={{ ...inputStyle, width: 90, padding: "0.2rem 0.5rem" }} type="number" min={0} value={editPrice} onChange={(e) => setEditPrice(e.target.value)} autoFocus />
                             <button type="button" onClick={() => savePrice(item)} style={{ background: "none", border: "none", cursor: "pointer", color: "#2ee66b" }}><Check className="h-4 w-4" /></button>
                             <button type="button" onClick={() => setEditingId(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ap-muted)" }}><X className="h-4 w-4" /></button>
@@ -593,13 +602,19 @@ export function CustomizationTab() {
                         ) : (
                           <>
                             {itemAcq(item) === "vote" ? (
-                              <span style={{ display: "inline-flex", alignItems: "center", gap: 3, color: "#c39dff", fontWeight: 800 }}>
-                                <Vote className="h-3 w-3" /> Vote-only
-                              </span>
+                              <>
+                                <span style={{ display: "inline-flex", alignItems: "center", gap: 3, color: "#c39dff", fontWeight: 800 }}>
+                                  <Vote className="h-3 w-3" /> {item.price > 0 ? `${item.price} Vote Pts` : "1 Vote Pt"}
+                                </span>
+                                <button type="button" title="تعديل نقاط التصويت · Edit vote points" onClick={() => { setEditingId(item.id); setEditPrice(String(item.price || 1)); }}
+                                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ap-muted)", display: "inline-flex" }}>
+                                  <Pencil className="h-3 w-3" />
+                                </button>
+                              </>
                             ) : (
                               <>
                                 <Gem className="h-3 w-3" style={{ color: "#ffd700" }} />
-                                {item.price === 0 ? "Free" : `${item.price.toLocaleString("en-US")} Vito`}
+                                {item.price === 0 ? "Free" : `${item.price.toLocaleString("en-US")} Points`}
                                 <button type="button" title="Edit price" onClick={() => { setEditingId(item.id); setEditPrice(String(item.price)); }}
                                   style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ap-muted)", display: "inline-flex" }}>
                                   <Pencil className="h-3 w-3" />
@@ -609,8 +624,8 @@ export function CustomizationTab() {
                             <select value={itemAcq(item)} onChange={(e) => changeAcquisition(item, e.target.value as Acquisition)} title="طريقة الحصول"
                               style={{ marginLeft: "auto", fontSize: "0.68rem", fontWeight: 700, background: "var(--ap-surface-hover)", color: "var(--ap-text)", border: "1px solid var(--ap-border)", borderRadius: 6, padding: "2px 5px", cursor: "pointer", outline: "none" }}>
                               <option value="free">Free</option>
-                              <option value="price">Vito</option>
                               <option value="vote">Vote</option>
+                              <option value="price">Points</option>
                             </select>
                           </>
                         )}

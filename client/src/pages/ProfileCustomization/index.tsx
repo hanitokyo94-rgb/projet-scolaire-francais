@@ -10,7 +10,7 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { api, getApiErrorMessage } from "@/lib/api";
 import { PageShell, PageHeader, SubTabs } from "@/components/dashboard";
-import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Vote, Eye, X, ExternalLink, RefreshCw, BadgeCheck } from "lucide-react";
+import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Vote, Eye, X, ExternalLink, RefreshCw, BadgeCheck, Star } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 
 // Brand gradient (matches the profile card's built-in skin)
@@ -24,6 +24,7 @@ interface PCItem {
 }
 interface UserColor { id: string; name: string; type: "single" | "two" | "three"; colors: string[]; createdAt: string; }
 interface Me {
+  votePoints: number;
   owned: string[];
   equipped: { backgroundId?: string | null; colorId?: string | null; badgeId?: string | null; userColor?: { name: string; type: string; colors: string[] } | null };
   userColors: UserColor[];
@@ -89,7 +90,9 @@ export default function ProfileCustomization() {
     try {
       const [store, meRes] = await Promise.all([api.get("/customization/store"), api.get("/customization/me")]);
       setItems(store.data?.items || []);
-      setMe(meRes.data);
+      const meData = meRes.data;
+      // normalize votePoints from either field (legacy or new)
+      setMe({ ...meData, votePoints: Number(meData?.votePoints ?? meData?.wallet?.balance ?? 0) });
     } catch (e) {
       toast({ variant: "destructive", title: isAr ? "فشل تحميل المتجر" : "Failed to load store", description: getApiErrorMessage(e) });
     } finally {
@@ -156,14 +159,15 @@ export default function ProfileCustomization() {
     !!me?.equipped?.userColor && me.equipped.userColor.name === uc.name &&
     JSON.stringify(me.equipped.userColor.colors) === JSON.stringify(uc.colors);
 
-  // Vote-gated items must be claimed (verified via findmeabot.space) first;
-  // free & price items are equippable by everyone.
-  const needsVoteClaim = (item: PCItem) =>
-    item.acquisition === "vote" && !(me?.owned ?? []).includes(item.id);
+  const isOwned = (item: PCItem) =>
+    (item.acquisition === "free" && item.price === 0) || (me?.owned ?? []).includes(item.id);
+
+  const needsVoteClaim = (item: PCItem) => !isOwned(item);
 
   const refreshMe = async () => {
     const res = await api.get("/customization/me");
-    setMe(res.data);
+    const meData = res.data;
+    setMe({ ...meData, votePoints: Number(meData?.votePoints ?? meData?.wallet?.balance ?? 0) });
   };
 
   const handleClaimVote = async (item: PCItem) => {
@@ -179,16 +183,14 @@ export default function ProfileCustomization() {
         } catch { /* manual equip is still available */ }
         await refreshMe();
         setSheet(null);
-        toast({ title: isAr ? "تم الفتح بالتصويت ✓" : "Unlocked with your vote ✓" });
+        toast({ title: isAr ? "تم فتح العنصر وتجهيزه بنجاح 🎉" : "Unlocked and equipped successfully 🎉" });
       } else {
-        // not voted (or checked seconds ago) → guide to the vote page in the sheet
-        setSheet({ mode: "vote", item, note: null });
+        await refreshMe();
+        setSheet({ mode: "vote", item, note: res.data?.message });
       }
     } catch (e: any) {
       const data = e?.response?.data;
       if (data?.voteUrl) setVoteUrl(data.voteUrl);
-      // vote service busy/down → STILL guide the user to vote, with a note;
-      // never leave them with a dead-end error
       setSheet({ mode: "vote", item, note: e?.response?.status === 503 ? "unavailable" : null });
     } finally { setBusyId(null); }
   };
@@ -270,61 +272,115 @@ export default function ProfileCustomization() {
 
   // === Glassmorphism item card (Fortnite item-shop style) ===
   // Tapping the card opens the iOS preview sheet (the real /profile card with
-  // this item applied) — the Preview button does the same, explicitly.
   const StoreCard = ({ item, idx }: { item: PCItem; idx: number }) => {
     const rs = RARITY_STYLE[item.rarity] || RARITY_STYLE.common;
+    const equipped = item.kind === "background" ? isBgEquipped(item) : item.kind === "badge" ? isBadgeEquipped(item) : isColorEquipped(item);
+    const owned = isOwned(item);
+    const cost = item.price > 0 ? item.price : (item.acquisition === "vote" ? 1 : 0);
     const openPreview = () => openSheet({ mode: "preview", kind: "item", item });
+
     return (
-      <div key={item.id} role="button" tabIndex={0} onClick={openPreview}
-        onKeyDown={(e) => e.key === "Enter" && openPreview()}
-        className="pc-card-in pc-gcard"
-        style={{ animationDelay: `${Math.min(idx, 11) * 45}ms` }}>
-        {/* preview area — fills the whole card, the glass panel floats over it */}
-        <div className="pc-gcard-art">
+      <div
+        key={item.id}
+        className={`pc-card-in pc-item-card group ${equipped ? "pc-card-equipped" : ""}`}
+        style={{ animationDelay: `${Math.min(idx, 11) * 45}ms` }}
+      >
+        {/* Preview / Artwork Area */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={openPreview}
+          onKeyDown={(e) => e.key === "Enter" && openPreview()}
+          className="relative overflow-hidden cursor-pointer w-full bg-[#08080c]"
+          style={{
+            aspectRatio: item.kind === "background" ? "16 / 9" : "1 / 1",
+          }}
+        >
           {item.kind === "background" && (
             item.url
-              ? <img src={item.url} alt={item.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-              : <div className="flex h-full items-center justify-center"><ImageIcon className="h-8 w-8" style={{ color: theme.sub }} /></div>
+              ? <img src={item.url} alt={item.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              : <div className="flex h-full items-center justify-center"><ImageIcon className="h-8 w-8 text-muted-foreground opacity-40" /></div>
           )}
           {item.kind === "color" && (
-            <div className="absolute inset-0" style={{ background: cssGradient(item.colors) }} />
+            <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105" style={{ background: cssGradient(item.colors) }} />
           )}
           {item.kind === "badge" && (
-            <div className="absolute inset-0 flex items-center justify-center" style={{ background: "radial-gradient(circle at 50% 42%, rgba(255,255,255,0.06), rgba(10,10,14,0.9) 68%)" }}>
+            <div className="absolute inset-0 flex items-center justify-center" style={{ background: "radial-gradient(circle at 50% 45%, rgba(255,255,255,0.08), rgba(10,10,14,0.95) 70%)" }}>
               {item.url
-                ? <img src={item.url} alt={item.name} loading="lazy" className="pc-badge-art" />
-                : <BadgeCheck className="h-12 w-12" style={{ color: theme.sub }} />}
+                ? <img src={item.url} alt={item.name} loading="lazy" className="pc-badge-art transition-transform duration-500 group-hover:scale-110" />
+                : <BadgeCheck className="h-12 w-12 text-muted-foreground opacity-40" />}
             </div>
           )}
-          {/* rarity badge — pill, uppercase, top-right (RTL-aware) */}
-          <span className="pc-rarity-pill" style={{ background: rs.bg, color: rs.text, border: `1px solid ${rs.border}` }}>
-            {item.rarity.toUpperCase()}
-          </span>
+
+          {/* Top pills overlay */}
+          <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
+            {equipped ? (
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm"
+                style={{ background: "rgba(138,63,252,0.9)", color: "#fff", backdropFilter: "blur(8px)" }}>
+                <Check className="h-3 w-3" /> {isAr ? "مُجهّز" : "Equipped"}
+              </span>
+            ) : owned ? (
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm"
+                style={{ background: "rgba(46,230,107,0.2)", color: "#2ee66b", border: "1px solid rgba(46,230,107,0.4)", backdropFilter: "blur(8px)" }}>
+                <Check className="h-3 w-3" /> {isAr ? "مملوك" : "Owned"}
+              </span>
+            ) : cost > 0 ? (
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm"
+                style={{ background: "rgba(138,63,252,0.25)", color: "#c39dff", border: "1px solid rgba(138,63,252,0.45)", backdropFilter: "blur(8px)" }}>
+                <Vote className="h-3 w-3" /> {cost} {isAr ? "نقاط" : "Pts"}
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm"
+                style={{ background: "rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.85)", backdropFilter: "blur(8px)" }}>
+                {isAr ? "مجانية" : "Free"}
+              </span>
+            )}
+
+            <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase shadow-sm"
+              style={{ background: rs.bg, color: rs.text, border: `1px solid ${rs.border}`, backdropFilter: "blur(8px)" }}>
+              {item.rarity.toUpperCase()}
+            </span>
+          </div>
+
+          {/* Hover overlay hint */}
+          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-black/60 backdrop-blur-md border border-white/10 shadow-lg">
+              <Eye className="h-3.5 w-3.5" /> {isAr ? "معاينة البطاقة" : "Preview Card"}
+            </span>
+          </div>
         </div>
 
-        {/* glass info panel — blur shows the art behind it */}
-        <div className="pc-glass-panel">
-          <div className="mb-2.5 flex items-center justify-between gap-2">
-            <span className="truncate text-[15px] font-black text-white">{item.name}</span>
-            {needsVoteClaim(item)
-              ? <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.78)", border: "1px solid rgba(255,255,255,0.16)" }}><Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}</span>
-              : <span className="shrink-0 text-[11px] font-bold" style={{ color: "rgba(255,255,255,0.75)" }}>{isAr ? "مجاناً" : "Free"}</span>}
+        {/* Card Body below the art */}
+        <div className="p-3.5 flex flex-col justify-between gap-3 flex-1" style={{ background: "rgba(255,255,255,0.02)" }}>
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <span className="truncate text-sm font-black text-white" title={item.name}>{item.name}</span>
+            {!owned && cost > 0 && (
+              <span className="shrink-0 text-[11px] font-bold" style={{ color: (me?.votePoints ?? 0) >= cost ? "#2ee66b" : "rgba(195,157,255,0.8)" }}>
+                {isAr ? `رصيدك: ${me?.votePoints ?? 0}/${cost}` : `${me?.votePoints ?? 0}/${cost} pts`}
+              </span>
+            )}
           </div>
-          <div className="flex gap-2">
-            <button type="button" onClick={(e) => { e.stopPropagation(); openSheet({ mode: "preview", kind: "item", item }); }}
-              className="pc-btn-ghost flex-1">
-              <Eye className="h-4 w-4" />{isAr ? "عرض" : "Preview"}
+
+          <div className="flex items-center gap-2 pt-1 border-t border-white/5">
+            <button
+              type="button"
+              onClick={openPreview}
+              className="pc-btn-ghost flex-1 py-2 text-xs"
+              title={isAr ? "معاينة حية على بطاقة البروفايل" : "Live preview on profile card"}
+            >
+              <Eye className="h-3.5 w-3.5" />
+              <span>{isAr ? "معاينة" : "Preview"}</span>
             </button>
-            <div className="flex-1"><ActionButton item={item} /></div>
+            <div className="flex-1">
+              <ActionButton item={item} />
+            </div>
           </div>
         </div>
       </div>
     );
   };
 
-  // === Color card art — the color is presented as a sleek gradient BAR inside
-  // the framed card (with a slow animated sheen, like a loading strip) + the
-  // individual stops as dots — instead of a flat color filling the whole card.
+  // === Color card art — gradient BAR with sheen ===
   const GRAD_STOPS = ["#8a3ffc", "#ff4fa3", "#ff7a30"];
   const ColorArt = ({ colors }: { colors?: string[] }) => (
     <div className="pc-gcard-art" style={{ background: "radial-gradient(circle at 50% 40%, rgba(255,255,255,0.05), rgba(10,10,14,0.95) 70%)" }}>
@@ -340,30 +396,69 @@ export default function ProfileCustomization() {
     </div>
   );
 
-  // Official catalog color → same glass frame, color-bar art, full actions.
+  // Official catalog color
   const ColorCard = ({ item, idx }: { item: PCItem; idx: number }) => {
     const rs = RARITY_STYLE[item.rarity] || RARITY_STYLE.common;
+    const equipped = isColorEquipped(item);
+    const owned = isOwned(item);
+    const cost = item.price > 0 ? item.price : (item.acquisition === "vote" ? 1 : 0);
     const openPreview = () => openSheet({ mode: "preview", kind: "item", item });
     return (
-      <div key={item.id} role="button" tabIndex={0} onClick={openPreview}
-        onKeyDown={(e) => e.key === "Enter" && openPreview()}
-        className="pc-card-in pc-gcard"
-        style={{ animationDelay: `${Math.min(idx, 11) * 45}ms` }}>
-        <ColorArt colors={item.colors} />
-        <span className="pc-rarity-pill" style={{ background: rs.bg, color: rs.text, border: `1px solid ${rs.border}` }}>
-          {item.rarity.toUpperCase()}
-        </span>
-        <div className="pc-glass-panel">
-          <div className="mb-2.5 flex items-center justify-between gap-2">
-            <span className="truncate text-[15px] font-black text-white">{item.name}</span>
-            {needsVoteClaim(item)
-              ? <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.78)", border: "1px solid rgba(255,255,255,0.16)" }}><Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}</span>
-              : <span className="shrink-0 text-[11px] font-bold" style={{ color: "rgba(255,255,255,0.75)" }}>{isAr ? "مجاناً" : "Free"}</span>}
+      <div
+        key={item.id}
+        className={`pc-card-in pc-item-card group ${equipped ? "pc-card-equipped" : ""}`}
+        style={{ animationDelay: `${Math.min(idx, 11) * 45}ms` }}
+      >
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={openPreview}
+          onKeyDown={(e) => e.key === "Enter" && openPreview()}
+          className="relative overflow-hidden cursor-pointer w-full"
+        >
+          <ColorArt colors={item.colors} />
+          <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
+            {equipped ? (
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm"
+                style={{ background: "rgba(138,63,252,0.9)", color: "#fff", backdropFilter: "blur(8px)" }}>
+                <Check className="h-3 w-3" /> {isAr ? "مُجهّز" : "Equipped"}
+              </span>
+            ) : owned ? (
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm"
+                style={{ background: "rgba(46,230,107,0.2)", color: "#2ee66b", border: "1px solid rgba(46,230,107,0.4)", backdropFilter: "blur(8px)" }}>
+                <Check className="h-3 w-3" /> {isAr ? "مملوك" : "Owned"}
+              </span>
+            ) : cost > 0 ? (
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm"
+                style={{ background: "rgba(138,63,252,0.25)", color: "#c39dff", border: "1px solid rgba(138,63,252,0.45)", backdropFilter: "blur(8px)" }}>
+                <Vote className="h-3 w-3" /> {cost} {isAr ? "نقاط" : "Pts"}
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm"
+                style={{ background: "rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.85)", backdropFilter: "blur(8px)" }}>
+                {isAr ? "مجانية" : "Free"}
+              </span>
+            )}
+            <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase shadow-sm"
+              style={{ background: rs.bg, color: rs.text, border: `1px solid ${rs.border}`, backdropFilter: "blur(8px)" }}>
+              {item.rarity.toUpperCase()}
+            </span>
           </div>
-          <div className="flex gap-2">
-            <button type="button" onClick={(e) => { e.stopPropagation(); openSheet({ mode: "preview", kind: "item", item }); }}
-              className="pc-btn-ghost flex-1">
-              <Eye className="h-4 w-4" />{isAr ? "عرض" : "Preview"}
+        </div>
+
+        <div className="p-3.5 flex flex-col justify-between gap-3 flex-1" style={{ background: "rgba(255,255,255,0.02)" }}>
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <span className="truncate text-sm font-black text-white" title={item.name}>{item.name}</span>
+            {!owned && cost > 0 && (
+              <span className="shrink-0 text-[11px] font-bold" style={{ color: (me?.votePoints ?? 0) >= cost ? "#2ee66b" : "rgba(195,157,255,0.8)" }}>
+                {isAr ? `رصيدك: ${me?.votePoints ?? 0}/${cost}` : `${me?.votePoints ?? 0}/${cost} pts`}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2 pt-1 border-t border-white/5">
+            <button type="button" onClick={openPreview} className="pc-btn-ghost flex-1 py-2 text-xs">
+              <Eye className="h-3.5 w-3.5" />
+              <span>{isAr ? "معاينة" : "Preview"}</span>
             </button>
             <div className="flex-1"><ActionButton item={item} /></div>
           </div>
@@ -372,36 +467,54 @@ export default function ProfileCustomization() {
     );
   };
 
-  // My colors (user-made) → the same framed color-bar card, plus delete and
-  // an equip ⇄ unequip toggle ("الغاء Equipped").
+  // My colors (user-made)
   const UserColorCard = ({ uc, idx }: { uc: UserColor; idx: number }) => {
     const equippedUC = isUserColorEquipped(uc);
     const busy = busyId === uc.id;
     const openPreview = () => openSheet({ mode: "preview", kind: "userColor", uc });
     return (
-      <div key={uc.id} role="button" tabIndex={0} onClick={openPreview}
-        onKeyDown={(e) => e.key === "Enter" && openPreview()}
-        className="pc-card-in pc-gcard"
-        style={{ animationDelay: `${Math.min(idx, 11) * 45}ms`, ...(equippedUC ? gradBorderActive : {}) }}>
-        <ColorArt colors={uc.colors} />
-        <div className="pc-glass-panel">
-          <div className="mb-2.5 flex items-center justify-between gap-2">
-            <span className="truncate text-[15px] font-black text-white">{uc.name}</span>
+      <div
+        key={uc.id}
+        className={`pc-card-in pc-item-card group ${equippedUC ? "pc-card-equipped" : ""}`}
+        style={{ animationDelay: `${Math.min(idx, 11) * 45}ms` }}
+      >
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={openPreview}
+          onKeyDown={(e) => e.key === "Enter" && openPreview()}
+          className="relative overflow-hidden cursor-pointer w-full"
+        >
+          <ColorArt colors={uc.colors} />
+          {equippedUC && (
+            <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm"
+                style={{ background: "rgba(138,63,252,0.9)", color: "#fff", backdropFilter: "blur(8px)" }}>
+                <Check className="h-3 w-3" /> {isAr ? "مُجهّز" : "Equipped"}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="p-3.5 flex flex-col justify-between gap-3 flex-1" style={{ background: "rgba(255,255,255,0.02)" }}>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <span className="truncate text-sm font-black text-white">{uc.name}</span>
             <button type="button" onClick={(e) => { e.stopPropagation(); handleDeleteUserColor(uc); }}
               className="rounded-lg p-1.5 transition-all hover:bg-red-500/15" title={isAr ? "حذف" : "Delete"}>
               <Trash2 className="h-4 w-4 text-red-400" />
             </button>
           </div>
-          <div className="flex gap-2">
-            <button type="button" onClick={(e) => { e.stopPropagation(); openPreview(); }} className="pc-btn-ghost flex-1">
-              <Eye className="h-4 w-4" />{isAr ? "عرض" : "Preview"}
+          <div className="flex gap-2 pt-1 border-t border-white/5">
+            <button type="button" onClick={openPreview} className="pc-btn-ghost flex-1 py-2 text-xs">
+              <Eye className="h-3.5 w-3.5" />
+              <span>{isAr ? "معاينة" : "Preview"}</span>
             </button>
             <button type="button" disabled={busy}
               onClick={(e) => { e.stopPropagation(); equippedUC ? handleUnequip("color") : handleEquipUserColor(uc); }}
-              className={(equippedUC ? "pc-btn-equipped" : "pc-btn-soft") + " flex-1"}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" />
-                : equippedUC ? <><Check className="h-4 w-4" /><span>{isAr ? "مُجهّز" : "Equipped"}</span><X className="h-3.5 w-3.5 opacity-80" /></>
-                : <Sparkles className="h-4 w-4" />}
+              className={(equippedUC ? "pc-btn-equipped" : "pc-btn-soft") + " flex-1 py-2 text-xs"}>
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                : equippedUC ? <><Check className="h-3.5 w-3.5" /><span>{isAr ? "مُجهّز" : "Equipped"}</span><X className="h-3 w-3 opacity-70" /></>
+                : <Sparkles className="h-3.5 w-3.5" />}
               {!equippedUC && <span>{isAr ? "تجهيز" : "Equip"}</span>}
             </button>
           </div>
@@ -412,34 +525,69 @@ export default function ProfileCustomization() {
 
   const ActionButton = ({ item }: { item: PCItem }) => {
     const equipped = item.kind === "background" ? isBgEquipped(item) : item.kind === "badge" ? isBadgeEquipped(item) : isColorEquipped(item);
+    const owned = isOwned(item);
+    const cost = item.price > 0 ? item.price : (item.acquisition === "vote" ? 1 : 0);
+    const hasEnough = (me?.votePoints ?? 0) >= cost;
     const busy = busyId === item.id;
-    // vote-gated & not claimed yet → "Get by voting" CTA
-    if (needsVoteClaim(item)) {
-      return (
-        <button type="button" disabled={busy} onClick={(e) => { e.stopPropagation(); handleClaimVote(item); }}
-          className="pc-btn-primary w-full">
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Vote className="h-4 w-4" />}
-          {isAr ? "احصلها بالتصويت" : "Get by voting"}
-        </button>
-      );
-    }
-    // Equipped — clicking it CANCELS (unequips) — “الغاء Equipped”
+
+    // Equipped — clicking it CANCELS (unequips)
     if (equipped) {
       return (
-        <button type="button" title={isAr ? "اضغط لإلغاء التجهيز" : "Click to unequip"}
+        <button
+          type="button"
+          title={isAr ? "اضغط لإلغاء التجهيز" : "Click to unequip"}
           onClick={(e) => { e.stopPropagation(); handleUnequip(item.kind); }}
-          className="pc-btn-equipped w-full">
-          <Check className="h-4 w-4" />
+          className="pc-btn-equipped w-full py-2 text-xs"
+        >
+          <Check className="h-3.5 w-3.5" />
           <span>{isAr ? "مُجهّز" : "Equipped"}</span>
-          <X className="h-3.5 w-3.5 opacity-80" />
+          <X className="h-3 w-3 opacity-70" />
         </button>
       );
     }
+
+    // Owned — ready to equip
+    if (owned) {
+      return (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={(e) => { e.stopPropagation(); handleEquip(item); }}
+          className="pc-btn-soft w-full py-2 text-xs hover:border-purple-500/50 hover:text-white"
+        >
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5 text-purple-400" />}
+          <span>{isAr ? "تجهيز" : "Equip"}</span>
+        </button>
+      );
+    }
+
+    // Not owned & user has enough points → one-click unlock
+    if (hasEnough) {
+      return (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={(e) => { e.stopPropagation(); handleClaimVote(item); }}
+          className="pc-btn-primary w-full py-2 text-xs"
+          title={isAr ? `فتح باستخدام ${cost} نقاط تصويت` : `Unlock using ${cost} Vote Points`}
+        >
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+          <span>{isAr ? `شراء (${cost} نقطة)` : `Unlock (${cost} pts)`}</span>
+        </button>
+      );
+    }
+
+    // Not owned & lacks points → CTA to vote
     return (
-      <button type="button" disabled={busy} onClick={(e) => { e.stopPropagation(); handleEquip(item); }}
-        className="pc-btn-soft w-full">
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-        {isAr ? "تجهيز" : "Equip"}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={(e) => { e.stopPropagation(); openSheet({ mode: "vote", item }); }}
+        className="pc-btn-soft w-full py-2 text-xs text-purple-300 hover:bg-purple-500/10 hover:border-purple-500/40"
+        title={isAr ? `تحتاج إلى ${cost} نقاط تصويت (لديك ${me?.votePoints ?? 0})` : `Requires ${cost} Vote Points (You have ${me?.votePoints ?? 0})`}
+      >
+        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Vote className="h-3.5 w-3.5 text-purple-400" />}
+        <span>{isAr ? `صوّت (${me?.votePoints ?? 0}/${cost})` : `Vote (${me?.votePoints ?? 0}/${cost})`}</span>
       </button>
     );
   };
@@ -587,7 +735,26 @@ export default function ProfileCustomization() {
                   <span>🎙️ <b style={{ color: theme.text }}>{myLevel.voiceXp.toLocaleString("en-US")}</b></span>
                   {myLevel.rank != null && <span>{isAr ? "الترتيب" : "Rank"} <b style={{ color: theme.text }}>#{myLevel.rank}</b></span>}
                 </div>
+                {/* Vote points — prominently shown alongside level stats */}
+                {me && (
+                  <>
+                    <div className="hidden h-8 w-px shrink-0 sm:block" style={{ background: borderColor }} />
+                    <div className="flex items-center gap-2 rounded-xl px-3 py-1.5" style={{ background: "rgba(138,63,252,0.12)", border: "1px solid rgba(138,63,252,0.3)" }}>
+                      <Vote className="h-4 w-4" style={{ color: "#c39dff" }} />
+                      <span className="text-[13px] font-black" style={{ color: "#c39dff" }}>{me.votePoints ?? 0}</span>
+                      <span className="text-xs font-semibold" style={{ color: "rgba(195,157,255,0.7)" }}>{isAr ? "نقطة تصويت" : "Vote Points"}</span>
+                    </div>
+                  </>
+                )}
               </div>
+            </div>
+          )}
+          {/* Vote points strip — show even if level is not available */}
+          {!myLevel && me && (
+            <div className="pc-card-in mb-5 rounded-2xl p-4 flex items-center gap-3" style={{ background: "rgba(138,63,252,0.08)", border: "1px solid rgba(138,63,252,0.25)" }}>
+              <Vote className="h-5 w-5" style={{ color: "#c39dff" }} />
+              <span className="text-[15px] font-black" style={{ color: "#c39dff" }}>{me.votePoints ?? 0}</span>
+              <span className="text-sm font-semibold" style={{ color: "rgba(195,157,255,0.7)" }}>{isAr ? "نقطة تصويت — صوّت للبوت لتكسب نقاطًا" : "Vote Points — vote for the bot to earn points"}</span>
             </div>
           )}
 
@@ -715,34 +882,54 @@ export default function ProfileCustomization() {
                 {s.mode === "vote" ? (
                   /* ── vote sheet: guide the user to the FindMeABot vote page ── */
                   <div className="px-5 text-center" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom))" }}>
-                    <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center">
-                      <Vote className="h-7 w-7" style={{ color: theme.sub }} />
+                    <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-500/10 border border-purple-500/20">
+                      <Vote className="h-7 w-7 text-purple-400" />
                     </div>
-                    <h3 className="text-base font-black" style={{ color: theme.text }}>
-                      {isAr ? `صوّت لتحصل على «${s.item.name}»` : `Vote to unlock "${s.item.name}"`}
+                    <h3 className="text-base font-black text-white">
+                      {isAr ? `صوّت للبوت للحصول على «${s.item.name}»` : `Vote to unlock "${s.item.name}"`}
                     </h3>
-                    {s.note === "unavailable" && (
-                      <p className="mx-auto mt-2 max-w-[380px] text-xs" style={{ color: theme.sub }}>
-                        {isAr ? "تعذّر التحقق من التصويت الآن — صوّت من الزر بالأسفل ثم اضغط «تحقّق مجدداً»" : "Couldn't verify votes right now — vote with the button below, then press \"Check again\""}
-                      </p>
-                    )}
-                    <p className="mx-auto mt-2 max-w-[420px] text-xs leading-relaxed" style={{ color: theme.sub }}>
+
+                    {/* Points balance vs required indicator */}
+                    <div className="my-3.5 mx-auto max-w-[340px] rounded-xl p-3 bg-white/[0.04] border border-white/10 flex items-center justify-around text-xs">
+                      <div className="flex flex-col items-center">
+                        <span className="text-muted-foreground">{isAr ? "رصيدك الحالي" : "Your Balance"}</span>
+                        <span className="text-sm font-black text-purple-400">{me?.votePoints ?? 0} {isAr ? "نقطة" : "Pts"}</span>
+                      </div>
+                      <div className="h-7 w-px bg-white/10" />
+                      <div className="flex flex-col items-center">
+                        <span className="text-muted-foreground">{isAr ? "المطلوب لفتحها" : "Required"}</span>
+                        <span className="text-sm font-black text-white">{s.item.price > 0 ? s.item.price : 1} {isAr ? "نقطة" : "Pts"}</span>
+                      </div>
+                    </div>
+
+                    <p className="mx-auto mt-2 max-w-[420px] text-xs leading-relaxed text-muted-foreground">
                       {isAr
-                        ? "1) اضغط الزر وانتقل إلى صفحة التصويت في FindMeABot — 2) صوّت للبوت — 3) عد هنا واضغط «تحقّق مجدداً» فيُفتح العنصر لحسابك تلقائياً."
-                        : "1) Open the FindMeABot vote page — 2) vote for the bot — 3) come back and press \"Check again\": the item unlocks for your account automatically."}
+                        ? "كل تصويت للبوت على FindMeABot يمنحك نقطة تصويت واحدة ويصلك إشعار بالخاص! ❤️ بعد التصويت، اضغط «تحديث الرصيد» لفتح الخلفية فوراً."
+                        : "Every vote for the bot on FindMeABot awards you 1 Vote Point and sends you a DM! ❤️ After voting, click \"Refresh Balance\" to unlock the background."}
                     </p>
+
                     <a href={voteUrl || FALLBACK_VOTE_URL} target="_blank" rel="noopener noreferrer"
-                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all hover:opacity-90"
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all hover:opacity-90 shadow-lg"
                       style={{ background: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" }}>
                       <ExternalLink className="h-4 w-4" />
-                      {isAr ? "صوّت الآن — فتح صفحة التصويت" : "Vote now — opens the vote page"}
+                      {isAr ? "صوّت الآن على FindMeABot" : "Vote now on FindMeABot"}
                     </a>
-                    <button type="button" disabled={busy} onClick={() => handleClaimVote(s.item)}
-                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold transition-all hover:bg-white/10 disabled:opacity-50"
-                      style={{ color: theme.text, background: "rgba(255,255,255,0.05)", border: `1px solid ${borderColor}` }}>
-                      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                      {isAr ? "تحقّق مجدداً" : "Check again"}
-                    </button>
+
+                    {(me?.votePoints ?? 0) >= (s.item.price > 0 ? s.item.price : 1) ? (
+                      <button type="button" disabled={busy} onClick={() => handleClaimVote(s.item)}
+                        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold transition-all hover:opacity-90"
+                        style={{ background: "#2ee66b", color: "#000" }}>
+                        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                        {isAr ? "لديك نقاط كافية — اضغط لفتح الخلفية الآن!" : "You have enough points — Unlock Now!"}
+                      </button>
+                    ) : (
+                      <button type="button" disabled={busy} onClick={async () => { await refreshMe(); handleClaimVote(s.item); }}
+                        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold transition-all hover:bg-white/10 disabled:opacity-50"
+                        style={{ color: theme.text, background: "rgba(255,255,255,0.05)", border: `1px solid ${borderColor}` }}>
+                        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                        {isAr ? "تحديث الرصيد والتحقق" : "Refresh Balance & Check"}
+                      </button>
+                    )}
                   </div>
                 ) : (
                   /* ── preview sheet: the REAL /profile card with this item applied ── */
@@ -751,9 +938,9 @@ export default function ProfileCustomization() {
                       <span className="flex min-w-0 items-center gap-2">
                         <span className="truncate text-base font-black" style={{ color: theme.text }}>{name}</span>
                         {item && <RarityChip rarity={item.rarity} />}
-                        {item && needsVoteClaim(item) && (
-                          <span className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.78)", border: "1px solid rgba(255,255,255,0.16)" }}>
-                            <Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}
+                        {item && !isOwned(item) && (
+                          <span className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(138,63,252,0.18)", color: "#c39dff", border: "1px solid rgba(138,63,252,0.35)" }}>
+                            <Vote className="h-2.5 w-2.5" />{item.price > 0 ? `${item.price} pts` : isAr ? "تصويت" : "VOTE"}
                           </span>
                         )}
                       </span>
@@ -773,11 +960,18 @@ export default function ProfileCustomization() {
                       )}
                     </div>
                     <div className="mt-4 flex gap-2">
-                      {item && needsVoteClaim(item) ? (
-                        <button type="button" disabled={busy} onClick={() => handleClaimVote(item)} className="pc-btn-primary flex-1">
-                          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Vote className="h-4 w-4" />}
-                          {isAr ? "احصلها بالتصويت" : "Get by voting"}
-                        </button>
+                      {item && !isOwned(item) ? (
+                        (me?.votePoints ?? 0) >= (item.price > 0 ? item.price : 1) ? (
+                          <button type="button" disabled={busy} onClick={() => handleClaimVote(item)} className="pc-btn-primary flex-1">
+                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                            {isAr ? `شراء (${item.price > 0 ? item.price : 1} نقطة)` : `Unlock (${item.price > 0 ? item.price : 1} pts)`}
+                          </button>
+                        ) : (
+                          <button type="button" disabled={busy} onClick={() => openSheet({ mode: "vote", item })} className="pc-btn-soft flex-1 text-purple-300 hover:bg-purple-500/10">
+                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Vote className="h-4 w-4 text-purple-400" />}
+                            {isAr ? `صوّت لكسب نقاط (${me?.votePoints ?? 0}/${item.price > 0 ? item.price : 1})` : `Vote to earn pts (${me?.votePoints ?? 0}/${item.price > 0 ? item.price : 1})`}
+                          </button>
+                        )
                       ) : equipped ? (
                         <button type="button" title={isAr ? "اضغط لإلغاء التجهيز" : "Click to unequip"}
                           onClick={() => { closeSheet(); handleUnequip(item ? item.kind : "color"); }}

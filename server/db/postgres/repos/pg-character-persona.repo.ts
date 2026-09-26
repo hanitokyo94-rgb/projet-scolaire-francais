@@ -61,8 +61,8 @@ export class PgCharacterPersonaRepo implements ICharacterPersonaRepo {
     const config = {
       personality: d.personality || "friendly",
       customPrompt: d.customPrompt || "",
-      chatModel: d.chatModel || "ktai-inc-provider1/gpt-5.3-codex",
-      imageModel: d.imageModel || "black-forest-labs/flux-2-pro",
+      chatModel: (!d.chatModel || String(d.chatModel).includes("ktai-inc-provider1")) ? "auto" : d.chatModel,
+      imageModel: (!d.imageModel || String(d.imageModel).includes("ktai-inc-provider1")) ? "auto" : d.imageModel,
       features: d.features || { generateImages: false, createFiles: false, voiceMessages: false },
       channels: d.channels || [],
       usage: d.usage || { tokens: 0, requests: 0 },
@@ -83,7 +83,6 @@ export class PgCharacterPersonaRepo implements ICharacterPersonaRepo {
         set: {
           name,
           config,
-          updatedAt: new Date(),
         } as any,
       });
   }

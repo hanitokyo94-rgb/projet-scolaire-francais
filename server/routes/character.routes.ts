@@ -31,9 +31,30 @@ export function registerCharacterRoutes(app: Express): void {
     return months;
   }
 
+  const DEFAULT_MODALAI = {
+    chatModels: [
+      { id: "auto", name: "Automatic (تلقائي)", provider: "dorx", costTier: "auto" },
+      { id: "lite", name: "Lite", provider: "dorx", costTier: "lite" },
+      { id: "standard", name: "Standard", provider: "dorx", costTier: "standard" },
+      { id: "pro", name: "Pro", provider: "dorx", costTier: "pro" },
+      { id: "ultra", name: "Ultra / MAX", provider: "dorx", costTier: "ultra" },
+    ],
+    imageModels: [
+      { id: "auto", name: "Automatic (تلقائي)", provider: "dorx", isDefault: true },
+      { id: "black-forest-labs/flux-2-pro", name: "Flux.1 Pro", provider: "flux" },
+    ],
+  };
+
   app.get("/api/modalai", requireAuth, async (_req, res) => {
     try {
-      res.json(await pgJsonDocuments.getOrDefault("modalai", "models", { chatModels: [], imageModels: [] }));
+      const saved = await pgJsonDocuments.getOrDefault("modalai", "models", DEFAULT_MODALAI);
+      if (
+        (!saved.chatModels || saved.chatModels.length === 0) &&
+        (!saved.imageModels || saved.imageModels.length === 0)
+      ) {
+        return res.json(DEFAULT_MODALAI);
+      }
+      res.json(saved);
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 
@@ -68,8 +89,8 @@ export function registerCharacterRoutes(app: Express): void {
         name: name || "Assistant",
         personality: personality || "friendly",
         customPrompt: customPrompt || "",
-        chatModel: chatModel || "ktai-inc-provider1/gpt-5.3-codex",
-        imageModel: imageModel || "black-forest-labs/flux-2-pro",
+        chatModel: chatModel || "auto",
+        imageModel: imageModel || "auto",
         features: features || { generateImages: false, createFiles: false, voiceMessages: false },
         channels: channels || [],
         updatedAt: new Date().toISOString(),
