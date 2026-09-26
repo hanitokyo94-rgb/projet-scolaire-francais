@@ -176,6 +176,48 @@ async function runAgentLoop({ history, message, plan, language, statusMsg = null
       return { finalContent: aiContent, history: loopHistory, report: lastReport, executed };
     }
 
+    // ── Step 3.5: Agent self-defense tags (internal mute system) ─────────────
+    // [agent_mute]/[agent_unmute] are NOT executor actions — apply them here
+    // and remove them from the plan so the executor never sees them.
+    const defenseCalls = toolCalls.filter(t => t.action === 'agent_mute' || t.action === 'agent_unmute');
+    if (defenseCalls.length > 0) {
+      const { applyMute, removeMute, isMuted } = require('../utils/agent-defense');
+      const isGuildOwner = message.guild && message.author.id === message.guild.ownerId;
+      const lines = [];
+      for (const call of defenseCalls) {
+        const target = String(call.params.userId || call.params.user || '').replace(/[<@!>]/g, '');
+        if (call.action === 'agent_mute') {
+          if (!message.guild || !/^\d{5,}$/.test(target)) { lines.push('❌ agent_mute → invalid or missing userId'); continue; }
+          if (target === message.guild.ownerId) { lines.push(`❌ agent_mute(${target}) → the server owner is immune`); continue; }
+          if (isMuted(message.guild.id, target)) { lines.push(`⚠️ agent_mute(${target}) → already muted`); continue; }
+          const r = applyMute(message.guild.id, target, call.params.duration, call.params.reason || 'قلة احترام');
+          lines.push(`✅ agent_mute(${target}) → muted from talking to the agent for ${r.minutes}m`);
+          executed.push({ action: 'agent_mute', params: { userId: target, duration: r.minutes }, status: 'success', detail: `internal mute ${r.minutes}m` });
+        } else {
+          if (!isGuildOwner) { lines.push(`❌ agent_unmute(${target}) → only the server owner may forgive`); continue; }
+          const ok = removeMute(message.guild.id, target);
+          lines.push(ok ? `✅ agent_unmute(${target}) → forgiven, can talk to the agent again` : `⚠️ agent_unmute(${target}) → was not muted`);
+          executed.push({ action: 'agent_unmute', params: { userId: target }, status: ok ? 'success' : 'failed', detail: ok ? 'forgiven' : 'was not muted' });
+        }
+      }
+      const remainingCalls = toolCalls.filter(t => t.action !== 'agent_mute' && t.action !== 'agent_unmute');
+      loopHistory.push({ role: 'assistant', content: aiContent });
+      loopHistory.push({
+        role: 'user',
+        content: [
+          `[TOOL_RESULTS] defense`,
+          ...lines,
+          `[/TOOL_RESULTS]`,
+          remainingCalls.length
+            ? 'Continue with the remaining task.'
+            : 'Give the final short reply to the user now.',
+        ].join('\n'),
+      });
+      if (remainingCalls.length === 0) continue;
+      toolCalls.length = 0;
+      toolCalls.push(...remainingCalls);
+    }
+
     // ── Step 4: Handle search_tools ─────────────────────────────────────────
     const searchCall = toolCalls.find(t => t.action === SEARCH_ACTION);
     if (searchCall) {

@@ -11,6 +11,59 @@ const { buildActions, autoRoleConfigs, handleGiveawayReaction } = require('../ac
 const { isOwner } = require('../owner/utils');
 const { sanitizeAIReply } = require('../utils/ai-sanitize');
 
+// ── Agent self-defense (internal mute system) + official links footer ────────
+const DROX_LINKS_FOOTER = '-# 🌐 [droxbot.online](https://droxbot.online/) • 💬 [سيرفر الدعم](https://discord.gg/7vADhNbPAs) • ➕ [أضف البوت](https://discord.com/oauth2/authorize?client_id=1386652339179622504)';
+
+/**
+ * Applies [agent_mute: ...] / [agent_unmute: ...] tags emitted by the AI and
+ * strips them from the content so they never trip the plan/permission gates.
+ * - agent_mute: internal mute (1min–2h clamp) — the server owner is immune.
+ * - agent_unmute: honored ONLY when the requester is the server owner.
+ */
+function extractDefenseTags(content, message) {
+  const defense = require('../utils/agent-defense');
+  const result = { content, muted: [], unmuted: [], blocked: [] };
+  if (!content || !content.includes('agent_')) return result;
+  const parseParams = (raw) => {
+    const params = {};
+    const paramRegex = /(\w+)\s*=\s*(?:"([^"]*)"|([^,\]]+))/g;
+    let pm;
+    while ((pm = paramRegex.exec(raw)) !== null) {
+      params[pm[1].trim()] = (pm[2] !== undefined ? pm[2] : pm[3]).trim();
+    }
+    return params;
+  };
+  const isGuildOwner = message.guild && message.author.id === message.guild.ownerId;
+
+  result.content = result.content.replace(/\[agent_mute:\s*([^\]]*)\]/gi, (full, paramsStr) => {
+    const params = parseParams(paramsStr);
+    const target = String(params.userId || params.user || '').replace(/[<@!>]/g, '');
+    if (!message.guild || !/^\d{5,}$/.test(target)) return '';
+    if (target === message.guild.ownerId) {
+      result.blocked.push('owner-immune');
+      return '';
+    }
+    const r = defense.applyMute(message.guild.id, target, params.duration, params.reason || 'قلة احترام');
+    result.muted.push({ userId: target, minutes: r.minutes });
+    return '';
+  });
+
+  result.content = result.content.replace(/\[agent_unmute:\s*([^\]]*)\]/gi, (full, paramsStr) => {
+    const params = parseParams(paramsStr);
+    const target = String(params.userId || params.user || '').replace(/[<@!>]/g, '');
+    if (!message.guild || !/^\d{5,}$/.test(target)) return '';
+    if (!isGuildOwner) {
+      result.blocked.push('unmute-not-owner');
+      return '';
+    }
+    result.unmuted.push({ userId: target, removed: defense.removeMute(message.guild.id, target) });
+    return '';
+  });
+
+  result.content = result.content.trim();
+  return result;
+}
+
 // ── Cloud DB Migration: distributed lock + metrics + queue support ───────────
 let withLock = null;
 let LockAcquireError = null;
@@ -989,6 +1042,25 @@ module.exports = function (client, state) {
     // no replies — this is what prevents random/spam responses.
     if (!shouldRespond) return;
 
+    // ── Agent self-defense: internal mute gate ────────────────────────────────
+    // Members muted by the agent (insults/disrespect) cannot talk to it until
+    // the mute expires. The server owner is ALWAYS immune and can talk freely.
+    if (message.guild) {
+      const defense = require('../utils/agent-defense');
+      const isGuildOwner = message.author.id === message.guild.ownerId;
+      if (!isGuildOwner && defense.isMuted(message.guild.id, message.author.id)) {
+        const entry = defense.getMute(message.guild.id, message.author.id);
+        if (entry && !entry.notified) {
+          defense.markNotified(message.guild.id, message.author.id);
+          await message.reply(
+            `🔇 لا أستطيع التحدث معك الآن — تم كتمك من محادثتي حتى **${defense.formatRemaining(entry)}**.` +
+            (entry.reason ? `\nالسبب: ${entry.reason}` : '')
+          ).catch(() => {});
+        }
+        return; // silent ignore for the rest of the mute window
+      }
+    }
+
     // ── Credit / daily-limit gate (runs ONLY when the agent is triggered) ────
     // Never sends more than one notice per window per guild, so even repeated
     // mentions during an outage cannot turn into spam.
@@ -1118,7 +1190,24 @@ module.exports = function (client, state) {
       }
       await trackUsage(message.guild.id, message.author.id, 'agent_use');
 
-      const aiContent = aiMsg.content || '';
+      // Agent self-defense — apply [agent_mute]/[agent_unmute] tags and strip
+      // them BEFORE any plan/permission gating so they never get blocked.
+      let aiContent = aiMsg.content || '';
+      {
+        const outcome = extractDefenseTags(aiContent, message);
+        if (outcome.muted.length || outcome.unmuted.length || outcome.blocked.length) {
+          aiContent = outcome.content;
+          const hasText = aiContent.replace(/\[\w+(?::\s*[^\]]*)?\]/g, '').trim().length > 0;
+          if (!hasText) {
+            if (outcome.muted.length) aiContent = 'هذا المستوى من قلة الاحترام ما يعدي عليّ 😌🔇';
+            else if (outcome.unmuted.length) aiContent = 'تم العفو عن العضو — يقدر يكلمني من جديد ✅';
+            else if (outcome.blocked.includes('owner-immune')) aiContent = 'صاحب السيرفر محصّن — ما أقدر أكتمه أبداً 👑';
+          }
+          if (outcome.blocked.includes('unmute-not-owner')) {
+            aiContent += '\nالعفو عن الأعضاء من صلاحيات صاحب السيرفر فقط 👑';
+          }
+        }
+      }
 
       // generate_image intercept (runs on both Free and PRO plans)
       let imgPrompt = null;
@@ -1197,7 +1286,7 @@ module.exports = function (client, state) {
             } catch (e) { console.error('[FreeTrial Error]', e.message); }
           }
           const chatReply = sanitizeAIReply(aiContent.replace(/\[\w+(?::\s*[^\]]*)?\]/g, '').trim()) || "مرحباً! أنا هنا للدردشة والمساعدة 😊";
-          await message.reply(chatReply);
+          await message.reply(`${chatReply}\n${DROX_LINKS_FOOTER}`);
           await logActivity(message.guild.id, 'AI_CHAT', null, message.author.username);
           history.push({ role: 'assistant', content: aiContent });
           conversationHistory.set(message.author.id, history);
@@ -1228,7 +1317,7 @@ module.exports = function (client, state) {
         // Allow search_tools for everyone
         const nonSearchActions = firstActionNames.filter(n => n !== 'search_tools');
         if (nonSearchActions.length > 0 && !isUserAllowed(nonSearchActions.map(name => ({ action: name })), message.member)) {
-          const permError = "عذراً يا صديقي، طلبك يحتوي على إجراءات إدارية وصلاحياتك الحالية لا تسمح لي بتنفيذها. يرجى طلب شيء يناسب صلاحياتك.";
+          const permError = "هذا الإجراء **إداري** ويحتاج صلاحيات إدارية 🔒 — اطلبه من إدارة السيرفر، أو جرّب أي شيء ثاني أقدر أسويه لك! 😊";
           await message.reply(permError);
           history.push({ role: 'assistant', content: aiContent });
           conversationHistory.set(message.author.id, history);
@@ -1287,7 +1376,9 @@ module.exports = function (client, state) {
       const baseDisplay  = summary ? `${cleanFinal || ''}\n${summary}` : (cleanFinal || '');
       // Final structural pass: no mass mentions, no repeated-line walls,
       // no provider-error text — regardless of which model produced it.
-      const displayText  = sanitizeAIReply(displayExtra ? `${baseDisplay}\n\n${displayExtra}` : (baseDisplay || (hasFirstTools ? '✅ تم التنفيذ بنجاح!' : '')));
+      let displayBase = sanitizeAIReply(displayExtra ? `${baseDisplay}\n\n${displayExtra}` : (baseDisplay || (hasFirstTools ? '✅ تم التنفيذ بنجاح!' : '')));
+      // Official links footer in every room the agent talks in
+      const displayText = displayBase ? `${displayBase}\n${DROX_LINKS_FOOTER}` : displayBase;
 
       // ── Music panel ──────────────────────────────────────────────────────────
       const hasMusicAction = extractedActionNames.some(a => a === 'play_music') ||
