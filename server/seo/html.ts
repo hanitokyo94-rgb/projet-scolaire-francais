@@ -252,7 +252,7 @@ export function pageShell(opts: {
   robots?: string;
 }): string {
   const base = siteUrl();
-  const ogImg = `${base}/drox-perview.png?v=2`;
+  const ogImg = `${base}/drox-perview.png?v=3`;
   const robotsContent = opts.robots ?? "index, follow";
   const ld = opts.jsonLd
     .map((obj) =>
@@ -280,8 +280,8 @@ ${robotsContent !== "index, follow" ? "    <meta name=\"robots\" content=\"" + e
     <meta property="og:url" content="${escapeHtml(opts.canonical)}" />
     <meta property="og:image" content="${escapeHtml(ogImg)}" />
     <meta property="og:image:secure_url" content="${escapeHtml(ogImg)}" />
-    <meta property="og:image:width" content="1672" />
-    <meta property="og:image:height" content="941" />
+    <meta property="og:image:width" content="1731" />
+    <meta property="og:image:height" content="909" />
     <meta property="og:image:alt" content="Drox — AI agent for Discord server management" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(opts.title)}" />
