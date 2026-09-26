@@ -49,45 +49,75 @@ module.exports = [
   },
 
   {
-    id: 'leaderboard',
-    name: 'leaderboard',
+    id: 'profile',
+    name: 'profile',
     category: 'leveling',
     defaultPermission: null,
     registration: () => ({
-      name: 'leaderboard',
-      description: 'Show the server leaderboard',
-      description_localizations: { ar: 'عرض لوحة صدارة السيرفر' },
+      name: 'profile',
+      description: 'Render a canvas-drawn profile (rank) card as PNG',
+      description_localizations: { ar: 'بطاقة بروفايل (Rank Card) مرسومة بالكامل' },
       dm_permission: false,
-      options: [{
-        type: OPT.STRING, name: 'scope', description: 'Text, voice or combined', description_localizations: { ar: 'نصي أو صوتي أو إجمالي' }, required: false,
-        choices: [
-          { name: 'combined · إجمالي', value: 'all' },
-          { name: 'text · نصي', value: 'text' },
-          { name: 'voice · صوتي', value: 'voice' },
-        ],
-      }],
+      options: [{ type: OPT.USER, name: 'member', description: 'Target member (default: you)', description_localizations: { ar: 'العضو (افتراضي: أنت)' }, required: false }],
     }),
     execute: async (interaction, ctx) => {
-      const scope = interaction.options.getString('scope') || 'all';
-      const repos = ctx.repos();
-      const allUsers = (await repos.levelRepo.getByGuildId(interaction.guild.id)) || {};
-      const key = scope === 'text' ? 'textXp' : scope === 'voice' ? 'voiceXp' : null;
-      const sorted = Object.entries(allUsers)
-        .map(([uid, d]) => ({ uid, a: d[key || 'textXp'] || 0, b: d[key || 'voiceXp'] || 0 }))
-        .filter((u) => u.a + u.b > 0)
-        .sort((x, y) => key ? y[key] - x[key] : (y.a + y.b) - (x.a + x.b))
-        .slice(0, 10);
-      if (!sorted.length) return { content: ctx.bi('No XP data yet — start chatting!', 'مفيش بيانات XP لسه — ابدأوا اتكلموا!'), ephemeral: true };
-      const medals = ['🥇', '🥈', '🥉'];
-      const lines = sorted.map((u, i) => {
-        const medal = medals[i] || `**${i + 1}.**`;
-        const show = key ? u[key] : u.a + u.b;
-        return `${medal} <@${u.uid}> — **${show}** XP`;
+      const member = (await interaction.options.getMember('member')) || interaction.member;
+      const level  = require('../../level');
+
+      await interaction.deferReply();
+
+      // ── XP data (same shared store the dashboard + /rank read) ────────────
+      const { user } = await level.getUserData(interaction.guild.id, member.id);
+      const totalXp  = (user.textXp || 0) + (user.voiceXp || 0) + (user.reactionXp || 0);
+      const lvl      = level.getLevelFromXp(totalXp);
+      let spent = 0;
+      for (let i = 0; i < lvl; i++) spent += level.xpForLevel(i);
+      const inLevelXp = totalXp - spent;
+      const needXp    = level.xpForLevel(lvl);
+
+      // ── Rank = position when the whole guild is sorted by total XP ────────
+      let rank = null;
+      try {
+        const repos    = ctx.repos();
+        const allUsers = (await repos.levelRepo.getByGuildId(interaction.guild.id)) || {};
+        const ranking  = Object.entries(allUsers)
+          .map(([uid, d]) => ({ uid, xp: (d.textXp || 0) + (d.voiceXp || 0) + (d.reactionXp || 0) }))
+          .filter((u) => u.xp > 0)
+          .sort((a, b) => b.xp - a.xp);
+        const idx = ranking.findIndex((u) => u.uid === member.id);
+        if (idx >= 0) rank = idx + 1;
+      } catch {}
+
+      // ── Presence (only when presences are actually available) ─────────────
+      const pstatus = member.presence?.status;
+      const online  = pstatus === 'online' || pstatus === 'idle' || pstatus === 'dnd';
+
+      // ── Badges — dynamic from this member's real numbers ─────────────────
+      const badges = [
+        { unlocked: totalXp > 0 },                                  // First XP
+        { unlocked: (user.textXp || 0) >= 1000 },                   // Chatterbox
+        { unlocked: (user.voiceXp || 0) >= 1000 },                  // Voice regular
+        { unlocked: (user.reactionXp || 0) >= 200 },                // Reactor
+        { unlocked: lvl >= 10 },                                    // Level 10+
+        { unlocked: rank !== null && rank <= 10 },                  // Top 10
+      ];
+
+      const { renderProfileCard } = require('../profile-card');
+      const buffer = await renderProfileCard({
+        name:      member.displayName,
+        username:  member.user.username,
+        status:    online ? 'online' : 'offline',
+        avatarUrl: member.user.displayAvatarURL({ extension: 'png', size: 256, forceStatic: true }),
+        totalXP:   totalXp,
+        currentXP: inLevelXp,
+        maxXP:     needXp,
+        level:     lvl,
+        rep:       0,
+        rank,
+        badges,
       });
-      return v2(droxContainer({
-        title: `🏆 ${ctx.bi(['Server leaderboard', 'صدارة السيرفر'])} — ${scope === 'text' ? '💬' : scope === 'voice' ? '🎙️' : '🌐'}`,
-        description: lines.join('\n'),
-      }));
+
+      return { files: [{ attachment: buffer, name: `profile-${member.user.username}.png` }] };
     },
   },
 
