@@ -21,6 +21,7 @@ const DEFAULT_COMMANDS = [
     { id: "embed", name: "embed", description: "Send a custom embed message", descriptionAr: "إرسال رسالة مدمجة مخصصة", category: "utility" },
     { id: "rank", name: "rank", description: "Show your level card", descriptionAr: "عرض بطاقة المستوى", category: "leveling" },
     { id: "leaderboard", name: "leaderboard", description: "Show the server leaderboard", descriptionAr: "عرض لوحة صدارة السيرفر", category: "leveling" },
+    { id: "profile", name: "profile", description: "Render a canvas-drawn profile (rank) card as PNG", descriptionAr: "بطاقة بروفايل (Rank Card) مرسومة بالكامل", category: "leveling" },
     { id: "play", name: "play", description: "Play a track or playlist", descriptionAr: "تشغيل مقطع أو قائمة تشغيل", category: "music" },
     { id: "skip", name: "skip", description: "Skip the current track", descriptionAr: "تخطي المقطع الحالي", category: "music" },
     { id: "queue", name: "queue", description: "Show the music queue", descriptionAr: "عرض قائمة الموسيقى", category: "music" },
