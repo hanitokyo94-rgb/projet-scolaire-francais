@@ -4,15 +4,16 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { api } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/api";
-import { Gem, Plus, Trash2, Loader2, Pencil, Check, X, Eye, Upload, Palette, Image as ImageIcon } from "lucide-react";
+import { Gem, Plus, Trash2, Loader2, Pencil, Check, X, Eye, Upload, Palette, Image as ImageIcon, Vote } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 
 const GRAD = "linear-gradient(135deg, #8a3ffc 0%, #ff4fa3 55%, #ff7a30 100%)";
 
 type Rarity = "common" | "epic" | "legendary" | "mythic";
+type Acquisition = "free" | "price" | "vote";
 interface PCItem {
   id: string; kind: "background" | "color"; name: string; rarity: Rarity;
-  price: number; enabled: boolean; url?: string; colorType?: "single" | "two" | "three"; colors?: string[];
+  price: number; acquisition?: Acquisition; enabled: boolean; url?: string; colorType?: "single" | "two" | "three"; colors?: string[];
   createdAt?: string;
 }
 
@@ -58,7 +59,7 @@ export function CustomizationTab() {
   const [bgName, setBgName] = useState("");
   const [bgRarity, setBgRarity] = useState<Rarity>("common");
   const [bgPrice, setBgPrice] = useState("400");
-  const [bgFree, setBgFree] = useState(false);
+  const [bgAcq, setBgAcq] = useState<Acquisition>("free");
   const [bgUrl, setBgUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -68,7 +69,7 @@ export function CustomizationTab() {
   const [colType, setColType] = useState<"single" | "two" | "three">("two");
   const [colStops, setColStops] = useState<string[]>(["#8a3ffc", "#ff4fa3"]);
   const [colPrice, setColPrice] = useState("400");
-  const [colFree, setColFree] = useState(false);
+  const [colAcq, setColAcq] = useState<Acquisition>("free");
 
   // inline price edit
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -127,9 +128,9 @@ export function CustomizationTab() {
     try {
       await api.post("/admin/customization/items", {
         kind: "background", name: bgName.trim(), rarity: bgRarity,
-        free: bgFree, price: bgFree ? 0 : Number(bgPrice) || 0, url: bgUrl,
+        acquisition: bgAcq, price: bgAcq === "free" ? 0 : Number(bgPrice) || 0, url: bgUrl,
       });
-      setBgName(""); setBgUrl(""); setBgFree(false);
+      setBgName(""); setBgUrl(""); setBgAcq("free");
       await load();
     } catch (e) { setError(getApiErrorMessage(e)); } finally { setBusy(false); }
   };
@@ -141,12 +142,21 @@ export function CustomizationTab() {
       const colors = colStops.slice(0, colType === "single" ? 1 : colType === "two" ? 2 : 3);
       await api.post("/admin/customization/items", {
         kind: "color", name: colName.trim(), rarity: "common",
-        free: colFree, price: colFree ? 0 : Number(colPrice) || 0,
+        acquisition: colAcq, price: colAcq === "free" ? 0 : Number(colPrice) || 0,
         colorType: colType, colors,
       });
-      setColName(""); setColFree(false);
+      setColName(""); setColAcq("free");
       await load();
     } catch (e) { setError(getApiErrorMessage(e)); } finally { setBusy(false); }
+  };
+
+  const itemAcq = (item: PCItem): Acquisition => item.acquisition || (item.price > 0 ? "price" : "free");
+
+  const changeAcquisition = async (item: PCItem, acq: Acquisition) => {
+    try {
+      const res = await api.patch(`/admin/customization/items/${item.id}`, { acquisition: acq, price: acq === "free" ? 0 : item.price });
+      if (res.data?.items) setItems(res.data.items);
+    } catch (e) { setError(getApiErrorMessage(e)); }
   };
 
   const toggleEnabled = async (item: PCItem) => {
@@ -158,7 +168,7 @@ export function CustomizationTab() {
 
   const savePrice = async (item: PCItem) => {
     try {
-      const res = await api.patch(`/admin/customization/items/${item.id}`, { free: Number(editPrice) === 0, price: Number(editPrice) || 0 });
+      const res = await api.patch(`/admin/customization/items/${item.id}`, { price: Number(editPrice) || 0 });
       if (res.data?.items) setItems(res.data.items);
       setEditingId(null);
     } catch (e) { setError(getApiErrorMessage(e)); }
@@ -225,10 +235,12 @@ export function CustomizationTab() {
                 <option value="mythic">Mythic</option>
               </select>
               <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
-                <input style={inputStyle} type="number" min={0} placeholder="Price (Vito)" value={bgFree ? "0" : bgPrice} disabled={bgFree} onChange={(e) => setBgPrice(e.target.value)} />
-                <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", fontSize: "0.8rem", color: "var(--ap-text)", whiteSpace: "nowrap", cursor: "pointer" }}>
-                  <input type="checkbox" checked={bgFree} onChange={(e) => setBgFree(e.target.checked)} /> Free
-                </label>
+                <select style={{ ...inputStyle, width: "auto" }} value={bgAcq} onChange={(e) => setBgAcq(e.target.value as Acquisition)} title="How users get it">
+                  <option value="free">Free · مجانية</option>
+                  <option value="price">Vito Price · سعر</option>
+                  <option value="vote">Vote · تصويت</option>
+                </select>
+                <input style={{ ...inputStyle, opacity: bgAcq === "price" ? 1 : 0.45 }} type="number" min={0} placeholder="Price (Vito)" value={bgAcq === "free" ? "0" : bgPrice} disabled={bgAcq === "free"} onChange={(e) => setBgPrice(e.target.value)} />
               </div>
               <div style={{ display: "flex", gap: "0.6rem" }}>
                 <input style={inputStyle} placeholder="Image URL or upload →" value={bgUrl} onChange={(e) => setBgUrl(e.target.value)} />
@@ -269,10 +281,12 @@ export function CustomizationTab() {
                 ))}
               </div>
               <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
-                <input style={inputStyle} type="number" min={0} placeholder="Price (Vito)" value={colFree ? "0" : colPrice} disabled={colFree} onChange={(e) => setColPrice(e.target.value)} />
-                <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", fontSize: "0.8rem", color: "var(--ap-text)", whiteSpace: "nowrap", cursor: "pointer" }}>
-                  <input type="checkbox" checked={colFree} onChange={(e) => setColFree(e.target.checked)} /> Free
-                </label>
+                <select style={{ ...inputStyle, width: "auto" }} value={colAcq} onChange={(e) => setColAcq(e.target.value as Acquisition)} title="How users get it">
+                  <option value="free">Free · مجانية</option>
+                  <option value="price">Vito Price · سعر</option>
+                  <option value="vote">Vote · تصويت</option>
+                </select>
+                <input style={{ ...inputStyle, opacity: colAcq === "price" ? 1 : 0.45 }} type="number" min={0} placeholder="Price (Vito)" value={colAcq === "free" ? "0" : colPrice} disabled={colAcq === "free"} onChange={(e) => setColPrice(e.target.value)} />
               </div>
               <div />
             </div>
@@ -312,7 +326,7 @@ export function CustomizationTab() {
                         {item.kind === "background" ? "BG" : "COLOR"} · {RARITY_LABEL[item.rarity]}
                       </span>
                     </div>
-                    <div style={{ fontSize: "0.72rem", color: "var(--ap-muted)", display: "flex", alignItems: "center", gap: "0.3rem", marginTop: 2 }}>
+                    <div style={{ fontSize: "0.72rem", color: "var(--ap-muted)", display: "flex", alignItems: "center", gap: "0.4rem", marginTop: 2, flexWrap: "wrap" }}>
                       {editingId === item.id ? (
                         <>
                           <Gem className="h-3 w-3" style={{ color: "#ffd700" }} />
@@ -322,12 +336,26 @@ export function CustomizationTab() {
                         </>
                       ) : (
                         <>
-                          <Gem className="h-3 w-3" style={{ color: "#ffd700" }} />
-                          {item.price === 0 ? "Free" : `${item.price.toLocaleString("en-US")} Vito`}
-                          <button type="button" title="Edit price" onClick={() => { setEditingId(item.id); setEditPrice(String(item.price)); }}
-                            style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ap-muted)", display: "inline-flex" }}>
-                            <Pencil className="h-3 w-3" />
-                          </button>
+                          {itemAcq(item) === "vote" ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 3, color: "#c39dff", fontWeight: 800 }}>
+                              <Vote className="h-3 w-3" /> Vote-only
+                            </span>
+                          ) : (
+                            <>
+                              <Gem className="h-3 w-3" style={{ color: "#ffd700" }} />
+                              {item.price === 0 ? "Free" : `${item.price.toLocaleString("en-US")} Vito`}
+                              <button type="button" title="Edit price" onClick={() => { setEditingId(item.id); setEditPrice(String(item.price)); }}
+                                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ap-muted)", display: "inline-flex" }}>
+                                <Pencil className="h-3 w-3" />
+                              </button>
+                            </>
+                          )}
+                          <select value={itemAcq(item)} onChange={(e) => changeAcquisition(item, e.target.value as Acquisition)} title="How users get it"
+                            style={{ marginLeft: "auto", fontSize: "0.68rem", fontWeight: 700, background: "rgba(0,0,0,0.3)", color: "var(--ap-text)", border: "1px solid var(--ap-border)", borderRadius: 6, padding: "2px 4px", cursor: "pointer", outline: "none" }}>
+                            <option value="free">Free</option>
+                            <option value="price">Vito</option>
+                            <option value="vote">Vote</option>
+                          </select>
                         </>
                       )}
                     </div>

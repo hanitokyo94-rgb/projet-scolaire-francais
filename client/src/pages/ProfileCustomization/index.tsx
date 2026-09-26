@@ -7,7 +7,7 @@ import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { api, getApiErrorMessage } from "@/lib/api";
 import { PageShell, PageHeader } from "@/components/dashboard";
-import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette } from "lucide-react";
+import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette, Vote } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 
 // Brand gradient (matches the profile card's built-in skin)
@@ -16,7 +16,7 @@ const GRAD = "linear-gradient(135deg, #8a3ffc 0%, #ff4fa3 55%, #ff7a30 100%)";
 type Rarity = "common" | "epic" | "legendary" | "mythic";
 interface PCItem {
   id: string; kind: "background" | "color"; name: string; rarity: Rarity;
-  price: number; enabled: boolean; url?: string; colorType?: "single" | "two" | "three"; colors?: string[];
+  price: number; acquisition?: "free" | "price" | "vote"; enabled: boolean; url?: string; colorType?: "single" | "two" | "three"; colors?: string[];
 }
 interface UserColor { id: string; name: string; type: "single" | "two" | "three"; colors: string[]; createdAt: string; }
 interface Me {
@@ -127,9 +127,35 @@ export default function ProfileCustomization() {
     !!me?.equipped?.userColor && me.equipped.userColor.name === uc.name &&
     JSON.stringify(me.equipped.userColor.colors) === JSON.stringify(uc.colors);
 
+  // Vote-gated items must be claimed (verified via findmeabot.space) first;
+  // free & price items are equippable by everyone.
+  const needsVoteClaim = (item: PCItem) =>
+    item.acquisition === "vote" && !(me?.owned ?? []).includes(item.id);
+
   const refreshMe = async () => {
     const res = await api.get("/customization/me");
     setMe(res.data);
+  };
+
+  const handleClaimVote = async (item: PCItem) => {
+    setBusyId(item.id);
+    try {
+      const res = await api.post("/customization/claim-vote", { itemId: item.id });
+      if (res.data?.success) {
+        await refreshMe();
+        toast({ title: isAr ? "تم الفتح بالتصويت ✓" : "Unlocked with your vote ✓" });
+      } else {
+        // not voted yet → the vote page was opened; invite the user to come back
+        if (res.data?.voteUrl) window.open(res.data.voteUrl, "_blank", "noopener");
+        toast({
+          variant: "destructive",
+          title: isAr ? "لم نجد تصويتاً لحسابك" : "No vote found for your account",
+          description: isAr ? "صوّت للبوت من الصفحة التي فتحت، ثم اضغط الزر مجدداً" : "Vote for the bot in the opened tab, then press the button again",
+        });
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: isAr ? "فشل التحقق من التصويت" : "Vote check failed", description: getApiErrorMessage(e) });
+    } finally { setBusyId(null); }
   };
 
   const handleEquip = async (item: PCItem) => {
@@ -213,9 +239,9 @@ export default function ProfileCustomization() {
       <button
         type="button"
         onClick={() => setTab(id)}
-        className="flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all"
+        className="pc-tab-pill flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all"
         style={active
-          ? { color: "#fff", ...({ backgroundImage: `${GRAD}, rgba(20,20,26,0.9)`, backgroundOrigin: "border-box", backgroundClip: "padding-box, border-box", border: "1.5px solid transparent" } as React.CSSProperties) }
+          ? { color: "#fff", boxShadow: "0 4px 20px rgba(255,122,48,0.25)", ...({ backgroundImage: `${GRAD}, rgba(20,20,26,0.9)`, backgroundOrigin: "border-box", backgroundClip: "padding-box, border-box", border: "1.5px solid transparent" } as React.CSSProperties) }
           : { color: theme.sub, background: "rgba(255,255,255,0.03)", border: "1.5px solid rgba(255,255,255,0.08)" }}
       >
         {icon}{label}
@@ -226,6 +252,17 @@ export default function ProfileCustomization() {
   const ActionButton = ({ item }: { item: PCItem }) => {
     const equipped = item.kind === "background" ? isBgEquipped(item) : isColorEquipped(item);
     const busy = busyId === item.id;
+    // vote-gated & not claimed yet → “Get by voting” CTA
+    if (needsVoteClaim(item)) {
+      return (
+        <button type="button" disabled={busy} onClick={(e) => { e.stopPropagation(); handleClaimVote(item); }}
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-bold transition-all hover:opacity-90 disabled:opacity-50"
+          style={{ color: "#fff", backgroundImage: `${GRAD}, rgba(20,20,26,0.85)`, backgroundOrigin: "border-box", backgroundClip: "padding-box, border-box", border: "1.5px solid transparent" } as React.CSSProperties}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Vote className="h-4 w-4" />}
+          {isAr ? "احصلها بالتصويت" : "Get by voting"}
+        </button>
+      );
+    }
     if (equipped) {
       return (
         <div className="flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-bold"
@@ -254,10 +291,30 @@ export default function ProfileCustomization() {
     );
   };
 
+  const VoteChip = () => (
+    <span className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-black tracking-wider"
+      style={{ background: "rgba(138,63,252,0.14)", color: "#c39dff", border: "1px solid rgba(138,63,252,0.42)" }}>
+      <Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}
+    </span>
+  );
+
   const previewActive = (previewBg && previewBg !== "none") || (previewColor && previewColor !== "none") || !!previewUserColor;
 
   return (
     <PageShell>
+      {/* animations — tab transitions, card stagger, preview crossfade */}
+      <style>{`
+        @keyframes pcTabIn { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: none; } }
+        @keyframes pcCardIn { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
+        @keyframes pcPreviewIn { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: none; } }
+        @keyframes pcPop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+        .pc-tab-content { animation: pcTabIn .38s cubic-bezier(.22,1,.36,1) both; }
+        .pc-card-in { animation: pcCardIn .45s cubic-bezier(.22,1,.36,1) both; }
+        .pc-preview-in { animation: pcPreviewIn .45s ease both; }
+        .pc-tab-pill { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, background .25s ease; }
+        .pc-tab-pill:active { animation: pcPop .3s ease; }
+        @media (prefers-reduced-motion: reduce) { .pc-tab-content, .pc-card-in, .pc-preview-in, .pc-tab-pill { animation: none !important; transition: none !important; } }
+      `}</style>
       <PageHeader
         title={isAr ? "تخصيص البروفايل" : "Profile Customization"}
         description={isAr ? "خلفيات وألوان بطاقة البروفايل — جهّز ما يعجبك ويظهر فوراً في أمر /profile بكل السيرفرات" : "Backgrounds & colors for your /profile card — equip what you like, shown instantly in the slash command across every server"}
@@ -272,17 +329,17 @@ export default function ProfileCustomization() {
           </div>
 
           {tab === "backgrounds" && (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div key="tab-backgrounds" className="pc-tab-content grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {backgrounds.length === 0 && (
                 <div className="col-span-full rounded-2xl p-8 text-center text-sm" style={{ color: theme.sub, background: cardBg, border: `1px solid ${borderColor}` }}>
                   {isAr ? "لا توجد خلفيات بعد — يضيفها الأدمن من لوحة التحكم" : "No backgrounds yet — admins add them from the admin panel"}
                 </div>
               )}
-              {backgrounds.map((item) => (
+              {backgrounds.map((item, idx) => (
                 <div key={item.id} role="button" tabIndex={0} onClick={() => setPreviewBg(item.id)}
                   onKeyDown={(e) => e.key === "Enter" && setPreviewBg(item.id)}
-                  className="cursor-pointer overflow-hidden rounded-2xl transition-all hover:shadow-lg"
-                  style={previewBg === item.id ? gradBorderActive : { background: cardBg, border: `1px solid ${borderColor}` }}>
+                  className="pc-card-in cursor-pointer overflow-hidden rounded-2xl transition-all hover:shadow-lg"
+                  style={{ ...(previewBg === item.id ? gradBorderActive : { background: cardBg, border: `1px solid ${borderColor}` }), animationDelay: `${Math.min(idx, 11) * 45}ms` }}>
                   <div className="relative h-28 w-full overflow-hidden" style={{ background: "#0a0a0e" }}>
                     {item.url ? <img src={item.url} alt={item.name} className="h-full w-full object-cover" loading="lazy" />
                       : <div className="flex h-full items-center justify-center"><ImageIcon className="h-6 w-6" style={{ color: theme.sub }} /></div>}
@@ -291,7 +348,10 @@ export default function ProfileCustomization() {
                   <div className="p-4">
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <span className="truncate text-sm font-black" style={{ color: theme.text }}>{item.name}</span>
-                      <RarityChip rarity={item.rarity} />
+                      <span className="flex shrink-0 items-center gap-1">
+                        {needsVoteClaim(item) && <VoteChip />}
+                        <RarityChip rarity={item.rarity} />
+                      </span>
                     </div>
                     <ActionButton item={item} />
                   </div>
@@ -301,7 +361,7 @@ export default function ProfileCustomization() {
           )}
 
           {tab === "colors" && (
-            <div className="space-y-6">
+            <div key="tab-colors" className="pc-tab-content space-y-6">
               {/* Create your own color */}
               <div className="rounded-2xl p-4" style={{ background: cardBg, border: `1px solid ${borderColor}` }}>
                 <button type="button" onClick={() => setCreatorOpen((v) => !v)} className="flex w-full items-center justify-between gap-2">
@@ -351,17 +411,20 @@ export default function ProfileCustomization() {
 
               {/* official colors */}
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {colorItems.map((item) => (
+                {colorItems.map((item, idx) => (
                   <div key={item.id} role="button" tabIndex={0}
                     onClick={() => { setPreviewUserColor(null); setPreviewColor(item.id); }}
                     onKeyDown={(e) => e.key === "Enter" && setPreviewColor(item.id)}
-                    className="cursor-pointer overflow-hidden rounded-2xl transition-all hover:shadow-lg"
-                    style={previewColor === item.id ? gradBorderActive : { background: cardBg, border: `1px solid ${borderColor}` }}>
+                    className="pc-card-in cursor-pointer overflow-hidden rounded-2xl transition-all hover:shadow-lg"
+                    style={{ ...(previewColor === item.id ? gradBorderActive : { background: cardBg, border: `1px solid ${borderColor}` }), animationDelay: `${Math.min(idx, 11) * 45}ms` }}>
                     <div className="h-20 w-full" style={{ background: cssGradient(item.colors) }} />
                     <div className="p-4">
                       <div className="mb-3 flex items-center justify-between gap-2">
                         <span className="truncate text-sm font-black" style={{ color: theme.text }}>{item.name}</span>
-                        <RarityChip rarity={item.rarity} />
+                        <span className="flex shrink-0 items-center gap-1">
+                          {needsVoteClaim(item) && <VoteChip />}
+                          <RarityChip rarity={item.rarity} />
+                        </span>
                       </div>
                       <ActionButton item={item} />
                     </div>
@@ -415,7 +478,7 @@ export default function ProfileCustomization() {
             </div>
             <div className="relative overflow-hidden rounded-2xl" style={{ border: "1px solid rgba(255,255,255,0.08)", minHeight: 180 }}>
               {previewUrl ? (
-                <img src={previewUrl} alt="profile card preview" className="block w-full" />
+                <img key={previewUrl} src={previewUrl} alt="profile card preview" className="pc-preview-in block w-full" />
               ) : (
                 <div className="flex h-64 items-center justify-center text-xs" style={{ color: theme.sub }}>
                   {isAr ? "جارٍ التحميل…" : "Loading…"}

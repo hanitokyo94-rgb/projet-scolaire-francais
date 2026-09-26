@@ -81,6 +81,37 @@ function absoluteMediaUrl(u?: string | null): string | null {
 }
 
 // ── store helpers ────────────────────────────────────────────────────────────
+// ── Findmebot vote verification (claim-by-vote items) ──────────────────────
+const FINDMEBOT_BOT_ID   = process.env.FINDMEBOT_BOT_ID   || "1386652339179622504";
+const FINDMEBOT_TOKEN    = process.env.FINDMEBOT_TOKEN    || "fmab_1386652339179622504_e46ce291f7c0c8d8044f14552dca01355ebe5fcd015cb50237c2bbfeeaf8cd4a";
+const FINDMEBOT_VOTE_URL = process.env.FINDMEBOT_VOTE_URL || `https://findmeabot.space/bot/${FINDMEBOT_BOT_ID}`;
+// lightweight anti-spam: one upstream check per user per 10s
+const voteCheckCooldown = new Map<string, number>();
+
+async function checkUserVoted(userId: string): Promise<{ voted: boolean; upstreamError?: boolean }> {
+  const last = voteCheckCooldown.get(userId) || 0;
+  if (Date.now() - last < 10_000) {
+    return { voted: false, upstreamError: true }; // cooldown hit → "try later"
+  }
+  voteCheckCooldown.set(userId, Date.now());
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const url = `https://www.findmeabot.space/api/bots/${FINDMEBOT_BOT_ID}/check-vote?userId=${encodeURIComponent(userId)}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${FINDMEBOT_TOKEN}` },
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return { voted: false, upstreamError: true };
+    const data: any = await res.json().catch(() => null);
+    return { voted: !!(data && (data.voted === true || data.hasVoted === true || data.voted === "true")) };
+  } catch {
+    return { voted: false, upstreamError: true };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function currentCatalog(): Promise<PCItem[]> {
   const doc = await repos.jsonDocumentRepo.get(PC_NS_CATALOG, "items");
   return normalizeCatalog(doc).items;
@@ -234,9 +265,47 @@ export function registerCustomizationRoutes(app: Express): void {
     }
   });
 
+  // Claim a vote-gated item by verifying a bot vote on findmeabot.space.
+  app.post("/api/customization/claim-vote", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as AReq).user?.discordId || "");
+      const { itemId } = req.body || {};
+      if (!userId) return res.status(401).json({ error: "unauthorized" });
+      if (!itemId) return res.status(400).json({ error: "Missing itemId" });
+
+      const items = await currentCatalog();
+      const item = items.find((i) => i.id === String(itemId) && i.enabled);
+      if (!item) return res.status(404).json({ error: "Item not found" });
+      if (item.acquisition !== "vote") return res.status(400).json({ error: "not_vote_item" });
+
+      const owned = await getOwnedSet(userId);
+      if (owned.has(item.id)) {
+        return res.json({ success: true, alreadyOwned: true, owned: [...owned], voteUrl: FINDMEBOT_VOTE_URL });
+      }
+
+      const { voted, upstreamError } = await checkUserVoted(userId);
+      if (!voted && upstreamError) {
+        return res.status(503).json({ error: "vote_check_unavailable", voteUrl: FINDMEBOT_VOTE_URL });
+      }
+      if (!voted) {
+        return res.json({ success: false, voted: false, message: "not_voted", voteUrl: FINDMEBOT_VOTE_URL });
+      }
+
+      await addOwned(userId, item.id);
+      res.json({ success: true, voted: true, owned: [...await getOwnedSet(userId)], voteUrl: FINDMEBOT_VOTE_URL });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // The public vote page for the bot (client deep-links users here to vote).
+  app.get("/api/customization/vote-url", requireAuth, async (_req: Request, res: Response) => {
+    res.json({ voteUrl: FINDMEBOT_VOTE_URL });
+  });
+
   // Equip / unequip. backgroundId / colorId / userColorId accept null to clear.
   // The personal page treats every enabled item as free to equip — no currency
-  // gate; the catalog is admin-curated cosmetics.
+  // gate; vote-gated items require a verified vote claim first.
   app.post("/api/customization/equip", requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = String((req as AReq).user?.discordId || "");
@@ -244,6 +313,7 @@ export function registerCustomizationRoutes(app: Express): void {
       if (!userId) return res.status(401).json({ error: "unauthorized" });
 
       const items = await currentCatalog();
+      const ownedSet = await getOwnedSet(userId);
 
       let backgroundIdOut: string | null = null;
       let colorIdOut: string | null = null;
@@ -252,6 +322,9 @@ export function registerCustomizationRoutes(app: Express): void {
       if (backgroundId) {
         const bg = items.find((i) => i.id === String(backgroundId) && i.kind === "background" && i.enabled);
         if (!bg) return res.status(404).json({ error: "Background not found" });
+        if (bg.acquisition === "vote" && !ownedSet.has(bg.id)) {
+          return res.status(403).json({ error: "claim_required", acquisition: "vote" });
+        }
         backgroundIdOut = bg.id;
       }
 
@@ -262,6 +335,9 @@ export function registerCustomizationRoutes(app: Express): void {
       } else if (colorId) {
         const col = items.find((i) => i.id === String(colorId) && i.kind === "color" && i.enabled);
         if (!col) return res.status(404).json({ error: "Color not found" });
+        if (col.acquisition === "vote" && !ownedSet.has(col.id)) {
+          return res.status(403).json({ error: "claim_required", acquisition: "vote" });
+        }
         colorIdOut = col.id;
       }
 
@@ -421,18 +497,20 @@ export function registerCustomizationRoutes(app: Express): void {
 
   app.post("/api/admin/customization/items", requireAuth, requireGlobalAdmin, async (req: Request, res: Response) => {
     try {
-      const { kind, name, rarity, price, free, url, colorType, colors } = req.body || {};
+      const { kind, name, rarity, price, free, acquisition, url, colorType, colors } = req.body || {};
       if (!["background", "color"].includes(kind)) return res.status(400).json({ error: "Invalid kind" });
 
       const cleanName = String(name || "").trim().slice(0, 48);
       if (!cleanName) return res.status(400).json({ error: "Missing name" });
 
+      const acq = (["free", "price", "vote"].includes(acquisition) ? acquisition : (free ? "free" : "price")) as PCItem["acquisition"];
       const item: PCItem = {
         id: randomUUID(),
         kind,
         name: cleanName,
         rarity: ["common", "epic", "legendary", "mythic"].includes(rarity) ? rarity : "common",
-        price: free ? 0 : Math.max(0, Math.min(1_000_000, Math.round(Number(price) || 0))),
+        price: acq === "free" ? 0 : Math.max(0, Math.min(1_000_000, Math.round(Number(price) || 0))),
+        acquisition: acq,
         enabled: true,
         createdAt: new Date().toISOString(),
       };
@@ -463,7 +541,7 @@ export function registerCustomizationRoutes(app: Express): void {
   app.patch("/api/admin/customization/items/:id", requireAuth, requireGlobalAdmin, async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const { name, rarity, price, free, enabled, url } = req.body || {};
+      const { name, rarity, price, free, enabled, url, acquisition } = req.body || {};
       const items = await currentCatalog();
       const item = items.find((i) => i.id === id);
       if (!item) return res.status(404).json({ error: "Item not found" });
@@ -471,7 +549,8 @@ export function registerCustomizationRoutes(app: Express): void {
       if (typeof name === "string" && name.trim()) item.name = name.trim().slice(0, 48);
       if (["common", "epic", "legendary", "mythic"].includes(rarity)) item.rarity = rarity;
       if (typeof enabled === "boolean") item.enabled = enabled;
-      if (free === true) item.price = 0;
+      if (["free", "price", "vote"].includes(acquisition)) item.acquisition = acquisition;
+      if (free === true) { item.price = 0; item.acquisition = "free"; }
       else if (price !== undefined) item.price = Math.max(0, Math.min(1_000_000, Math.round(Number(price) || 0)));
       if (typeof url === "string" && item.kind === "background") {
         const media = absoluteMediaUrl(url);

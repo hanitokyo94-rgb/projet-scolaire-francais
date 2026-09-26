@@ -15,6 +15,13 @@ export interface PCItem {
   rarity: PCRarity;
   /** Price in Vito — 0 means completely free. */
   price: number;
+  /**
+   * How the item is obtained:
+   *  - "free":  everyone can equip it
+   *  - "price": purchasable with Vito (admin-side bookkeeping)
+   *  - "vote":  claimed by voting for the bot on findmeabot.space
+   */
+  acquisition?: "free" | "price" | "vote";
   enabled: boolean;
   /** Background image URL (kind === "background"). */
   url?: string;
@@ -100,6 +107,9 @@ export function normalizeCatalog(doc: unknown): { items: PCItem[] } {
       name: String(i.name || "Unnamed").slice(0, 48),
       rarity: ["common", "epic", "legendary", "mythic"].includes(i.rarity) ? i.rarity : "common",
       price: Math.max(0, Math.min(1_000_000, Math.round(Number(i.price) || 0))),
+      acquisition: ["free", "price", "vote"].includes(i.acquisition)
+        ? i.acquisition
+        : (Math.round(Number(i.price) || 0) > 0 ? "price" : "free"),
       enabled: i.enabled !== false,
       url: typeof i.url === "string" ? i.url : undefined,
       colorType: ["single", "two", "three"].includes(i.colorType) ? i.colorType : "two",
