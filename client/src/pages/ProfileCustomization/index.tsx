@@ -4,13 +4,13 @@
 // blur over the art, ghost Preview + primary action buttons.
 // Previewing happens in the iOS bottom-sheet modal (per item) — there is no
 // separate live-preview pane on the page anymore.
-import { useLayoutEffect, useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { api, getApiErrorMessage } from "@/lib/api";
-import { PageShell, PageHeader } from "@/components/dashboard";
-import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Palette, Vote, Eye, X, ExternalLink, RefreshCw, BadgeCheck } from "lucide-react";
+import { PageShell, PageHeader, SubTabs } from "@/components/dashboard";
+import { Sparkles, Check, Plus, Trash2, Loader2, Image as ImageIcon, Vote, Eye, X, ExternalLink, RefreshCw, BadgeCheck } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 
 // Brand gradient (matches the profile card's built-in skin)
@@ -29,13 +29,14 @@ interface Me {
   userColors: UserColor[];
 }
 
-// Rarity pills — dark gray / blue / purple / gold / pink (UPPERCASE, pill)
+// Rarity pills — ONE neutral glass style for every tier (simple,
+// dashboard-like; the item art itself carries the color)
 const RARITY_STYLE: Record<Rarity, { bg: string; text: string; border: string }> = {
-  common:    { bg: "rgba(255,255,255,0.10)", text: "#c7c8cc", border: "rgba(255,255,255,0.20)" },
-  rare:      { bg: "rgba(0,140,255,0.16)",   text: "#7cc4ff", border: "rgba(0,140,255,0.45)" },
-  epic:      { bg: "rgba(138,63,252,0.16)",  text: "#c39dff", border: "rgba(138,63,252,0.48)" },
-  legendary: { bg: "rgba(255,170,40,0.15)",  text: "#ffcf7a", border: "rgba(255,170,40,0.48)" },
-  mythic:    { bg: "rgba(255,79,163,0.14)",  text: "#ff9cc8", border: "rgba(255,79,163,0.48)" },
+  common:    { bg: "rgba(255,255,255,0.08)", text: "rgba(255,255,255,0.78)", border: "rgba(255,255,255,0.16)" },
+  rare:      { bg: "rgba(255,255,255,0.08)", text: "rgba(255,255,255,0.78)", border: "rgba(255,255,255,0.16)" },
+  epic:      { bg: "rgba(255,255,255,0.08)", text: "rgba(255,255,255,0.78)", border: "rgba(255,255,255,0.16)" },
+  legendary: { bg: "rgba(255,255,255,0.08)", text: "rgba(255,255,255,0.78)", border: "rgba(255,255,255,0.16)" },
+  mythic:    { bg: "rgba(255,255,255,0.08)", text: "rgba(255,255,255,0.78)", border: "rgba(255,255,255,0.16)" },
 };
 
 const cssGradient = (colors?: string[]) =>
@@ -57,26 +58,6 @@ export default function ProfileCustomization() {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
-
-  // sliding nav indicator — the gradient chip that glides (slowly) to the
-  // active tab inside the segmented nav bar
-  const tabBarRef = useRef<HTMLDivElement | null>(null);
-  const pillRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [ind, setInd] = useState<{ left: number; width: number } | null>(null);
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = pillRefs.current[tab];
-      const bar = tabBarRef.current;
-      if (!el || !bar) return;
-      const er = el.getBoundingClientRect();
-      const br = bar.getBoundingClientRect();
-      setInd({ left: er.left - br.left, width: er.width });
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [tab, isAr]);
 
   // color creator
   const [creatorOpen, setCreatorOpen] = useState(false);
@@ -271,32 +252,10 @@ export default function ProfileCustomization() {
   if (loading) return <PageShell loading />;
 
   const borderColor = theme.border;
-  // active card: gradient border over the same dark glass body
+  // active card: simple bright neutral border (dashboard-like, no gradient)
   const gradBorderActive = {
-    border: "1.5px solid transparent",
-    backgroundImage: `${GRAD}, ${CARD_BG_GRAD}`,
-    backgroundOrigin: "border-box",
-    backgroundClip: "padding-box, border-box",
+    border: `1.5px solid ${theme.text}`,
   } as React.CSSProperties;
-
-  // Tab pills sit side-by-side INSIDE one segmented nav bar; a gradient
-  // indicator glides slowly to the active tab; the content slides in from the
-  // left towards the right (slow) on every switch.
-  const TabPill = ({ id, label, icon }: { id: "backgrounds" | "colors" | "badges"; label: string; icon: React.ReactNode }) => {
-    const active = tab === id;
-    return (
-      <button
-        type="button"
-        ref={(el) => { pillRefs.current[id] = el; }}
-        onClick={() => setTab(id)}
-        aria-pressed={active}
-        className="pc-tab-pill relative z-[1] flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold"
-        style={active ? { color: "#fff" } : { color: theme.sub }}
-      >
-        {icon}{label}
-      </button>
-    );
-  };
 
   // === Glassmorphism item card (Fortnite item-shop style) ===
   // Tapping the card opens the iOS preview sheet (the real /profile card with
@@ -320,7 +279,7 @@ export default function ProfileCustomization() {
             <div className="absolute inset-0" style={{ background: cssGradient(item.colors) }} />
           )}
           {item.kind === "badge" && (
-            <div className="absolute inset-0 flex items-center justify-center" style={{ background: "radial-gradient(circle at 50% 42%, rgba(138,63,252,0.16), rgba(10,10,14,0.9) 68%)" }}>
+            <div className="absolute inset-0 flex items-center justify-center" style={{ background: "radial-gradient(circle at 50% 42%, rgba(255,255,255,0.06), rgba(10,10,14,0.9) 68%)" }}>
               {item.url
                 ? <img src={item.url} alt={item.name} loading="lazy" className="pc-badge-art" />
                 : <BadgeCheck className="h-12 w-12" style={{ color: theme.sub }} />}
@@ -337,8 +296,8 @@ export default function ProfileCustomization() {
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <span className="truncate text-[15px] font-black text-white">{item.name}</span>
             {needsVoteClaim(item)
-              ? <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(138,63,252,0.16)", color: "#c39dff", border: "1px solid rgba(138,63,252,0.48)" }}><Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}</span>
-              : <span className="shrink-0 text-[11px] font-black" style={{ color: "#2ee66b" }}>{isAr ? "مجاناً" : "Free"}</span>}
+              ? <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.78)", border: "1px solid rgba(255,255,255,0.16)" }}><Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}</span>
+              : <span className="shrink-0 text-[11px] font-bold" style={{ color: "rgba(255,255,255,0.75)" }}>{isAr ? "مجاناً" : "Free"}</span>}
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={(e) => { e.stopPropagation(); openSheet({ mode: "preview", kind: "item", item }); }}
@@ -357,7 +316,7 @@ export default function ProfileCustomization() {
   // individual stops as dots — instead of a flat color filling the whole card.
   const GRAD_STOPS = ["#8a3ffc", "#ff4fa3", "#ff7a30"];
   const ColorArt = ({ colors }: { colors?: string[] }) => (
-    <div className="pc-gcard-art" style={{ background: "radial-gradient(circle at 50% 40%, rgba(138,63,252,0.14), rgba(10,10,14,0.95) 70%)" }}>
+    <div className="pc-gcard-art" style={{ background: "radial-gradient(circle at 50% 40%, rgba(255,255,255,0.05), rgba(10,10,14,0.95) 70%)" }}>
       <div className="flex h-full w-full flex-col items-center justify-center gap-3.5 px-6">
         <div className="pc-color-bar" style={{ background: cssGradient(colors) }} />
         <div className="flex items-center gap-2">
@@ -387,8 +346,8 @@ export default function ProfileCustomization() {
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <span className="truncate text-[15px] font-black text-white">{item.name}</span>
             {needsVoteClaim(item)
-              ? <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(138,63,252,0.16)", color: "#c39dff", border: "1px solid rgba(138,63,252,0.48)" }}><Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}</span>
-              : <span className="shrink-0 text-[11px] font-black" style={{ color: "#2ee66b" }}>{isAr ? "مجاناً" : "Free"}</span>}
+              ? <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.78)", border: "1px solid rgba(255,255,255,0.16)" }}><Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}</span>
+              : <span className="shrink-0 text-[11px] font-bold" style={{ color: "rgba(255,255,255,0.75)" }}>{isAr ? "مجاناً" : "Free"}</span>}
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={(e) => { e.stopPropagation(); openSheet({ mode: "preview", kind: "item", item }); }}
@@ -502,12 +461,7 @@ export default function ProfileCustomization() {
         .pc-tab-pill { transition: opacity .25s ease, color .25s ease; }
         .pc-tab-pill:active { opacity: .72; }
 
-        /* sliding gradient indicator inside the segmented nav bar */
-        .pc-tab-indicator {
-          position: absolute; top: 6px; bottom: 6px; z-index: 0; border-radius: 999px;
-          box-shadow: 0 4px 20px rgba(255,122,48,0.28);
-          transition: left .6s cubic-bezier(.22,1,.36,1), width .6s cubic-bezier(.22,1,.36,1);
-        }
+        /* sliding indicator is handled by the shared SubTabs (framer-motion) */
 
         /* ── glassmorphism item card (dark, 24px radius, hover glow — NO scale,
               transform-hover on grid cards was the "shaking frames" glitch) ── */
@@ -523,11 +477,11 @@ export default function ProfileCustomization() {
         }
         .pc-gcard:hover {
           border-color: rgba(255,255,255,0.18);
-          box-shadow: 0 14px 44px rgba(0,0,0,0.5), 0 0 26px rgba(138,63,252,0.2);
+          box-shadow: 0 14px 44px rgba(0,0,0,0.5);
         }
         .pc-gcard-active { border-color: transparent; }
         .pc-gcard-art { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #0a0a0e; overflow: hidden; }
-        .pc-badge-art { width: 58%; height: 58%; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(138,63,252,0.35)); }
+        .pc-badge-art { width: 58%; height: 58%; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.5)); }
         .pc-rarity-pill {
           position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2;
           padding: 3px 9px; border-radius: 999px;
@@ -547,12 +501,12 @@ export default function ProfileCustomization() {
           border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700;
           transition: all .2s ease; width: 100%;
         }
-        .pc-btn-primary, .pc-btn-equipped { color: #fff; background-image: ${GRAD}, rgba(20,20,26,0.85); background-origin: border-box; background-clip: padding-box, border-box; border: 1.5px solid transparent; }
-        .pc-btn-primary:hover { opacity: .92; }
-        /* Equipped state doubles as the cancel button — it glows on hover to
-           show it is pressable (tap = remove) */
-        .pc-btn-equipped:hover { filter: brightness(1.1) saturate(1.06); box-shadow: 0 0 20px rgba(255,122,48,0.38); }
-        .pc-btn-equipped:active { opacity: .8; }
+        .pc-btn-primary, .pc-btn-equipped { color: hsl(var(--primary-foreground)); background: hsl(var(--primary)); border: none; }
+        .pc-btn-primary:hover { opacity: .9; }
+        /* Equipped state doubles as the cancel button — a subtle press cue on
+           hover (tap = remove), same monochrome language as the dashboard */
+        .pc-btn-equipped:hover { opacity: .85; }
+        .pc-btn-equipped:active { opacity: .75; }
         .pc-btn-ghost { color: #fff; background: transparent; border: 1px solid rgba(255,255,255,0.22); }
         .pc-btn-ghost:hover { background: rgba(255,255,255,0.08); }
         .pc-btn-soft { color: ${theme.text}; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10); }
@@ -586,34 +540,33 @@ export default function ProfileCustomization() {
         .pc-sheet-up { animation: pcSheetUp .46s cubic-bezier(.32,.72,0,1) both; }
         .pc-sheet-down { animation: pcSheetDown .3s cubic-bezier(.5,0,.75,0) both; }
         .pc-grabber { width: 40px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.22); margin: 10px auto 4px; flex-shrink: 0; }
-        @media (prefers-reduced-motion: reduce) { .pc-tab-content, .pc-card-in, .pc-preview-in, .pc-tab-indicator, .pc-backdrop, .pc-sheet, .pc-gcard, .pc-color-bar::after { animation: none !important; transition: none !important; } }
+        @media (prefers-reduced-motion: reduce) { .pc-tab-content, .pc-card-in, .pc-preview-in, .pc-backdrop, .pc-sheet, .pc-gcard, .pc-color-bar::after { animation: none !important; transition: none !important; } }
       `}</style>
       <PageHeader
         title={isAr ? "تخصيص البروفايل" : "Profile Customization"}
-        description={isAr ? "خلفيات وألوان وشارات بطاقة البروفايل — جهّز ما يعجبك ويظهر فوراً في أمر /profile بكل السيرفرات" : "Backgrounds, colors & badges for your /profile card — equip what you like, shown instantly in the slash command across every server"}
+        description={isAr ? "خصّص بطاقة البروفايل — خلفيات وألوان وشارات تظهر فوراً في أمر /profile" : "Customize your /profile card — backgrounds, colors and badges, applied instantly."}
       />
 
       <div dir={isAr ? "rtl" : "ltr"}>
-          {/* segmented nav bar — Backgrounds · Colors · Badges side by side,
-              with the slow sliding gradient indicator */}
-          <div className="mb-5 flex justify-center">
-            <div ref={tabBarRef} className="relative inline-flex w-full max-w-xl items-center rounded-full p-1.5"
-              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)", boxShadow: "inset 0 2px 8px rgba(0,0,0,0.35)" }}>
-              {ind && (
-                <span className="pc-tab-indicator"
-                  style={{ left: ind.left, width: ind.width, backgroundImage: GRAD }} />
-              )}
-              <TabPill id="backgrounds" label={isAr ? "الخلفيات" : "Backgrounds"} icon={<ImageIcon className="h-4 w-4" />} />
-              <TabPill id="colors" label={isAr ? "الألوان" : "Colors"} icon={<Palette className="h-4 w-4" />} />
-              <TabPill id="badges" label={isAr ? "الشارات" : "Badges"} icon={<BadgeCheck className="h-4 w-4" />} />
-            </div>
+          {/* horizontal nav bar — text-only tabs, same moving-pill design as
+              the dashboard's SubTabs (no icons, no colored frames) */}
+          <div className="mb-5">
+            <SubTabs
+              tabs={[
+                { key: "backgrounds", label: isAr ? "الخلفيات" : "Backgrounds" },
+                { key: "colors", label: isAr ? "الألوان" : "Colors" },
+                { key: "badges", label: isAr ? "الشارات" : "Badges" },
+              ]}
+              active={tab}
+              onChange={(k) => setTab(k as "backgrounds" | "colors" | "badges")}
+            />
           </div>
 
           {tab === "backgrounds" && (
             <div key="tab-backgrounds" className="pc-tab-content grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {backgrounds.length === 0 && (
                 <div className="col-span-full rounded-2xl p-8 text-center text-sm" style={{ color: theme.sub, border: `1px solid ${borderColor}` }}>
-                  {isAr ? "لا توجد خلفيات بعد — يضيفها الأدمن من لوحة التحكم" : "No backgrounds yet — admins add them from the admin panel"}
+                  {isAr ? "لا توجد خلفيات بعد — تضيفها الإدارة من لوحة التحكم" : "No backgrounds yet — admins add them from the admin panel"}
                 </div>
               )}
               {backgrounds.map((item, idx) => <StoreCard key={item.id} item={item} idx={idx} />)}
@@ -624,7 +577,7 @@ export default function ProfileCustomization() {
             <div key="tab-badges" className="pc-tab-content grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {badgeItems.length === 0 && (
                 <div className="col-span-full rounded-2xl p-8 text-center text-sm" style={{ color: theme.sub, border: `1px solid ${borderColor}` }}>
-                  {isAr ? "لا توجد شارات بعد — تضيفها الإدارة من لوحة التحكم وتظهر في خانة الشارات بالبطاقة" : "No badges yet — admins add them from the admin panel; they fill the card's BADGES slot"}
+                  {isAr ? "لا توجد شارات بعد — تضيفها الإدارة من لوحة التحكم" : "No badges yet — admins add them from the admin panel"}
                 </div>
               )}
               {badgeItems.map((item, idx) => <StoreCard key={item.id} item={item} idx={idx} />)}
@@ -636,10 +589,8 @@ export default function ProfileCustomization() {
               {/* Create your own color */}
               <div className="rounded-2xl p-4" style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${borderColor}` }}>
                 <button type="button" onClick={() => setCreatorOpen((v) => !v)} className="flex w-full items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-sm font-black" style={{ color: theme.text }}>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl" style={{ background: "rgba(138,63,252,0.15)", border: "1px solid rgba(138,63,252,0.4)" }}>
-                      <Plus className="h-4 w-4" style={{ color: "#c39dff" }} />
-                    </span>
+                  <span className="flex items-center gap-2 text-sm font-semibold" style={{ color: theme.text }}>
+                    <Plus className="h-4 w-4" style={{ color: theme.sub }} />
                     {isAr ? "أنشئ لونك الخاص" : "Create Your Own Color"}
                   </span>
                   <span className="text-xs font-bold" style={{ color: theme.sub }}>{creatorOpen ? "▲" : "▼"}</span>
@@ -652,7 +603,7 @@ export default function ProfileCustomization() {
                         <button key={t} type="button" onClick={() => setStopsCount(t)}
                           className="rounded-full px-4 py-1.5 text-xs font-bold transition-all"
                           style={cType === t
-                            ? { color: "#fff", background: "rgba(138,63,252,0.14)", border: "1px solid rgba(138,63,252,0.5)" }
+                            ? { color: theme.text, background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.28)" }
                             : { color: theme.sub, background: "rgba(255,255,255,0.04)", border: `1px solid ${borderColor}` }}>
                           {t === "single" ? (isAr ? "لون واحد" : "Single Color") : t === "two" ? (isAr ? "تدرج لونين" : "Two-Color Gradient") : (isAr ? "تدرج ثلاثة ألوان" : "Three-Color Gradient")}
                         </button>
@@ -671,8 +622,8 @@ export default function ProfileCustomization() {
                     </div>
                     <div className="h-8 rounded-xl" style={{ background: cssGradient(cStops), border: "1px solid rgba(255,255,255,0.12)" }} />
                     <button type="button" disabled={savingColor} onClick={handleSaveColor}
-                      className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-black text-white transition-all hover:opacity-90 disabled:opacity-50"
-                      style={{ background: "rgba(138,63,252,0.2)", border: "1px solid rgba(138,63,252,0.55)" }}>
+                      className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all hover:opacity-90 disabled:opacity-50"
+                      style={{ background: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" }}>
                       {savingColor ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                       {isAr ? "حفظ اللون" : "Save Color"}
                     </button>
@@ -721,15 +672,14 @@ export default function ProfileCustomization() {
                 {s.mode === "vote" ? (
                   /* ── vote sheet: guide the user to the FindMeABot vote page ── */
                   <div className="px-5 text-center" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom))" }}>
-                    <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl"
-                      style={{ background: "rgba(138,63,252,0.15)", border: "1px solid rgba(138,63,252,0.4)" }}>
-                      <Vote className="h-6 w-6" style={{ color: "#c39dff" }} />
+                    <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center">
+                      <Vote className="h-7 w-7" style={{ color: theme.sub }} />
                     </div>
                     <h3 className="text-base font-black" style={{ color: theme.text }}>
                       {isAr ? `صوّت لتحصل على «${s.item.name}»` : `Vote to unlock "${s.item.name}"`}
                     </h3>
                     {s.note === "unavailable" && (
-                      <p className="mx-auto mt-2 max-w-[380px] text-xs" style={{ color: "#ffb27a" }}>
+                      <p className="mx-auto mt-2 max-w-[380px] text-xs" style={{ color: theme.sub }}>
                         {isAr ? "تعذّر التحقق من التصويت الآن — صوّت من الزر بالأسفل ثم اضغط «تحقّق مجدداً»" : "Couldn't verify votes right now — vote with the button below, then press \"Check again\""}
                       </p>
                     )}
@@ -739,8 +689,8 @@ export default function ProfileCustomization() {
                         : "1) Open the FindMeABot vote page — 2) vote for the bot — 3) come back and press \"Check again\": the item unlocks for your account automatically."}
                     </p>
                     <a href={voteUrl || FALLBACK_VOTE_URL} target="_blank" rel="noopener noreferrer"
-                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black text-white transition-all hover:opacity-90"
-                      style={{ backgroundImage: `${GRAD}, rgba(20,20,26,0.85)`, backgroundOrigin: "border-box", backgroundClip: "padding-box, border-box", border: "1.5px solid transparent" } as React.CSSProperties}>
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all hover:opacity-90"
+                      style={{ background: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" }}>
                       <ExternalLink className="h-4 w-4" />
                       {isAr ? "صوّت الآن — فتح صفحة التصويت" : "Vote now — opens the vote page"}
                     </a>
@@ -759,7 +709,7 @@ export default function ProfileCustomization() {
                         <span className="truncate text-base font-black" style={{ color: theme.text }}>{name}</span>
                         {item && <RarityChip rarity={item.rarity} />}
                         {item && needsVoteClaim(item) && (
-                          <span className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(138,63,252,0.16)", color: "#c39dff", border: "1px solid rgba(138,63,252,0.48)" }}>
+                          <span className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-black tracking-wider" style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.78)", border: "1px solid rgba(255,255,255,0.16)" }}>
                             <Vote className="h-2.5 w-2.5" />{isAr ? "تصويت" : "VOTE"}
                           </span>
                         )}
