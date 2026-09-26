@@ -12,6 +12,66 @@ import {
 import { ArrowUpRight } from "lucide-react";
 import type { InviteOverviewData, MemberInvitePoints } from "../types";
 
+/* ── Member identity helpers ──────────────────────────────────────────────
+   Overview & Leaderboard render the member's real avatar + display name
+   with the raw ID in small mono text underneath (per user spec). Rows
+   without a resolved profile fall back to the last-4 ID tile. */
+type MemberLike = {
+  userId: string;
+  user?: { username?: string; displayName?: string; avatar?: string | null } | null;
+};
+
+function memberName(member: MemberLike): string {
+  return (
+    member.user?.displayName ||
+    member.user?.username ||
+    member.userId
+  );
+}
+
+function MemberAvatar({
+  member,
+  size,
+  className = "rounded-xl",
+  isDark,
+  colors,
+}: {
+  member: MemberLike;
+  size: number;
+  className?: string;
+  isDark: boolean;
+  colors: { border: string; text: string };
+}) {
+  const src = member.user?.avatar || null;
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        className={`${className} shrink-0 border object-cover`}
+        style={{ width: size, height: size, borderColor: colors.border }}
+      />
+    );
+  }
+  return (
+    <div
+      className={`${className} flex items-center justify-center font-mono font-bold shrink-0 border`}
+      style={{
+        width: size,
+        height: size,
+        fontSize: size >= 40 ? 12 : 10,
+        background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
+        borderColor: colors.border,
+        color: colors.text,
+      }}
+    >
+      {member.userId.slice(-4)}
+    </div>
+  );
+}
+
 export function OverviewTab({
   guildId,
   onNavigateToInvites,
@@ -47,7 +107,14 @@ export function OverviewTab({
     };
   }, [guildId]);
 
-  const stats = [
+  const stats: Array<{
+    label: string;
+    value: string | number;
+    subLabel: string;
+    idLine?: string;
+    icon: React.ReactNode;
+    member?: MemberLike;
+  }> = [
     {
       label: isAr ? "إجمالي المنضمين" : "Total Joins",
       value: data?.totalJoins ?? 0,
@@ -69,8 +136,15 @@ export function OverviewTab({
     {
       label: isAr ? "المتصدر الأول" : "Top Inviter",
       value: data?.topInviter ? `${data.topInviter.net} ${isAr ? "دعوة" : "invites"}` : "—",
-      subLabel: data?.topInviter ? `ID: ${data.topInviter.userId}` : isAr ? "لا توجد دعوات مسجلة" : "No invites yet",
+      subLabel: data?.topInviter
+        ? memberName(data.topInviter)
+        : isAr
+        ? "لا توجد دعوات مسجلة"
+        : "No invites yet",
+      // Raw ID stays visible in small mono text under the member name
+      idLine: data?.topInviter ? data.topInviter.userId : undefined,
       icon: <Trophy size={22} className="text-muted-foreground" />,
+      member: data?.topInviter ?? undefined,
     },
   ];
 
@@ -160,18 +234,31 @@ export function OverviewTab({
                     {stat.subLabel}
                   </p>
                 )}
+                {stat.idLine && !loading && (
+                  <p
+                    className="text-[10px] font-mono truncate mt-0.5 opacity-70"
+                    style={{ color: colors.sub }}
+                    title={stat.idLine}
+                  >
+                    {stat.idLine}
+                  </p>
+                )}
               </div>
 
-              {/* Clean Icon Tile */}
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
-                style={{
-                  background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)",
-                  borderColor: colors.border,
-                }}
-              >
-                {stat.icon}
-              </div>
+              {/* Icon tile — for Top Inviter this is the member's real avatar */}
+              {stat.member && !loading ? (
+                <MemberAvatar member={stat.member} size={40} isDark={isDark} colors={colors} />
+              ) : (
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
+                  style={{
+                    background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)",
+                    borderColor: colors.border,
+                  }}
+                >
+                  {stat.icon}
+                </div>
+              )}
             </div>
           </div>
         ))}
@@ -213,25 +300,21 @@ export function OverviewTab({
                   </div>
 
                   <div className="flex items-center gap-3 mb-3">
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center font-mono font-bold text-xs shrink-0 border"
-                      style={{
-                        background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
-                        borderColor: colors.border,
-                        color: colors.text,
-                      }}
-                    >
-                      {member.userId.slice(-4)}
-                    </div>
+                    <MemberAvatar member={member} size={40} isDark={isDark} colors={colors} />
                     <div className="min-w-0 flex-1">
                       <span
-                        className="font-bold text-sm block font-mono truncate"
+                        className="font-bold text-sm block truncate"
                         style={{ color: colors.text }}
+                        title={memberName(member)}
+                      >
+                        {memberName(member)}
+                      </span>
+                      <span
+                        className="text-[10px] font-mono block truncate opacity-80"
+                        style={{ color: colors.sub }}
+                        title={member.userId}
                       >
                         {member.userId}
-                      </span>
-                      <span className="text-[11px] block" style={{ color: colors.sub }}>
-                        Discord Member
                       </span>
                     </div>
                   </div>
@@ -332,8 +415,20 @@ export function OverviewTab({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       {getRankBadge(index)}
+                      <MemberAvatar member={member} size={36} isDark={isDark} colors={colors} />
                       <div className="min-w-0">
-                        <span className="font-bold text-sm block font-mono truncate" style={{ color: colors.text }}>
+                        <span
+                          className="font-bold text-sm block truncate"
+                          style={{ color: colors.text }}
+                          title={memberName(member)}
+                        >
+                          {memberName(member)}
+                        </span>
+                        <span
+                          className="text-[10px] font-mono block truncate opacity-80"
+                          style={{ color: colors.sub }}
+                          title={member.userId}
+                        >
                           {member.userId}
                         </span>
                       </div>
@@ -397,27 +492,21 @@ export function OverviewTab({
                       <td className="py-3.5 px-4 text-center">{getRankBadge(index)}</td>
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div
-                            className="w-9 h-9 rounded-xl flex items-center justify-center font-mono font-bold text-xs"
-                            style={{
-                              background: isDark
-                                ? "rgba(255,255,255,0.08)"
-                                : "rgba(0,0,0,0.06)",
-                              color: colors.text,
-                              border: `1px solid ${colors.border}`,
-                            }}
-                          >
-                            {member.userId.slice(-4)}
-                          </div>
-                          <div>
+                          <MemberAvatar member={member} size={38} isDark={isDark} colors={colors} />
+                          <div className="min-w-0">
                             <span
-                              className="font-bold text-sm block font-mono"
+                              className="font-bold text-sm block truncate"
                               style={{ color: colors.text }}
+                              title={memberName(member)}
+                            >
+                              {memberName(member)}
+                            </span>
+                            <span
+                              className="text-[10px] font-mono block truncate opacity-80"
+                              style={{ color: colors.sub }}
+                              title={member.userId}
                             >
                               {member.userId}
-                            </span>
-                            <span className="text-[11px]" style={{ color: colors.sub }}>
-                              Discord ID
                             </span>
                           </div>
                         </div>

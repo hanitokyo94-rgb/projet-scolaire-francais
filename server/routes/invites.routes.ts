@@ -3,6 +3,101 @@ import { requireAuth, requireGuildAccess, DISCORD_API_URL } from "./helpers.js";
 import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { pgInvitesRepo } from "../db/postgres/repos/pg-invites.repo.js";
 import { auditGuildAction } from "../lib/audit.js";
+import { discordFetch, fetchGuildMember } from "../lib/discord-rest.js";
+
+/* ── Member profile enrichment (avatar + name for Overview & Leaderboard) ──
+   The overview rows only carry raw userIds; the UI must show the member's
+   picture and display name with the ID small underneath. Profiles are
+   resolved through the bot token and cached per guild for a few minutes so
+   repeated page loads don't hit the Discord REST API again. */
+type MemberProfile = { username: string; displayName: string; avatar: string | null };
+
+const memberProfileCache = new Map<string, Map<string, MemberProfile>>();
+const memberProfileExpires = new Map<string, number>();
+const MEMBER_PROFILE_TTL = 3 * 60 * 1000;
+
+function avatarUrl(userId: string, hash: string): string {
+  return `https://cdn.discordapp.com/avatars/${userId}/${hash}.${hash.startsWith("a_") ? "gif" : "png"}`;
+}
+
+async function fetchMemberProfile(guildId: string, userId: string): Promise<MemberProfile | null> {
+  if (!process.env.DISCORD_BOT_TOKEN) return null;
+  try {
+    const m = (await fetchGuildMember(guildId, userId)) as any;
+    const u = m?.user;
+    if (!u?.id) return null;
+    return {
+      username: u.username,
+      displayName: m.nick || u.global_name || u.username,
+      avatar: u.avatar ? avatarUrl(u.id, u.avatar) : null,
+    };
+  } catch {
+    // Member may have left the guild — fall back to the cross-guild user lookup
+    try {
+      const u = (await discordFetch<any>(`/users/${userId}`, {
+        signal: AbortSignal.timeout(4000),
+      })) as any;
+      if (!u?.id) return null;
+      return {
+        username: u.username,
+        displayName: u.global_name || u.username,
+        avatar: u.avatar ? avatarUrl(u.id, u.avatar) : null,
+      };
+    } catch {
+      return null;
+    }
+  }
+}
+
+/** Attaches `user` profiles to rows (mutates in place). Never throws and is
+    raced against a short deadline by callers, so the endpoint latency stays
+    bounded; unresolved rows fall back to the initials + ID rendering. */
+async function enrichWithProfiles<T extends { userId: string }>(
+  guildId: string,
+  rows: T[],
+): Promise<void> {
+  if (!rows.length || !process.env.DISCORD_BOT_TOKEN) return;
+  const now = Date.now();
+  let cache = memberProfileCache.get(guildId);
+  if (!cache || now > (memberProfileExpires.get(guildId) ?? 0)) {
+    cache = new Map();
+    memberProfileCache.set(guildId, cache);
+    memberProfileExpires.set(guildId, now + MEMBER_PROFILE_TTL);
+  }
+  const missing = [...new Set(rows.map((r) => r.userId))].filter((id) => !cache!.has(id));
+  if (missing.length) {
+    await Promise.allSettled(
+      missing.map(async (id) => {
+        const profile = await fetchMemberProfile(guildId, id);
+        // Negative-cache misses too so a dead/unknown ID isn't re-fetched
+        // on every page load within the TTL window.
+        cache!.set(id, profile ?? { username: "", displayName: "", avatar: null });
+      })
+    );
+  }
+  for (const row of rows) {
+    (row as any).user = cache!.get(row.userId) || null;
+  }
+}
+
+function enrichOverviewProfiles<T extends { userId: string }>(
+  guildId: string,
+  rows: T[],
+  done: () => void,
+): void {
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    done();
+  };
+  enrichWithProfiles(guildId, rows)
+    .catch(() => {})
+    .then(finish);
+  // Bounded latency: respond even if Discord REST is slow; the enrichment
+  // keeps running and warms the cache for the next request.
+  setTimeout(finish, 4500).unref?.();
+}
 
 export function registerInviteRoutes(app: Express): void {
   // ── Overview ──────────────────────────────────────────────────────────────
@@ -15,7 +110,15 @@ export function registerInviteRoutes(app: Express): void {
       try {
         const { guildId } = req.params;
         const overview = await pgInvitesRepo.getOverview(guildId);
-        res.json(overview);
+
+        // Attach avatar + display name to the leaderboard rows and the top
+        // inviter so the UI can render member identities instead of raw IDs.
+        const rows = [...(overview.leaderboard ?? [])];
+        if (overview.topInviter && !rows.some((r) => r.userId === overview.topInviter!.userId)) {
+          rows.push(overview.topInviter);
+        }
+        const finish = () => res.json(overview);
+        enrichOverviewProfiles(guildId, rows, finish);
       } catch (err: any) {
         res.status(500).json({ error: err.message });
       }
