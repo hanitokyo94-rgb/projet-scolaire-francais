@@ -16,6 +16,37 @@ const { getRepos } = require('../services/db');
 const { buildDiscordMessagePayload } = require('./components-v2-renderer');
 
 /**
+ * Build the canonical rich invites map used by the WHOLE app
+ * (invite-tracker + autorole + inviteCreate/inviteDelete handlers).
+ * Shape: Map<code, { uses: number, inviterId: string|null, maxUses: number }>
+ * ⚠️ Never write a different shape (e.g. Map<code, number>) into the shared
+ * state.inviteCache — a number-shaped cache breaks every consumer that reads
+ * `cached.uses` (this was the bug where joins were never attributed).
+ */
+function buildRichInvitesMap(invites) {
+  const map = new Map();
+  if (invites) {
+    for (const inv of invites.values()) {
+      map.set(inv.code, {
+        uses: inv.uses ?? 0,
+        inviterId: inv.inviterId || inv.inviter?.id || null,
+        maxUses: inv.maxUses ?? 0,
+      });
+    }
+  }
+  return map;
+}
+
+/**
+ * Defensive reader: accepts the canonical rich shape and (legacy) number shape.
+ */
+function readCachedUses(cached) {
+  if (cached && typeof cached === 'object') return cached.uses ?? 0;
+  if (typeof cached === 'number') return cached;
+  return 0;
+}
+
+/**
  * Fetch and cache all current invites for a guild.
  * Maps invite code -> { uses: number, inviterId: string, maxUses: number }
  */
@@ -23,17 +54,7 @@ async function refreshGuildInvites(guild, inviteCache) {
   if (!guild) return;
   try {
     const invites = await guild.invites.fetch().catch(() => null);
-    const map = new Map();
-
-    if (invites) {
-      for (const inv of invites.values()) {
-        map.set(inv.code, {
-          uses: inv.uses ?? 0,
-          inviterId: inv.inviterId || inv.inviter?.id || null,
-          maxUses: inv.maxUses ?? 0,
-        });
-      }
-    }
+    const map = buildRichInvitesMap(invites);
 
     // Also fetch Vanity URL code and uses if supported
     if (guild.features && guild.features.includes('VANITY_URL')) {
@@ -112,8 +133,7 @@ async function handleMemberAdd(member, state) {
   if (currentInvites) {
     // Check which existing invite increased in uses
     for (const [code, inv] of currentInvites) {
-      const cached = cachedMap.get(code);
-      const prevUses = cached ? cached.uses : 0;
+      const prevUses = readCachedUses(cachedMap.get(code));
       if (inv.uses > prevUses) {
         usedCode = code;
         inviterId = inv.inviterId || inv.inviter?.id || null;
@@ -127,7 +147,7 @@ async function handleMemberAdd(member, state) {
         if (!code.startsWith('vanity:') && !currentInvites.has(code)) {
           // Invite was deleted upon use
           usedCode = code;
-          inviterId = cached.inviterId;
+          inviterId = (cached && typeof cached === 'object') ? cached.inviterId : null;
           break;
         }
       }
@@ -138,8 +158,7 @@ async function handleMemberAdd(member, state) {
       try {
         const vanity = await guild.fetchVanityData().catch(() => null);
         if (vanity && vanity.code) {
-          const cachedVanity = cachedMap.get(`vanity:${vanity.code}`);
-          const prevUses = cachedVanity ? cachedVanity.uses : 0;
+          const prevUses = readCachedUses(cachedMap.get(`vanity:${vanity.code}`));
           if (vanity.uses > prevUses) {
             usedCode = vanity.code;
             inviterId = 'VANITY';
@@ -373,6 +392,8 @@ async function sendTestWelcomeMessage(client, { guildId, channelId, messageType,
 }
 
 module.exports = {
+  buildRichInvitesMap,
+  readCachedUses,
   refreshGuildInvites,
   initAll,
   handleMemberAdd,

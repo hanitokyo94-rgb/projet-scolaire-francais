@@ -1,4 +1,9 @@
 const { getRepos } = require('../services/db');
+// Canonical rich invites-map builder. Autorole MUST use the same cache shape as
+// invite-tracker — it used to write Map<code, number> into the shared
+// state.inviteCache, which made invite-tracker read `cached.uses` off a number
+// (undefined) and silently skip attributing EVERY join.
+const { buildRichInvitesMap, readCachedUses } = require('./invite-tracker');
 
 async function loadInviteData() {
     return getRepos().jsonDocumentRepo.getOrDefault('invite_tracking', 'all', {});
@@ -55,8 +60,9 @@ async function clearBackupRoles(guildId, userId) {
 
 async function refreshInviteCache(guild, inviteCache) {
     try {
-        const invites = await guild.invites.fetch();
-        inviteCache.set(guild.id, new Map(invites.map(i => [i.code, i.uses])));
+        // Reuse the canonical rich-shape builder (keeps inviterId + maxUses + vanity)
+        const { refreshGuildInvites } = require('./invite-tracker');
+        await refreshGuildInvites(guild, inviteCache);
     } catch (e) {
         console.error(`[AutoRole] Failed to cache invites for guild ${guild.id}:`, e.message);
     }
@@ -102,7 +108,7 @@ async function handleMemberAdd(member, inviteCache) {
 
             let usedCode = null;
             for (const [code, invite] of currentInvites) {
-                const prevUses = cachedMap.get(code) ?? invite.uses;
+                const prevUses = readCachedUses(cachedMap.get(code));
                 if (invite.uses > prevUses) { usedCode = code; break; }
             }
 
@@ -140,7 +146,8 @@ async function handleMemberAdd(member, inviteCache) {
                 }
             }
 
-            inviteCache.set(member.guild.id, new Map(currentInvites.map(i => [i.code, i.uses])));
+            // Store the CANONICAL rich shape so invite-tracker can still read it
+            inviteCache.set(member.guild.id, buildRichInvitesMap(currentInvites));
         } catch (e) {
             console.error('[AutoRole] Invite tracking error:', e.message);
             await refreshInviteCache(member.guild, inviteCache);
@@ -152,7 +159,7 @@ async function handleMemberAdd(member, inviteCache) {
             const currentInvites = await member.guild.invites.fetch();
             let usedCode = null;
             for (const [code, invite] of currentInvites) {
-                const prevUses = cachedMap.get(code) ?? invite.uses;
+                const prevUses = readCachedUses(cachedMap.get(code));
                 if (invite.uses > prevUses) { usedCode = code; break; }
             }
             if (!usedCode) {
@@ -172,7 +179,8 @@ async function handleMemberAdd(member, inviteCache) {
                     await saveTracker(member.guild.id, tracker);
                 }
             }
-            inviteCache.set(member.guild.id, new Map(currentInvites.map(i => [i.code, i.uses])));
+            // Store the CANONICAL rich shape so invite-tracker can still read it
+            inviteCache.set(member.guild.id, buildRichInvitesMap(currentInvites));
         } catch { await refreshInviteCache(member.guild, inviteCache).catch(() => {}); }
     }
 }

@@ -36,6 +36,7 @@ export interface InviteOverviewData {
   leaves: number;
   fake: number;
   bonus: number;
+  netInvites?: number;
   topInviter?: { userId: string; net: number } | null;
   leaderboard: MemberInvitePoints[];
 }

@@ -35,6 +35,16 @@ import {
   type InviteTrackerSettings,
 } from "./types";
 
+// Module-level normalize — MUST NOT be an inline arrow. An inline closure would
+// get a fresh reference every render and (via the sync effect) reset the user's
+// unsaved edits, which made the enable/disable toggle snap back by itself.
+const normalizeInviteSettings = (raw: any): InviteTrackerSettings => ({
+  ...defaultInviteTrackerSettings,
+  ...(raw || {}),
+  welcomeContentJson:
+    raw?.welcomeContentJson || defaultInviteTrackerSettings.welcomeContentJson,
+});
+
 export default function InviteTrackerPage() {
   const { guildId } = useParams<{ guildId: string }>();
   const search = useSearch();
@@ -79,11 +89,7 @@ export default function InviteTrackerPage() {
     endpoint: `/guilds/${guildId}/invites/settings`,
     defaultData: defaultInviteTrackerSettings,
     enabled: Boolean(guildId),
-    normalize: (raw: any) => ({
-      ...defaultInviteTrackerSettings,
-      ...(raw || {}),
-      welcomeContentJson: raw?.welcomeContentJson || defaultInviteTrackerSettings.welcomeContentJson,
-    }),
+    normalize: normalizeInviteSettings,
   });
 
   const { dirty, commit: commitDirty } = useDirtyState(config, initial);

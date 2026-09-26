@@ -168,33 +168,48 @@ export class PgInvitesRepo {
     userId: string,
     delta: { regular?: number; fake?: number; leaves?: number; bonus?: number }
   ): Promise<MemberInvitePoints> {
-    const current = await this.getPoints(guildId, userId);
-    const regular = Math.max(0, current.regular + (delta.regular ?? 0));
-    const fake = Math.max(0, current.fake + (delta.fake ?? 0));
-    const leaves = Math.max(0, current.leaves + (delta.leaves ?? 0));
-    const bonus = current.bonus + (delta.bonus ?? 0);
+    // Atomic increment: the upsert applies deltas directly in SQL, so two
+    // near-simultaneous joins can no longer overwrite each other (the previous
+    // read-modify-write version silently lost increments under concurrency).
+    const dRegular = delta.regular ?? 0;
+    const dFake = delta.fake ?? 0;
+    const dLeaves = delta.leaves ?? 0;
+    const dBonus = delta.bonus ?? 0;
 
-    await this.db
+    const rows = await this.db
       .insert(invitePoints)
       .values({
         guildId,
         userId,
-        regular,
-        fake,
-        leaves,
-        bonus,
+        regular: sql`greatest(0, ${dRegular})`,
+        fake: sql`greatest(0, ${dFake})`,
+        leaves: sql`greatest(0, ${dLeaves})`,
+        bonus: dBonus,
         updatedAt: new Date(),
       })
       .onConflictDoUpdate({
         target: [invitePoints.guildId, invitePoints.userId],
         set: {
-          regular,
-          fake,
-          leaves,
-          bonus,
+          regular: sql`greatest(0, ${invitePoints.regular} + ${dRegular})`,
+          fake: sql`greatest(0, ${invitePoints.fake} + ${dFake})`,
+          leaves: sql`greatest(0, ${invitePoints.leaves} + ${dLeaves})`,
+          bonus: sql`${invitePoints.bonus} + ${dBonus}`,
           updatedAt: new Date(),
         },
-      });
+      })
+      .returning();
+
+    const r = rows[0];
+    if (!r) {
+      // Should not happen (insert/update always returns a row), but fall back
+      // to a fresh read so callers never receive undefined.
+      return this.getPoints(guildId, userId);
+    }
+
+    const regular = r.regular ?? 0;
+    const fake = r.fake ?? 0;
+    const leaves = r.leaves ?? 0;
+    const bonus = r.bonus ?? 0;
 
     return {
       guildId,

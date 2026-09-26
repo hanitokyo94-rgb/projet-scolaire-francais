@@ -35,7 +35,11 @@ export function registerInviteRoutes(app: Express): void {
         const searchType = typeof req.query.searchType === "string" ? req.query.searchType : "all";
         const page = Math.max(1, parseInt((req.query.page as string) || "1", 10));
         const limit = Math.min(100, Math.max(1, parseInt((req.query.limit as string) || "50", 10)));
-        const offset = (page - 1) * limit;
+        // The client sends an explicit zero-based `offset`; honor it when present.
+        // (Previously only `page` was read, so pages 2+ always returned the first
+        // batch and pagination appeared dead.)
+        const rawOffset = parseInt((req.query.offset as string) || "", 10);
+        const offset = Number.isFinite(rawOffset) && rawOffset >= 0 ? rawOffset : (page - 1) * limit;
 
         let matchingUserIds: string[] = [];
         const userMap = new Map<string, { username: string; displayName: string; avatar: string | null }>();
