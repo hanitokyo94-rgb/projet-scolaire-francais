@@ -120,7 +120,7 @@ async function main() {
     check("home(Googlebot) 200", r.status === 200);
     check("home has JSON-LD", r.text.includes("application/ld+json"));
     check("home has SoftwareApplication", r.text.includes("SoftwareApplication"));
-    check("home has absolute og:image", r.text.includes(`property="og:image" content="${process.env.SITE_URL}/drox-perview.png?v=3"`));
+    check("home has absolute og:image", r.text.includes(`property="og:image" content="https://upload.mthaiand123.workers.dev/Wos8G493Rb.png"`));
     check("home has canonical", r.text.includes(`rel="canonical" href="${process.env.SITE_URL}/"`));
     check("home has real text content", r.text.includes("What is Drox?"));
     check("home no external <script src>", !/<script[^>]+src=/.test(r.text));

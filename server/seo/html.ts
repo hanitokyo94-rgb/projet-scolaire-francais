@@ -252,7 +252,7 @@ export function pageShell(opts: {
   robots?: string;
 }): string {
   const base = siteUrl();
-  const ogImg = `${base}/drox-perview.png?v=3`;
+  const ogImg = "https://upload.mthaiand123.workers.dev/Wos8G493Rb.png";
   const robotsContent = opts.robots ?? "index, follow";
   const ld = opts.jsonLd
     .map((obj) =>
