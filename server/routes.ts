@@ -371,5 +371,12 @@ export async function registerRoutes(
     console.log("Admin Lavalink routes registered");
   } catch (err) { console.error("Failed to load admin Lavalink routes:", err); }
 
+  // Profile Customization — backgrounds & colors store + admin manager
+  try {
+    const { registerCustomizationRoutes } = await import("./routes/customization.routes.js");
+    registerCustomizationRoutes(app);
+    console.log("Profile Customization routes registered");
+  } catch (err) { console.error("Failed to load profile customization routes:", err); }
+
   return httpServer;
 }

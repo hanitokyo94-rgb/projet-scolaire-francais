@@ -12,6 +12,7 @@ const CATEGORY_MAP: Record<string, string> = {
   welcome: "uploads/welcome",
   tickets: "uploads/tickets",
   gallery: "uploads/gallery",
+  customization: "uploads/customization",
 };
 
 const upload = multer({

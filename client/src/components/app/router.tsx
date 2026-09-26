@@ -31,6 +31,7 @@ const ApplicationsPage = lazy(() => import("@/pages/Applications"));
 const SuggestionsSettingsPage = lazy(() => import("@/pages/SuggestionsSettings"));
 const GiveawaysPage = lazy(() => import("@/pages/Giveaways"));
 const ColorRolesPage = lazy(() => import("@/pages/ColorRoles"));
+const ProfileCustomizationPage = lazy(() => import("@/pages/ProfileCustomization"));
 const StreakPage = lazy(() => import("@/pages/Streak"));
 const InviteTrackerPage = lazy(() => import("@/pages/InviteTracker"));
 const CommandsPage = lazy(() => import("@/pages/Commands"));
@@ -61,6 +62,12 @@ const SandboxPage = lazy(() => import("@/pages/_sandbox"));
 function SettingsRedirect() {
   const { guildId } = useParams<{ guildId: string }>();
   return <Redirect to={`/dashboard/${guildId}/suggestion?tab=settings`} replace />;
+}
+// /profile-customization (path-only alias) → the guild-scoped store page.
+// Without a guild in the URL, land on the dashboard so the user picks a server.
+function ProfileCustomizationRedirect() {
+  const { guildId } = useParams<{ guildId: string }>();
+  return <Redirect to={guildId ? `/dashboard/${guildId}/profile-customization` : "/dashboard"} replace />;
 }
 export function AppRouter() {
   return (
@@ -237,6 +244,14 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/colors">
           {" "}
           <GuildProtectedRoute component={ColorRolesPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/profile-customization">
+          {" "}
+          <GuildProtectedRoute component={ProfileCustomizationPage} />{" "}
+        </Route>{" "}
+        <Route path="/profile-customization">
+          {" "}
+          <ProfileCustomizationRedirect />{" "}
         </Route>{" "}
         <Route path="/dashboard/:guildId/streak">
           {" "}

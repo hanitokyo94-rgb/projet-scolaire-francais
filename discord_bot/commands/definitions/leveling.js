@@ -102,6 +102,35 @@ module.exports = [
         { unlocked: rank !== null && rank <= 10 },                  // Top 10
       ];
 
+      // ── Equipped customization (background / color skin) — per-user global ─
+      // Read from the SAME json documents the dashboard customization page
+      // writes; any failure silently falls back to the default look.
+      let backgroundUrl = null;
+      let cardColor     = null;
+      try {
+        const repos = ctx.repos();
+        const { PC_NS_CATALOG, PC_NS_EQUIPPED, resolveColorStops } = require('../../../shared/config/profile-customization-defaults');
+        const eq = await repos.jsonDocumentRepo.get(PC_NS_EQUIPPED, member.id);
+        if (eq && (eq.backgroundId || eq.colorId || eq.userColor)) {
+          const needCatalog = !!(eq.backgroundId || eq.colorId);
+          const cat = needCatalog
+            ? await repos.jsonDocumentRepo.getOrDefault(PC_NS_CATALOG, 'items', { items: [] })
+            : null;
+          const findItem = (id) => (cat && Array.isArray(cat.items) ? cat.items.find((i) => i && i.id === id && i.enabled !== false) : null);
+
+          if (eq.backgroundId) {
+            const bg = findItem(eq.backgroundId);
+            if (bg && bg.kind === 'background' && bg.url) backgroundUrl = bg.url;
+          }
+          if (eq.userColor && Array.isArray(eq.userColor.colors) && eq.userColor.colors.length) {
+            cardColor = { type: eq.userColor.type, colors: resolveColorStops(eq.userColor) };
+          } else if (eq.colorId) {
+            const col = findItem(eq.colorId);
+            if (col && col.kind === 'color') cardColor = { type: col.colorType, colors: resolveColorStops(col) };
+          }
+        }
+      } catch { /* customization is best-effort — the default card still renders */ }
+
       const { renderProfileCard } = require('../profile-card');
       const buffer = await renderProfileCard({
         name:      member.displayName,
@@ -115,6 +144,8 @@ module.exports = [
         rep:       0,
         rank,
         badges,
+        backgroundUrl,
+        color:     cardColor,
       });
 
       return { files: [{ attachment: buffer, name: `profile-${member.user.username}.png` }] };

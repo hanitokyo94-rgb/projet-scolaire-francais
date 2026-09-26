@@ -29,12 +29,39 @@ const C = {
 const FONT_BOLD = 'DejaVu Sans';
 const f = (px, weight = 'bold') => `${weight} ${px}px "${FONT_BOLD}", sans-serif`;
 
-// ── Gradient helper: purple → pink → orange (the brand gradient) ─────────────
+// ── Per-render skin state ─────────────────────────────────────────────────────
+// renderProfileCard sets these AFTER every await and BEFORE any drawing, so a
+// render can never leak into a concurrent one (all drawing is synchronous).
+const DEFAULT_STOPS = [C.purple, C.pink, C.orange];
+let activeStops     = null;   // 1–3 color stops of the equipped color skin
+let activeHasBgImg  = false;  // a background image is drawn behind the card
+
+function resolveStops(color) {
+  const hex = (s) => (/^#?[0-9a-fA-F]{6}$/.test(String(s || '').trim())
+    ? (String(s).startsWith('#') ? String(s) : `#${s}`).toLowerCase()
+    : null);
+  const stops = (Array.isArray(color && color.colors) ? color.colors : []).map(hex).filter(Boolean);
+  if (!stops.length) return DEFAULT_STOPS;
+  if (stops.length === 1) return stops;
+  if (stops.length === 2) return [stops[0], stops[1]];
+  return [stops[0], stops[1], stops[2]];
+}
+
+// ── Gradient helper: equipped color stops (default: purple → pink → orange) ──
 function brandGradient(ctx, x0, y0, x1, y1) {
   const g = ctx.createLinearGradient(x0, y0, x1, y1);
-  g.addColorStop(0, C.purple);
-  g.addColorStop(0.5, C.pink);
-  g.addColorStop(1, C.orange);
+  const s = activeStops || DEFAULT_STOPS;
+  if (s.length === 1) {
+    g.addColorStop(0, s[0]);
+    g.addColorStop(1, s[0]);
+  } else if (s.length === 2) {
+    g.addColorStop(0, s[0]);
+    g.addColorStop(1, s[1]);
+  } else {
+    g.addColorStop(0, s[0]);
+    g.addColorStop(0.5, s[1]);
+    g.addColorStop(1, s[2]);
+  }
   return g;
 }
 
@@ -55,6 +82,13 @@ function roundRectPath(ctx, x, y, w, h, r) {
 // edge (hottest at the top-right corner), matching the avatar frame & TOTAL XP
 // slash; the remaining sides keep the subtle dark border.
 function cardBase(ctx, x, y, w, h, r = CARD_R) {
+  // glass fill keeps text readable when a background image is active
+  if (activeHasBgImg) {
+    roundRectPath(ctx, x, y, w, h, r);
+    ctx.fillStyle = 'rgba(8, 8, 12, 0.62)';
+    ctx.fill();
+  }
+
   // base: thin dark border around the whole card
   roundRectPath(ctx, x, y, w, h, r);
   ctx.strokeStyle = C.border;
@@ -86,22 +120,30 @@ function cardBase(ctx, x, y, w, h, r = CARD_R) {
 
 // ── drawTopRightRibbons — two 45° stripes hugging the top-right corner ───────
 function drawTopRightRibbons(ctx) {
+  const s = activeStops || DEFAULT_STOPS;
   ctx.save();
   ctx.lineCap  = 'round';
   ctx.lineWidth = 16;
 
-  ctx.strokeStyle = C.purple;
+  ctx.strokeStyle = s[0];
   ctx.beginPath();
   ctx.moveTo(1082, 92);
   ctx.lineTo(1174, 0);
   ctx.stroke();
 
-  ctx.strokeStyle = C.orange;
+  ctx.strokeStyle = s[s.length - 1];
   ctx.beginPath();
   ctx.moveTo(1170, 94);
   ctx.lineTo(1250, 14);
   ctx.stroke();
   ctx.restore();
+}
+
+// ── drawCover — cover-fit an image into a rect (like CSS object-fit: cover) ──
+function drawCover(ctx, img, x, y, w, h) {
+  const scale = Math.max(w / img.width, h / img.height);
+  const dw = img.width * scale, dh = img.height * scale;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
 
 // ── drawAvatar — cover-crop into rounded clip + 6px brand gradient frame ─────
@@ -367,26 +409,56 @@ function fitText(ctx, text, maxWidth) {
 /**
  * renderProfileCard(userData) → PNG Buffer
  * userData: { name, username, status, avatarUrl, totalXP, currentXP, maxXP,
- *             level, rep, rank, badges: [{ unlocked }] }
+ *             level, rep, rank, badges: [{ unlocked }],
+ *             backgroundUrl?, color?: { type, colors[1..3] } }
+ * backgroundUrl — optional image drawn behind the card (dark overlay applied)
+ * color         — optional equipped color skin; replaces the brand gradient
  */
 async function renderProfileCard(userData) {
   const { createCanvas, loadImage } = require('canvas');
   const canvas = createCanvas(CANVAS_SIZE, CANVAS_SIZE);
   const ctx    = canvas.getContext('2d');
 
-  // 1 — full black background
-  ctx.fillStyle = C.bg;
-  ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+  // 0 — fetch every remote image FIRST (all awaits before any drawing, so
+  //     the per-render skin state can never leak between concurrent renders)
+  let bgImg = null;
+  if (userData.backgroundUrl) {
+    try {
+      const bgBuf = await fetchAvatar(userData.backgroundUrl);
+      if (bgBuf) bgImg = await loadImage(bgBuf);
+    } catch { bgImg = null; } // background failure never fails the card
+  }
 
-  // 2 — decorative diagonal ribbons (top-right corner only)
-  drawTopRightRibbons(ctx);
-
-  // 3 — avatar (230×230 @ 76,76, 22px radius, 6px brand gradient frame)
   let img = null;
   try {
     const buf = await fetchAvatar(userData.avatarUrl);
     if (buf) img = await loadImage(buf);
   } catch { img = null; }
+
+  // activate the skin, then draw (synchronous from here on)
+  activeStops    = resolveStops(userData.color);
+  activeHasBgImg = !!bgImg;
+
+  // 1 — background: equipped image (cover + dark overlay) or full black
+  if (bgImg) {
+    drawCover(ctx, bgImg, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.60)';
+    ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+    const shade = ctx.createLinearGradient(0, 0, 0, CANVAS_SIZE);
+    shade.addColorStop(0, 'rgba(0, 0, 0, 0.15)');
+    shade.addColorStop(1, 'rgba(0, 0, 0, 0.40)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+  } else {
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+  }
+
+  // 2 — decorative diagonal ribbons (top-right corner only)
+  drawTopRightRibbons(ctx);
+
+  // 3 — avatar (230×230 @ 76,76, 22px radius, 6px brand gradient frame)
+  //     (image was already fetched in step 0 — before the skin was activated)
   drawAvatar(ctx, img, MARGIN, MARGIN, 230, 22, (userData.name || userData.username || 'U').trim().charAt(0));
 
   // 4 — name (bold, white) + username subtitle

@@ -724,3 +724,18 @@ textarea.ap-input {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* ── Customization Manager (Backgrounds & Colors) ─────────────────────────── */
+@media (max-width: 900px) {
+  .pc-admin-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .pc-admin-grid > div:last-child {
+    position: static !important;
+  }
+}
+@media (max-width: 560px) {
+  .pc-form-2col {
+    grid-template-columns: 1fr !important;
+  }
+}

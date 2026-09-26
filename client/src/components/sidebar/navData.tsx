@@ -427,6 +427,8 @@ export function buildNavData(opts: BuildNavDataOpts): {
           },
           // Color Roles — brand-new /colors section (dark card style).
           { title: lang === "ar" ? "ألوان الرتب" : "Color Roles",       url: `/dashboard/${guildId}/colors`,      icon: IconColors, requiredPerm: "manage_colors", badge: "New" },
+          // Profile Customization — backgrounds & color skins for the /profile card.
+          { title: lang === "ar" ? "تخصيص البروفايل" : "Profile Customization", url: `/dashboard/${guildId}/profile-customization`, icon: IconColors, requiredPerm: "manage_profile_customization", badge: "New" },
           // Streak & points economy — brand-new /streak section (same dark card style).
           { title: lang === "ar" ? "الستريك" : "Streak",                 url: `/dashboard/${guildId}/streak`,      icon: IconStreak, requiredPerm: "manage_streak", badge: "New" },
           // Invite Tracker — overview, invites list, welcome message, settings
@@ -599,6 +601,7 @@ export function buildPersonalCategories(opts: BuildNavDataOpts): NavCategory[] {
           { title: lang === "ar" ? "التسعير" : "Pricing",            url: "/admin?tab=pricing",        icon: IconBilling,      section: true },
           { title: lang === "ar" ? "المزايا المدفوعة" : "Premium Gates", url: "/admin?tab=premium-gates", icon: IconLevels,    section: true },
           { title: lang === "ar" ? "الأخبار والإعلانات" : "News & Announcements", url: "/admin?tab=news", icon: IconLogs,    section: true, badge: "New" },
+          { title: lang === "ar" ? "مدير التخصيص" : "Customization Manager", url: "/admin?tab=customization", icon: IconColors, section: true, badge: "New" },
           { title: lang === "ar" ? "إدارة المدونة" : "Blog Management", url: "/admin?tab=blog", icon: IconSetup,   section: true },
           { title: lang === "ar" ? "أكواد الخصم" : "Discount Codes",url: "/admin?tab=discounts",      icon: IconTickets,      section: true },
           { title: lang === "ar" ? "تكوين الفوترة" : "Billing Config",url: "/admin?tab=billing-config", icon: IconHome,         section: true },
