@@ -50,19 +50,37 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// ── cardBase — one continuous brand-gradient border around the whole card ────
-// (replaces the old clipped corner arcs: same purple→pink→orange gradient as
-// the avatar frame & TOTAL XP slash, same bottom-left → top-right direction)
+// ── cardBase — thin dark border + brand-gradient accent on top & right edges ─
+// The purple→pink→orange gradient runs only along the RIGHT edge and the TOP
+// edge (hottest at the top-right corner), matching the avatar frame & TOTAL XP
+// slash; the remaining sides keep the subtle dark border.
 function cardBase(ctx, x, y, w, h, r = CARD_R) {
-  ctx.save();
-  // clip to the card so the border sits fully inside its bounds
+  // base: thin dark border around the whole card
   roundRectPath(ctx, x, y, w, h, r);
-  ctx.clip();
-  // stroke the inset path → a 3px unbroken gradient outline on all 4 sides
-  roundRectPath(ctx, x + 1.5, y + 1.5, w - 3, h - 3, Math.max(1, r - 1.5));
-  ctx.strokeStyle = brandGradient(ctx, x, y + h, x + w, y);
-  ctx.lineWidth   = 3;
+  ctx.strokeStyle = C.border;
+  ctx.lineWidth   = 2;
   ctx.stroke();
+
+  ctx.save();
+  ctx.lineCap   = 'round';
+  ctx.lineWidth = 3;
+
+  // right edge + top-right corner: purple at the bottom → orange at the corner
+  ctx.beginPath();
+  ctx.moveTo(x + w, y + h - r);
+  ctx.lineTo(x + w, y + r);
+  ctx.arc(x + w - r, y + r, r, 0, Math.PI * 1.5, true);
+  ctx.strokeStyle = brandGradient(ctx, x + w, y + h, x + w, y);
+  ctx.stroke();
+
+  // top edge + top-left corner: orange at the right → purple at the left
+  ctx.beginPath();
+  ctx.moveTo(x + w - r, y);
+  ctx.lineTo(x + r, y);
+  ctx.arc(x + r, y + r, r, Math.PI * 1.5, Math.PI, true);
+  ctx.strokeStyle = brandGradient(ctx, x, y, x + w, y);
+  ctx.stroke();
+
   ctx.restore();
 }
 
