@@ -52,17 +52,17 @@ export const ACTION_BUTTON_ROWS: ButtonDef[][] = [
   ],
   [
     { key: "bitrate", labelEn: "Bitrate", labelAr: "الجودة", emoji: "📶" },
-    { key: "status", labelEn: "Status", labelAr: "الحالة", emoji: "💬" },
+    { key: "status", labelEn: "Status", labelAr: "الحالة", emoji: "📝" },
     { key: "nsfw", labelEn: "NSFW", labelAr: "محتوى حساس", emoji: "🔞" },
     { key: "ghost", labelEn: "Ghost", labelAr: "إخفاء", emoji: "👻" },
     { key: "lock", labelEn: "Lock", labelAr: "قفل", emoji: "🔒" },
   ],
   [
     { key: "unlock", labelEn: "Unlock", labelAr: "فتح", emoji: "🔓" },
-    { key: "trust", labelEn: "Trust", labelAr: "وثوق", emoji: "👤+" },
-    { key: "untrust", labelEn: "Untrust", labelAr: "إلغاء وثوق", emoji: "👤-" },
+    { key: "trust", labelEn: "Trust", labelAr: "وثوق", emoji: "🤝" },
+    { key: "untrust", labelEn: "Untrust", labelAr: "إلغاء وثوق", emoji: "🙅" },
     { key: "invite", labelEn: "Invite", labelAr: "دعوة", emoji: "📨" },
-    { key: "uninvite", labelEn: "Uninvite", labelAr: "إلغاء دعوة", emoji: "📨-" },
+    { key: "uninvite", labelEn: "Uninvite", labelAr: "إلغاء دعوة", emoji: "🚪" },
   ],
   [
     { key: "knock", labelEn: "Knock", labelAr: "استئذان", emoji: "✊" },
@@ -74,7 +74,7 @@ export const ACTION_BUTTON_ROWS: ButtonDef[][] = [
   [
     { key: "transfer", labelEn: "Transfer", labelAr: "نقل الملكية", emoji: "🔄" },
     { key: "delete", labelEn: "Delete", labelAr: "حذف", emoji: "🗑️" },
-    { key: "reset", labelEn: "Reset", labelAr: "إعادة ضبط", emoji: "🔄" },
+    { key: "reset", labelEn: "Reset", labelAr: "إعادة ضبط", emoji: "🧹" },
   ],
 ];
 
@@ -115,6 +115,9 @@ export const defaultTVConfig: TVConfig = {
 export function normalizeTVConfig(raw: Partial<TVConfig> | null | undefined): TVConfig {
   const r = raw ?? {};
   const buttons: Record<string, TVButton> = {};
+  // Keep any server-known keys the dashboard grid doesn't display (e.g. music
+  // buttons) so saving from the dashboard never silently drops them.
+  Object.assign(buttons, r.buttons ?? {});
   for (const b of ALL_BUTTON_DEFS) {
     const existing = r.buttons?.[b.key];
     buttons[b.key] = {

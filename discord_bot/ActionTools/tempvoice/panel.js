@@ -9,7 +9,11 @@ const { findChannel } = require('../../utils/helpers');
 async function handleTempVoiceUpdate(guild, incomingConfig) {
     try {
         const config = incomingConfig || await getConfig(guild.id);
-        if (!config.enabled || !config.panelChannelId) return;
+        // NOTE: the panel is the advertisement for the module — post it even
+        // when the module itself is disabled, otherwise the dashboard "Send"
+        // button would silently do nothing while claiming success. Room
+        // creation stays gated by config.enabled in the voice handler.
+        if (!config.panelChannelId) return;
 
         let channel = findChannel(guild, config.panelChannelId);
         if (!channel && config.panelChannelId) {

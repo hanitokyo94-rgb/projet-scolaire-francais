@@ -124,11 +124,11 @@ module.exports = function (client, state) {
       return;
     }
 
-    // Temp Voice control panel (buttons, modals, user-selects) — prefix tv_
+    // Temp Voice control panel (buttons, modals, user/string selects) — prefix tv_
     if (interaction.customId && interaction.customId.startsWith('tv_')) {
       try {
         const tempVoice = require('../ActionTools/tempvoice');
-        if (interaction.isUserSelectMenu && interaction.isUserSelectMenu()) {
+        if (interaction.isAnySelectMenu && interaction.isAnySelectMenu()) {
           await tempVoice.handleUserSelect(interaction);
         } else {
           await tempVoice.handleInteraction(interaction);

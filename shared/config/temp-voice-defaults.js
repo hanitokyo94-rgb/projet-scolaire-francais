@@ -1,28 +1,67 @@
-export const TEMP_VOICE_BUTTON_KEYS = [
+// Control buttons in EXACT dashboard display order (client ACTION_BUTTON_ROWS
+// in client/src/pages/tempvoice/constants.ts) so the sent Discord panel rows
+// match the dashboard preview grid row-for-row (5 per row).
+export const TEMP_VOICE_CONTROL_BUTTONS = [
+    "rename",
+    "limit",
+    "privacy",
+    "text_chat",
+    "region",
+    "bitrate",
+    "status",
+    "nsfw",
+    "ghost",
     "lock",
     "unlock",
-    "limit",
-    "rename",
-    "transfer",
+    "trust",
+    "untrust",
     "invite",
+    "uninvite",
+    "knock",
     "kick",
+    "block",
+    "unblock",
+    "claim",
+    "transfer",
     "delete",
+    "reset",
+];
+export const TEMP_VOICE_MUSIC_BUTTONS = [
     "music_play",
     "music_pause",
     "music_skip",
     "vol_up",
     "vol_down",
 ];
-const MUSIC_KEYS = new Set(["music_play", "music_pause", "music_skip", "vol_up", "vol_down"]);
-const BUTTON_DEFAULTS = {
+export const TEMP_VOICE_BUTTON_KEYS = [
+    ...TEMP_VOICE_CONTROL_BUTTONS,
+    ...TEMP_VOICE_MUSIC_BUTTONS,
+];
+const MUSIC_KEYS = new Set([...TEMP_VOICE_MUSIC_BUTTONS]);
+export const BUTTON_DEFAULTS = {
+    rename: { label: "تغيير الاسم", emoji: "✏️" },
+    limit: { label: "حد الأعضاء", emoji: "👤" },
+    privacy: { label: "الخصوصية", emoji: "👁️" },
+    text_chat: { label: "شات كتابي", emoji: "💬" },
+    region: { label: "المنطقة", emoji: "🌐" },
+    bitrate: { label: "الجودة", emoji: "📶" },
+    status: { label: "الحالة", emoji: "📝" },
+    nsfw: { label: "محتوى حساس", emoji: "🔞" },
+    ghost: { label: "إخفاء", emoji: "👻" },
     lock: { label: "قفل", emoji: "🔒" },
     unlock: { label: "فتح", emoji: "🔓" },
-    limit: { label: "الحد الأقصى", emoji: "👥" },
-    rename: { label: "تغيير الاسم", emoji: "✏️" },
-    transfer: { label: "نقل الملكية", emoji: "👑" },
-    invite: { label: "دعوة", emoji: "➕" },
-    kick: { label: "طرد", emoji: "➖" },
-    delete: { label: "حذف الروم", emoji: "🗑️" },
+    trust: { label: "وثوق", emoji: "🤝" },
+    untrust: { label: "إلغاء وثوق", emoji: "🙅" },
+    invite: { label: "دعوة", emoji: "📨" },
+    uninvite: { label: "إلغاء دعوة", emoji: "🚪" },
+    knock: { label: "استئذان", emoji: "✊" },
+    kick: { label: "طرد", emoji: "👢" },
+    block: { label: "حظر", emoji: "🚫" },
+    unblock: { label: "إلغاء حظر", emoji: "✅" },
+    claim: { label: "استلام الملكية", emoji: "👑" },
+    transfer: { label: "نقل الملكية", emoji: "🔄" },
+    delete: { label: "حذف", emoji: "🗑️" },
+    reset: { label: "إعادة ضبط", emoji: "🧹" },
     music_play: { label: "تشغيل", emoji: "🎵" },
     music_pause: { label: "إيقاف", emoji: "⏸️" },
     music_skip: { label: "تخطي", emoji: "⏭️" },
@@ -37,6 +76,7 @@ export function defaultTempVoiceConfig() {
             enabled: !MUSIC_KEYS.has(key), // music buttons disabled by default
             label: d.label,
             emoji: d.emoji,
+            showText: true,
         };
     }
     return {

@@ -1,36 +1,29 @@
 'use strict';
 const { getRepos } = require('../../services/db');
+const {
+    TEMP_VOICE_BUTTON_KEYS,
+    TEMP_VOICE_MUSIC_BUTTONS,
+    BUTTON_DEFAULTS,
+} = require('../../../shared/config/temp-voice-defaults.js');
 
 // Short read cache (TTL) like the ticket module — config is read on the voice
 // join hot path, so avoid a DB hit per join. Invalidated on IPC update.
 const READ_CACHE_TTL = 5000;
 const _cache = new Map(); // guildId -> { data, at }
 
-// Default button metadata (kept in sync with shared/config/temp-voice-defaults.ts).
-const MUSIC_KEYS = new Set(['music_play', 'music_pause', 'music_skip', 'vol_up', 'vol_down']);
-const BUTTON_DEFAULTS = {
-    lock:       { label: 'قفل',           emoji: '🔒' },
-    unlock:     { label: 'فتح',           emoji: '🔓' },
-    limit:      { label: 'الحد الأقصى',   emoji: '👥' },
-    rename:     { label: 'تغيير الاسم',   emoji: '✏️' },
-    transfer:   { label: 'نقل الملكية',   emoji: '👑' },
-    invite:     { label: 'دعوة',          emoji: '➕' },
-    kick:       { label: 'طرد',           emoji: '➖' },
-    delete:     { label: 'حذف الروم',     emoji: '🗑️' },
-    music_play: { label: 'تشغيل',         emoji: '🎵' },
-    music_pause:{ label: 'إيقاف',         emoji: '⏸️' },
-    music_skip: { label: 'تخطي',          emoji: '⏭️' },
-    vol_up:     { label: 'رفع الصوت',     emoji: '🔈' },
-    vol_down:   { label: 'خفض الصوت',     emoji: '🔉' },
-};
+// Button metadata lives in shared/config/temp-voice-defaults.ts (compiled to
+// .js) — the SAME defaults the server merge and the dashboard use, so the
+// panel the bot renders always matches what was configured in the dashboard.
+const MUSIC_KEYS = new Set(TEMP_VOICE_MUSIC_BUTTONS);
 
 function defaultConfig() {
     const buttons = {};
-    for (const key of Object.keys(BUTTON_DEFAULTS)) {
+    for (const key of TEMP_VOICE_BUTTON_KEYS) {
         buttons[key] = {
             enabled: !MUSIC_KEYS.has(key),
             label: BUTTON_DEFAULTS[key].label,
             emoji: BUTTON_DEFAULTS[key].emoji,
+            showText: true,
         };
     }
     return {
