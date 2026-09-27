@@ -42,6 +42,7 @@ const {
   loadSubmissions,
   readSubmission,
   updateSubmission,
+  clearSubmission,
   blockUserOnButton,
   submissionKey,
 } = require('./applications/store');
@@ -218,7 +219,20 @@ async function handleApply(interaction, { panel, button, locale }) {
   if (state) {
     // maxPending 0 means unlimited concurrent submissions; anything else means
     // one pending submission at a time, which is what the dashboard's copy says.
-    if (state.status === 'pending' && (button.maxPending ?? 1) > 0) {
+    // A pending row WITHOUT a reviewMessageId is an orphan — the review post
+    // never landed (bot permissions, deleted channel, the old content+V2 bug),
+    // so blocking on it forever would wall the applicant out permanently. After
+    // a short grace window (guards against two simultaneous submits) the stale
+    // row is treated as retryable; the next submit overwrites it.
+    const orphanPending =
+      state.status === 'pending' &&
+      !state.reviewMessageId &&
+      Date.now() - (state.timestamp || 0) > 10 * 60 * 1000;
+    if (
+      state.status === 'pending' &&
+      !orphanPending &&
+      (button.maxPending ?? 1) > 0
+    ) {
       return deny(
         '⏳ لديك طلب قيد المراجعة بالفعل لهذا القسم.',
         '⏳ You already have a pending application for this section.',
@@ -285,12 +299,32 @@ async function handleModalSubmit(interaction, { panel, button, locale }) {
     ? guild.channels.cache.get(reviewChannelId) || (await guild.channels.fetch(reviewChannelId).catch(() => null))
     : null;
 
-  if (!reviewChannel) {
+  if (!reviewChannel || typeof reviewChannel.send !== 'function') {
     return interaction.reply({
       content: t(
         locale,
         '❌ قناة مراجعة التقديمات غير صالحة أو لم يتم تحديدها من قبل الإدارة.',
         '❌ The review channel is missing or invalid. Ask an admin to configure it.',
+      ),
+      ephemeral: true,
+    });
+  }
+
+  // Fail BEFORE writing the pending record when the bot simply cannot speak in
+  // the review channel — the applicant gets a real answer instead of an eternal
+  // "thinking" state followed by a stuck submission.
+  const me = guild.members.me;
+  if (
+    me &&
+    !reviewChannel
+      .permissionsFor(me)
+      .has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages])
+  ) {
+    return interaction.reply({
+      content: t(
+        locale,
+        '❌ البوت لا يملك صلاحية الإرسال في قناة المراجعة. اطلب من الإدارة منحه صلاحية العرض والإرسال هناك.',
+        '❌ The bot cannot send messages in the review channel. Ask an admin to grant it View & Send permissions there.',
       ),
       ephemeral: true,
     });
@@ -308,78 +342,113 @@ async function handleModalSubmit(interaction, { panel, button, locale }) {
 
   await interaction.deferReply({ ephemeral: true });
 
-  // Identity + names are denormalized onto the record so the dashboard's
-  // Submissions tab renders a row without an extra Discord API lookup.
-  await updateSubmission(guildId, user.id, panel.id, button.id, () => ({
-    status: 'pending',
-    timestamp: Date.now(),
-    username: user.tag || user.username,
-    displayName: interaction.member?.displayName || user.username,
-    avatar: user.avatar || null,
-    panelName: panel.name,
-    buttonLabel: button.label,
-    answers,
-    votes: {},
-  }));
+  // Snapshot the previous record so a failed send can roll the store back —
+  // the pending row must only survive if the review post actually landed,
+  // or maxPending walls the applicant out with nothing ever delivered.
+  const previous = readSubmission(await loadSubmissions(guildId), user.id, panel.id, button.id);
 
-  const containers = buildReviewContainers({
-    panel,
-    button,
-    applicant: user,
-    member: interaction.member,
-    answers,
-    locale,
-    dashboardUrl: dashboardSubmissionsUrl(guildId),
-    votes: {},
-  });
+  try {
+    // Identity + names are denormalized onto the record so the dashboard's
+    // Submissions tab renders a row without an extra Discord API lookup.
+    await updateSubmission(guildId, user.id, panel.id, button.id, () => ({
+      status: 'pending',
+      timestamp: Date.now(),
+      username: user.tag || user.username,
+      displayName: interaction.member?.displayName || user.username,
+      avatar: user.avatar || null,
+      panelName: panel.name,
+      buttonLabel: button.label,
+      answers,
+      votes: {},
+    }));
 
-  const reviewMessage = await reviewChannel.send({
-    content: button.reviewerRoles?.length
-      ? button.reviewerRoles.map((id) => `<@&${id}>`).join(' ')
-      : undefined,
-    components: containers,
-    flags: MessageFlags.IsComponentsV2,
-  });
-
-  if (button.addThread && typeof reviewMessage.startThread === 'function') {
-    await reviewMessage
-      .startThread({
-        name: `${user.username} — ${button.label || panel.name}`.slice(0, 90),
-        autoArchiveDuration: 1440,
-      })
-      .catch(() => {
-        /* thread creation needs a permission the bot may not have here */
-      });
-  }
-
-  await updateSubmission(guildId, user.id, panel.id, button.id, (sub) =>
-    sub ? { ...sub, reviewChannelId: reviewChannel.id, reviewMessageId: reviewMessage.id } : null,
-  );
-
-  const vars = placeholderVars({ guild, panel, button, applicantId: user.id });
-  await sendDmMessage(user, button.dmOnSubmit, vars);
-
-  await runActions(
-    {
-      guild,
-      member: interaction.member,
-      user,
+    // Reviewer pings travel INSIDE the container. Discord rejects any payload
+    // that mixes `content` with IS_COMPONENTS_V2 (400 Invalid Form Body), and
+    // that rejection used to kill every submission with reviewer roles set.
+    const containers = buildReviewContainers({
       panel,
       button,
-      stage: 'submit',
-      vars,
-      blockUser: (id) => blockUserOnButton(guildId, panel.id, button.id, id).then(() => invalidateApplicationsCache(guildId)),
-    },
-    button.onSubmit,
-  );
-
-  await interaction.editReply({
-    content: t(
+      applicant: user,
+      member: interaction.member,
+      answers,
       locale,
-      '✅ تم إرسال طلبك بنجاح! سيتم مراجعته من قبل الإدارة وسوف تتلقى رسالة خاصة بالقرار قريباً.',
-      '✅ Your application has been submitted. Staff will review it and you will receive a DM with the decision.',
-    ),
-  });
+      dashboardUrl: dashboardSubmissionsUrl(guildId),
+      votes: {},
+      mentions: Array.isArray(button.reviewerRoles) ? button.reviewerRoles : [],
+    });
+
+    const reviewMessage = await reviewChannel.send({
+      components: containers,
+      flags: MessageFlags.IsComponentsV2,
+      ...(button.reviewerRoles?.length
+        ? { allowedMentions: { roles: button.reviewerRoles } }
+        : {}),
+    });
+
+    if (button.addThread && typeof reviewMessage.startThread === 'function') {
+      await reviewMessage
+        .startThread({
+          name: `${user.username} — ${button.label || panel.name}`.slice(0, 90),
+          autoArchiveDuration: 1440,
+        })
+        .catch(() => {
+          /* thread creation needs a permission the bot may not have here */
+        });
+    }
+
+    await updateSubmission(guildId, user.id, panel.id, button.id, (sub) =>
+      sub ? { ...sub, reviewChannelId: reviewChannel.id, reviewMessageId: reviewMessage.id } : null,
+    );
+
+    const vars = placeholderVars({ guild, panel, button, applicantId: user.id });
+    await sendDmMessage(user, button.dmOnSubmit, vars);
+
+    await runActions(
+      {
+        guild,
+        member: interaction.member,
+        user,
+        panel,
+        button,
+        stage: 'submit',
+        vars,
+        blockUser: (id) => blockUserOnButton(guildId, panel.id, button.id, id).then(() => invalidateApplicationsCache(guildId)),
+      },
+      button.onSubmit,
+    );
+
+    await interaction.editReply({
+      content: t(
+        locale,
+        '✅ تم إرسال طلبك بنجاح! سيتم مراجعته من قبل الإدارة وسوف تتلقى رسالة خاصة بالقرار قريباً.',
+        '✅ Your application has been submitted. Staff will review it and you will receive a DM with the decision.',
+      ),
+    });
+  } catch (err) {
+    console.error('[Applications] Review post failed:', err.message);
+
+    // Roll the store back: restore the previous record, or drop the orphan
+    // entirely so the applicant can simply retry.
+    try {
+      if (previous) {
+        await updateSubmission(guildId, user.id, panel.id, button.id, () => previous);
+      } else {
+        await clearSubmission(guildId, user.id, panel.id, button.id);
+      }
+    } catch (rollbackErr) {
+      console.error('[Applications] Rollback failed:', rollbackErr.message);
+    }
+
+    // The interaction is already deferred here, so `reply` would throw and the
+    // error would vanish — editReply is what actually reaches the applicant.
+    await interaction.editReply({
+      content: t(
+        locale,
+        '❌ تعذر إرسال التقديم إلى قناة المراجعة. حاول مرة أخرى، وإذا استمرت المشكلة فأبلغ الإدارة.',
+        '❌ Could not deliver your application to the review channel. Please try again, or contact an admin if it persists.',
+      ),
+    }).catch(() => {});
+  }
 }
 
 // ── 3. Staff decisions ──────────────────────────────────────────────────────
@@ -636,6 +705,7 @@ async function handleVote(interaction, ctx) {
     locale,
     dashboardUrl: dashboardSubmissionsUrl(guildId),
     votes,
+    mentions: Array.isArray(button.reviewerRoles) ? button.reviewerRoles : [],
   });
   await interaction.editReply({ components: containers, flags: MessageFlags.IsComponentsV2 });
 }

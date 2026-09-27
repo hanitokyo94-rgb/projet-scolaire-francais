@@ -85,6 +85,22 @@ async function updateSubmission(guildId, userId, panelId, buttonId, mutate) {
 }
 
 /**
+ * Removes one submission entirely. Used to roll back the `pending` record a
+ * submit writes before its review post is sent — if that send fails and the
+ * record stayed, the applicant would be permanently blocked by maxPending
+ * while nothing ever reached the reviewers.
+ */
+async function clearSubmission(guildId, userId, panelId, buttonId) {
+  const submissions = await loadSubmissions(guildId);
+  const byKey = submissions[userId];
+  if (!byKey) return;
+
+  delete byKey[submissionKey(panelId, buttonId)];
+  if (!Object.keys(byKey).length) delete submissions[userId];
+  await saveSubmissions(guildId, submissions);
+}
+
+/**
  * Appends a user to a button's block list, in the STORED document rather than
  * the merged one — writing back a merged config would persist every default the
  * normalizer filled in, quietly turning derived values into stored ones.
@@ -135,6 +151,7 @@ module.exports = {
   readSubmission,
   submissionsForButton,
   updateSubmission,
+  clearSubmission,
   blockUserOnButton,
   loadAllConfigs,
   loadConfig,

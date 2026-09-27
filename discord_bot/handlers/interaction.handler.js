@@ -30,7 +30,15 @@ module.exports = function (client, state) {
         await appHandler.execute(interaction);
       } catch (e) {
         console.error('[Applications Interaction Error]', e.message);
-        await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+        // Modal submits deferReply early, so a bare `reply` here would throw
+        // "already deferred" and the applicant would never see the failure.
+        try {
+          if (interaction.deferred && !interaction.replied) {
+            await interaction.editReply({ content: `❌ خطأ: ${e.message}` }).catch(() => {});
+          } else if (!interaction.replied) {
+            await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
+          }
+        } catch {}
       }
       return;
     }

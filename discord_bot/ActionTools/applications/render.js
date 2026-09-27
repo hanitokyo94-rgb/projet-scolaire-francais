@@ -281,6 +281,7 @@ function buildReviewRows(panel, button, applicantId, locale, votes) {
   const ar = locale === 'ar';
   const id = (action, extra) => buildCustomId(action, panel.id, button.id, applicantId, extra);
 
+
   const rows = [
     new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId(id('accept')).setLabel(ar ? 'قبول' : 'Accept').setStyle(ButtonStyle.Success),
@@ -323,8 +324,14 @@ function countVotes(votes) {
  * The review post's header + Q&A, as one or more containers (more than one only
  * under `overflow: "split"`). Only the FIRST container carries the action rows,
  * so staff never see two sets of Accept buttons.
+ *
+ * `mentions` (reviewer role ids) renders as a TextDisplay INSIDE the first
+ * container. It must never go through the send payload's `content` field:
+ * Discord rejects any message that mixes `content` with the
+ * IS_COMPONENTS_V2 flag (400 Invalid Form Body) — that rejection is exactly
+ * what silently killed every submission whose button had reviewer roles set.
  */
-function buildReviewContainers({ panel, button, applicant, member, answers, locale, dashboardUrl, votes }) {
+function buildReviewContainers({ panel, button, applicant, member, answers, locale, dashboardUrl, votes, mentions }) {
   const ar = locale === 'ar';
   const header =
     `## 📋 ${ar ? 'تقديم جديد' : 'New submission'}: ${panel.name}\n` +
@@ -341,9 +348,20 @@ function buildReviewContainers({ panel, button, applicant, member, answers, loca
     ? applicant.displayAvatarURL({ size: 128 })
     : null;
 
+  const mentionLine = Array.isArray(mentions) && mentions.length
+    ? mentions.map((roleId) => `<@&${roleId}>`).join(' ')
+    : '';
+
   return chunks.map((chunk, i) => {
     const container = new ContainerBuilder().setAccentColor(0x5865f2);
     const body = i === 0 ? `${header}\n${chunk}` : chunk;
+
+    if (i === 0 && mentionLine) {
+      // First, so the ping sits at the very top of the review post.
+      container.addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(mentionLine),
+      );
+    }
 
     if (i === 0 && avatarUrl) {
       container.addSectionComponents(
