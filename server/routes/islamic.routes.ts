@@ -4,6 +4,44 @@ import { requireDashboardPermission } from "../middleware/require-dashboard-perm
 import { repos } from "../../shared/repos/registry.js";
 import { auditGuildAction } from "../lib/audit.js";
 import { mergeIslamicConfig } from "../../shared/config/islamic-defaults.js";
+import { createRequire } from "module";
+
+// Lazy-load quran-image-creator and buffer cache
+let _require: (id: string) => any;
+try {
+  _require = typeof require !== "undefined" ? require : createRequire(import.meta.url);
+} catch {
+  _require = (id: string) => eval("require")(id);
+}
+const mushafImageCache = new Map<string, { buffer: Buffer; at: number }>();
+const MUSHAF_CACHE_TTL = 60 * 60 * 24 * 7 * 1000; // 7 days in ms
+
+const VALID_LAYOUTS = [
+  "madinah-1405", "madinah-1422", "madinah-1439", "madinah-tajweed",
+  "shuba", "warsh", "qalon", "duri", "susi",
+] as const;
+type MushafLayout = typeof VALID_LAYOUTS[number];
+
+async function generateMushafPageImage(page: number, layout: MushafLayout): Promise<Buffer> {
+  const key = `${layout}:${page}`;
+  const cached = mushafImageCache.get(key);
+  if (cached && Date.now() - cached.at < MUSHAF_CACHE_TTL) return cached.buffer;
+
+  const QuranImageCreator = _require("quran-image-creator");
+  const { data } = await QuranImageCreator(
+    { page, layout, bgColor: "#1a1a2e", textColor: "#e8d5b0" },
+    "image/png",
+    "buffer",
+  );
+  const buffer = Buffer.isBuffer(data) ? data : Buffer.from(data);
+  mushafImageCache.set(key, { buffer, at: Date.now() });
+  // Keep cache bounded
+  if (mushafImageCache.size > 200) {
+    const oldest = Array.from(mushafImageCache.entries()).sort((a, b) => a[1].at - b[1].at)[0];
+    if (oldest) mushafImageCache.delete(oldest[0]);
+  }
+  return buffer;
+}
 
 // Islamic system (Adan / Adkar / Quran) — per-guild settings storage.
 // One jsonb document per guild (namespace "islamic_settings"); the bot is
@@ -22,6 +60,46 @@ function setCached(key: string, data: any, ttlSeconds = 86400) {
 }
 
 export function registerIslamicRoutes(app: Express): void {
+  // ─── Mushaf Page Image (quran-image-creator) ───────────────────────────────
+  // Returns a PNG image of the specified Quran page (1-604).
+  // Layout defaults to "madinah-1405". Used by Discord bot buttons + dashboard.
+  app.get("/api/islamic/mushaf/page/:page", async (req: Request, res: Response) => {
+    try {
+      const page = Math.max(1, Math.min(604, parseInt(req.params.page, 10) || 1));
+      const layout = (req.query.layout as MushafLayout) || "madinah-1405";
+      if (!VALID_LAYOUTS.includes(layout)) {
+        return res.status(400).json({ error: "Invalid layout. Valid: " + VALID_LAYOUTS.join(", ") });
+      }
+
+      const buffer = await generateMushafPageImage(page, layout);
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Length", buffer.length);
+      res.setHeader("Cache-Control", "public, max-age=604800, immutable");
+      return res.send(buffer);
+    } catch (e: any) {
+      console.error("[Mushaf] page generation error:", e.message);
+      res.status(500).json({ error: "Failed to generate Mushaf page: " + e.message });
+    }
+  });
+
+  // ─── Mushaf Page Metadata ──────────────────────────────────────────────────
+  app.get("/api/islamic/mushaf/ayahs-on-page/:page", async (req: Request, res: Response) => {
+    try {
+      const page = Math.max(1, Math.min(604, parseInt(req.params.page, 10) || 1));
+      const cacheKey = `page-meta:${page}`;
+      const cached = getCached(cacheKey);
+      if (cached) return res.json(cached);
+
+      const r = await fetch(`https://api.quran.com/api/v4/verses/by_page/${page}?language=ar&words=false&translations=&fields=text_uthmani,verse_key,chapter_id,verse_number&per_page=50`);
+      if (!r.ok) throw new Error(`Quran.com returned ${r.status}`);
+      const json = await r.json();
+      setCached(cacheKey, json, 86400 * 30);
+      return res.json(json);
+    } catch (e: any) {
+      res.status(502).json({ error: e.message });
+    }
+  });
+
   // ─── Proxy Endpoints (Caches public APIs to guarantee 0ms latency and 0 downtime) ───
 
   app.get("/api/islamic/proxy/surah/:number", async (req: Request, res: Response) => {
@@ -111,6 +189,27 @@ export function registerIslamicRoutes(app: Express): void {
       res.status(502).json({ error: e.message });
     }
   });
+
+  // ─── Single Ayah Audio (everyayah.com — open CDN, no auth) ───────────────
+  // Replacement for the AccessDenied cdn-islamic-network CDN
+  const EVERYAYAH_FOLDER_MAP: Record<string, string> = {
+    "7": "Alafasy_128kbps", "1": "AbdulSamad_128kbps_withbismillah",
+    "2": "Husary_128kbps", "3": "Minshawi_128kbps_mujawwad",
+    "4": "Minshawy_Murattal_128kbps", "5": "Mohammad_al_Tablaway_128kbps",
+    "6": "Maher_AlMuaiqly_128kbps", "9": "Ghamadi_40kbps",
+    "12": "Muhammad_Jibreel_128kbps", "13": "Hudhaify_128kbps",
+  };
+  app.get("/api/islamic/proxy/ayah-audio/:surah/:ayah", (req: Request, res: Response) => {
+    const surah = String(parseInt(req.params.surah, 10) || 1).padStart(3, "0");
+    const ayah = String(parseInt(req.params.ayah, 10) || 1).padStart(3, "0");
+    const reciterId = String(req.query.reciter || "7");
+    const folder = EVERYAYAH_FOLDER_MAP[reciterId] || "Alafasy_128kbps";
+    const url = `https://everyayah.com/data/${folder}/${surah}${ayah}.mp3`;
+    // Redirect directly — everyayah CDN is public and fast
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.redirect(302, url);
+  });
+
 
   app.get("/api/islamic/proxy/stream", async (req: Request, res: Response) => {
     try {
@@ -286,6 +385,47 @@ export function registerIslamicRoutes(app: Express): void {
         }
         res.json({ success: true, config });
       } catch (error: any) {
+        res.status(500).json({ error: error.message });
+      }
+    },
+  );
+
+  // ─── Send Mushaf Page to Discord ───────────────────────────────────────────
+  app.post(
+    "/api/islamic/:guildId/send-mushaf-page",
+    requireAuth,
+    requireGuildAccess,
+    requireDashboardPermission("manage_adan"),
+    async (req: Request, res: Response) => {
+      try {
+        const { guildId } = req.params;
+        const page = Math.max(1, Math.min(604, parseInt(req.body?.page, 10) || 1));
+        const layout = (req.body?.layout as MushafLayout) || "madinah-1405";
+        const channelId = req.body?.channelId || "";
+
+        if (!VALID_LAYOUTS.includes(layout)) {
+          return res.status(400).json({ error: "Invalid layout" });
+        }
+
+        // Generate the image server-side
+        const imageBuffer = await generateMushafPageImage(page, layout);
+        const imageBase64 = imageBuffer.toString("base64");
+
+        // Send to bot via IPC with the image data
+        const botProcess = (global as any).botProcess;
+        if (botProcess) {
+          botProcess.send({
+            type: "SEND_MUSHAF_PAGE",
+            guildId,
+            channelId,
+            page,
+            layout,
+            imageBase64,
+          });
+        }
+        res.json({ success: true, page, layout });
+      } catch (error: any) {
+        console.error("[Mushaf] send-mushaf-page error:", error.message);
         res.status(500).json({ error: error.message });
       }
     },

@@ -213,7 +213,11 @@ function buildDiscordMessagePayload(messageData, vars = {}, fallbackTitle = '') 
   }
 
   // 4. Components V2 (Default)
-  return buildComponentsV2Payload(messageData.componentsV2 || messageData, vars, fallbackTitle);
+  const v2Payload = buildComponentsV2Payload(messageData.componentsV2 || messageData, vars, fallbackTitle);
+  delete v2Payload.content;
+  delete v2Payload.embeds;
+  delete v2Payload.tts;
+  return v2Payload;
 }
 
 module.exports = {

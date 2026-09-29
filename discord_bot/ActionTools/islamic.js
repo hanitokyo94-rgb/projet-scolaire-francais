@@ -214,21 +214,72 @@ async function postAyahOfDay(guild, cfg) {
     const channel = guild.channels.cache.get(quran.channelId);
     if (!channel?.isTextBased()) return;
     try {
-        const res = await fetch('https://api.alquran.cloud/v1/ayah/' + (1 + Math.floor(Math.random() * 6236)) + '/quran-uthmani', { signal: AbortSignal.timeout(10_000) });
+        // Fetch a random ayah (Uthmani text)
+        const ayahNum = 1 + Math.floor(Math.random() * 6236);
+        const res = await fetch('https://api.alquran.cloud/v1/ayah/' + ayahNum + '/quran-uthmani', { signal: AbortSignal.timeout(10_000) });
         const json = await res.json();
         const ayah = json?.data;
         if (!ayah) return;
-        const embed = new EmbedBuilder()
-            .setColor(0x10b981)
-            .setTitle('📖 آية اليوم')
-            .setDescription(`${ayah.text}\n\n— سورة ${ayah.surah?.name || ''} · الآية ${ayah.numberInSurah}`)
-            .setFooter({ text: `استمع: https://cdn.islamic.network/quran/audio/128/${quran.reciter}/${ayah.number}.mp3` })
-            .setTimestamp();
-        await channel.send({ embeds: [embed] });
+
+        // Build a reliable audio URL using everyayah.com (open CDN, no auth)
+        // Format: https://everyayah.com/data/<reciter_folder>/<surah3digit><ayah3digit>.mp3
+        const surahPadded = String(ayah.surah?.number || 1).padStart(3, '0');
+        const ayahPadded = String(ayah.numberInSurah || 1).padStart(3, '0');
+        const reciterFolder = _getEveryayahFolder(quran.reciter);
+        const audioUrl = `https://everyayah.com/data/${reciterFolder}/${surahPadded}${ayahPadded}.mp3`;
+
+        // Use Components V2: Container + text display + separator + audio section
+        const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+
+        // Try Components V2 first (modern rich layout)
+        const container = new ContainerBuilder()
+            .setAccentColor(0x10b981)
+            .addTextDisplayComponents(
+                new TextDisplayBuilder().setContent('## 📖 آية اليوم\n\n**﴿ ' + ayah.text + ' ﴾**')
+            )
+            .addSeparatorComponents((s) => s.setSpacing(1))
+            .addTextDisplayComponents(
+                new TextDisplayBuilder().setContent(
+                    `— سورة **${ayah.surah?.name || ''}** · الآية **${ayah.numberInSurah}**\n` +
+                    (quran.showTranslation ? '' : '') +
+                    `\n[🔊 استمع للآية](${audioUrl})`
+                )
+            );
+
+        try {
+            await channel.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
+        } catch (v2err) {
+            // Fallback to classic embed if v2 fails
+            const embed = new EmbedBuilder()
+                .setColor(0x10b981)
+                .setTitle('📖 آية اليوم')
+                .setDescription('**﴿ ' + ayah.text + ' ﴾**\n\n— سورة ' + (ayah.surah?.name || '') + ' · الآية ' + ayah.numberInSurah)
+                .addFields([{ name: '🔊 استمع للآية', value: `[اضغط للاستماع](${audioUrl})` }])
+                .setTimestamp();
+            await channel.send({ embeds: [embed] });
+        }
     } catch (e) {
         console.error(`[Islamic] ayah-of-day failed (${guild.id}):`, e.message);
     }
 }
+
+/** Map reciter ID (quran.com) to everyayah.com folder name */
+function _getEveryayahFolder(reciterId) {
+    const MAP = {
+        '7': 'Alafasy_128kbps',       // Mishary Alafasy
+        '1': 'AbdulSamad_128kbps_withbismillah',
+        '2': 'Husary_128kbps',
+        '3': 'Minshawi_128kbps_mujawwad',
+        '4': 'Minshawy_Murattal_128kbps',
+        '5': 'Mohammad_al_Tablaway_128kbps',
+        '6': 'Maher_AlMuaiqly_128kbps',
+        '9': 'Ghamadi_40kbps',
+        '12': 'Muhammad_Jibreel_128kbps',
+        '13': 'Hudhaify_128kbps',
+    };
+    return MAP[String(reciterId)] || 'Alafasy_128kbps';
+}
+
 
 // ─── Ticker ──────────────────────────────────────────────────────────────────
 async function tick() {

@@ -69,7 +69,7 @@ function saveBookmarks(b: Set<string>) {
   } catch {}
 }
 
-const QURAN_TABS = ["mushaf", "audio", "discord"] as const;
+const QURAN_TABS = ["mushaf", "image", "audio", "discord"] as const;
 type QuranTab = (typeof QURAN_TABS)[number];
 
 interface AyahItem {
@@ -125,6 +125,56 @@ export default function QuranPage() {
   const [tafsirData, setTafsirData] = useState<TafsirAyah[]>([]);
   const [tafsirLoading, setTafsirLoading] = useState(false);
   const [activeTafsirAyah, setActiveTafsirAyah] = useState<number | null>(null);
+
+  // ── Mushaf Image State ────────────────────────────────────────────────────
+  const [mushafPage, setMushafPage] = useState(1);
+  const [mushafLayout, setMushafLayout] = useState<string>("madinah-1405");
+  const [mushafImgKey, setMushafImgKey] = useState(0); // force re-render
+  const [mushafLoading, setMushafLoading] = useState(true);
+  const [mushafError, setMushafError] = useState("");
+  const [sendingMushaf, setSendingMushaf] = useState(false);
+  const mushafImgRef = useRef<HTMLImageElement | null>(null);
+
+  const mushafLayouts = [
+    { value: "madinah-1405", label: isAr ? "المدينة 1405" : "Madinah 1405" },
+    { value: "madinah-1422", label: isAr ? "المدينة 1422" : "Madinah 1422" },
+    { value: "madinah-1439", label: isAr ? "المدينة 1439" : "Madinah 1439" },
+    { value: "madinah-tajweed", label: isAr ? "المجود" : "Madinah Tajweed" },
+    { value: "warsh", label: isAr ? "رواية ورش" : "Warsh" },
+    { value: "qalon", label: isAr ? "رواية قالون" : "Qalon" },
+  ] as SelectOption[];
+
+  const getMushafPageUrl = (page: number, layout: string) =>
+    `/api/islamic/mushaf/page/${page}?layout=${layout}&t=${mushafImgKey}`;
+
+  const navigateMushafPage = (delta: number) => {
+    setMushafPage((p) => {
+      const next = Math.max(1, Math.min(604, p + delta));
+      setMushafLoading(true);
+      setMushafError("");
+      return next;
+    });
+  };
+
+  const handleSendMushafToDiscord = async () => {
+    if (!guildId || !cfg?.quran?.channelId) {
+      toast({ title: isAr ? "حدد قناة النشر أولاً" : "Set a broadcast channel first", variant: "destructive" });
+      return;
+    }
+    setSendingMushaf(true);
+    try {
+      await api.post(`/islamic/${guildId}/send-mushaf-page`, {
+        page: mushafPage,
+        layout: mushafLayout,
+        channelId: cfg.quran.channelId,
+      });
+      toast({ title: isAr ? `✅ تم إرسال صفحة ${mushafPage} إلى ديسكورد` : `✅ Page ${mushafPage} sent to Discord` });
+    } catch {
+      toast({ title: isAr ? "فشل الإرسال" : "Send failed", variant: "destructive" });
+    } finally {
+      setSendingMushaf(false);
+    }
+  };
 
   // ── Reciters ──────────────────────────────────────────────────────────────
   // Initialized with famous authenticated reciters: ZERO DELAY
@@ -503,6 +553,7 @@ export default function QuranPage() {
 
   const tabs = [
     { key: "mushaf", label: isAr ? "المصحف والقراءة" : "Mushaf & Reader" },
+    { key: "image", label: isAr ? "🖼️ مصحف الصورة" : "🖼️ Image Mushaf" },
     { key: "audio", label: isAr ? "الاستماع والتلاوات" : "Audio Studio" },
     { key: "discord", label: isAr ? "إعدادات ديسكورد والنشر" : "Discord & Automation" },
   ];
@@ -879,9 +930,180 @@ export default function QuranPage() {
       )}
 
       {/* ════════════════════════════════════════════════════════════════════ */}
+      {/* TAB 1.5: MUSHAF IMAGE VIEWER                                        */}
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {activeTab === "image" && (
+        <div className="space-y-4">
+          {/* Controls Card */}
+          <SectionCard>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {/* Page Number Input */}
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-semibold text-muted-foreground whitespace-nowrap">
+                  {isAr ? "رقم الصفحة:" : "Page:"}
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={604}
+                  value={mushafPage}
+                  onChange={(e) => {
+                    const v = Math.max(1, Math.min(604, Number(e.target.value) || 1));
+                    setMushafPage(v);
+                    setMushafLoading(true);
+                    setMushafError("");
+                  }}
+                  className="w-20 h-9 px-3 rounded-xl bg-secondary/50 border border-border text-sm font-mono text-foreground text-center outline-none focus:ring-1 focus:ring-primary/50"
+                  dir="ltr"
+                />
+                <span className="text-xs text-muted-foreground">/ 604</span>
+              </div>
+
+              {/* Prev / Next navigation */}
+              <div className="flex items-center gap-1.5">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={mushafPage <= 1}
+                  onClick={() => navigateMushafPage(-1)}
+                  className="h-9 px-3 gap-1.5"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                  <span className="hidden sm:inline text-xs">{isAr ? "السابقة" : "Prev"}</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={mushafPage >= 604}
+                  onClick={() => navigateMushafPage(1)}
+                  className="h-9 px-3 gap-1.5"
+                >
+                  <span className="hidden sm:inline text-xs">{isAr ? "التالية" : "Next"}</span>
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Layout Selector */}
+              <div className="w-48">
+                <CustomSelect
+                  value={mushafLayout}
+                  onChange={(v) => {
+                    setMushafLayout(v);
+                    setMushafLoading(true);
+                    setMushafImgKey((k) => k + 1);
+                  }}
+                  options={mushafLayouts}
+                  placeholder={isAr ? "اختر الرواية..." : "Select layout..."}
+                />
+              </div>
+
+              {/* Send to Discord */}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSendMushafToDiscord}
+                disabled={sendingMushaf || !cfg?.quran?.channelId}
+                className="gap-2 text-xs h-9"
+              >
+                {sendingMushaf ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Send className="w-3.5 h-3.5 text-emerald-500" />
+                )}
+                {isAr ? "إرسال لديسكورد" : "Send to Discord"}
+              </Button>
+            </div>
+          </SectionCard>
+
+          {/* Mushaf Image Display */}
+          <SectionCard>
+            <div className="relative min-h-[500px] flex items-center justify-center">
+              {/* Loading overlay */}
+              {mushafLoading && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-secondary/20 rounded-xl z-10">
+                  <Loader2 className="w-10 h-10 animate-spin text-primary" />
+                  <p className="text-xs text-muted-foreground">
+                    {isAr ? "جاري تحميل صفحة المصحف..." : "Loading Mushaf page..."}
+                  </p>
+                </div>
+              )}
+
+              {/* Error state */}
+              {mushafError && !mushafLoading && (
+                <div className="flex flex-col items-center gap-3 text-center p-8">
+                  <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-400 text-2xl">
+                    ⚠️
+                  </div>
+                  <p className="text-sm text-muted-foreground">{mushafError}</p>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setMushafError("");
+                      setMushafLoading(true);
+                      setMushafImgKey((k) => k + 1);
+                    }}
+                  >
+                    {isAr ? "إعادة المحاولة" : "Retry"}
+                  </Button>
+                </div>
+              )}
+
+              {/* Mushaf Page Image */}
+              {!mushafError && (
+                <img
+                  ref={mushafImgRef}
+                  key={`${mushafPage}-${mushafLayout}-${mushafImgKey}`}
+                  src={getMushafPageUrl(mushafPage, mushafLayout)}
+                  alt={isAr ? `صفحة المصحف ${mushafPage}` : `Quran page ${mushafPage}`}
+                  onLoad={() => {
+                    setMushafLoading(false);
+                    setMushafError("");
+                  }}
+                  onError={() => {
+                    setMushafLoading(false);
+                    setMushafError(
+                      isAr
+                        ? "تعذر تحميل صفحة المصحف. الخادم يحتاج لتشغيل المكتبة."
+                        : "Failed to load Mushaf page. Check if quran-image-creator is set up."
+                    );
+                  }}
+                  className={`max-w-full rounded-2xl shadow-2xl border border-border/40 transition-opacity duration-300 ${
+                    mushafLoading ? "opacity-0" : "opacity-100"
+                  }`}
+                  style={{ maxHeight: "80vh", objectFit: "contain" }}
+                />
+              )}
+            </div>
+
+            {/* Page info bar */}
+            {!mushafError && !mushafLoading && (
+              <div className="flex items-center justify-between mt-4 pt-4 border-t border-border/40">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs text-muted-foreground font-mono">
+                    {isAr ? "صفحة" : "Page"} {mushafPage} {isAr ? "من" : "of"} 604
+                  </span>
+                  <div className="w-24 h-1 rounded-full bg-secondary overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all"
+                      style={{ width: `${(mushafPage / 604) * 100}%` }}
+                    />
+                  </div>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  {isAr ? `الرواية: ${mushafLayouts.find((l) => l.value === mushafLayout)?.label || mushafLayout}` : `Layout: ${mushafLayouts.find((l) => l.value === mushafLayout)?.label || mushafLayout}`}
+                </span>
+              </div>
+            )}
+          </SectionCard>
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════════════════ */}
       {/* TAB 2: AUDIO STUDIO & RECITATIONS                                   */}
       {/* ════════════════════════════════════════════════════════════════════ */}
       {activeTab === "audio" && (
+
         <div className="space-y-4">
           <SectionCard
             icon={<Headphones className="w-4 h-4" />}

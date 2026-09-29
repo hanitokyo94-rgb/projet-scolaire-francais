@@ -155,6 +155,8 @@ function normalizePayload(payload) {
   // plain messages can carry it (channel.send/reply both accept it).
   // Everything else (ephemeral etc.) doesn't apply to plain messages.
   if (typeof flags === 'number' && flags & MessageFlags.IsComponentsV2) {
+    delete rest.content;
+    delete rest.embeds;
     return { ...rest, flags };
   }
   return rest;

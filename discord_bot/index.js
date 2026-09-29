@@ -217,6 +217,75 @@ process.on('message', async (msg) => {
     } catch (e) { console.error('[Bot IPC Islamic Error]', e.message); }
     return;
   }
+  if (msg.type === 'SEND_MUSHAF_PAGE') {
+    // Dashboard requested sending a Mushaf page image to Discord
+    try {
+      const { guildId, channelId, page, layout, imageBase64 } = msg;
+      const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
+      if (!guild) return;
+      const channel = guild.channels.cache.get(channelId);
+      if (!channel?.isTextBased()) return;
+
+      const { ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+      const imgBuffer = Buffer.from(imageBase64, 'base64');
+      const attachment = new AttachmentBuilder(imgBuffer, { name: `mushaf-page-${page}.png` });
+
+      const container = new ContainerBuilder()
+        .setAccentColor(0x10b981)
+        .addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(
+            `## 📖 المصحف الشريف — صفحة ${page}\n` +
+            `-# رواية: ${layout.replace(/-/g, ' ')} • ${page}/604 صفحة`
+          )
+        )
+        .addSeparatorComponents((s) => s.setSpacing(1))
+        .addMediaGalleryComponents(
+          new MediaGalleryBuilder().addItems(
+            new MediaGalleryItemBuilder().setURL(`attachment://mushaf-page-${page}.png`)
+          )
+        );
+
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`mushaf_page_${page - 1 < 1 ? 1 : page - 1}_${layout}`)
+          .setLabel('◀ السابقة')
+          .setStyle(ButtonStyle.Secondary)
+          .setDisabled(page <= 1),
+        new ButtonBuilder()
+          .setCustomId(`mushaf_page_${page}_${layout}_refresh`)
+          .setLabel(`📄 ${page}`)
+          .setStyle(ButtonStyle.Primary)
+          .setDisabled(true),
+        new ButtonBuilder()
+          .setCustomId(`mushaf_page_${page + 1 > 604 ? 604 : page + 1}_${layout}`)
+          .setLabel('التالية ▶')
+          .setStyle(ButtonStyle.Secondary)
+          .setDisabled(page >= 604),
+      );
+
+      try {
+        await channel.send({
+          files: [attachment],
+          components: [container, row],
+          flags: MessageFlags.IsComponentsV2,
+        });
+      } catch {
+        // Fallback: plain embed with image
+        const { EmbedBuilder } = require('discord.js');
+        await channel.send({
+          embeds: [
+            new EmbedBuilder()
+              .setColor(0x10b981)
+              .setTitle(`📖 المصحف الشريف — صفحة ${page}`)
+              .setImage(`attachment://mushaf-page-${page}.png`)
+              .setFooter({ text: `رواية: ${layout} • ${page}/604` })
+          ],
+          files: [attachment],
+        });
+      }
+    } catch (e) { console.error('[Bot IPC Mushaf Page Error]', e.message); }
+    return;
+  }
   if (msg.type === 'COMMANDS_UPDATE') {
     // Dashboard just saved command settings — drop the cache and re-sync
     // the guild's slash commands (aliases etc.) immediately.

@@ -465,7 +465,7 @@ async function endGiveaway(client, key, options = {}) {
                     .addTextDisplayComponents(new TextDisplayBuilder().setContent(endedDesc))
                     .addSeparatorComponents((s) => s.setSpacing(1))
                     .addTextDisplayComponents(new TextDisplayBuilder().setContent('-# 🏁 انتهت الهدية رسمياً!'));
-                await message.edit({ content: null, embeds: [], components: [endedContainer], flags: MessageFlags.IsComponentsV2 });
+                await message.edit({ components: [endedContainer], flags: MessageFlags.IsComponentsV2 });
             } else {
                 const embed = {
                     title: endedTitle.replace(/## /g, ''),

@@ -34,11 +34,78 @@ module.exports = function (client, state) {
         // "already deferred" and the applicant would never see the failure.
         try {
           if (interaction.deferred && !interaction.replied) {
-            await interaction.editReply({ content: `❌ خطأ: ${e.message}` }).catch(() => {});
+            await interaction.followUp({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(async () => {
+              await interaction.editReply({ content: `❌ خطأ: ${e.message}` }).catch(() => {});
+            });
           } else if (!interaction.replied) {
             await interaction.reply({ content: `❌ خطأ: ${e.message}`, ephemeral: true }).catch(() => {});
           }
         } catch {}
+      }
+      return;
+    }
+
+    // ── Mushaf Page Navigation Buttons ────────────────────────────────────────
+    if (interaction.isButton() && interaction.customId && interaction.customId.startsWith('mushaf_page_')) {
+      const parts = interaction.customId.split('_');
+      // Format: mushaf_page_<pageNum>_<layout> or mushaf_page_<pageNum>_<layout>_refresh
+      if (parts.length >= 4 && !interaction.customId.endsWith('_refresh')) {
+        try {
+          await interaction.deferUpdate();
+          const page = parseInt(parts[2], 10) || 1;
+          const layout = parts.slice(3).join('_');
+
+          // Fetch the mushaf page image from our server
+          const serverUrl = process.env.SERVER_URL || 'http://localhost:3000';
+          const imgRes = await fetch(`${serverUrl}/api/islamic/mushaf/page/${page}?layout=${layout}`);
+          if (!imgRes.ok) throw new Error(`Server returned ${imgRes.status}`);
+          const imgBuffer = Buffer.from(await imgRes.arrayBuffer());
+
+          const { ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+          const attachment = new AttachmentBuilder(imgBuffer, { name: `mushaf-page-${page}.png` });
+
+          const container = new ContainerBuilder()
+            .setAccentColor(0x10b981)
+            .addTextDisplayComponents(
+              new TextDisplayBuilder().setContent(
+                `## 📖 المصحف الشريف — صفحة ${page}\n` +
+                `-# رواية: ${layout.replace(/-/g, ' ')} • ${page}/604 صفحة`
+              )
+            )
+            .addSeparatorComponents((s) => s.setSpacing(1))
+            .addMediaGalleryComponents(
+              new MediaGalleryBuilder().addItems(
+                new MediaGalleryItemBuilder().setURL(`attachment://mushaf-page-${page}.png`)
+              )
+            );
+
+          const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+              .setCustomId(`mushaf_page_${Math.max(1, page - 1)}_${layout}`)
+              .setLabel('◀ السابقة')
+              .setStyle(ButtonStyle.Secondary)
+              .setDisabled(page <= 1),
+            new ButtonBuilder()
+              .setCustomId(`mushaf_page_${page}_${layout}_refresh`)
+              .setLabel(`📄 ${page}`)
+              .setStyle(ButtonStyle.Primary)
+              .setDisabled(true),
+            new ButtonBuilder()
+              .setCustomId(`mushaf_page_${Math.min(604, page + 1)}_${layout}`)
+              .setLabel('التالية ▶')
+              .setStyle(ButtonStyle.Secondary)
+              .setDisabled(page >= 604),
+          );
+
+          await interaction.editReply({
+            files: [attachment],
+            components: [container, row],
+            flags: MessageFlags.IsComponentsV2,
+          });
+        } catch (e) {
+          console.error('[Mushaf Button] Error:', e.message);
+          await interaction.followUp({ content: `❌ خطأ في تحميل الصفحة: ${e.message}`, ephemeral: true }).catch(() => {});
+        }
       }
       return;
     }
@@ -223,7 +290,7 @@ module.exports = function (client, state) {
           new ButtonBuilder().setCustomId(`toplvl_prev_${guildId}_${page}`).setLabel('◀ السابقة').setStyle(ButtonStyle.Secondary).setDisabled(page <= 1),
           new ButtonBuilder().setCustomId(`toplvl_next_${guildId}_${page}`).setLabel('التالية ▶').setStyle(ButtonStyle.Primary).setDisabled(page >= totalPages),
         );
-        await interaction.update({ embeds: [], components: [leaderboardContainer, row], flags: MessageFlags.IsComponentsV2 });
+        await interaction.update({ components: [leaderboardContainer, row], flags: MessageFlags.IsComponentsV2 });
       } catch (e) {
         console.error('[TopLevel Button Error]', e.message);
         await interaction.reply({ content: '❌ حدث خطأ.', ephemeral: true }).catch(() => {});
@@ -286,8 +353,6 @@ module.exports = function (client, state) {
         try {
           if (payload.isComponentsV2 && payload.container) {
             await interaction.update({
-              content: null,
-              embeds: [],
               components: [payload.container, ...payload.components].filter(Boolean),
               flags: MessageFlags.IsComponentsV2,
             });

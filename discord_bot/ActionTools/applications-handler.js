@@ -600,7 +600,12 @@ async function handleDecision(interaction, ctx, accepted, reason, options = {}) 
     reason,
     locale,
   });
-  await interaction.editReply({ components: [container], flags: MessageFlags.IsComponentsV2 });
+  try {
+    await interaction.editReply({ components: [container], flags: MessageFlags.IsComponentsV2 });
+  } catch (editErr) {
+    // If Discord rejected flags or legacy fields during edit, retry with components only
+    await interaction.editReply({ components: [container] }).catch(() => {});
+  }
 }
 
 async function handleBlock(interaction, { panel, button, parsed, locale }) {
@@ -707,7 +712,11 @@ async function handleVote(interaction, ctx) {
     votes,
     mentions: Array.isArray(button.reviewerRoles) ? button.reviewerRoles : [],
   });
-  await interaction.editReply({ components: containers, flags: MessageFlags.IsComponentsV2 });
+  try {
+    await interaction.editReply({ components: containers, flags: MessageFlags.IsComponentsV2 });
+  } catch (editErr) {
+    await interaction.editReply({ components: containers }).catch(() => {});
+  }
 }
 
 /** Deep link to the guild's Submissions tab, used by `overflow: "compact"`. */

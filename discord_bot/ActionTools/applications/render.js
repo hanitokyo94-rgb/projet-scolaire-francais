@@ -216,6 +216,10 @@ function buildPanelMessage(panel, vars) {
       payload.components = [...(payload.components || []), ...rows];
     }
   }
+  if (payload.flags === MessageFlags.IsComponentsV2) {
+    delete payload.content;
+    delete payload.embeds;
+  }
   return payload;
 }
 

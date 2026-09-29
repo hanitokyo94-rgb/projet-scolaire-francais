@@ -1447,24 +1447,38 @@ module.exports = function (client, state) {
       let   finalSentMsg;
       if (hasFiles) {
         if (sentMessage) await sentMessage.delete().catch(() => {});
-        const sendOpts = { content: displayText, files: ar.files, components: ar.components };
+        const sendOpts = { files: ar.files, components: ar.components };
         if (hasV2) {
           sendOpts.flags = MessageFlags.IsComponentsV2;
+          if (displayText && displayText.trim()) {
+            const container = ar.components.find(c => c.type === 17 || (c.constructor && c.constructor.name === 'ContainerBuilder'));
+            if (container && typeof container.addTextDisplayComponents === 'function') {
+              container.addTextDisplayComponents(new TextDisplayBuilder().setContent(displayText));
+            }
+          }
         } else {
+          sendOpts.content = displayText;
           sendOpts.embeds = ar.embeds;
         }
         finalSentMsg = await message.reply(sendOpts).catch(() => null);
       } else {
-        const editOpts = { content: displayText || undefined, components: ar.components };
+        const editOpts = { components: ar.components };
         if (hasV2) {
           editOpts.flags = MessageFlags.IsComponentsV2;
+          if (displayText && displayText.trim()) {
+            const container = ar.components.find(c => c.type === 17 || (c.constructor && c.constructor.name === 'ContainerBuilder'));
+            if (container && typeof container.addTextDisplayComponents === 'function') {
+              container.addTextDisplayComponents(new TextDisplayBuilder().setContent(displayText));
+            }
+          }
         } else {
+          editOpts.content = displayText || undefined;
           editOpts.embeds = ar.embeds;
         }
-        if (sentMessage && displayText) {
+        if (sentMessage && (displayText || hasV2)) {
           await sentMessage.edit(editOpts).catch(() => {});
           finalSentMsg = sentMessage;
-        } else if (displayText) {
+        } else if (displayText || hasV2) {
           finalSentMsg = await message.reply(editOpts);
         }
       }
