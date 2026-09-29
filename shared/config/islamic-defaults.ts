@@ -94,6 +94,8 @@ export interface QuranConfig {
   mushafTheme: string;
   /** Custom background color for Mushaf page viewer (hex) */
   mushafCustomBgColor: string;
+  /** Custom font/text color for Mushaf page viewer and reader (hex) */
+  mushafCustomFontColor: string;
   // ── Discord /quran command settings ───────────────────────────────────
   /** Embed accent color (hex, e.g. "#10b981") */
   embedColor: string;
@@ -171,6 +173,7 @@ export function defaultIslamicConfig(): IslamicConfig {
       mushafLayout: "madinah-1405",
       mushafTheme: "cream",
       mushafCustomBgColor: "#fffdf5",
+      mushafCustomFontColor: "#111827",
       embedColor: "#10b981",
       defaultSurah: 1,
       showTafsirButton: true,
@@ -302,6 +305,9 @@ export function mergeIslamicConfig(stored: unknown): IslamicConfig {
       mushafCustomBgColor: /^#[0-9a-fA-F]{3,8}$/.test(str(quran.mushafCustomBgColor))
         ? str(quran.mushafCustomBgColor)
         : base.quran.mushafCustomBgColor,
+      mushafCustomFontColor: /^#[0-9a-fA-F]{3,8}$/.test(str(quran.mushafCustomFontColor))
+        ? str(quran.mushafCustomFontColor)
+        : base.quran.mushafCustomFontColor,
       embedColor: /^#[0-9a-fA-F]{6}$/.test(str(quran.embedColor))
         ? str(quran.embedColor)
         : base.quran.embedColor,

@@ -1,5 +1,6 @@
 @import url('https://cdn.jsdelivr.net/fontsource/fonts/geist-sans@latest/index.css');
 @import url('https://cdn.jsdelivr.net/fontsource/fonts/geist-mono@latest/index.css');
+@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 @tailwind base;
 @tailwind components;
