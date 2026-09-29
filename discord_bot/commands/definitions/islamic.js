@@ -28,23 +28,17 @@ const {
 } = require('discord.js');
 const { getRepos } = require('../../services/db');
 const { mergeIslamicConfig } = require('../../../shared/config/islamic-defaults');
+const {
+    ALL_SURAHS,
+    SURAH_START_PAGES,
+    normalizeArabic,
+    resolveMushafColors,
+    fetchMushafPageBuffer,
+    getSurahForPage,
+    buildMushafInteractiveRows,
+} = require('../mushaf-helper');
 
-const OPT = { INTEGER: 4 };
-
-const SURAH_START_PAGES = {
-    1: 1, 2: 2, 3: 50, 4: 77, 5: 106, 6: 128, 7: 151, 8: 177, 9: 187, 10: 208,
-    11: 221, 12: 235, 13: 249, 14: 255, 15: 262, 16: 267, 17: 282, 18: 293, 19: 305, 20: 312,
-    21: 322, 22: 332, 23: 342, 24: 350, 25: 359, 26: 367, 27: 377, 28: 385, 29: 396, 30: 404,
-    31: 411, 32: 415, 33: 418, 34: 428, 35: 434, 36: 440, 37: 446, 38: 453, 39: 458, 40: 467,
-    41: 477, 42: 483, 43: 489, 44: 496, 45: 499, 46: 502, 47: 507, 48: 511, 49: 515, 50: 518,
-    51: 520, 52: 523, 53: 526, 54: 528, 55: 531, 56: 534, 57: 537, 58: 542, 59: 545, 60: 549,
-    61: 551, 62: 553, 63: 554, 64: 556, 65: 558, 66: 560, 67: 562, 68: 564, 69: 566, 70: 568,
-    71: 570, 72: 572, 73: 574, 74: 575, 75: 577, 76: 578, 77: 580, 78: 582, 79: 583, 80: 585,
-    81: 586, 82: 587, 83: 587, 84: 589, 85: 590, 86: 591, 87: 591, 88: 592, 89: 593, 90: 594,
-    91: 595, 92: 595, 93: 596, 94: 596, 95: 597, 96: 597, 97: 598, 98: 598, 99: 599, 100: 599,
-    101: 600, 102: 600, 103: 601, 104: 601, 105: 601, 106: 602, 107: 602, 108: 602, 109: 603,
-    110: 603, 111: 603, 112: 604, 113: 604, 114: 604
-};
+const OPT = { STRING: 3, INTEGER: 4 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -193,13 +187,12 @@ module.exports = [
             dm_permission: false,
             options: [
                 {
-                    type: OPT.INTEGER,
+                    type: OPT.STRING,
                     name: 'surah',
-                    description: 'Surah number (1–114)',
-                    description_localizations: { ar: 'رقم السورة (1–114)' },
+                    description: 'Select or search surah by name or number (1–114)',
+                    description_localizations: { ar: 'اختر أو ابحث عن السورة بالاسم أو الرقم (1–114)' },
                     required: false,
-                    min_value: 1,
-                    max_value: 114,
+                    autocomplete: true,
                 },
                 {
                     type: OPT.INTEGER,
@@ -209,6 +202,7 @@ module.exports = [
                     required: false,
                     min_value: 1,
                     max_value: 604,
+                    autocomplete: true,
                 },
                 {
                     type: OPT.INTEGER,
@@ -221,16 +215,81 @@ module.exports = [
             ],
         }),
 
+        autocomplete: async (interaction) => {
+            const focused = interaction.options.getFocused(true);
+            if (focused.name === 'surah') {
+                const query = (focused.value || '').trim();
+                const normQuery = normalizeArabic(query);
+                let matches = ALL_SURAHS;
+                if (query) {
+                    matches = ALL_SURAHS.filter((s) => {
+                        const numStr = String(s.number);
+                        const normName = normalizeArabic(s.name);
+                        const eng = (s.englishName || '').toLowerCase();
+                        return (
+                            numStr.startsWith(query) ||
+                            normName.includes(normQuery) ||
+                            eng.includes(query.toLowerCase())
+                        );
+                    });
+                }
+                const choices = matches.slice(0, 25).map((s) => ({
+                    name: `${s.number}. سورة ${s.name} (${s.englishName}) — صفحة ${s.startPage}`,
+                    value: String(s.number),
+                }));
+                await interaction.respond(choices).catch(() => {});
+            } else if (focused.name === 'page') {
+                const query = (focused.value || '').trim();
+                let pages = [];
+                if (!query) {
+                    pages = [1, 50, 106, 187, 293, 350, 440, 511, 531, 562, 582, 604];
+                } else {
+                    const num = parseInt(query, 10);
+                    if (!isNaN(num) && num >= 1 && num <= 604) {
+                        for (let i = num; i <= Math.min(604, num + 24); i++) {
+                            pages.push(i);
+                        }
+                    }
+                }
+                const choices = pages.slice(0, 25).map((p) => {
+                    const surah = getSurahForPage(p);
+                    return {
+                        name: `صفحة ${p} من 604 (سورة ${surah?.name || ''})`,
+                        value: p,
+                    };
+                });
+                await interaction.respond(choices).catch(() => {});
+            }
+        },
+
         execute: async (interaction, ctx) => {
             const isAr = ctx.lang === 'ar';
             await interaction.deferReply();
 
             // Load guild quran settings
             const qCfg = await loadQuranCfg(interaction.guildId);
-            const pageOpt = interaction.options.getInteger('page');
-            const surahOpt = interaction.options.getInteger('surah');
-            const ayahOpt = interaction.options.getInteger('ayah');
+            const { bgColor, fontColor } = resolveMushafColors(qCfg);
             const embedColor = qCfg.embedColor || '#10b981';
+
+            const pageOpt = interaction.options.getInteger('page');
+            const ayahOpt = interaction.options.getInteger('ayah');
+            const surahRaw = interaction.options.get('surah')?.value;
+
+            let surahOpt = null;
+            if (surahRaw != null) {
+                const parsed = parseInt(String(surahRaw), 10);
+                if (!isNaN(parsed) && parsed >= 1 && parsed <= 114) {
+                    surahOpt = parsed;
+                } else {
+                    const normInput = normalizeArabic(String(surahRaw));
+                    const found = ALL_SURAHS.find(
+                        (s) =>
+                            normalizeArabic(s.name).includes(normInput) ||
+                            (s.englishName && s.englishName.toLowerCase().includes(String(surahRaw).toLowerCase()))
+                    );
+                    if (found) surahOpt = found.number;
+                }
+            }
 
             // Check if Image Mode applies (explicit page opt OR server defaultView === 'image' without specific ayah)
             const isImageMode = Boolean(pageOpt) || (qCfg.defaultView === 'image' && !ayahOpt);
@@ -240,22 +299,13 @@ module.exports = [
                     pageOpt || (surahOpt ? (SURAH_START_PAGES[surahOpt] || 1) : (SURAH_START_PAGES[qCfg.defaultSurah || 1] || 1))
                 ));
                 const layout = qCfg.mushafLayout || 'madinah-1405';
+                const currentSurah = getSurahForPage(targetPage);
 
-                let imgBuffer;
+                let imgBuffer = null;
                 try {
-                    const serverUrl = process.env.SERVER_URL || 'http://localhost:3000';
-                    const imgRes = await fetch(`${serverUrl}/api/islamic/mushaf/page/${targetPage}?layout=${layout}`);
-                    if (imgRes.ok) {
-                        imgBuffer = Buffer.from(await imgRes.arrayBuffer());
-                    }
-                } catch {}
-
-                if (!imgBuffer) {
-                    const padded = String(targetPage).padStart(3, '0');
-                    const fallbackRes = await fetch(`https://android.quran.com/data/width_1260/page${padded}.png`);
-                    if (fallbackRes.ok) {
-                        imgBuffer = Buffer.from(await fallbackRes.arrayBuffer());
-                    }
+                    imgBuffer = await fetchMushafPageBuffer(targetPage, layout, bgColor, fontColor);
+                } catch (e) {
+                    console.error('[Quran Command] fetchMushafPageBuffer error:', e.message);
                 }
 
                 if (imgBuffer) {
@@ -266,7 +316,7 @@ module.exports = [
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
                                 `## 📖 المصحف الشريف — صفحة ${targetPage}\n` +
-                                `-# رواية: ${layout.replace(/-/g, ' ')} • ${targetPage}/604 صفحة`
+                                `-# سورة: **${currentSurah.name}** • رواية: ${layout.replace(/-/g, ' ')} • صفحة ${targetPage}/604`
                             )
                         )
                         .addSeparatorComponents((s) => s.setSpacing(1))
@@ -276,42 +326,26 @@ module.exports = [
                             )
                         );
 
-                    const row = new ActionRowBuilder().addComponents(
-                        new ButtonBuilder()
-                            .setCustomId(`mushaf_page_${Math.max(1, targetPage - 1)}_${layout}`)
-                            .setLabel('◀ السابقة')
-                            .setStyle(ButtonStyle.Secondary)
-                            .setDisabled(targetPage <= 1),
-                        new ButtonBuilder()
-                            .setCustomId(`mushaf_page_${targetPage}_${layout}_refresh`)
-                            .setLabel(`📄 ${targetPage}`)
-                            .setStyle(ButtonStyle.Primary)
-                            .setDisabled(true),
-                        new ButtonBuilder()
-                            .setCustomId(`mushaf_page_${Math.min(604, targetPage + 1)}_${layout}`)
-                            .setLabel('التالية ▶')
-                            .setStyle(ButtonStyle.Secondary)
-                            .setDisabled(targetPage >= 604),
-                    );
+                    const rows = buildMushafInteractiveRows(targetPage, layout);
 
                     await interaction.deleteReply().catch(() => {});
                     try {
                         await interaction.channel.send({
                             files: [attachment],
-                            components: [container, row],
+                            components: [container, ...rows],
                             flags: MessageFlags.IsComponentsV2,
                         });
                     } catch {
                         const embed = new EmbedBuilder()
                             .setColor(embedColor)
                             .setTitle(`📖 المصحف الشريف — صفحة ${targetPage}`)
-                            .setDescription(`رواية: ${layout.replace(/-/g, ' ')} • صفحة ${targetPage} من 604`)
+                            .setDescription(`سورة: **${currentSurah.name}** • رواية: ${layout.replace(/-/g, ' ')} • صفحة ${targetPage} من 604`)
                             .setImage(`attachment://mushaf-page-${targetPage}.png`)
                             .setFooter({ text: 'DORX Islamic Suite • المصحف الشريف' });
                         await interaction.channel.send({
                             files: [attachment],
                             embeds: [embed],
-                            components: [row],
+                            components: rows,
                         });
                     }
                     return;

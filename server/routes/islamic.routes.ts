@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from "express";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { requireAuth, requireGuildAccess } from "./helpers.js";
 import { requireDashboardPermission } from "../middleware/require-dashboard-permission.js";
 import { repos } from "../../shared/repos/registry.js";
@@ -15,46 +16,107 @@ const VALID_LAYOUTS = [
 ] as const;
 type MushafLayout = typeof VALID_LAYOUTS[number];
 
-async function generateMushafPageImage(page: number, layout: MushafLayout): Promise<Buffer> {
-  const key = `${layout}:${page}`;
+async function compositeMushafPage(
+  rawBuffer: Buffer,
+  bgColor: string = "#fffdf5",
+  fontColor: string = "#1c1917"
+): Promise<Buffer> {
+  if (bgColor === "transparent") return rawBuffer;
+  try {
+    const img = await loadImage(rawBuffer);
+    const canvas = createCanvas(img.width, img.height);
+    const ctx = canvas.getContext("2d");
+
+    // 1. Draw solid paper background
+    ctx.fillStyle = bgColor || "#fffdf5";
+    ctx.fillRect(0, 0, img.width, img.height);
+
+    // 2. Draw ink (recolor if non-standard font color is given)
+    const needsRecolor = Boolean(
+      fontColor &&
+      fontColor !== "#1c1917" &&
+      fontColor !== "#111827" &&
+      fontColor !== "#000000"
+    );
+
+    if (needsRecolor && fontColor) {
+      const inkCanvas = createCanvas(img.width, img.height);
+      const inkCtx = inkCanvas.getContext("2d");
+      inkCtx.drawImage(img, 0, 0);
+      inkCtx.globalCompositeOperation = "source-in";
+      inkCtx.fillStyle = fontColor;
+      inkCtx.fillRect(0, 0, img.width, img.height);
+      ctx.drawImage(inkCanvas, 0, 0);
+    } else {
+      ctx.drawImage(img, 0, 0);
+    }
+
+    return canvas.toBuffer("image/png");
+  } catch (err: any) {
+    console.warn("[Mushaf] Canvas compositing error, falling back to raw buffer:", err.message);
+    return rawBuffer;
+  }
+}
+
+async function generateMushafPageImage(
+  page: number,
+  layout: MushafLayout,
+  bgColor: string = "#fffdf5",
+  fontColor: string = "#1c1917"
+): Promise<Buffer> {
+  const key = `${layout}:${page}:${bgColor}:${fontColor}`;
   const cached = mushafImageCache.get(key);
   if (cached && Date.now() - cached.at < MUSHAF_CACHE_TTL) return cached.buffer;
 
-  // 1. Fetch authentic King Fahd Complex / Quran.com / KSU high-resolution Mushaf page
-  const padded = String(page).padStart(3, "0");
-  const candidateUrls: string[] = [];
-
-  if (layout === "madinah-tajweed") {
-    candidateUrls.push(
-      `https://quran.ksu.edu.sa/tajweed_png/${page}.png`,
-      `https://android.quran.com/data/width_1260/page${padded}.png`
-    );
+  // 1. Fetch raw authentic transparent scan (or read from raw cache)
+  const rawKey = `raw:${layout}:${page}`;
+  let rawBuffer: Buffer | null = null;
+  const rawCached = mushafImageCache.get(rawKey);
+  if (rawCached && Date.now() - rawCached.at < MUSHAF_CACHE_TTL) {
+    rawBuffer = rawCached.buffer;
   } else {
-    candidateUrls.push(
-      `https://android.quran.com/data/width_1260/page${padded}.png`,
-      `https://quran.ksu.edu.sa/png_big/${page}.png`,
-      `https://android.quran.com/data/width_1920/page${padded}.png`
-    );
+    const padded = String(page).padStart(3, "0");
+    const candidateUrls: string[] = [];
+
+    if (layout === "madinah-tajweed") {
+      candidateUrls.push(
+        `https://quran.ksu.edu.sa/tajweed_png/${page}.png`,
+        `https://android.quran.com/data/width_1260/page${padded}.png`
+      );
+    } else {
+      candidateUrls.push(
+        `https://android.quran.com/data/width_1260/page${padded}.png`,
+        `https://quran.ksu.edu.sa/png_big/${page}.png`,
+        `https://android.quran.com/data/width_1920/page${padded}.png`
+      );
+    }
+
+    for (const url of candidateUrls) {
+      try {
+        const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
+        if (response.ok && response.headers.get("content-type")?.includes("image")) {
+          const arrayBuf = await response.arrayBuffer();
+          const buffer = Buffer.from(arrayBuf);
+          if (buffer.length > 2000) {
+            rawBuffer = buffer;
+            mushafImageCache.set(rawKey, { buffer, at: Date.now() });
+            break;
+          }
+        }
+      } catch {
+        // Try next CDN
+      }
+    }
   }
 
-  for (const url of candidateUrls) {
-    try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
-      if (response.ok && response.headers.get("content-type")?.includes("image")) {
-        const arrayBuf = await response.arrayBuffer();
-        const buffer = Buffer.from(arrayBuf);
-        if (buffer.length > 2000) {
-          mushafImageCache.set(key, { buffer, at: Date.now() });
-          if (mushafImageCache.size > 250) {
-            const oldest = Array.from(mushafImageCache.entries()).sort((a, b) => a[1].at - b[1].at)[0];
-            if (oldest) mushafImageCache.delete(oldest[0]);
-          }
-          return buffer;
-        }
-      }
-    } catch {
-      // Try next CDN
+  if (rawBuffer) {
+    const composited = await compositeMushafPage(rawBuffer, bgColor, fontColor);
+    mushafImageCache.set(key, { buffer: composited, at: Date.now() });
+    if (mushafImageCache.size > 300) {
+      const oldest = Array.from(mushafImageCache.entries()).sort((a, b) => a[1].at - b[1].at)[0];
+      if (oldest) mushafImageCache.delete(oldest[0]);
     }
+    return composited;
   }
 
   // 2. Fallback to quran-image-creator if available
@@ -63,7 +125,7 @@ async function generateMushafPageImage(page: number, layout: MushafLayout): Prom
     const creatorFn = typeof qicPkg === "function" ? qicPkg : (qicPkg?.default || qicPkg);
     if (typeof creatorFn === "function") {
       const result = await creatorFn(
-        { page, layout, bgColor: "#1a1a2e", textColor: "#e8d5b0" },
+        { page, layout, bgColor: bgColor || "#fffdf5", textColor: fontColor || "#1c1917" },
         "image/png",
         "buffer",
       );
@@ -99,17 +161,19 @@ function setCached(key: string, data: any, ttlSeconds = 86400) {
 
 export function registerIslamicRoutes(app: Express): void {
   // ─── Mushaf Page Image (quran-image-creator) ───────────────────────────────
-  // Returns a PNG image of the specified Quran page (1-604).
+  // Returns a PNG image of the specified Quran page (1-604) with solid paper background.
   // Layout defaults to "madinah-1405". Used by Discord bot buttons + dashboard.
   app.get("/api/islamic/mushaf/page/:page", async (req: Request, res: Response) => {
     try {
       const page = Math.max(1, Math.min(604, parseInt(req.params.page, 10) || 1));
       const layout = (req.query.layout as MushafLayout) || "madinah-1405";
+      const bgColor = (req.query.bgColor as string) || (req.query.bg as string) || "#fffdf5";
+      const fontColor = (req.query.fontColor as string) || (req.query.color as string) || "#1c1917";
       if (!VALID_LAYOUTS.includes(layout)) {
         return res.status(400).json({ error: "Invalid layout. Valid: " + VALID_LAYOUTS.join(", ") });
       }
 
-      const buffer = await generateMushafPageImage(page, layout);
+      const buffer = await generateMushafPageImage(page, layout, bgColor, fontColor);
       res.setHeader("Content-Type", "image/png");
       res.setHeader("Content-Length", buffer.length);
       res.setHeader("Cache-Control", "public, max-age=604800, immutable");
@@ -440,13 +504,15 @@ export function registerIslamicRoutes(app: Express): void {
         const page = Math.max(1, Math.min(604, parseInt(req.body?.page, 10) || 1));
         const layout = (req.body?.layout as MushafLayout) || "madinah-1405";
         const channelId = req.body?.channelId || "";
+        const bgColor = req.body?.bgColor || "#fffdf5";
+        const fontColor = req.body?.fontColor || "#1c1917";
 
         if (!VALID_LAYOUTS.includes(layout)) {
           return res.status(400).json({ error: "Invalid layout" });
         }
 
-        // Generate the image server-side
-        const imageBuffer = await generateMushafPageImage(page, layout);
+        // Generate the image server-side with solid paper background
+        const imageBuffer = await generateMushafPageImage(page, layout, bgColor, fontColor);
         const imageBase64 = imageBuffer.toString("base64");
 
         // Send to bot via IPC with the image data

@@ -376,7 +376,7 @@ export default function QuranPage() {
   ] as SelectOption[];
 
   const getMushafPageUrl = (page: number, layout: string) =>
-    `/api/islamic/mushaf/page/${page}?layout=${layout}&t=${mushafImgKey}`;
+    `/api/islamic/mushaf/page/${page}?layout=${layout}&bgColor=${encodeURIComponent(currentPaperBg)}&fontColor=${encodeURIComponent(currentFontColor)}&t=${mushafImgKey}`;
 
   const navigateMushafPage = (delta: number) => {
     setMushafPage((p) => {
@@ -455,6 +455,8 @@ export default function QuranPage() {
         page: mushafPage,
         layout: mushafLayout,
         channelId: cfg.quran.channelId,
+        bgColor: currentPaperBg,
+        fontColor: currentFontColor,
       });
       toast({ title: isAr ? `تم إرسال صفحة ${mushafPage} إلى ديسكورد بنجاح` : `Page ${mushafPage} sent to Discord successfully` });
     } catch {

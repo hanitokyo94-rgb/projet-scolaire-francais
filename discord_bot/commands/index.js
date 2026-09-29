@@ -218,6 +218,18 @@ function permissionCheck(member, permissionName) {
   return member.permissions?.has(flag) || false;
 }
 
+async function handleAutocompleteInteraction(interaction) {
+  if (!interaction.isAutocomplete()) return;
+  const def = DEF_BY_ID.get(interaction.commandName);
+  if (def && typeof def.autocomplete === 'function') {
+    try {
+      await def.autocomplete(interaction);
+    } catch (e) {
+      console.error(`[Commands] autocomplete failed for ${interaction.commandName}:`, e.message);
+    }
+  }
+}
+
 async function handleCommandInteraction(interaction) {
   if (!interaction.inGuild() || !interaction.guild) return;
 
@@ -463,6 +475,7 @@ module.exports = {
   DEFINITIONS,
   registerAll,
   handleCommandInteraction,
+  handleAutocompleteInteraction,
   handleMessageCommand,
   handleCommandsUpdate,
   loadCommandConfig,

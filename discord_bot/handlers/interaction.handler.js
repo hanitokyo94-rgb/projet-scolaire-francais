@@ -7,6 +7,17 @@ module.exports = function (client, state) {
   const { conversationHistory, pendingActions } = state;
 
   client.on('interactionCreate', async (interaction) => {
+    // ─── Slash command autocomplete ───
+    if (interaction.isAutocomplete()) {
+      try {
+        const { handleAutocompleteInteraction } = require('../commands');
+        await handleAutocompleteInteraction(interaction);
+      } catch (e) {
+        console.error('[Autocomplete Interaction Error]', e.message);
+      }
+      return;
+    }
+
     // ─── Slash commands (real dashboard-managed commands) ───
     if (interaction.isChatInputCommand()) {
       try {
@@ -45,6 +56,95 @@ module.exports = function (client, state) {
       return;
     }
 
+    // ── Helper to render & edit Mushaf page with solid background and select menu ──
+    async function renderAndEditMushaf(targetInteraction, targetPage, targetLayout) {
+      const {
+        fetchMushafPageBuffer,
+        resolveMushafColors,
+        getSurahForPage,
+        buildMushafInteractiveRows,
+      } = require('../commands/mushaf-helper');
+      const { getRepos } = require('../services/db');
+      const { mergeIslamicConfig } = require('../../shared/config/islamic-defaults');
+      const {
+        EmbedBuilder,
+        ContainerBuilder,
+        TextDisplayBuilder,
+        SeparatorBuilder,
+        MediaGalleryBuilder,
+        MediaGalleryItemBuilder,
+        MessageFlags,
+        AttachmentBuilder,
+      } = require('discord.js');
+
+      let qCfg = mergeIslamicConfig({}).quran;
+      try {
+        const repos = getRepos();
+        const stored = await repos.jsonDocumentRepo.getOrDefault('islamic_settings', targetInteraction.guildId, {});
+        qCfg = mergeIslamicConfig(stored).quran;
+      } catch {}
+
+      const { bgColor, fontColor } = resolveMushafColors(qCfg);
+      const embedColor = qCfg.embedColor || '#10b981';
+      const resolvedLayout = targetLayout || qCfg.mushafLayout || 'madinah-1405';
+      const currentSurah = getSurahForPage(targetPage);
+
+      const imgBuffer = await fetchMushafPageBuffer(targetPage, resolvedLayout, bgColor, fontColor);
+      const attachment = new AttachmentBuilder(imgBuffer, { name: `mushaf-page-${targetPage}.png` });
+
+      const container = new ContainerBuilder()
+        .setAccentColor(parseInt(String(embedColor).replace('#', ''), 16) || 0x10b981)
+        .addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(
+            `## 📖 المصحف الشريف — صفحة ${targetPage}\n` +
+            `-# سورة: **${currentSurah.name}** • رواية: ${resolvedLayout.replace(/-/g, ' ')} • صفحة ${targetPage}/604`
+          )
+        )
+        .addSeparatorComponents((s) => s.setSpacing(1))
+        .addMediaGalleryComponents(
+          new MediaGalleryBuilder().addItems(
+            new MediaGalleryItemBuilder().setURL(`attachment://mushaf-page-${targetPage}.png`)
+          )
+        );
+
+      const rows = buildMushafInteractiveRows(targetPage, resolvedLayout);
+
+      try {
+        await targetInteraction.editReply({
+          files: [attachment],
+          components: [container, ...rows],
+          flags: MessageFlags.IsComponentsV2,
+        });
+      } catch {
+        const embed = new EmbedBuilder()
+          .setColor(embedColor)
+          .setTitle(`📖 المصحف الشريف — صفحة ${targetPage}`)
+          .setDescription(`سورة: **${currentSurah.name}** • رواية: ${resolvedLayout.replace(/-/g, ' ')} • صفحة ${targetPage} من 604`)
+          .setImage(`attachment://mushaf-page-${targetPage}.png`)
+          .setFooter({ text: 'DORX Islamic Suite • المصحف الشريف' });
+        await targetInteraction.editReply({
+          files: [attachment],
+          embeds: [embed],
+          components: rows,
+        });
+      }
+    }
+
+    // ── Mushaf Surah Jump Select Menu ─────────────────────────────────────────
+    if (interaction.isStringSelectMenu() && interaction.customId === 'mushaf_select_surah') {
+      try {
+        await interaction.deferUpdate();
+        const { SURAH_START_PAGES } = require('../commands/mushaf-helper');
+        const surahNum = parseInt(interaction.values[0], 10) || 1;
+        const targetPage = SURAH_START_PAGES[surahNum] || 1;
+        await renderAndEditMushaf(interaction, targetPage);
+      } catch (e) {
+        console.error('[Mushaf Select Menu Error]', e.message);
+        await interaction.followUp({ content: `❌ خطأ في الانتقال للسورة: ${e.message}`, ephemeral: true }).catch(() => {});
+      }
+      return;
+    }
+
     // ── Mushaf Page Navigation Buttons ────────────────────────────────────────
     if (interaction.isButton() && interaction.customId && interaction.customId.startsWith('mushaf_page_')) {
       const parts = interaction.customId.split('_');
@@ -54,84 +154,9 @@ module.exports = function (client, state) {
           await interaction.deferUpdate();
           const page = parseInt(parts[2], 10) || 1;
           const layout = parts.slice(3).join('_');
-
-          // Fetch the mushaf page image from server or fallback to King Fahd scan CDN
-          let imgBuffer;
-          try {
-            const serverUrl = process.env.SERVER_URL || 'http://localhost:3000';
-            const imgRes = await fetch(`${serverUrl}/api/islamic/mushaf/page/${page}?layout=${layout}`);
-            if (imgRes.ok) {
-              imgBuffer = Buffer.from(await imgRes.arrayBuffer());
-            }
-          } catch {}
-
-          if (!imgBuffer) {
-            const padded = String(page).padStart(3, '0');
-            const fallbackRes = await fetch(`https://android.quran.com/data/width_1260/page${padded}.png`);
-            if (fallbackRes.ok) {
-              imgBuffer = Buffer.from(await fallbackRes.arrayBuffer());
-            } else {
-              throw new Error('Failed to load Mushaf page scan');
-            }
-          }
-
-          const { EmbedBuilder, ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
-          const attachment = new AttachmentBuilder(imgBuffer, { name: `mushaf-page-${page}.png` });
-
-          const container = new ContainerBuilder()
-            .setAccentColor(0x10b981)
-            .addTextDisplayComponents(
-              new TextDisplayBuilder().setContent(
-                `## 📖 المصحف الشريف — صفحة ${page}\n` +
-                `-# رواية: ${layout.replace(/-/g, ' ')} • ${page}/604 صفحة`
-              )
-            )
-            .addSeparatorComponents((s) => s.setSpacing(1))
-            .addMediaGalleryComponents(
-              new MediaGalleryBuilder().addItems(
-                new MediaGalleryItemBuilder().setURL(`attachment://mushaf-page-${page}.png`)
-              )
-            );
-
-          const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-              .setCustomId(`mushaf_page_${Math.max(1, page - 1)}_${layout}`)
-              .setLabel('◀ السابقة')
-              .setStyle(ButtonStyle.Secondary)
-              .setDisabled(page <= 1),
-            new ButtonBuilder()
-              .setCustomId(`mushaf_page_${page}_${layout}_refresh`)
-              .setLabel(`📄 ${page}`)
-              .setStyle(ButtonStyle.Primary)
-              .setDisabled(true),
-            new ButtonBuilder()
-              .setCustomId(`mushaf_page_${Math.min(604, page + 1)}_${layout}`)
-              .setLabel('التالية ▶')
-              .setStyle(ButtonStyle.Secondary)
-              .setDisabled(page >= 604),
-          );
-
-          try {
-            await interaction.editReply({
-              files: [attachment],
-              components: [container, row],
-              flags: MessageFlags.IsComponentsV2,
-            });
-          } catch {
-            const embed = new EmbedBuilder()
-              .setColor('#10b981')
-              .setTitle(`📖 المصحف الشريف — صفحة ${page}`)
-              .setDescription(`رواية: ${layout.replace(/-/g, ' ')} • صفحة ${page} من 604`)
-              .setImage(`attachment://mushaf-page-${page}.png`)
-              .setFooter({ text: 'DORX Islamic Suite • المصحف الشريف' });
-            await interaction.editReply({
-              files: [attachment],
-              embeds: [embed],
-              components: [row],
-            });
-          }
+          await renderAndEditMushaf(interaction, page, layout);
         } catch (e) {
-          console.error('[Mushaf Button] Error:', e.message);
+          console.error('[Mushaf Button Error]', e.message);
           await interaction.followUp({ content: `❌ خطأ في تحميل الصفحة: ${e.message}`, ephemeral: true }).catch(() => {});
         }
       }
