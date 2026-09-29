@@ -6,6 +6,7 @@ vite.config.ts.*
 *.tar.gz
 .env
 .git-credentials
+.cache/
 
 # Phase 7 — JSON archive (live data, not committed)
 archive/

@@ -4,15 +4,8 @@ import { requireDashboardPermission } from "../middleware/require-dashboard-perm
 import { repos } from "../../shared/repos/registry.js";
 import { auditGuildAction } from "../lib/audit.js";
 import { mergeIslamicConfig } from "../../shared/config/islamic-defaults.js";
-import { createRequire } from "module";
 
-// Lazy-load quran-image-creator and buffer cache
-let _require: (id: string) => any;
-try {
-  _require = typeof require !== "undefined" ? require : createRequire(import.meta.url);
-} catch {
-  _require = (id: string) => eval("require")(id);
-}
+// Cache for Mushaf page buffers (7 days TTL)
 const mushafImageCache = new Map<string, { buffer: Buffer; at: number }>();
 const MUSHAF_CACHE_TTL = 60 * 60 * 24 * 7 * 1000; // 7 days in ms
 
@@ -27,20 +20,65 @@ async function generateMushafPageImage(page: number, layout: MushafLayout): Prom
   const cached = mushafImageCache.get(key);
   if (cached && Date.now() - cached.at < MUSHAF_CACHE_TTL) return cached.buffer;
 
-  const QuranImageCreator = _require("quran-image-creator");
-  const { data } = await QuranImageCreator(
-    { page, layout, bgColor: "#1a1a2e", textColor: "#e8d5b0" },
-    "image/png",
-    "buffer",
-  );
-  const buffer = Buffer.isBuffer(data) ? data : Buffer.from(data);
-  mushafImageCache.set(key, { buffer, at: Date.now() });
-  // Keep cache bounded
-  if (mushafImageCache.size > 200) {
-    const oldest = Array.from(mushafImageCache.entries()).sort((a, b) => a[1].at - b[1].at)[0];
-    if (oldest) mushafImageCache.delete(oldest[0]);
+  // 1. Fetch authentic King Fahd Complex / Quran.com / KSU high-resolution Mushaf page
+  const padded = String(page).padStart(3, "0");
+  const candidateUrls: string[] = [];
+
+  if (layout === "madinah-tajweed") {
+    candidateUrls.push(
+      `https://quran.ksu.edu.sa/tajweed_png/${page}.png`,
+      `https://android.quran.com/data/width_1260/page${padded}.png`
+    );
+  } else {
+    candidateUrls.push(
+      `https://android.quran.com/data/width_1260/page${padded}.png`,
+      `https://quran.ksu.edu.sa/png_big/${page}.png`,
+      `https://android.quran.com/data/width_1920/page${padded}.png`
+    );
   }
-  return buffer;
+
+  for (const url of candidateUrls) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
+      if (response.ok && response.headers.get("content-type")?.includes("image")) {
+        const arrayBuf = await response.arrayBuffer();
+        const buffer = Buffer.from(arrayBuf);
+        if (buffer.length > 2000) {
+          mushafImageCache.set(key, { buffer, at: Date.now() });
+          if (mushafImageCache.size > 250) {
+            const oldest = Array.from(mushafImageCache.entries()).sort((a, b) => a[1].at - b[1].at)[0];
+            if (oldest) mushafImageCache.delete(oldest[0]);
+          }
+          return buffer;
+        }
+      }
+    } catch {
+      // Try next CDN
+    }
+  }
+
+  // 2. Fallback to quran-image-creator if available
+  try {
+    const qicPkg = typeof require !== "undefined" ? require("quran-image-creator") : null;
+    const creatorFn = typeof qicPkg === "function" ? qicPkg : (qicPkg?.default || qicPkg);
+    if (typeof creatorFn === "function") {
+      const result = await creatorFn(
+        { page, layout, bgColor: "#1a1a2e", textColor: "#e8d5b0" },
+        "image/png",
+        "buffer",
+      );
+      const data = result?.data || result;
+      const buffer = Buffer.isBuffer(data) ? data : Buffer.from(data);
+      if (buffer.length > 500) {
+        mushafImageCache.set(key, { buffer, at: Date.now() });
+        return buffer;
+      }
+    }
+  } catch (err: any) {
+    console.warn("[Mushaf] quran-image-creator fallback failed:", err.message);
+  }
+
+  throw new Error(`Failed to load Mushaf page ${page} (${layout})`);
 }
 
 // Islamic system (Adan / Adkar / Quran) — per-guild settings storage.
