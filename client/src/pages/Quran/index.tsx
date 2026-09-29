@@ -419,24 +419,14 @@ export default function QuranPage() {
         return;
       }
 
-      if (e.key === "ArrowLeft") {
+      if (e.key === "ArrowRight" || e.key === "PageDown") {
         e.preventDefault();
-        // In Arabic Mushaf: left turns to next page (1 -> 2)
-        setMushafPage((p) => {
-          const next = Math.min(604, p + 1);
-          setMushafLoading(true);
-          setMushafError("");
-          return next;
-        });
-      } else if (e.key === "ArrowRight") {
+        // Right arrow / PageDown: Next page (+1)
+        navigateMushafPage(1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
         e.preventDefault();
-        // Right turns to previous page (2 -> 1)
-        setMushafPage((p) => {
-          const next = Math.max(1, p - 1);
-          setMushafLoading(true);
-          setMushafError("");
-          return next;
-        });
+        // Left arrow / PageUp: Previous page (-1)
+        navigateMushafPage(-1);
       }
     };
 
@@ -1165,10 +1155,11 @@ export default function QuranPage() {
                         size="sm"
                         disabled={mushafPage <= 1}
                         onClick={() => navigateMushafPage(-1)}
-                        className="h-9 px-2.5"
-                        title={isAr ? "الصفحة السابقة" : "Previous Page"}
+                        className="h-9 px-2.5 gap-1 text-xs"
+                        title={isAr ? `الانتقال للصفحة السابقة (${mushafPage - 1})` : `Previous Page (${mushafPage - 1})`}
                       >
-                        <ChevronRight className="w-4 h-4" />
+                        <ChevronLeft className="w-4 h-4" />
+                        <span className="hidden sm:inline font-medium">{isAr ? "السابقة" : "Prev"}</span>
                       </Button>
 
                       <div className="flex-1 flex items-center justify-center gap-1 h-9 px-2 rounded-xl bg-secondary/50 border border-border">
@@ -1192,10 +1183,11 @@ export default function QuranPage() {
                         size="sm"
                         disabled={mushafPage >= 604}
                         onClick={() => navigateMushafPage(1)}
-                        className="h-9 px-2.5"
-                        title={isAr ? "الصفحة التالية" : "Next Page"}
+                        className="h-9 px-2.5 gap-1 text-xs"
+                        title={isAr ? `الانتقال للصفحة التالية (${mushafPage + 1})` : `Next Page (${mushafPage + 1})`}
                       >
-                        <ChevronLeft className="w-4 h-4" />
+                        <span className="hidden sm:inline font-medium">{isAr ? "التالية" : "Next"}</span>
+                        <ChevronRight className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
@@ -1386,10 +1378,9 @@ export default function QuranPage() {
                   {/* Mushaf Page Image with Theme & Font Styling */}
                   {!mushafError && (
                     <div
-                      className="transition-transform duration-200 ease-out origin-top flex items-center justify-center p-2 rounded-xl border border-border/40 shadow-2xl shadow-black/35"
+                      className="transition-transform duration-200 ease-out origin-top flex items-center justify-center p-3 rounded-2xl border border-border/40 shadow-2xl shadow-black/35 min-h-[580px] w-full max-w-[640px]"
                       style={{
                         transform: mushafZoom !== 100 ? `scale(${mushafZoom / 100})` : "none",
-                        width: mushafFitWidth ? "100%" : "auto",
                         backgroundColor: currentPaperBg,
                       }}
                     >
@@ -1398,11 +1389,25 @@ export default function QuranPage() {
                         key={`${mushafPage}-${mushafLayout}-${mushafImgKey}`}
                         src={getMushafPageUrl(mushafPage, mushafLayout)}
                         alt={isAr ? `صفحة المصحف ${mushafPage}` : `Quran page ${mushafPage}`}
-                        onLoad={() => {
+                        onLoad={(e) => {
+                          const img = e.currentTarget;
+                          // If image is a dummy strip (< 400px), switch to authentic King Fahd scan
+                          if (img.naturalHeight && img.naturalHeight < 400) {
+                            const pad = String(mushafPage).padStart(3, "0");
+                            img.src = `https://android.quran.com/data/width_1260/page${pad}.png`;
+                            return;
+                          }
                           setMushafLoading(false);
                           setMushafError("");
                         }}
-                        onError={() => {
+                        onError={(e) => {
+                          const img = e.currentTarget;
+                          const pad = String(mushafPage).padStart(3, "0");
+                          const directUrl = `https://android.quran.com/data/width_1260/page${pad}.png`;
+                          if (img.src !== directUrl) {
+                            img.src = directUrl;
+                            return;
+                          }
                           setMushafLoading(false);
                           setMushafError(
                             isAr
@@ -1410,11 +1415,12 @@ export default function QuranPage() {
                               : "Failed to load Mushaf page. Please check network connectivity."
                           );
                         }}
-                        className={`rounded-lg transition-opacity duration-300 ${
+                        className={`rounded-lg transition-opacity duration-300 w-full object-contain ${
                           mushafLoading ? "opacity-0" : "opacity-100"
-                        } ${mushafFitWidth ? "w-full object-contain" : "max-w-full"}`}
+                        }`}
                         style={{
                           maxHeight: mushafFitWidth ? "none" : "82vh",
+                          aspectRatio: "1260 / 2038",
                           backgroundColor: "transparent",
                           mixBlendMode: mushafBlendMode,
                           filter: mushafFilter,
@@ -1431,12 +1437,12 @@ export default function QuranPage() {
                       {isAr ? "اختصار الكيبورد:" : "Keyboard:"}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-secondary text-foreground font-mono font-bold">
-                      ← / →
+                      ← السابقة / التالية →
                     </span>
                     <span>
                       {isAr
-                        ? "استخدم أسهم الكيبورد للتنقل بين الصفحات مباشرة على الكمبيوتر."
-                        : "Use keyboard arrow keys to navigate pages on desktop."}
+                        ? "استخدم أسهم الكيبورد (← أو →) أو أزرار السابقة والتالية للتنقل بين الصفحات بالتسلسل دون تخطي."
+                        : "Use arrow keys (← / →) or Prev/Next buttons to browse contiguous pages."}
                     </span>
                   </div>
 
