@@ -55,13 +55,27 @@ module.exports = function (client, state) {
           const page = parseInt(parts[2], 10) || 1;
           const layout = parts.slice(3).join('_');
 
-          // Fetch the mushaf page image from our server
-          const serverUrl = process.env.SERVER_URL || 'http://localhost:3000';
-          const imgRes = await fetch(`${serverUrl}/api/islamic/mushaf/page/${page}?layout=${layout}`);
-          if (!imgRes.ok) throw new Error(`Server returned ${imgRes.status}`);
-          const imgBuffer = Buffer.from(await imgRes.arrayBuffer());
+          // Fetch the mushaf page image from server or fallback to King Fahd scan CDN
+          let imgBuffer;
+          try {
+            const serverUrl = process.env.SERVER_URL || 'http://localhost:3000';
+            const imgRes = await fetch(`${serverUrl}/api/islamic/mushaf/page/${page}?layout=${layout}`);
+            if (imgRes.ok) {
+              imgBuffer = Buffer.from(await imgRes.arrayBuffer());
+            }
+          } catch {}
 
-          const { ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+          if (!imgBuffer) {
+            const padded = String(page).padStart(3, '0');
+            const fallbackRes = await fetch(`https://android.quran.com/data/width_1260/page${padded}.png`);
+            if (fallbackRes.ok) {
+              imgBuffer = Buffer.from(await fallbackRes.arrayBuffer());
+            } else {
+              throw new Error('Failed to load Mushaf page scan');
+            }
+          }
+
+          const { EmbedBuilder, ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
           const attachment = new AttachmentBuilder(imgBuffer, { name: `mushaf-page-${page}.png` });
 
           const container = new ContainerBuilder()
@@ -97,11 +111,25 @@ module.exports = function (client, state) {
               .setDisabled(page >= 604),
           );
 
-          await interaction.editReply({
-            files: [attachment],
-            components: [container, row],
-            flags: MessageFlags.IsComponentsV2,
-          });
+          try {
+            await interaction.editReply({
+              files: [attachment],
+              components: [container, row],
+              flags: MessageFlags.IsComponentsV2,
+            });
+          } catch {
+            const embed = new EmbedBuilder()
+              .setColor('#10b981')
+              .setTitle(`📖 المصحف الشريف — صفحة ${page}`)
+              .setDescription(`رواية: ${layout.replace(/-/g, ' ')} • صفحة ${page} من 604`)
+              .setImage(`attachment://mushaf-page-${page}.png`)
+              .setFooter({ text: 'DORX Islamic Suite • المصحف الشريف' });
+            await interaction.editReply({
+              files: [attachment],
+              embeds: [embed],
+              components: [row],
+            });
+          }
         } catch (e) {
           console.error('[Mushaf Button] Error:', e.message);
           await interaction.followUp({ content: `❌ خطأ في تحميل الصفحة: ${e.message}`, ephemeral: true }).catch(() => {});

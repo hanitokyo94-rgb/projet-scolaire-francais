@@ -86,6 +86,14 @@ export interface QuranConfig {
   fontSize: "sm" | "md" | "lg" | "xl";
   /** Show inline tafsir below ayahs in reader */
   showTranslation: boolean;
+  /** Default view mode: "image" (Mushaf Pages) | "text" (Ayah Reader) */
+  defaultView: "image" | "text";
+  /** Mushaf Layout/Recitation: "madinah-1405" | "madinah-1422" | "madinah-1439" | "madinah-tajweed" | "warsh" | "qalon" */
+  mushafLayout: string;
+  /** Mushaf visual paper theme preset: "cream" | "sepia" | "dark" | "emerald" | "royal" | "custom" */
+  mushafTheme: string;
+  /** Custom background color for Mushaf page viewer (hex) */
+  mushafCustomBgColor: string;
   // ── Discord /quran command settings ───────────────────────────────────
   /** Embed accent color (hex, e.g. "#10b981") */
   embedColor: string;
@@ -159,6 +167,10 @@ export function defaultIslamicConfig(): IslamicConfig {
       reciter: "ar.alafasy",
       fontSize: "md",
       showTranslation: false,
+      defaultView: "image",
+      mushafLayout: "madinah-1405",
+      mushafTheme: "cream",
+      mushafCustomBgColor: "#fffdf5",
       embedColor: "#10b981",
       defaultSurah: 1,
       showTafsirButton: true,
@@ -284,6 +296,12 @@ export function mergeIslamicConfig(stored: unknown): IslamicConfig {
       reciter: str(quran.reciter, base.quran.reciter).slice(0, 60),
       fontSize,
       showTranslation: !!quran.showTranslation,
+      defaultView: quran.defaultView === "text" ? "text" : "image",
+      mushafLayout: str(quran.mushafLayout, base.quran.mushafLayout).slice(0, 40),
+      mushafTheme: str(quran.mushafTheme, base.quran.mushafTheme).slice(0, 40),
+      mushafCustomBgColor: /^#[0-9a-fA-F]{3,8}$/.test(str(quran.mushafCustomBgColor))
+        ? str(quran.mushafCustomBgColor)
+        : base.quran.mushafCustomBgColor,
       embedColor: /^#[0-9a-fA-F]{6}$/.test(str(quran.embedColor))
         ? str(quran.embedColor)
         : base.quran.embedColor,
