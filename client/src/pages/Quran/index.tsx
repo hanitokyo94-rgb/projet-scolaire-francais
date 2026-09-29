@@ -130,91 +130,107 @@ export interface MushafThemePreset {
 export const MUSHAF_THEMES: MushafThemePreset[] = [
   {
     id: "cream",
-    nameAr: "كريمي المدينة (افتراضي)",
+    nameAr: "كريمي المدينة (الورق الدافئ الأصلي)",
     nameEn: "Madinah Cream",
-    bg: "#f8f5eb",
+    bg: "transparent",
     paperColor: "#fffdf5",
-    borderColor: "rgba(190, 150, 70, 0.45)",
+    borderColor: "rgba(0, 0, 0, 0.12)",
     textColor: "#1c1917",
     colorSwatch: "#fffdf5",
     fontColor: "#1c1917",
-    fontNameAr: "حبر أسود كحلي فاخر",
+    fontNameAr: "حبر أسود كحلي",
     fontNameEn: "Charcoal Ink",
-    filter: "contrast(1.08) brightness(0.98)",
+    filter: "contrast(1.05) brightness(0.98)",
     blendMode: "multiply",
-    cardBg: "rgba(255, 253, 245, 0.95)",
+    cardBg: "rgba(255, 255, 255, 0.03)",
   },
   {
     id: "sepia",
-    nameAr: "ورق تراثي (سيبيا)",
+    nameAr: "مخطوطات عتيقة (سيبيا هادئ)",
     nameEn: "Heritage Sepia",
-    bg: "#ebe1cc",
-    paperColor: "#f4ebd7",
-    borderColor: "rgba(150, 110, 60, 0.5)",
+    bg: "transparent",
+    paperColor: "#f6eedf",
+    borderColor: "rgba(0, 0, 0, 0.12)",
     textColor: "#382414",
-    colorSwatch: "#f4ebd7",
+    colorSwatch: "#f6eedf",
     fontColor: "#382414",
     fontNameAr: "حبر جوزي عتيق",
     fontNameEn: "Walnut Umber",
-    filter: "sepia(0.85) contrast(1.22) brightness(0.92) hue-rotate(-10deg)",
+    filter: "sepia(0.65) contrast(1.15) brightness(0.9)",
     blendMode: "multiply",
-    cardBg: "rgba(244, 235, 215, 0.95)",
+    cardBg: "rgba(255, 255, 255, 0.03)",
+  },
+  {
+    id: "white",
+    nameAr: "أبيض كلاسيكي (ورق ناصع - حبر أسود)",
+    nameEn: "Crisp White",
+    bg: "transparent",
+    paperColor: "#ffffff",
+    borderColor: "rgba(0, 0, 0, 0.12)",
+    textColor: "#111827",
+    colorSwatch: "#ffffff",
+    fontColor: "#111827",
+    fontNameAr: "حبر أسود صافي",
+    fontNameEn: "Pure Black",
+    filter: "none",
+    blendMode: "multiply",
+    cardBg: "rgba(255, 255, 255, 0.03)",
   },
   {
     id: "dark",
-    nameAr: "الوضع الليلي الفاخر",
-    nameEn: "Dark Luxury",
-    bg: "#0d0f14",
-    paperColor: "#161922",
-    borderColor: "rgba(250, 204, 21, 0.35)",
-    textColor: "#fde047",
-    colorSwatch: "#161922",
-    fontColor: "#fde047",
-    fontNameAr: "خط ذهبي ملكي",
-    fontNameEn: "Royal Gold",
-    filter: "invert(0.95) sepia(0.65) hue-rotate(15deg) brightness(1.22) contrast(1.3)",
+    nameAr: "الوضع الليلي الهادئ (رمادي داكن - خط ناصع)",
+    nameEn: "Dark Calm",
+    bg: "transparent",
+    paperColor: "#181a20",
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    textColor: "#f8fafc",
+    colorSwatch: "#181a20",
+    fontColor: "#f8fafc",
+    fontNameAr: "خط ناصع وواضح",
+    fontNameEn: "Clear White",
+    filter: "invert(1) brightness(1.25) contrast(1.15)",
     blendMode: "normal",
-    cardBg: "rgba(22, 25, 34, 0.95)",
+    cardBg: "rgba(255, 255, 255, 0.03)",
+  },
+  {
+    id: "warm_dark",
+    nameAr: "ليلي دافئ (رمادي داكن - خط ذهبي)",
+    nameEn: "Warm Night",
+    bg: "transparent",
+    paperColor: "#16171b",
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    textColor: "#fde047",
+    colorSwatch: "#16171b",
+    fontColor: "#fde047",
+    fontNameAr: "خط ذهبي وقور",
+    fontNameEn: "Royal Gold",
+    filter: "invert(1) sepia(0.85) hue-rotate(10deg) saturate(1.8) brightness(1.2) contrast(1.15)",
+    blendMode: "normal",
+    cardBg: "rgba(255, 255, 255, 0.03)",
   },
   {
     id: "emerald",
-    nameAr: "الأخضر المكي الزمردي",
+    nameAr: "الأخضر المكي (زمردي داكن وقور)",
     nameEn: "Makki Emerald",
-    bg: "#061811",
-    paperColor: "#0b251b",
-    borderColor: "rgba(16, 185, 129, 0.45)",
-    textColor: "#6ee7b7",
-    colorSwatch: "#0b251b",
-    fontColor: "#6ee7b7",
-    fontNameAr: "خط زمردي مضيء",
-    fontNameEn: "Luminous Mint",
-    filter: "invert(0.92) sepia(0.7) hue-rotate(95deg) brightness(1.22) contrast(1.3)",
+    bg: "transparent",
+    paperColor: "#0e1f18",
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    textColor: "#a7f3d0",
+    colorSwatch: "#0e1f18",
+    fontColor: "#a7f3d0",
+    fontNameAr: "خط نعناعي هادئ",
+    fontNameEn: "Soft Mint",
+    filter: "invert(1) sepia(0.8) hue-rotate(90deg) saturate(1.5) brightness(1.2) contrast(1.15)",
     blendMode: "normal",
-    cardBg: "rgba(11, 37, 27, 0.95)",
-  },
-  {
-    id: "royal",
-    nameAr: "الأزرق الملكي الداكن",
-    nameEn: "Royal Blue",
-    bg: "#081324",
-    paperColor: "#0d1f3b",
-    borderColor: "rgba(59, 130, 246, 0.45)",
-    textColor: "#bae6fd",
-    colorSwatch: "#0d1f3b",
-    fontColor: "#bae6fd",
-    fontNameAr: "خط فضي ياقوتي",
-    fontNameEn: "Silver Sapphire",
-    filter: "invert(0.92) sepia(0.35) hue-rotate(175deg) brightness(1.22) contrast(1.25)",
-    blendMode: "normal",
-    cardBg: "rgba(13, 31, 59, 0.95)",
+    cardBg: "rgba(255, 255, 255, 0.03)",
   },
   {
     id: "custom",
-    nameAr: "لون مخصص حر",
-    nameEn: "Custom Color",
-    bg: "#18181b",
+    nameAr: "تخصيص حر للألوان...",
+    nameEn: "Custom Color...",
+    bg: "transparent",
     paperColor: "#ffffff",
-    borderColor: "rgba(156, 163, 175, 0.4)",
+    borderColor: "rgba(255, 255, 255, 0.08)",
     textColor: "#111827",
     colorSwatch: "#ffffff",
     fontColor: "#111827",
@@ -222,51 +238,36 @@ export const MUSHAF_THEMES: MushafThemePreset[] = [
     fontNameEn: "Custom Font",
     filter: "none",
     blendMode: "multiply",
-    cardBg: "rgba(255, 255, 255, 0.95)",
+    cardBg: "rgba(255, 255, 255, 0.03)",
   },
-];
-
-export const QUICK_FONT_PRESETS = [
-  { id: "gold", nameAr: "ذهب ملكي", hex: "#fde047" },
-  { id: "charcoal", nameAr: "أسود كحلي", hex: "#111827" },
-  { id: "sepia_brown", nameAr: "بني عتيق", hex: "#382414" },
-  { id: "mint_emerald", nameAr: "زمردي مكي", hex: "#6ee7b7" },
-  { id: "sapphire", nameAr: "ياقوتي أزرق", hex: "#bae6fd" },
-  { id: "pure_ivory", nameAr: "عاجي ناصع", hex: "#f9fafb" },
 ];
 
 function computeMushafFilter(
   themeId: string,
   customBg: string,
-  customFont: string
+  _customFont: string
 ): { filter: string; blendMode: "multiply" | "normal" } {
   const preset = MUSHAF_THEMES.find((t) => t.id === themeId);
   if (preset && preset.id !== "custom") {
     return { filter: preset.filter, blendMode: preset.blendMode };
   }
 
-  const fontHex = (customFont || "#111827").replace("#", "");
-  const fr = parseInt(fontHex.slice(0, 2), 16) || 0;
-  const fg = parseInt(fontHex.slice(2, 4), 16) || 0;
-  const fb = parseInt(fontHex.slice(4, 6), 16) || 0;
-  const fontLuminance = (0.299 * fr + 0.587 * fg + 0.114 * fb) / 255;
+  const bgHex = (customBg || "#ffffff").replace("#", "");
+  const br = parseInt(bgHex.slice(0, 2), 16) || 255;
+  const bg = parseInt(bgHex.slice(2, 4), 16) || 255;
+  const bb = parseInt(bgHex.slice(4, 6), 16) || 255;
+  const bgLuminance = (0.299 * br + 0.587 * bg + 0.114 * bb) / 255;
 
-  if (fontLuminance > 0.5) {
-    if (fr > 160 && fg > 140 && fb < 130) {
-      return { filter: "invert(0.95) sepia(0.65) hue-rotate(15deg) brightness(1.22) contrast(1.3)", blendMode: "normal" };
-    }
-    if (fg > fr && fg > fb) {
-      return { filter: "invert(0.92) sepia(0.7) hue-rotate(95deg) brightness(1.22) contrast(1.3)", blendMode: "normal" };
-    }
-    if (fb > fr) {
-      return { filter: "invert(0.92) sepia(0.35) hue-rotate(175deg) brightness(1.22) contrast(1.25)", blendMode: "normal" };
-    }
-    return { filter: "invert(0.95) brightness(1.2) contrast(1.25)", blendMode: "normal" };
+  if (bgLuminance < 0.45) {
+    return {
+      filter: "invert(1) sepia(0.8) hue-rotate(15deg) brightness(1.2) contrast(1.15)",
+      blendMode: "normal",
+    };
   } else {
-    if (fr > 50 && fg < 60 && fb < 40) {
-      return { filter: "sepia(0.85) contrast(1.22) brightness(0.92)", blendMode: "multiply" };
-    }
-    return { filter: "contrast(1.1) brightness(0.98)", blendMode: "multiply" };
+    return {
+      filter: "contrast(1.08) brightness(0.96)",
+      blendMode: "multiply",
+    };
   }
 }
 
@@ -834,6 +835,19 @@ export default function QuranPage() {
     [reciters, isAr]
   );
 
+  const themeSelectOptions: SelectOption[] = useMemo(
+    () => [
+      { value: "cream", label: isAr ? "كريمي المدينة (الورق الدافئ الأصلي)" : "Madinah Cream (Warm Paper)" },
+      { value: "sepia", label: isAr ? "مخطوطات عتيقة (سيبيا هادئ)" : "Heritage Sepia (Aged Paper)" },
+      { value: "white", label: isAr ? "أبيض كلاسيكي (ورق ناصع - حبر أسود)" : "Crisp White (Pure White)" },
+      { value: "dark", label: isAr ? "الوضع الليلي الهادئ (رمادي داكن - خط ناصع)" : "Dark Calm (Dark Slate - Crisp Ink)" },
+      { value: "warm_dark", label: isAr ? "ليلي دافئ (رمادي داكن - خط ذهبي)" : "Warm Night (Dark Slate - Gold Ink)" },
+      { value: "emerald", label: isAr ? "الأخضر المكي (زمردي داكن وقور)" : "Makki Emerald (Deep Forest Green)" },
+      { value: "custom", label: isAr ? "تخصيص حر للألوان..." : "Custom Color..." },
+    ],
+    [isAr]
+  );
+
   const currentTheme = useMemo(
     () => MUSHAF_THEMES.find((t) => t.id === mushafTheme) || MUSHAF_THEMES[0],
     [mushafTheme]
@@ -1054,150 +1068,6 @@ export default function QuranPage() {
               </div>
             </div>
 
-            {/* Theme & Calligraphy Palette (Applied to both Image & Text views) */}
-            <div className="mt-4 pt-4 border-t border-border/50">
-              <div className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Palette className="w-4 h-4 text-primary" />
-                    <span className="text-xs font-bold text-foreground">
-                      {isAr ? "سمة صفحات المصحف وتناسق لون الخط:" : "Mushaf Theme & Calligraphy Colors:"}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                    <span>{isAr ? "السمة الحالية:" : "Active:"}</span>
-                    <span className="font-semibold text-foreground">
-                      {isAr ? currentTheme.nameAr : currentTheme.nameEn}
-                    </span>
-                    <span
-                      className="inline-block w-3.5 h-3.5 rounded-full border border-black/30 shrink-0"
-                      style={{ backgroundColor: currentPaperBg }}
-                      title={isAr ? "لون الورق" : "Paper color"}
-                    />
-                    <span>·</span>
-                    <span className="font-semibold" style={{ color: currentFontColor }}>
-                      {isAr ? currentTheme.fontNameAr : currentTheme.fontNameEn}
-                    </span>
-                    <span
-                      className="inline-block w-3.5 h-3.5 rounded-full border border-black/30 shrink-0"
-                      style={{ backgroundColor: currentFontColor }}
-                      title={isAr ? "لون الخط" : "Font color"}
-                    />
-                  </div>
-                </div>
-
-                {/* Preset Buttons with Dual Swatches [Paper | Font] */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                  {MUSHAF_THEMES.map((theme) => {
-                    const isSelected = mushafTheme === theme.id;
-                    return (
-                      <button
-                        key={theme.id}
-                        type="button"
-                        onClick={() => handleThemeChange(theme.id)}
-                        className={`flex items-center gap-2.5 p-2 rounded-xl border text-xs font-semibold transition-all text-right ${
-                          isSelected
-                            ? "border-primary bg-primary/10 text-primary shadow-sm ring-1 ring-primary/40"
-                            : "border-border/60 bg-secondary/30 hover:bg-secondary/60 text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {/* Dual Swatch Circle */}
-                        <span
-                          className="flex items-center justify-center w-5 h-5 rounded-full border border-black/20 shadow-inner shrink-0"
-                          style={{ backgroundColor: theme.paperColor }}
-                          title={`${isAr ? "الورق" : "Paper"}: ${theme.paperColor} | ${isAr ? "الخط" : "Font"}: ${theme.fontColor}`}
-                        >
-                          <span
-                            className="w-2.5 h-2.5 rounded-full shadow-sm"
-                            style={{ backgroundColor: theme.fontColor }}
-                          />
-                        </span>
-                        <div className="flex flex-col min-w-0">
-                          <span className="font-bold truncate text-[11px] leading-tight">
-                            {isAr ? theme.nameAr : theme.nameEn}
-                          </span>
-                          <span className="text-[10px] opacity-75 font-normal truncate leading-tight">
-                            {isAr ? theme.fontNameAr : theme.fontNameEn}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Custom Theme Pickers (Background + Font + Quick Font Chips) */}
-                {mushafTheme === "custom" && (
-                  <div className="mt-2 p-3 rounded-xl bg-secondary/40 border border-border/60 flex flex-wrap items-center justify-between gap-4">
-                    {/* Paper Background Color Picker */}
-                    <div className="flex items-center gap-2.5">
-                      <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                        <span>{isAr ? "لون الورق / الخلفية:" : "Paper Background:"}</span>
-                      </label>
-                      <div className="flex items-center gap-2 bg-background/80 px-2 py-1 rounded-lg border border-border">
-                        <input
-                          type="color"
-                          value={mushafCustomBgColor}
-                          onChange={(e) => handleThemeChange("custom", e.target.value, mushafCustomFontColor)}
-                          className="w-6 h-6 rounded cursor-pointer border-0 p-0 bg-transparent"
-                          title={isAr ? "اختر لون الخلفية" : "Choose paper color"}
-                        />
-                        <span className="text-xs font-mono font-bold text-foreground">
-                          {mushafCustomBgColor}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Calligraphy Font Color Picker */}
-                    <div className="flex items-center gap-2.5">
-                      <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                        <span>{isAr ? "لون خط المصحف:" : "Calligraphy Font Color:"}</span>
-                      </label>
-                      <div className="flex items-center gap-2 bg-background/80 px-2 py-1 rounded-lg border border-border">
-                        <input
-                          type="color"
-                          value={mushafCustomFontColor}
-                          onChange={(e) => handleThemeChange("custom", mushafCustomBgColor, e.target.value)}
-                          className="w-6 h-6 rounded cursor-pointer border-0 p-0 bg-transparent"
-                          title={isAr ? "اختر لون الخط" : "Choose font color"}
-                        />
-                        <span className="text-xs font-mono font-bold text-foreground">
-                          {mushafCustomFontColor}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Quick Font Presets Chips */}
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[11px] text-muted-foreground font-semibold">
-                        {isAr ? "ألوان خط سريعة:" : "Quick Fonts:"}
-                      </span>
-                      {QUICK_FONT_PRESETS.map((chip) => {
-                        const isChipActive = mushafCustomFontColor.toLowerCase() === chip.hex.toLowerCase();
-                        return (
-                          <button
-                            key={chip.id}
-                            type="button"
-                            onClick={() => handleThemeChange("custom", mushafCustomBgColor, chip.hex)}
-                            className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
-                              isChipActive
-                                ? "border-primary bg-primary/20 text-foreground ring-1 ring-primary"
-                                : "border-border/60 bg-background/60 hover:bg-background text-muted-foreground hover:text-foreground"
-                            }`}
-                          >
-                            <span
-                              className="w-2.5 h-2.5 rounded-full border border-black/20 shrink-0"
-                              style={{ backgroundColor: chip.hex }}
-                            />
-                            <span>{isAr ? chip.nameAr : chip.id}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
           </SectionCard>
 
           {/* ──────────────────────────────────────────────────────────────── */}
@@ -1233,7 +1103,7 @@ export default function QuranPage() {
                 }
               >
                 {/* Navigation Toolbar */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 pt-2">
                   {/* Surah Quick Jump */}
                   <div>
                     <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
@@ -1266,6 +1136,19 @@ export default function QuranPage() {
                       }}
                       options={mushafLayouts}
                       placeholder={isAr ? "اختر الرواية..." : "Select layout..."}
+                    />
+                  </div>
+
+                  {/* Theme / Appearance Selector */}
+                  <div>
+                    <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                      {isAr ? "سمة ومظهر المصحف:" : "Mushaf Theme:"}
+                    </label>
+                    <CustomSelect
+                      value={mushafTheme}
+                      onChange={(v) => handleThemeChange(v)}
+                      options={themeSelectOptions}
+                      placeholder={isAr ? "اختر السمة..." : "Select theme..."}
                     />
                   </div>
 
@@ -1372,6 +1255,32 @@ export default function QuranPage() {
                     </div>
                   </div>
                 </div>
+
+                {/* Custom Theme Inline Pickers */}
+                {mushafTheme === "custom" && (
+                  <div className="flex items-center gap-4 flex-wrap mt-3 pt-3 border-t border-border/40 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground font-semibold">{isAr ? "لون الورق:" : "Paper Color:"}</span>
+                      <input
+                        type="color"
+                        value={mushafCustomBgColor}
+                        onChange={(e) => handleThemeChange("custom", e.target.value, mushafCustomFontColor)}
+                        className="w-7 h-7 rounded-lg cursor-pointer border border-border p-0.5 bg-background"
+                      />
+                      <span className="font-mono text-xs font-semibold">{mushafCustomBgColor}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground font-semibold">{isAr ? "لون الخط:" : "Font Color:"}</span>
+                      <input
+                        type="color"
+                        value={mushafCustomFontColor}
+                        onChange={(e) => handleThemeChange("custom", mushafCustomBgColor, e.target.value)}
+                        className="w-7 h-7 rounded-lg cursor-pointer border border-border p-0.5 bg-background"
+                      />
+                      <span className="font-mono text-xs font-semibold">{mushafCustomFontColor}</span>
+                    </div>
+                  </div>
+                )}
               </SectionCard>
 
               {/* Mushaf Page Viewer Display Card */}
@@ -1380,14 +1289,14 @@ export default function QuranPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border/50">
                   <div className="flex items-center gap-2 flex-wrap">
                     {/* Surah Name Badge */}
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 text-xs font-semibold">
-                      <BookOpen className="w-3.5 h-3.5" />
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/50 border border-border/60 text-foreground text-xs font-medium">
+                      <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
                       <span>{getSurahForMushafPage(mushafPage).name}</span>
                     </div>
 
                     {/* Juz Badge */}
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-400 text-xs font-semibold">
-                      <Compass className="w-3.5 h-3.5" />
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/50 border border-border/60 text-muted-foreground text-xs font-medium">
+                      <Compass className="w-3.5 h-3.5 text-muted-foreground" />
                       <span>
                         {isAr
                           ? `الجزء ${getJuzForMushafPage(mushafPage)}`
@@ -1396,8 +1305,8 @@ export default function QuranPage() {
                     </div>
 
                     {/* Layout Badge */}
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-400 text-xs font-semibold">
-                      <Layers className="w-3.5 h-3.5" />
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/50 border border-border/60 text-muted-foreground text-xs font-medium">
+                      <Layers className="w-3.5 h-3.5 text-muted-foreground" />
                       <span>
                         {mushafLayouts.find((l) => l.value === mushafLayout)?.label || mushafLayout}
                       </span>
@@ -1409,9 +1318,9 @@ export default function QuranPage() {
                     <span className="text-xs text-muted-foreground font-mono">
                       {isAr ? "صفحة" : "Page"} {mushafPage} {isAr ? "من" : "of"} 604
                     </span>
-                    <div className="w-28 h-1.5 rounded-full bg-secondary overflow-hidden">
+                    <div className="w-28 h-1.5 rounded-full bg-secondary/80 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                        className="h-full rounded-full bg-primary/70 transition-all duration-300"
                         style={{ width: `${(mushafPage / 604) * 100}%` }}
                       />
                     </div>
@@ -1427,19 +1336,13 @@ export default function QuranPage() {
                   </div>
                 </div>
 
-                {/* Framed Mushaf Page Canvas matching User Reference */}
-                <div
-                  className="relative min-h-[580px] flex items-center justify-center p-4 sm:p-6 overflow-auto rounded-2xl border transition-colors duration-300 mt-4"
-                  style={{
-                    backgroundColor: mushafTheme === "custom" ? currentPaperBg : currentTheme.bg,
-                    borderColor: currentTheme.borderColor,
-                  }}
-                >
+                {/* Framed Mushaf Page Canvas */}
+                <div className="relative min-h-[580px] flex items-center justify-center p-4 sm:p-6 overflow-auto rounded-2xl border border-border/50 bg-secondary/15 mt-4">
                   {/* Luxury Loading overlay */}
                   {mushafLoading && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 backdrop-blur-sm rounded-2xl z-20">
-                      <div className="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
-                        <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
+                      <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center border border-border/60">
+                        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
                       </div>
                       <div className="text-center">
                         <p className="text-sm font-semibold text-foreground">
@@ -1481,13 +1384,11 @@ export default function QuranPage() {
                   {/* Mushaf Page Image with Theme & Font Styling */}
                   {!mushafError && (
                     <div
-                      className="transition-transform duration-200 ease-out origin-top flex items-center justify-center p-2 rounded-xl shadow-2xl"
+                      className="transition-transform duration-200 ease-out origin-top flex items-center justify-center p-2 rounded-xl border border-border/40 shadow-2xl shadow-black/35"
                       style={{
                         transform: mushafZoom !== 100 ? `scale(${mushafZoom / 100})` : "none",
                         width: mushafFitWidth ? "100%" : "auto",
                         backgroundColor: currentPaperBg,
-                        border: `1px solid ${currentTheme.borderColor}`,
-                        boxShadow: "0 10px 35px -5px rgba(0, 0, 0, 0.35)",
                       }}
                     >
                       <img
@@ -1512,7 +1413,7 @@ export default function QuranPage() {
                         } ${mushafFitWidth ? "w-full object-contain" : "max-w-full"}`}
                         style={{
                           maxHeight: mushafFitWidth ? "none" : "82vh",
-                          backgroundColor: currentPaperBg,
+                          backgroundColor: "transparent",
                           mixBlendMode: mushafBlendMode,
                           filter: mushafFilter,
                         }}
@@ -1643,22 +1544,9 @@ export default function QuranPage() {
 
               {/* Surah Calligraphy Banner */}
               {activeSurah && (
-                <div
-                  className="relative p-6 rounded-2xl border overflow-hidden text-center transition-colors duration-300"
-                  style={{
-                    backgroundColor: currentTheme.cardBg,
-                    borderColor: currentTheme.borderColor,
-                  }}
-                >
+                <div className="relative p-6 rounded-2xl border border-border/60 bg-secondary/20 overflow-hidden text-center transition-colors duration-200">
                   <div className="relative z-10 max-w-xl mx-auto">
-                    <span
-                      className="text-xs font-semibold px-2.5 py-1 rounded-full border inline-block mb-2"
-                      style={{
-                        backgroundColor: `${currentFontColor}15`,
-                        borderColor: `${currentFontColor}35`,
-                        color: currentFontColor,
-                      }}
-                    >
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full border border-border/60 bg-secondary/50 text-muted-foreground inline-block mb-2">
                       {isAr ? "سورة رقم" : "Surah #"} {activeSurah.number} ·{" "}
                       {activeSurah.revelationType === "Meccan"
                         ? isAr
@@ -1670,28 +1558,22 @@ export default function QuranPage() {
                       · {activeSurah.numberOfAyahs} {isAr ? "آية" : "Ayahs"}
                     </span>
                     <h2
-                      className="text-3xl sm:text-4xl font-black font-serif mt-1 mb-2 tracking-wide"
+                      className="text-3xl sm:text-4xl font-black font-serif mt-1 mb-2 tracking-wide text-foreground"
                       style={{
-                        color: currentFontColor,
                         fontFamily: "'Amiri', 'Amiri Quran', serif",
                       }}
                     >
                       {activeSurah.name}
                     </h2>
-                    <p
-                      className="text-xs opacity-80"
-                      style={{ color: currentFontColor }}
-                    >
+                    <p className="text-xs text-muted-foreground">
                       {activeSurah.englishName} — {activeSurah.englishNameTranslation}
                     </p>
 
                     {/* Basmalah (unless Surah At-Tawbah #9) */}
                     {activeSurah.number !== 9 && (
                       <div
-                        className="mt-4 pt-4 border-t font-serif text-xl sm:text-2xl"
+                        className="mt-4 pt-4 border-t border-border/40 font-serif text-xl sm:text-2xl text-foreground/90"
                         style={{
-                          borderColor: `${currentFontColor}25`,
-                          color: currentFontColor,
                           fontFamily: "'Amiri', 'Amiri Quran', serif",
                         }}
                       >
@@ -1758,24 +1640,15 @@ export default function QuranPage() {
                       return (
                         <div
                           key={ayah.numberInSurah}
-                          className="p-4 sm:p-5 rounded-2xl border transition-all"
-                          style={{
-                            backgroundColor: isBookmarked ? "rgba(245, 158, 11, 0.08)" : currentTheme.cardBg,
-                            borderColor: isBookmarked ? "rgba(245, 158, 11, 0.4)" : currentTheme.borderColor,
-                          }}
+                          className={`p-4 sm:p-5 rounded-2xl border transition-all ${
+                            isBookmarked
+                              ? "bg-amber-500/10 border-amber-500/30"
+                              : "bg-secondary/20 hover:bg-secondary/30 border-border/50"
+                          }`}
                         >
                           {/* Ayah Header Actions */}
-                          <div
-                            className="flex items-center justify-between gap-2 pb-3 mb-3 border-b text-xs"
-                            style={{ borderColor: `${currentFontColor}20` }}
-                          >
-                            <span
-                              className="font-mono text-xs font-bold px-2 py-0.5 rounded-md"
-                              style={{
-                                backgroundColor: `${currentFontColor}15`,
-                                color: currentFontColor,
-                              }}
-                            >
+                          <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-border/40 text-xs">
+                            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-secondary text-muted-foreground">
                               {selectedSurahNumber}:{ayah.numberInSurah}
                             </span>
 
@@ -1784,8 +1657,7 @@ export default function QuranPage() {
                               <button
                                 type="button"
                                 onClick={() => copyAyahText(displayText, ayah.numberInSurah)}
-                                className="p-1.5 rounded-lg opacity-70 hover:opacity-100 hover:bg-secondary transition-all"
-                                style={{ color: currentFontColor }}
+                                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
                                 title={isAr ? "نسخ الآية" : "Copy Ayah"}
                               >
                                 <Copy className="w-3.5 h-3.5" />
@@ -1797,11 +1669,11 @@ export default function QuranPage() {
                                 onClick={() =>
                                   toggleBookmark(selectedSurahNumber, ayah.numberInSurah)
                                 }
-                                className="p-1.5 rounded-lg transition-all"
-                                style={{
-                                  color: isBookmarked ? "#f59e0b" : currentFontColor,
-                                  backgroundColor: isBookmarked ? "rgba(245, 158, 11, 0.15)" : "transparent",
-                                }}
+                                className={`p-1.5 rounded-lg transition-all ${
+                                  isBookmarked
+                                    ? "text-amber-500 bg-amber-500/15"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                                }`}
                                 title={isAr ? "علامة مرجعية" : "Bookmark"}
                               >
                                 <Bookmark className="w-3.5 h-3.5" />
@@ -1816,11 +1688,11 @@ export default function QuranPage() {
                                       isTafsirOpen ? null : ayah.numberInSurah
                                     )
                                   }
-                                  className="p-1.5 rounded-lg transition-all"
-                                  style={{
-                                    color: currentFontColor,
-                                    backgroundColor: isTafsirOpen ? `${currentFontColor}20` : "transparent",
-                                  }}
+                                  className={`p-1.5 rounded-lg transition-all ${
+                                    isTafsirOpen
+                                      ? "text-primary bg-primary/15"
+                                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                                  }`}
                                   title={isAr ? "التفسير الميسر" : "Tafsir"}
                                 >
                                   <BookOpen className="w-3.5 h-3.5" />
@@ -1831,22 +1703,14 @@ export default function QuranPage() {
 
                           {/* Ayah Text in Uthmani Script */}
                           <p
-                            className={`text-right font-serif select-text ${fontClasses}`}
+                            className={`text-right font-serif select-text text-foreground ${fontClasses}`}
                             style={{
-                              color: currentFontColor,
                               fontFamily: "'Amiri', 'Amiri Quran', serif",
                             }}
                             dir="rtl"
                           >
                             {displayText}
-                            <span
-                              className="inline-flex items-center justify-center w-7 h-7 mx-2 rounded-full border text-xs font-sans font-bold select-none"
-                              style={{
-                                borderColor: currentFontColor,
-                                color: currentFontColor,
-                                backgroundColor: `${currentFontColor}18`,
-                              }}
-                            >
+                            <span className="inline-flex items-center justify-center w-7 h-7 mx-2 rounded-full border border-border/70 bg-secondary/50 text-xs font-sans font-bold text-muted-foreground select-none">
                               {ayah.numberInSurah}
                             </span>
                           </p>
@@ -1854,19 +1718,10 @@ export default function QuranPage() {
                           {/* Collapsible Tafsir Box */}
                           {showTafsir && (isTafsirOpen || tafsirData.length > 0) && matchingTafsir && (
                             <div
-                              className="mt-4 p-3.5 rounded-xl border text-xs leading-relaxed text-right"
-                              style={{
-                                backgroundColor: `${currentFontColor}0a`,
-                                borderColor: `${currentFontColor}20`,
-                                color: currentFontColor,
-                                opacity: 0.9,
-                              }}
+                              className="mt-4 p-3.5 rounded-xl border border-border/50 bg-secondary/40 text-xs leading-relaxed text-right text-muted-foreground"
                               dir="rtl"
                             >
-                              <span
-                                className="font-bold block mb-1"
-                                style={{ color: currentFontColor }}
-                              >
+                              <span className="font-bold text-foreground block mb-1">
                                 {isAr ? "التفسير الميسر:" : "Al-Tafsir Al-Moyassar:"}
                               </span>
                               {matchingTafsir.translation}
