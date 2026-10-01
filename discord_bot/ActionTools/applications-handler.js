@@ -494,8 +494,25 @@ async function handleReasonPrompt(interaction, { panel, button, parsed, locale }
  * Returns `false` when the submission was no longer pending — the caller decides
  * whether that deserves a message.
  */
-async function applyDecision({ client, guild, panel, button, applicantId, accepted, reason, deciderId }) {
+async function applyDecision({
+  client,
+  guild,
+  panel,
+  button,
+  applicantId,
+  accepted,
+  decision,
+  reason,
+  deciderId,
+}) {
   const guildId = guild.id;
+  const discordClient = client || guild?.client;
+  const isAccepted =
+    accepted === true ||
+    accepted === 'true' ||
+    decision === 'approved' ||
+    decision === 'accept' ||
+    decision === 'accepted';
 
   // Claim in the DB FIRST. Two staff clicking at once then means the second one
   // is a no-op rather than a second round of roles and DMs.
@@ -505,7 +522,7 @@ async function applyDecision({ client, guild, panel, button, applicantId, accept
     claimed = true;
     return {
       ...sub,
-      status: accepted ? 'accepted' : 'rejected',
+      status: isAccepted ? 'accepted' : 'rejected',
       decidedAt: Date.now(),
       decidedBy: deciderId || null,
       ...(reason ? { reason } : {}),
@@ -514,27 +531,32 @@ async function applyDecision({ client, guild, panel, button, applicantId, accept
   if (!claimed) return false;
 
   const applicantUser =
-    client.users.cache.get(applicantId) || (await client.users.fetch(applicantId).catch(() => null));
+    discordClient?.users?.cache?.get(applicantId) ||
+    (await discordClient?.users?.fetch(applicantId).catch(() => null));
   const applicantMember =
-    guild.members.cache.get(applicantId) || (await guild.members.fetch(applicantId).catch(() => null));
+    guild.members?.cache?.get(applicantId) ||
+    (await guild.members?.fetch(applicantId).catch(() => null));
 
   const vars = placeholderVars({ guild, panel, button, applicantId, managerId: deciderId, reason });
 
-  await sendDmMessage(applicantUser, accepted ? button.dmOnAccept : button.dmOnDeny, vars);
+  if (applicantUser) {
+    await sendDmMessage(applicantUser, isAccepted ? button.dmOnAccept : button.dmOnDeny, vars);
+  }
 
-  await runActions(
+  const actionResults = await runActions(
     {
       guild,
       member: applicantMember,
       user: applicantUser,
+      applicantId,
       panel,
       button,
-      stage: accepted ? 'accept' : 'deny',
+      stage: isAccepted ? 'accept' : 'deny',
       vars,
       blockUser: (id) =>
         blockUserOnButton(guildId, panel.id, button.id, id).then(() => invalidateApplicationsCache(guildId)),
     },
-    accepted ? button.onAccept : button.onDeny,
+    isAccepted ? button.onAccept : button.onDeny,
   );
 
   try {
@@ -542,20 +564,26 @@ async function applyDecision({ client, guild, panel, button, applicantId, accept
       guild,
       category: 'server',
       event: 'applicationLog',
-      client,
+      client: discordClient,
       payload: {
-        title: `${accepted ? '✅ Accepted' : '❌ Denied'} application: ${panel.name} / ${button.label}`,
+        title: `${isAccepted ? '✅ Accepted' : '❌ Denied'} application: ${panel.name} / ${button.label}`,
         description:
           `**Reviewer:** ${deciderId ? `<@${deciderId}>` : 'Automatic'}\n**Applicant:** <@${applicantId}>` +
           (reason ? `\n**Reason:** ${reason}` : ''),
-        color: accepted ? 0x57f287 : 0xed4245,
+        color: isAccepted ? 0x57f287 : 0xed4245,
       },
     });
   } catch (err) {
     console.error('dispatchLog error:', err.message);
   }
 
-  return true;
+  return {
+    success: true,
+    claimed: true,
+    accepted: isAccepted,
+    actionResults,
+    roleError: actionResults?.errors?.length ? actionResults.errors.join(' | ') : null,
+  };
 }
 
 /** Interaction wrapper around `applyDecision`: permissions in, message edit out. */
@@ -605,6 +633,19 @@ async function handleDecision(interaction, ctx, accepted, reason, options = {}) 
   } catch (editErr) {
     // If Discord rejected flags or legacy fields during edit, retry with components only
     await interaction.editReply({ components: [container] }).catch(() => {});
+  }
+
+  if (decided.roleError) {
+    await interaction
+      .followUp({
+        content: t(
+          locale,
+          `⚠️ تم تسجيل القرار، لكن حدث تنبيه أثناء تطبيق الإجراءات:\n\`${decided.roleError}\``,
+          `⚠️ Decision recorded, but an issue occurred while applying actions:\n\`${decided.roleError}\``,
+        ),
+        ephemeral: true,
+      })
+      .catch(() => {});
   }
 }
 

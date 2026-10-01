@@ -63,14 +63,19 @@ module.exports = {
     const button = panel?.buttons?.[0];
 
     if (applyDecision && panel && button) {
-      await applyDecision({
+      const res = await applyDecision({
+        client: msg.client,
         guild: msg.guild,
         panel,
         button,
         applicantId,
-        decision: 'approved',
+        accepted: true,
         reason: p?.reason || 'تم القبول بواسطة الإدارة',
+        deciderId: msg.author?.id,
       });
+      if (res && res.roleError) {
+        return `⚠️ تم قبول طلب التقديم الخاص بـ <@${applicantId}>، ولكن تعذر تطبيق بعض الرتب: ${res.roleError}`;
+      }
       return `✅ تم قبول طلب التقديم الخاص بـ <@${applicantId}> بنجاح وتطبيق إجراءات القبول!`;
     }
 
@@ -79,8 +84,8 @@ module.exports = {
     const subs = await loadSubmissions(msg.guild.id);
     const key = Object.keys(subs).find(k => k.includes(applicantId));
     if (key && subs[key]) {
-      subs[key].status = 'approved';
-      await repos.jsonDocumentRepo.save('application_submissions', msg.guild.id, subs);
+      subs[key].status = 'accepted';
+      await repos.jsonDocumentRepo.save('applications_submissions', msg.guild.id, subs);
       return `✅ تم تغيير حالة طلب التقديم لـ <@${applicantId}> إلى **مقبول**!`;
     }
 
@@ -101,12 +106,14 @@ module.exports = {
 
     if (applyDecision && panel && button) {
       await applyDecision({
+        client: msg.client,
         guild: msg.guild,
         panel,
         button,
         applicantId,
-        decision: 'denied',
+        accepted: false,
         reason: p?.reason || 'لم يتم استيفاء الشروط المطلوبة',
+        deciderId: msg.author?.id,
       });
       return `❌ تم رفض طلب التقديم الخاص بـ <@${applicantId}> بنجاح${p?.reason ? ` مع إرسال السبب: "${p.reason}"` : ''}.`;
     }
@@ -115,8 +122,8 @@ module.exports = {
     const subs = await loadSubmissions(msg.guild.id);
     const key = Object.keys(subs).find(k => k.includes(applicantId));
     if (key && subs[key]) {
-      subs[key].status = 'denied';
-      await repos.jsonDocumentRepo.save('application_submissions', msg.guild.id, subs);
+      subs[key].status = 'rejected';
+      await repos.jsonDocumentRepo.save('applications_submissions', msg.guild.id, subs);
     }
     return `❌ تم رفض طلب التقديم لـ <@${applicantId}>.`;
   },

@@ -15,6 +15,7 @@ const {
   ContainerBuilder,
   TextDisplayBuilder,
   MessageFlags,
+  PermissionFlagsBits,
 } = require('discord.js');
 const { applyPlaceholders } = require('./render');
 
@@ -23,25 +24,38 @@ const { applyPlaceholders } = require('./render');
  * @param {import('discord.js').Guild} ctx.guild
  * @param {import('discord.js').GuildMember|null} ctx.member    applicant, if still in the guild
  * @param {import('discord.js').User|null}        ctx.user      applicant
+ * @param {string}                                [ctx.applicantId]
  * @param {object} ctx.panel
  * @param {object} ctx.button
  * @param {string} ctx.stage   'submit' | 'accept' | 'deny' — for log lines
  * @param {object} ctx.vars    placeholder substitutions
  * @param {(userId: string) => Promise<void>} [ctx.blockUser]
  * @param {object[]} actions
- * @returns {Promise<{ ran: number; failed: number }>}
+ * @returns {Promise<{ ran: number; failed: number; errors: string[] }>}
  */
 async function runActions(ctx, actions) {
   const list = Array.isArray(actions) ? actions : [];
   let ran = 0;
   let failed = 0;
+  const errors = [];
 
   for (const action of list) {
     try {
-      const did = await runOne(ctx, action);
-      if (did) ran++;
+      const res = await runOne(ctx, action);
+      const isOk = typeof res === 'object' && res !== null ? res.success : Boolean(res);
+      if (isOk) {
+        ran++;
+      } else {
+        failed++;
+        const errMsg = (res && res.error) || 'Action execution failed';
+        errors.push(errMsg);
+        console.warn(
+          `[Applications] action ${action?.kind} incomplete (${ctx.stage}, panel ${ctx.panel?.id}): ${errMsg}`,
+        );
+      }
     } catch (err) {
       failed++;
+      errors.push(err.message);
       console.error(
         `[Applications] action ${action?.kind} failed (${ctx.stage}, panel ${ctx.panel?.id}):`,
         err.message,
@@ -49,25 +63,91 @@ async function runActions(ctx, actions) {
     }
   }
 
-  return { ran, failed };
+  return { ran, failed, errors };
 }
 
 async function runOne(ctx, action) {
   if (!action || typeof action !== 'object') return false;
 
+  const applicantId = ctx.applicantId || ctx.user?.id || ctx.member?.id;
+
   switch (action.kind) {
     case 'add_role': {
-      const roles = validRoles(ctx.guild, action.roleIds);
-      if (!ctx.member || !roles.length) return false;
-      await ctx.member.roles.add(roles, `Application ${ctx.stage}: ${ctx.button?.label || ''}`);
-      return true;
+      let member = ctx.member;
+      if (!member && ctx.guild && applicantId) {
+        member = await ctx.guild.members.fetch(applicantId).catch(() => null);
+        if (member) ctx.member = member;
+      }
+      if (!member) {
+        const msg = `Applicant (${applicantId || 'unknown'}) is not in guild`;
+        console.warn(`[Applications] Cannot add role: ${msg}`);
+        return { success: false, error: msg };
+      }
+
+      const roleInput = action.roleIds || action.roleId || action.roles;
+      const { valid, errors } = await resolveValidRoles(ctx.guild, roleInput);
+      if (!valid.length) {
+        return { success: false, error: errors.join('; ') || 'No valid roles to add' };
+      }
+
+      const reason = `Application ${ctx.stage}: ${ctx.button?.label || ctx.panel?.name || ''}`.slice(0, 512);
+      let successCount = 0;
+      const roleErrors = [];
+
+      // Add roles individually using PUT route (member.roles.add with single ID)
+      // so Discord doesn't reject a full-array PATCH when member has other unmanageable roles (e.g. Booster).
+      for (const roleId of valid) {
+        try {
+          await member.roles.add(roleId, reason);
+          successCount++;
+        } catch (roleErr) {
+          const errText = `Failed to add role ${roleId}: ${roleErr.message}`;
+          console.error(`[Applications] ${errText}`);
+          roleErrors.push(errText);
+        }
+      }
+
+      if (successCount === 0 && roleErrors.length > 0) {
+        return { success: false, error: roleErrors.join('; ') };
+      }
+      return { success: successCount > 0, error: roleErrors.length ? roleErrors.join('; ') : null };
     }
 
     case 'remove_role': {
-      const roles = validRoles(ctx.guild, action.roleIds);
-      if (!ctx.member || !roles.length) return false;
-      await ctx.member.roles.remove(roles, `Application ${ctx.stage}: ${ctx.button?.label || ''}`);
-      return true;
+      let member = ctx.member;
+      if (!member && ctx.guild && applicantId) {
+        member = await ctx.guild.members.fetch(applicantId).catch(() => null);
+        if (member) ctx.member = member;
+      }
+      if (!member) {
+        return { success: false, error: `Applicant (${applicantId || 'unknown'}) is not in guild` };
+      }
+
+      const roleInput = action.roleIds || action.roleId || action.roles;
+      const { valid, errors } = await resolveValidRoles(ctx.guild, roleInput);
+      if (!valid.length) {
+        return { success: false, error: errors.join('; ') || 'No valid roles to remove' };
+      }
+
+      const reason = `Application ${ctx.stage}: ${ctx.button?.label || ctx.panel?.name || ''}`.slice(0, 512);
+      let successCount = 0;
+      const roleErrors = [];
+
+      for (const roleId of valid) {
+        try {
+          await member.roles.remove(roleId, reason);
+          successCount++;
+        } catch (roleErr) {
+          const errText = `Failed to remove role ${roleId}: ${roleErr.message}`;
+          console.error(`[Applications] ${errText}`);
+          roleErrors.push(errText);
+        }
+      }
+
+      if (successCount === 0 && roleErrors.length > 0) {
+        return { success: false, error: roleErrors.join('; ') };
+      }
+      return { success: successCount > 0, error: roleErrors.length ? roleErrors.join('; ') : null };
     }
 
     case 'send_dm': {
@@ -96,8 +176,9 @@ async function runOne(ctx, action) {
     }
 
     case 'block_reapply': {
-      if (!ctx.blockUser || !ctx.user) return false;
-      await ctx.blockUser(ctx.user.id);
+      const targetUser = ctx.user || (applicantId ? { id: applicantId } : null);
+      if (!ctx.blockUser || !targetUser) return false;
+      await ctx.blockUser(targetUser.id);
       return true;
     }
 
@@ -107,12 +188,83 @@ async function runOne(ctx, action) {
 }
 
 /**
+ * Robust asynchronous role resolution and hierarchy validation.
+ * Fetches roles and bot member when missing from cache.
+ * Returns { valid: string[], errors: string[] }
+ */
+async function resolveValidRoles(guild, roleIds) {
+  const errors = [];
+  if (!guild) return { valid: [], errors: ['Guild is undefined'] };
+
+  const raw = Array.isArray(roleIds) ? roleIds : (roleIds ? [roleIds] : []);
+  const ids = raw
+    .map((r) => (typeof r === 'object' && r && 'id' in r ? String(r.id) : String(r ?? '')))
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (!ids.length) return { valid: [], errors };
+
+  let me = guild.members.me;
+  if (!me && typeof guild.members.fetchMe === 'function') {
+    me = await guild.members.fetchMe().catch(() => null);
+  }
+
+  const myHighest = me?.roles?.highest?.position ?? 0;
+  const hasManageRoles = me?.permissions?.has(PermissionFlagsBits.ManageRoles) ?? false;
+
+  if (me && !hasManageRoles) {
+    const permMsg = `Bot lacks "Manage Roles" permission in server "${guild.name || guild.id}"`;
+    console.warn(`[Applications] ${permMsg}`);
+    errors.push(permMsg);
+  }
+
+  const valid = [];
+  for (const id of ids) {
+    let role = guild.roles.cache.get(id);
+    if (!role && typeof guild.roles.fetch === 'function') {
+      role = await guild.roles.fetch(id).catch(() => null);
+    }
+
+    if (!role) {
+      const msg = `Role ${id} does not exist in server "${guild.name || guild.id}"`;
+      console.warn(`[Applications] ${msg}`);
+      errors.push(msg);
+      continue;
+    }
+
+    if (role.managed) {
+      const msg = `Role "${role.name}" (${id}) is managed by an integration/bot and cannot be assigned`;
+      console.warn(`[Applications] ${msg}`);
+      errors.push(msg);
+      continue;
+    }
+
+    if (me && role.position >= myHighest) {
+      const msg = `Role "${role.name}" (position ${role.position}) is higher than or equal to bot's highest role "${me.roles.highest?.name}" (position ${myHighest}). Put the bot's role HIGHER in Server Settings > Roles!`;
+      console.warn(`[Applications] ${msg}`);
+      errors.push(msg);
+      continue;
+    }
+
+    valid.push(role.id);
+  }
+
+  return { valid, errors };
+}
+
+/**
  * Drops role ids the guild no longer has and roles the bot cannot assign
- * (higher than its own top role, or managed by an integration). Filtering here
- * turns a whole-array rejection into a partial success.
+ * (higher than its own top role, or managed by an integration).
+ * Kept for synchronous caller compatibility.
  */
 function validRoles(guild, roleIds) {
-  const ids = Array.isArray(roleIds) ? roleIds : [];
+  if (!guild) return [];
+  const raw = Array.isArray(roleIds) ? roleIds : (roleIds ? [roleIds] : []);
+  const ids = raw
+    .map((r) => (typeof r === 'object' && r && 'id' in r ? String(r.id) : String(r ?? '')))
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   const me = guild.members.me;
   return ids.filter((id) => {
     const role = guild.roles.cache.get(id);
@@ -126,8 +278,8 @@ function defaultLogLine(ctx) {
   const verb = ctx.stage === 'accept' ? '✅ Accepted' : ctx.stage === 'deny' ? '❌ Denied' : '📋 Submitted';
   return (
     `${verb} — **${ctx.panel?.name || ''}** / ${ctx.button?.label || ''}\n` +
-    `> **Applicant:** <@${ctx.user?.id}>`
+    `> **Applicant:** <@${ctx.user?.id || ctx.applicantId}>`
   );
 }
 
-module.exports = { runActions, validRoles };
+module.exports = { runActions, runOne, validRoles, resolveValidRoles };

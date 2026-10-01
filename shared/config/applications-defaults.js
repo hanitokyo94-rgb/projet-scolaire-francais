@@ -37,7 +37,23 @@ const int = (v, fallback) => {
     const n = Number(v);
     return Number.isFinite(n) ? Math.trunc(n) : fallback;
 };
-const strArray = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+const strArray = (v) => {
+    if (Array.isArray(v)) {
+        return v
+            .map((x) => typeof x === "object" && x && "id" in x
+                ? String(x.id)
+                : String(x ?? ""))
+            .map((s) => s.trim())
+            .filter(Boolean);
+    }
+    if (typeof v === "string" && v.trim()) return [v.trim()];
+    if (typeof v === "number" && !Number.isNaN(v)) return [String(v)];
+    if (typeof v === "object" && v && "id" in v) {
+        const id = String(v.id).trim();
+        return id ? [id] : [];
+    }
+    return [];
+};
 export function defaultPanelMessage() {
     return {
         content: "",
@@ -128,7 +144,7 @@ function normalizeAction(raw) {
     return {
         id: str(a.id) || rid("act"),
         kind,
-        roleIds: strArray(a.roleIds),
+        roleIds: strArray(a.roleIds ?? a.roleId ?? a.roles),
         message: str(a.message),
         channelId: str(a.channelId),
     };
@@ -184,6 +200,23 @@ export function normalizeButton(raw) {
     const b = raw;
     const v = (b.voting ?? {});
     const ad = (b.autoDeny ?? {});
+
+    const onAccept = normalizeActions(b.onAccept);
+    const addRoles = strArray(b.addRolesOnAccept ?? b.addRoles ?? b.roles);
+    if (addRoles.length && !onAccept.some((a) => a.kind === "add_role")) {
+        onAccept.push({ ...newAction("add_role"), roleIds: addRoles });
+    }
+    const removeRoles = strArray(b.removeRolesOnAccept ?? b.removeRoles);
+    if (removeRoles.length && !onAccept.some((a) => a.kind === "remove_role")) {
+        onAccept.push({ ...newAction("remove_role"), roleIds: removeRoles });
+    }
+
+    const onDeny = normalizeActions(b.onDeny);
+    const denyRoles = strArray(b.addRolesOnReject ?? b.addRolesOnDeny);
+    if (denyRoles.length && !onDeny.some((a) => a.kind === "add_role")) {
+        onDeny.push({ ...newAction("add_role"), roleIds: denyRoles });
+    }
+
     return {
         id: str(b.id) || base.id,
         enabled: bool(b.enabled, true),
@@ -205,8 +238,8 @@ export function normalizeButton(raw) {
         blockAfterAccept: bool(b.blockAfterAccept, false),
         blockAfterReject: bool(b.blockAfterReject, false),
         onSubmit: normalizeActions(b.onSubmit),
-        onAccept: normalizeActions(b.onAccept),
-        onDeny: normalizeActions(b.onDeny),
+        onAccept,
+        onDeny,
         dmOnSubmit: normalizeDmMessage(b.dmOnSubmit),
         dmOnAccept: normalizeDmMessage(b.dmOnAccept),
         dmOnDeny: normalizeDmMessage(b.dmOnDeny),
@@ -289,13 +322,26 @@ export function normalizePanel(raw) {
         return newPanel();
     const p = raw;
     const name = str(p.name);
-    // A panel that predates the buttons model has no `buttons` array. Anything
-    // with one — even an empty one — is already migrated and must not be
-    // re-migrated, or a user who deleted every button would get one back.
     const migrated = Array.isArray(p.buttons);
-    const buttons = migrated
+    const panelAddRoles = strArray(p.addRolesOnAccept ?? p.addRoles);
+    const panelRemoveRoles = strArray(p.removeRolesOnAccept ?? p.removeRoles);
+    const panelDenyRoles = strArray(p.addRolesOnReject);
+
+    const buttons = (migrated
         ? p.buttons.map(normalizeButton).slice(0, MAX_BUTTONS_PER_PANEL)
-        : [legacyButton(p)];
+        : [legacyButton(p)]
+    ).map((btn) => {
+        if (panelAddRoles.length && !btn.onAccept.some((a) => a.kind === "add_role")) {
+            btn.onAccept.push({ ...newAction("add_role"), roleIds: panelAddRoles });
+        }
+        if (panelRemoveRoles.length && !btn.onAccept.some((a) => a.kind === "remove_role")) {
+            btn.onAccept.push({ ...newAction("remove_role"), roleIds: panelRemoveRoles });
+        }
+        if (panelDenyRoles.length && !btn.onDeny.some((a) => a.kind === "add_role")) {
+            btn.onDeny.push({ ...newAction("add_role"), roleIds: panelDenyRoles });
+        }
+        return btn;
+    });
     const message = p.message !== undefined || migrated
         ? normalizePanelMessage(p.message)
         : legacyMessage(name);
