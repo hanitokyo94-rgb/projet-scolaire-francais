@@ -681,3 +681,30 @@ html[data-font-scale="large"] { font-size: 112.5%; }
     animation: none;
   }
 }
+
+/* ── Template gallery: horizontal drag scroller ─────────────────────
+   Cards sit side-by-side in a single row; users swipe/scroll sideways
+   (mouse drag supported). Scrollbar hidden — motion itself is the cue. */
+.template-gallery-scroller {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+}
+.template-gallery-scroller::-webkit-scrollbar {
+  display: none;
+}
+.template-gallery-scroller:active {
+  cursor: grabbing;
+}
+.template-gallery-scroller.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  user-select: none;
+}
+.template-gallery-scroller.is-dragging * {
+  pointer-events: none;
+}
+/* RTL: keep the row flowing toward the reading direction */
+[dir="rtl"] .template-gallery-scroller {
+  direction: rtl;
+}

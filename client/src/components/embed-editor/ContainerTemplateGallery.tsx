@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useRef } from "react";
+import type { ReactNode, PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
 import { ArrowUpLeft } from "lucide-react";
 import { Sparkles } from "@/components/ui/glass-icons";
 
@@ -26,6 +27,48 @@ export function ContainerTemplateGallery({
   disabled?: boolean;
   buttonLabel?: string;
 }) {
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const drag = useRef({ active: false, moved: false, startX: 0, scrollLeft: 0 });
+
+  const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (disabled || e.pointerType !== "mouse") return; // touch/pen use native scrolling
+    const el = scrollerRef.current;
+    if (!el) return;
+    drag.current = { active: true, moved: false, startX: e.clientX, scrollLeft: el.scrollLeft };
+  };
+
+  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d.active) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    const dx = e.clientX - d.startX;
+    if (!d.moved && Math.abs(dx) > 6) {
+      d.moved = true;
+      el.classList.add("is-dragging");
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        /* pointer already released */
+      }
+    }
+    if (d.moved) el.scrollLeft = d.scrollLeft - dx;
+  };
+
+  const endDrag = () => {
+    drag.current.active = false;
+    scrollerRef.current?.classList.remove("is-dragging");
+  };
+
+  // Swallow the click that follows a drag so cards/buttons don't fire.
+  const handleClickCapture = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (drag.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+      drag.current.moved = false;
+    }
+  };
+
   return (
     <section className="rounded-2xl border border-border/70 bg-card/80 p-4 shadow-sm sm:p-5">
       <div className="mb-4 flex items-start gap-3">
@@ -38,11 +81,20 @@ export function ContainerTemplateGallery({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div
+        ref={scrollerRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerLeave={endDrag}
+        onClickCapture={handleClickCapture}
+        className="template-gallery-scroller -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2"
+      >
         {templates.map((template) => (
           <article
             key={template.id}
-            className="group overflow-hidden rounded-2xl border border-border/70 bg-secondary/60 transition-transform duration-200 hover:-translate-y-0.5 hover:border-primary/40"
+            className="group w-[230px] shrink-0 snap-start overflow-hidden rounded-2xl bg-secondary/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/10"
           >
             <div
               className="relative flex min-h-[142px] items-end overflow-hidden p-4"
