@@ -33,7 +33,8 @@ export interface SelectOption {
 interface CustomSelectProps {
   value: string;
   onChange: (val: string) => void;
-  options: SelectOption[];
+  /** Optional — the component is hardened against undefined/null option lists. */
+  options?: SelectOption[];
   disabled?: boolean;
   placeholder?: string;
   searchable?: boolean;
@@ -66,12 +67,14 @@ export function CustomSelect({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const selected = options.find((o) => o.value === value);
+  // Hardened: callers may pass undefined/null while data loads (async channels/roles).
+  const list = options ?? [];
+  const selected = list.find((o) => o.value === value);
   const filtered = useMemo(() => {
-    if (!query.trim()) return options;
+    if (!query.trim()) return list;
     const q = query.trim().toLowerCase();
-    return options.filter((o) => o.label.toLowerCase().includes(q));
-  }, [options, query]);
+    return list.filter((o) => o.label.toLowerCase().includes(q));
+  }, [list, query]);
 
   /* ---------------------------------------------------------------- */
   /* Positioning — always below the trigger, clamped inside viewport. */

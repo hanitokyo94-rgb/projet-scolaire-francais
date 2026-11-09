@@ -29,6 +29,7 @@ const CustomActionsPage = lazy(() => import("@/pages/custom-actions"));
 const AutoSystemsPage = lazy(() => import("@/pages/AutoSystems"));
 const ApplicationsPage = lazy(() => import("@/pages/Applications"));
 const SuggestionsSettingsPage = lazy(() => import("@/pages/SuggestionsSettings"));
+const StarboardPage = lazy(() => import("@/pages/Starboard"));
 const GiveawaysPage = lazy(() => import("@/pages/Giveaways"));
 const ColorRolesPage = lazy(() => import("@/pages/ColorRoles"));
 const ProfileCustomizationPage = lazy(() => import("@/pages/ProfileCustomization"));
@@ -230,6 +231,10 @@ export function AppRouter() {
         <Route path="/dashboard/:guildId/suggestion">
           {" "}
           <GuildProtectedRoute component={SuggestionsSettingsPage} />{" "}
+        </Route>{" "}
+        <Route path="/dashboard/:guildId/starboard">
+          {" "}
+          <GuildProtectedRoute component={StarboardPage} />{" "}
         </Route>{" "}
         <Route path="/dashboard/:guildId/giveaways">
           {" "}

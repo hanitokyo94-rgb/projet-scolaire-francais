@@ -224,6 +224,12 @@ export async function registerRoutes(
     registerSuggestionsRoutes(app);
   } catch (err) { console.error("Failed to load suggestions settings routes:", err); }
 
+  // Starboard (لوحة النجوم) — settings + stats
+  try {
+    const { registerStarboardRoutes } = await import("./routes/starboard.routes.js");
+    registerStarboardRoutes(app);
+  } catch (err) { console.error("Failed to load starboard routes:", err); }
+
   // Giveaways system routes
   try {
     const { registerGiveawaysRoutes } = await import("./routes/giveaways.routes.js");

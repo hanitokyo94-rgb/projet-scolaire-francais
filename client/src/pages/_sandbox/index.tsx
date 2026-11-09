@@ -17,7 +17,6 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { EmojiPickerModal } from "@/components/ui/emoji-picker-modal";
 import { useTranslation } from "@/hooks/use-translation";
 import { QuickStart } from "@/pages/Applications/components/panels/QuickStart";
-import { ProfileCustomizationPreview } from "./PCPreview"; // Visual sandbox for the Phase 3 shared dashboard layer. Not linked in the
 // sidebar — reachable at /_sandbox to eyeball every component in light/dark/RTL.
 export default function SandboxPage() {
   const { t, lang } = useTranslation();
@@ -236,7 +235,6 @@ export default function SandboxPage() {
       </div>{" "}
       <QuickStart onPick={() => setDirty(true)} onBlank={() => setDirty(true)} />
       <div dir="rtl" className="mt-10">
-        <ProfileCustomizationPreview />
       </div>
       <EmojiPickerModal
         open={emojiOpen}

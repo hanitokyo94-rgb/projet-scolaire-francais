@@ -578,6 +578,10 @@ module.exports = function (client, state) {
     try {
       await require('../ActionTools/suggestions').handleReactionAdd(reaction, user);
     } catch (e) { console.error('[Suggestions] reactionAdd error:', e.message); }
+    // Starboard: count stars → post/edit the star card
+    try {
+      await require('../ActionTools/starboard').handleReactionAdd(reaction, user);
+    } catch (e) { console.error('[Starboard] reactionAdd error:', e.message); }
   });
 
   client.on('messageReactionRemove', async (reaction, user) => {
@@ -585,6 +589,17 @@ module.exports = function (client, state) {
       if (reaction.partial) await reaction.fetch().catch(() => {});
       await handleGiveawayReaction(reaction, user, false);
     } catch (e) { console.error('[Giveaway] reactionRemove error:', e.message); }
+    // Starboard: recount → edit or remove the card
+    try {
+      await require('../ActionTools/starboard').handleReactionRemove(reaction, user);
+    } catch (e) { console.error('[Starboard] reactionRemove error:', e.message); }
+  });
+
+  client.on('messageDelete', async (message) => {
+    // Starboard: source deleted → remove its star card
+    try {
+      await require('../ActionTools/starboard').handleMessageDelete(message);
+    } catch (e) { console.error('[Starboard] messageDelete error:', e.message); }
   });
 
   client.on('messageCreate', async (message) => {

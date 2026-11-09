@@ -411,6 +411,19 @@ export function buildNavData(opts: BuildNavDataOpts): {
               { title: lang === "ar" ? "الإعدادات" : "Settings", url: `/dashboard/${guildId}/suggestion?tab=settings`, icon: nuc("gear"), section: true, requiredPerm: "manage_suggestions" },
             ],
           },
+          // Starboard system — rooted section (الإحصائيات + الإعدادات)
+          {
+            title: lang === "ar" ? "لوحة النجوم" : "Starboard",
+            url: `/dashboard/${guildId}/starboard`,
+            icon: nuc("star"),
+            requiredPerm: "manage_suggestions",
+            badge: "New",
+            treeLines: true,
+            children: [
+              { title: lang === "ar" ? "الإحصائيات" : "Statistics", url: `/dashboard/${guildId}/starboard?tab=overview`, icon: nuc("square-chart-line"), section: true, requiredPerm: "manage_suggestions" },
+              { title: lang === "ar" ? "الإعدادات" : "Settings", url: `/dashboard/${guildId}/starboard?tab=settings`, icon: nuc("gear"), section: true, requiredPerm: "manage_suggestions" },
+            ],
+          },
           // Giveaways system — rooted section (الإحصائيات والسحوبات + إعدادات النظام + تخصيص الرسالة)
           {
             title: lang === "ar" ? "الجيف اواي" : "Giveaways",

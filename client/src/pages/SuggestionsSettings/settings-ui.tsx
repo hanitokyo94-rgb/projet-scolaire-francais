@@ -289,7 +289,7 @@ export function EmojiChips({
   disabled,
   guildId,
 }: {
-  emojis: string[];
+  emojis?: string[];
   onChange: (next: string[]) => void;
   disabled?: boolean;
   guildId?: string;
@@ -298,6 +298,7 @@ export function EmojiChips({
   const { lang } = useTranslation();
   const isAr = lang === "ar";
   const [open, setOpen] = useState(false);
+  const emojiList = emojis ?? [];
   const addBtnRef = useRef<HTMLButtonElement>(null);
   // When the click-catcher behind the palette closes it on pointerdown, the
   // subsequent `click` would land on the (now uncovered) Add button and
@@ -335,7 +336,7 @@ export function EmojiChips({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {emojis.map((e, i) => (
+      {emojiList.map((e, i) => (
         <span
           key={`${e}-${i}`}
           className="h-9 pl-2.5 pr-1.5 rounded-xl flex items-center gap-1.5"
@@ -349,7 +350,7 @@ export function EmojiChips({
             type="button"
             disabled={disabled}
             aria-label={isAr ? "حذف" : "Remove"}
-            onClick={() => onChange(emojis.filter((_, j) => j !== i))}
+            onClick={() => onChange(emojiList.filter((_, j) => j !== i))}
             className="w-5 h-5 rounded-md flex items-center justify-center transition-colors hover:bg-red-500/15 disabled:opacity-40"
           >
             <X size={11} className="text-red-400" />
@@ -398,7 +399,7 @@ export function EmojiChips({
                 isAr={isAr}
                 height={pos?.height}
                 onSelect={(e) => {
-                  if (!emojis.includes(e)) onChange([...emojis, e]);
+                  if (!emojiList.includes(e)) onChange([...emojiList, e]);
                   setOpen(false);
                 }}
               />
@@ -418,7 +419,7 @@ export function StringChips({
   placeholder,
   disabled,
 }: {
-  items: string[];
+  items?: string[];
   onChange: (next: string[]) => void;
   placeholder?: string;
   disabled?: boolean;
@@ -427,19 +428,20 @@ export function StringChips({
   const { lang } = useTranslation();
   const isAr = lang === "ar";
   const [draft, setDraft] = useState("");
+  const list = items ?? [];
 
   const add = () => {
     const v = draft.trim();
-    if (!v || items.some((x) => x.toLowerCase() === v.toLowerCase())) return;
-    onChange([...items, v]);
+    if (!v || list.some((x) => x.toLowerCase() === v.toLowerCase())) return;
+    onChange([...list, v]);
     setDraft("");
   };
 
   return (
     <div className="space-y-2.5">
-      {items.length > 0 && (
+      {list.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {items.map((w) => (
+          {list.map((w) => (
             <span
               key={w}
               className="h-8 pl-3 pr-1.5 rounded-lg flex items-center gap-1.5 text-xs font-semibold"
@@ -454,7 +456,7 @@ export function StringChips({
                 type="button"
                 disabled={disabled}
                 aria-label={isAr ? "حذف" : "Remove"}
-                onClick={() => onChange(items.filter((x) => x !== w))}
+                onClick={() => onChange(list.filter((x) => x !== w))}
                 className="w-5 h-5 rounded-md flex items-center justify-center transition-colors hover:bg-red-500/15 disabled:opacity-40"
               >
                 <X size={11} className="text-red-400" />
