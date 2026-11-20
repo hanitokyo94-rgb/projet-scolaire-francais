@@ -3,18 +3,20 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * iOS Badge — tinted pill fills with iOS system label colors
+ */
 const badgeVariants = cva(
-  "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold leading-none transition-colors duration-200 [&_svg]:size-3 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default:
-          "border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive:
-          "border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80",
-        outline: "text-foreground",
+        default: "bg-[rgba(10,132,255,0.18)] text-[#409CFF]",
+        secondary: "bg-[rgba(120,120,128,0.24)] text-white/90",
+        destructive: "bg-[rgba(255,69,58,0.18)] text-[#FF6961]",
+        success: "bg-[rgba(48,209,88,0.18)] text-[#30D158]",
+        warning: "bg-[rgba(255,159,10,0.18)] text-[#FF9F0A]",
+        outline: "border border-white/15 bg-transparent text-white/80",
       },
     },
     defaultVariants: {

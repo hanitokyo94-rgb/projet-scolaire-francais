@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { isAuthenticated } from "@/lib/auth";
 import { UserMenu } from "@/components/brand/UserMenu";
 import flytLogo from "@/pages/drox.png";
+import { Button } from "@/components/ui/button";
 
 type NavbarProps = {
   navigate: (path: string) => void;
@@ -68,19 +69,12 @@ export const Navbar = ({
               <UserMenu navigate={navigate} />
             ) : (
               <>
-                <button
-                  onClick={handleLogin}
-                  className="rounded-full px-3 py-2 text-[13px] font-medium text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                >
+                <Button variant="ghost" onClick={handleLogin}>
                   تسجيل الدخول
-                </button>
-                <button
-                  onClick={handleLogin}
-                  disabled={loading}
-                  className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-black transition-all hover:scale-[1.02] hover:bg-white/90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                >
+                </Button>
+                <Button onClick={handleLogin} disabled={loading}>
                   {loading ? "جارٍ..." : "ابدأ مجاناً"}
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -124,36 +118,37 @@ export const Navbar = ({
               </div>
               <div className="mt-2 border-t border-white/10 pt-2">
                 {isAuthenticated() ? (
-                  <button
+                  <Button
                     onClick={() => {
                       closeMobileMenu();
                       navigate("/dashboard");
                     }}
-                    className="w-full rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    className="w-full"
                   >
                     لوحة التحكم
-                  </button>
+                  </Button>
                 ) : (
                   <div className="grid gap-2">
-                    <button
+                    <Button
+                      variant="secondary"
                       onClick={() => {
                         closeMobileMenu();
                         handleLogin();
                       }}
-                      className="w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                      className="w-full"
                     >
                       تسجيل الدخول
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={() => {
                         closeMobileMenu();
                         handleLogin();
                       }}
                       disabled={loading}
-                      className="w-full rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition-colors hover:bg-white/90 disabled:cursor-wait disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                      className="w-full"
                     >
                       {loading ? "جارٍ التحميل..." : "ابدأ مجاناً"}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>

@@ -235,24 +235,22 @@
   outline-offset: 2px;
 }
 
-/* Portal surfaces remain part of the dashboard theme even when mounted on body. */
+/* Portal surfaces follow the iOS dark system even when mounted on body.
+   (Animations & shadows are intentionally ALLOWED — the iOS layer defines them.) */
 body:has(.dashboard-ui) .dashboard-custom-select,
 body:has(.dashboard-ui) [role="dialog"],
 body:has(.dashboard-ui) [data-radix-popper-content-wrapper] > * {
-  background-color: hsl(var(--popover)) !important;
-  color: hsl(var(--popover-foreground)) !important;
-  border-color: hsl(var(--popover-border)) !important;
-  box-shadow: none !important;
-  animation: none !important;
-  transition: none !important;
+  background-color: #1C1C1E;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 body:has(.dashboard-ui) .dashboard-custom-select button:hover,
 body:has(.dashboard-ui) .dashboard-custom-select button:focus-visible,
-body:has(.dashboard-ui) [role="dialog"] button:hover,
-body:has(.dashboard-ui) [role="dialog"] button:focus-visible {
-  background-color: hsl(var(--muted)) !important;
-  color: hsl(var(--foreground)) !important;
+body:has(.dashboard-ui) [role="dialog"] button:hover:not(.ios-btn):not(.ios-sheet-close),
+body:has(.dashboard-ui) [role="dialog"] button:focus-visible:not(.ios-btn):not(.ios-sheet-close) {
+  background-color: hsl(var(--muted));
+  color: hsl(var(--foreground));
 }
 
 /* Colour-picker swatches keep their own paint on hover (they are colour
@@ -359,28 +357,7 @@ body:has(.dashboard-ui) [role="dialog"] button.color-swatch:focus-visible {
   background-color: hsl(var(--secondary)) !important;
 }
 
-.dashboard-ui [role="switch"] {
-  border-color: hsl(var(--border)) !important;
-  background-color: hsl(var(--muted)) !important;
-  color: hsl(var(--muted-foreground)) !important;
-  box-shadow: none !important;
-  transition: none !important;
-}
-
-.dashboard-ui [role="switch"][data-state="checked"] {
-  border-color: hsl(var(--foreground)) !important;
-  background-color: hsl(var(--foreground)) !important;
-  color: hsl(var(--background)) !important;
-}
-
-.dashboard-ui [role="switch"] > span {
-  background-color: hsl(var(--muted-foreground)) !important;
-  transition: transform 180ms ease-out, background-color 0ms linear !important;
-}
-
-.dashboard-ui [role="switch"][data-state="checked"] > span {
-  background-color: hsl(var(--background)) !important;
-}
+/* Switch visuals moved to iOS CONTROLS v2 (end of file) */
 
 .dashboard-ui select,
 .dashboard-ui [role="listbox"],
@@ -427,10 +404,7 @@ body:has(.dashboard-ui) [data-radix-popper-content-wrapper] * {
   box-shadow: none !important;
 }
 
-/* The switch thumb keeps only its functional slide so on/off remains legible. */
-.dashboard-ui [role="switch"] > span {
-  transition: transform 180ms ease-out, background-color 0ms linear !important;
-}
+/* Switch thumb transition handled in iOS CONTROLS v2. */
 
 /* Sidebar Initial Animation - Fade & Scale In */
 @keyframes fadeScaleIn {
@@ -707,4 +681,850 @@ html[data-font-scale="large"] { font-size: 112.5%; }
 /* RTL: keep the row flowing toward the reading direction */
 [dir="rtl"] .template-gallery-scroller {
   direction: rtl;
+}
+
+/* ============================================================
+   iOS Button System — Apple HIG · Dark Mode (app-wide layer)
+   Applies the iOS feel to EVERY raw <button> in the app:
+   radius 14px · semibold · .2s ease · press scale(.96) ·
+   soft focus ring · no tap highlight. Explicit Tailwind
+   classes on any button always win (lower specificity here).
+   ============================================================ */
+:root {
+  --ios-blue: #0a84ff;
+  --ios-blue-hover: #2492ff;
+  --ios-red: #ff453a;
+  --ios-gray-fill: rgba(120, 120, 128, 0.24);
+  --ios-gray-fill-hover: rgba(120, 120, 128, 0.32);
+  --ios-red-fill: rgba(255, 69, 58, 0.15);
+  --ios-red-fill-hover: rgba(255, 69, 58, 0.22);
+  --ios-btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+button {
+  border-radius: 14px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    border-color 0.2s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.96);
+  opacity: 0.7;
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 40%, transparent);
+}
+
+button:disabled {
+  opacity: 0.4;
+}
+
+/* --- Opt-in full iOS classes (manual use anywhere) --- */
+.ios-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1;
+  color: #fff;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--ios-btn-shadow);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+.ios-btn:active:not(:disabled) {
+  transform: scale(0.96);
+  opacity: 0.7;
+}
+.ios-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+.ios-btn--primary {
+  background: var(--ios-blue);
+  color: #fff;
+}
+.ios-btn--primary:hover {
+  background: var(--ios-blue-hover);
+}
+.ios-btn--primary:focus-visible {
+  box-shadow: var(--ios-btn-shadow), 0 0 0 4px rgba(10, 132, 255, 0.45);
+}
+.ios-btn--secondary {
+  background: var(--ios-gray-fill);
+  color: #fff;
+}
+.ios-btn--secondary:hover {
+  background: var(--ios-gray-fill-hover);
+}
+.ios-btn--secondary:focus-visible {
+  box-shadow: var(--ios-btn-shadow), 0 0 0 4px rgba(120, 120, 128, 0.45);
+}
+.ios-btn--danger {
+  background: var(--ios-red-fill);
+  color: var(--ios-red);
+}
+.ios-btn--danger:hover {
+  background: var(--ios-red-fill-hover);
+}
+.ios-btn--danger:focus-visible {
+  box-shadow: var(--ios-btn-shadow), 0 0 0 4px rgba(255, 69, 58, 0.4);
+}
+.ios-btn--block {
+  width: 100%;
+}
+.ios-btn-row {
+  display: flex;
+  gap: 10px;
+}
+.ios-btn-row > .ios-btn {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 360px) {
+  .ios-btn-row {
+    flex-direction: column;
+  }
+  .ios-btn-row > .ios-btn {
+    width: 100%;
+  }
+}
+
+/* ============================================================
+   iOS buttons inside .dashboard-ui — restore motion, subtle
+   shadow and the soft focus ring that the dashboard's
+   "no-animation" layer disables globally.
+   ============================================================ */
+.dashboard-ui button {
+  transition-duration: 0.2s !important;
+}
+.dashboard-ui button[class*="transition-"] {
+  transition-duration: 0.2s !important;
+}
+.dashboard-ui button[class*="shadow-"] {
+  box-shadow: var(--ios-btn-shadow) !important;
+}
+.dashboard-ui button:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 40%, transparent) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   iOS Modal & Menu System (Apple HIG · Dark Mode)
+   Bottom-sheet dialogs, selects, dropdowns, popovers — one language.
+   Curve: cubic-bezier(0.32, 0.72, 0, 1) everywhere.
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ios-surface: #1C1C1E;
+  --ios-surface-2: #2C2C2E;
+  --ios-surface-3: #3A3A3C;
+  --ios-blue: #0A84FF;
+  --ios-gray: #8E8E93;
+  --ios-hairline: rgba(255, 255, 255, 0.08);
+}
+
+/* ─── Keyframes (individual translate/scale props compose with centering transforms) ─── */
+@keyframes ios-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ios-overlay-out { from { opacity: 1; } to { opacity: 0; } }
+
+@keyframes ios-sheet-in {
+  from { translate: 0 100%; scale: 0.96; opacity: 0; }
+  to   { translate: 0 0;    scale: 1;    opacity: 1; }
+}
+@keyframes ios-sheet-out {
+  from { translate: 0 0;    scale: 1;    opacity: 1; }
+  to   { translate: 0 100%; scale: 0.96; opacity: 0; }
+}
+@keyframes ios-dialog-in {
+  from { translate: 0 24px; scale: 0.96; opacity: 0; }
+  to   { translate: 0 0;    scale: 1;    opacity: 1; }
+}
+@keyframes ios-dialog-out {
+  from { translate: 0 0;    scale: 1;    opacity: 1; }
+  to   { translate: 0 24px; scale: 0.96; opacity: 0; }
+}
+@keyframes ios-menu-in {
+  from { scale: 0.95; translate: 0 -8px; opacity: 0; }
+  to   { scale: 1;    translate: 0 0;    opacity: 1; }
+}
+@keyframes ios-menu-out { to { opacity: 0; } }
+
+/* ─── Overlay: أسود 60% + زجاج blur(20px) ─── */
+.ios-overlay {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: ios-overlay-in 0.3s var(--ios-ease) both;
+}
+.ios-overlay[data-state="closed"] { animation: ios-overlay-out 0.25s var(--ios-ease) both; }
+
+/* ─── Sheet / Dialog surface ───
+   جوال: bottom sheet بأسفل الشاشة بهامش 12px · سطح المكتب: مودال وسطي */
+.ios-sheet {
+  position: fixed;
+  z-index: 50;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  width: auto;
+  max-width: none;
+  background: var(--ios-surface);
+  border: 1px solid var(--ios-hairline);
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  max-height: 88dvh;
+  overflow-y: auto;
+  color: #fff;
+  animation: ios-sheet-in 0.4s var(--ios-ease) both;
+}
+.ios-sheet[data-state="closed"] { animation: ios-sheet-out 0.25s var(--ios-ease) both; }
+
+@media (min-width: 640px) {
+  .ios-sheet {
+    bottom: auto;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    width: calc(100% - 24px);
+    max-width: 360px;
+    transform: translate(-50%, -50%);
+    animation-name: ios-dialog-in;
+  }
+  .ios-sheet[data-state="closed"] { animation-name: ios-dialog-out; }
+}
+
+/* زر الإغلاق الدائري الزجاجي */
+.ios-sheet-close {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(120, 120, 128, 0.32);
+  color: var(--ios-gray);
+  cursor: pointer;
+  transition: background 0.2s var(--ios-ease), color 0.2s var(--ios-ease), transform 0.2s var(--ios-ease);
+}
+.ios-sheet-close:hover { background: rgba(120, 120, 128, 0.5); color: #fff; }
+.ios-sheet-close:active { transform: scale(0.92); }
+.ios-sheet-close:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(120, 120, 128, 0.45); }
+/* هدف لمس 44px كامل حول الزر البصري 30px */
+.ios-sheet-close::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 9999px;
+}
+
+/* عنوان المودال 20px/700 + وصف رمادي — مدمج */
+.ios-sheet .ios-sheet-title,
+[role="dialog"] .ios-sheet-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: #fff;
+}
+
+/* تذييل المودال: صف واحد · أزرار flex:1 · ارتفاع 48px · حواف 12px */
+.ios-sheet-footer {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+.ios-sheet-footer > button {
+  flex: 1;
+  height: 40px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+
+/* ─── Menus (Select / Dropdown / Popover / Context) ─── */
+.ios-menu {
+  background: var(--ios-surface);
+  border: 1px solid var(--ios-hairline);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  padding: 6px;
+  color: #fff;
+  overflow: hidden;
+  transform-origin: top;
+  animation: ios-menu-in 0.25s var(--ios-ease) both;
+}
+.ios-menu[data-state="closed"] { animation: ios-menu-out 0.15s var(--ios-ease) both; }
+
+/* عناصر القوائم: 52px · حواف 14px · حشوة 12px · ضغط scale(0.98) */
+.ios-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.15s var(--ios-ease), scale 0.15s var(--ios-ease), color 0.15s var(--ios-ease);
+}
+.ios-menu-item[data-highlighted],
+.ios-menu-item[data-state="checked"],
+.ios-menu-item:focus-visible {
+  background: var(--ios-surface-2);
+  color: #fff;
+}
+.ios-menu-item:active { background: var(--ios-surface-2); scale: 0.98; }
+.ios-menu-item[data-disabled] { opacity: 0.4; pointer-events: none; }
+
+/* علامة التحديد الزرقاء ✓ */
+.ios-menu-check { color: var(--ios-blue); }
+
+/* ─── Select Trigger: 56px · حواف 18px · حدود 2px ─── */
+.ios-select-trigger {
+  height: 46px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: var(--ios-surface);
+  padding-inline: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  transition: border-color 0.2s var(--ios-ease), box-shadow 0.2s var(--ios-ease);
+}
+.ios-select-trigger[data-state="open"] { border-color: rgba(255, 255, 255, 0.45); }
+.ios-select-trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.35);
+}
+.ios-select-trigger[data-placeholder] { color: var(--ios-gray); }
+.ios-select-trigger svg {
+  color: var(--ios-gray);
+  transition: transform 0.25s var(--ios-ease);
+}
+.ios-select-trigger[data-state="open"] svg { transform: rotate(180deg); }
+
+/* ─── شبكة أمان: أي سطح Radix آخر (command palette, context menu…) يرث النظام ─── */
+[data-radix-context-menu-content],
+[data-radix-menu-content]:not(.ios-menu) {
+  background: var(--ios-surface);
+  border: 1px solid var(--ios-hairline);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  padding: 6px;
+}
+
+/* ─── prefers-reduced-motion: حركة فورية بلا فقدان الوظيفة ─── */
+@media (prefers-reduced-motion: reduce) {
+  .ios-overlay, .ios-sheet, .ios-menu,
+  .ios-sheet[data-state="closed"], .ios-menu[data-state="closed"],
+  .ios-sheet-close, .ios-menu-item, .ios-select-trigger, .ios-select-trigger svg {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   المودالات المكتوبة يدوياً (fixed inset-0) — توحيد شامل بأسلوب iOS المدمج
+   تلتقط عائلتين: الشيت السفلي (items-end) والكارت الوسطي (items-center)
+   آمنة: لا تلمس SearchPalette (items-start) ولا TourDemo ولا backdrops
+   النقرة (بدون items-*) ولا حاويات التوست الثابتة (:not(.fixed))
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 1) الـ Overlay: أسود 60% + زجاج blur(20px) + هامش 12px للشيت العائم */
+div.fixed.inset-0.items-end,
+div.fixed.inset-0.items-center {
+  background: rgba(0, 0, 0, 0.6) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 12px;
+}
+
+/* 2) سطح المودال اليدوي: #1C1C1E · حواف 28px · حشوة 20px · حدود شعرية
+   + أنيميشن iOS: انزلاق من الأسفل (جوال) / صعود ناعم (سطح المكتب) */
+div.fixed.inset-0.items-end > div:not(.fixed):not(.h-full):not([data-radix-popper-content-wrapper]),
+div.fixed.inset-0.items-center > div:not(.fixed):not(.h-full):not([data-radix-popper-content-wrapper]) {
+  background: var(--ios-surface) !important;
+  border: 1px solid var(--ios-hairline) !important;
+  border-radius: 24px !important;
+  padding: 16px !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  color: #fff;
+  max-height: 88dvh;
+  overflow-y: auto;
+  animation: ios-sheet-in 0.4s var(--ios-ease) both !important;
+}
+@media (min-width: 640px) {
+  div.fixed.inset-0.items-end > div:not(.fixed):not(.h-full):not([data-radix-popper-content-wrapper]),
+  div.fixed.inset-0.items-center > div:not(.fixed):not(.h-full):not([data-radix-popper-content-wrapper]) {
+    animation-name: ios-dialog-in;
+  }
+}
+
+/* 3) العناوين: 20px/700 أبيض — h2/h3 أو div بكلاسات text-lg/xl + font-bold */
+div.fixed.inset-0 h2,
+div.fixed.inset-0 h3,
+div.fixed.inset-0 [class*="text-lg"][class*="font-bold"],
+div.fixed.inset-0 [class*="text-xl"][class*="font-bold"] {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.3px;
+  color: #fff;
+}
+
+/* 4) التسميات: 15px/600 */
+div.fixed.inset-0 label {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* 5) الحقول: #2C2C2E · حواف 14px · ارتفاع 48px · نص 16px (يمنع زوم iOS) */
+div.fixed.inset-0 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+div.fixed.inset-0 textarea,
+div.fixed.inset-0 select {
+  background: var(--ios-surface-2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 12px !important;
+  color: #fff !important;
+  font-size: 16px;
+}
+div.fixed.inset-0 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+div.fixed.inset-0 select {
+  min-height: 42px;
+}
+div.fixed.inset-0 textarea { padding: 12px 14px; }
+div.fixed.inset-0 input::placeholder,
+div.fixed.inset-0 textarea::placeholder { color: var(--ios-gray) !important; }
+/* حلقة تركيز زرقاء للحقول (بديل outline — إمكانية وصول) */
+div.fixed.inset-0 input:focus-visible,
+div.fixed.inset-0 textarea:focus-visible,
+div.fixed.inset-0 select:focus-visible {
+  border-color: rgba(10, 132, 255, 0.6) !important;
+  box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.25);
+  outline: none;
+}
+div.fixed.inset-0 input[type="checkbox"],
+div.fixed.inset-0 input[type="radio"] {
+  accent-color: var(--ios-blue);
+  width: 20px;
+  height: 20px;
+}
+
+/* 6) الأزرار: 15px/600 — وصفوف الأزرار (زران فأكثر) تتمدد flex:1 بارتفاع 48px */
+div.fixed.inset-0 button {
+  font-size: 14px;
+  font-weight: 600;
+}
+div.fixed.inset-0 div.flex.justify-end > button,
+div.fixed.inset-0 div.flex.justify-center > button {
+  min-height: 40px;
+}
+div.fixed.inset-0 div.flex.justify-end:has(> button + button) > button,
+div.fixed.inset-0 div.flex.justify-center:has(> button + button) > button {
+  flex: 1 1 0;
+  min-height: 40px;
+}
+
+/* 7) إخفاء الـ grabber (الشيت المدمج يطفو بلا مقبض — مثل VetoX) */
+div.fixed.inset-0 .pc-grabber { display: none; }
+
+/* 8) احترام تقليل الحركة للمودالات اليدوية */
+@media (prefers-reduced-motion: reduce) {
+  div.fixed.inset-0.items-end > div:not(.fixed):not(.h-full),
+  div.fixed.inset-0.items-center > div:not(.fixed):not(.h-full) {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   iOS DASHBOARD DESIGN SYSTEM — الخط · مقياس العناوين · الإطارات الداخلية
+   ─────────────────────────────────────────────────────────────────────
+   الخط: Cairo للعربية والإنجليزية معاً · SF Pro احتياط على أجهزة Apple
+   (Cairo محمّل محلياً في index.html — ملفان woff2 فقط)
+   الإطارات: حدود شعرية من الداخل (inset hairline) بأسلوب iOS المجمّع
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) الخط: سلسلة iOS كاملة على شجرة الداشبورد ── */
+.dashboard-ui {
+  font-family: "Cairo", -apple-system, "SF Pro Text", "SF Pro Display",
+               "Geist", "IBM Plex Sans Arabic", BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;      /* أرقام متساوية العرض — إحصائيات مصفوفة */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── 2) مقياس العناوين — iOS Type Scale ── */
+.dashboard-ui h1 {
+  font-size: 20px !important;              /* iOS Large Title — مدمج للجوال */
+  font-weight: 700 !important;
+  letter-spacing: -0.3px !important;
+  line-height: 1.25 !important;
+}
+.dashboard-ui h2 {
+  font-size: 17px !important;              /* iOS Title 3 */
+  font-weight: 700 !important;
+  letter-spacing: -0.3px !important;
+  line-height: 1.3 !important;
+}
+.dashboard-ui h3 {
+  font-size: 14px !important;              /* iOS Headline — عناوين البطاقات */
+  font-weight: 600 !important;
+  letter-spacing: -0.2px !important;
+  line-height: 1.4 !important;
+}
+.dashboard-ui h4 {
+  font-size: 13px !important;              /* iOS Subhead */
+  font-weight: 600 !important;
+  letter-spacing: -0.1px !important;
+}
+.dashboard-ui p, .dashboard-ui span, .dashboard-ui li,
+.dashboard-ui td, .dashboard-ui th, .dashboard-ui label {
+  font-size: 13.5px;                        /* iOS Body — مريح للجوال */
+  line-height: 1.65;                        /* Cairo يحتاج تنفساً أكبر للعربية */
+}
+.dashboard-ui .text-sm { font-size: 13px !important; line-height: 1.55; }  /* iOS Footnote */
+.dashboard-ui .text-xs, .dashboard-ui .text-\[11px\] {
+  font-size: 11.5px !important;             /* iOS Caption 2 */
+  line-height: 1.5;
+}
+.dashboard-ui .text-base { font-size: 14px !important; }  /* iOS Callout */
+
+/* العربية: صفر تباعد أحرف (السالب يكسر اتصال الحروف) — بلا !important
+   حتى تبقى قواعد المودالات المدمجة (17px) أقوى */
+.dashboard-ui [dir="rtl"] h1, .dashboard-ui [dir="rtl"] h2,
+.dashboard-ui [dir="rtl"] h3, .dashboard-ui [dir="rtl"] h4,
+.dashboard-ui [dir="rtl"] p,  .dashboard-ui [dir="rtl"] span,
+.dashboard-ui [dir="rtl"] label, .dashboard-ui [dir="rtl"] button {
+  letter-spacing: 0;
+}
+
+/* ── 3) الإطارات الداخلية — inset hairline بأسلوب iOS (الوضع الداكن) ── */
+/* بطاقات SectionCard: سطح iOS موحّد + حد شعري من الداخل */
+html[data-app-theme="dark"] .dashboard-ui .p-5.rounded-2xl {
+  background: #1C1C1E !important;
+  border-color: transparent !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06),
+              0 1px 3px rgba(0,0,0,0.35) !important;
+}
+/* كل حدّ آخر في الداشبورد الداكن → شعري iOS موحّد */
+html[data-app-theme="dark"] .dashboard-ui [class~="border"],
+html[data-app-theme="dark"] .dashboard-ui [class*="border-"]:not([class*="border-transparent"]) {
+  border-color: rgba(255,255,255,0.08);
+}
+/* فواصل الجداول — شعرية داخلية مثل قوائم iOS */
+html[data-app-theme="dark"] .dashboard-ui td,
+html[data-app-theme="dark"] .dashboard-ui th {
+  border-color: rgba(255,255,255,0.06);
+}
+html[data-app-theme="dark"] .dashboard-ui th {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: #8E8E93 !important;
+}
+
+/* ── 4) الحقول — نمط iOS المدمج (42px · #2C2C2E · حلقة تركيز زرقاء) ── */
+html[data-app-theme="dark"] .dashboard-ui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html[data-app-theme="dark"] .dashboard-ui textarea,
+html[data-app-theme="dark"] .dashboard-ui select {
+  background-color: #2C2C2E !important;
+  border: none !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06) !important;
+  border-radius: 12px !important;
+  color: #fff !important;
+  font-size: 13.5px !important;
+  transition: box-shadow 0.2s cubic-bezier(0.32,0.72,0,1) !important;
+}
+html[data-app-theme="dark"] .dashboard-ui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html[data-app-theme="dark"] .dashboard-ui select {
+  min-height: 42px;
+}
+html[data-app-theme="dark"] .dashboard-ui input::placeholder,
+html[data-app-theme="dark"] .dashboard-ui textarea::placeholder {
+  color: #8E8E93 !important;
+}
+html[data-app-theme="dark"] .dashboard-ui input:focus,
+html[data-app-theme="dark"] .dashboard-ui textarea:focus,
+html[data-app-theme="dark"] .dashboard-ui select:focus {
+  outline: none !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06),
+              0 0 0 3.5px rgba(10,132,255,0.35) !important;
+}
+
+/* ── 5) ألوان الأزرار — لوحة iOS الأصلية (فوق المُحايد القديم) ── */
+/* مصمتة: خلفية iOS + نص أبيض */
+.dashboard-ui button[class*="bg-blue-"]:not([class*="/"])    { background-color: #0A84FF !important; color: #fff !important; }
+.dashboard-ui button[class*="bg-green-"]:not([class*="/"]),
+.dashboard-ui button[class*="bg-emerald-"]:not([class*="/"]),
+.dashboard-ui button[class*="bg-teal-"]:not([class*="/"])    { background-color: #30D158 !important; color: #fff !important; }
+.dashboard-ui button[class*="bg-red-"]:not([class*="/"]),
+.dashboard-ui button[class*="bg-rose-"]:not([class*="/"])    { background-color: #FF453A !important; color: #fff !important; }
+.dashboard-ui button[class*="bg-orange-"]:not([class*="/"]),
+.dashboard-ui button[class*="bg-amber-"]:not([class*="/"]),
+.dashboard-ui button[class*="bg-yellow-"]:not([class*="/"])  { background-color: #FF9F0A !important; color: #fff !important; }
+.dashboard-ui button[class*="bg-purple-"]:not([class*="/"]),
+.dashboard-ui button[class*="bg-violet-"]:not([class*="/"]),
+.dashboard-ui button[class*="bg-fuchsia-"]:not([class*="/"]) { background-color: #BF5AF2 !important; color: #fff !important; }
+.dashboard-ui button[class*="bg-cyan-"]:not([class*="/"]),
+.dashboard-ui button[class*="bg-sky-"]:not([class*="/"])     { background-color: #64D2FF !important; color: #fff !important; }
+.dashboard-ui button[class*="bg-indigo-"]:not([class*="/"])  { background-color: #5E5CE6 !important; color: #fff !important; }
+.dashboard-ui button[class*="bg-pink-"]:not([class*="/"])    { background-color: #FF375F !important; color: #fff !important; }
+/* الشفافة (tinted): خلفية 16% + نص بلون iOS — نمط iOS الثانوي */
+.dashboard-ui button[class*="bg-blue-"][class*="/"]    { background-color: rgba(10,132,255,0.16) !important;  color: #0A84FF !important; }
+.dashboard-ui button[class*="bg-green-"][class*="/"],
+.dashboard-ui button[class*="bg-emerald-"][class*="/"] { background-color: rgba(48,209,88,0.16) !important;   color: #30D158 !important; }
+.dashboard-ui button[class*="bg-red-"][class*="/"],
+.dashboard-ui button[class*="bg-rose-"][class*="/"]    { background-color: rgba(255,69,58,0.16) !important;   color: #FF453A !important; }
+.dashboard-ui button[class*="bg-orange-"][class*="/"],
+.dashboard-ui button[class*="bg-amber-"][class*="/"],
+.dashboard-ui button[class*="bg-yellow-"][class*="/"]  { background-color: rgba(255,159,10,0.16) !important;  color: #FF9F0A !important; }
+.dashboard-ui button[class*="bg-purple-"][class*="/"],
+.dashboard-ui button[class*="bg-violet-"][class*="/"]  { background-color: rgba(191,90,242,0.16) !important;  color: #BF5AF2 !important; }
+
+/* ── 6) الحركة والضغط — إحياء انتقال iOS على العناصر التفاعلية ── */
+.dashboard-ui button[class*="transition-"], .dashboard-ui a[class*="transition-"],
+.dashboard-ui input[class*="transition-"],  .dashboard-ui label[class*="transition-"],
+.dashboard-ui [role="switch"][class*="transition-"], .dashboard-ui [role="tab"][class*="transition-"] {
+  transition-duration: 0.2s !important;
+  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+.dashboard-ui button:active:not(:disabled):not([role="switch"]):not([aria-pressed="true"]) {
+  transform: scale(0.97);
+}
+
+/* ── 7) حلقة التركيز — زرقاء ناعمة بديلة عن outline الرمادي ── */
+.dashboard-ui :focus-visible {
+  outline: 2px solid rgba(10,132,255,0.6) !important;
+  outline-offset: 2px;
+}
+
+/* ── 8) أشرطة تمرير رقيقة بأسلوب iOS ── */
+.dashboard-ui ::-webkit-scrollbar { width: 8px; height: 8px; }
+.dashboard-ui ::-webkit-scrollbar-track { background: transparent; }
+.dashboard-ui ::-webkit-scrollbar-thumb {
+  background: rgba(120,120,128,0.4);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ── 9) حماية المودالات المدمجة — إعادة تأكيد مقاساتها بعد مقياس العناوين ── */
+div.fixed.inset-0 h1, div.fixed.inset-0 h2 {
+  font-size: 17px !important;
+  letter-spacing: -0.3px !important;
+  line-height: 1.35 !important;
+}
+div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
+  font-size: 14px !important;
+  letter-spacing: -0.1px !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   iOS CONTROLS v2 — ألوان نهائية · حجم متوسط · مفاتيح iOS
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Switch — iOS أخضر (يشمل السويتشات الخام في الصفحات) ── */
+.dashboard-ui [role="switch"] {
+  width: 51px !important;
+  height: 31px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  padding: 0 !important;
+  background-color: rgba(120,120,128,0.32) !important;
+  box-shadow: none !important;
+  transition: background-color .3s cubic-bezier(0.32,0.72,0,1) !important;
+  position: relative;
+  flex-shrink: 0;
+}
+.dashboard-ui [role="switch"][data-state="checked"] {
+  background-color: #30D158 !important;
+}
+.dashboard-ui [role="switch"] > span {
+  position: absolute !important;
+  top: 2px !important;
+  left: 2px !important;
+  width: 27px !important;
+  height: 27px !important;
+  border-radius: 50% !important;
+  background-color: #fff !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16) !important;
+  transform: none !important;
+  transition: left .3s cubic-bezier(0.32,0.72,0,1) !important;
+}
+.dashboard-ui [role="switch"][data-state="checked"] > span {
+  left: 22px !important;
+  background-color: #fff !important;
+}
+.dashboard-ui [role="switch"]:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 4px rgba(10,132,255,.35) !important;
+}
+
+/* ── Checkbox — مربع iOS أزرق ── */
+.dashboard-ui [role="checkbox"] {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 7px !important;
+  background-color: #2C2C2E !important;
+  border: 1.5px solid rgba(255,255,255,0.22) !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  transition: background-color .2s cubic-bezier(0.32,0.72,0,1), border-color .2s cubic-bezier(0.32,0.72,0,1), transform .15s ease !important;
+}
+.dashboard-ui [role="checkbox"][data-state="checked"],
+.dashboard-ui [role="checkbox"][data-state="indeterminate"],
+.dashboard-ui [role="checkbox"][aria-checked="true"] {
+  background-color: #0A84FF !important;
+  border-color: #0A84FF !important;
+}
+.dashboard-ui [role="checkbox"] svg {
+  width: 14px !important;
+  height: 14px !important;
+  stroke-width: 3 !important;
+  color: #fff !important;
+}
+.dashboard-ui [role="checkbox"]:active { transform: scale(0.9); }
+.dashboard-ui [role="checkbox"]:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 4px rgba(10,132,255,.35) !important;
+}
+
+/* ── Radio — دائرة iOS ── */
+.dashboard-ui [role="radio"] {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 50% !important;
+  background-color: #2C2C2E !important;
+  border: 1.5px solid rgba(255,255,255,0.22) !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  transition: border-color .2s cubic-bezier(0.32,0.72,0,1), background-color .2s cubic-bezier(0.32,0.72,0,1) !important;
+}
+.dashboard-ui [role="radio"][data-state="checked"] {
+  background-color: #fff !important;
+  border: 7px solid #0A84FF !important;
+}
+.dashboard-ui [role="radio"] svg { display: none !important; }
+.dashboard-ui [role="radio"]:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 4px rgba(10,132,255,.35) !important;
+}
+
+/* ── Tabs — Segmented Control ── */
+.dashboard-ui [role="tablist"] {
+  display: inline-flex !important;
+  gap: 2px !important;
+  padding: 3px !important;
+  background-color: rgba(118,118,128,0.24) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  height: auto !important;
+  box-shadow: none !important;
+}
+.dashboard-ui [role="tab"] {
+  height: 34px !important;
+  padding: 0 14px !important;
+  border-radius: 9px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #8E8E93 !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: background-color .2s cubic-bezier(0.32,0.72,0,1), color .2s cubic-bezier(0.32,0.72,0,1) !important;
+}
+.dashboard-ui [role="tab"][data-state="active"] {
+  background-color: #636366 !important;
+  color: #fff !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25) !important;
+}
+.dashboard-ui [role="tab"]:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(10,132,255,.4) !important;
+}
+
+/* ── Toggle — iOS tinted عند التشغيل ── */
+.dashboard-ui button[data-state="on"]:not([role="switch"]):not([role="tab"]) {
+  background-color: rgba(10,132,255,0.18) !important;
+  color: #409CFF !important;
+}
+
+/* ── Progress ── */
+.dashboard-ui [role="progressbar"] {
+  background-color: rgba(255,255,255,0.1) !important;
+  border-radius: 999px !important;
+  overflow: hidden;
+}
+.dashboard-ui [role="progressbar"] > div {
+  background-color: #0A84FF !important;
+  border-radius: 999px !important;
+}
+
+/* ── Tooltip — فقاعة iOS زجاجية ── */
+.dashboard-ui [role="tooltip"] {
+  background-color: rgba(28,28,30,0.92) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #fff !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4) !important;
+  padding: 6px 12px !important;
+}
+
+/* ── أزرار عامة: انتقالات iOS حيّة (تتغلب على قاعدة no-motion) ── */
+.dashboard-ui button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not([role="tab"]) {
+  transition: background-color .2s cubic-bezier(0.32,0.72,0,1), color .2s cubic-bezier(0.32,0.72,0,1), box-shadow .2s cubic-bezier(0.32,0.72,0,1), transform .2s cubic-bezier(0.32,0.72,0,1), opacity .2s cubic-bezier(0.32,0.72,0,1), border-color .2s cubic-bezier(0.32,0.72,0,1) !important;
+}
+.dashboard-ui button:active:not(:disabled):not([role="switch"]):not([role="checkbox"]):not([role="radio"]) {
+  transform: scale(0.97);
+}
+
+/* ── هدف لمس ≥44px على أجهزة اللمس (توسيع شفاف بلا تأثير بصري) ── */
+@media (pointer: coarse) {
+  .dashboard-ui button { position: relative; }
+  .dashboard-ui button::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+  }
 }

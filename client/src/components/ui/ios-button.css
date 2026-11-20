@@ -1,0 +1,111 @@
+/* ============================================================
+   iOS Button — Apple HIG · Dark Mode
+   DROX Dashboard Component System
+   ============================================================ */
+
+.ios-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  border-radius: 14px;
+  height: 44px;
+  padding: 0 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* تأثير زجاجي */
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  /* ظل خفيف جداً — بدون حدود صلبة */
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/* عند الضغط: تصغير + شفافية */
+.ios-btn:active {
+  transform: scale(0.96);
+  opacity: 0.7;
+}
+
+/* تمرير بالماوس (سطح المكتب) */
+.ios-btn--secondary:hover { background: rgba(120, 120, 128, 0.32); }
+.ios-btn--danger:hover { background: rgba(255, 69, 58, 0.22); }
+.ios-btn--primary:hover { background: #2492ff; }
+
+/* معطّل */
+.ios-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+/* ---------- الأنواع ---------- */
+
+/* زر عادي */
+.ios-btn--secondary {
+  background: rgba(120, 120, 128, 0.24);
+  color: #ffffff;
+}
+
+/* زر خطر */
+.ios-btn--danger {
+  background: rgba(255, 69, 58, 0.15);
+  color: #ff453a;
+}
+
+/* زر رئيسي */
+.ios-btn--primary {
+  background: #0a84ff;
+  color: #ffffff;
+}
+
+/* ---------- حلقة تركيز ناعمة بلون الزر (بدون outline) ---------- */
+
+.ios-btn--secondary:focus-visible {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 0 0 4px rgba(120, 120, 128, 0.45);
+}
+.ios-btn--danger:focus-visible {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 0 0 4px rgba(255, 69, 58, 0.4);
+}
+.ios-btn--primary:focus-visible {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 0 0 4px rgba(10, 132, 255, 0.45);
+}
+
+/* ---------- التوزيع: صف واحد · فراغ 10px · عرض متساوٍ ---------- */
+
+.ios-btn-row {
+  display: flex;
+  gap: 10px;
+}
+.ios-btn-row .ios-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+/* عرض كامل */
+.ios-btn--block {
+  width: 100%;
+}
+
+/* ---------- تجاوب الجوال ---------- */
+
+@media (max-width: 360px) {
+  .ios-btn-row {
+    flex-direction: column;
+  }
+  .ios-btn-row .ios-btn {
+    width: 100%;
+  }
+}

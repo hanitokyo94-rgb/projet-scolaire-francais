@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ORANGE } from "../constants";
 import { HeroDashboard } from "./HeroDashboard";
+import { Button } from "@/components/ui/button";
 
 const DISCORD_INVITE_URL = "https://invite.droxbot.online/";
 
@@ -75,30 +76,29 @@ export const HeroSection = ({
         >
           <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
             {isAuthenticated() ? (
-              <button
+              <Button
+                size="lg"
                 onClick={() => navigate("/dashboard")}
-                className="min-w-[190px] rounded-full bg-white px-8 py-3.5 text-sm font-bold text-black shadow-[0_16px_45px_rgba(255,255,255,0.14)] transition-all hover:scale-[1.02] hover:bg-white/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:text-base"
+                className="min-w-[190px]"
               >
                 لوحة التحكم
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
+                size="lg"
                 onClick={handleLogin}
                 disabled={loading}
                 aria-busy={loading}
-                className="min-w-[190px] rounded-full bg-white px-8 py-3.5 text-sm font-bold text-black shadow-[0_16px_45px_rgba(255,255,255,0.14)] transition-all hover:scale-[1.02] hover:bg-white/90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:text-base"
+                className="min-w-[190px]"
               >
                 {loading ? "جارٍ التحميل..." : "ابدأ مجاناً بـ Discord"}
-              </button>
+              </Button>
             )}
-            <a
-              href={DISCORD_INVITE_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="min-w-[190px] rounded-full border border-white/20 bg-white/[0.06] px-8 py-3.5 text-sm font-semibold text-white/85 backdrop-blur-lg transition-all hover:scale-[1.02] hover:bg-white/[0.12] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:text-base"
-            >
-              أضف البوت للسيرفر
-            </a>
+            <Button asChild variant="secondary" size="lg" className="min-w-[190px]">
+              <a href={DISCORD_INVITE_URL} target="_blank" rel="noreferrer">
+                أضف البوت للسيرفر
+              </a>
+            </Button>
           </div>
           <span className="text-sm text-white/55">لا يلزم بطاقة ائتمان</span>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-[11px] text-white/50 sm:gap-3">

@@ -3,6 +3,12 @@ import * as SwitchPrimitives from "@radix-ui/react-switch"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * iOS Switch — Apple HIG · Dark Mode
+ * - track 51×31px · knob 27px white with soft shadow
+ * - ON: iOS green #30D158 · OFF: gray rgba(120,120,128,.32)
+ * - spring: cubic-bezier(0.32,0.72,0,1) · dir=ltr (physical slide, RTL-safe)
+ */
 const Switch = React.forwardRef<
   React.ElementRef<typeof SwitchPrimitives.Root>,
   React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root>
@@ -10,7 +16,7 @@ const Switch = React.forwardRef<
   <SwitchPrimitives.Root
     dir="ltr"
     className={cn(
-      "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-border transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-foreground data-[state=checked]:border-foreground data-[state=unchecked]:bg-muted",
+      "peer inline-flex h-[31px] w-[51px] shrink-0 cursor-pointer items-center rounded-full border-0 p-0 transition-colors duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0A84FF]/35 disabled:cursor-not-allowed disabled:opacity-40 data-[state=checked]:bg-[#30D158] data-[state=unchecked]:bg-[rgba(120,120,128,0.32)]",
       className
     )}
     {...props}
@@ -18,7 +24,7 @@ const Switch = React.forwardRef<
   >
     <SwitchPrimitives.Thumb
       className={cn(
-        "pointer-events-none block h-5 w-5 rounded-full ring-0 transition-transform duration-200 data-[state=checked]:bg-background data-[state=unchecked]:bg-muted-foreground data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0"
+        "pointer-events-none block h-[27px] w-[27px] translate-x-[2px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,0.15),0_1px_1px_rgba(0,0,0,0.16)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=checked]:translate-x-[22px]"
       )}
     />
   </SwitchPrimitives.Root>

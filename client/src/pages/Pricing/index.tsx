@@ -282,10 +282,7 @@ export default function PricingSectionStacked() {
             {isAuthenticated() && user ? (
               <UserMenu navigate={(p) => navigate(p)} />
             ) : (
-              <Button
-                onClick={() => handleCta('nav')}
-                className="rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-all hover:scale-105 hover:bg-primary/90"
-              >
+              <Button onClick={() => handleCta('nav')}>
                 Login with Discord
               </Button>
             )}
@@ -353,12 +350,8 @@ export default function PricingSectionStacked() {
 
                 <Button
                   onClick={() => handleCta(plan.name)}
-                  className={cn(
-                    'group w-full rounded-full py-5 text-sm font-semibold transition-all',
-                    plan.popular
-                      ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                      : 'border border-card-border bg-transparent text-foreground hover:bg-muted'
-                  )}
+                  variant={plan.popular ? 'default' : 'secondary'}
+                  className="group w-full"
                 >
                   <span>{plan.cta}</span>
                   <ArrowRightIcon className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
