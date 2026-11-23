@@ -322,7 +322,7 @@ export function SettingsTab({
                   disabled={readOnly}
                   value={config.rewardRoleId || ""}
                   onChange={(e) => onChange({ rewardRoleId: e.target.value || null })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border text-sm appearance-none outline-none focus:ring-2 focus:ring-blue-500/20 font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-xl border text-sm appearance-none outline-none focus:ring-2 focus:ring-orange-500/20 font-medium"
                   style={{
                     background: isDark ? "rgba(255,255,255,0.03)" : "#FFFFFF",
                     borderColor: colors.border,
@@ -350,7 +350,7 @@ export function SettingsTab({
                   onChange={(e) =>
                     onChange({ rewardThreshold: Math.max(1, parseInt(e.target.value, 10) || 1) })
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50"
+                  className="w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-orange-500/20 disabled:opacity-50"
                   style={{
                     background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)",
                     borderColor: colors.border,

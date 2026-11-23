@@ -132,7 +132,15 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         >
           WELCOME
           {userName ? (
-            <span style={{ fontWeight: 600, letterSpacing: "0.02em" }}>
+            <span
+              style={{
+                fontWeight: 600,
+                letterSpacing: "0.02em",
+                background: "linear-gradient(120deg,#FB923C,#F97316)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
               {" "}
               {userName}
             </span>
@@ -176,9 +184,9 @@ export default function UserOverview({ lang }: UserOverviewProps) {
             <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>
               {t.balance}
             </p>
-            <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.text }}>
+            <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={isDark ? { background: "linear-gradient(120deg,#FB923C,#F97316)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" } : { color: "#EA580C" }}>
               {accountBalance === null
-                ? <span className="inline-block w-24 h-10 rounded-xl animate-pulse" style={{ background: "rgba(255,255,255,0.1)" }} />
+                ? <span className="inline-block w-24 h-10 rounded-xl animate-pulse" style={{ background: "rgba(255,255,255,0.1)", WebkitTextFillColor: "initial" }} />
                 : `$${accountBalance.toLocaleString()}`
               }
             </p>
@@ -186,9 +194,9 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           
           {/* Mini Chart — real 14-day usage history */}
           <div className="mt-4 h-8 relative">
-            <svg width="100%" height="100%" viewBox="0 0 200 32" className="opacity-40" preserveAspectRatio="none">
+            <svg width="100%" height="100%" viewBox="0 0 200 32" className="opacity-60" preserveAspectRatio="none">
               {sparkPoints ? (
-                <polyline points={sparkPoints} fill="none" stroke={isDark ? "#9AA0A6" : "#8a8a8a"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <polyline points={sparkPoints} fill="none" stroke={isDark ? "#F97316" : "#EA580C"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               ) : null}
             </svg>
           </div>
@@ -212,7 +220,7 @@ export default function UserOverview({ lang }: UserOverviewProps) {
             <p className={`text-[10px] font-bold uppercase tracking-widest ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>
               {t.requests}
             </p>
-            <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.text }}>
+            <p className={`text-4xl font-bold tracking-tight ${isAr ? 'text-right' : 'text-left'}`} style={isDark ? { background: "linear-gradient(120deg,#FB923C,#F97316)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" } : { color: "#EA580C" }}>
               {requestsToday.toLocaleString()}
             </p>
             <p className={`text-xs ${isAr ? 'text-right' : 'text-left'}`} style={{ color: colors.sub }}>
@@ -222,11 +230,11 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           
           {/* Progress bar — share of the last-14-day peak day */}
           <div className="mt-4 h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.1)" }}>
-            <div 
+            <div
               className="h-full rounded-full transition-all duration-1000"
-              style={{ 
+              style={{
                 width: `${Math.min(100, Math.round((requestsToday / maxDay) * 100))}%`,
-                background: "rgba(255,255,255,0.25)",
+                background: "linear-gradient(90deg,#F97316,#FB923C)",
               }}
             />
           </div>

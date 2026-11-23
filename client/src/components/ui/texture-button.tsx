@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils"
  * instead of flat.
  *
  * Color tuning: the palette mirrors the iOS dark-mode system used across
- * the dashboard (#0A84FF primary, tinted fills 16%, iOS label colors).
+ * the dashboard (#F97316 primary, tinted fills 16%, iOS label colors).
  * The grain is pure CSS (radial-gradient dots) — no images, no JS.
  */
 const textureButtonVariants = cva(
@@ -22,9 +22,9 @@ const textureButtonVariants = cva(
   {
     variants: {
       variant: {
-        /* Primary — iOS blue solid + grain + glossy hairline */
+        /* Primary — DROX orange solid + grain + glossy hairline (black label for contrast) */
         default:
-          "bg-[#0A84FF] text-white bg-[radial-gradient(rgba(255,255,255,0.24)_1px,transparent_1.15px)] bg-[length:5px_5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_1px_2px_rgba(0,0,0,0.25)] hover:bg-[#2E94FF] hover:bg-[radial-gradient(rgba(255,255,255,0.34)_1px,transparent_1.15px)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(10,132,255,0.35)] focus-visible:ring-4 focus-visible:ring-[#0A84FF]/40",
+          "bg-[#F97316] text-[#221000] bg-[radial-gradient(rgba(255,255,255,0.28)_1px,transparent_1.15px)] bg-[length:5px_5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_1px_2px_rgba(0,0,0,0.25)] hover:bg-[#FB8B3C] hover:bg-[radial-gradient(rgba(255,255,255,0.36)_1px,transparent_1.15px)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_2px_8px_rgba(249,115,22,0.4)] focus-visible:ring-4 focus-visible:ring-[#F97316]/40",
         /* Danger — tinted red fill, iOS red label */
         destructive:
           "bg-[rgba(255,69,58,0.16)] text-[#FF453A] bg-[radial-gradient(rgba(255,255,255,0.17)_1px,transparent_1.15px)] bg-[length:5px_5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-[rgba(255,69,58,0.26)] hover:bg-[radial-gradient(rgba(255,255,255,0.25)_1px,transparent_1.15px)] focus-visible:ring-4 focus-visible:ring-[#FF453A]/35",
@@ -39,13 +39,13 @@ const textureButtonVariants = cva(
           "bg-[rgba(120,120,128,0.24)] text-white bg-[radial-gradient(rgba(255,255,255,0.17)_1px,transparent_1.15px)] bg-[length:5px_5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-[rgba(120,120,128,0.34)] hover:bg-[radial-gradient(rgba(255,255,255,0.25)_1px,transparent_1.15px)] focus-visible:ring-4 focus-visible:ring-[rgba(120,120,128,0.4)]",
         /* Outline — hairline + subtle fill; grain appears on hover */
         outline:
-          "border border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.09] hover:bg-[radial-gradient(rgba(255,255,255,0.20)_1px,transparent_1.15px)] hover:bg-[length:5px_5px] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] focus-visible:ring-4 focus-visible:ring-[#0A84FF]/35",
+          "border border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.09] hover:bg-[radial-gradient(rgba(255,255,255,0.20)_1px,transparent_1.15px)] hover:bg-[length:5px_5px] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] focus-visible:ring-4 focus-visible:ring-[#F97316]/35",
         /* Ghost — iOS "plain" button: blue label, fill + grain on hover */
         ghost:
-          "bg-transparent text-[#0A84FF] hover:bg-[rgba(120,120,128,0.22)] hover:bg-[radial-gradient(rgba(255,255,255,0.20)_1px,transparent_1.15px)] hover:bg-[length:5px_5px] focus-visible:ring-4 focus-visible:ring-[#0A84FF]/35",
+          "bg-transparent text-[#FB923C] hover:bg-[rgba(120,120,128,0.22)] hover:bg-[radial-gradient(rgba(255,255,255,0.20)_1px,transparent_1.15px)] hover:bg-[length:5px_5px] focus-visible:ring-4 focus-visible:ring-[#F97316]/35",
         /* Link */
         link:
-          "bg-transparent text-[#0A84FF] underline-offset-4 hover:underline focus-visible:ring-4 focus-visible:ring-[#0A84FF]/35",
+          "bg-transparent text-[#FB923C] underline-offset-4 hover:underline focus-visible:ring-4 focus-visible:ring-[#F97316]/35",
         /* Legacy aliases used by older pages — same look, keeps old props valid */
         muted:
           "bg-[rgba(120,120,128,0.24)] text-white bg-[radial-gradient(rgba(255,255,255,0.17)_1px,transparent_1.15px)] bg-[length:5px_5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-[rgba(120,120,128,0.34)] hover:bg-[radial-gradient(rgba(255,255,255,0.25)_1px,transparent_1.15px)] focus-visible:ring-4 focus-visible:ring-[rgba(120,120,128,0.4)]",

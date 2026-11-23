@@ -82,7 +82,7 @@ function eventStatus(e: PremiumEvent): { label: string; cls: string; live: boole
   const s = Date.parse(e.startAt);
   const en = Date.parse(e.endAt);
   if (!e.enabled) return { label: "متوقف", cls: "bg-white/5 text-[var(--ap-muted)]", live: false };
-  if (now < s) return { label: "قادم", cls: "bg-sky-500/10 text-sky-400", live: false };
+  if (now < s) return { label: "قادم", cls: "bg-orange-500/10 text-orange-400", live: false };
   if (now > en) return { label: "منتهي", cls: "bg-white/5 text-[var(--ap-muted)]", live: false };
   return { label: "نشط الآن", cls: "bg-emerald-500/15 text-emerald-400 animate-pulse", live: true };
 }
@@ -390,7 +390,7 @@ function PageLocksSection({
                       </span>
                     )}
                     {group && (
-                      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/30">
+                      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-orange-500/10 text-orange-400 border border-orange-500/30">
                         {group.childIds.length} أقسام فرعية
                       </span>
                     )}
@@ -542,7 +542,7 @@ function PageLocksSection({
                   {/* Child sections — when this page is a parent */}
                   {group && (
                     <div className="pt-3 border-t border-white/5">
-                      <div className="text-[10.5px] font-bold text-sky-400 mb-2 flex items-center gap-1.5">
+                      <div className="text-[10.5px] font-bold text-orange-400 mb-2 flex items-center gap-1.5">
                         <ChevronDown size={11} className="rotate-180" /> {group.childLabel}
                         <span className="text-[9.5px] font-normal text-[var(--ap-muted)]">— قفل الأقسام الفرعية (موروث من الأب)</span>
                       </div>

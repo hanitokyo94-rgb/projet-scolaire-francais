@@ -121,7 +121,7 @@ export default function TicketOverview({ stats }: TicketOverviewProps) {
         >
           <div className="space-y-1">
             <div className={`flex items-center gap-2 ${isAr ? "flex-row-reverse" : ""}`}>
-              <BarChart3 className="w-4 h-4 text-indigo-400 shrink-0" />
+              <BarChart3 className="w-4 h-4 text-orange-400 shrink-0" />
               <h3 className="font-semibold text-sm" style={{ color: colors.text }}>
                 {_("أداء فريق الدعم", "Support Team Performance", "Performance de l'Équipe")}
               </h3>

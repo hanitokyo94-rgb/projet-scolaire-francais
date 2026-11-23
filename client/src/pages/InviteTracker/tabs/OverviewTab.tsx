@@ -323,7 +323,7 @@ export function OverviewTab({
                 <div className="pt-3 border-t flex items-center justify-between" style={{ borderColor: colors.border }}>
                   <div className="flex items-center gap-2 text-xs">
                     <span className="text-emerald-500 font-semibold font-mono">+{member.regular}</span>
-                    <span className="text-blue-500 font-semibold font-mono">+{member.bonus}</span>
+                    <span className="text-orange-500 font-semibold font-mono">+{member.bonus}</span>
                     <span className="text-rose-500 font-semibold font-mono">-{member.leaves}</span>
                   </div>
                   <span
@@ -449,7 +449,7 @@ export function OverviewTab({
                     <div className="flex items-center gap-2 font-mono font-medium">
                       <span className="text-emerald-500">+{member.regular} {isAr ? "حقيقي" : "reg"}</span>
                       <span>•</span>
-                      <span className="text-blue-500">+{member.bonus} {isAr ? "بونص" : "bon"}</span>
+                      <span className="text-orange-500">+{member.bonus} {isAr ? "بونص" : "bon"}</span>
                       <span>•</span>
                       <span className="text-rose-500">-{member.leaves} {isAr ? "خروج" : "left"}</span>
                     </div>
@@ -520,7 +520,7 @@ export function OverviewTab({
                         <span
                           className={`font-semibold font-mono ${
                             member.bonus > 0
-                              ? "text-blue-500"
+                              ? "text-orange-500"
                               : member.bonus < 0
                               ? "text-red-500"
                               : "text-muted-foreground"

@@ -172,7 +172,7 @@ export function TourDemo({
             <div
               style={{
                 height: 3,
-                background: `linear-gradient(90deg, ${ORANGE} 0%, #48aeff 100%)`,
+                background: `linear-gradient(90deg, ${ORANGE} 0%, #FB923C 100%)`,
               }}
             />{" "}
             <div className="p-5">
@@ -285,7 +285,7 @@ export function TourDemo({
                     onClick={handleNext}
                     className="w-full py-2 rounded-xl text-[12.5px] font-bold text-white transition-all hover:opacity-90"
                     style={{
-                      background: `linear-gradient(135deg, ${ORANGE} 0%, #c0300a 100%)`,
+                      background: `linear-gradient(135deg, ${ORANGE} 0%, #EA580C 100%)`,
                       boxShadow: `0 3px 10px ${ORANGE}33`,
                     }}
                   >
@@ -328,7 +328,7 @@ export function TourDemo({
                     onClick={handleNext}
                     className="flex-1 py-2 rounded-xl text-[12.5px] font-bold text-white transition-all hover:opacity-90"
                     style={{
-                      background: `linear-gradient(135deg, ${ORANGE} 0%, #c0300a 100%)`,
+                      background: `linear-gradient(135deg, ${ORANGE} 0%, #EA580C 100%)`,
                       boxShadow: `0 3px 10px ${ORANGE}33`,
                     }}
                   >

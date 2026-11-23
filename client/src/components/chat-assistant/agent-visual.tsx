@@ -135,7 +135,7 @@ export const ACTION_META: Record<AgentChange["action"], { label: string; cls: st
   add: { label: "إضافة", cls: "bg-emerald-500/10 text-emerald-500" },
   update: { label: "تعديل", cls: "bg-amber-500/10 text-amber-500" },
   delete: { label: "حذف", cls: "bg-red-500/10 text-red-500" },
-  info: { label: "نتيجة", cls: "bg-sky-500/10 text-sky-500" },
+  info: { label: "نتيجة", cls: "bg-orange-500/10 text-orange-500" },
 };
 
 /* ── Preview card: blog/doc/article → opens the real page ─────────────── */
@@ -366,7 +366,7 @@ export function AgentCandidatesCard({
         dir="auto"
         className="flex items-center gap-2 border-b border-border/40 px-3 py-2 text-[11.5px] font-medium text-muted-foreground"
       >
-        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-sky-500/15 text-[9px] font-bold text-sky-500">
+        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-orange-500/15 text-[9px] font-bold text-orange-500">
           {items.length}
         </span>
         {change.title}

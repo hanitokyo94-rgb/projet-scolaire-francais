@@ -435,7 +435,7 @@ export function OverviewTab({
                         {g.entryMode === "button" ? "🔘 زر فقط" : "🎉 تفاعل"}
                       </span>
                       {Boolean(g.requirements?.minInvites) && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-blue-400" style={{ borderColor: colors.border }}>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-orange-400" style={{ borderColor: colors.border }}>
                           ✉️ {g.requirements?.minInvites} {isAr ? "دعوة" : "invites"}
                         </span>
                       )}

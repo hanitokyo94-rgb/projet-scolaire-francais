@@ -36,7 +36,7 @@ export function getActionIcon(action: string): ReactNode {
   if (act.includes("ticket"))
     return <MessageSquare className="w-[18px] h-[18px] text-teal-500 shrink-0" />;
   if (act.includes("autorole"))
-    return <User className="w-[18px] h-[18px] text-indigo-500 shrink-0" />;
+    return <User className="w-[18px] h-[18px] text-orange-500 shrink-0" />;
   if (
     act.includes("backup") ||
     act.includes("rollback") ||

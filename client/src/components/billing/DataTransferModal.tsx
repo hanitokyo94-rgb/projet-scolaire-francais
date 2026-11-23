@@ -188,10 +188,10 @@ export function DataTransferModal({
                 </div>
               </div>
             ) : (
-              <div className="p-3 rounded-xl border border-blue-500/20 bg-blue-500/5 flex items-start gap-2.5 text-xs text-blue-200">
-                <ShieldAlert className="w-4 h-4 shrink-0 text-blue-400 mt-0.5" />
+              <div className="p-3 rounded-xl border border-orange-500/20 bg-orange-500/5 flex items-start gap-2.5 text-xs text-blue-200">
+                <ShieldAlert className="w-4 h-4 shrink-0 text-orange-400 mt-0.5" />
                 <div>
-                  <span className="font-semibold text-blue-300">
+                  <span className="font-semibold text-orange-300">
                     {isAr ? "قيد الأمان الـ 14 يومًا:" : "14-Day Security Policy:"}
                   </span>{" "}
                   {isAr
@@ -238,7 +238,7 @@ export function DataTransferModal({
                   className="p-2.5 rounded-lg border text-center"
                   style={{ background: colors.card, borderColor: colors.border }}
                 >
-                  <Settings className="w-4 h-4 mx-auto mb-1 text-blue-400" />
+                  <Settings className="w-4 h-4 mx-auto mb-1 text-orange-400" />
                   <p className="text-[10px]" style={{ color: colors.sub }}>
                     {isAr ? "الإعدادات" : "Settings"}
                   </p>

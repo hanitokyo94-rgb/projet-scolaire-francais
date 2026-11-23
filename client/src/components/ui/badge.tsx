@@ -11,7 +11,7 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-[rgba(10,132,255,0.18)] text-[#409CFF]",
+        default: "bg-[rgba(249,115,22,0.18)] text-[#FB923C]",
         secondary: "bg-[rgba(120,120,128,0.24)] text-white/90",
         destructive: "bg-[rgba(255,69,58,0.18)] text-[#FF6961]",
         success: "bg-[rgba(48,209,88,0.18)] text-[#30D158]",

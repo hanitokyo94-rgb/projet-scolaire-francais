@@ -469,7 +469,7 @@ export function InvitesTab({
                       <span
                         className={`text-xs font-bold font-mono ${
                           member.bonus > 0
-                            ? "text-blue-400"
+                            ? "text-orange-400"
                             : member.bonus < 0
                             ? "text-red-500"
                             : "text-muted-foreground"
@@ -621,7 +621,7 @@ export function InvitesTab({
                         <span
                           className={`font-semibold font-mono ${
                             member.bonus > 0
-                              ? "text-blue-400"
+                              ? "text-orange-400"
                               : member.bonus < 0
                               ? "text-red-500"
                               : "text-muted-foreground"
@@ -786,7 +786,7 @@ export function InvitesTab({
                     style={{
                       borderColor: colors.border,
                       background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)",
-                      color: delta > 0 ? (isDark ? "#60A5FA" : "#2563EB") : "#EF4444",
+                      color: delta > 0 ? (isDark ? "#FB923C" : "#EA580C") : "#EF4444",
                     }}
                   >
                     {delta > 0 ? `+${delta}` : delta}

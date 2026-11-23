@@ -869,7 +869,7 @@ export default function QuranPage() {
     {
       key: "audio",
       label: isAr ? "الاستماع والتلاوات" : "Audio Studio",
-      icon: <Headphones className="w-4 h-4 text-sky-500" />,
+      icon: <Headphones className="w-4 h-4 text-orange-500" />,
     },
     {
       key: "discord",

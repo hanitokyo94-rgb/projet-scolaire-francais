@@ -194,7 +194,7 @@ export function WelcomeTab({
                   disabled={readOnly || !config.welcomeEnabled}
                   value={config.welcomeChannelId || ""}
                   onChange={(e) => onChange({ welcomeChannelId: e.target.value || null })}
-                  className="w-full pr-10 pl-3.5 sm:pr-3.5 sm:pl-10 py-2.5 rounded-xl border text-sm appearance-none outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 transition-all font-medium"
+                  className="w-full pr-10 pl-3.5 sm:pr-3.5 sm:pl-10 py-2.5 rounded-xl border text-sm appearance-none outline-none focus:ring-2 focus:ring-orange-500/20 disabled:opacity-50 transition-all font-medium"
                   style={{
                     background: isDark ? "rgba(255,255,255,0.03)" : "#FFFFFF",
                     borderColor: colors.border,

@@ -84,7 +84,7 @@ const FALLBACK_COLORS: Record<SuggestionStatus, string> = {
   approved: "#22C55E",
   denied: "#EF4444",
   implemented: "#8B5CF6",
-  considering: "#3B82F6",
+  considering: "#F97316",
 };
 
 function avatarFor(rec: { avatar?: string | null; authorTag: string; anonymous?: boolean }) {

@@ -1,5 +1,6 @@
 @import url('https://cdn.jsdelivr.net/fontsource/fonts/geist-sans@latest/index.css');
 @import url('https://cdn.jsdelivr.net/fontsource/fonts/geist-mono@latest/index.css');
+@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 @tailwind base;
@@ -24,11 +25,11 @@
   --ncg-c: #E3E3E5;
   --ncg-d: #BBBBC0;
 
-  --primary: 0 0% 10%;
+  --primary: 24 94% 48%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: #333;
+  --primary-border: #c2410c;
 
-  --brand: 0 0% 10%;
+  --brand: 24 94% 48%;
   --brand-foreground: 0 0% 100%;
 
   --secondary: 0 0% 96%;
@@ -49,11 +50,11 @@
 
   --border: 0 0% 88%;
   --input: 0 0% 100%;
-  --ring: 0 0% 10%;
+  --ring: 24 94% 48%;
 
   --radius: 12px;
 
-  --font-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: 'Rubik', 'Geist Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: 'Geist Mono', monospace;
 
   --chart-1: 0 0% 35%;
@@ -86,57 +87,57 @@
   --ncg-c: #C6C6CC;
   --ncg-d: #7E7E86;
 
-  --background: 240 6% 7%;
-  --foreground: 0 0% 92%;
+  --background: 0 0% 4%;
+  --foreground: 0 0% 95%;
 
-  --card: 240 6% 9%;
-  --card-foreground: 0 0% 92%;
-  --card-border: 240 5% 15%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 95%;
+  --card-border: 0 0% 12%;
 
-  --popover: 240 6% 8%;
-  --popover-foreground: 0 0% 92%;
-  --popover-border: 240 5% 15%;
+  --popover: 0 0% 6%;
+  --popover-foreground: 0 0% 95%;
+  --popover-border: 0 0% 12%;
 
-  --primary: 0 0% 92%;
-  --primary-foreground: 0 0% 8%;
-  --primary-border: #555;
+  --primary: 25 95% 53%;
+  --primary-foreground: 20 85% 6%;
+  --primary-border: #c2410c;
 
-  --brand: 0 0% 92%;
-  --brand-foreground: 0 0% 8%;
+  --brand: 25 95% 53%;
+  --brand-foreground: 20 85% 6%;
 
-  --secondary: 240 5% 14%;
-  --secondary-foreground: 0 0% 80%;
-  --secondary-border: 240 5% 18%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 85%;
+  --secondary-border: 0 0% 16%;
 
-  --muted: 240 5% 14%;
-  --muted-foreground: 240 4% 55%;
-  --muted-border: 240 5% 18%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 60%;
+  --muted-border: 0 0% 16%;
 
   --accent: 0 0% 92%;
   --accent-foreground: 0 0% 8%;
   --accent-border: #555;
 
-  --destructive: 0 0% 72%;
-  --destructive-foreground: 0 0% 8%;
-  --destructive-border: #999;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-border: #b91c1c;
 
-  --border: 240 5% 15%;
-  --input: 240 6% 7%;
-  --ring: 0 0% 92%;
+  --border: 0 0% 12%;
+  --input: 0 0% 8%;
+  --ring: 25 95% 55%;
 
-  --chart-1: 0 0% 72%;
-  --chart-2: 0 0% 62%;
-  --chart-3: 0 0% 52%;
-  --chart-4: 0 0% 42%;
-  --chart-5: 0 0% 32%;
+  --chart-1: 25 95% 53%;
+  --chart-2: 38 92% 56%;
+  --chart-3: 0 0% 90%;
+  --chart-4: 20 15% 55%;
+  --chart-5: 0 0% 35%;
 
-  --sidebar: 0 0% 4%;
-  --sidebar-foreground: 0 0% 92%;
-  --sidebar-border: 240 5% 12%;
-  --sidebar-ring: 0 0% 50%;
-  --sidebar-primary: 0 0% 70%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 0 0% 8%;
+  --sidebar: 0 0% 3%;
+  --sidebar-foreground: 0 0% 95%;
+  --sidebar-border: 0 0% 10%;
+  --sidebar-ring: 25 95% 55%;
+  --sidebar-primary: 25 95% 53%;
+  --sidebar-primary-foreground: 20 85% 6%;
+  --sidebar-accent: 0 0% 10%;
   --sidebar-accent-foreground: 0 0% 100%;
   --sidebar-bg: 0 0% 4%;
   --sidebar-surface: 0 0% 8%;
@@ -691,8 +692,8 @@ html[data-font-scale="large"] { font-size: 112.5%; }
    classes on any button always win (lower specificity here).
    ============================================================ */
 :root {
-  --ios-blue: #0a84ff;
-  --ios-blue-hover: #2492ff;
+  --ios-blue: #f97316;
+  --ios-blue-hover: #fb8b3c;
   --ios-red: #ff453a;
   --ios-gray-fill: rgba(120, 120, 128, 0.24);
   --ios-gray-fill-hover: rgba(120, 120, 128, 0.32);
@@ -845,7 +846,7 @@ button:disabled {
   --ios-surface: #1C1C1E;
   --ios-surface-2: #2C2C2E;
   --ios-surface-3: #3A3A3C;
-  --ios-blue: #0A84FF;
+  --ios-blue: #F97316;
   --ios-gray: #8E8E93;
   --ios-hairline: rgba(255, 255, 255, 0.08);
 }
@@ -1174,14 +1175,14 @@ div.fixed.inset-0 .pc-grabber { display: none; }
 /* ═════════════════════════════════════════════════════════════════════
    iOS DASHBOARD DESIGN SYSTEM — الخط · مقياس العناوين · الإطارات الداخلية
    ─────────────────────────────────────────────────────────────────────
-   الخط: Cairo للعربية والإنجليزية معاً · SF Pro احتياط على أجهزة Apple
-   (Cairo محمّل محلياً في index.html — ملفان woff2 فقط)
+   الخط: Rubik للعربية والإنجليزية معاً · SF Pro احتياط على أجهزة Apple
+   (Rubik محمّل من Google Fonts في index.html — عربي + لاتيني)
    الإطارات: حدود شعرية من الداخل (inset hairline) بأسلوب iOS المجمّع
    ═════════════════════════════════════════════════════════════════════ */
 
-/* ── 1) الخط: سلسلة iOS كاملة على شجرة الداشبورد ── */
+/* ── 1) الخط: Rubik — دائري ودود للعربية والإنجليزية · SF Pro احتياط على Apple ── */
 .dashboard-ui {
-  font-family: "Cairo", -apple-system, "SF Pro Text", "SF Pro Display",
+  font-family: "Rubik", -apple-system, "SF Pro Text", "SF Pro Display",
                "Geist", "IBM Plex Sans Arabic", BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;      /* أرقام متساوية العرض — إحصائيات مصفوفة */
   -webkit-font-smoothing: antialiased;
@@ -1216,7 +1217,7 @@ div.fixed.inset-0 .pc-grabber { display: none; }
 .dashboard-ui p, .dashboard-ui span, .dashboard-ui li,
 .dashboard-ui td, .dashboard-ui th, .dashboard-ui label {
   font-size: 13.5px;                        /* iOS Body — مريح للجوال */
-  line-height: 1.65;                        /* Cairo يحتاج تنفساً أكبر للعربية */
+  line-height: 1.6;                         /* Rubik — جول ودود ويحتاج تنفساً للعربية */
 }
 .dashboard-ui .text-sm { font-size: 13px !important; line-height: 1.55; }  /* iOS Footnote */
 .dashboard-ui .text-xs, .dashboard-ui .text-\[11px\] {
@@ -1284,12 +1285,12 @@ html[data-app-theme="dark"] .dashboard-ui textarea:focus,
 html[data-app-theme="dark"] .dashboard-ui select:focus {
   outline: none !important;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06),
-              0 0 0 3.5px rgba(10,132,255,0.35) !important;
+              0 0 0 3.5px rgba(249,115,22,0.35) !important;
 }
 
 /* ── 5) ألوان الأزرار — لوحة iOS الأصلية (فوق المُحايد القديم) ── */
 /* مصمتة: خلفية iOS + نص أبيض */
-.dashboard-ui button[class*="bg-blue-"]:not([class*="/"])    { background-color: #0A84FF !important; color: #fff !important; }
+.dashboard-ui button[class*="bg-blue-"]:not([class*="/"])    { background-color: #F97316 !important; color: #fff !important; }
 .dashboard-ui button[class*="bg-green-"]:not([class*="/"]),
 .dashboard-ui button[class*="bg-emerald-"]:not([class*="/"]),
 .dashboard-ui button[class*="bg-teal-"]:not([class*="/"])    { background-color: #30D158 !important; color: #fff !important; }
@@ -1306,7 +1307,7 @@ html[data-app-theme="dark"] .dashboard-ui select:focus {
 .dashboard-ui button[class*="bg-indigo-"]:not([class*="/"])  { background-color: #5E5CE6 !important; color: #fff !important; }
 .dashboard-ui button[class*="bg-pink-"]:not([class*="/"])    { background-color: #FF375F !important; color: #fff !important; }
 /* الشفافة (tinted): خلفية 16% + نص بلون iOS — نمط iOS الثانوي */
-.dashboard-ui button[class*="bg-blue-"][class*="/"]    { background-color: rgba(10,132,255,0.16) !important;  color: #0A84FF !important; }
+.dashboard-ui button[class*="bg-blue-"][class*="/"]    { background-color: rgba(249,115,22,0.16) !important;  color: #F97316 !important; }
 .dashboard-ui button[class*="bg-green-"][class*="/"],
 .dashboard-ui button[class*="bg-emerald-"][class*="/"] { background-color: rgba(48,209,88,0.16) !important;   color: #30D158 !important; }
 .dashboard-ui button[class*="bg-red-"][class*="/"],
@@ -1330,7 +1331,7 @@ html[data-app-theme="dark"] .dashboard-ui select:focus {
 
 /* ── 7) حلقة التركيز — زرقاء ناعمة بديلة عن outline الرمادي ── */
 .dashboard-ui :focus-visible {
-  outline: 2px solid rgba(10,132,255,0.6) !important;
+  outline: 2px solid rgba(249,115,22,0.6) !important;
   outline-offset: 2px;
 }
 
@@ -1393,7 +1394,7 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
 }
 .dashboard-ui [role="switch"]:focus-visible {
   outline: none !important;
-  box-shadow: 0 0 0 4px rgba(10,132,255,.35) !important;
+  box-shadow: 0 0 0 4px rgba(249,115,22,.35) !important;
 }
 
 /* ── Checkbox — مربع iOS أزرق ── */
@@ -1410,8 +1411,8 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
 .dashboard-ui [role="checkbox"][data-state="checked"],
 .dashboard-ui [role="checkbox"][data-state="indeterminate"],
 .dashboard-ui [role="checkbox"][aria-checked="true"] {
-  background-color: #0A84FF !important;
-  border-color: #0A84FF !important;
+  background-color: #F97316 !important;
+  border-color: #F97316 !important;
 }
 .dashboard-ui [role="checkbox"] svg {
   width: 14px !important;
@@ -1422,7 +1423,7 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
 .dashboard-ui [role="checkbox"]:active { transform: scale(0.9); }
 .dashboard-ui [role="checkbox"]:focus-visible {
   outline: none !important;
-  box-shadow: 0 0 0 4px rgba(10,132,255,.35) !important;
+  box-shadow: 0 0 0 4px rgba(249,115,22,.35) !important;
 }
 
 /* ── Radio — دائرة iOS ── */
@@ -1438,12 +1439,12 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
 }
 .dashboard-ui [role="radio"][data-state="checked"] {
   background-color: #fff !important;
-  border: 7px solid #0A84FF !important;
+  border: 7px solid #F97316 !important;
 }
 .dashboard-ui [role="radio"] svg { display: none !important; }
 .dashboard-ui [role="radio"]:focus-visible {
   outline: none !important;
-  box-shadow: 0 0 0 4px rgba(10,132,255,.35) !important;
+  box-shadow: 0 0 0 4px rgba(249,115,22,.35) !important;
 }
 
 /* ── Tabs — Segmented Control ── */
@@ -1476,13 +1477,13 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
 }
 .dashboard-ui [role="tab"]:focus-visible {
   outline: none !important;
-  box-shadow: 0 0 0 3px rgba(10,132,255,.4) !important;
+  box-shadow: 0 0 0 3px rgba(249,115,22,.4) !important;
 }
 
 /* ── Toggle — iOS tinted عند التشغيل ── */
 .dashboard-ui button[data-state="on"]:not([role="switch"]):not([role="tab"]) {
-  background-color: rgba(10,132,255,0.18) !important;
-  color: #409CFF !important;
+  background-color: rgba(249,115,22,0.18) !important;
+  color: #FB923C !important;
 }
 
 /* ── Progress ── */
@@ -1492,7 +1493,7 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
   overflow: hidden;
 }
 .dashboard-ui [role="progressbar"] > div {
-  background-color: #0A84FF !important;
+  background-color: #F97316 !important;
   border-radius: 999px !important;
 }
 

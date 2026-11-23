@@ -143,7 +143,7 @@ export default function BlogPage() {
           title="مدونة دروكس الهندسية"
           subtitle="تقارير وأدلة في الأتمتة، الذكاء الاصطناعي، وهندسة المجتمعات — نكتبها فرق دروكس ممّن يبنون المنصّة كل يوم."
           badge="Dorx Engineering"
-          badgeIcon={<Sparkles className="w-3.5 h-3.5 text-cyan-300" />}
+          badgeIcon={<Sparkles className="w-3.5 h-3.5 text-orange-300" />}
           initialPreset="midnight"
           defaultSpeed={0.05}
           showControls={false}

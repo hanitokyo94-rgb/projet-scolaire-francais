@@ -222,7 +222,7 @@ export function BlogTab() {
         title="إدارة مقالات وتدوينات دوركس"
         subtitle="اكتب مقالات تفاعلية، وقم بتوليد أغلفة شفقية ثلاثية الأبعاد بضغطة زر واحدة مدعومة بـ @shadergradient/react."
         badge="Blog Studio v2"
-        badgeIcon={<PenTool className="w-3.5 h-3.5 text-blue-300" />}
+        badgeIcon={<PenTool className="w-3.5 h-3.5 text-orange-300" />}
         initialPreset="cosmic"
         defaultSpeed={0.05}
         actions={
@@ -230,7 +230,7 @@ export function BlogTab() {
             <Button
               onClick={openCreateModal}
               type="button"
-              className="h-10 px-5 rounded-2xl font-bold text-white bg-blue-600 hover:bg-blue-500 border border-blue-400/30 shadow-lg shadow-blue-500/20 flex items-center gap-2 text-xs cursor-pointer"
+              className="h-10 px-5 rounded-2xl font-bold text-white bg-orange-600 hover:bg-orange-500 border border-orange-400/30 shadow-lg shadow-orange-500/20 flex items-center gap-2 text-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>مقال جديد</span>
@@ -263,7 +263,7 @@ export function BlogTab() {
         </div>
         <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5">
           <p className="text-[11px] text-zinc-400 font-medium">أغلفة شفقية مولدة</p>
-          <p className="text-2xl font-extrabold text-blue-400 mt-1">
+          <p className="text-2xl font-extrabold text-orange-400 mt-1">
             {posts.filter((p) => Boolean(p.image)).length}
           </p>
         </div>
@@ -284,7 +284,7 @@ export function BlogTab() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ابحث في المقالات بالعنوان، المحتوى، أو الكاتب..."
-            className="w-full pr-10 pl-4 py-2.5 rounded-2xl bg-white/[0.03] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-blue-400 transition-all"
+            className="w-full pr-10 pl-4 py-2.5 rounded-2xl bg-white/[0.03] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-orange-400 transition-all"
           />
         </div>
       </div>
@@ -292,7 +292,7 @@ export function BlogTab() {
       {/* Posts List */}
       {loading ? (
         <div className="p-16 text-center space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-400 mx-auto" />
+          <Loader2 className="w-8 h-8 animate-spin text-orange-400 mx-auto" />
           <p className="text-xs text-zinc-400">جاري تحميل مقالات المدونة من قاعدة البيانات...</p>
         </div>
       ) : filteredPosts.length === 0 ? (
@@ -306,7 +306,7 @@ export function BlogTab() {
           {filteredPosts.map((post) => (
             <div
               key={post.id}
-              className="p-5 rounded-3xl bg-white/[0.02] border border-white/[0.08] hover:border-blue-500/30 transition-all flex flex-col justify-between space-y-4 group"
+              className="p-5 rounded-3xl bg-white/[0.02] border border-white/[0.08] hover:border-orange-500/30 transition-all flex flex-col justify-between space-y-4 group"
             >
               {/* Cover Preview */}
               <div className="aspect-[21/9] w-full rounded-2xl overflow-hidden border border-white/10 bg-zinc-950 relative shadow-inner">
@@ -411,7 +411,7 @@ export function BlogTab() {
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-white/[0.02]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center text-blue-400">
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center text-orange-400">
                   <PenTool className="w-4 h-4" />
                 </div>
                 <div>
@@ -455,7 +455,7 @@ export function BlogTab() {
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
                     placeholder="مثال: هندسة التذاكر الذكية في ديسكورد..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-blue-400"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-orange-400"
                   />
                 </div>
 
@@ -466,7 +466,7 @@ export function BlogTab() {
                     value={formSlug}
                     onChange={(e) => setFormSlug(e.target.value)}
                     placeholder="smart-tickets-guide"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-blue-400 font-mono text-left"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-orange-400 font-mono text-left"
                     dir="ltr"
                   />
                 </div>
@@ -481,7 +481,7 @@ export function BlogTab() {
                     value={formAuthor}
                     onChange={(e) => setFormAuthor(e.target.value)}
                     placeholder="فريق دروكس"
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white outline-none focus:border-blue-400"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white outline-none focus:border-orange-400"
                   />
                 </div>
 
@@ -492,7 +492,7 @@ export function BlogTab() {
                     value={formDate}
                     onChange={(e) => setFormDate(e.target.value)}
                     placeholder="١٢ شوال ٢٠٢٦"
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white outline-none focus:border-blue-400"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white outline-none focus:border-orange-400"
                   />
                 </div>
 
@@ -503,7 +503,7 @@ export function BlogTab() {
                     value={formRead}
                     onChange={(e) => setFormRead(e.target.value)}
                     placeholder="٥ دقائق"
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white outline-none focus:border-blue-400"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white outline-none focus:border-orange-400"
                   />
                 </div>
 
@@ -513,7 +513,7 @@ export function BlogTab() {
                       type="checkbox"
                       checked={formFeatured}
                       onChange={(e) => setFormFeatured(e.target.checked)}
-                      className="rounded accent-blue-500"
+                      className="rounded accent-orange-500"
                     />
                     <span>مقال رئيسي مميز</span>
                   </label>
@@ -524,14 +524,14 @@ export function BlogTab() {
               <div className="space-y-1.5 p-4 rounded-2xl bg-white/[0.02] border border-white/10">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
+                    <ImageIcon className="w-3.5 h-3.5 text-orange-400" />
                     <span>صورة غلاف المقال (Cover Image)</span>
                   </label>
 
                   <Button
                     type="button"
                     onClick={openStudioForCover}
-                    className="h-8 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shadow-md shadow-blue-500/20"
+                    className="h-8 px-3 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shadow-md shadow-orange-500/20"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>توليد بالأستوديو الشفقي (Shader Studio)</span>
@@ -544,7 +544,7 @@ export function BlogTab() {
                     value={formImage}
                     onChange={(e) => setFormImage(e.target.value)}
                     placeholder="رابط صورة الغلاف أو اضغط على توليد بالأستوديو أعلاه..."
-                    className="flex-1 px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-blue-400"
+                    className="flex-1 px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-orange-400"
                     dir="ltr"
                   />
                   {formImage && (
@@ -598,7 +598,7 @@ export function BlogTab() {
                   value={formExcerpt}
                   onChange={(e) => setFormExcerpt(e.target.value)}
                   placeholder="مقتطف موجز يظهر في بطاقة المقال في قائمة المدونة..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-blue-400 leading-relaxed"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-orange-400 leading-relaxed"
                 />
               </div>
 
@@ -612,7 +612,7 @@ export function BlogTab() {
                   value={formContent}
                   onChange={(e) => setFormContent(e.target.value)}
                   placeholder="اكتب المقال الكامل هنا بصيغة ماركداون (عناوين # و ##، نقاط -، صور ![وصف](رابط))..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-blue-400 font-mono leading-relaxed"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-orange-400 font-mono leading-relaxed"
                 />
               </div>
             </div>
@@ -630,7 +630,7 @@ export function BlogTab() {
               <Button
                 type="submit"
                 disabled={saving}
-                className="h-10 px-6 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-500/20 cursor-pointer disabled:opacity-50"
+                className="h-10 px-6 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-lg shadow-orange-500/20 cursor-pointer disabled:opacity-50"
               >
                 {saving ? (
                   <>

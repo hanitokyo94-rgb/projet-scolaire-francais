@@ -674,7 +674,7 @@ export default function AdkarPage() {
                         : "10 authentic invocations for evening protection and peace"}
                     </span>
                   </div>
-                  <span className="text-sm font-black px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                  <span className="text-sm font-black px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-400 border border-orange-500/30">
                     10
                   </span>
                 </div>
@@ -690,7 +690,7 @@ export default function AdkarPage() {
                     {testingType === "evening" ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <Send className="w-3.5 h-3.5 text-indigo-400" />
+                      <Send className="w-3.5 h-3.5 text-orange-400" />
                     )}
                     <span>{isAr ? "إرسال أذكار المساء تجريبياً الآن" : "Send Test Evening Post"}</span>
                   </Button>
@@ -805,7 +805,7 @@ export default function AdkarPage() {
 
                     {d.virtue && (
                       <div className="mt-3 pt-2 border-t border-border/30 text-[11px] text-muted-foreground text-right" dir="rtl">
-                        <span className="font-semibold text-indigo-400">الفضل: </span>
+                        <span className="font-semibold text-orange-400">الفضل: </span>
                         {d.virtue}
                       </div>
                     )}

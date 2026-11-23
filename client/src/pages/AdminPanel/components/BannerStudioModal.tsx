@@ -370,7 +370,7 @@ function drawProceduralMesh(
           ? "'Playfair Display', Georgia, 'Times New Roman', serif"
           : fontStyle === "mono"
           ? "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-          : "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Cairo', sans-serif";
+          : "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Rubik', sans-serif";
 
       ctx.font = `${fontStyle === "serif" ? "700" : "800"} ${fontSize}px ${fontFamily}`;
       ctx.fillStyle = "#ffffff";

@@ -40,12 +40,12 @@ export function renderInlineMarkdown(
   const emCls = tone === "dark" ? "text-zinc-200" : "text-zinc-600";
   const codeCls =
     tone === "dark"
-      ? "bg-white/10 text-blue-300 border border-white/10"
-      : "bg-zinc-900/[0.055] text-blue-700 border border-zinc-900/[0.08]";
+      ? "bg-white/10 text-orange-300 border border-white/10"
+      : "bg-zinc-900/[0.055] text-orange-700 border border-zinc-900/[0.08]";
   const linkCls =
     tone === "dark"
-      ? "text-blue-400 hover:text-blue-300"
-      : "text-blue-600 hover:text-blue-700";
+      ? "text-orange-400 hover:text-orange-300"
+      : "text-orange-600 hover:text-orange-700";
 
   return parts.map((part, index) => {
     if (!part) return null;
@@ -126,8 +126,8 @@ export function NewsMarkdown({
   const headingCls = tone === "dark" ? "text-white" : "text-zinc-900";
   const numChipCls =
     tone === "dark"
-      ? "bg-blue-500/20 border border-blue-400/30 text-blue-300"
-      : "bg-blue-500/10 border border-blue-500/25 text-blue-700";
+      ? "bg-orange-500/20 border border-orange-400/30 text-orange-300"
+      : "bg-orange-500/10 border border-orange-500/25 text-orange-700";
 
   // Split content into paragraph/block chunks by double newlines
   const blocks = content.split(/\n{2,}/);
@@ -148,7 +148,7 @@ export function NewsMarkdown({
                 const textWithoutBullet = line.replace(/^[-*•]\s+/, "");
                 return (
                   <div key={lineIdx} className="flex items-start gap-3">
-                    <span className="w-2 h-2 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-400 mt-2 shrink-0 shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
+                    <span className="w-2 h-2 rounded-full bg-gradient-to-tr from-orange-500 to-orange-400 mt-2 shrink-0 shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
                     <div className={`text-sm ${bodyCls} leading-relaxed flex-1`}>
                       {renderInlineMarkdown(textWithoutBullet, tone)}
                     </div>
@@ -215,7 +215,7 @@ export function NewsMarkdown({
               if (/^[-*•]\s+/.test(line)) {
                 return (
                   <div key={lineIdx} className="flex items-start gap-2.5 ps-1 my-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 shrink-0 shadow-[0_0_6px_rgba(96,165,250,0.6)]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-orange-400 mt-2 shrink-0 shadow-[0_0_6px_rgba(96,165,250,0.6)]" />
                     <div className={`text-sm ${bodySoftCls} leading-relaxed flex-1`}>
                       {renderInlineMarkdown(line.replace(/^[-*•]\s+/, ""), tone)}
                     </div>

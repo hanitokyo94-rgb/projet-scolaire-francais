@@ -156,7 +156,7 @@ function AgentStepsBlock({ steps }: { steps: string[] }) {
       {steps.map((st, i) => (
         <div key={i} className="relative flex gap-3 pb-4 last:pb-0">
           {i < steps.length - 1 && <span className="absolute start-[11px] top-6 h-[calc(100%-16px)] w-px" style={{ background: BORDER }} />}
-          <span className="z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-[11px] font-bold text-sky-500">
+          <span className="z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-500/15 text-[11px] font-bold text-orange-500">
             {i + 1}
           </span>
           <span className="pt-0.5 text-[13.5px] leading-relaxed" style={{ color: TEXT }} dir="auto">
@@ -214,7 +214,7 @@ function ChartFrame({ type, title, children }: { type: ChartType; title?: string
         <div className="text-[13.5px] font-bold" style={{ color: TEXT }} dir="auto">
           {title || `رسم ${CHART_TYPE_LABEL[type]}`}
         </div>
-        <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-medium text-sky-600 dark:text-sky-400">
+        <span className="rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-medium text-orange-600 dark:text-orange-400">
           {CHART_TYPE_LABEL[type]}
         </span>
       </div>

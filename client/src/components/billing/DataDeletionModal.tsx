@@ -130,7 +130,7 @@ export function DataDeletionModal({
                 <span>{isAr ? "الاشتراكات وإعدادات البوت والـ Model Tier" : "Subscriptions & server configuration"}</span>
               </li>
               <li className="flex items-center gap-2">
-                <MessageSquare className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <MessageSquare className="w-3.5 h-3.5 text-orange-400 shrink-0" />
                 <span>{isAr ? "ذاكرة ومحادثات الذكاء الاصطناعي في MongoDB" : "AI conversations & server memory in MongoDB"}</span>
               </li>
               <li className="flex items-center gap-2">

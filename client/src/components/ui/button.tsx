@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 /**
  * iOS Button System v2 — Apple HIG · Dark Mode · Medium
  * - height 40px · radius 12px · font 600/14px
- * - Solid: blue #0A84FF · Tinted fills 16% with iOS label colors
+ * - Solid: blue #F97316 · Tinted fills 16% with iOS label colors
  * - pressed: scale(0.96) + opacity .75 · spring cubic-bezier(0.32,0.72,0,1)
  */
 const buttonVariants = cva(
@@ -17,7 +17,7 @@ const buttonVariants = cva(
       variant: {
         /* Primary — iOS blue solid, white label */
         default:
-          "bg-[#0A84FF] text-white shadow-[0_1px_2px_rgba(0,0,0,0.2)] hover:bg-[#2E94FF] focus-visible:ring-4 focus-visible:ring-[#0A84FF]/40",
+          "bg-[#F97316] text-white shadow-[0_1px_2px_rgba(0,0,0,0.2)] hover:bg-[#FB8B3C] focus-visible:ring-4 focus-visible:ring-[#F97316]/40",
         /* Danger — tinted red fill, iOS red label */
         destructive:
           "bg-[rgba(255,69,58,0.16)] text-[#FF453A] hover:bg-[rgba(255,69,58,0.26)] focus-visible:ring-4 focus-visible:ring-[#FF453A]/35",
@@ -32,13 +32,13 @@ const buttonVariants = cva(
           "bg-[rgba(120,120,128,0.24)] text-white hover:bg-[rgba(120,120,128,0.34)] focus-visible:ring-4 focus-visible:ring-[rgba(120,120,128,0.4)]",
         /* Outline — hairline + subtle fill */
         outline:
-          "border border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.09] focus-visible:ring-4 focus-visible:ring-[#0A84FF]/35",
+          "border border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.09] focus-visible:ring-4 focus-visible:ring-[#F97316]/35",
         /* Ghost — iOS "plain" button: blue label, fills on hover */
         ghost:
-          "bg-transparent text-[#0A84FF] hover:bg-[rgba(120,120,128,0.22)] focus-visible:ring-4 focus-visible:ring-[#0A84FF]/35",
+          "bg-transparent text-[#FB923C] hover:bg-[rgba(120,120,128,0.22)] focus-visible:ring-4 focus-visible:ring-[#F97316]/35",
         /* Link */
         link:
-          "text-[#0A84FF] underline-offset-4 hover:underline focus-visible:ring-4 focus-visible:ring-[#0A84FF]/35",
+          "text-[#FB923C] underline-offset-4 hover:underline focus-visible:ring-4 focus-visible:ring-[#F97316]/35",
       },
       size: {
         default: "h-10 px-4",

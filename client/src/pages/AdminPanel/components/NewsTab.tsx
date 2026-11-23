@@ -411,7 +411,7 @@ function NewsSection() {
                 <button
                   type="button"
                   onClick={() => setPreviewItem(draft)}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/30 flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-500/10 text-orange-400 hover:bg-orange-500/20 border border-orange-500/30 flex items-center gap-1.5 transition-colors"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   <span>معاينة حية (Live Preview)</span>
@@ -444,7 +444,7 @@ function NewsSection() {
                   onClick={() => setDraft((d) => ({ ...d, deliveryMode: "popup_modal" }))}
                   className={`p-4 rounded-2xl border text-right transition-all flex items-start gap-3 ${
                     draft.deliveryMode === "popup_modal"
-                      ? "bg-blue-500/10 border-blue-500/40 shadow-sm"
+                      ? "bg-orange-500/10 border-orange-500/40 shadow-sm"
                       : "bg-[var(--ap-active-bg)] border-[var(--ap-border)] hover:border-white/20"
                   }`}
                 >
@@ -466,7 +466,7 @@ function NewsSection() {
                   onClick={() => setDraft((d) => ({ ...d, deliveryMode: "notification_only" }))}
                   className={`p-4 rounded-2xl border text-right transition-all flex items-start gap-3 ${
                     draft.deliveryMode === "notification_only"
-                      ? "bg-blue-500/10 border-blue-500/40 shadow-sm"
+                      ? "bg-orange-500/10 border-orange-500/40 shadow-sm"
                       : "bg-[var(--ap-active-bg)] border-[var(--ap-border)] hover:border-white/20"
                   }`}
                 >
@@ -525,7 +525,7 @@ function NewsSection() {
                         title={p.hintAr}
                         className={`group flex items-center gap-2 rounded-full ps-1.5 pe-3 py-1.5 border text-xs font-bold transition-all cursor-pointer ${
                           selected
-                            ? "border-blue-500/60 bg-blue-500/10 text-blue-300 shadow-sm"
+                            ? "border-orange-500/60 bg-orange-500/10 text-orange-300 shadow-sm"
                             : "border-[var(--ap-border)] bg-[var(--ap-active-bg)] text-[var(--ap-text)] hover:border-[var(--ap-active-border)]"
                         }`}
                       >
@@ -564,9 +564,9 @@ function NewsSection() {
                   <button
                     type="button"
                     onClick={() => setBannerStudioOpen(true)}
-                    className="text-xs font-bold text-blue-400 hover:text-blue-300 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 transition-all cursor-pointer shadow-sm active:scale-95"
+                    className="text-xs font-bold text-orange-400 hover:text-orange-300 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 transition-all cursor-pointer shadow-sm active:scale-95"
                   >
-                    <Wand2 className="w-3.5 h-3.5 text-blue-400" />
+                    <Wand2 className="w-3.5 h-3.5 text-orange-400" />
                     <span>أستوديو توليد البانرات الاحترافي (ElevenLabs Studio)</span>
                   </button>
                 </div>
@@ -597,7 +597,7 @@ function NewsSection() {
                       <button
                         type="button"
                         onClick={() => setBannerStudioOpen(true)}
-                        className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 cursor-pointer"
                       >
                         <Wand2 className="w-3.5 h-3.5" />
                         <span>تعديل في الأستوديو</span>
@@ -614,7 +614,7 @@ function NewsSection() {
                   <button
                     type="button"
                     onClick={handleAddFeature}
-                    className="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1"
+                    className="text-xs text-orange-400 hover:text-orange-300 font-semibold flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>إضافة نقطة</span>
@@ -721,7 +721,7 @@ function NewsSection() {
               <button
                 type="button"
                 onClick={() => setPreviewItem(draft)}
-                className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/30 transition-colors"
+                className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold bg-orange-500/10 text-orange-400 hover:bg-orange-500/20 border border-orange-500/30 transition-colors"
               >
                 معاينة مباشرة
               </button>
@@ -768,7 +768,7 @@ function NewsSection() {
                         {item.title}
                       </span>
                       {item.badge && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-500/20 text-orange-400 border border-orange-500/30">
                           {item.badge}
                         </span>
                       )}

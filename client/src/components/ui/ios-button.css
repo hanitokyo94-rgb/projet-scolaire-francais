@@ -42,7 +42,7 @@
 /* تمرير بالماوس (سطح المكتب) */
 .ios-btn--secondary:hover { background: rgba(120, 120, 128, 0.32); }
 .ios-btn--danger:hover { background: rgba(255, 69, 58, 0.22); }
-.ios-btn--primary:hover { background: #2492ff; }
+.ios-btn--primary:hover { background: #FB8B3C; }
 
 /* معطّل */
 .ios-btn:disabled {
@@ -67,7 +67,7 @@
 
 /* زر رئيسي */
 .ios-btn--primary {
-  background: #0a84ff;
+  background: #F97316;
   color: #ffffff;
 }
 

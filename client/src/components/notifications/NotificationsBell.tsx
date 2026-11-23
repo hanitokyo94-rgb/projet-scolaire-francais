@@ -172,7 +172,7 @@ export function NotificationsBell() {
         <PopoverTrigger asChild>
           <button
             type="button"
-            className={`relative p-2 rounded-xl border border-transparent transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer ${triggerCls}`}
+            className={`relative p-2 rounded-xl border border-transparent transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer ${triggerCls}`}
             aria-label="الإشعارات والتحديثات"
           >
             <Bell size={20} />
@@ -255,7 +255,7 @@ export function NotificationsBell() {
                         key={id}
                         type="button"
                         onClick={() => handleItemClick(item)}
-                        className={`group w-full text-right p-5 sm:p-6 pb-5 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500 focus:outline-none ${
+                        className={`group w-full text-right p-5 sm:p-6 pb-5 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-orange-500 focus:outline-none ${
                           isDark ? "hover:bg-white/[0.02]" : "hover:bg-black/[0.015]"
                         }`}
                       >
@@ -335,7 +335,7 @@ export function NotificationsBell() {
                       key={id}
                       type="button"
                       onClick={() => handleItemClick(item)}
-                      className={`group w-full text-right p-4 sm:p-5 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500 focus:outline-none ${
+                      className={`group w-full text-right p-4 sm:p-5 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-orange-500 focus:outline-none ${
                         isDark ? "hover:bg-white/[0.02]" : "hover:bg-black/[0.015]"
                       }`}
                     >

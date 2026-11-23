@@ -157,7 +157,7 @@ export function CodeBlock({
 type CalloutType = "info" | "note" | "tip" | "warning" | "danger" | "important";
 
 const CALLOUT_TONES: Record<CalloutType, { c: string }> = {
-  info: { c: "#3B82F6" },      // blue  — معلومة
+  info: { c: "#F97316" },      // blue  — معلومة
   note: { c: "#94A3B8" },      // slate — ملاحظة
   tip: { c: "#22C55E" },       // green — نصيحة
   warning: { c: "#F59E0B" },   // amber — تحذير

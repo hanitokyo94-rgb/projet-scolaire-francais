@@ -129,7 +129,7 @@ const DropdownMenuRadioItem = React.forwardRef<
   >
     <span className="absolute left-3 flex h-4 w-4 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
-        <Circle className="h-2.5 w-2.5 fill-[#0A84FF] text-[#0A84FF]" />
+        <Circle className="h-2.5 w-2.5 fill-[#F97316] text-[#F97316]" />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
     {children}

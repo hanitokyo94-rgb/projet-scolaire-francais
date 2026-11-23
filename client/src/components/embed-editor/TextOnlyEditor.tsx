@@ -73,7 +73,7 @@ export function TextOnlyEditor({
               border: `1px solid ${colors.border}`,
             }}
           >
-            <MessageSquare className="w-3 h-3 text-sky-500" />
+            <MessageSquare className="w-3 h-3 text-orange-500" />
             {isAr ? "رسالة عادية" : "Plain Message"}
           </span>
         </div>

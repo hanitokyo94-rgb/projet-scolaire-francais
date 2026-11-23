@@ -5,7 +5,7 @@ import "./ios-button.css";
 export type IOSButtonVariant = "primary" | "secondary" | "danger";
 
 export interface IOSButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** primary = أزرق #0A84FF · secondary = رمادي شفاف · danger = أحمر #FF453A */
+  /** primary = برتقالي #F97316 · secondary = رمادي شفاف · danger = أحمر #FF453A */
   variant?: IOSButtonVariant;
   /** عرض كامل */
   block?: boolean;
