@@ -135,7 +135,7 @@ export function ServerSelectView({
         <button
           onClick={handleCheckServer}
           disabled={!selectedGuildId || checking}
-          className="w-full mt-4 h-11 rounded-xl text-sm font-medium transition-all disabled:opacity-40"
+          className="w-full mt-4 h-11 rounded-[10px] text-sm font-medium transition-all disabled:opacity-40"
           style={{
             background: "var(--primary)",
             color: "var(--primary-foreground)",
@@ -156,7 +156,7 @@ export function ServerSelectView({
             <button
               onClick={handleActivateTrial}
               disabled={trialLoading}
-              className="w-full h-11 rounded-xl text-sm font-medium transition-all disabled:opacity-40"
+              className="w-full h-11 rounded-[10px] text-sm font-medium transition-all disabled:opacity-40"
               style={{
                 background: "transparent",
                 color: "var(--primary)",

@@ -87,7 +87,7 @@ export function GuildSwitcher() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className={`flex items-center gap-2 px-2 h-9 transition-all duration-500 rounded-xl ${session.selectedGuildId ? "bg-orange-500/10 text-orange-400 border border-orange-500/20" : "hover:bg-accent"}`}
+          className={`flex items-center gap-2 px-2 h-9 transition-all duration-500 rounded-[10px] ${session.selectedGuildId ? "bg-orange-500/10 text-orange-400 border border-orange-500/20" : "hover:bg-accent"}`}
           data-testid="button-guild-switcher"
         >
           {session.selectedGuildId && selectedGuild ? (

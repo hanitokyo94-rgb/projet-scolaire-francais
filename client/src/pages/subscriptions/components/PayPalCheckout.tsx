@@ -196,7 +196,7 @@ export function PayPalCheckout({
               type="button"
               onClick={handleApplyDiscount}
               disabled={validatingDiscount || !discountInput.trim()}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-amber-600 hover:bg-amber-500 disabled:opacity-50 transition-all flex items-center gap-1 shrink-0"
+              className="px-3 py-1.5 rounded-[10px] text-xs font-semibold text-white bg-amber-600 hover:bg-amber-500 disabled:opacity-50 transition-all flex items-center gap-1 shrink-0"
             >
               {validatingDiscount ? (
                 <Loader2 className="w-3 h-3 animate-spin" />

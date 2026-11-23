@@ -181,7 +181,7 @@ export function PanelControlsEditor({
                     disabled={readOnly}
                     onClick={() => patchMeta(k, { style: s })}
                     title={s}
-                    className="w-6 h-6 rounded-md transition-all active:scale-90"
+                    className="w-6 h-6 rounded-[10px] transition-all active:scale-90"
                     style={{
                       background: c.background,
                       outline: active ? `2px solid ${colors.text}` : "none",
@@ -216,7 +216,7 @@ export function PanelControlsEditor({
             type="button"
             disabled={readOnly}
             onClick={() => resetMeta(k)}
-            className="h-7 px-2.5 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 transition-all active:scale-95"
+            className="h-7 px-2.5 rounded-[10px] text-[10px] font-bold inline-flex items-center gap-1 transition-all active:scale-95"
             style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", color: subText }}
           >
             <RotateCcw className="w-3 h-3" />
@@ -328,7 +328,7 @@ export function PanelControlsEditor({
                 type="button"
                 disabled={readOnly}
                 onClick={() => setSelected(active ? null : bk)}
-                className="h-8 px-3.5 max-w-full rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
+                className="h-8 px-3.5 max-w-full rounded-[10px] text-[13px] font-medium inline-flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
                 style={{
                   background: c.background,
                   color: c.color,
@@ -352,7 +352,7 @@ export function PanelControlsEditor({
             type="button"
             disabled={readOnly}
             onClick={() => setSelected(selected === SELECT_ID ? null : SELECT_ID)}
-            className="w-full h-10 px-3 rounded-lg flex items-center justify-between transition-all hover:brightness-110"
+            className="w-full h-10 px-3 rounded-[10px] flex items-center justify-between transition-all hover:brightness-110"
             style={{
               background: isDark ? "rgba(0,0,0,0.2)" : "#f2f3f5",
               border: `1px solid ${isDark ? "rgba(255,255,255,0.14)" : "#b8bcc4"}`,
@@ -413,7 +413,7 @@ export function PanelControlsEditor({
               type="button"
               disabled={readOnly}
               onClick={() => setSelected(selected === k ? null : k)}
-              className="h-6 px-2 rounded-md text-[10px] font-semibold inline-flex items-center gap-1 transition-all active:scale-95"
+              className="h-6 px-2 rounded-[10px] text-[10px] font-semibold inline-flex items-center gap-1 transition-all active:scale-95"
               style={{
                 background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
                 color: "#949AA4",

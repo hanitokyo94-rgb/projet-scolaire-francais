@@ -446,7 +446,7 @@ export function GradientShowcase({
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
-            className="h-8 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5"
+            className="h-8 px-3 rounded-[10px] text-xs font-bold flex items-center gap-1.5"
             style={btnStyle}
           >
             {playing ? <Pause size={13} /> : <Play size={13} />}
@@ -466,19 +466,19 @@ export function GradientShowcase({
           <span className="text-xs font-bold" style={{ color: colors.text }}>{t.background}</span>
           {/* quick light/dark preview */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onClick={() => { setBgType("white"); setOverlay(0); }} className="h-8 px-3 rounded-lg text-[11px] font-bold" style={chipStyle(bgType === "white")}>☀️ {t.light}</button>
-            <button type="button" onClick={() => { setBgType("dark"); setOverlay(0); }} className="h-8 px-3 rounded-lg text-[11px] font-bold" style={chipStyle(bgType === "dark")}>🌙 {t.dark}</button>
+            <button type="button" onClick={() => { setBgType("white"); setOverlay(0); }} className="h-8 px-3 rounded-[10px] text-[11px] font-bold" style={chipStyle(bgType === "white")}>☀️ {t.light}</button>
+            <button type="button" onClick={() => { setBgType("dark"); setOverlay(0); }} className="h-8 px-3 rounded-[10px] text-[11px] font-bold" style={chipStyle(bgType === "dark")}>🌙 {t.dark}</button>
             {(bgType !== "white" && bgType !== "dark") && (
-              <button type="button" onClick={() => { setBgType("white"); setBgImageUrl(""); setOverlay(0); setBlur(0); }} className="h-8 px-3 rounded-lg text-[11px] font-bold text-red-400 flex items-center gap-1" style={btnStyle}>
+              <button type="button" onClick={() => { setBgType("white"); setBgImageUrl(""); setOverlay(0); setBlur(0); }} className="h-8 px-3 rounded-[10px] text-[11px] font-bold text-red-400 flex items-center gap-1" style={btnStyle}>
                 <Trash2 size={12} /> {t.removeBg}
               </button>
             )}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" disabled={readOnly} onClick={() => setBgType("color")} className="h-8 px-3 rounded-lg text-[11px] font-bold" style={chipStyle(bgType === "color")}>{t.solid}</button>
-          <button type="button" disabled={readOnly} onClick={() => setBgType("gradient")} className="h-8 px-3 rounded-lg text-[11px] font-bold" style={chipStyle(bgType === "gradient")}>{t.gradientBg}</button>
-          <button type="button" disabled={readOnly} onClick={() => { if (bgType !== "image") setBgType("image"); }} className="h-8 px-3 rounded-lg text-[11px] font-bold" style={chipStyle(bgType === "image")}>{t.imageBg}</button>
+          <button type="button" disabled={readOnly} onClick={() => setBgType("color")} className="h-8 px-3 rounded-[10px] text-[11px] font-bold" style={chipStyle(bgType === "color")}>{t.solid}</button>
+          <button type="button" disabled={readOnly} onClick={() => setBgType("gradient")} className="h-8 px-3 rounded-[10px] text-[11px] font-bold" style={chipStyle(bgType === "gradient")}>{t.gradientBg}</button>
+          <button type="button" disabled={readOnly} onClick={() => { if (bgType !== "image") setBgType("image"); }} className="h-8 px-3 rounded-[10px] text-[11px] font-bold" style={chipStyle(bgType === "image")}>{t.imageBg}</button>
           {bgType === "color" && (
             <label className="h-8 px-2 rounded-lg flex items-center gap-2 text-[11px] font-bold cursor-pointer" style={btnStyle}>
               <input type="color" value={bgColor} disabled={readOnly} onChange={(e) => setBgColor(e.target.value)} className="w-6 h-6 rounded cursor-pointer bg-transparent" />
@@ -498,7 +498,7 @@ export function GradientShowcase({
           )}
           {bgType === "image" && (
             <>
-              <button type="button" disabled={readOnly || uploadingBg} onClick={() => fileRef.current?.click()} className="h-8 px-3 rounded-lg text-[11px] font-bold flex items-center gap-1.5 disabled:opacity-50" style={btnStyle}>
+              <button type="button" disabled={readOnly || uploadingBg} onClick={() => fileRef.current?.click()} className="h-8 px-3 rounded-[10px] text-[11px] font-bold flex items-center gap-1.5 disabled:opacity-50" style={btnStyle}>
                 {uploadingBg ? <Loader2 size={13} className="animate-spin" /> : <ImagePlus size={13} />} {t.upload}
               </button>
               <div className="flex items-center gap-1.5 h-8 px-2 rounded-lg min-w-0 flex-1 sm:flex-none" style={btnStyle}>
@@ -513,7 +513,7 @@ export function GradientShowcase({
                   style={{ color: colors.text }}
                 />
                 {bgImageUrl && (
-                  <button type="button" aria-label="clear" onClick={() => setBgImageUrl("")} className="w-5 h-5 rounded flex items-center justify-center hover:bg-red-500/15 shrink-0">
+                  <button type="button" aria-label="clear" onClick={() => setBgImageUrl("")} className="w-5 h-5 rounded-[10px] flex items-center justify-center hover:bg-red-500/15 shrink-0">
                     <X size={11} className="text-red-400" />
                   </button>
                 )}
@@ -568,8 +568,8 @@ export function GradientShowcase({
               {slider(blur, 0, 24, setBlur)}
             </div>
             <div className="flex items-center gap-1.5 sm:col-span-2">
-              <button type="button" onClick={() => setTone("dark")} className="h-8 px-3 rounded-lg text-[11px] font-bold" style={chipStyle(tone === "dark")}>🖤 {t.darkTone}</button>
-              <button type="button" onClick={() => setTone("light")} className="h-8 px-3 rounded-lg text-[11px] font-bold" style={chipStyle(tone === "light")}>🤍 {t.lightTone}</button>
+              <button type="button" onClick={() => setTone("dark")} className="h-8 px-3 rounded-[10px] text-[11px] font-bold" style={chipStyle(tone === "dark")}>🖤 {t.darkTone}</button>
+              <button type="button" onClick={() => setTone("light")} className="h-8 px-3 rounded-[10px] text-[11px] font-bold" style={chipStyle(tone === "light")}>🤍 {t.lightTone}</button>
             </div>
           </div>
         ) : (
@@ -582,8 +582,8 @@ export function GradientShowcase({
               {slider(overlay, 0, 100, setOverlay)}
             </div>
             <div className="flex items-center gap-1.5">
-              <button type="button" onClick={() => setTone("dark")} className="h-8 px-3 rounded-lg text-[11px] font-bold" style={chipStyle(tone === "dark")}>🖤 {t.darkTone}</button>
-              <button type="button" onClick={() => setTone("light")} className="h-8 px-3 rounded-lg text-[11px] font-bold" style={chipStyle(tone === "light")}>🤍 {t.lightTone}</button>
+              <button type="button" onClick={() => setTone("dark")} className="h-8 px-3 rounded-[10px] text-[11px] font-bold" style={chipStyle(tone === "dark")}>🖤 {t.darkTone}</button>
+              <button type="button" onClick={() => setTone("light")} className="h-8 px-3 rounded-[10px] text-[11px] font-bold" style={chipStyle(tone === "light")}>🤍 {t.lightTone}</button>
             </div>
           </div>
         )}
@@ -599,7 +599,7 @@ export function GradientShowcase({
             <button
               type="button"
               onClick={() => setShowFrames((v) => !v)}
-              className="h-8 px-3 rounded-lg text-[11px] font-bold"
+              className="h-8 px-3 rounded-[10px] text-[11px] font-bold"
               style={chipStyle(showFrames)}
             >
               {t.showFrames}
@@ -607,7 +607,7 @@ export function GradientShowcase({
             <button
               type="button"
               onClick={autoFix}
-              className="h-8 px-3 rounded-lg text-[11px] font-bold flex items-center gap-1.5"
+              className="h-8 px-3 rounded-[10px] text-[11px] font-bold flex items-center gap-1.5"
               style={btnStyle}
               title={t.autoFixHint}
             >

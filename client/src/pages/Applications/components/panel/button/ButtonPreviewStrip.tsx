@@ -117,7 +117,7 @@ function AddTile({ onAdd, label }: { onAdd: () => void; label: string }) {
     <button
       type="button"
       onClick={onAdd}
-      className="inline-flex items-center gap-1.5 h-8 px-4 rounded text-xs font-semibold
+      className="inline-flex items-center gap-1.5 h-8 px-4 rounded-[10px] text-xs font-semibold
         text-zinc-400 border border-dashed border-white/15 bg-white/[0.03] transition-all
         hover:text-white hover:border-white/30 hover:bg-white/[0.07]"
     >

@@ -489,7 +489,7 @@ export default function ColorRolesPage() {
           <button
             type="button"
             onClick={() => reloadGuildData()}
-            className="h-8 px-3 rounded-lg text-[11px] font-bold text-white transition-all hover:brightness-110"
+            className="h-8 px-3 rounded-[10px] text-[11px] font-bold text-white transition-all hover:brightness-110"
             style={{ background: "#5865F2" }}
           >
             {isAr ? "إعادة المحاولة" : "Retry"}
@@ -512,7 +512,7 @@ export default function ColorRolesPage() {
               key={k}
               type="button"
               onClick={() => setTab(k)}
-              className="flex-1 h-9 px-6 rounded-lg text-sm font-bold transition-all"
+              className="flex-1 h-9 px-6 rounded-[10px] text-sm font-bold transition-all"
               style={
                 active
                   ? { background: colors.card, color: colors.text, border: `1px solid ${colors.border}`, boxShadow: "0 1px 5px rgba(0,0,0,0.22)" }
@@ -746,7 +746,7 @@ export default function ColorRolesPage() {
                   type="button"
                   disabled={readOnly || sending}
                   onClick={sendPanel}
-                  className="h-10 w-28 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0 mb-0"
+                  className="h-10 w-28 rounded-[10px] text-sm font-bold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0 mb-0"
                   style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text, alignSelf: "flex-end" }}
                 >
                   <Send size={14} />
@@ -971,7 +971,7 @@ function RoleChips({
                 disabled={disabled}
                 aria-label="remove"
                 onClick={() => onChange(values.filter((x) => x !== id))}
-                className="w-5 h-5 rounded-md flex items-center justify-center transition-colors hover:bg-red-500/15 disabled:opacity-40"
+                className="w-5 h-5 rounded-[10px] flex items-center justify-center transition-colors hover:bg-red-500/15 disabled:opacity-40"
               >
                 <X size={11} className="text-red-400" />
               </button>
@@ -1049,7 +1049,7 @@ function ColorChip({
                 onChange(draft.toLowerCase());
                 setOpen(false);
               }}
-              className="flex-1 h-8 rounded-lg text-xs font-bold"
+              className="flex-1 h-8 rounded-[10px] text-xs font-bold"
               style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
             >
               ✓
@@ -1057,7 +1057,7 @@ function ColorChip({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="w-10 h-8 rounded-lg text-xs font-bold"
+              className="w-10 h-8 rounded-[10px] text-xs font-bold"
               style={{ background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)", color: colors.sub }}
             >
               ✕
@@ -1167,7 +1167,7 @@ function GradientPaletteEditor({
               onChange(GRADIENT_PRESETS.map((g) => ({ name: g.name, colors: [...g.colors] })));
               toast({ title: t.gradients.resetDone });
             }}
-            className="h-9 px-3 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition-all hover:brightness-110"
+            className="h-9 px-3 rounded-[10px] text-[11px] font-bold flex items-center gap-1.5 transition-all hover:brightness-110"
             style={btnStyle}
           >
             <RotateCcw size={12} />
@@ -1213,7 +1213,7 @@ function GradientPaletteEditor({
                       type="button"
                       aria-label="remove gradient"
                       onClick={() => onChange(gradients.filter((_, j) => j !== i))}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-red-500/15 shrink-0"
+                      className="w-7 h-7 rounded-[10px] flex items-center justify-center transition-colors hover:bg-red-500/15 shrink-0"
                     >
                       <Trash2 size={12} className="text-red-400" />
                     </button>
@@ -1280,7 +1280,7 @@ function GradientPaletteEditor({
                 <button
                   type="button"
                   onClick={addGradient}
-                  className="h-9 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110 sm:ms-auto"
+                  className="h-9 px-4 rounded-[10px] text-xs font-bold flex items-center gap-1.5 text-white transition-all hover:brightness-110 sm:ms-auto"
                   style={{ background: "#5865F2" }}
                 >
                   <Plus size={13} />
@@ -1339,7 +1339,7 @@ function ColorAskButton({
             onPick(hex.toLowerCase());
             setOpen(false);
           }}
-          className="w-full h-8 rounded-lg text-xs font-bold"
+          className="w-full h-8 rounded-[10px] text-xs font-bold"
           style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
         >
           +

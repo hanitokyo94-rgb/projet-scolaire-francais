@@ -208,8 +208,7 @@ export default function Protection() {
                   handleSave();
                 }}
                 disabled={readOnly}
-                className="w-full h-14 rounded-full text-lg font-medium transition-all active:scale-[0.98]"
-                style={{ background: BRAND_ORANGE, color: "#fff" }}
+                className="w-full h-14 rounded-full text-lg font-medium transition-all active:scale-[0.98] bg-brand text-brand-foreground"
               >
                 {" "}
                 {t("activate_protection_now")}{" "}

@@ -600,9 +600,9 @@ function drawProceduralMesh(
                 <button
                   type="button"
                   onClick={() => setStudioMode("news")}
-                  className={`py-1.5 px-2 rounded-xl text-[11px] font-bold text-center transition-all cursor-pointer ${
+                  className={`py-1.5 px-2 rounded-[10px] text-[11px] font-bold text-center transition-all cursor-pointer ${
                     studioMode === "news"
-                      ? "bg-purple-600 text-white shadow"
+                      ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground"
                       : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -611,9 +611,9 @@ function drawProceduralMesh(
                 <button
                   type="button"
                   onClick={() => setStudioMode("blog_cover")}
-                  className={`py-1.5 px-2 rounded-xl text-[11px] font-bold text-center transition-all cursor-pointer ${
+                  className={`py-1.5 px-2 rounded-[10px] text-[11px] font-bold text-center transition-all cursor-pointer ${
                     studioMode === "blog_cover"
-                      ? "bg-purple-600 text-white shadow"
+                      ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground"
                       : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -622,9 +622,9 @@ function drawProceduralMesh(
                 <button
                   type="button"
                   onClick={() => setStudioMode("blog_bg")}
-                  className={`py-1.5 px-2 rounded-xl text-[11px] font-bold text-center transition-all cursor-pointer ${
+                  className={`py-1.5 px-2 rounded-[10px] text-[11px] font-bold text-center transition-all cursor-pointer ${
                     studioMode === "blog_bg"
-                      ? "bg-purple-600 text-white shadow"
+                      ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground"
                       : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -647,9 +647,9 @@ function drawProceduralMesh(
                       key={p.id}
                       type="button"
                       onClick={() => selectPreset(p)}
-                      className={`p-1.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1 cursor-pointer ${
+                      className={`p-1.5 rounded-[10px] border text-center transition-all flex flex-col items-center gap-1 cursor-pointer ${
                         isActive
-                          ? "bg-purple-500/20 border-purple-400/60 shadow-sm"
+                          ? "bg-purple-500/20 border-purple-400/60"
                           : "bg-white/[0.02] border-white/[0.06] hover:bg-white/[0.06]"
                       }`}
                     >
@@ -767,9 +767,9 @@ function drawProceduralMesh(
                 <button
                   type="button"
                   onClick={() => setUSpeed(0)}
-                  className={`py-1 rounded-lg border transition-all cursor-pointer ${
+                  className={`py-1 rounded-[10px] border transition-all cursor-pointer ${
                     uSpeed === 0
-                      ? "bg-purple-600 text-white border-purple-500"
+                      ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground border-[hsl(var(--btn-secondary-border))]"
                       : "bg-white/5 text-zinc-400 border-white/10 hover:text-white"
                   }`}
                 >
@@ -778,9 +778,9 @@ function drawProceduralMesh(
                 <button
                   type="button"
                   onClick={() => setUSpeed(0.02)}
-                  className={`py-1 rounded-lg border transition-all cursor-pointer ${
+                  className={`py-1 rounded-[10px] border transition-all cursor-pointer ${
                     uSpeed === 0.02
-                      ? "bg-purple-600 text-white border-purple-500"
+                      ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground border-[hsl(var(--btn-secondary-border))]"
                       : "bg-white/5 text-zinc-400 border-white/10 hover:text-white"
                   }`}
                 >
@@ -789,9 +789,9 @@ function drawProceduralMesh(
                 <button
                   type="button"
                   onClick={() => setUSpeed(0.05)}
-                  className={`py-1 rounded-lg border transition-all cursor-pointer ${
+                  className={`py-1 rounded-[10px] border transition-all cursor-pointer ${
                     uSpeed === 0.05
-                      ? "bg-purple-600 text-white border-purple-500"
+                      ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground border-[hsl(var(--btn-secondary-border))]"
                       : "bg-white/5 text-zinc-400 border-white/10 hover:text-white"
                   }`}
                 >
@@ -800,9 +800,9 @@ function drawProceduralMesh(
                 <button
                   type="button"
                   onClick={() => setUSpeed(0.12)}
-                  className={`py-1 rounded-lg border transition-all cursor-pointer ${
+                  className={`py-1 rounded-[10px] border transition-all cursor-pointer ${
                     uSpeed === 0.12
-                      ? "bg-purple-600 text-white border-purple-500"
+                      ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground border-[hsl(var(--btn-secondary-border))]"
                       : "bg-white/5 text-zinc-400 border-white/10 hover:text-white"
                   }`}
                 >
@@ -832,8 +832,8 @@ function drawProceduralMesh(
                       key={t}
                       type="button"
                       onClick={() => setShaderType(t)}
-                      className={`flex-1 py-1 rounded-lg text-center font-bold text-[9px] transition-all cursor-pointer ${
-                        shaderType === t ? "bg-purple-600 text-white" : "text-zinc-400"
+                      className={`flex-1 py-1 rounded-[10px] text-center font-bold text-[9px] transition-all cursor-pointer ${
+                        shaderType === t ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground" : "text-zinc-400"
                       }`}
                     >
                       {t === "waterPlane" ? "أمواج" : t === "plane" ? "مستوي" : "كروي"}
@@ -847,7 +847,7 @@ function drawProceduralMesh(
                 <button
                   type="button"
                   onClick={() => setGrain(!grain)}
-                  className={`w-full py-1.5 rounded-xl border text-center font-bold text-[10px] transition-all cursor-pointer ${
+                  className={`w-full py-1.5 rounded-[10px] border text-center font-bold text-[10px] transition-all cursor-pointer ${
                     grain
                       ? "bg-purple-500/20 text-purple-300 border-purple-400/40"
                       : "bg-white/[0.04] text-zinc-500 border-white/10"
@@ -880,9 +880,9 @@ function drawProceduralMesh(
                     <button
                       type="button"
                       onClick={() => setFrostedBackdrop(false)}
-                      className={`py-2 px-2.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      className={`py-2 px-2.5 rounded-[10px] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                         !frostedBackdrop
-                          ? "bg-purple-600 text-white shadow-md border border-purple-400/50"
+                          ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground border border-[hsl(var(--btn-secondary-border))]"
                           : "text-zinc-400 hover:text-white border border-transparent"
                       }`}
                     >
@@ -891,9 +891,9 @@ function drawProceduralMesh(
                     <button
                       type="button"
                       onClick={() => setFrostedBackdrop(true)}
-                      className={`py-2 px-2.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      className={`py-2 px-2.5 rounded-[10px] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                         frostedBackdrop
-                          ? "bg-purple-600 text-white shadow-md border border-purple-400/50"
+                          ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground border border-[hsl(var(--btn-secondary-border))]"
                           : "text-zinc-400 hover:text-white border border-transparent"
                       }`}
                     >
@@ -915,8 +915,8 @@ function drawProceduralMesh(
                       <button
                         type="button"
                         onClick={() => setFontStyle("sans")}
-                        className={`py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
-                          fontStyle === "sans" ? "bg-purple-600 text-white" : "text-zinc-400"
+                        className={`py-1 rounded-[10px] text-[10px] font-bold transition-all cursor-pointer ${
+                          fontStyle === "sans" ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground" : "text-zinc-400"
                         }`}
                         title="عصري عريض"
                       >
@@ -925,8 +925,8 @@ function drawProceduralMesh(
                       <button
                         type="button"
                         onClick={() => setFontStyle("serif")}
-                        className={`py-1 rounded-lg text-[10px] font-serif font-bold transition-all cursor-pointer ${
-                          fontStyle === "serif" ? "bg-purple-600 text-white" : "text-zinc-400"
+                        className={`py-1 rounded-[10px] text-[10px] font-serif font-bold transition-all cursor-pointer ${
+                          fontStyle === "serif" ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground" : "text-zinc-400"
                         }`}
                         title="كلاسيكي فاخر (مثل 00 Halo)"
                       >
@@ -935,8 +935,8 @@ function drawProceduralMesh(
                       <button
                         type="button"
                         onClick={() => setFontStyle("mono")}
-                        className={`py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer ${
-                          fontStyle === "mono" ? "bg-purple-600 text-white" : "text-zinc-400"
+                        className={`py-1 rounded-[10px] text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                          fontStyle === "mono" ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground" : "text-zinc-400"
                         }`}
                         title="تقني مونو"
                       >
@@ -950,7 +950,7 @@ function drawProceduralMesh(
                     <button
                       type="button"
                       onClick={() => setShowArrows(!showArrows)}
-                      className={`w-full py-1.5 rounded-xl border text-center font-bold text-[10px] transition-all cursor-pointer ${
+                      className={`w-full py-1.5 rounded-[10px] border text-center font-bold text-[10px] transition-all cursor-pointer ${
                         showArrows
                           ? "bg-purple-500/20 text-purple-300 border-purple-400/40"
                           : "bg-white/[0.04] text-zinc-400 border-white/10 hover:text-white"
@@ -1004,7 +1004,7 @@ function drawProceduralMesh(
                         key={emb.id}
                         type="button"
                         onClick={() => setEmblem(emb.id)}
-                        className={`p-1 rounded-xl border text-center text-sm cursor-pointer ${
+                        className={`p-1 rounded-[10px] border text-center text-sm cursor-pointer ${
                           emblem === emb.id
                             ? "bg-purple-500/20 border-purple-400 text-white"
                             : "bg-white/[0.02] border-white/10 text-zinc-400 hover:text-white"
@@ -1034,9 +1034,9 @@ function drawProceduralMesh(
                     <button
                       type="button"
                       onClick={() => setFrostedBackdrop(false)}
-                      className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                      className={`px-2 py-1 rounded-[10px] text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
                         !frostedBackdrop
-                          ? "bg-purple-600 text-white shadow"
+                          ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground"
                           : "text-zinc-400 hover:text-white"
                       }`}
                       title="عرض النص مباشرة على التدرج بدون خلفية (مثل 00 Halo)"
@@ -1046,9 +1046,9 @@ function drawProceduralMesh(
                     <button
                       type="button"
                       onClick={() => setFrostedBackdrop(true)}
-                      className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                      className={`px-2 py-1 rounded-[10px] text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
                         frostedBackdrop
-                          ? "bg-purple-600 text-white shadow"
+                          ? "bg-[hsl(var(--btn-secondary-bg-hover))] text-foreground"
                           : "text-zinc-400 hover:text-white"
                       }`}
                       title="عرض النص داخل بطاقة زجاجية شفافة"
@@ -1061,7 +1061,7 @@ function drawProceduralMesh(
                   <button
                     type="button"
                     onClick={() => setShowInspectorModal(true)}
-                    className="text-[11px] font-semibold text-purple-300 hover:text-white bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 px-2.5 py-1 rounded-xl transition-all flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-semibold text-purple-300 hover:text-white bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 px-2.5 py-1 rounded-[10px] transition-all flex items-center gap-1 cursor-pointer"
                     title="فتح لوحة المفتش الاحترافية الكاملة (Color/Motion/Shape Inspector)"
                   >
                     <Sliders className="w-3 h-3 text-purple-400" />
@@ -1074,7 +1074,7 @@ function drawProceduralMesh(
                   <button
                     type="button"
                     onClick={handleCopyReactCode}
-                    className="text-[11px] font-semibold text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1 rounded-xl transition-all flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-semibold text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1 rounded-[10px] transition-all flex items-center gap-1 cursor-pointer"
                     title="نسخ كود React"
                   >
                     <Code className="w-3 h-3 text-purple-400" />
@@ -1224,7 +1224,7 @@ function drawProceduralMesh(
                 onClick={handleApply}
                 disabled={isExporting}
                 type="button"
-                className="flex-1 h-11 rounded-2xl font-bold text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 shadow-xl shadow-purple-500/25 border border-purple-400/30 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-50"
+                className="flex-1 h-11 rounded-[10px] font-bold text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 shadow-xl shadow-purple-500/25 border border-purple-400/30 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-50"
               >
                 {isExporting ? (
                   <>
@@ -1249,7 +1249,7 @@ function drawProceduralMesh(
                 type="button"
                 onClick={handleDownload}
                 title="تنزيل كملف صورة PNG عالية الدقة"
-                className="h-11 px-4 rounded-2xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+                className="h-11 px-4 rounded-[10px] bg-white/[0.04] hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span className="hidden sm:inline">تحميل PNG</span>

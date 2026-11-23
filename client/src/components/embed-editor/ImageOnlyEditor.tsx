@@ -127,7 +127,7 @@ export function ImageOnlyEditor({
                   <PopoverTrigger asChild>
                     <button
                       type="button"
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-black/60 backdrop-blur-md hover:bg-black/80 transition-all flex items-center gap-1"
+                      className="px-2.5 py-1 rounded-[10px] text-xs font-bold text-white bg-black/60 backdrop-blur-md hover:bg-black/80 transition-all flex items-center gap-1"
                     >
                       <ImageLucide className="w-3 h-3" />
                       {isAr ? "تغيير" : "Change"}
@@ -146,7 +146,7 @@ export function ImageOnlyEditor({
                 <button
                   type="button"
                   onClick={handleRemoveImage}
-                  className="p-1.5 rounded-lg text-white bg-red-500/80 hover:bg-red-600 backdrop-blur-md transition-all"
+                  className="p-1.5 rounded-[10px] text-white bg-red-500/80 hover:bg-red-600 backdrop-blur-md transition-all"
                   title={isAr ? "حذف الصورة" : "Remove Image"}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -183,7 +183,7 @@ export function ImageOnlyEditor({
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="w-full h-44 rounded-2xl flex flex-col items-center justify-center gap-2.5 border border-dashed transition-all hover:brightness-110 cursor-pointer"
+                  className="w-full h-44 rounded-[10px] flex flex-col items-center justify-center gap-2.5 border border-dashed transition-all hover:brightness-110 cursor-pointer"
                   style={{
                     background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.01)",
                     borderColor: colors.border,

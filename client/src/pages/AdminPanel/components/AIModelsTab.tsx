@@ -85,12 +85,12 @@ export function AIModelsTab() {
               !m.isEnabled ? "opacity-50" : ""
             } ${
               isPrimary
-                ? "border-[#E8380D]/40 bg-[#E8380D]/[0.02] shadow-[0_0_15px_rgba(232,56,13,0.05)]"
+                ? "border-brand/40 bg-brand/[0.02] shadow-[0_0_15px_rgba(232,56,13,0.05)]"
                 : ""
             }`}
           >
             {isPrimary && (
-              <div className="absolute top-0 right-0 left-0 h-[3px] bg-[#E8380D]" />
+              <div className="absolute top-0 right-0 left-0 h-[3px] bg-brand" />
             )}
 
             <div className="flex flex-col md:flex-row justify-between gap-4">
@@ -105,8 +105,8 @@ export function AIModelsTab() {
                     {m.displayName}
 
                     {isPrimary && (
-                      <span className="text-[10px] font-bold bg-[#E8380D]/10 text-[#E8380D] border border-[#E8380D]/20 px-2 py-0.5 rounded-full flex items-center gap-0.5">
-                        <Award size={10} className="fill-[#E8380D]" />
+                      <span className="text-[10px] font-bold bg-brand/10 text-brand border border-brand/20 px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                        <Award size={10} className="fill-brand" />
                         Primary
                       </span>
                     )}
@@ -162,7 +162,7 @@ export function AIModelsTab() {
               <div className="flex items-center gap-2.5 self-end md:self-center">
                 {m.isEnabled && !isPrimary && (
                   <button
-                    className="px-3 py-1.5 text-xs font-bold text-white bg-[#E8380D] hover:bg-[#E8380D]/90 rounded-lg transition cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-bold text-brand-foreground bg-brand hover:bg-brand/90 rounded-[10px] transition cursor-pointer"
                     onClick={() => handleSetPrimary(m.id)}
                     disabled={api.setModelPrimary.isPending}
                   >
@@ -172,7 +172,7 @@ export function AIModelsTab() {
 
                 {m.isEnabled && (
                   <button
-                    className="ap-btn-ghost text-xs hover:border-[#E8380D]/50 hover:text-[#E8380D]"
+                    className="ap-btn-ghost text-xs hover:border-brand/50 hover:text-brand"
                     onClick={() => handleTest(m.id)}
                     disabled={isTesting}
                   >
@@ -185,7 +185,7 @@ export function AIModelsTab() {
                 )}
 
                 <button
-                  className="p-1 hover:bg-white/5 rounded-lg border-0 bg-transparent text-[var(--ap-muted)] hover:text-white transition cursor-pointer"
+                  className="p-1 hover:bg-white/5 rounded-[10px] border-0 bg-transparent text-[var(--ap-muted)] hover:text-white transition cursor-pointer"
                   onClick={() => handleToggle(m.id)}
                   disabled={isPrimary || api.toggleModel.isPending}
                   title={
@@ -193,7 +193,7 @@ export function AIModelsTab() {
                   }
                 >
                   {m.isEnabled ? (
-                    <ToggleRight size={26} className="text-[#E8380D]" />
+                    <ToggleRight size={26} className="text-brand" />
                   ) : (
                     <ToggleLeft size={26} className="text-slate-500" />
                   )}

@@ -142,7 +142,7 @@ function TicketPanelContent({
         <Button
           onClick={handleSave}
           disabled={isSaving}
-          className="rounded-xl h-9 px-5 font-semibold gap-2 shrink-0"
+          className="rounded-[10px] h-9 px-5 font-semibold gap-2 shrink-0"
           style={{ background: colors.text, color: colors.bg }}
         >
           {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}

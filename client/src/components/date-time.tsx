@@ -60,7 +60,7 @@ function StepperNumber({
         type="button"
         aria-label={`+ ${ariaValue}`}
         onClick={() => wrap(value + 1)}
-        className="p-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+        className="p-0.5 rounded-[10px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
       >
         <ChevronUp size={14} />
       </button>
@@ -79,7 +79,7 @@ function StepperNumber({
         type="button"
         aria-label={`- ${ariaValue}`}
         onClick={() => wrap(value - 1)}
-        className="p-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+        className="p-0.5 rounded-[10px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
       >
         <ChevronDown size={14} />
       </button>
@@ -183,7 +183,7 @@ export function TimePicker({
                   apply(sh, sm);
                 }}
                 className={cn(
-                  "h-8 rounded-lg text-xs font-medium transition-colors",
+                  "h-8 rounded-[10px] text-xs font-medium transition-colors",
                   active
                     ? "bg-brand text-brand-foreground"
                     : "text-foreground hover:bg-muted"
@@ -300,7 +300,7 @@ export function DateTimePicker({
             type="button"
             aria-label={_("الشهر السابق", "Previous month", "Mois précédent")}
             onClick={() => setMonth((mm) => new Date(mm.getFullYear(), mm.getMonth() - 1, 1))}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="p-1.5 rounded-[10px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             {isRTL ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
           </button>
@@ -311,7 +311,7 @@ export function DateTimePicker({
             type="button"
             aria-label={_("الشهر التالي", "Next month", "Mois suivant")}
             onClick={() => setMonth((mm) => new Date(mm.getFullYear(), mm.getMonth() + 1, 1))}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="p-1.5 rounded-[10px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             {isRTL ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
           </button>
@@ -348,7 +348,7 @@ export function DateTimePicker({
           <button
             type="button"
             onClick={clear}
-            className="h-9 px-3 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="h-9 px-3 rounded-[10px] text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             {_("مسح", "Clear", "Effacer")}
           </button>
@@ -356,7 +356,7 @@ export function DateTimePicker({
             type="button"
             onClick={confirm}
             aria-label={_("تأكيد", "Confirm", "Confirmer")}
-            className="h-9 flex-1 rounded-xl text-xs font-semibold bg-brand text-brand-foreground hover:bg-brand/90 transition-colors flex items-center justify-center gap-1.5"
+            className="h-9 flex-1 rounded-[10px] text-xs font-semibold bg-brand text-brand-foreground hover:bg-brand/90 transition-colors flex items-center justify-center gap-1.5"
           >
             <Check size={14} />
             {_("تأكيد", "Confirm", "Confirmer")}

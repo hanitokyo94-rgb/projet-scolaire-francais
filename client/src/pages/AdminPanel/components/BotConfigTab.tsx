@@ -68,7 +68,7 @@ export function BotConfigTab() {
         {" "}
         <h3 className="text-sm font-semibold text-[var(--ap-text)] flex items-center gap-2 border-b border-white/5 pb-3">
           {" "}
-          <Settings size={16} className="text-[#E8380D]" /> Global Bot & AI
+          <Settings size={16} className="text-brand" /> Global Bot & AI
           Settings{" "}
         </h3>{" "}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -128,7 +128,7 @@ export function BotConfigTab() {
                 {" "}
                 Creativity (Temperature):{" "}
               </span>{" "}
-              <span className="font-mono text-[#E8380D]">
+              <span className="font-mono text-brand">
                 {temperature}
               </span>{" "}
             </div>{" "}
@@ -137,7 +137,7 @@ export function BotConfigTab() {
               min="0.0"
               max="1.5"
               step="0.1"
-              className="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#E8380D]"
+              className="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#F97316]"
               value={temperature}
               onChange={(e) => setTemperature(Number(e.target.value))}
             />{" "}
@@ -181,7 +181,7 @@ export function BotConfigTab() {
               <input
                 type="checkbox"
                 id="fallback-toggle"
-                className="rounded border-white/10 bg-white/5 text-[#E8380D] focus:ring-[#E8380D] mt-0.5"
+                className="rounded border-white/10 bg-white/5 text-brand focus:ring-brand mt-0.5"
                 checked={fallbackEnabled}
                 onChange={(e) => setFallbackEnabled(e.target.checked)}
               />{" "}
@@ -207,7 +207,7 @@ export function BotConfigTab() {
               <input
                 type="checkbox"
                 id="coderunner-toggle"
-                className="rounded border-white/10 bg-white/5 text-[#E8380D] focus:ring-[#E8380D] mt-0.5"
+                className="rounded border-white/10 bg-white/5 text-brand focus:ring-brand mt-0.5"
                 checked={codeRunnerEnabled}
                 onChange={(e) => setCodeRunnerEnabled(e.target.checked)}
               />{" "}
@@ -233,7 +233,7 @@ export function BotConfigTab() {
               <input
                 type="checkbox"
                 id="logging-toggle"
-                className="rounded border-white/10 bg-white/5 text-[#E8380D] focus:ring-[#E8380D] mt-0.5"
+                className="rounded border-white/10 bg-white/5 text-brand focus:ring-brand mt-0.5"
                 checked={aiLoggingEnabled}
                 onChange={(e) => setAiLoggingEnabled(e.target.checked)}
               />{" "}
@@ -266,7 +266,7 @@ export function BotConfigTab() {
           {" "}
           <button
             type="submit"
-            className="px-5 py-2.5 text-xs font-bold text-white bg-[#E8380D] hover:bg-[#c62f0a] rounded-lg transition flex items-center gap-1.5 cursor-pointer"
+            className="px-5 py-2.5 text-xs font-bold text-brand-foreground bg-brand hover:brightness-110 rounded-[10px] transition flex items-center gap-1.5 cursor-pointer"
             disabled={api.updateBotConfig.isPending}
           >
             {" "}

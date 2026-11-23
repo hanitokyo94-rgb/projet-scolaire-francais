@@ -256,7 +256,7 @@ export default function PricingSectionStacked() {
                     <Users className="h-3.5 w-3.5 opacity-60" />
                   </a>
                   <button
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs text-popover-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-popover-foreground"
+                    className="flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-xs text-popover-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-popover-foreground"
                     onClick={() => {
                       setResourcesDropdownOpen(false);
                       if (isAuthenticated()) {

@@ -7,13 +7,9 @@ export const BRAND = "hsl(var(--brand))";
 /**
  * Hex equivalent of `--brand`. Needed for SVG presentation attributes
  * (recharts `stroke` / `fill` / `stopColor`), where `var()` does not resolve.
- *
- * `--brand` is `0 0% 10%` in light theme (near-black #1a1a1a) and `0 0% 92%` in
- * dark theme (near-white #ebebeb). We default to #1a1a1a (the light-theme value)
- * because chart cards are always white-ish — and recharts `var()` workaround
- * reads the CSS var at render time anyway via the `useAppTheme` hook.
+ * `--brand` is the orange brand token in both themes.
  */
-export const BRAND_HEX = "#1a1a1a";
+export const BRAND_HEX = "#F97316";
 
 /** Brand at partial alpha, e.g. `brandAlpha(0.12)` for a tint background. */
 export const brandAlpha = (a: number) => `hsl(var(--brand) / ${a})`;
@@ -29,19 +25,20 @@ export const fieldLabel =
   "text-[11px] font-medium text-muted-foreground block mb-1.5";
 
 export const textInput =
-  "w-full h-10 rounded-xl px-3.5 text-sm outline-none transition-all " +
+  "w-full h-10 rounded-[10px] px-3.5 text-sm outline-none transition-all " +
   "border border-card-border bg-secondary text-foreground " +
   "focus:ring-2 focus:ring-[hsl(var(--brand)/0.2)] focus:border-[hsl(var(--brand)/0.4)]";
 
 export const primaryButton =
-  "inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold " +
+  "inline-flex items-center gap-2 px-4 h-10 rounded-[10px] text-[13px] font-semibold " +
   "text-brand-foreground transition-all disabled:opacity-50 disabled:cursor-not-allowed " +
-  "bg-brand hover:brightness-110";
+  "bg-brand hover:brightness-110 active:scale-[0.97]";
 
 export const secondaryButton =
-  "inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold " +
-  "border border-card-border bg-secondary text-foreground transition-all " +
-  "hover:border-[hsl(var(--brand)/0.4)] disabled:opacity-50 disabled:cursor-not-allowed";
+  "inline-flex items-center gap-2 px-4 h-10 rounded-[10px] text-[13px] font-semibold " +
+  "border border-border bg-[hsl(var(--btn-secondary-bg))] text-[hsl(var(--btn-secondary-fg))] transition-all " +
+  "hover:bg-[hsl(var(--btn-secondary-bg-hover))] hover:border-[hsl(var(--btn-secondary-border))] " +
+  "active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed";
 
 /**
  * Layout for a settings tab that stacks several `SectionCard`s. The page runs
@@ -58,5 +55,5 @@ export const settingsGrid = "grid gap-4 items-start xl:grid-cols-2";
 export const settingsColumn = "max-w-5xl";
 
 export const ghostIconButton =
-  "p-2 rounded-lg text-muted-foreground transition-all " +
-  "hover:bg-secondary hover:text-foreground disabled:opacity-40";
+  "p-2 rounded-[10px] text-muted-foreground transition-all " +
+  "hover:bg-[hsl(var(--btn-secondary-bg))] hover:text-foreground disabled:opacity-40";

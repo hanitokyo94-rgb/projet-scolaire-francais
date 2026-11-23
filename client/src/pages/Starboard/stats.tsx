@@ -194,7 +194,7 @@ export function StarboardOverview() {
           <button
             onClick={refresh}
             disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all hover:opacity-80 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-[10px] px-4 py-2 text-sm font-semibold transition-all hover:opacity-80 disabled:opacity-50"
             style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)", color: colors.text, border: `1px solid ${colors.border}` }}
           >
             <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} />

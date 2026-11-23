@@ -265,7 +265,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
       <button
         data-testid="button-sidebar-toggle"
         onClick={onToggleSidebar}
-        className="dashboard-header-glass pointer-events-auto w-8 h-8 flex items-center justify-center rounded-lg"
+        className="dashboard-header-glass pointer-events-auto w-8 h-8 flex items-center justify-center rounded-[10px]"
         style={{ color: isDark ? "#8E8E93" : "#8E8E93" }}
       >
         {" "}
@@ -391,7 +391,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
           onClick={() => setConfirmingAgentDelete(true)}
           title={isAr ? "حذف المحادثة" : "Delete chat"}
           aria-label={isAr ? "حذف المحادثة" : "Delete chat"}
-          className="dashboard-header-glass pointer-events-auto flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:text-red-500"
+          className="dashboard-header-glass pointer-events-auto flex h-8 w-8 items-center justify-center rounded-[10px] transition-colors hover:text-red-500"
           style={{ color: "#8E8E93" }}
         >
           <Trash2 className="h-4 w-4" />
@@ -403,7 +403,7 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
           onClick={() => navigate(isUserAgentPage ? "/agent" : "/admin?tab=agent")}
           title={isAr ? "محادثة جديدة" : "New chat"}
           aria-label={isAr ? "محادثة جديدة" : "New chat"}
-          className="dashboard-header-glass pointer-events-auto flex h-8 w-8 items-center justify-center rounded-lg"
+          className="dashboard-header-glass pointer-events-auto flex h-8 w-8 items-center justify-center rounded-[10px]"
           style={{ color: "#8E8E93" }}
         >
           <MessageSquarePlus className="h-4 w-4" />

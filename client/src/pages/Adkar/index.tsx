@@ -544,7 +544,7 @@ export default function AdkarPage() {
                           <button
                             type="button"
                             onClick={() => copyText(d.text)}
-                            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+                            className="p-1 rounded-[10px] text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
                             title={isAr ? "نسخ" : "Copy"}
                           >
                             <Copy className="w-3.5 h-3.5" />
@@ -554,7 +554,7 @@ export default function AdkarPage() {
                           <button
                             type="button"
                             onClick={() => incrementCounter(d.id, d.repeat)}
-                            className={`px-2 py-0.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                            className={`px-2 py-0.5 rounded-[10px] text-xs font-bold transition-all flex items-center gap-1 ${
                               isCompleted
                                 ? "bg-emerald-500 text-white"
                                 : "bg-secondary text-muted-foreground hover:text-foreground"
@@ -766,7 +766,7 @@ export default function AdkarPage() {
                           <button
                             type="button"
                             onClick={() => copyText(d.text)}
-                            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+                            className="p-1 rounded-[10px] text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
                             title={isAr ? "نسخ" : "Copy"}
                           >
                             <Copy className="w-3.5 h-3.5" />
@@ -775,7 +775,7 @@ export default function AdkarPage() {
                           <button
                             type="button"
                             onClick={() => incrementCounter(d.id, d.repeat)}
-                            className={`px-2 py-0.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                            className={`px-2 py-0.5 rounded-[10px] text-xs font-bold transition-all flex items-center gap-1 ${
                               isCompleted
                                 ? "bg-emerald-500 text-white"
                                 : "bg-secondary text-muted-foreground hover:text-foreground"
@@ -844,7 +844,7 @@ export default function AdkarPage() {
                       setSelectedTasbeeh(p);
                       setTasbeehCount(0);
                     }}
-                    className={`px-2.5 py-1 text-xs rounded-xl border transition-all ${
+                    className={`px-2.5 py-1 text-xs rounded-[10px] border transition-all ${
                       selectedTasbeeh.id === p.id
                         ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 font-bold"
                         : "bg-secondary/40 border-border text-muted-foreground hover:text-foreground"
@@ -868,7 +868,7 @@ export default function AdkarPage() {
                 <button
                   type="button"
                   onClick={() => setTasbeehCount((c) => c + 1)}
-                  className="w-32 h-32 rounded-full border-4 border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 transition-all flex flex-col items-center justify-center cursor-pointer shadow-lg select-none"
+                  className="w-32 h-32 rounded-full border-4 border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 transition-all flex flex-col items-center justify-center cursor-pointer select-none"
                 >
                   <span className="text-4xl font-black text-emerald-400 font-mono">
                     {tasbeehCount}
@@ -1028,7 +1028,7 @@ export default function AdkarPage() {
                             ),
                           })
                         }
-                        className="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-all"
+                        className="p-2 rounded-[10px] text-rose-500 hover:bg-rose-500/10 transition-all"
                         title={isAr ? "حذف" : "Delete"}
                       >
                         <Trash2 className="w-4 h-4" />

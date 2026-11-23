@@ -381,7 +381,7 @@ export function EventsTab({ config, setConfig, readOnly, t, isAr }: TabProps) {
               variant="outline"
               size="sm"
               onClick={() => handleToggleAll(true)}
-              className="h-8 rounded-xl text-xs font-semibold gap-1.5 border-border/60 hover:border-border"
+              className="h-8 rounded-[10px] text-xs font-semibold gap-1.5 border-border/60 hover:border-border"
             >
               <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
               {isAr ? "تفعيل الكل" : "Enable All"}
@@ -391,7 +391,7 @@ export function EventsTab({ config, setConfig, readOnly, t, isAr }: TabProps) {
               variant="outline"
               size="sm"
               onClick={() => handleToggleAll(false)}
-              className="h-8 rounded-xl text-xs font-semibold gap-1.5 border-border/60 hover:border-border"
+              className="h-8 rounded-[10px] text-xs font-semibold gap-1.5 border-border/60 hover:border-border"
             >
               <XCircle className="w-3.5 h-3.5 text-muted-foreground" />
               {isAr ? "تعطيل الكل" : "Disable All"}
@@ -499,7 +499,7 @@ function IgnoreCard({
                   <button
                     type="button"
                     onClick={() => onRemove(chip.id)}
-                    className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-red-400 transition-colors"
+                    className="p-0.5 rounded-[10px] hover:bg-destructive/10 text-muted-foreground hover:text-red-400 transition-colors"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -647,7 +647,7 @@ export function PresetsTab({
                 setConfig((c) => preset.apply(c));
                 onApplied(preset.key);
               }}
-              className="mt-5 w-full h-10 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-5 w-full h-10 rounded-[10px] text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
               style={{
                 background: colors.text,
                 color: colors.bg,
@@ -714,7 +714,7 @@ export function HealthTab({
             type="button"
             onClick={onTest}
             disabled={isTesting || readOnly}
-            className="mt-5 w-full h-10 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
+            className="mt-5 w-full h-10 rounded-[10px] text-xs font-semibold transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
             style={{
               background: colors.text,
               color: colors.bg,
@@ -754,7 +754,7 @@ export function HealthTab({
             type="button"
             variant="outline"
             onClick={onExport}
-            className="mt-5 w-full h-10 rounded-xl text-xs font-semibold border-border/60 hover:border-border"
+            className="mt-5 w-full h-10 rounded-[10px] text-xs font-semibold border-border/60 hover:border-border"
           >
             {t.health.export}
           </Button>
@@ -797,7 +797,7 @@ export function HealthTab({
               type="button"
               variant="outline"
               disabled={readOnly}
-              className="w-full h-10 rounded-xl text-xs font-semibold border-border/60 hover:border-border"
+              className="w-full h-10 rounded-[10px] text-xs font-semibold border-border/60 hover:border-border"
             >
               {t.health.import}
             </Button>

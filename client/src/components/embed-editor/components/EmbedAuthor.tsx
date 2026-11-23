@@ -89,7 +89,7 @@ export function EmbedAuthor({
           <button
             type="button"
             onClick={() => setShowAuthorUrl(!showAuthorUrl)}
-            className={`p-1 rounded hover:bg-muted transition-all ${showAuthorUrl ? "text-orange-500" : "text-muted-foreground"}`}
+            className={`p-1 rounded-[10px] hover:bg-muted transition-all ${showAuthorUrl ? "text-orange-500" : "text-muted-foreground"}`}
             title={isAr ? "رابط الكاتب" : "Author link"}
           >
             {" "}

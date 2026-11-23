@@ -112,7 +112,7 @@ export function ColorPickerPanel({
                 type="button"
                 title={preset}
                 onClick={() => onChange(preset)}
-                className="color-swatch w-full aspect-square rounded-lg border transition-transform hover:scale-110 flex items-center justify-center"
+                className="color-swatch w-full aspect-square rounded-[10px] border transition-transform hover:scale-110 flex items-center justify-center"
                 style={{
                   background: preset,
                   ["--swatch" as string]: preset,
@@ -152,7 +152,7 @@ export function ColorPickerPanel({
             type="button"
             onClick={pickWithEyedropper}
             title={isAr ? "قط عينة لون من الشاشة" : "Pick color from screen"}
-            className="w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-colors hover:bg-muted"
+            className="w-8 h-8 rounded-[10px] border flex items-center justify-center shrink-0 transition-colors hover:bg-muted"
             style={{ borderColor: colors.border, color: colors.text }}
           >
             <Pipette className="w-4 h-4" />
@@ -198,7 +198,7 @@ export function ColorPickerButton({
           disabled={disabled}
           title={title}
           className={cn(
-            "inline-flex items-center gap-2 rounded-xl px-2.5 h-9 border outline-none transition-all",
+            "inline-flex items-center gap-2 rounded-[10px] px-2.5 h-9 border outline-none transition-all",
             disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:bg-muted/60",
             className,
           )}

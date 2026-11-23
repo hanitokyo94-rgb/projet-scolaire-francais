@@ -173,7 +173,7 @@ function RecentChatsEmptyState() {
                 <button
                   key={s.id}
                   onClick={() => setCurrentId(s.id)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors ${
+                  className={`flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-start transition-colors ${
                     active
                       ? "bg-muted text-foreground"
                       : "text-foreground/90 hover:bg-muted/60"
@@ -202,14 +202,14 @@ function RecentChatsEmptyState() {
         <div className="mt-2 flex items-center gap-1">
           <button
             onClick={() => setSessionsOpen(true)}
-            className="flex-1 rounded-xl px-3 py-2 text-[12px] font-medium text-primary transition-colors hover:bg-muted/60"
+            className="flex-1 rounded-[10px] px-3 py-2 text-[12px] font-medium text-primary transition-colors hover:bg-muted/60"
           >
             {ar ? "عرض كل المحادثات" : "View all chats"}
           </button>
           <button
             onClick={() => void newSession()}
             title={ar ? "محادثة جديدة" : "New chat"}
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
           >
             <MessageSquarePlus className="h-4 w-4" />
           </button>
@@ -477,9 +477,11 @@ function ChatLauncher({
     return () => clearInterval(t);
   }, [texts.length]);
 
+  // Flat brand CTA — solid orange, dark label. The old glassy white/[0.07]
+  // pill was nearly invisible on the dark dashboard.
   const shell = dark
-    ? "border border-white/15 bg-white/[0.07] shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:bg-white/[0.13]"
-    : "border border-white/60 bg-white/55 shadow-[0_8px_28px_rgba(0,0,0,0.12)] hover:bg-white/75";
+    ? "border border-black/10 bg-brand text-[#1c0b02] shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:brightness-110"
+    : "border border-black/10 bg-brand text-[#1c0b02] shadow-[0_8px_28px_rgba(0,0,0,0.18)] hover:brightness-110";
   return (
     <motion.button
       layout
@@ -491,9 +493,7 @@ function ChatLauncher({
       aria-label={ar ? "ابدأ المحادثة" : "Chat"}
       onMouseEnter={() => (paused.current = true)}
       onMouseLeave={() => (paused.current = false)}
-      className={`flex cursor-pointer items-center rounded-2xl px-5 py-2.5 text-[14px] font-semibold backdrop-blur-xl transition-colors duration-200 ${shell} ${
-        dark ? "text-white" : "text-neutral-900"
-      }`}
+      className={`flex cursor-pointer items-center rounded-2xl px-5 py-2.5 text-[14px] font-semibold transition-[background-color,color,box-shadow,transform,filter] duration-150 ${shell}`}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span

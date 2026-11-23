@@ -179,7 +179,7 @@ export function WordFilterEditor({
                 key={level.id}
                 type="button"
                 onClick={() => onUpdate("antiSwear.sensitivity", level.id)}
-                className={`relative p-3.5 rounded-xl text-right transition-all flex flex-col justify-between cursor-pointer border ${
+                className={`relative p-3.5 rounded-[10px] text-right transition-all flex flex-col justify-between cursor-pointer border ${
                   isSelected
                     ? "ring-2 ring-offset-1"
                     : "opacity-80 hover:opacity-100"
@@ -273,8 +273,8 @@ export function WordFilterEditor({
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
-                  isActive ? "shadow-sm" : "opacity-70 hover:opacity-100"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium transition-all whitespace-nowrap ${
+                  isActive ? "" : "opacity-70 hover:opacity-100"
                 }`}
                 style={{
                   background: isActive
@@ -337,7 +337,7 @@ export function WordFilterEditor({
                 type="button"
                 size="sm"
                 onClick={() => handleAddWord(activeTab)}
-                className="h-9 px-4 rounded-xl text-xs gap-1 shrink-0"
+                className="h-9 px-4 rounded-[10px] text-xs gap-1 shrink-0"
                 style={{
                   background: tabsConfig.find((t) => t.id === activeTab)?.color || "#f97316",
                   color: "#fff",
@@ -466,7 +466,7 @@ export function WordFilterEditor({
                     <button
                       type="button"
                       onClick={() => toggleDefaultWord(word)}
-                      className={`text-[10px] px-1.5 py-0.5 rounded transition-colors ${
+                      className={`text-[10px] px-1.5 py-0.5 rounded-[10px] transition-colors ${
                         isDisabled
                           ? "bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20"
                           : "bg-red-500/10 text-red-500 hover:bg-red-500/20"

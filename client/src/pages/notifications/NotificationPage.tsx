@@ -374,7 +374,7 @@ export default function NotificationPage({ platform }: { platform: string }) {
                 <button
                   onClick={handleSave}
                   disabled={isSaving}
-                  className="rounded-full px-5 py-2 text-sm font-semibold text-white shadow-lg transition-all active:scale-95 disabled:opacity-50"
+                  className="rounded-full px-5 py-2 text-sm font-semibold text-white transition-all active:scale-95 disabled:opacity-50"
                   style={{ background: info.color, boxShadow: `0 8px 24px ${info.color}40` }}
                 >
                   {isSaving ? (

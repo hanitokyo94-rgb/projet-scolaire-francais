@@ -122,7 +122,7 @@ export function ContainerTemplateGallery({
                 type="button"
                 disabled={disabled}
                 onClick={() => onSelect(template)}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-foreground px-3 py-2.5 text-xs font-semibold text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-foreground px-3 py-2.5 text-xs font-semibold text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {buttonLabel}
                 <ArrowUpLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

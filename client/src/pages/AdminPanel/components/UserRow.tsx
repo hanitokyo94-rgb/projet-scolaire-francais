@@ -12,7 +12,7 @@ export function UserRow({ u, setSelectedUser, setModType }: any) {
       <div className="flex items-center gap-3 min-w-0">
         {" "}
         <div
-          className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-[#E8380D]/10 flex items-center justify-center"
+          className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-brand/10 flex items-center justify-center"
           
         >
           {" "}
@@ -84,7 +84,7 @@ export function UserRow({ u, setSelectedUser, setModType }: any) {
         {" "}
         {isBanned ? (
           <button
-            className="p-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 rounded-xl cursor-pointer transition"
+            className="p-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 rounded-[10px] cursor-pointer transition"
             onClick={() => {
               setSelectedUser(u);
               setModType("unban");
@@ -98,7 +98,7 @@ export function UserRow({ u, setSelectedUser, setModType }: any) {
           <>
             {" "}
             <button
-              className="p-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 border border-amber-500/25 rounded-xl cursor-pointer transition"
+              className="p-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 border border-amber-500/25 rounded-[10px] cursor-pointer transition"
               onClick={() => {
                 setSelectedUser(u);
                 setModType("timeout");
@@ -109,7 +109,7 @@ export function UserRow({ u, setSelectedUser, setModType }: any) {
               <Clock size={13} />{" "}
             </button>{" "}
             <button
-              className="p-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 rounded-xl cursor-pointer transition"
+              className="p-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 rounded-[10px] cursor-pointer transition"
               onClick={() => {
                 setSelectedUser(u);
                 setModType("ban");

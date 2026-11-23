@@ -57,7 +57,7 @@ export default function SchedulerPage() {
               <button
                 onClick={() => (atTaskLimit ? null : setEditing(newTask()))}
                 disabled={atTaskLimit}
-                className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-4 h-10 rounded-[10px] text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{ background: colors.text, color: colors.bg }}
               >
                 {" "}

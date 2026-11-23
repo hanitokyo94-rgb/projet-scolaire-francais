@@ -295,7 +295,7 @@ export function OverviewTab({
           <button
             type="button"
             onClick={() => refetch()}
-            className="h-9 px-3 rounded-xl flex items-center gap-1.5 text-xs font-semibold transition-colors hover:brightness-110"
+            className="h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-xs font-semibold transition-colors hover:brightness-110"
             style={{
               background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
               border: `1px solid ${colors.border}`,
@@ -315,7 +315,7 @@ export function OverviewTab({
                 setFormWinnersCount(data?.settings?.defaults?.winnersCount || 1);
                 setCreateOpen(true);
               }}
-              className="h-9 px-4 rounded-xl flex items-center gap-1.5 text-xs font-bold text-white transition-all hover:scale-[1.02] active:scale-[0.98] shadow-sm"
+              className="h-9 px-4 rounded-[10px] flex items-center gap-1.5 text-xs font-bold text-white transition-all hover:scale-[1.02] active:scale-[0.98]"
               style={{ background: "#5865F2" }}
             >
               <Plus size={15} />
@@ -466,7 +466,7 @@ export function OverviewTab({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleDelete(g.messageId)}
-                        className="h-8 px-3 rounded-xl text-xs font-semibold flex items-center gap-1 text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                        className="h-8 px-3 rounded-[10px] text-xs font-semibold flex items-center gap-1 text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
                       >
                         <Trash2 size={13} />
                         {isAr ? "إلغاء وحذف" : "Cancel"}
@@ -476,7 +476,7 @@ export function OverviewTab({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleEndEarly(g.messageId)}
-                        className="h-8 px-3.5 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95 disabled:opacity-50"
+                        className="h-8 px-3.5 rounded-[10px] text-xs font-bold text-white flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95 disabled:opacity-50"
                         style={{ background: "#5865F2" }}
                       >
                         <Sparkles size={13} />
@@ -576,7 +576,7 @@ export function OverviewTab({
                         type="button"
                         disabled={isRerolling}
                         onClick={() => handleReroll(g.messageId)}
-                        className="h-8 px-3 rounded-xl text-xs font-semibold flex items-center gap-1 border transition-colors hover:bg-white/5 disabled:opacity-50"
+                        className="h-8 px-3 rounded-[10px] text-xs font-semibold flex items-center gap-1 border transition-colors hover:bg-white/5 disabled:opacity-50"
                         style={{ borderColor: colors.border, color: colors.text }}
                       >
                         <Dice5 size={13} className={isRerolling ? "animate-spin" : ""} />
@@ -611,7 +611,7 @@ export function OverviewTab({
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+                className="w-7 h-7 rounded-[10px] flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
               >
                 <X size={16} />
               </button>
@@ -717,7 +717,7 @@ export function OverviewTab({
                   <button
                     type="button"
                     onClick={() => setFormEntryMode("reaction")}
-                    className={`h-9 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 border transition-all ${
+                    className={`h-9 px-2 rounded-[10px] text-xs font-bold flex items-center justify-center gap-1 border transition-all ${
                       formEntryMode === "reaction"
                         ? "bg-[#5865F2] text-white border-[#5865F2]"
                         : "border-border hover:bg-white/5"
@@ -729,7 +729,7 @@ export function OverviewTab({
                   <button
                     type="button"
                     onClick={() => setFormEntryMode("button")}
-                    className={`h-9 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 border transition-all ${
+                    className={`h-9 px-2 rounded-[10px] text-xs font-bold flex items-center justify-center gap-1 border transition-all ${
                       formEntryMode === "button"
                         ? "bg-[#5865F2] text-white border-[#5865F2]"
                         : "border-border hover:bg-white/5"
@@ -819,7 +819,7 @@ export function OverviewTab({
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="h-9 px-4 rounded-xl text-xs font-semibold border transition-colors hover:bg-white/5"
+                  className="h-9 px-4 rounded-[10px] text-xs font-semibold border transition-colors hover:bg-white/5"
                   style={{ borderColor: colors.border, color: colors.sub }}
                 >
                   {isAr ? "إلغاء" : "Cancel"}
@@ -827,7 +827,7 @@ export function OverviewTab({
                 <button
                   type="submit"
                   disabled={isSubmitting || !formPrize.trim()}
-                  className="h-9 px-5 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95 disabled:opacity-50"
+                  className="h-9 px-5 rounded-[10px] text-xs font-bold text-white flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95 disabled:opacity-50"
                   style={{ background: "#5865F2" }}
                 >
                   <Sparkles size={14} />

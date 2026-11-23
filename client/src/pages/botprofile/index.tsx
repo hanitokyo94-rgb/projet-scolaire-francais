@@ -144,7 +144,7 @@ function InlineEditable(props: {
               commit();
             }}
             title="OK"
-            className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 transition-all"
+            className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-[10px] bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 transition-all"
           >
             <CheckCircle className="w-3.5 h-3.5" />
           </button>
@@ -152,7 +152,7 @@ function InlineEditable(props: {
             type="button"
             onClick={cancel}
             title="✕"
-            className="flex items-center text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all"
+            className="flex items-center text-[11px] font-semibold px-2.5 py-1.5 rounded-[10px] bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all"
           >
             ✕
           </button>
@@ -172,7 +172,7 @@ function InlineEditable(props: {
         e.stopPropagation();
         if (!disabled) setEditing(true);
       }}
-      className={`group/inline relative text-start w-full rounded-xl transition-all ${disabled ? "cursor-default" : "cursor-text hover:bg-black/5 dark:hover:bg-white/5"} px-2 py-1.5 -mx-2 ${className}`}
+      className={`group/inline relative text-start w-full rounded-[10px] transition-all ${disabled ? "cursor-default" : "cursor-text hover:bg-black/5 dark:hover:bg-white/5"} px-2 py-1.5 -mx-2 ${className}`}
       dir={isAr ? "rtl" : "ltr"}
     >
       <span className="block" style={textStyle}>

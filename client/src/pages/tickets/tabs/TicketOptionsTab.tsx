@@ -50,7 +50,7 @@ export function TicketOptionsTab() {
                 ],
               })
             }
-            className="text-xs rounded-xl gap-1.5"
+            className="text-xs rounded-[10px] gap-1.5"
             style={{
               background: isDark
                 ? "rgba(255,255,255,0.05)"

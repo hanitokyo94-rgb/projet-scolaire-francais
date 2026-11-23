@@ -216,7 +216,7 @@ export function WelcomeTab({
                 type="button"
                 disabled={readOnly || isSendingTest || !config.welcomeChannelId || !config.welcomeEnabled}
                 onClick={handleSendTest}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 text-white shadow-sm transition-all duration-200 hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-[10px] text-xs font-bold flex items-center justify-center gap-2 text-white transition-all duration-200 hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
                 style={{ backgroundColor: "#5865F2" }}
               >
                 {isSendingTest ? (
@@ -266,7 +266,7 @@ export function WelcomeTab({
                 key={v.key}
                 type="button"
                 onClick={() => handleCopyVar(v.key)}
-                className="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all hover:scale-105 active:scale-95 shadow-sm"
+                className="px-3 py-1.5 rounded-[10px] border text-xs font-semibold flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
                 style={{
                   background: isCopied
                     ? "rgba(34,197,94,0.15)"

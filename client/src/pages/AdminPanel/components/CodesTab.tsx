@@ -54,7 +54,7 @@ export function CodesTab() {
         </h3>{" "}
         <button
           onClick={() => setCreateDialogOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#E8380D] text-white text-sm font-semibold hover:bg-[#E8380D]/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-[10px] bg-brand text-brand-foreground text-sm font-semibold hover:bg-brand/90 transition-colors"
         >
           {" "}
           <Plus size={16} /> Create Code{" "}
@@ -75,9 +75,9 @@ export function CodesTab() {
             {" "}
             <div className="flex items-center gap-3 min-w-0 flex-1">
               {" "}
-              <div className="w-10 h-10 rounded-lg bg-[#E8380D]/10 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
                 {" "}
-                <Ticket size={18} className="text-[#E8380D]" />{" "}
+                <Ticket size={18} className="text-brand" />{" "}
               </div>{" "}
               <div className="min-w-0 flex-1">
                 {" "}
@@ -114,7 +114,7 @@ export function CodesTab() {
             </div>{" "}
             <button
               onClick={() => copyCode(c.code)}
-              className="p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-colors shrink-0"
+              className="p-2 rounded-[10px] bg-white/5 border border-white/10 hover:bg-white/10 transition-colors shrink-0"
               title="Copy code"
             >
               {" "}
@@ -155,7 +155,7 @@ export function CodesTab() {
                     <button
                       key={p.code}
                       onClick={() => setSelectedPlan(p.code)}
-                      className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${selectedPlan === p.code ? "bg-[#E8380D] text-white border-2 border-[#E8380D]" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-[#E8380D]/30"}`}
+                      className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedPlan === p.code ? "bg-brand text-brand-foreground border-2 border-brand" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-brand/30"}`}
                     >
                       {" "}
                       {p.name}{" "}
@@ -174,7 +174,7 @@ export function CodesTab() {
                     <button
                       key={d.days}
                       onClick={() => setSelectedDuration(d.days)}
-                      className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${selectedDuration === d.days ? "bg-[#E8380D] text-white border-2 border-[#E8380D]" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-[#E8380D]/30"}`}
+                      className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedDuration === d.days ? "bg-brand text-brand-foreground border-2 border-brand" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-brand/30"}`}
                     >
                       {" "}
                       {d.label}{" "}
@@ -186,7 +186,7 @@ export function CodesTab() {
                 {" "}
                 <button
                   onClick={() => setCreateDialogOpen(false)}
-                  className="flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-transparent border border-white/10 text-[var(--ap-muted)] hover:bg-white/5 transition-colors"
+                  className="flex-1 py-2 px-4 rounded-[10px] text-sm font-semibold bg-transparent border border-white/10 text-[var(--ap-muted)] hover:bg-white/5 transition-colors"
                 >
                   {" "}
                   Cancel{" "}
@@ -194,7 +194,7 @@ export function CodesTab() {
                 <button
                   onClick={handleCreateCode}
                   disabled={api.createCode.isPending}
-                  className="flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-[#E8380D] text-white hover:bg-[#E8380D]/90 transition-colors disabled:opacity-50"
+                  className="flex-1 py-2 px-4 rounded-[10px] text-sm font-semibold bg-brand text-brand-foreground hover:bg-brand/90 transition-colors disabled:opacity-50"
                 >
                   {" "}
                   {api.createCode.isPending

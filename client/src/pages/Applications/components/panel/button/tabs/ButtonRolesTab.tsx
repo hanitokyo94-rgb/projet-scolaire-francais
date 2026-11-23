@@ -90,7 +90,7 @@ export function ButtonRolesTab({ button, patch, roles, readOnly }: ButtonTabProp
                 type="button"
                 onClick={() => !readOnly && patch("blockedUsers", [])}
                 disabled={readOnly}
-                className="shrink-0 px-3 h-8 rounded-lg text-xs font-semibold text-red-400 border border-red-500/25 bg-red-500/10 transition-all hover:bg-red-500/20 disabled:opacity-50"
+                className="shrink-0 px-3 h-8 rounded-[10px] text-xs font-semibold text-red-400 border border-red-500/25 bg-red-500/10 transition-all hover:bg-red-500/20 disabled:opacity-50"
               >
                 {t("app_clear_blocked", { count: button.blockedUsers.length })}
               </button>

@@ -1019,7 +1019,7 @@ function DropItem({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+      className={`flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
         danger
           ? "text-red-400 hover:bg-red-500/10"
           : "text-white/80 hover:bg-white/5 hover:text-white"
@@ -1188,7 +1188,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => go("/")}
             aria-label={`${BOT_NAME} home`}
-            className="flex h-11 items-center rounded-xl px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="flex h-11 items-center rounded-[10px] px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
             <img
               src={droxBrandLogo}
@@ -1263,7 +1263,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => handleLogin()}
                 disabled={loading}
-                className="rounded-full bg-gradient-to-r from-[#FF6900] to-[#A855F7] p-px transition-shadow duration-300 hover:shadow-[0_0_28px_-6px_rgba(255,105,0,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050507] disabled:opacity-50"
+                className="rounded-full bg-gradient-to-r from-[#FF6900] to-[#A855F7] p-px transition- duration-300 hover:shadow-[0_0_28px_-6px_rgba(255,105,0,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050507] disabled:opacity-50"
               >
                 <span className="drx-shimmer flex h-11 items-center gap-2 rounded-full bg-[#0b0b10] px-5 text-[13px] font-semibold text-white">
                   <BrandDiscord className="h-4 w-4 shrink-0" />
@@ -1278,7 +1278,7 @@ export default function LoginPage() {
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
-              className={`relative flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+              className={`relative flex h-11 w-11 items-center justify-center rounded-[10px] border border-white/10 bg-white/5 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
                 menuOpen ? "drx-open" : ""
               }`}
             >
@@ -1346,7 +1346,7 @@ export default function LoginPage() {
                     onClick={() =>
                       setOpenGroup((g) => (g === group.title ? null : group.title))
                     }
-                    className="flex h-11 w-full items-center justify-between rounded-xl px-2 text-[12px] font-semibold uppercase tracking-widest text-white/50 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                    className="flex h-11 w-full items-center justify-between rounded-[10px] px-2 text-[12px] font-semibold uppercase tracking-widest text-white/50 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                   >
                     {group.title}
                     <ChevronDown
@@ -1366,7 +1366,7 @@ export default function LoginPage() {
                             setMenuOpen(false);
                             go(link.href);
                           }}
-                          className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-0.5 rounded-xl px-2 py-2 text-start transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                          className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-0.5 rounded-[10px] px-2 py-2 text-start transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                         >
                           <span className="text-sm font-medium text-white">
                             {link.title}

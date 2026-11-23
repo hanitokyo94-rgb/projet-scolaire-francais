@@ -29,6 +29,37 @@ function consumeAuthTicket(ticket: string): string | undefined {
   return entry.expiresAt > Date.now() ? entry.sessionToken : undefined;
 }
 
+// ── Host-aware OAuth origins ─────────────────────────────────────────────────
+// The dashboard is reached through several front doors that all change over
+// time (z.ai preview domains, quick tunnels, localhost). Discord requires the
+// redirect_uri at token exchange to EXACTLY match the one the browser used at
+// authorize time, so the request's own origin — not a stale DISCORD_REDIRECT_URI
+// baked into .env — is the only reliable source. The env var stays as a
+// fallback for direct localhost development only.
+function resolveRequestOrigin(req: Request): string {
+  const host = req.get("host") || "";
+  const isLocal = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(host);
+  const forwardedProto = (req.headers["x-forwarded-proto"] as string)
+    ?.split(",")[0]
+    ?.trim();
+  // Public hosts are always served over https (the proxy terminates TLS); a
+  // proxy that forgets X-Forwarded-Proto would otherwise produce an http://
+  // redirect_uri that can never match the browser's https origin.
+  const proto = forwardedProto || (isLocal ? req.protocol : "https");
+  return `${proto}://${host}`;
+}
+
+function resolveRedirectUri(req: Request): string {
+  const origin = resolveRequestOrigin(req);
+  if (/^http:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(origin)) {
+    return (
+      process.env.DISCORD_REDIRECT_URI ||
+      `${origin}/api/auth/discord/callback`
+    );
+  }
+  return `${origin}/api/auth/discord/callback`;
+}
+
 export function registerAuthRoutes(app: Express): void {
   // Redirect /auth/callback to /api/auth/discord/callback
   app.get("/auth/callback", (req: Request, res: Response) => {
@@ -200,10 +231,8 @@ export function registerAuthRoutes(app: Express): void {
     try {
       const clientId = process.env.DISCORD_CLIENT_ID;
       const clientSecret = process.env.DISCORD_CLIENT_SECRET;
-      const proto = (req.headers["x-forwarded-proto"] as string)?.split(",")[0]?.trim() || req.protocol;
-      const redirectUri =
-        process.env.DISCORD_REDIRECT_URI ||
-        `${proto}://${req.get("host")}/api/auth/discord/callback`;
+      // Host-aware: match whatever origin the browser actually used.
+      const redirectUri = resolveRedirectUri(req);
 
       if (!clientId || !clientSecret) {
         return res.status(500).json({ message: "Discord credentials not configured" });
@@ -214,9 +243,7 @@ export function registerAuthRoutes(app: Express): void {
       // identity. The downstream flow (user, session, ticket) is production.
       if (isOAuthMockEnabled()) {
         const { user, sessionToken } = await createMockLogin();
-        const siteOrigin = process.env.DISCORD_REDIRECT_URI
-          ? new URL(process.env.DISCORD_REDIRECT_URI).origin
-          : `${req.protocol}://${req.get("host")}`;
+        const siteOrigin = resolveRequestOrigin(req);
         const ticket = crypto.randomBytes(32).toString("hex");
         registerAuthTicket(ticket, sessionToken);
         return res.redirect(`${siteOrigin}/?ticket=${ticket}`);
@@ -265,12 +292,9 @@ export function registerAuthRoutes(app: Express): void {
       // Register the session in Redis: sessionToken → { discordId, accessToken }
       await storeSession(sessionToken, user.discordId, accessToken);
 
-      // Deterministic https origin: derive from DISCORD_REDIRECT_URI (set in .env),
-      // else honor X-Forwarded-Proto (trust proxy), else req.protocol. Prevents
+      // Host-aware origin: honor X-Forwarded-Proto (trust proxy), else req.protocol. Prevents
       // http:// redirects that browsers block as mixed content behind the gateway.
-      const siteOrigin = process.env.DISCORD_REDIRECT_URI
-        ? new URL(process.env.DISCORD_REDIRECT_URI).origin
-        : `${req.protocol}://${req.get("host")}`;
+      const siteOrigin = resolveRequestOrigin(req);
 
       // SECURITY: one-time ticket instead of session-in-URL.
       const ticket = crypto.randomBytes(32).toString("hex");
@@ -292,10 +316,8 @@ export function registerAuthRoutes(app: Express): void {
     try {
       const clientId = process.env.DISCORD_CLIENT_ID;
       const clientSecret = process.env.DISCORD_CLIENT_SECRET;
-      const proto = (req.headers["x-forwarded-proto"] as string)?.split(",")[0]?.trim() || req.protocol;
-      const redirectUri =
-        process.env.DISCORD_REDIRECT_URI ||
-        `${proto}://${req.get("host")}/api/auth/discord/callback`;
+      // Host-aware: match whatever origin the browser actually used.
+      const redirectUri = resolveRedirectUri(req);
 
       if (!clientId || !clientSecret) {
         return res.status(500).json({ message: "Discord credentials not configured" });
@@ -370,7 +392,8 @@ export function registerAuthRoutes(app: Express): void {
     try {
       const clientId = process.env.DISCORD_CLIENT_ID;
       const clientSecret = process.env.DISCORD_CLIENT_SECRET;
-      const redirectUri = process.env.DISCORD_REDIRECT_URI;
+      // Host-aware: match whatever origin the browser actually used.
+      const redirectUri = resolveRedirectUri(req);
 
       if (!clientId || !clientSecret) {
         return res.status(500).json({ message: "Discord credentials not configured" });
@@ -390,7 +413,7 @@ export function registerAuthRoutes(app: Express): void {
           client_secret: clientSecret,
           code,
           grant_type: "authorization_code",
-          redirect_uri: redirectUri || `${req.protocol}://${req.get("host")}/api/auth/discord/callback`,
+          redirect_uri: redirectUri,
           scope: "identify email guilds",
         }),
       });

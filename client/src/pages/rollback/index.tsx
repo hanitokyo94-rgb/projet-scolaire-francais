@@ -275,7 +275,7 @@ export default function RollbackServer() {
                 {" "}
                 <Button
                   onClick={handleImportBackup}
-                  className="w-full rounded-xl h-11 font-semibold text-white"
+                  className="w-full rounded-[10px] h-11 font-semibold text-white"
                   style={{ background: "#ffffff" }}
                 >
                   {" "}
@@ -338,7 +338,7 @@ export default function RollbackServer() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-red-500/50 hover:text-red-500 hover:bg-red-500/10 rounded-xl"
+                      className="h-8 w-8 text-red-500/50 hover:text-red-500 hover:bg-red-500/10 rounded-[10px]"
                       onClick={() => handleDeleteBackup(backup.timestamp)}
                     >
                       {" "}
@@ -347,7 +347,7 @@ export default function RollbackServer() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 rounded-xl"
+                      className="h-8 w-8 rounded-[10px]"
                       style={{ color: colors.sub }}
                       onClick={() => handleCopyCode(backup)}
                       title={t.copyCode}
@@ -361,7 +361,7 @@ export default function RollbackServer() {
                         setSelectedBackup(backup);
                         setRestoreOpen(true);
                       }}
-                      className="rounded-xl h-8 px-4 text-xs font-semibold gap-1.5"
+                      className="rounded-[10px] h-8 px-4 text-xs font-semibold gap-1.5"
                       style={{
                         background: isDark
                           ? "rgba(255,255,255,0.06)"

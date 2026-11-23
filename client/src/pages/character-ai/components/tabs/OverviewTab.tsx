@@ -103,7 +103,7 @@ export default function OverviewTab({
               <button
                 key={r}
                 onClick={() => setChartRange(r)}
-                className="px-2 py-1 rounded-lg text-xs font-medium transition-all"
+                className="px-2 py-1 rounded-[10px] text-xs font-medium transition-all"
                 style={{
                   background: chartRange === r ? ORANGE : "transparent",
                   color: chartRange === r ? "white" : colors.sub,

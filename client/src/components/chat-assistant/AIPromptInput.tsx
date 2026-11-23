@@ -178,7 +178,7 @@ function ModelSelector({
                       onChange(model.id);
                       setIsOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] transition-colors ${
                       value === model.id 
                         ? "bg-primary/10 text-primary" 
                         : "text-foreground hover:bg-muted/60"
@@ -263,7 +263,7 @@ function ActionMenu({ onAddFile, onAddImage }: { onAddFile: () => void; onAddIma
                     onAddFile();
                     setIsOpen(false);
                   }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-foreground hover:bg-muted/60 transition-colors"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-foreground hover:bg-muted/60 transition-colors"
                 >
                   <Paperclip size={14} />
                   <span className="text-sm">Add File</span>
@@ -273,7 +273,7 @@ function ActionMenu({ onAddFile, onAddImage }: { onAddFile: () => void; onAddIma
                     onAddImage();
                     setIsOpen(false);
                   }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-foreground hover:bg-muted/60 transition-colors"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-foreground hover:bg-muted/60 transition-colors"
                 >
                   <Image size={14} />
                   <span className="text-sm">Add Image</span>
@@ -399,7 +399,7 @@ export function AIPromptInput({
           <div className="flex items-center gap-0.5 shrink-0">
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="p-1.5 rounded-lg hover:bg-muted/60 transition-colors text-muted-foreground/70 hover:text-muted-foreground"
+              className="p-1.5 rounded-[10px] hover:bg-muted/60 transition-colors text-muted-foreground/70 hover:text-muted-foreground"
               disabled={disabled}
             >
               <Paperclip size={16} />
@@ -407,7 +407,7 @@ export function AIPromptInput({
             <button
               onClick={handleSubmit}
               disabled={(!value.trim() && attachments.length === 0) || disabled}
-              className="p-1.5 rounded-lg bg-muted text-muted-foreground disabled:opacity-30 disabled:cursor-not-allowed hover:bg-primary hover:text-primary-foreground transition-all"
+              className="p-1.5 rounded-[10px] bg-muted text-muted-foreground disabled:opacity-30 disabled:cursor-not-allowed hover:bg-primary hover:text-primary-foreground transition-all"
             >
               <Send size={16} />
             </button>

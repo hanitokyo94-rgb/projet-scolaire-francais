@@ -130,7 +130,7 @@ export function EmbedFields({
               {" "}
               <button
                 onClick={() => removeField(f.id)}
-                className="p-1.5 rounded hover:bg-red-500/10 text-muted-foreground/70 hover:text-red-400 transition-all"
+                className="p-1.5 rounded-[10px] hover:bg-red-500/10 text-muted-foreground/70 hover:text-red-400 transition-all"
                 title={isAr ? "حذف الحقل" : "Delete field"}
               >
                 {" "}

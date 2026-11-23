@@ -70,7 +70,7 @@ export function ImageLibraryDialog({
                     <button
                       type="button"
                       onClick={(e) => handleDeleteFromLibrary(e, img.url)}
-                      className="p-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white transition-all shadow-md"
+                      className="p-1.5 rounded-[10px] bg-red-500 hover:bg-red-600 text-white transition-all"
                       title={t("delete_from_library")}
                     >
                       {" "}

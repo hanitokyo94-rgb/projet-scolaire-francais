@@ -14,7 +14,7 @@ export function PlanCard({ plan, onEdit }: PlanCardProps) {
   const getPlanColor = (code: string) => {
     const c = code.toLowerCase();
     if (c.includes("max")) return "#7c3aed";
-    if (c.includes("pro") || c.includes("monthly")) return "#E8380D";
+    if (c.includes("pro") || c.includes("monthly")) return "#F97316";
     if (c.includes("trial")) return "#9ca3af";
     return "#6b7280";
   };
@@ -145,7 +145,7 @@ export function PlanCard({ plan, onEdit }: PlanCardProps) {
         </div>{" "}
         <button
           onClick={() => onEdit(plan)}
-          className="px-3 py-1.5 text-xs rounded-lg bg-[#E8380D]/10 text-[#E8380D] border border-[#E8380D]/30 hover:bg-[#E8380D]/20 transition-colors"
+          className="px-3 py-1.5 text-xs rounded-[10px] bg-brand/10 text-brand border border-brand/30 hover:bg-brand/20 transition-colors"
         >
           {" "}
           Edit{" "}

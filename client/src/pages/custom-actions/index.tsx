@@ -204,7 +204,7 @@ export default function CustomActions() {
             <button
               key={s.id}
               onClick={() => setStep(s.id)}
-              className="relative flex-1 py-2 text-[10px] font-semibold rounded-xl"
+              className="relative flex-1 py-2 text-[10px] font-semibold rounded-[10px]"
             >
               {step === s.id && (
                 <motion.span

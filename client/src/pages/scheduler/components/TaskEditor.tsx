@@ -68,7 +68,7 @@ export function TaskEditor({
             right={
               <button
                 onClick={onClose}
-                className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5"
+                className="p-1 rounded-[10px] hover:bg-black/5 dark:hover:bg-white/5"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -314,7 +314,7 @@ export function TaskEditor({
               <button
                 onClick={() => onSave(taskObj)}
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-semibold disabled:opacity-40"
+                className="inline-flex items-center gap-2 px-4 h-10 rounded-[10px] text-sm font-semibold disabled:opacity-40"
                 style={{ background: colors.text, color: colors.bg }}
               >
                 {" "}

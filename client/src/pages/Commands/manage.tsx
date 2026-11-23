@@ -224,7 +224,7 @@ export default function CommandManagePage() {
           type="button"
           onClick={() => navigate(`/dashboard/${guildId}/commands`)}
           aria-label={t.back}
-          className="w-9 h-9 rounded-xl flex items-center justify-center transition-colors hover:brightness-110 shrink-0"
+          className="w-9 h-9 rounded-[10px] flex items-center justify-center transition-colors hover:brightness-110 shrink-0"
           style={{
             background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
             border: `1px solid ${colors.border}`,
@@ -805,7 +805,7 @@ function AliasesInput({
           type="button"
           onClick={() => commit(draft)}
           disabled={readOnly || atMax || !draft.trim()}
-          className="h-8 px-3 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors hover:brightness-110 disabled:opacity-40 shrink-0"
+          className="h-8 px-3 rounded-[10px] text-[11px] font-bold flex items-center gap-1 transition-colors hover:brightness-110 disabled:opacity-40 shrink-0"
           style={{
             background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)",
             border: `1px solid ${colors.border}`,

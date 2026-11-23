@@ -217,7 +217,7 @@ function ServerSelector({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="w-7 h-7 rounded-full flex items-center justify-center transition-all bg-black/35 hover:bg-black/60 text-white/90 hover:text-white cursor-pointer backdrop-blur-md border border-white/10 shadow-sm"
+              className="w-7 h-7 rounded-full flex items-center justify-center transition-all bg-black/35 hover:bg-black/60 text-white/90 hover:text-white cursor-pointer backdrop-blur-md border border-white/10"
               title={lang === "ar" ? "الإعدادات" : "Settings"}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -272,7 +272,7 @@ function ServerSelector({
         <button
           type="button"
           onClick={() => setOpen(o => !o)}
-          className="w-full flex items-center justify-between px-2 py-1.5 rounded-xl transition-all duration-200 group text-left rtl:text-right cursor-pointer"
+          className="w-full flex items-center justify-between px-2 py-1.5 rounded-[10px] transition-all duration-200 group text-left rtl:text-right cursor-pointer"
           style={{
             background: open ? (theme.isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)") : "transparent",
             border: `1px solid ${open ? (theme.isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)") : "transparent"}`,
@@ -917,7 +917,7 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
           <button
             onClick={() => setGatePreview(null)}
             title={lang === "ar" ? "إيقاف معاينة القيود" : "Turn off gates preview"}
-            className="w-full flex items-center justify-between gap-2 px-3 py-2 mb-2 rounded-xl border text-[11px] font-bold transition-all"
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 mb-2 rounded-[10px] border text-[11px] font-bold transition-all"
             style={{
               background: "rgba(139,92,246,0.12)",
               borderColor: "rgba(139,92,246,0.4)",
@@ -934,7 +934,7 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
         )}
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200"
+          className="w-full flex items-center gap-3 px-3 py-[9px] rounded-[10px] transition-all duration-200"
           style={{ color: theme.text }}
           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(239,68,68,0.08)"; }}
           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}

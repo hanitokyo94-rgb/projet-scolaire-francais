@@ -191,7 +191,7 @@ export default function AutoRolePage() {
                 type="button"
                 onClick={openAddModal}
                 disabled={atInviteLimit}
-                className="flex items-center gap-1.5 h-8 rounded-xl px-3 text-xs font-semibold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 h-8 rounded-[10px] px-3 text-xs font-semibold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{ background: `${O}12`, color: O }}
               >
                 {" "}
@@ -267,7 +267,7 @@ export default function AutoRolePage() {
                             e.stopPropagation();
                             openEditModal(rule);
                           }}
-                          className="p-1.5 rounded-lg opacity-50 hover:opacity-100 transition-all hover:bg-white/10"
+                          className="p-1.5 rounded-[10px] opacity-50 hover:opacity-100 transition-all hover:bg-white/10"
                         >
                           {" "}
                           <Pencil
@@ -281,7 +281,7 @@ export default function AutoRolePage() {
                             e.stopPropagation();
                             removeInviteRule(rule.id);
                           }}
-                          className="p-1.5 rounded-lg opacity-50 hover:opacity-100 transition-all hover:bg-red-500/10"
+                          className="p-1.5 rounded-[10px] opacity-50 hover:opacity-100 transition-all hover:bg-red-500/10"
                         >
                           {" "}
                           <Trash2

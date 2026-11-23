@@ -172,7 +172,7 @@ export function NotificationsBell() {
         <PopoverTrigger asChild>
           <button
             type="button"
-            className={`relative p-2 rounded-xl border border-transparent transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer ${triggerCls}`}
+            className={`relative p-2 rounded-[10px] border border-transparent transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer ${triggerCls}`}
             aria-label="الإشعارات والتحديثات"
           >
             <Bell size={20} />
@@ -207,7 +207,7 @@ export function NotificationsBell() {
               <button
                 type="button"
                 onClick={handleMarkAllAsRead}
-                className={`text-xs flex items-center gap-1.5 transition-colors py-1 px-2.5 rounded-lg cursor-pointer font-medium ${markAllCls}`}
+                className={`text-xs flex items-center gap-1.5 transition-colors py-1 px-2.5 rounded-[10px] cursor-pointer font-medium ${markAllCls}`}
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>تحديد الكل كمقروء</span>

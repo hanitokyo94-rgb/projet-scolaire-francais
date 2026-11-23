@@ -151,7 +151,7 @@ export function QuestionFlowDock({
         </div>
         <button
           onClick={onDismiss}
-          className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors shrink-0"
+          className="p-1 rounded-[10px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors shrink-0"
           title={isArabic ? "إغلاق" : "Close"}
         >
           <X className="w-4 h-4" />
@@ -185,9 +185,9 @@ export function QuestionFlowDock({
               key={opt.id || idx}
               onClick={() => handlePickOption(opt.label)}
               onMouseEnter={() => setSelectedIndex(idx)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border text-left transition-all ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] border text-left transition-all ${
                 isSelected
-                  ? "border-primary bg-primary/10 text-foreground shadow-sm"
+                  ? "border-primary bg-primary/10 text-foreground"
                   : "border-card-border/40 bg-muted/20 hover:bg-muted/50 hover:border-card-border text-foreground"
               }`}
             >
@@ -233,7 +233,7 @@ export function QuestionFlowDock({
               <button
                 type="submit"
                 disabled={!customText.trim()}
-                className="px-3 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-medium hover:opacity-80 disabled:opacity-40 transition-colors"
+                className="px-3 py-1.5 rounded-[10px] bg-primary text-primary-foreground text-xs font-medium hover:opacity-80 disabled:opacity-40 transition-colors"
               >
                 {isArabic ? "إرسال" : "Submit"}
               </button>
@@ -253,7 +253,7 @@ export function QuestionFlowDock({
 
               <button
                 onClick={onDismiss}
-                className="px-2.5 py-1 rounded-lg bg-muted/40 hover:bg-muted/70 hover:text-foreground transition-colors text-[11px]"
+                className="px-2.5 py-1 rounded-[10px] bg-muted/40 hover:bg-muted/70 hover:text-foreground transition-colors text-[11px]"
               >
                 {isArabic ? "تخطي" : "Skip"}
               </button>

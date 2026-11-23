@@ -82,7 +82,7 @@ export function Adjuster({
           <button
             type="button"
             onClick={handleDec}
-            className="w-6 h-6 rounded-md flex items-center justify-center text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5 active:scale-90 transition-all select-none"
+            className="w-6 h-6 rounded-[10px] flex items-center justify-center text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5 active:scale-90 transition-all select-none"
           >
             {" "}
             -{" "}
@@ -98,7 +98,7 @@ export function Adjuster({
           <button
             type="button"
             onClick={handleInc}
-            className="w-6 h-6 rounded-md flex items-center justify-center text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5 active:scale-90 transition-all select-none"
+            className="w-6 h-6 rounded-[10px] flex items-center justify-center text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5 active:scale-90 transition-all select-none"
           >
             {" "}
             +{" "}

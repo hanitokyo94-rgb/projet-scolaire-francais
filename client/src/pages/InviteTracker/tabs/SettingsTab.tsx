@@ -193,7 +193,7 @@ export function SettingsTab({
                       type="button"
                       disabled={readOnly}
                       onClick={() => onChange({ minAccountAgeDays: item.days })}
-                      className="px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all duration-150 active:scale-95"
+                      className="px-3 py-1.5 rounded-[10px] border text-xs font-semibold transition-all duration-150 active:scale-95"
                       style={{
                         background: isSelected
                           ? isDark
@@ -426,7 +426,7 @@ export function SettingsTab({
                         <button
                           type="button"
                           onClick={() => handleRemoveTier(tier.roleId)}
-                          className="p-1.5 rounded-xl border text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0"
+                          className="p-1.5 rounded-[10px] border text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0"
                           style={{ borderColor: colors.border }}
                           title={isAr ? "حذف المستوى" : "Remove Tier"}
                         >
@@ -495,7 +495,7 @@ export function SettingsTab({
                     type="button"
                     disabled={!newTierRole}
                     onClick={handleAddTier}
-                    className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all duration-200 hover:brightness-110 active:scale-95 disabled:opacity-50 shrink-0 shadow-sm"
+                    className="w-full sm:w-auto px-4 py-2 rounded-[10px] text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all duration-200 hover:brightness-110 active:scale-95 disabled:opacity-50 shrink-0"
                     style={{ backgroundColor: "#5865F2" }}
                   >
                     <Plus size={14} />
@@ -513,7 +513,7 @@ export function SettingsTab({
                       key={milestone}
                       type="button"
                       onClick={() => setNewTierThreshold(String(milestone))}
-                      className="px-2 py-0.5 rounded-lg border text-[11px] font-mono font-bold hover:scale-105 transition-all"
+                      className="px-2 py-0.5 rounded-[10px] border text-[11px] font-mono font-bold hover:scale-105 transition-all"
                       style={{
                         borderColor: colors.border,
                         background: isDark ? "rgba(255,255,255,0.04)" : "#FFFFFF",

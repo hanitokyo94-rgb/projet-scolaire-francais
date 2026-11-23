@@ -158,7 +158,7 @@ export function CustomSelect({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
-        className={`group w-full flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none transition-none ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+        className={`group w-full flex items-center justify-between gap-2 rounded-[10px] px-3.5 py-2.5 text-sm font-semibold outline-none transition-none ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
         style={
           isGhost
             ? {
@@ -287,7 +287,7 @@ export function CustomSelect({
                         onChange(opt.value);
                         setOpen(false);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-none mb-0.5"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-none mb-0.5"
                       style={{
                         background: isSelected ? selectedBg : "transparent",
                         color: isSelected

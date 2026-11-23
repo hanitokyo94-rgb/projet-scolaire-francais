@@ -121,14 +121,14 @@ export function TaskItem({
           />{" "}
           <button
             onClick={() => setEditing(JSON.parse(JSON.stringify(task)))}
-            className="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors shrink-0"
+            className="p-2 rounded-[10px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors shrink-0"
           >
             {" "}
             <Pencil className="w-4 h-4" style={{ color: colors.sub }} />{" "}
           </button>{" "}
           <button
             onClick={() => deleteTask(task)}
-            className="p-2 rounded-lg hover:bg-red-500/10 transition-colors shrink-0"
+            className="p-2 rounded-[10px] hover:bg-red-500/10 transition-colors shrink-0"
           >
             {" "}
             <Trash2 className="w-4 h-4 text-red-500" />{" "}

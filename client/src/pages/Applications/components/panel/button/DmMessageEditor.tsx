@@ -54,7 +54,7 @@ export function DmMessageEditor({
                 type="button"
                 onClick={() => !readOnly && onChange({ ...value, mode: m.key })}
                 disabled={readOnly}
-                className="px-3 h-7 rounded-md text-[11px] font-semibold transition-all disabled:opacity-60"
+                className="px-3 h-7 rounded-[10px] text-[11px] font-semibold transition-all disabled:opacity-60"
                 style={
                   active
                     ? { background: brandAlpha(0.14), color: BRAND }

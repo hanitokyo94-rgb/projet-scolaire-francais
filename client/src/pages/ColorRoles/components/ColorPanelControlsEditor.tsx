@@ -130,7 +130,7 @@ export function ColorPanelControlsEditor({
               type="button"
               disabled={readOnly}
               onClick={() => resetMeta(i)}
-              className="h-7 px-2.5 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 transition-all active:scale-95"
+              className="h-7 px-2.5 rounded-[10px] text-[10px] font-bold inline-flex items-center gap-1 transition-all active:scale-95"
               style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", color: subText }}
             >
               <RotateCcw className="w-3 h-3" />
@@ -205,7 +205,7 @@ export function ColorPanelControlsEditor({
                   disabled={readOnly}
                   onClick={() => patchMeta(i, { style: s })}
                   title={s}
-                  className="w-6 h-6 rounded-md transition-all active:scale-90"
+                  className="w-6 h-6 rounded-[10px] transition-all active:scale-90"
                   style={{ background: c.background, outline: active ? `2px solid ${colors.text}` : "none", outlineOffset: 2 }}
                 />
               );
@@ -230,7 +230,7 @@ export function ColorPanelControlsEditor({
               type="button"
               disabled={readOnly}
               onClick={() => onChange({ type: o.v })}
-              className="h-7 px-2.5 rounded-md text-[11px] font-bold transition-all"
+              className="h-7 px-2.5 rounded-[10px] text-[11px] font-bold transition-all"
               style={value.type === o.v ? { background: "#5865F2", color: "#fff" } : { color: subText }}
             >
               {o.label}
@@ -250,7 +250,7 @@ export function ColorPanelControlsEditor({
                 type="button"
                 disabled={readOnly}
                 onClick={() => onChange({ labelMode: o.v })}
-                className="h-7 px-2.5 rounded-md text-[11px] font-bold transition-all"
+                className="h-7 px-2.5 rounded-[10px] text-[11px] font-bold transition-all"
                 style={value.labelMode === o.v ? { background: "#5865F2", color: "#fff" } : { color: subText }}
               >
                 {o.label}
@@ -283,7 +283,7 @@ export function ColorPanelControlsEditor({
                     type="button"
                     disabled={readOnly}
                     onClick={() => setSelected(active ? null : String(b.index))}
-                    className="h-8 px-3.5 max-w-full rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
+                    className="h-8 px-3.5 max-w-full rounded-[10px] text-[13px] font-medium inline-flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
                     style={{ background: c.background, color: c.color, outline: active ? `2px solid ${colors.text}` : "none", outlineOffset: 2 }}
                   >
                     <EmojiBadge value={b.emoji} size={16} fallback={<span>🎨</span>} />
@@ -298,7 +298,7 @@ export function ColorPanelControlsEditor({
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                className="h-8 px-3.5 rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5"
+                className="h-8 px-3.5 rounded-[10px] text-[13px] font-medium inline-flex items-center gap-1.5"
                 style={{ background: "#DA373C", color: "#FFFFFF" }}
               >
                 <EmojiBadge value={controls.reset.emoji} size={16} fallback={<span>🗑️</span>} />

@@ -252,7 +252,7 @@ export function ButtonsStep({
                               ),
                             })
                           }
-                          className="h-9 rounded-xl text-[10px] font-bold transition-all"
+                          className="h-9 rounded-[10px] text-[10px] font-bold transition-all"
                           style={
                             btn.style === s.id
                               ? {
@@ -309,7 +309,7 @@ export function ButtonsStep({
                               ),
                             })
                           }
-                          className="h-10 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+                          className="h-10 rounded-[10px] text-xs font-semibold flex items-center justify-center gap-2 transition-all"
                           style={
                             btn.actionType === a.id
                               ? {

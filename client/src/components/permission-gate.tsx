@@ -11,7 +11,7 @@ export function ReadOnlyBanner() {
       style={{
         background: "rgba(232,56,13,0.10)",
         border: "1px solid rgba(232,56,13,0.30)",
-        color: "#E8380D",
+        color: "#F97316",
       }}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >

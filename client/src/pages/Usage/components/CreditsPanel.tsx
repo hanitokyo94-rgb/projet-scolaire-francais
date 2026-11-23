@@ -195,7 +195,7 @@ export function CreditsPanel() {
             <button
               type="button"
               onClick={() => { setView("topup"); setModalOpen(true); }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white transition-all hover:opacity-90"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-bold text-white transition-all hover:opacity-90"
               style={{ background: "#f97316" }}
               data-testid="button-topup"
             >
@@ -205,7 +205,7 @@ export function CreditsPanel() {
             <button
               type="button"
               onClick={() => { setView("redeem"); setModalOpen(true); }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-90"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-bold transition-all hover:opacity-90"
               style={{
                 background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
                 color: colors.text,
@@ -361,7 +361,7 @@ export function CreditsPanel() {
                             key={pkg.id}
                             type="button"
                             onClick={() => setSelectedPkg(pkg.id)}
-                            className="rounded-2xl p-3.5 text-left transition-all active:scale-[0.97]"
+                            className="rounded-[10px] p-3.5 text-left transition-all active:scale-[0.97]"
                             style={{
                               background: isSel
                                 ? isDark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)"
@@ -527,7 +527,7 @@ export function CreditsPanel() {
                     type="button"
                     onClick={handleRedeem}
                     disabled={redeeming || !code.trim()}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-[15px] font-semibold active:scale-[0.98] transition-transform disabled:opacity-40"
+                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-[10px] text-[15px] font-semibold active:scale-[0.98] transition-transform disabled:opacity-40"
                     style={{
                       background: isDark ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.92)",
                       color: isDark ? "#000" : "#fff",
@@ -616,7 +616,7 @@ function MenuItem({
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors active:scale-[0.99] ${isAr ? "flex-row-reverse text-right" : "flex-row text-left"}`}
+      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] transition-colors active:scale-[0.99] ${isAr ? "flex-row-reverse text-right" : "flex-row text-left"}`}
       style={{
         background: isDark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.55)",
         border: `0.5px solid ${isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"}`,

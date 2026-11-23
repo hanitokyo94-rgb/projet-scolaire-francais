@@ -489,7 +489,7 @@ export default function ProfileCustomization() {
           <div className="mb-1 flex items-center justify-between gap-2">
             <span className="truncate text-sm font-black text-white">{uc.name}</span>
             <button type="button" onClick={(e) => { e.stopPropagation(); handleDeleteUserColor(uc); }}
-              className="rounded-lg p-1.5 transition-all hover:bg-red-500/15" title={isAr ? "حذف" : "Delete"}>
+              className="rounded-[10px] p-1.5 transition-all hover:bg-red-500/15" title={isAr ? "حذف" : "Delete"}>
               <Trash2 className="h-4 w-4 text-red-400" />
             </button>
           </div>
@@ -770,7 +770,7 @@ export default function ProfileCustomization() {
                     </div>
                     <div className="h-8 rounded-xl" style={{ background: cssGradient(cStops), border: "1px solid rgba(255,255,255,0.12)" }} />
                     <button type="button" disabled={savingColor} onClick={handleSaveColor}
-                      className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all hover:opacity-90 disabled:opacity-50"
+                      className="flex items-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-bold transition-all hover:opacity-90 disabled:opacity-50"
                       style={{ background: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" }}>
                       {savingColor ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                       {isAr ? "حفظ اللون" : "Save Color"}
@@ -855,14 +855,14 @@ export default function ProfileCustomization() {
 
                     {(me?.votePoints ?? 0) >= (s.item.price > 0 ? s.item.price : 1) ? (
                       <button type="button" disabled={busy} onClick={() => handleClaimVote(s.item)}
-                        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold transition-all hover:opacity-90"
+                        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-[13px] font-bold transition-all hover:opacity-90"
                         style={{ background: "#2ee66b", color: "#000" }}>
                         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                         {isAr ? "لديك نقاط كافية — اضغط لفتح الخلفية الآن!" : "You have enough points — Unlock Now!"}
                       </button>
                     ) : (
                       <button type="button" disabled={busy} onClick={async () => { await refreshMe(); handleClaimVote(s.item); }}
-                        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold transition-all hover:bg-white/10 disabled:opacity-50"
+                        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-[13px] font-bold transition-all hover:bg-white/10 disabled:opacity-50"
                         style={{ color: theme.text, background: "rgba(255,255,255,0.05)", border: `1px solid ${borderColor}` }}>
                         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                         {isAr ? "تحديث الرصيد والتحقق" : "Refresh Balance & Check"}

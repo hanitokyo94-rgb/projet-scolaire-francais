@@ -178,7 +178,7 @@ export default function StreamerSearch({
             </div>{" "}
             <button
               onClick={submitManual}
-              className="h-10 px-4 rounded-xl text-white text-sm font-semibold transition-all active:scale-95"
+              className="h-10 px-4 rounded-[10px] text-white text-sm font-semibold transition-all active:scale-95"
               style={{ background: accentColor }}
             >
               {" "}

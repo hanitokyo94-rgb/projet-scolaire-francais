@@ -99,7 +99,7 @@ export function AgentChatTitleInline({
       title={editHint}
       aria-label={editHint}
       className={cn(
-        "group flex min-w-0 items-center gap-1 rounded-lg px-1 py-0.5 transition-colors hover:bg-foreground/8",
+        "group flex min-w-0 items-center gap-1 rounded-[10px] px-1 py-0.5 transition-colors hover:bg-foreground/8",
         className,
       )}
     >
@@ -173,7 +173,7 @@ export function AgentChatDeleteConfirm({
               <button
                 type="button"
                 onClick={onConfirm}
-                className="h-10 flex-1 rounded-full bg-red-500 text-[14px] font-medium text-white shadow-lg shadow-red-500/25 transition-transform hover:bg-red-500/90 active:scale-95"
+                className="h-10 flex-1 rounded-full bg-red-500 text-[14px] font-medium text-white shadow-red-500/25 transition-transform hover:bg-red-500/90 active:scale-95"
               >
                 {labels.confirm}
               </button>

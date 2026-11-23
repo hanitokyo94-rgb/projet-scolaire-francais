@@ -146,7 +146,7 @@ export function SelectOption({
                 >
                 <button
                   onClick={() => onUpdate({ actionType: a.id })}
-                  className="h-8 rounded-lg text-[10px] font-semibold flex items-center justify-center gap-1.5 transition-all"
+                  className="h-8 rounded-[10px] text-[10px] font-semibold flex items-center justify-center gap-1.5 transition-all"
                   style={
                     opt.actionType === a.id
                       ? {

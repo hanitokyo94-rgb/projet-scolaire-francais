@@ -231,7 +231,7 @@ export function AdminBanner({
           <button
             type="button"
             onClick={() => setSpeed(isFrozen ? 0.05 : 0)}
-            className={`h-7 px-2.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`h-7 px-2.5 rounded-[10px] text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               !isFrozen
                 ? "bg-purple-500/30 text-purple-200 border border-purple-400/40"
                 : "bg-white/5 text-zinc-400 hover:text-white border border-transparent"
@@ -256,7 +256,7 @@ export function AdminBanner({
             <button
               type="button"
               onClick={() => setShowPresetPicker(!showPresetPicker)}
-              className="h-7 px-2.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white border border-white/10 transition-all cursor-pointer"
+              className="h-7 px-2.5 rounded-[10px] text-[11px] font-bold flex items-center gap-1.5 bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white border border-white/10 transition-all cursor-pointer"
               title="تغيير ألوان وتدرجات الشيدر"
             >
               <Palette className="w-3 h-3 text-cyan-300" />
@@ -278,7 +278,7 @@ export function AdminBanner({
                       setActivePresetKey(p.id);
                       setShowPresetPicker(false);
                     }}
-                    className={`w-full px-2.5 py-1.5 rounded-xl text-right text-xs font-semibold flex items-center justify-between transition-all cursor-pointer ${
+                    className={`w-full px-2.5 py-1.5 rounded-[10px] text-right text-xs font-semibold flex items-center justify-between transition-all cursor-pointer ${
                       activePresetKey === p.id
                         ? "bg-purple-600/30 text-white border border-purple-400/40"
                         : "text-zinc-300 hover:bg-white/10 hover:text-white border border-transparent"
@@ -301,7 +301,7 @@ export function AdminBanner({
           <button
             type="button"
             onClick={() => setShowInspector(true)}
-            className="h-7 px-2.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 bg-white/5 hover:bg-white/15 text-purple-300 hover:text-white border border-white/10 transition-all cursor-pointer"
+            className="h-7 px-2.5 rounded-[10px] text-[11px] font-bold flex items-center gap-1.5 bg-white/5 hover:bg-white/15 text-purple-300 hover:text-white border border-white/10 transition-all cursor-pointer"
             title="فتح مفتش ألوان وتدرجات الشيدر (Shader Inspector)"
           >
             <SlidersHorizontal className="w-3 h-3 text-purple-400" />
@@ -313,7 +313,7 @@ export function AdminBanner({
             <button
               type="button"
               onClick={onOpenStudio}
-              className="h-7 px-2.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white border border-white/10 transition-all cursor-pointer"
+              className="h-7 px-2.5 rounded-[10px] text-[11px] font-bold flex items-center gap-1.5 bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white border border-white/10 transition-all cursor-pointer"
               title="فتح أستوديو التدرجات الكامل"
             >
               <Sliders className="w-3 h-3 text-amber-300" />

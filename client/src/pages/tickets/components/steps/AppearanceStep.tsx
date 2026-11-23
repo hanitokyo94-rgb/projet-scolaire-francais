@@ -122,7 +122,7 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
                 type="button"
                 disabled={readOnly}
                 onClick={() => setConfig((c) => ({ ...c, type: type.id }))}
-                className="h-20 rounded-2xl flex flex-col items-center justify-center gap-2 transition-all text-xs font-semibold"
+                className="h-20 rounded-[10px] flex flex-col items-center justify-center gap-2 transition-all text-xs font-semibold"
                 style={active
                   ? { border: `1px solid ${isDark ? "rgba(255,255,255,0.3)" : colors.text}`, background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)", color: colors.text }
                   : { border: `1px solid ${colors.border}`, background: isDark ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.02)", color: colors.sub }}
@@ -143,7 +143,7 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
               type="button"
               disabled={readOnly}
               onClick={() => setConfig((c) => ({ ...c, mode: m.id }))}
-              className="rounded-lg text-xs font-semibold px-4 h-full transition-all"
+              className="rounded-[10px] text-xs font-semibold px-4 h-full transition-all"
               style={config.mode === m.id ? { background: colors.text, color: colors.bg } : { color: colors.sub }}
             >
               {m.label}
@@ -192,7 +192,7 @@ export function AppearanceStep({ config, setConfig, guildId, readOnly }: StepPro
             <button
               type="button"
               onClick={() => setConfig((c) => ({ ...c, embeds: [...c.embeds, { title: "", description: "", color: "", author: { name: "", icon_url: "" }, footer: { text: "", icon_url: "" }, thumbnail: "", image: "" } as TicketEmbed] }))}
-              className="w-full h-12 rounded-2xl flex items-center justify-center gap-2 text-sm transition-all"
+              className="w-full h-12 rounded-[10px] flex items-center justify-center gap-2 text-sm transition-all"
               style={{ border: `1px dashed ${colors.border}`, color: colors.sub }}
             >
               <Plus className="w-4 h-4" />

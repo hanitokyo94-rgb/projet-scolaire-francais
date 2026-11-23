@@ -163,7 +163,7 @@ export function ImageUploader({
           type="button"
           variant="outline"
           size="icon"
-          className="h-full w-full rounded-xl relative overflow-hidden"
+          className="h-full w-full rounded-[10px] relative overflow-hidden"
           style={{ borderColor: colors.border }}
           disabled={uploading}
         >
@@ -197,7 +197,7 @@ export function ImageUploader({
         <button
           type="button"
           onClick={handleClear}
-          className="text-red-400 hover:text-red-500 hover:bg-red-500/10 p-2 rounded-xl transition-all"
+          className="text-red-400 hover:text-red-500 hover:bg-red-500/10 p-2 rounded-[10px] transition-all"
         >
           <Trash2 className="w-4 h-4" />
         </button>

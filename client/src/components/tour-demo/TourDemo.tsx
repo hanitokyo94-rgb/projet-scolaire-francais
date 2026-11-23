@@ -283,7 +283,7 @@ export function TourDemo({
                   {" "}
                   <button
                     onClick={handleNext}
-                    className="w-full py-2 rounded-xl text-[12.5px] font-bold text-white transition-all hover:opacity-90"
+                    className="w-full py-2 rounded-[10px] text-[12.5px] font-bold text-white transition-all hover:opacity-90"
                     style={{
                       background: `linear-gradient(135deg, ${ORANGE} 0%, #EA580C 100%)`,
                       boxShadow: `0 3px 10px ${ORANGE}33`,
@@ -296,7 +296,7 @@ export function TourDemo({
                   </button>{" "}
                   <button
                     onClick={handleClose}
-                    className="w-full py-2 rounded-xl text-[12.5px] font-semibold transition-all border"
+                    className="w-full py-2 rounded-[10px] text-[12.5px] font-semibold transition-all border"
                     style={{
                       background: isDark ? "rgba(255,255,255,0.02)" : "#FCFAF9",
                       color: isDark ? "#A59F99" : "#6E6862",
@@ -313,7 +313,7 @@ export function TourDemo({
                   {step > 0 && (
                     <button
                       onClick={handlePrev}
-                      className="flex-shrink-0 px-3.5 py-2 rounded-xl text-[12.5px] font-semibold transition-all"
+                      className="flex-shrink-0 px-3.5 py-2 rounded-[10px] text-[12.5px] font-semibold transition-all"
                       style={{
                         background: isDark ? "#22201E" : "#F5EFE9",
                         color: isDark ? "#C5C0B8" : "#5C5650",
@@ -326,7 +326,7 @@ export function TourDemo({
                   )}{" "}
                   <button
                     onClick={handleNext}
-                    className="flex-1 py-2 rounded-xl text-[12.5px] font-bold text-white transition-all hover:opacity-90"
+                    className="flex-1 py-2 rounded-[10px] text-[12.5px] font-bold text-white transition-all hover:opacity-90"
                     style={{
                       background: `linear-gradient(135deg, ${ORANGE} 0%, #EA580C 100%)`,
                       boxShadow: `0 3px 10px ${ORANGE}33`,

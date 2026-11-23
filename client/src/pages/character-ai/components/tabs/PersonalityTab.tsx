@@ -56,7 +56,7 @@ export default function PersonalityTab({
             <button
               key={p.id}
               onClick={() => setPersonality(p.id)}
-              className={`p-3 rounded-xl ${isAr ? "text-right" : "text-left"} transition-all`}
+              className={`p-3 rounded-[10px] ${isAr ? "text-right" : "text-left"} transition-all`}
               style={{
                 background:
                   personality === p.id

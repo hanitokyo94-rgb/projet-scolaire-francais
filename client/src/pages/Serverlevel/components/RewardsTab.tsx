@@ -52,7 +52,7 @@ export function RewardsTab({
           <button
             onClick={addRewardRole}
             disabled={atRewardLimit}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-white transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-4 py-2 rounded-[10px] text-xs font-medium text-brand-foreground transition-all hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
             style={{ background: BRAND_ORANGE }}
           >
             {" "}
@@ -89,7 +89,7 @@ export function RewardsTab({
             <span className="text-sm font-medium">{t("reward_role")}</span>{" "}
             <button
               onClick={() => removeRewardRole(rr.id)}
-              className="p-1.5 rounded-lg transition-all hover:opacity-70"
+              className="p-1.5 rounded-[10px] transition-all hover:opacity-70"
               style={{ color: colors.sub }}
             >
               {" "}

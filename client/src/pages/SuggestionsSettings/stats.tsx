@@ -300,7 +300,7 @@ export function SuggestionsOverview() {
           <button
             type="button"
             onClick={() => refetch()}
-            className="h-9 px-3 rounded-xl flex items-center gap-1.5 text-xs font-semibold transition-colors hover:brightness-110"
+            className="h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-xs font-semibold transition-colors hover:brightness-110"
             style={{
               background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
               border: `1px solid ${colors.border}`,
@@ -464,7 +464,7 @@ export function SuggestionsOverview() {
                     type="button"
                     disabled={readOnly || busyId === r.reviewId}
                     onClick={() => resolveReview(r.reviewId, "approve")}
-                    className="h-8 px-3 rounded-lg text-xs font-bold flex items-center gap-1 text-white transition-colors disabled:opacity-40"
+                    className="h-8 px-3 rounded-[10px] text-xs font-bold flex items-center gap-1 text-white transition-colors disabled:opacity-40"
                     style={{ background: "#16A34A" }}
                   >
                     <Check size={12} />
@@ -474,7 +474,7 @@ export function SuggestionsOverview() {
                     type="button"
                     disabled={readOnly || busyId === r.reviewId}
                     onClick={() => resolveReview(r.reviewId, "deny")}
-                    className="h-8 px-3 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors disabled:opacity-40"
+                    className="h-8 px-3 rounded-[10px] text-xs font-bold flex items-center gap-1 transition-colors disabled:opacity-40"
                     style={{ background: isDark ? "rgba(239,68,68,0.12)" : "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.4)", color: "#EF4444" }}
                   >
                     <X size={12} />
@@ -504,7 +504,7 @@ export function SuggestionsOverview() {
                     key={key}
                     type="button"
                     onClick={() => setFilter(key as any)}
-                    className="h-8 px-3 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5"
+                    className="h-8 px-3 rounded-[10px] text-xs font-semibold transition-all flex items-center gap-1.5"
                     style={
                       active
                         ? { background: colors.card, color: colors.text, border: `1px solid ${colors.border}`, boxShadow: "0 1px 4px rgba(0,0,0,0.18)" }
@@ -589,7 +589,7 @@ export function SuggestionsOverview() {
                       type="button"
                       disabled={readOnly || busyId === rec.messageId}
                       onClick={() => setStatusMenuFor(statusMenuFor === rec.messageId ? null : rec.messageId)}
-                      className="h-8 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors hover:brightness-110 disabled:opacity-40"
+                      className="h-8 px-3 rounded-[10px] text-xs font-bold flex items-center gap-1.5 transition-colors hover:brightness-110 disabled:opacity-40"
                       style={{
                         background: `${statusColor(rec.status)}1a`,
                         border: `1px solid ${statusColor(rec.status)}66`,
@@ -602,7 +602,7 @@ export function SuggestionsOverview() {
                     <button
                       type="button"
                       onClick={() => setDetail(rec)}
-                      className="h-8 px-3 rounded-lg text-xs font-semibold transition-colors hover:brightness-110"
+                      className="h-8 px-3 rounded-[10px] text-xs font-semibold transition-colors hover:brightness-110"
                       style={{
                         background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
                         border: `1px solid ${colors.border}`,
@@ -626,7 +626,7 @@ export function SuggestionsOverview() {
                               type="button"
                               disabled={busyId === rec.messageId}
                               onClick={() => changeStatus(rec, s)}
-                              className="w-full h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors hover:bg-white/10 disabled:opacity-40 text-start"
+                              className="w-full h-8 px-2.5 rounded-[10px] text-xs font-semibold flex items-center gap-2 transition-colors hover:bg-white/10 disabled:opacity-40 text-start"
                               style={{ color: colors.text, background: rec.status === s ? `${statusColor(s)}14` : "transparent" }}
                             >
                               <span className="w-2 h-2 rounded-full shrink-0" style={{ background: statusColor(s) }} />
@@ -673,7 +673,7 @@ export function SuggestionsOverview() {
               <button
                 type="button"
                 onClick={() => setDetail(null)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-white/10"
+                className="w-8 h-8 rounded-[10px] flex items-center justify-center transition-colors hover:bg-white/10"
                 style={{ border: `1px solid ${colors.border}`, color: colors.sub }}
                 aria-label={isAr ? "إغلاق" : "Close"}
               >
@@ -720,7 +720,7 @@ export function SuggestionsOverview() {
                       type="button"
                       disabled={readOnly || busyId === detail.messageId}
                       onClick={() => changeStatus(detail, s)}
-                      className="h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
+                      className="h-9 rounded-[10px] text-xs font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
                       style={{ background: active ? statusColor(s) : `${statusColor(s)}14`, 
                         color: active ? "#fff" : statusColor(s) }}
                     >

@@ -116,7 +116,7 @@ export function OptionsStep({
                   options: [...c.options, newOption()],
                 }))
               }
-              className="flex items-center gap-1.5 h-8 rounded-xl px-3 text-xs font-semibold"
+              className="flex items-center gap-1.5 h-8 rounded-[10px] px-3 text-xs font-semibold"
               style={{
                 background: isDark
                   ? "rgba(255,255,255,0.05)"
@@ -492,7 +492,7 @@ export function OptionsStep({
                                     ),
                                   }))
                                 }
-                                className="w-full h-9 rounded-xl flex items-center justify-center gap-1.5 text-xs transition-all"
+                                className="w-full h-9 rounded-[10px] flex items-center justify-center gap-1.5 text-xs transition-all"
                                 style={{
                                   border: `1px dashed ${colors.border}`,
                                   color: colors.sub,

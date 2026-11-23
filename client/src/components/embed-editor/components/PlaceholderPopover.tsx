@@ -29,7 +29,7 @@ export function PlaceholderPopover({
             onPick(p.value);
             onClose();
           }}
-          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-muted text-left font-sans"
+          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-[10px] hover:bg-muted text-left font-sans"
         >
           {" "}
           <code className="text-xs font-bold" style={{ color: colors.text }}>

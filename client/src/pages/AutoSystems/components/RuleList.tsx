@@ -65,7 +65,7 @@ export function RuleList<T extends RuleBase>({
               <Button
                 onClick={onNew}
                 disabled={atRuleLimit}
-                className="h-9 gap-1.5 rounded-lg px-4 bg-orange-600 text-white hover:bg-orange-700 font-semibold cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-9 gap-1.5 rounded-[10px] px-4 bg-brand text-brand-foreground font-semibold cursor-pointer hover:brightness-110 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4" />
                 {_("إضافة قاعدة جديدة", "New Rule")}
@@ -99,8 +99,8 @@ export function RuleList<T extends RuleBase>({
                 </div>
                 {!readOnly && (
                   <div className="flex justify-end gap-2 pt-2 border-t border-white/5">
-                    <Button onClick={() => onEdit(rule)} className="h-8 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-foreground text-xs font-semibold cursor-pointer">{_("تعديل", "Edit")}</Button>
-                    <Button onClick={() => onDelete(rule.id)} className="h-8 px-3 rounded-lg bg-red-600/15 hover:bg-red-600/30 text-red-400 text-xs font-semibold cursor-pointer">
+                    <Button onClick={() => onEdit(rule)} className="h-8 px-3 rounded-[10px] bg-white/5 hover:bg-white/10 text-foreground text-xs font-semibold cursor-pointer">{_("تعديل", "Edit")}</Button>
+                    <Button onClick={() => onDelete(rule.id)} className="h-8 px-3 rounded-[10px] bg-red-600/15 hover:bg-red-600/30 text-red-400 text-xs font-semibold cursor-pointer">
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
                   </div>

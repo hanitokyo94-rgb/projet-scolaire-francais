@@ -47,7 +47,7 @@ export function GrantPlanDialog({
                 <button
                   key={p.code}
                   onClick={() => setSelectedPlan(p.code)}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${selectedPlan === p.code ? "bg-[#E8380D] text-white border-2 border-[#E8380D]" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-[#E8380D]/30"}`}
+                  className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedPlan === p.code ? "bg-brand text-brand-foreground border-2 border-brand" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-brand/30"}`}
                 >
                   {" "}
                   {p.name}{" "}
@@ -66,7 +66,7 @@ export function GrantPlanDialog({
                 <button
                   key={d.days}
                   onClick={() => setSelectedDuration(d.days)}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${selectedDuration === d.days ? "bg-[#E8380D] text-white border-2 border-[#E8380D]" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-[#E8380D]/30"}`}
+                  className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedDuration === d.days ? "bg-brand text-brand-foreground border-2 border-brand" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-brand/30"}`}
                 >
                   {" "}
                   {d.label}{" "}
@@ -78,7 +78,7 @@ export function GrantPlanDialog({
             {" "}
             <button
               onClick={() => setGrantDialogOpen(false)}
-              className="flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-transparent border border-white/10 text-[var(--ap-muted)] hover:bg-white/5 transition-colors"
+              className="flex-1 py-2 px-4 rounded-[10px] text-sm font-semibold bg-transparent border border-white/10 text-[var(--ap-muted)] hover:bg-white/5 transition-colors"
             >
               {" "}
               Cancel{" "}
@@ -86,7 +86,7 @@ export function GrantPlanDialog({
             <button
               onClick={handleGrantPlan}
               disabled={api.updateGuildPlan.isPending}
-              className="flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-[#E8380D] text-white hover:bg-[#E8380D]/90 transition-colors disabled:opacity-50"
+              className="flex-1 py-2 px-4 rounded-[10px] text-sm font-semibold bg-brand text-brand-foreground hover:bg-brand/90 transition-colors disabled:opacity-50"
             >
               {" "}
               {api.updateGuildPlan.isPending

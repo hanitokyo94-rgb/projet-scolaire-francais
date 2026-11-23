@@ -113,7 +113,7 @@ export function ThemeCard({
   return (
     <button
       onClick={onClick}
-      className="relative flex-1 rounded-xl overflow-hidden border-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+      className="relative flex-1 rounded-[10px] overflow-hidden border-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
       style={{
         borderColor: selected ? ACCENT : cl(isDark, "#E5E5EA", "#38383A"),
         boxShadow: selected ? "0 0 0 3px rgba(232,56,13,0.15)" : "none",
@@ -154,7 +154,7 @@ export function FontToggle({
   return (
     <button
       onClick={onClick}
-      className="flex-1 py-2 rounded-lg text-xs font-medium transition-all active:scale-95"
+      className="flex-1 py-2 rounded-[10px] text-xs font-medium transition-all active:scale-95"
       style={{
         background: selected ? ACCENT : cl(isDark, "#F2F2F7", "#3A3A3C"),
         color: selected ? "#000000" : cl(isDark, "#3A3A3C", "#EBEBF0"),
@@ -220,7 +220,7 @@ export function Dropdown({
       {" "}
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm transition-colors"
+        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[10px] text-sm transition-colors"
         style={{
           background: cl(isDark, "#F2F2F7", "#3A3A3C"),
           color: cl(isDark, "#1C1C1E", "#FFFFFF"),

@@ -52,7 +52,7 @@ export function RedeemView({
         <button
           onClick={handleRedeem}
           disabled={codeLoading || !code.trim()}
-          className="w-full mt-4 h-11 rounded-xl text-sm font-medium disabled:opacity-40"
+          className="w-full mt-4 h-11 rounded-[10px] text-sm font-medium disabled:opacity-40"
           style={{
             background: "var(--primary)",
             color: "var(--primary-foreground)",

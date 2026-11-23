@@ -210,9 +210,9 @@ export function SmartTextarea({
                 key={item.value}
                 type="button"
                 onClick={() => insertPlaceholder(item.value)}
-                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[10px] text-left text-[11px] font-medium transition-colors cursor-pointer ${
                   idx === suggestIndex
-                    ? "bg-orange-600 text-white"
+                    ? "bg-brand text-brand-foreground"
                     : "text-[#dbdee1] hover:bg-white/[0.08]"
                 }`}
                 style={{ textAlign: isAr ? "right" : "left" }}

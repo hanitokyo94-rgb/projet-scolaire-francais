@@ -67,7 +67,7 @@ export function DiscountCodesTab() {
               active: true,
             })
           }
-          className="flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg bg-[#E8380D]/10 text-[#E8380D] border border-[#E8380D]/30 hover:bg-[#E8380D]/20 transition-colors"
+          className="flex items-center gap-2 px-3 py-1.5 text-xs rounded-[10px] bg-brand/10 text-brand border border-brand/30 hover:bg-brand/20 transition-colors"
         >
           {" "}
           <Plus size={14} /> Create Code{" "}

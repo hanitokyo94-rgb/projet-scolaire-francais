@@ -38,7 +38,7 @@ export default function AccessGate({
       </div>{" "}
       <button
         onClick={() => setShowProModal(true)}
-        className="px-6 py-3 rounded-xl text-sm font-semibold text-white"
+        className="px-6 py-3 rounded-[10px] text-sm font-semibold text-white"
         style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}
       >
         {" "}

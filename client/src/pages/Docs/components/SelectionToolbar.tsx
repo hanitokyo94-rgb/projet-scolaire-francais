@@ -147,7 +147,7 @@ export function SelectionToolbar({ isAr, dark }: { isAr: boolean; dark: boolean 
         >
           <button
             onClick={onCopy}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 h-8 text-[12px] font-semibold transition-colors hover:bg-white/10"
+            className="flex items-center gap-1.5 rounded-[10px] px-2.5 h-8 text-[12px] font-semibold transition-colors hover:bg-white/10"
             style={{ color: copied ? "#22C55E" : "inherit" }}
           >
             {copied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -161,7 +161,7 @@ export function SelectionToolbar({ isAr, dark }: { isAr: boolean; dark: boolean 
                 key={t}
                 onClick={() => onSendAi(t)}
                 title={isAr ? `أرسل إلى ${meta.label} ليشرح لك` : `Send to ${meta.label} for an explanation`}
-                className="flex items-center gap-1.5 rounded-lg px-2 h-8 text-[12px] font-semibold transition-colors hover:bg-white/10"
+                className="flex items-center gap-1.5 rounded-[10px] px-2 h-8 text-[12px] font-semibold transition-colors hover:bg-white/10"
                 style={{ color: "inherit" }}
               >
                 <span

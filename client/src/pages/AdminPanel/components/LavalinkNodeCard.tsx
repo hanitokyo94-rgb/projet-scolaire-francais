@@ -32,7 +32,7 @@ export function LavalinkNodeCard({
       {" "}
       <div className="flex items-start gap-3">
         {" "}
-        <div className="p-2.5 text-[#E8380D] mt-0.5">
+        <div className="p-2.5 text-brand mt-0.5">
           {" "}
           <Music size={18} />{" "}
         </div>{" "}
@@ -89,7 +89,7 @@ export function LavalinkNodeCard({
       <div className="flex items-center gap-3 self-end md:self-auto">
         {" "}
         <button
-          className="ap-btn-ghost text-xs hover:border-[#E8380D]/50 hover:text-[#E8380D]"
+          className="ap-btn-ghost text-xs hover:border-brand/50 hover:text-brand"
           onClick={() => onPing(node.id)}
           disabled={ping?.loading}
         >

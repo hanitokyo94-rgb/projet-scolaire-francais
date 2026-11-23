@@ -17,7 +17,7 @@ export function SidebarFooter({
       {" "}
       <button
         onClick={handleLogout}
-        className="w-full flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200"
+        className="w-full flex items-center gap-3 px-3 py-[9px] rounded-[10px] transition-all duration-200"
         style={{ color: theme.logoutText }}
         onMouseEnter={(e) =>
           (e.currentTarget.style.background = theme.logoutHover)

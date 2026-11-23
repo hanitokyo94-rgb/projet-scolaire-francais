@@ -160,7 +160,7 @@ export function EmojiPicker({
           if (Date.now() < reopenGuardUntil.current) return;
           setOpen(!open);
         }}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white font-medium text-xs border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] transition-all cursor-pointer overflow-hidden ${triggerClassName}`}
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-white font-medium text-xs border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] transition-all cursor-pointer overflow-hidden ${triggerClassName}`}
       >
         {" "}
         {current ? (

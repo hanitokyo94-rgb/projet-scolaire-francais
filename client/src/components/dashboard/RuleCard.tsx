@@ -78,7 +78,7 @@ export function RuleCard({
           {" "}
           <button
             onClick={onEdit}
-            className="h-8 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            className="h-8 px-3 rounded-[10px] text-xs font-semibold flex items-center gap-1.5 transition-colors"
             style={{
               background: "hsl(var(--brand) / 0.1)",
               color: "hsl(var(--brand))",
@@ -89,7 +89,7 @@ export function RuleCard({
           </button>{" "}
           <button
             onClick={onDelete}
-            className="h-8 px-3 rounded-lg text-xs font-semibold text-red-400 transition-colors"
+            className="h-8 px-3 rounded-[10px] text-xs font-semibold text-red-400 transition-colors"
             style={{ background: "rgba(239,68,68,0.12)" }}
           >
             {" "}

@@ -247,7 +247,7 @@ export function AgentChangesCard({ change }: { change: AgentChange }) {
             type="button"
             onClick={copyCode}
             dir="ltr"
-            className="flex w-full items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-start transition-colors hover:bg-background"
+            className="flex w-full items-center justify-between gap-2 rounded-[10px] border border-border/60 bg-background/60 px-3 py-2 text-start transition-colors hover:bg-background"
             title="نسخ الكود"
           >
             <span className="font-mono text-[14px] font-semibold tracking-wider text-foreground">

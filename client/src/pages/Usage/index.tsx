@@ -253,7 +253,7 @@ export default function UsagePage() {
               <div className="relative" ref={groupMenuRef}>
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-[10px] border transition-colors hover:bg-black/5 dark:hover:bg-white/5"
                   style={{ borderColor: border, color: subText }}
                   onClick={() => setShowGroupMenu((v) => !v)}
                   data-testid="button-group-by"
@@ -364,7 +364,7 @@ export default function UsagePage() {
             type="button"
             onClick={handleExport}
             disabled={isExporting}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-50"
+            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-[10px] border transition-colors hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-50"
             style={{ borderColor: border, color: subText }}
             data-testid="button-export"
           >

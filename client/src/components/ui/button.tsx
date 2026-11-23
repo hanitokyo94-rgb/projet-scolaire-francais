@@ -5,46 +5,54 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 /**
- * iOS Button System v2 — Apple HIG · Dark Mode · Medium
- * - height 40px · radius 12px · font 600/14px
- * - Solid: blue #F97316 · Tinted fills 16% with iOS label colors
- * - pressed: scale(0.96) + opacity .75 · spring cubic-bezier(0.32,0.72,0,1)
+ * DROX Button System v4 — Flat / Clean / Neutral.
+ *
+ * Design contract (matches the approved dark dashboard):
+ * - flat solid fills — no grain, no gloss, no gradient, no glow
+ * - radius 10px · font 600 · height 40/36/44px
+ * - neutral grays for secondary actions, brand orange for the one
+ *   primary action, quiet 1px hairlines for outlines
+ * - press = tiny scale dip (0.97), no opacity flash
+ *
+ * All fills read from theme tokens (`--brand`, `--btn-*`), so light and
+ * dark themes both stay correct without per-variant overrides.
  */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] text-[14px] font-semibold leading-none tracking-[-0.1px] transition-[background-color,color,box-shadow,transform,opacity,border-color] duration-200 ease-out active:scale-[0.96] active:opacity-75 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 select-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] text-[13px] font-semibold leading-none tracking-[-0.01em] transition-[background-color,color,box-shadow,transform,border-color] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-40 select-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        /* Primary — iOS blue solid, white label */
+        /* Primary — flat brand orange, dark label for contrast */
         default:
-          "bg-[#F97316] text-white shadow-[0_1px_2px_rgba(0,0,0,0.2)] hover:bg-[#FB8B3C] focus-visible:ring-4 focus-visible:ring-[#F97316]/40",
-        /* Danger — tinted red fill, iOS red label */
+          "bg-brand text-brand-foreground shadow-[0_1px_2px_rgba(0,0,0,0.16)] hover:brightness-110 active:brightness-95",
+        /* Danger — flat solid red */
         destructive:
-          "bg-[rgba(255,69,58,0.16)] text-[#FF453A] hover:bg-[rgba(255,69,58,0.26)] focus-visible:ring-4 focus-visible:ring-[#FF453A]/35",
-        /* Success — tinted green fill, iOS green label */
+          "bg-destructive text-destructive-foreground hover:brightness-110 active:brightness-95",
+        /* Success — flat solid green */
         success:
-          "bg-[rgba(48,209,88,0.16)] text-[#30D158] hover:bg-[rgba(48,209,88,0.26)] focus-visible:ring-4 focus-visible:ring-[#30D158]/35",
-        /* Warning — tinted orange fill, iOS orange label */
+          "bg-emerald-600 text-white hover:bg-emerald-500 active:bg-emerald-700",
+        /* Warning — flat solid amber */
         warning:
-          "bg-[rgba(255,159,10,0.16)] text-[#FF9F0A] hover:bg-[rgba(255,159,10,0.26)] focus-visible:ring-4 focus-visible:ring-[#FF9F0A]/35",
-        /* Secondary — translucent gray fill, white label */
+          "bg-amber-500 text-amber-950 hover:bg-amber-400 active:bg-amber-600",
+        /* Secondary — solid neutral fill (theme token) */
         secondary:
-          "bg-[rgba(120,120,128,0.24)] text-white hover:bg-[rgba(120,120,128,0.34)] focus-visible:ring-4 focus-visible:ring-[rgba(120,120,128,0.4)]",
-        /* Outline — hairline + subtle fill */
+          "bg-[hsl(var(--btn-secondary-bg))] text-[hsl(var(--btn-secondary-fg))] hover:bg-[hsl(var(--btn-secondary-bg-hover))]",
+        /* Outline — 1px hairline, transparent fill */
         outline:
-          "border border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.09] focus-visible:ring-4 focus-visible:ring-[#F97316]/35",
-        /* Ghost — iOS "plain" button: blue label, fills on hover */
+          "border border-border bg-transparent text-foreground hover:bg-[hsl(var(--btn-secondary-bg))] hover:border-[hsl(var(--btn-secondary-border))]",
+        /* Ghost — text-only until hovered */
         ghost:
-          "bg-transparent text-[#FB923C] hover:bg-[rgba(120,120,128,0.22)] focus-visible:ring-4 focus-visible:ring-[#F97316]/35",
+          "bg-transparent text-muted-foreground hover:bg-[hsl(var(--btn-secondary-bg))] hover:text-foreground",
         /* Link */
         link:
-          "text-[#FB923C] underline-offset-4 hover:underline focus-visible:ring-4 focus-visible:ring-[#F97316]/35",
+          "bg-transparent text-brand underline-offset-4 hover:underline focus-visible:ring-0",
       },
       size: {
         default: "h-10 px-4",
-        sm: "h-9 rounded-[10px] px-3 text-[13px]",
-        lg: "h-11 rounded-[13px] px-6 text-[15px]",
+        sm: "h-9 px-3 text-[12.5px]",
+        lg: "h-11 px-6 text-sm",
         icon: "h-10 w-10 p-0",
+        "icon-sm": "h-8 w-8 p-0",
       },
     },
     defaultVariants: {

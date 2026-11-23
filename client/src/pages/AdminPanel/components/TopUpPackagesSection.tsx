@@ -61,7 +61,7 @@ export function TopUpPackagesSection({
           </div>{" "}
           <button
             onClick={() => setEditingPackage({ ...newPackage, id: undefined })}
-            className="flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg bg-[#E8380D]/10 text-[#E8380D] border border-[#E8380D]/30 hover:bg-[#E8380D]/20 transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 text-xs rounded-[10px] bg-brand/10 text-brand border border-brand/30 hover:bg-brand/20 transition-colors"
           >
             {" "}
             <Plus size={14} /> Add Package{" "}
@@ -102,14 +102,14 @@ export function TopUpPackagesSection({
                 {" "}
                 <button
                   onClick={() => setEditingPackage(pkg)}
-                  className="px-2 py-1 text-xs rounded bg-white/5 text-[var(--ap-text)] hover:bg-white/10 transition-colors"
+                  className="px-2 py-1 text-xs rounded-[10px] bg-white/5 text-[var(--ap-text)] hover:bg-white/10 transition-colors"
                 >
                   {" "}
                   Edit{" "}
                 </button>{" "}
                 <button
                   onClick={() => handleDeletePackage(pkg.id)}
-                  className="p-1 text-red-400 hover:bg-red-500/10 rounded transition-colors"
+                  className="p-1 text-red-400 hover:bg-red-500/10 rounded-[10px] transition-colors"
                 >
                   {" "}
                   <Trash2 size={14} />{" "}
@@ -204,14 +204,14 @@ export function TopUpPackagesSection({
               {" "}
               <button
                 onClick={handleSavePackage}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#E8380D] text-white text-sm font-semibold hover:bg-[#E8380D]/90 transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-[10px] bg-brand text-brand-foreground text-sm font-semibold hover:bg-brand/90 transition-colors"
               >
                 {" "}
                 <Save size={14} /> Save{" "}
               </button>{" "}
               <button
                 onClick={() => setEditingPackage(null)}
-                className="px-4 py-2 rounded-lg bg-white/5 text-[var(--ap-text)] text-sm hover:bg-white/10 transition-colors"
+                className="px-4 py-2 rounded-[10px] bg-white/5 text-[var(--ap-text)] text-sm hover:bg-white/10 transition-colors"
               >
                 {" "}
                 Cancel{" "}

@@ -17,7 +17,6 @@ import { useParams } from "wouter";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
 import { useAppTheme } from "@/lib/use-app-theme";
-import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useGuildConfig } from "@/hooks/useGuildConfig";
@@ -367,8 +366,7 @@ export default function ServerSetup() {
             {!hasSub && (
               <button
                 onClick={() => setShowProModal(true)}
-                className="text-xs underline underline-offset-2 transition-colors hover:opacity-80"
-                style={{ color: BRAND_ORANGE }}
+                className="text-xs font-semibold px-3 h-8 rounded-[10px] transition-all hover:brightness-110 active:scale-[0.97] bg-brand text-brand-foreground"
               >
                 {" "}
                 {tLocal.upgrade}{" "}
@@ -654,8 +652,7 @@ export default function ServerSetup() {
           </div>
           <button
             onClick={() => setIsTransferOpen(true)}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold transition-all hover:opacity-90 flex items-center gap-2 shrink-0 shadow-sm"
-            style={{ background: "hsl(var(--brand))", color: "hsl(var(--brand-foreground))" }}
+            className="px-4 h-10 rounded-[10px] text-xs font-semibold transition-all hover:brightness-110 active:scale-[0.97] flex items-center gap-2 shrink-0 bg-brand text-brand-foreground"
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
             <span>{isAr ? "نقل البيانات" : "Transfer Data"}</span>
@@ -685,12 +682,7 @@ export default function ServerSetup() {
           <button
             type="button"
             onClick={() => setIsDeleteOpen(true)}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 shrink-0 shadow-sm"
-            style={{ 
-              background: "transparent",
-              borderColor: colors.border,
-              color: colors.text 
-            }}
+            className="px-4 h-10 rounded-[10px] text-xs font-semibold border border-border transition-all hover:border-destructive/50 hover:bg-destructive/5 active:scale-[0.97] flex items-center gap-2 shrink-0 text-foreground"
           >
             <Trash2 className="w-3.5 h-3.5" style={{ color: "#ef4444" }} />
             <span>{isAr ? "حذف البيانات" : "Delete Data"}</span>

@@ -254,7 +254,7 @@ export function PricingPlans({
           <button
             onClick={handleCancel}
             disabled={cancelLoading}
-            className="w-full h-9 rounded-xl border border-white/5 text-xs text-gray-600 hover:text-red-400/80 hover:border-red-400/20 transition-all disabled:opacity-40"
+            className="w-full h-9 rounded-[10px] border border-white/5 text-xs text-gray-600 hover:text-red-400/80 hover:border-red-400/20 transition-all disabled:opacity-40"
           >
             {" "}
             {cancelLoading
@@ -378,7 +378,7 @@ export function PricingPlans({
               <button
                 onClick={handleRedeem}
                 disabled={loading || !guildId}
-                className="w-full h-10 rounded-xl bg-white text-black text-xs font-semibold hover:bg-white/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full h-10 rounded-[10px] bg-white text-black text-xs font-semibold hover:bg-white/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {" "}
                 {loading ? "..." : isAr ? "تفعيل الكود" : "Activate Code"}{" "}

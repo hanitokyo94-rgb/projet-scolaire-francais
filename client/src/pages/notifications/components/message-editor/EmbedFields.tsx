@@ -82,7 +82,7 @@ export function EmbedFields({
           </div>{" "}
           <button
             onClick={() => removeField(i)}
-            className="p-1.5 rounded-lg hover:bg-red-500/10 mt-1 flex-shrink-0"
+            className="p-1.5 rounded-[10px] hover:bg-red-500/10 mt-1 flex-shrink-0"
           >
             {" "}
             <Trash2 className="w-3.5 h-3.5 text-red-400" />{" "}

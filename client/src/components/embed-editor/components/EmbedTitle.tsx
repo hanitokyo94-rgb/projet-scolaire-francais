@@ -51,7 +51,7 @@ export function EmbedTitle({
           <button
             type="button"
             onClick={() => setShowTitleUrl(!showTitleUrl)}
-            className={`p-1 rounded hover:bg-muted transition-all ${showTitleUrl ? "text-orange-500" : "text-muted-foreground"}`}
+            className={`p-1 rounded-[10px] hover:bg-muted transition-all ${showTitleUrl ? "text-orange-500" : "text-muted-foreground"}`}
             title={isAr ? "رابط العنوان" : "Title link"}
           >
             {" "}

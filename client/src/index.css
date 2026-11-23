@@ -36,6 +36,12 @@
   --secondary-foreground: 0 0% 30%;
   --secondary-border: 0 0% 88%;
 
+  /* Button v4 — flat neutral fills (solid, not translucent) */
+  --btn-secondary-bg: 0 0% 95%;
+  --btn-secondary-bg-hover: 0 0% 90%;
+  --btn-secondary-fg: 0 0% 30%;
+  --btn-secondary-border: 0 0% 84%;
+
   --muted: 0 0% 96%;
   --muted-foreground: 0 0% 50%;
   --muted-border: 0 0% 88%;
@@ -108,6 +114,12 @@
   --secondary: 0 0% 12%;
   --secondary-foreground: 0 0% 85%;
   --secondary-border: 0 0% 16%;
+
+  /* Button v4 — flat neutral fills (solid, not translucent) */
+  --btn-secondary-bg: 0 0% 15%;
+  --btn-secondary-bg-hover: 0 0% 21%;
+  --btn-secondary-fg: 0 0% 95%;
+  --btn-secondary-border: 0 0% 24%;
 
   --muted: 0 0% 12%;
   --muted-foreground: 0 0% 60%;
@@ -703,22 +715,22 @@ html[data-font-scale="large"] { font-size: 112.5%; }
 }
 
 button {
-  border-radius: 14px;
+  border-radius: 10px;
   font-weight: 600;
   letter-spacing: -0.2px;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease,
-    opacity 0.2s ease,
-    border-color 0.2s ease;
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease,
+    opacity 0.15s ease,
+    border-color 0.15s ease,
+    filter 0.15s ease;
 }
 
 button:active:not(:disabled) {
-  transform: scale(0.96);
-  opacity: 0.7;
+  transform: scale(0.97);
 }
 
 button:focus-visible {
@@ -1333,35 +1345,10 @@ html[data-app-theme="dark"] .dashboard-ui select:focus {
               0 0 0 3.5px rgba(249,115,22,0.35) !important;
 }
 
-/* ── 5) ألوان الأزرار — لوحة iOS الأصلية (فوق المُحايد القديم) ── */
-/* مصمتة: خلفية iOS + نص أبيض */
-.dashboard-ui button[class*="bg-blue-"]:not([class*="/"])    { background-color: #F97316 !important; color: #fff !important; }
-.dashboard-ui button[class*="bg-green-"]:not([class*="/"]),
-.dashboard-ui button[class*="bg-emerald-"]:not([class*="/"]),
-.dashboard-ui button[class*="bg-teal-"]:not([class*="/"])    { background-color: #30D158 !important; color: #fff !important; }
-.dashboard-ui button[class*="bg-red-"]:not([class*="/"]),
-.dashboard-ui button[class*="bg-rose-"]:not([class*="/"])    { background-color: #FF453A !important; color: #fff !important; }
-.dashboard-ui button[class*="bg-orange-"]:not([class*="/"]),
-.dashboard-ui button[class*="bg-amber-"]:not([class*="/"]),
-.dashboard-ui button[class*="bg-yellow-"]:not([class*="/"])  { background-color: #FF9F0A !important; color: #fff !important; }
-.dashboard-ui button[class*="bg-purple-"]:not([class*="/"]),
-.dashboard-ui button[class*="bg-violet-"]:not([class*="/"]),
-.dashboard-ui button[class*="bg-fuchsia-"]:not([class*="/"]) { background-color: #BF5AF2 !important; color: #fff !important; }
-.dashboard-ui button[class*="bg-cyan-"]:not([class*="/"]),
-.dashboard-ui button[class*="bg-sky-"]:not([class*="/"])     { background-color: #64D2FF !important; color: #fff !important; }
-.dashboard-ui button[class*="bg-indigo-"]:not([class*="/"])  { background-color: #5E5CE6 !important; color: #fff !important; }
-.dashboard-ui button[class*="bg-pink-"]:not([class*="/"])    { background-color: #FF375F !important; color: #fff !important; }
-/* الشفافة (tinted): خلفية 16% + نص بلون iOS — نمط iOS الثانوي */
-.dashboard-ui button[class*="bg-blue-"][class*="/"]    { background-color: rgba(249,115,22,0.16) !important;  color: #F97316 !important; }
-.dashboard-ui button[class*="bg-green-"][class*="/"],
-.dashboard-ui button[class*="bg-emerald-"][class*="/"] { background-color: rgba(48,209,88,0.16) !important;   color: #30D158 !important; }
-.dashboard-ui button[class*="bg-red-"][class*="/"],
-.dashboard-ui button[class*="bg-rose-"][class*="/"]    { background-color: rgba(255,69,58,0.16) !important;   color: #FF453A !important; }
-.dashboard-ui button[class*="bg-orange-"][class*="/"],
-.dashboard-ui button[class*="bg-amber-"][class*="/"],
-.dashboard-ui button[class*="bg-yellow-"][class*="/"]  { background-color: rgba(255,159,10,0.16) !important;  color: #FF9F0A !important; }
-.dashboard-ui button[class*="bg-purple-"][class*="/"],
-.dashboard-ui button[class*="bg-violet-"][class*="/"]  { background-color: rgba(191,90,242,0.16) !important;  color: #BF5AF2 !important; }
+/* ── 5) ألوان الأزرار — أُزيلت التحويلات القسرية ──
+   كانت هذه الكتلة تعيد تلوين كل زر (bg-blue→برتقالي، bg-emerald→أخضر iOS…)
+   فوق النظام الجديد. نظام الأزرار v4 المسطح يحدد الألوان من المصدر
+   (bg-brand / الرموز) فلم تعد التحويلات ضرورية — بل تكسر الاتساق. */
 
 /* ── 6) الحركة والضغط — إحياء انتقال iOS على العناصر التفاعلية ── */
 .dashboard-ui button[class*="transition-"], .dashboard-ui a[class*="transition-"],
@@ -1405,7 +1392,7 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
    iOS CONTROLS v2 — ألوان نهائية · حجم متوسط · مفاتيح iOS
    ═══════════════════════════════════════════════════════════════ */
 
-/* ── Switch — iOS أخضر (يشمل السويتشات الخام في الصفحات) ── */
+/* ── Switch — أحادي اللون محايد (يشمل السويتشات الخام في الصفحات) ── */
 .dashboard-ui [role="switch"] {
   width: 51px !important;
   height: 31px !important;
@@ -1419,7 +1406,7 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
   flex-shrink: 0;
 }
 .dashboard-ui [role="switch"][data-state="checked"] {
-  background-color: #30D158 !important;
+  background-color: hsl(var(--foreground)) !important;
 }
 .dashboard-ui [role="switch"] > span {
   position: absolute !important;
@@ -1428,18 +1415,18 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
   width: 27px !important;
   height: 27px !important;
   border-radius: 50% !important;
-  background-color: #fff !important;
+  background-color: hsl(var(--background)) !important;
   box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16) !important;
   transform: none !important;
   transition: left .3s cubic-bezier(0.32,0.72,0,1) !important;
 }
 .dashboard-ui [role="switch"][data-state="checked"] > span {
   left: 22px !important;
-  background-color: #fff !important;
+  background-color: hsl(var(--background)) !important;
 }
 .dashboard-ui [role="switch"]:focus-visible {
   outline: none !important;
-  box-shadow: 0 0 0 4px rgba(249,115,22,.35) !important;
+  box-shadow: 0 0 0 4px hsl(var(--ring) / 0.35) !important;
 }
 
 /* ── Checkbox — مربع iOS أزرق ── */

@@ -91,7 +91,7 @@ export function EmbedFooter({
             <button
               type="button"
               onClick={() => onChange({ showTimestamp: !value.showTimestamp })}
-              className={`p-1 rounded hover:bg-muted transition-all ${value.showTimestamp ? "text-orange-500" : "text-muted-foreground/70"}`}
+              className={`p-1 rounded-[10px] hover:bg-muted transition-all ${value.showTimestamp ? "text-orange-500" : "text-muted-foreground/70"}`}
               title={isAr ? "إظهار/إخفاء التوقيت" : "Toggle timestamp"}
             >
               {" "}

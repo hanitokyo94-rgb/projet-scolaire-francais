@@ -135,7 +135,7 @@ export function ModelForm({
         </div>{" "}
         <div className="flex flex-col gap-1">
           {" "}
-          <label className="text-xs text-[var(--ap-muted)] font-semibold text-[#E8380D]">
+          <label className="text-xs text-[var(--ap-muted)] font-semibold text-brand">
             {" "}
             AI Provider{" "}
           </label>{" "}
@@ -271,7 +271,7 @@ export function ModelForm({
               <input
                 type="checkbox"
                 id={`cap-${cap.id}`}
-                className="rounded border-white/10 bg-white/5 text-[#E8380D] focus:ring-[#E8380D]"
+                className="rounded border-white/10 bg-white/5 text-brand focus:ring-brand"
                 checked={capabilities.includes(cap.id)}
                 onChange={() => handleCapabilityToggle(cap.id)}
               />{" "}
@@ -291,7 +291,7 @@ export function ModelForm({
         <input
           type="checkbox"
           id="model-enabled"
-          className="rounded border-white/10 bg-white/5 text-[#E8380D] focus:ring-[#E8380D]"
+          className="rounded border-white/10 bg-white/5 text-brand focus:ring-brand"
           checked={isEnabled}
           onChange={(e) => setIsEnabled(e.target.checked)}
         />{" "}
@@ -315,7 +315,7 @@ export function ModelForm({
         </button>{" "}
         <button
           type="submit"
-          className="px-4 py-2 text-xs font-semibold text-white bg-[#E8380D] hover:bg-[#c62f0a] rounded-lg transition cursor-pointer"
+          className="px-4 py-2 text-xs font-semibold text-brand-foreground bg-brand hover:brightness-110 rounded-[10px] transition cursor-pointer"
           disabled={isPending}
         >
           {" "}

@@ -73,7 +73,7 @@ export function ButtonsEditor({
             <button
               type="button"
               onClick={() => setEmojiPickerFor(emojiPickerFor === i ? null : i)}
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-lg"
+              className="w-9 h-9 rounded-[10px] flex items-center justify-center text-lg"
               
             >
               {" "}
@@ -143,7 +143,7 @@ export function ButtonsEditor({
           </select>{" "}
           <button
             onClick={() => removeButton(i)}
-            className="p-1.5 rounded-lg hover:bg-red-500/10 flex-shrink-0"
+            className="p-1.5 rounded-[10px] hover:bg-red-500/10 flex-shrink-0"
           >
             {" "}
             <Trash2 className="w-3.5 h-3.5 text-red-400" />{" "}

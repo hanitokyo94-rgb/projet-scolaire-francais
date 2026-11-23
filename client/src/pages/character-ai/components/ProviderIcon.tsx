@@ -11,7 +11,7 @@ export const PROVIDER_COLOR: Record<string, string> = {
   minimax: "#8B5CF6",
   glm: "#1aad19",
   kwaipilot: "#FF3B5C",
-  flux: "#E8380D",
+  flux: "#F97316",
   stability: "#9B59B6",
 };
 export default function ProviderIcon({

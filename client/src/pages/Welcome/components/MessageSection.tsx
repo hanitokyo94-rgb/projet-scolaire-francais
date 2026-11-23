@@ -150,7 +150,7 @@ export function MessageSection<T extends Msg>({
                 key={v.key}
                 type="button"
                 onClick={() => handleCopyVar(v.key)}
-                className="group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono transition-all border hover:scale-105 active:scale-95"
+                className="group flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-mono transition-all border hover:scale-105 active:scale-95"
                 style={{
                   background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
                   borderColor: colors.border,

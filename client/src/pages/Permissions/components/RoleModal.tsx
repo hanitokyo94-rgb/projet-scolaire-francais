@@ -136,7 +136,7 @@ export function RoleModal({
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg opacity-60 hover:opacity-100 transition-all hover:bg-white/10"
+          className="p-1.5 rounded-[10px] opacity-60 hover:opacity-100 transition-all hover:bg-white/10"
           style={{ color: colors.sub }}
         >
           <X className="w-4 h-4" />
@@ -295,7 +295,7 @@ export function RoleModal({
                           type="button"
                           onClick={() => toggle(s.id)}
                           disabled={locked}
-                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all ${
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-xs font-medium transition-all ${
                             isAr ? "text-right" : "text-left"
                           } ${locked ? "opacity-50 cursor-not-allowed" : "cursor-pointer active:scale-[0.99]"}`}
                           style={{
@@ -356,7 +356,7 @@ export function RoleModal({
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2 rounded-xl text-xs font-medium transition-all hover:opacity-70"
+          className="px-4 py-2 rounded-[10px] text-xs font-medium transition-all hover:opacity-70"
           style={{ color: colors.sub }}
         >
           {isAr ? "إلغاء" : "Cancel"}
@@ -366,7 +366,7 @@ export function RoleModal({
           type="button"
           onClick={save}
           disabled={saving || !name.trim()}
-          className="bg-orange-500 hover:bg-orange-600 disabled:opacity-40 px-5 py-2 rounded-xl text-xs font-semibold text-white transition-all active:scale-95 flex items-center gap-2 shadow-sm"
+          className="bg-brand hover:brightness-110 disabled:opacity-40 px-5 py-2 rounded-[10px] text-xs font-semibold text-brand-foreground transition-all active:scale-95 flex items-center gap-2"
         >
           {saving ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />

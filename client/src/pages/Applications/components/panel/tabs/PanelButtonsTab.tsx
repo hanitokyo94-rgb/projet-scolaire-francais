@@ -145,7 +145,7 @@ export function PanelButtonsTab({
             <button
               type="button"
               onClick={onAddButton}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold text-muted-foreground border border-dashed border-card-border hover:border-[hsl(var(--brand)/0.4)] hover:text-foreground transition-all"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-[10px] text-xs font-semibold text-muted-foreground border border-dashed border-card-border hover:border-[hsl(var(--brand)/0.4)] hover:text-foreground transition-all"
             >
               <Plus className="w-3.5 h-3.5" /> {t("app_add_button")}
             </button>

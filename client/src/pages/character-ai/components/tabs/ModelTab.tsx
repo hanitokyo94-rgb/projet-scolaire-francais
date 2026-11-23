@@ -239,9 +239,9 @@ export default function ModelTab({
                   key={t.id}
                   type="button"
                   onClick={() => setChatModel(t.id)}
-                  className={`flex-1 py-2.5 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                  className={`flex-1 py-2.5 px-2 rounded-[10px] text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
                     active && !isMax
-                      ? "shadow-sm"
+                      ? ""
                       : ""
                   }`}
                   style={

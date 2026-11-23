@@ -23,7 +23,7 @@ export function ProviderCard({
         {" "}
         <div className="flex items-start gap-3">
           {" "}
-          <div className="p-2.5 text-[#E8380D] mt-0.5">
+          <div className="p-2.5 text-brand mt-0.5">
             {" "}
             <Globe size={18} />{" "}
           </div>{" "}
@@ -48,7 +48,7 @@ export function ProviderCard({
         <div className="flex items-center gap-2 self-end md:self-auto">
           {" "}
           <button
-            className="ap-btn-ghost text-xs hover:border-[#E8380D]/50 hover:text-[#E8380D]"
+            className="ap-btn-ghost text-xs hover:border-brand/50 hover:text-brand"
             onClick={() => handleTestProvider(prov.id)}
             disabled={testResult?.loading}
           >
@@ -107,7 +107,7 @@ export function ProviderCard({
               {" "}
               <div className="flex items-center gap-2 min-w-0">
                 {" "}
-                <span className="text-xs font-semibold text-[#E8380D] font-mono bg-orange-500/10 px-1.5 py-0.5 rounded shrink-0">
+                <span className="text-xs font-semibold text-brand font-mono bg-orange-500/10 px-1.5 py-0.5 rounded shrink-0">
                   {" "}
                   {k.label}{" "}
                 </span>{" "}
@@ -120,7 +120,7 @@ export function ProviderCard({
                 </span>{" "}
               </div>{" "}
               <button
-                className="p-1 hover:bg-rose-500/10 hover:text-rose-400 border-0 bg-transparent text-[var(--ap-muted)] rounded transition cursor-pointer"
+                className="p-1 hover:bg-rose-500/10 hover:text-rose-400 border-0 bg-transparent text-[var(--ap-muted)] rounded-[10px] transition cursor-pointer"
                 onClick={() => handleDeleteKey(prov.id, k.label)}
               >
                 {" "}
@@ -157,7 +157,7 @@ export function ProviderCard({
             </button>{" "}
           </div>{" "}
           <button
-            className="px-3 py-1.5 bg-[#E8380D] hover:bg-[#c62f0a] text-white rounded text-xs transition cursor-pointer"
+            className="px-3 py-1.5 bg-brand hover:brightness-110 text-brand-foreground rounded-[10px] text-xs transition cursor-pointer"
             onClick={() => handleAddKey(prov.id)}
             disabled={
               !newKeyLabel || !newKeyVal || api.addProviderKey.isPending

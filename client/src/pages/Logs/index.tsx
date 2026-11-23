@@ -189,7 +189,7 @@ export default function LogsPage() {
                 setOpenLogId(isOpen ? null : entry._id);
               }}
               aria-label="View details"
-              className="inline-flex items-center justify-center w-7 h-7 rounded-lg transition-all hover:scale-105 active:scale-95"
+              className="inline-flex items-center justify-center w-7 h-7 rounded-[10px] transition-all hover:scale-105 active:scale-95"
               style={{
                 background: isOpen
                   ? isDark
@@ -245,7 +245,7 @@ export default function LogsPage() {
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-[10px] px-3 py-2 text-[12px] font-semibold transition-colors"
               style={{
                 color: colors.text,
                 background: isDark

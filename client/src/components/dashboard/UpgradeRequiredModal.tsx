@@ -120,7 +120,7 @@ export function UpgradeRequiredModal({
               <button
                 type="button"
                 onClick={goToMembership}
-                className="h-12 flex-1 rounded-2xl px-5 text-sm font-bold transition-none"
+                className="h-12 flex-1 rounded-[10px] px-5 text-sm font-bold transition-none"
                 style={
                   isDark
                     ? {
@@ -144,7 +144,7 @@ export function UpgradeRequiredModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-12 rounded-2xl border px-5 text-sm font-semibold transition-none sm:min-w-[112px]"
+                className="h-12 rounded-[10px] border px-5 text-sm font-semibold transition-none sm:min-w-[112px]"
                 style={
                   isDark
                     ? {

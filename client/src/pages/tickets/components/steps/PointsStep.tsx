@@ -86,7 +86,7 @@ export function PointsStep({ config, setConfig, roles, readOnly }: StepProps) {
                       ],
                     })
                   }
-                  className="flex items-center gap-1.5 h-8 rounded-xl px-3 text-xs font-semibold"
+                  className="flex items-center gap-1.5 h-8 rounded-[10px] px-3 text-xs font-semibold"
                   style={{
                     background: isDark
                       ? "rgba(255,255,255,0.05)"

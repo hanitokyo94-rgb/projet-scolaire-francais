@@ -118,7 +118,7 @@ function ModeSegment({ value, onChange, label }: { value: GateMode; onChange: (m
         {MODES.map((m) => (
           <button key={m} type="button" title={MODE_META[m].full} aria-pressed={value === m}
             onClick={() => onChange(m)}
-            className={`min-h-[36px] px-1.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all whitespace-nowrap ${
+            className={`min-h-[36px] px-1.5 py-1.5 rounded-[10px] text-[11px] font-bold border transition-all whitespace-nowrap ${
               value === m ? MODE_META[m].active : "bg-white/[0.04] text-[var(--ap-muted)] border-white/10 hover:bg-white/10"}`}>
             {MODE_META[m].short}
           </button>
@@ -308,7 +308,7 @@ function PageLocksSection({
                   type="button"
                   onClick={() => setDefaultBadge({ color: c })}
                   title={c}
-                  className={`min-h-[36px] rounded-lg border transition-all ${BADGE_COLORS[c].bg} ${BADGE_COLORS[c].border} ${
+                  className={`min-h-[36px] rounded-[10px] border transition-all ${BADGE_COLORS[c].bg} ${BADGE_COLORS[c].border} ${
                     (cfg.defaultMaxBadge?.color ?? "purple") === c ? `ring-2 ${BADGE_COLORS[c].ring}` : "opacity-60 hover:opacity-100"
                   }`}
                 >
@@ -443,7 +443,7 @@ function PageLocksSection({
                   <button
                     type="button"
                     onClick={() => setExpanded((ex) => ({ ...ex, [p.id]: !ex[p.id] }))}
-                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] transition-all"
+                    className="p-2 rounded-[10px] bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] transition-all"
                     title={isOpen ? "طي" : "خيارات متقدمة"}
                   >
                     <ChevronDown size={14} className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
@@ -614,7 +614,7 @@ function PageLocksSection({
             setCfg((c) => ({ ...c, locks: [], pages: {} }));
             touch();
           }}
-          className="px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold bg-white/5 text-[var(--ap-muted)] border border-white/10 hover:bg-white/10 transition-all flex items-center gap-1.5"
+          className="px-3 py-2 min-h-[36px] rounded-[10px] text-[11px] font-bold bg-white/5 text-[var(--ap-muted)] border border-white/10 hover:bg-white/10 transition-all flex items-center gap-1.5"
         >
           <Unlock size={12} /> فتح الكل
         </button>
@@ -912,12 +912,12 @@ export function PremiumGatesTab() {
         <div className="hidden sm:flex items-center gap-2">
           {dirty && (
             <button onClick={() => { if (data) { setCfg({ ...EMPTY_GATES_CONFIG, ...data }); setDirty(false); } }}
-              className="px-3 py-2 text-xs font-semibold rounded-lg bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] flex items-center gap-1.5 transition-all">
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] flex items-center gap-1.5 transition-all">
               <RotateCcw size={14} /> تراجع
             </button>
           )}
           <button onClick={handleSave} disabled={!dirty || api.updatePremiumGatesConfig.isPending}
-            className="px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-black disabled:opacity-40 flex items-center gap-1.5 transition-all">
+            className="px-4 py-2 text-xs font-bold rounded-[10px] bg-amber-500 hover:bg-amber-400 text-black disabled:opacity-40 flex items-center gap-1.5 transition-all">
             {api.updatePremiumGatesConfig.isPending ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
             حفظ التخصيصات{totalChanges > 0 ? ` (${totalChanges})` : ""}
           </button>
@@ -948,7 +948,7 @@ export function PremiumGatesTab() {
           {([null, "free", "pro", "max"] as const).map((t) => (
             <button key={String(t)} type="button" aria-pressed={previewTier === t}
               onClick={() => setGatePreview(t)}
-              className={`min-h-[34px] px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
+              className={`min-h-[34px] px-2.5 py-1.5 rounded-[10px] text-[11px] font-bold border transition-all ${
                 previewTier === t
                   ? "bg-violet-500/15 text-violet-300 border-violet-500/40 ring-1 ring-violet-500/30"
                   : "bg-white/[0.04] text-[var(--ap-muted)] border-white/10 hover:bg-white/10"}`}>
@@ -987,16 +987,16 @@ export function PremiumGatesTab() {
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
               {(["free", "pro", "max"] as GateMode[]).map((m) => (
                 <button key={m} onClick={() => setBulk(m)}
-                  className={`min-h-[36px] px-2 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${MODE_META[m].badge} hover:brightness-125`}>
+                  className={`min-h-[36px] px-2 py-1.5 rounded-[10px] text-[11px] font-bold border transition-all ${MODE_META[m].badge} hover:brightness-125`}>
                   كل الصفحات {MODE_META[m].short}
                 </button>
               ))}
               <button onClick={() => setBulk("default")}
-                className="min-h-[36px] px-2 py-1.5 rounded-lg text-[11px] font-bold border bg-white/5 text-[var(--ap-muted)] border-white/10 hover:bg-white/10 transition-all">
+                className="min-h-[36px] px-2 py-1.5 rounded-[10px] text-[11px] font-bold border bg-white/5 text-[var(--ap-muted)] border-white/10 hover:bg-white/10 transition-all">
                 كل الصفحات افتراضي
               </button>
               <button onClick={() => setBulk("clear")}
-                className="min-h-[36px] px-2 py-1.5 rounded-lg text-[11px] font-bold border bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20 transition-all">
+                className="min-h-[36px] px-2 py-1.5 rounded-[10px] text-[11px] font-bold border bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20 transition-all">
                 تصفير كل التخصيصات
               </button>
             </div>
@@ -1005,8 +1005,8 @@ export function PremiumGatesTab() {
               <span className="font-bold text-amber-400">
                 {bulk === "clear" ? "متأكد؟ راح يتمسح كل تخصيص الصفحات والمزايا والحدود والأقفال" : bulk === "free" ? "متأكد؟ كل الصفحات والمزايا بتتحول مجاني وبيتفتح كل الأقفال" : `متأكد؟ كل الصفحات والمزايا بتتحول إلى ${bulk === "default" ? "افتراضي" : MODE_META[bulk].short}`}
               </span>
-              <button onClick={() => applyBulk(bulk)} className="px-3 py-1.5 min-h-[32px] rounded-lg bg-red-500 hover:bg-red-400 text-white font-bold transition-all">نعم، تطبيق</button>
-              <button onClick={() => setBulk(null)} className="px-3 py-1.5 min-h-[32px] rounded-lg bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] font-semibold transition-all">إلغاء</button>
+              <button onClick={() => applyBulk(bulk)} className="px-3 py-1.5 min-h-[32px] rounded-[10px] bg-red-500 hover:bg-red-400 text-white font-bold transition-all">نعم، تطبيق</button>
+              <button onClick={() => setBulk(null)} className="px-3 py-1.5 min-h-[32px] rounded-[10px] bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] font-semibold transition-all">إلغاء</button>
             </div>
           )}
         </div>
@@ -1097,7 +1097,7 @@ export function PremiumGatesTab() {
                   {/* per-page reset */}
                   {modified && (
                     <button onClick={() => resetPage(p.id)}
-                      className="w-full sm:w-auto px-3 py-2 min-h-[38px] rounded-lg text-[11px] font-bold bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] flex items-center justify-center gap-1.5 transition-all">
+                      className="w-full sm:w-auto px-3 py-2 min-h-[38px] rounded-[10px] text-[11px] font-bold bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] flex items-center justify-center gap-1.5 transition-all">
                       <RotateCcw size={13} /> إرجاع {p.ar} للوضع الافتراضي بالكامل
                     </button>
                   )}
@@ -1115,7 +1115,7 @@ export function PremiumGatesTab() {
             <Calendar size={16} className="text-amber-400" /> إيفنتات الفتح المجاني
           </h4>
           <button onClick={() => setAdding((a) => !a)}
-            className="px-3 py-2 min-h-[36px] text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-black flex items-center gap-1.5 transition-all">
+            className="px-3 py-2 min-h-[36px] text-xs font-bold rounded-[10px] bg-amber-500 hover:bg-amber-400 text-black flex items-center gap-1.5 transition-all">
             <Plus size={14} /> إيفنت جديد
           </button>
         </div>
@@ -1154,7 +1154,7 @@ export function PremiumGatesTab() {
             <div className="flex gap-2">
               {(["all", "custom"] as const).map((m) => (
                 <button key={m} onClick={() => setDraft((d) => ({ ...d, scopeMode: m }))}
-                  className={`px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold border transition-all ${
+                  className={`px-3 py-2 min-h-[36px] rounded-[10px] text-[11px] font-bold border transition-all ${
                     draft.scopeMode === m ? "bg-amber-500/15 text-amber-400 border-amber-500/30" : "bg-white/5 text-[var(--ap-muted)] border-white/10"}`}>
                   {m === "all" ? "كل المزايا والصفحات" : "تخصيص محدد"}
                 </button>
@@ -1175,7 +1175,7 @@ export function PremiumGatesTab() {
                     {GATE_PAGES.map((p) => (
                       <button key={p.id} type="button"
                         onClick={() => setDraft((d) => ({ ...d, pages: d.pages.includes(p.id) ? d.pages.filter((x) => x !== p.id) : [...d.pages, p.id] }))}
-                        className={`px-2 py-1.5 rounded-lg text-[10px] font-semibold border transition-all ${
+                        className={`px-2 py-1.5 rounded-[10px] text-[10px] font-semibold border transition-all ${
                           draft.pages.includes(p.id) ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" : "bg-white/5 text-[var(--ap-muted)] border-white/10"}`}>
                         {p.ar}
                       </button>
@@ -1195,7 +1195,7 @@ export function PremiumGatesTab() {
                     {GATE_FEATURES.map((f) => (
                       <button key={f.id} type="button"
                         onClick={() => setDraft((d) => ({ ...d, features: d.features.includes(f.id) ? d.features.filter((x) => x !== f.id) : [...d.features, f.id] }))}
-                        className={`px-2 py-1.5 rounded-lg text-[10px] font-semibold border transition-all ${
+                        className={`px-2 py-1.5 rounded-[10px] text-[10px] font-semibold border transition-all ${
                           draft.features.includes(f.id) ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" : "bg-white/5 text-[var(--ap-muted)] border-white/10"}`}>
                         {f.ar}
                       </button>
@@ -1212,7 +1212,7 @@ export function PremiumGatesTab() {
                   const selected = draft.bannerBg ? (draft.bannerBg.type === o.bg.type && (o.bg.type !== "preset" || (draft.bannerBg.type === "preset" && draft.bannerBg.id === (o.bg as any).id))) : o.id === "default" && !draft.bannerBg;
                   return (
                     <button key={o.id} type="button" onClick={() => setDraft((d) => ({ ...d, bannerBg: o.bg }))}
-                      className={`h-9 px-2 rounded-lg border text-[10px] font-bold flex items-center gap-1.5 transition-all ${
+                      className={`h-9 px-2 rounded-[10px] border text-[10px] font-bold flex items-center gap-1.5 transition-all ${
                         selected ? "bg-amber-500/15 text-amber-400 border-amber-500/40" : "bg-white/5 text-[var(--ap-muted)] border-white/10 hover:border-white/20"}`}>
                       <span className="w-5 h-5 rounded-md shrink-0 border border-white/10" style={{ background: o.swatch }} />
                       {o.label}
@@ -1237,7 +1237,7 @@ export function PremiumGatesTab() {
                 </label>
                 {draft.bannerBg?.type === "media" && (
                   <button type="button" onClick={() => setDraft((d) => ({ ...d, bannerBg: { type: "default" } }))}
-                    className="h-9 px-2 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-[var(--ap-muted)] hover:text-red-400 hover:border-red-500/30 transition-all">
+                    className="h-9 px-2 rounded-[10px] border border-white/10 bg-white/5 text-[10px] font-bold text-[var(--ap-muted)] hover:text-red-400 hover:border-red-500/30 transition-all">
                     إزالة
                   </button>
                 )}
@@ -1247,7 +1247,7 @@ export function PremiumGatesTab() {
               )}
             </div>
             <button onClick={addEvent}
-              className="px-4 py-2.5 min-h-[40px] text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-black flex items-center gap-1.5 transition-all">
+              className="px-4 py-2.5 min-h-[40px] text-xs font-bold rounded-[10px] bg-amber-500 hover:bg-amber-400 text-black flex items-center gap-1.5 transition-all">
               <Plus size={14} /> إنشاء الإيفنت
             </button>
           </div>
@@ -1284,7 +1284,7 @@ export function PremiumGatesTab() {
                       <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${e.enabled ? "start-[18px]" : "start-0.5"}`} />
                     </button>
                     <button onClick={() => removeEvent(e.id)} title="حذف" aria-label="حذف"
-                      className="p-2 rounded-lg text-red-400 hover:bg-red-500/10 transition-all">
+                      className="p-2 rounded-[10px] text-red-400 hover:bg-red-500/10 transition-all">
                       <Trash2 size={14} />
                     </button>
                   </div>
@@ -1305,11 +1305,11 @@ export function PremiumGatesTab() {
           <div className="fixed bottom-0 inset-x-0 z-40 sm:hidden p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[var(--ap-bg,#0b0d12)]/90 backdrop-blur-lg border-t border-white/10">
             <div className="flex items-center gap-2">
               <button onClick={() => { if (data) { setCfg({ ...EMPTY_GATES_CONFIG, ...data }); setDirty(false); } }}
-                className="px-3 py-3 min-h-[44px] rounded-lg bg-white/5 text-[var(--ap-muted)] flex items-center gap-1.5 text-xs font-semibold transition-all">
+                className="px-3 py-3 min-h-[44px] rounded-[10px] bg-white/5 text-[var(--ap-muted)] flex items-center gap-1.5 text-xs font-semibold transition-all">
                 <RotateCcw size={14} /> تراجع
               </button>
               <button onClick={handleSave} disabled={api.updatePremiumGatesConfig.isPending}
-                className="flex-1 py-3 min-h-[44px] rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-sm font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-50">
+                className="flex-1 py-3 min-h-[44px] rounded-[10px] bg-amber-500 hover:bg-amber-400 text-black text-sm font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-50">
                 {api.updatePremiumGatesConfig.isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 حفظ {totalChanges > 0 ? `(${totalChanges} تعديل)` : ""}
               </button>

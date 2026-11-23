@@ -86,7 +86,7 @@ export default function ActionList({
               )}{" "}
               <Button
                 variant="outline"
-                className="rounded-xl h-8 text-xs gap-1.5"
+                className="rounded-[10px] h-8 text-xs gap-1.5"
                 style={{ borderColor: colors.border, color: colors.text }}
                 onClick={() => onEdit(panel)}
               >

@@ -175,7 +175,7 @@ export function ButtonMessagesTab({ button, patch, roles, readOnly }: ButtonTabP
                 type="button"
                 onClick={() => !readOnly && patch("overflow", m.key)}
                 disabled={readOnly}
-                className="w-full text-start px-4 py-3 rounded-xl border transition-all disabled:cursor-not-allowed"
+                className="w-full text-start px-4 py-3 rounded-[10px] border transition-all disabled:cursor-not-allowed"
                 style={{
                   background: active ? brandAlpha(0.08) : undefined,
                   borderColor: active ? brandAlpha(0.35) : "hsl(var(--card-border))",

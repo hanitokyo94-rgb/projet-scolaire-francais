@@ -155,7 +155,7 @@ export default function CharacterAI() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className="flex-1 py-2 rounded-xl text-xs font-semibold transition-all"
+                  className="flex-1 py-2 rounded-[10px] text-xs font-semibold transition-all"
                   style={{
                     background: activeTab === tab.id ? ORANGE : "transparent",
                     color: activeTab === tab.id ? "white" : colors.sub,

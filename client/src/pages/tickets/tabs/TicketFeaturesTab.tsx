@@ -382,7 +382,7 @@ export function TicketFeaturesTab() {
                 onClick={() =>
                   setRatingEmojiPicker(ratingEmojiPicker === star ? null : star)
                 }
-                className="w-full h-11 rounded-xl flex items-center justify-center text-xl transition-all"
+                className="w-full h-11 rounded-[10px] flex items-center justify-center text-xl transition-all"
                 style={{
                   background: isDark ? "rgba(0,0,0,0.2)" : "#f9f9f9",
                   border: `1px solid ${ratingEmojiPicker === star ? colors.text : colors.border}`,

@@ -57,7 +57,7 @@ export function PlansView({
         {" "}
         <button
           onClick={() => setYearly(false)}
-          className="px-4 py-1.5 rounded-md text-xs font-medium transition-all"
+          className="px-4 py-1.5 rounded-[10px] text-xs font-medium transition-all"
           style={{
             background: !yearly ? colors.card : "transparent",
             color: !yearly ? colors.text : colors.sub,
@@ -69,7 +69,7 @@ export function PlansView({
         </button>{" "}
         <button
           onClick={() => setYearly(true)}
-          className="px-4 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5"
+          className="px-4 py-1.5 rounded-[10px] text-xs font-medium transition-all flex items-center gap-1.5"
           style={{
             background: yearly ? colors.card : "transparent",
             color: yearly ? colors.text : colors.sub,

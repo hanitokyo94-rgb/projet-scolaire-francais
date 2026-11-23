@@ -180,7 +180,7 @@ export function PaymentView({
                 setAppliedDiscount(null);
                 setDiscountCode("");
               }}
-              className="px-4 h-10 rounded-xl text-xs font-medium border"
+              className="px-4 h-10 rounded-[10px] text-xs font-medium border"
               style={{ borderColor: colors.border, color: colors.sub }}
             >
               {" "}
@@ -190,7 +190,7 @@ export function PaymentView({
             <button
               onClick={handleValidateDiscount}
               disabled={discountValidating || !discountCode.trim()}
-              className="px-4 h-10 rounded-xl text-xs font-semibold transition-all disabled:opacity-40"
+              className="px-4 h-10 rounded-[10px] text-xs font-semibold transition-all disabled:opacity-40"
               style={{
                 background: "var(--primary)",
                 color: "var(--primary-foreground)",
@@ -347,7 +347,7 @@ export function PaymentView({
         <button
           onClick={handleRedeem}
           disabled={codeLoading || !code.trim()}
-          className="w-full mt-4 h-12 rounded-xl text-sm font-semibold transition-all disabled:opacity-40 active:scale-[0.99]"
+          className="w-full mt-4 h-12 rounded-[10px] text-sm font-semibold transition-all disabled:opacity-40 active:scale-[0.99]"
           style={{
             background: "var(--primary)",
             color: "var(--primary-foreground)",

@@ -91,7 +91,7 @@ export function ErrorState({ title, description, onRetry }: ErrorStateProps) {
       {onRetry && (
         <button
           onClick={onRetry}
-          className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-brand text-brand-foreground hover:opacity-90 transition-all active:scale-95"
+          className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-[10px] text-xs font-semibold bg-brand text-brand-foreground hover:opacity-90 transition-all active:scale-95"
         >
           {" "}
           <Loader2 className="w-3.5 h-3.5" /> {t("retry")}{" "}

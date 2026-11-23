@@ -112,7 +112,7 @@ export function TicketAppearanceTab() {
                 key={m.id}
                 type="button"
                 onClick={() => setConfig({ ...config, mode: m.id })}
-                className="rounded-lg text-xs font-semibold px-4 h-full transition-all"
+                className="rounded-[10px] text-xs font-semibold px-4 h-full transition-all"
                 style={
                   config.mode === m.id
                     ? { background: colors.text, color: colors.bg }

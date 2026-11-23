@@ -56,7 +56,7 @@ export function MultipliersTab({
         </div>{" "}
         <button
           onClick={addRoleMultiplier}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-white"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium text-brand-foreground"
           style={{ background: BRAND_ORANGE }}
         >
           {" "}
@@ -122,7 +122,7 @@ export function MultipliersTab({
           </div>{" "}
           <button
             onClick={() => removeRoleMultiplier(rm.id)}
-            className="p-1.5 rounded-lg"
+            className="p-1.5 rounded-[10px]"
             style={{ color: colors.sub }}
           >
             {" "}
@@ -154,7 +154,7 @@ export function MultipliersTab({
         </div>{" "}
         <button
           onClick={addChannelMultiplier}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-white"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium text-brand-foreground"
           style={{ background: BRAND_ORANGE }}
         >
           {" "}
@@ -222,7 +222,7 @@ export function MultipliersTab({
           </div>{" "}
           <button
             onClick={() => removeChannelMultiplier(cm.id)}
-            className="p-1.5 rounded-lg"
+            className="p-1.5 rounded-[10px]"
             style={{ color: colors.sub }}
           >
             {" "}

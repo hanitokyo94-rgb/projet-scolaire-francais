@@ -259,7 +259,7 @@ export function ShaderGradientInspector({
             <button
               type="button"
               onClick={handlePrevPreset}
-              className="w-5 h-5 rounded hover:bg-zinc-200/60 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
+              className="w-5 h-5 rounded-[10px] hover:bg-zinc-200/60 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
               title="القالب السابق"
             >
               <ChevronDown className="w-3.5 h-3.5" />
@@ -267,7 +267,7 @@ export function ShaderGradientInspector({
             <button
               type="button"
               onClick={handleNextPreset}
-              className="w-5 h-5 rounded hover:bg-zinc-200/60 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
+              className="w-5 h-5 rounded-[10px] hover:bg-zinc-200/60 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
               title="القالب التالي"
             >
               <ChevronUp className="w-3.5 h-3.5" />
@@ -369,9 +369,9 @@ export function ShaderGradientInspector({
                 <button
                   type="button"
                   onClick={() => onChange({ grain: true })}
-                  className={`flex-1 py-1 rounded-lg text-center font-bold text-[11px] transition-all cursor-pointer ${
+                  className={`flex-1 py-1 rounded-[10px] text-center font-bold text-[11px] transition-all cursor-pointer ${
                     state.grain
-                      ? "bg-white text-red-600 shadow-sm"
+                      ? "bg-white text-red-600"
                       : "text-zinc-500 hover:text-zinc-800"
                   }`}
                 >
@@ -380,9 +380,9 @@ export function ShaderGradientInspector({
                 <button
                   type="button"
                   onClick={() => onChange({ grain: false })}
-                  className={`flex-1 py-1 rounded-lg text-center font-bold text-[11px] transition-all cursor-pointer ${
+                  className={`flex-1 py-1 rounded-[10px] text-center font-bold text-[11px] transition-all cursor-pointer ${
                     !state.grain
-                      ? "bg-white text-red-600 shadow-sm"
+                      ? "bg-white text-red-600"
                       : "text-zinc-500 hover:text-zinc-800"
                   }`}
                 >
@@ -420,7 +420,7 @@ export function ShaderGradientInspector({
                 <button
                   type="button"
                   onClick={() => onChange({ animate: true, speed: state.speed === 0 ? 0.05 : state.speed })}
-                  className={`flex-1 py-1 rounded-lg text-center font-bold text-[11px] transition-all cursor-pointer ${
+                  className={`flex-1 py-1 rounded-[10px] text-center font-bold text-[11px] transition-all cursor-pointer ${
                     state.animate && state.speed > 0
                       ? "bg-white text-red-600 shadow-sm"
                       : "text-zinc-500 hover:text-zinc-800"
@@ -431,9 +431,9 @@ export function ShaderGradientInspector({
                 <button
                   type="button"
                   onClick={() => onChange({ animate: false, speed: 0 })}
-                  className={`flex-1 py-1 rounded-lg text-center font-bold text-[11px] transition-all cursor-pointer ${
+                  className={`flex-1 py-1 rounded-[10px] text-center font-bold text-[11px] transition-all cursor-pointer ${
                     !state.animate || state.speed === 0
-                      ? "bg-white text-red-600 shadow-sm"
+                      ? "bg-white text-red-600"
                       : "text-zinc-500 hover:text-zinc-800"
                   }`}
                 >
@@ -494,9 +494,9 @@ export function ShaderGradientInspector({
                     key={t.id}
                     type="button"
                     onClick={() => onChange({ type: t.id })}
-                    className={`py-2 px-1 rounded-xl text-center font-bold text-[10px] transition-all cursor-pointer ${
+                    className={`py-2 px-1 rounded-[10px] text-center font-bold text-[10px] transition-all cursor-pointer ${
                       state.type === t.id
-                        ? "bg-white text-red-600 shadow-sm"
+                        ? "bg-white text-red-600"
                         : "text-zinc-500 hover:text-zinc-800"
                     }`}
                   >
@@ -549,7 +549,7 @@ export function ShaderGradientInspector({
           <button
             type="button"
             onClick={handleReset}
-            className="w-7 h-7 rounded-lg hover:bg-zinc-200/60 flex items-center justify-center hover:text-zinc-900 transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-[10px] hover:bg-zinc-200/60 flex items-center justify-center hover:text-zinc-900 transition-colors cursor-pointer"
             title="إعادة التعيين (Reset)"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -558,7 +558,7 @@ export function ShaderGradientInspector({
           <button
             type="button"
             onClick={handleCopyReactCode}
-            className="w-7 h-7 rounded-lg hover:bg-zinc-200/60 flex items-center justify-center hover:text-zinc-900 transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-[10px] hover:bg-zinc-200/60 flex items-center justify-center hover:text-zinc-900 transition-colors cursor-pointer"
             title="نسخ كود React للمكوّن"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Code className="w-3.5 h-3.5" />}

@@ -41,7 +41,7 @@ export function UserModModal({
         </h3>{" "}
         <div className="flex items-center gap-3 bg-white/5 p-3 rounded-xl">
           {" "}
-          <div className="w-10 h-10 rounded-lg overflow-hidden bg-[#E8380D]/10 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg overflow-hidden bg-brand/10 flex items-center justify-center shrink-0">
             {" "}
             {selectedUser.avatarUrl ? (
               <img
@@ -86,7 +86,7 @@ export function UserModModal({
                     <button
                       key={item.value}
                       type="button"
-                      className={`py-1.5 text-xs rounded-lg border transition ${timeoutDuration === item.value ? "bg-amber-500/20 text-amber-500 border-amber-500/40" : "bg-transparent text-[var(--ap-muted)] border-white/5 hover:border-white/10"}`}
+                      className={`py-1.5 text-xs rounded-[10px] border transition ${timeoutDuration === item.value ? "bg-amber-500/20 text-amber-500 border-amber-500/40" : "bg-transparent text-[var(--ap-muted)] border-white/5 hover:border-white/10"}`}
                       onClick={() => setTimeoutDuration(item.value)}
                     >
                       {" "}
@@ -139,7 +139,7 @@ export function UserModModal({
           </button>{" "}
           <button
             type="button"
-            className={`px-4 py-2 text-xs font-semibold text-white rounded-lg transition cursor-pointer ${modType === "unban" ? "bg-emerald-600 hover:bg-emerald-500" : modType === "timeout" ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"}`}
+            className={`px-4 py-2 text-xs font-semibold text-white rounded-[10px] transition cursor-pointer ${modType === "unban" ? "bg-emerald-600 hover:bg-emerald-500" : modType === "timeout" ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"}`}
             onClick={handleModerationAction}
             disabled={
               api.banUser.isPending ||

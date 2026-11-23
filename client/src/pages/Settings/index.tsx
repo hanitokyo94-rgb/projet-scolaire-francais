@@ -388,7 +388,7 @@ export default function SettingsPage({ onClose }: { onClose?: () => void }) {
                   <button
                     key={opt.key}
                     onClick={() => handleWidthChange(opt.value)}
-                    className="flex-1 py-2 rounded-lg text-[13px] font-medium transition-all active:scale-95"
+                    className="flex-1 py-2 rounded-[10px] text-[13px] font-medium transition-all active:scale-95"
                     style={{
                       background:
                         contentWidth === opt.value

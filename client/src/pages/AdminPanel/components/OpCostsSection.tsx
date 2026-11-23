@@ -65,14 +65,14 @@ export function OpCostsSection({ costs, api }: { costs: any[]; api: any }) {
                       },
                     );
                   }}
-                  className="p-1 text-emerald-400 hover:bg-emerald-500/10 rounded transition-colors"
+                  className="p-1 text-emerald-400 hover:bg-emerald-500/10 rounded-[10px] transition-colors"
                 >
                   {" "}
                   <Save size={14} />{" "}
                 </button>{" "}
                 <button
                   onClick={() => setEditingCost(null)}
-                  className="p-1 text-[var(--ap-muted)] hover:bg-white/5 rounded transition-colors"
+                  className="p-1 text-[var(--ap-muted)] hover:bg-white/5 rounded-[10px] transition-colors"
                 >
                   {" "}
                   <X size={14} />{" "}
@@ -86,7 +86,7 @@ export function OpCostsSection({ costs, api }: { costs: any[]; api: any }) {
                 </span>{" "}
                 <button
                   onClick={() => setEditingCost(cost.key)}
-                  className="p-1 text-[var(--ap-muted)] hover:text-[var(--ap-text)] hover:bg-white/5 rounded transition-colors"
+                  className="p-1 text-[var(--ap-muted)] hover:text-[var(--ap-text)] hover:bg-white/5 rounded-[10px] transition-colors"
                 >
                   {" "}
                   <Edit2 size={14} />{" "}

@@ -178,9 +178,9 @@ function SubTabButton({
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+      className={`px-4 py-2 rounded-[10px] text-xs font-bold transition-all ${
         active
-          ? "bg-[var(--ap-surface)] text-[var(--ap-text)] shadow-sm"
+          ? "bg-[var(--ap-surface)] text-[var(--ap-text)]"
           : "text-[var(--ap-muted)] hover:text-[var(--ap-text)]"
       }`}
     >
@@ -388,7 +388,7 @@ function NewsSection() {
         <div className="flex items-center gap-3">
           <button
             onClick={handleNew}
-            className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold bg-[var(--ap-text)] text-[var(--ap-bg)] hover:opacity-90 transition-all active:scale-[0.98] min-w-[140px] flex items-center justify-center gap-2"
+            className="px-4 py-2 min-h-[40px] rounded-[10px] text-xs font-bold bg-[var(--ap-text)] text-[var(--ap-bg)] hover:opacity-90 transition-all active:scale-[0.98] min-w-[140px] flex items-center justify-center gap-2"
           >
             <Plus className="w-4 h-4" />
             <span>إعلان SaaS جديد</span>
@@ -411,7 +411,7 @@ function NewsSection() {
                 <button
                   type="button"
                   onClick={() => setPreviewItem(draft)}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-500/10 text-orange-400 hover:bg-orange-500/20 border border-orange-500/30 flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-1.5 rounded-[10px] text-xs font-semibold bg-orange-500/10 text-orange-400 hover:bg-orange-500/20 border border-orange-500/30 flex items-center gap-1.5 transition-colors"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   <span>معاينة حية (Live Preview)</span>
@@ -442,9 +442,9 @@ function NewsSection() {
                 <button
                   type="button"
                   onClick={() => setDraft((d) => ({ ...d, deliveryMode: "popup_modal" }))}
-                  className={`p-4 rounded-2xl border text-right transition-all flex items-start gap-3 ${
+                  className={`p-4 rounded-[10px] border text-right transition-all flex items-start gap-3 ${
                     draft.deliveryMode === "popup_modal"
-                      ? "bg-orange-500/10 border-orange-500/40 shadow-sm"
+                      ? "bg-orange-500/10 border-orange-500/40"
                       : "bg-[var(--ap-active-bg)] border-[var(--ap-border)] hover:border-white/20"
                   }`}
                 >
@@ -464,9 +464,9 @@ function NewsSection() {
                 <button
                   type="button"
                   onClick={() => setDraft((d) => ({ ...d, deliveryMode: "notification_only" }))}
-                  className={`p-4 rounded-2xl border text-right transition-all flex items-start gap-3 ${
+                  className={`p-4 rounded-[10px] border text-right transition-all flex items-start gap-3 ${
                     draft.deliveryMode === "notification_only"
-                      ? "bg-orange-500/10 border-orange-500/40 shadow-sm"
+                      ? "bg-orange-500/10 border-orange-500/40"
                       : "bg-[var(--ap-active-bg)] border-[var(--ap-border)] hover:border-white/20"
                   }`}
                 >
@@ -525,7 +525,7 @@ function NewsSection() {
                         title={p.hintAr}
                         className={`group flex items-center gap-2 rounded-full ps-1.5 pe-3 py-1.5 border text-xs font-bold transition-all cursor-pointer ${
                           selected
-                            ? "border-orange-500/60 bg-orange-500/10 text-orange-300 shadow-sm"
+                            ? "border-orange-500/60 bg-orange-500/10 text-orange-300"
                             : "border-[var(--ap-border)] bg-[var(--ap-active-bg)] text-[var(--ap-text)] hover:border-[var(--ap-active-border)]"
                         }`}
                       >
@@ -564,7 +564,7 @@ function NewsSection() {
                   <button
                     type="button"
                     onClick={() => setBannerStudioOpen(true)}
-                    className="text-xs font-bold text-orange-400 hover:text-orange-300 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 transition-all cursor-pointer shadow-sm active:scale-95"
+                    className="text-xs font-bold text-orange-400 hover:text-orange-300 flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 transition-all cursor-pointer active:scale-95"
                   >
                     <Wand2 className="w-3.5 h-3.5 text-orange-400" />
                     <span>أستوديو توليد البانرات الاحترافي (ElevenLabs Studio)</span>
@@ -582,7 +582,7 @@ function NewsSection() {
                     <button
                       type="button"
                       onClick={() => setDraft((d) => ({ ...d, imageUrl: "" }))}
-                      className="px-3 py-2 text-xs font-bold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl border border-rose-500/20 transition-colors shrink-0 cursor-pointer"
+                      className="px-3 py-2 text-xs font-bold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-[10px] border border-rose-500/20 transition-colors shrink-0 cursor-pointer"
                       title="مسح صورة الغلاف"
                     >
                       مسح
@@ -597,7 +597,7 @@ function NewsSection() {
                       <button
                         type="button"
                         onClick={() => setBannerStudioOpen(true)}
-                        className="px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-[10px] bg-brand hover:brightness-110 text-brand-foreground text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                       >
                         <Wand2 className="w-3.5 h-3.5" />
                         <span>تعديل في الأستوديو</span>
@@ -721,7 +721,7 @@ function NewsSection() {
               <button
                 type="button"
                 onClick={() => setPreviewItem(draft)}
-                className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold bg-orange-500/10 text-orange-400 hover:bg-orange-500/20 border border-orange-500/30 transition-colors"
+                className="px-4 py-2 min-h-[40px] rounded-[10px] text-xs font-semibold bg-orange-500/10 text-orange-400 hover:bg-orange-500/20 border border-orange-500/30 transition-colors"
               >
                 معاينة مباشرة
               </button>
@@ -807,7 +807,7 @@ function NewsSection() {
                       type="button"
                       onClick={() => setPreviewItem(item)}
                       title="معاينة"
-                      className="p-2 rounded-xl text-zinc-400 hover:text-white bg-[var(--ap-active-bg)] border border-[var(--ap-border)] hover:bg-white/5 transition-colors"
+                      className="p-2 rounded-[10px] text-zinc-400 hover:text-white bg-[var(--ap-active-bg)] border border-[var(--ap-border)] hover:bg-white/5 transition-colors"
                     >
                       <Eye className="w-4 h-4" />
                     </button>
@@ -996,7 +996,7 @@ function BannersSection() {
       {!showForm && (
         <button
           onClick={handleNew}
-          className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold bg-[var(--ap-text)] text-[var(--ap-bg)] hover:opacity-90 transition-all active:scale-[0.98] min-w-[160px]"
+          className="px-4 py-2 min-h-[40px] rounded-[10px] text-xs font-bold bg-[var(--ap-text)] text-[var(--ap-bg)] hover:opacity-90 transition-all active:scale-[0.98] min-w-[160px]"
         >
           + لافتة جديدة
         </button>
@@ -1073,7 +1073,7 @@ function BannersSection() {
                         key={loc}
                         type="button"
                         onClick={() => toggleLocation(loc)}
-                        className={`px-3 py-2 min-h-[36px] rounded-xl text-xs font-bold border transition-all ${
+                        className={`px-3 py-2 min-h-[36px] rounded-[10px] text-xs font-bold border transition-all ${
                           selected
                             ? "bg-[var(--ap-text)] text-[var(--ap-bg)] border-[var(--ap-text)]"
                             : "bg-[var(--ap-active-bg)] text-[var(--ap-muted)] border-[var(--ap-border)] hover:text-[var(--ap-text)]"
@@ -1296,7 +1296,7 @@ function PrimaryButton({ children, onClick }: { children: React.ReactNode; onCli
   return (
     <button
       onClick={onClick}
-      className="px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold bg-[var(--ap-text)] text-[var(--ap-bg)] hover:opacity-90 transition-all active:scale-[0.98] flex-1 sm:flex-none"
+      className="px-4 py-2 min-h-[40px] rounded-[10px] text-xs font-bold bg-[var(--ap-text)] text-[var(--ap-bg)] hover:opacity-90 transition-all active:scale-[0.98] flex-1 sm:flex-none"
     >
       {children}
     </button>
@@ -1307,7 +1307,7 @@ function SecondaryButton({ children, onClick, small }: { children: React.ReactNo
   return (
     <button
       onClick={onClick}
-      className={`px-3 ${small ? "min-h-[36px]" : "min-h-[40px]"} rounded-lg text-xs font-semibold bg-[var(--ap-active-bg)] text-[var(--ap-text)] border border-[var(--ap-border)] hover:bg-[var(--ap-surface-hover)] transition-all`}
+      className={`px-3 ${small ? "min-h-[36px]" : "min-h-[40px]"} rounded-[10px] text-xs font-semibold bg-[var(--ap-active-bg)] text-[var(--ap-text)] border border-[var(--ap-border)] hover:bg-[var(--ap-surface-hover)] transition-all`}
     >
       {children}
     </button>
@@ -1318,7 +1318,7 @@ function DangerButton({ children, onClick, small }: { children: React.ReactNode;
   return (
     <button
       onClick={onClick}
-      className={`px-3 ${small ? "min-h-[36px]" : "min-h-[40px]"} rounded-lg text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all dark:text-rose-400`}
+      className={`px-3 ${small ? "min-h-[36px]" : "min-h-[40px]"} rounded-[10px] text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all dark:text-rose-400`}
     >
       {children}
     </button>
@@ -1329,7 +1329,7 @@ function CloseButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="w-9 h-9 rounded-lg flex items-center justify-center text-xl leading-none text-[var(--ap-muted)] hover:bg-[var(--ap-active-bg)] hover:text-[var(--ap-text)] transition-all"
+      className="w-9 h-9 rounded-[10px] flex items-center justify-center text-xl leading-none text-[var(--ap-muted)] hover:bg-[var(--ap-active-bg)] hover:text-[var(--ap-text)] transition-all"
       aria-label="إغلاق"
     >
       ×

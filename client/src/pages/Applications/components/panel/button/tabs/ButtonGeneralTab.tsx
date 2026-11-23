@@ -89,13 +89,13 @@ export function ButtonGeneralTab({
                     title={style}
                     aria-label={style}
                     aria-pressed={active}
-                    className={`w-9 h-9 rounded-lg transition-all disabled:cursor-not-allowed ${
+                    className={`w-9 h-9 rounded-[10px] transition-all disabled:cursor-not-allowed ${
                       active ? "scale-105" : "opacity-60 hover:opacity-100"
                     }`}
                     style={{
                       background: BUTTON_STYLE_HEX[style],
                       // The halo color is the swatch's own hex — data, not a class,
-                      // so it has to be an inline shadow rather than a ring utility.
+                      // so it has to be an inline rather than a ring utility.
                       boxShadow: active ? `0 0 0 3px ${BUTTON_STYLE_HEX[style]}55` : undefined,
                     }}
                   />

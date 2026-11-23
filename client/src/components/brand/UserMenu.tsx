@@ -208,7 +208,7 @@ export function UserMenu({ navigate, className }: Props) {
     <button
       onClick={onClick}
       className={cn(
-        "group/row flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium outline-none transition-colors",
+        "group/row flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[13px] font-medium outline-none transition-colors",
         "focus-visible:ring-1 focus-visible:ring-current/40",
         danger
           ? dark
@@ -251,7 +251,7 @@ export function UserMenu({ navigate, className }: Props) {
         onClick={() => setExpanded(isOpen ? null : section)}
         aria-expanded={isOpen}
         className={cn(
-          "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium outline-none transition-colors",
+          "flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[13px] font-medium outline-none transition-colors",
           hoverRow,
         )}
       >
@@ -292,7 +292,7 @@ export function UserMenu({ navigate, className }: Props) {
       role="menuitemradio"
       aria-checked={active}
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-lg py-2 ps-[1.75rem] pe-3 text-[13px] font-medium transition-colors",
+        "flex w-full items-center gap-2.5 rounded-[10px] py-2 ps-[1.75rem] pe-3 text-[13px] font-medium transition-colors",
         optHover,
         active ? strong : dark ? "text-white/55" : "text-black/55",
       )}

@@ -38,7 +38,7 @@ export function SubTabs({ tabs, active, onChange }: SubTabsProps) {
             key={tab.key}
             onClick={() => onChange(tab.key)}
             dir={lang === "ar" ? "rtl" : "ltr"}
-            className="relative flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-none"
+            className="relative flex shrink-0 items-center gap-2 rounded-[10px] px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-none"
             style={{ color: isActive ? colors.text : colors.sub }}
           >
             {isActive && (

@@ -996,9 +996,9 @@ export default function QuranPage() {
                   <button
                     type="button"
                     onClick={() => setViewMode("image")}
-                    className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                    className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
                       viewMode === "image"
-                        ? "bg-primary text-primary-foreground shadow"
+                        ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -1009,9 +1009,9 @@ export default function QuranPage() {
                   <button
                     type="button"
                     onClick={() => setViewMode("text")}
-                    className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                    className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
                       viewMode === "text"
-                        ? "bg-primary text-primary-foreground shadow"
+                        ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -1043,7 +1043,7 @@ export default function QuranPage() {
                           : "Text reader set as default for this server.",
                     });
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-border/60 bg-secondary/40 hover:bg-secondary text-xs font-semibold flex items-center gap-2 transition-all"
+                  className="px-3 py-1.5 rounded-[10px] border border-border/60 bg-secondary/40 hover:bg-secondary text-xs font-semibold flex items-center gap-2 transition-all"
                   title={isAr ? "تبديل العرض الافتراضي الذي يتم حفظه للسيرفر" : "Toggle default view saved for guild"}
                 >
                   <Palette className="w-3.5 h-3.5 text-primary" />
@@ -1521,9 +1521,9 @@ export default function QuranPage() {
                             setFontSize(sz);
                             patchQuran({ fontSize: sz });
                           }}
-                          className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
+                          className={`px-2.5 py-1 text-xs font-bold rounded-[10px] transition-all ${
                             fontSize === sz
-                              ? "bg-primary text-primary-foreground shadow"
+                              ? "bg-primary text-primary-foreground"
                               : "text-muted-foreground hover:text-foreground"
                           }`}
                         >
@@ -1665,7 +1665,7 @@ export default function QuranPage() {
                               <button
                                 type="button"
                                 onClick={() => copyAyahText(displayText, ayah.numberInSurah)}
-                                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+                                className="p-1.5 rounded-[10px] text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
                                 title={isAr ? "نسخ الآية" : "Copy Ayah"}
                               >
                                 <Copy className="w-3.5 h-3.5" />
@@ -1677,7 +1677,7 @@ export default function QuranPage() {
                                 onClick={() =>
                                   toggleBookmark(selectedSurahNumber, ayah.numberInSurah)
                                 }
-                                className={`p-1.5 rounded-lg transition-all ${
+                                className={`p-1.5 rounded-[10px] transition-all ${
                                   isBookmarked
                                     ? "text-amber-500 bg-amber-500/15"
                                     : "text-muted-foreground hover:text-foreground hover:bg-secondary"
@@ -1696,7 +1696,7 @@ export default function QuranPage() {
                                       isTafsirOpen ? null : ayah.numberInSurah
                                     )
                                   }
-                                  className={`p-1.5 rounded-lg transition-all ${
+                                  className={`p-1.5 rounded-[10px] transition-all ${
                                     isTafsirOpen
                                       ? "text-primary bg-primary/15"
                                       : "text-muted-foreground hover:text-foreground hover:bg-secondary"
@@ -1882,7 +1882,7 @@ export default function QuranPage() {
 
                 <Button
                   size="icon"
-                  className="rounded-full w-14 h-14 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-transform active:scale-95"
+                  className="rounded-full w-14 h-14 bg-primary hover:bg-primary/90 text-primary-foreground transition-transform active:scale-95"
                   onClick={togglePlayAudio}
                   disabled={!audioUrl || audioLoading}
                   title={isPlaying ? (isAr ? "إيقاف مؤقت" : "Pause") : (isAr ? "تشغيل" : "Play")}
@@ -1925,7 +1925,7 @@ export default function QuranPage() {
                       audioRef.current.muted = nextMute;
                     }
                   }}
-                  className="p-1 rounded-md hover:text-foreground transition-colors"
+                  className="p-1 rounded-[10px] hover:text-foreground transition-colors"
                   title={isMuted ? (isAr ? "إلغاء الكتم" : "Unmute") : (isAr ? "كتم الصوت" : "Mute")}
                 >
                   {isMuted || volume === 0 ? (
@@ -2114,7 +2114,7 @@ export default function QuranPage() {
                   <button
                     type="button"
                     onClick={() => patchQuran({ discordAudioMode: "link" })}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
+                    className={`px-3 py-1.5 text-xs font-bold rounded-[10px] border transition-all ${
                       (quran.discordAudioMode || "link") === "link"
                         ? "bg-primary text-primary-foreground border-primary"
                         : "bg-secondary text-muted-foreground border-border"
@@ -2125,7 +2125,7 @@ export default function QuranPage() {
                   <button
                     type="button"
                     onClick={() => patchQuran({ discordAudioMode: "voice" })}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
+                    className={`px-3 py-1.5 text-xs font-bold rounded-[10px] border transition-all ${
                       quran.discordAudioMode === "voice"
                         ? "bg-primary text-primary-foreground border-primary"
                         : "bg-secondary text-muted-foreground border-border"

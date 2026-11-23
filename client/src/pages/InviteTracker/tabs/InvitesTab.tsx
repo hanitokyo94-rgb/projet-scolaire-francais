@@ -202,7 +202,7 @@ export function InvitesTab({
             <button
               type="button"
               onClick={() => setIsAddModalOpen(true)}
-              className="h-9 px-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all hover:brightness-110 active:scale-95 shadow-sm"
+              className="h-9 px-3.5 rounded-[10px] border text-xs font-semibold flex items-center gap-2 transition-all hover:brightness-110 active:scale-95"
               style={{
                 background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
                 borderColor: colors.border,
@@ -269,7 +269,7 @@ export function InvitesTab({
                     setSearch("");
                     setPage(0);
                   }}
-                  className="absolute left-3 sm:left-auto sm:right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground"
+                  className="absolute left-3 sm:left-auto sm:right-3 top-1/2 -translate-y-1/2 p-1 rounded-[10px] text-muted-foreground hover:text-foreground"
                 >
                   <X size={14} />
                 </button>
@@ -311,7 +311,7 @@ export function InvitesTab({
                     setSearchType(opt.type);
                     setPage(0);
                   }}
-                  className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all active:scale-95"
+                  className="px-2.5 py-1 rounded-[10px] border text-xs font-medium transition-all active:scale-95"
                   style={{
                     background: isActive
                       ? isDark
@@ -416,7 +416,7 @@ export function InvitesTab({
                           <button
                             type="button"
                             onClick={() => handleCopyId(member.userId)}
-                            className="p-1 rounded text-muted-foreground hover:text-foreground shrink-0 transition-colors"
+                            className="p-1 rounded-[10px] text-muted-foreground hover:text-foreground shrink-0 transition-colors"
                             title={isAr ? "نسخ المعرف" : "Copy ID"}
                           >
                             {copiedId === member.userId ? (
@@ -505,7 +505,7 @@ export function InvitesTab({
                           setSelectedMember(member);
                           setBonusDelta("1");
                         }}
-                        className="flex-1 py-1.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
+                        className="flex-1 py-1.5 px-3 rounded-[10px] border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
                         style={{
                           borderColor: colors.border,
                           color: colors.text,
@@ -518,7 +518,7 @@ export function InvitesTab({
                       <button
                         type="button"
                         onClick={() => handleResetPoints(member.userId)}
-                        className="py-1.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
+                        className="py-1.5 px-3 rounded-[10px] border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
                         style={{
                           borderColor: colors.border,
                           color: "#EF4444",
@@ -595,7 +595,7 @@ export function InvitesTab({
                               <button
                                 type="button"
                                 onClick={() => handleCopyId(member.userId)}
-                                className="p-1 rounded text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                                className="p-1 rounded-[10px] text-muted-foreground hover:text-foreground transition-colors shrink-0"
                                 title={isAr ? "نسخ الـ ID" : "Copy ID"}
                               >
                                 {copiedId === member.userId ? (
@@ -661,7 +661,7 @@ export function InvitesTab({
                                 setSelectedMember(member);
                                 setBonusDelta("1");
                               }}
-                              className="px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 hover:brightness-110 active:scale-95 shadow-sm"
+                              className="px-2.5 py-1.5 rounded-[10px] border text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 hover:brightness-110 active:scale-95"
                               style={{
                                 borderColor: colors.border,
                                 color: colors.text,
@@ -675,7 +675,7 @@ export function InvitesTab({
                             <button
                               type="button"
                               onClick={() => handleResetPoints(member.userId)}
-                              className="p-1.5 rounded-xl border text-xs transition-all duration-150 hover:brightness-110 active:scale-95 shadow-sm"
+                              className="p-1.5 rounded-[10px] border text-xs transition-all duration-150 hover:brightness-110 active:scale-95"
                               style={{
                                 borderColor: colors.border,
                                 color: colors.sub,
@@ -707,7 +707,7 @@ export function InvitesTab({
                 type="button"
                 disabled={page === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="p-2 rounded-xl border text-xs font-semibold disabled:opacity-40 transition-all hover:bg-black/5 dark:hover:bg-white/5 active:scale-95"
+                className="p-2 rounded-[10px] border text-xs font-semibold disabled:opacity-40 transition-all hover:bg-black/5 dark:hover:bg-white/5 active:scale-95"
                 style={{ borderColor: colors.border, color: colors.text }}
               >
                 <ChevronRight size={16} />
@@ -763,7 +763,7 @@ export function InvitesTab({
               <button
                 type="button"
                 onClick={() => setSelectedMember(null)}
-                className="p-1.5 rounded-xl border text-muted-foreground hover:text-foreground"
+                className="p-1.5 rounded-[10px] border text-muted-foreground hover:text-foreground"
                 style={{ borderColor: colors.border }}
               >
                 <X size={15} />
@@ -782,7 +782,7 @@ export function InvitesTab({
                     key={delta}
                     type="button"
                     onClick={() => setBonusDelta(String(delta))}
-                    className="px-2.5 py-1 rounded-xl border text-xs font-mono font-bold transition-all hover:scale-105 active:scale-95"
+                    className="px-2.5 py-1 rounded-[10px] border text-xs font-mono font-bold transition-all hover:scale-105 active:scale-95"
                     style={{
                       borderColor: colors.border,
                       background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)",
@@ -817,7 +817,7 @@ export function InvitesTab({
               <button
                 type="button"
                 onClick={() => setSelectedMember(null)}
-                className="px-4 py-2.5 rounded-xl border text-xs font-bold transition-all hover:bg-black/5 dark:hover:bg-white/5"
+                className="px-4 py-2.5 rounded-[10px] border text-xs font-bold transition-all hover:bg-black/5 dark:hover:bg-white/5"
                 style={{ borderColor: colors.border, color: colors.sub }}
               >
                 {isAr ? "إلغاء" : "Cancel"}
@@ -826,7 +826,7 @@ export function InvitesTab({
                 type="button"
                 disabled={isSubmitting}
                 onClick={handleAdjustBonus}
-                className="px-5 py-2.5 rounded-xl text-xs font-bold text-white transition-all hover:brightness-110 active:scale-95 disabled:opacity-50 flex items-center gap-1.5 shadow-sm"
+                className="px-5 py-2.5 rounded-[10px] text-xs font-bold text-white transition-all hover:brightness-110 active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
                 style={{ backgroundColor: "#5865F2" }}
               >
                 {isSubmitting ? (
@@ -877,7 +877,7 @@ export function InvitesTab({
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-1.5 rounded-xl border text-muted-foreground hover:text-foreground"
+                className="p-1.5 rounded-[10px] border text-muted-foreground hover:text-foreground"
                 style={{ borderColor: colors.border }}
               >
                 <X size={15} />
@@ -914,7 +914,7 @@ export function InvitesTab({
                         key={amount}
                         type="button"
                         onClick={() => setNewBonusAmount(String(amount))}
-                        className="px-2 py-0.5 rounded-lg border text-[11px] font-mono font-bold transition-all hover:scale-105"
+                        className="px-2 py-0.5 rounded-[10px] border text-[11px] font-mono font-bold transition-all hover:scale-105"
                         style={{
                           borderColor: colors.border,
                           background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)",
@@ -945,7 +945,7 @@ export function InvitesTab({
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl border text-xs font-bold transition-all hover:bg-black/5 dark:hover:bg-white/5"
+                className="px-4 py-2.5 rounded-[10px] border text-xs font-bold transition-all hover:bg-black/5 dark:hover:bg-white/5"
                 style={{ borderColor: colors.border, color: colors.sub }}
               >
                 {isAr ? "إلغاء" : "Cancel"}
@@ -954,7 +954,7 @@ export function InvitesTab({
                 type="button"
                 disabled={isSubmitting || !targetUserId.trim()}
                 onClick={handleAddManualBonus}
-                className="px-5 py-2.5 rounded-xl text-xs font-bold text-white transition-all hover:brightness-110 active:scale-95 disabled:opacity-50 flex items-center gap-1.5 shadow-sm"
+                className="px-5 py-2.5 rounded-[10px] text-xs font-bold text-white transition-all hover:brightness-110 active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
                 style={{ backgroundColor: "#5865F2" }}
               >
                 {isSubmitting ? (

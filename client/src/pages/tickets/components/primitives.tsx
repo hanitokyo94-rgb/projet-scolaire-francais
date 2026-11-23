@@ -192,7 +192,7 @@ export function ButtonStylePicker({
             type="button"
             disabled={disabled}
             onClick={() => onChange(s.id)}
-            className="h-9 rounded-xl text-[10px] font-bold transition-all"
+            className="h-9 rounded-[10px] text-[10px] font-bold transition-all"
             style={
               active
                 ? {

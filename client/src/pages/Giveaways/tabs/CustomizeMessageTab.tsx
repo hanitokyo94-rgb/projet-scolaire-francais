@@ -116,7 +116,7 @@ export function CustomizeMessageTab({
                 key={v.key}
                 type="button"
                 onClick={() => handleCopyVar(v.key)}
-                className="px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95"
+                className="px-2.5 py-1.5 rounded-[10px] border text-xs font-semibold flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95"
                 style={{
                   background: isCopied ? "rgba(34,197,94,0.15)" : colors.card,
                   borderColor: isCopied ? "#22C55E" : colors.border,

@@ -88,7 +88,7 @@ export function Segmented<T extends string>({
             type="button"
             disabled={disabled}
             onClick={() => onChange(o.value)}
-            className={`flex items-center justify-center gap-1.5 px-3.5 h-8 rounded-lg text-xs font-semibold transition-all disabled:opacity-50 ${fullWidth ? "flex-1" : ""}`}
+            className={`flex items-center justify-center gap-1.5 px-3.5 h-8 rounded-[10px] text-xs font-semibold transition-all disabled:opacity-50 ${fullWidth ? "flex-1" : ""}`}
             style={
               active
                 ? {
@@ -212,7 +212,7 @@ export function ColorField({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
-        className="h-10 min-w-[136px] rounded-xl px-3 flex items-center gap-2.5 transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-10 min-w-[136px] rounded-[10px] px-3 flex items-center gap-2.5 transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
         style={{
           background: isDark ? "rgba(255,255,255,0.04)" : "#ffffff",
           border: `1px solid ${colors.border}`,
@@ -351,7 +351,7 @@ export function EmojiChips({
             disabled={disabled}
             aria-label={isAr ? "حذف" : "Remove"}
             onClick={() => onChange(emojiList.filter((_, j) => j !== i))}
-            className="w-5 h-5 rounded-md flex items-center justify-center transition-colors hover:bg-red-500/15 disabled:opacity-40"
+            className="w-5 h-5 rounded-[10px] flex items-center justify-center transition-colors hover:bg-red-500/15 disabled:opacity-40"
           >
             <X size={11} className="text-red-400" />
           </button>
@@ -365,7 +365,7 @@ export function EmojiChips({
           if (Date.now() < reopenGuardUntil.current) return;
           setOpen((v) => !v);
         }}
-        className="h-9 px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold transition-colors disabled:opacity-40"
+        className="h-9 px-3.5 rounded-[10px] flex items-center gap-1.5 text-xs font-semibold transition-colors disabled:opacity-40"
         style={{ border: `1.5px dashed ${colors.border}`, color: colors.sub }}
       >
         <Plus size={13} />
@@ -457,7 +457,7 @@ export function StringChips({
                 disabled={disabled}
                 aria-label={isAr ? "حذف" : "Remove"}
                 onClick={() => onChange(list.filter((x) => x !== w))}
-                className="w-5 h-5 rounded-md flex items-center justify-center transition-colors hover:bg-red-500/15 disabled:opacity-40"
+                className="w-5 h-5 rounded-[10px] flex items-center justify-center transition-colors hover:bg-red-500/15 disabled:opacity-40"
               >
                 <X size={11} className="text-red-400" />
               </button>
@@ -488,7 +488,7 @@ export function StringChips({
           type="button"
           onClick={add}
           disabled={disabled}
-          className="h-10 px-4 rounded-xl flex items-center gap-1.5 text-xs font-semibold transition-colors disabled:opacity-40"
+          className="h-10 px-4 rounded-[10px] flex items-center gap-1.5 text-xs font-semibold transition-colors disabled:opacity-40"
           style={{ border: `1.5px dashed ${colors.border}`, color: colors.sub }}
         >
           <Plus size={13} />

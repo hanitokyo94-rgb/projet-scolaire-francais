@@ -20,7 +20,7 @@ export function EmbedColor({ color, onChange, isAr }: EmbedColorProps) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-none mt-1"
+          className="w-8 h-8 rounded-[10px] border flex items-center justify-center shrink-0 transition-none mt-1"
           style={{ background: colors.card, borderColor: colors.border }}
           title={isAr ? "لون الإيمبيد" : "Embed color"}
         >

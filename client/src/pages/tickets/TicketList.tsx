@@ -124,8 +124,7 @@ export default function TicketList({
           {!readOnly && (
             <Button
               onClick={onNewPanel}
-              className="rounded-xl px-5 h-9 text-xs font-semibold gap-2 transition-transform active:scale-95 shadow-sm"
-              style={{ background: colors.text, color: colors.bg }}
+              className="rounded-[10px] px-5 h-9 text-xs font-semibold gap-2 transition-transform active:scale-[0.97] bg-brand text-brand-foreground hover:brightness-110"
             >
               <PlusCircle className="w-4 h-4" />
               {_("إنشاء لوحة", "New Panel", "Nouveau Panneau")}
@@ -148,7 +147,7 @@ export default function TicketList({
             !readOnly && (
               <Button
                 onClick={onNewPanel}
-                className="rounded-xl px-6 h-10 text-xs font-semibold gap-2 shadow-sm"
+                className="rounded-[10px] px-6 h-10 text-xs font-semibold gap-2"
                 style={{ background: colors.text, color: colors.bg }}
               >
                 <PlusCircle className="w-4 h-4" />
@@ -252,7 +251,7 @@ export default function TicketList({
                     variant="outline"
                     size="sm"
                     onClick={() => onEditPanel(panel)}
-                    className="rounded-xl h-8 text-xs font-medium gap-1.5 flex-1"
+                    className="rounded-[10px] h-8 text-xs font-medium gap-1.5 flex-1"
                     style={{
                       borderColor: colors.border,
                       color: colors.text,
@@ -267,7 +266,7 @@ export default function TicketList({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="rounded-xl h-8 w-8 text-red-400/70 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                      className="rounded-[10px] h-8 w-8 text-red-400/70 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                       onClick={() => onDeletePanel(panel.id)}
                       title={_("حذف اللوحة", "Delete panel", "Supprimer le panneau")}
                     >

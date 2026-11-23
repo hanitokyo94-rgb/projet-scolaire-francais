@@ -94,7 +94,7 @@ export function DiscountCodeRow({
           {" "}
           <button
             onClick={() => onViewRedemptions(code.code)}
-            className="p-1.5 text-[var(--ap-muted)] hover:text-[var(--ap-text)] hover:bg-white/5 rounded transition-colors"
+            className="p-1.5 text-[var(--ap-muted)] hover:text-[var(--ap-text)] hover:bg-white/5 rounded-[10px] transition-colors"
             title="View redemptions"
           >
             {" "}
@@ -102,14 +102,14 @@ export function DiscountCodeRow({
           </button>{" "}
           <button
             onClick={() => onEdit(code)}
-            className="px-2 py-1 text-xs rounded bg-white/5 text-[var(--ap-text)] hover:bg-white/10 transition-colors"
+            className="px-2 py-1 text-xs rounded-[10px] bg-white/5 text-[var(--ap-text)] hover:bg-white/10 transition-colors"
           >
             {" "}
             Edit{" "}
           </button>{" "}
           <button
             onClick={() => onDelete(code.code)}
-            className="p-1 text-red-400 hover:bg-red-500/10 rounded transition-colors"
+            className="p-1 text-red-400 hover:bg-red-500/10 rounded-[10px] transition-colors"
           >
             {" "}
             <Trash2 size={14} />{" "}

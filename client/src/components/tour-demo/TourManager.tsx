@@ -150,7 +150,7 @@ export function TourManager() {
                   setShowIdlePrompt(false);
                   setShowTour(true);
                 }}
-                className="flex-1 py-2 rounded-xl text-[12px] font-bold text-white transition-opacity hover:opacity-90"
+                className="flex-1 py-2 rounded-[10px] text-[12px] font-bold text-white transition-opacity hover:opacity-90"
                 style={{ background: ORANGE }}
               >
                 {" "}
@@ -158,7 +158,7 @@ export function TourManager() {
               </button>{" "}
               <button
                 onClick={() => setShowIdlePrompt(false)}
-                className="px-3 py-2 rounded-xl text-[12px] font-medium transition-opacity hover:opacity-70"
+                className="px-3 py-2 rounded-[10px] text-[12px] font-medium transition-opacity hover:opacity-70"
                 style={{
                   background: isDark ? "#22201E" : "#F5EFE9",
                   color: isDark ? "#7A746E" : "#6E6862",

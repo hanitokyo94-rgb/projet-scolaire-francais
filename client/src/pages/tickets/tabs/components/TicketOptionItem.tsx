@@ -220,7 +220,7 @@ export function TicketOptionItem({
                     <button
                       key={s.id}
                       onClick={() => updateOption(i, "buttonStyle", s.id)}
-                      className="h-9 rounded-xl text-[10px] font-bold transition-all"
+                      className="h-9 rounded-[10px] text-[10px] font-bold transition-all"
                       style={
                         current === s.id
                           ? {

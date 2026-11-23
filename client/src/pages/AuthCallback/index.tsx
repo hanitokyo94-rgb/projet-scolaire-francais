@@ -94,7 +94,7 @@ export default function AuthCallback() {
           <p className="text-gray-400 mb-4">{error}</p>
           <button
             onClick={() => setLocation("/")}
-            className="px-4 py-2 bg-[#2B2D31] hover:bg-[#35373c] rounded-lg text-white transition-colors"
+            className="px-4 py-2 bg-[#2B2D31] hover:bg-[#35373c] rounded-[10px] text-white transition-colors"
           >
             Back to Login
           </button>

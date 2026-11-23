@@ -357,7 +357,7 @@ export function OverviewTab({
             <button
               type="button"
               onClick={onNavigateToInvites}
-              className="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95"
+              className="px-3 py-1.5 rounded-[10px] border text-xs font-semibold flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95"
               style={{
                 borderColor: colors.border,
                 color: colors.text,

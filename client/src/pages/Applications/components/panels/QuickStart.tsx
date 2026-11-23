@@ -48,7 +48,7 @@ export function QuickStart({
         type="button"
         onClick={onBlank}
         disabled={disabled}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/80 px-4 py-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-[10px] border border-dashed border-border/80 px-4 py-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Plus className="h-3.5 w-3.5" />
         {isAr ? "ابدأ من لوحة فارغة" : "Start with a blank panel"}

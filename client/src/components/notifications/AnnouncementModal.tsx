@@ -352,7 +352,7 @@ export function AnnouncementModal({
         <button
           onClick={handleClose}
           type="button"
-          className={`absolute top-3.5 left-3.5 z-30 w-8 h-8 rounded-full border flex items-center justify-center transition-all cursor-pointer shadow-md ${closeBtnCls}`}
+          className={`absolute top-3.5 left-3.5 z-30 w-8 h-8 rounded-full border flex items-center justify-center transition-all cursor-pointer ${closeBtnCls}`}
           aria-label="إغلاق"
         >
           <X className="w-4 h-4" />

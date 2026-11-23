@@ -41,14 +41,14 @@ export function ConfirmDialog({
         <div className="flex justify-end gap-3 pt-2">
           {" "}
           <button
-            className="px-4 py-2 text-xs font-semibold text-[var(--ap-text)] bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition"
+            className="px-4 py-2 text-xs font-semibold text-[var(--ap-text)] bg-white/5 border border-white/10 rounded-[10px] hover:bg-white/10 transition"
             onClick={onCancel}
           >
             {" "}
             {cancelText}{" "}
           </button>{" "}
           <button
-            className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 rounded-lg hover:bg-rose-500 transition"
+            className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 rounded-[10px] hover:bg-rose-500 transition"
             onClick={onConfirm}
           >
             {" "}

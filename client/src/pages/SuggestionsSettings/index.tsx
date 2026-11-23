@@ -948,7 +948,7 @@ function TemplatesCard({ config, set, readOnly, t, isAr }: CardCtx) {
                 type="button"
                 disabled={readOnly}
                 onClick={() => insertVar(v)}
-                className="h-7 px-2.5 rounded-lg text-[11px] font-bold transition-colors hover:bg-[#5865F2]/10 disabled:opacity-40"
+                className="h-7 px-2.5 rounded-[10px] text-[11px] font-bold transition-colors hover:bg-[#5865F2]/10 disabled:opacity-40"
                 style={{
                   border: `1px solid ${colors.border}`,
                   color: "#F97316",

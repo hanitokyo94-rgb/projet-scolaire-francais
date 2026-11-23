@@ -15,7 +15,7 @@ interface OverviewProps {
   lang: string;
 }
 
-const ORANGE = "#E8380D";
+const ORANGE = "#F97316";
 
 export default function Overview({ agentData, serverData, isDiscordMode, lang }: OverviewProps) {
   const [, setLocation] = useLocation();
@@ -170,7 +170,7 @@ export default function Overview({ agentData, serverData, isDiscordMode, lang }:
                       key={days}
                       type="button"
                       onClick={() => setRangeDays(days as 7 | 30)}
-                      className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all ${rangeDays === days ? "bg-white text-black shadow-sm" : "text-white/70 hover:bg-white/10 hover:text-white"}`}
+                      className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all ${rangeDays === days ? "bg-white text-black" : "text-white/70 hover:bg-white/10 hover:text-white"}`}
                     >
                       {lang === "ar" ? `${days} يوم` : `${days} days`}
                     </button>

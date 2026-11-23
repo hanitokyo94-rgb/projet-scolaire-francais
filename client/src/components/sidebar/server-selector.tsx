@@ -166,7 +166,7 @@ export function ServerSelector({
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all duration-200"
+        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] transition-all duration-200"
         style={{
           background: open ? theme.surfaceHover : theme.surface,
           border: `1px solid ${theme.border}`,

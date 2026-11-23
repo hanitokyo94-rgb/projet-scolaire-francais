@@ -174,7 +174,7 @@ export function DataDeletionModal({
               type="button"
               onClick={handleClose}
               disabled={isPending}
-              className="px-4 py-2 rounded-xl text-xs font-semibold transition-colors hover:bg-white/5"
+              className="px-4 h-10 rounded-[10px] text-xs font-semibold transition-colors hover:bg-white/5"
               style={{ color: colors.sub }}
             >
               {isAr ? "إلغاء" : "Cancel"}
@@ -183,7 +183,7 @@ export function DataDeletionModal({
               type="button"
               onClick={handleDelete}
               disabled={!isConfirmed || isPending}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-2 transition-all bg-rose-600 hover:bg-rose-500 disabled:opacity-30 disabled:cursor-not-allowed shadow-md shadow-rose-900/20"
+              className="px-5 h-10 rounded-[10px] text-xs font-semibold transition-all flex items-center gap-2 bg-destructive text-destructive-foreground hover:brightness-110 active:scale-[0.97] disabled:opacity-30 disabled:cursor-not-allowed"
             >
               {isPending ? (
                 <>

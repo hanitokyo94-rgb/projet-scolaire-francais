@@ -281,7 +281,7 @@ export default function CommandsPage() {
               <button
                 type="button"
                 onClick={() => navigate(`/dashboard/${guildId}/commands/${cmd.id}`)}
-                className="h-9 w-24 rounded-xl text-xs font-bold transition-colors hover:brightness-110"
+                className="h-9 w-24 rounded-[10px] text-xs font-bold transition-colors hover:brightness-110"
                 style={{
                   background: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
                   border: `1px solid ${colors.border}`,

@@ -63,7 +63,7 @@ export default function ModelSelect({
           setOpen((o) => !o);
           setSearch("");
         }}
-        className="w-full min-h-[48px] rounded-xl px-4 py-3 text-sm flex items-center justify-between gap-3 transition-all"
+        className="w-full min-h-[48px] rounded-[10px] px-4 py-3 text-sm flex items-center justify-between gap-3 transition-all"
         style={{
           background: isDark ? "rgba(0,0,0,0.25)" : "#F0F0F0",
           border: `1px solid ${open ? ORANGE + "80" : colors.border}`,

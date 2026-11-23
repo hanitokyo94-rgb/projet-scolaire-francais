@@ -150,14 +150,14 @@ export function ModelTiersSection({
                       <button
                         onClick={() => handleSave(tier.tier)}
                         disabled={api.updateModelTier.isPending}
-                        className="px-2.5 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition-all"
+                        className="px-2.5 py-1.5 bg-brand hover:brightness-110 text-brand-foreground rounded-[10px] text-xs font-semibold flex items-center gap-1 transition-all"
                       >
                         <Save size={13} />
                         Save
                       </button>
                       <button
                         onClick={cancelEdit}
-                        className="p-1.5 text-[var(--ap-muted)] hover:bg-white/5 rounded-lg transition-colors"
+                        className="p-1.5 text-[var(--ap-muted)] hover:bg-white/5 rounded-[10px] transition-colors"
                       >
                         <X size={14} />
                       </button>
@@ -169,7 +169,7 @@ export function ModelTiersSection({
                       </span>
                       <button
                         onClick={() => startEdit(tier)}
-                        className="p-1.5 text-[var(--ap-muted)] hover:text-[var(--ap-text)] hover:bg-white/5 rounded-lg transition-colors"
+                        className="p-1.5 text-[var(--ap-muted)] hover:text-[var(--ap-text)] hover:bg-white/5 rounded-[10px] transition-colors"
                         title="Edit tier models & multiplier"
                       >
                         <Edit2 size={14} />
@@ -261,7 +261,7 @@ export function ModelTiersSection({
                               <button
                                 type="button"
                                 onClick={() => handleToggleModel(mId)}
-                                className="p-1 text-rose-400 hover:bg-rose-500/10 rounded transition-colors ml-1"
+                                className="p-1 text-rose-400 hover:bg-rose-500/10 rounded-[10px] transition-colors ml-1"
                                 title="Remove from tier"
                               >
                                 <Trash2 size={13} />
@@ -291,7 +291,7 @@ export function ModelTiersSection({
                             key={mKey}
                             type="button"
                             onClick={() => handleToggleModel(mKey)}
-                            className={`w-full flex items-center justify-between p-1.5 px-2 rounded text-xs transition-colors ${
+                            className={`w-full flex items-center justify-between p-1.5 px-2 rounded-[10px] text-xs transition-colors ${
                               isSelected
                                 ? "bg-purple-500/20 text-purple-200"
                                 : "hover:bg-white/5 text-[var(--ap-muted)]"

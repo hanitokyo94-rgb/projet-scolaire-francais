@@ -296,7 +296,7 @@ export function ContainerV2Editor({ value, onChange, config, children }: Contain
                         <button
                           type="button"
                           onClick={() => updateFooter(footerText, !showTimestamp)}
-                          className={`p-1 rounded hover:bg-muted transition-all ${showTimestamp ? "text-orange-500" : "text-muted-foreground/70"}`}
+                          className={`p-1 rounded-[10px] hover:bg-muted transition-all ${showTimestamp ? "text-orange-500" : "text-muted-foreground/70"}`}
                           title={isAr ? "إظهار/إخفاء التوقيت" : "Toggle timestamp"}
                         >
                           {showTimestamp ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}

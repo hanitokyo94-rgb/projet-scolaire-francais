@@ -781,7 +781,7 @@ export default function AdanPage() {
                     key={mode.id}
                     type="button"
                     onClick={() => patchAdan({ notificationMode: mode.id as any })}
-                    className="p-4 rounded-2xl text-start transition-all flex flex-col justify-between"
+                    className="p-4 rounded-[10px] text-start transition-all flex flex-col justify-between"
                     style={{
                       background: isSelected ? "rgba(16, 185, 129, 0.08)" : colors.card,
                       border: isSelected ? "1px solid #10b981" : `1px solid ${colors.border}`,
@@ -983,7 +983,7 @@ export default function AdanPage() {
                       <button
                         type="button"
                         onClick={() => adjustPrayerMinutes(p.id, -5)}
-                        className="h-8 px-2 rounded-lg bg-secondary/60 hover:bg-secondary border border-border text-xs font-mono"
+                        className="h-8 px-2 rounded-[10px] bg-secondary/60 hover:bg-secondary border border-border text-xs font-mono"
                         title={isAr ? "تأخير 5 دقائق" : "-5 mins"}
                       >
                         -5m
@@ -991,7 +991,7 @@ export default function AdanPage() {
                       <button
                         type="button"
                         onClick={() => adjustPrayerMinutes(p.id, 5)}
-                        className="h-8 px-2 rounded-lg bg-secondary/60 hover:bg-secondary border border-border text-xs font-mono"
+                        className="h-8 px-2 rounded-[10px] bg-secondary/60 hover:bg-secondary border border-border text-xs font-mono"
                         title={isAr ? "تقديم 5 دقائق" : "+5 mins"}
                       >
                         +5m
@@ -1002,7 +1002,7 @@ export default function AdanPage() {
                         <button
                           type="button"
                           onClick={() => resetPrayerOverride(p.id)}
-                          className="h-8 px-2 rounded-lg text-xs text-red-400 hover:bg-red-500/10 transition-all flex items-center gap-1"
+                          className="h-8 px-2 rounded-[10px] text-xs text-red-400 hover:bg-red-500/10 transition-all flex items-center gap-1"
                         >
                           <RotateCcw className="w-3 h-3" />
                           {isAr ? "استعادة" : "Reset"}

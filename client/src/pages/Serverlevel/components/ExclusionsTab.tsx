@@ -44,7 +44,7 @@ export function ExclusionsTab({
               <button
                 key={r.id}
                 onClick={() => toggleExclusion("roles", r.id)}
-                className="px-3 py-1.5 rounded-xl text-xs font-medium transition-all"
+                className="px-3 py-1.5 rounded-[10px] text-xs font-medium transition-all"
                 style={{
                   background: selected
                     ? BRAND_ORANGE
@@ -97,7 +97,7 @@ export function ExclusionsTab({
               <button
                 key={c.id}
                 onClick={() => toggleExclusion("channels", c.id)}
-                className="px-3 py-1.5 rounded-xl text-xs font-medium transition-all"
+                className="px-3 py-1.5 rounded-[10px] text-xs font-medium transition-all"
                 style={{
                   background: selected
                     ? BRAND_ORANGE
@@ -145,7 +145,7 @@ export function ExclusionsTab({
               <button
                 key={c.id}
                 onClick={() => toggleExclusion("voiceChannels", c.id)}
-                className="px-3 py-1.5 rounded-xl text-xs font-medium transition-all"
+                className="px-3 py-1.5 rounded-[10px] text-xs font-medium transition-all"
                 style={{
                   background: selected
                     ? BRAND_ORANGE

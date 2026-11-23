@@ -272,7 +272,7 @@ export default function ImagePreview({
                 setSubTab(t.id as any);
                 setSelected(t.id === "avatar" ? "avatar" : t.id === "username" ? "name" : t.id === "subtext" ? "text" : null);
               }}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all relative whitespace-nowrap active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-xs font-semibold transition-all relative whitespace-nowrap active:scale-95"
               style={{
                 background: active ? `${O}12` : "transparent",
                 color: active ? O : "hsl(var(--muted-foreground))",
@@ -301,7 +301,7 @@ export default function ImagePreview({
               <button
                 type="button"
                 onClick={() => setS("useDefault", true)}
-                className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] border"
+                className="flex items-center justify-center gap-2 py-2.5 rounded-[10px] text-xs font-semibold transition-all active:scale-[0.98] border"
                 style={{
                   background: img.useDefault ? O : "transparent",
                   color: img.useDefault ? "white" : "hsl(var(--muted-foreground))",
@@ -313,7 +313,7 @@ export default function ImagePreview({
               <button
                 type="button"
                 onClick={() => setS("useDefault", false)}
-                className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] border"
+                className="flex items-center justify-center gap-2 py-2.5 rounded-[10px] text-xs font-semibold transition-all active:scale-[0.98] border"
                 style={{
                   background: !img.useDefault ? O : "transparent",
                   color: !img.useDefault ? "white" : "hsl(var(--muted-foreground))",
@@ -330,7 +330,7 @@ export default function ImagePreview({
                   <button
                     type="button"
                     onClick={() => setBgMode("upload")}
-                    className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-lg"
+                    className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-[10px]"
                     style={{
                       background: bgMode === "upload" ? O : "transparent",
                       color: bgMode === "upload" ? "white" : "hsl(var(--muted-foreground))",
@@ -341,7 +341,7 @@ export default function ImagePreview({
                   <button
                     type="button"
                     onClick={() => setBgMode("url")}
-                    className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-lg"
+                    className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-[10px]"
                     style={{
                       background: bgMode === "url" ? O : "transparent",
                       color: bgMode === "url" ? "white" : "hsl(var(--muted-foreground))",
@@ -391,7 +391,7 @@ export default function ImagePreview({
                   <button
                     type="button"
                     onClick={() => setS("avatarShape", "circle")}
-                    className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-lg"
+                    className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-[10px]"
                     style={{
                       background: isCircle ? O : "transparent",
                       color: isCircle ? "white" : "hsl(var(--muted-foreground))",
@@ -402,7 +402,7 @@ export default function ImagePreview({
                   <button
                     type="button"
                     onClick={() => setS("avatarShape", "square")}
-                    className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-lg"
+                    className="flex-1 py-1.5 text-xs font-semibold transition-all rounded-[10px]"
                     style={{
                       background: !isCircle ? O : "transparent",
                       color: !isCircle ? "white" : "hsl(var(--muted-foreground))",
@@ -597,7 +597,7 @@ function Adjuster({
           <button
             type="button"
             onClick={handleDec}
-            className="w-6 h-6 rounded-md flex items-center justify-center text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5 active:scale-90 transition-all select-none"
+            className="w-6 h-6 rounded-[10px] flex items-center justify-center text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5 active:scale-90 transition-all select-none"
           >
             -
           </button>
@@ -612,7 +612,7 @@ function Adjuster({
           <button
             type="button"
             onClick={handleInc}
-            className="w-6 h-6 rounded-md flex items-center justify-center text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5 active:scale-90 transition-all select-none"
+            className="w-6 h-6 rounded-[10px] flex items-center justify-center text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5 active:scale-90 transition-all select-none"
           >
             +
           </button>

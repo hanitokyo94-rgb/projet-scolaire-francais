@@ -576,7 +576,7 @@ export default function DocsPage() {
                         <button
                           key={section.id}
                           onClick={() => goTo(section.id)}
-                          className="w-full flex items-center gap-2.5 px-3 py-[7px] rounded-lg text-[13.5px] transition-colors duration-150"
+                          className="w-full flex items-center gap-2.5 px-3 py-[7px] rounded-[10px] text-[13.5px] transition-colors duration-150"
                           style={{
                             background: isActive ? "var(--docs-accent-soft)" : "transparent",
                             color: isActive ? "var(--docs-accent)" : "var(--docs-sub)",
@@ -658,7 +658,7 @@ export default function DocsPage() {
           {/* ⌘K search pill */}
           <button
             onClick={() => setPaletteOpen(true)}
-            className="hidden md:flex items-center gap-2.5 rounded-lg px-3 h-9 text-sm transition-colors hover:border-[var(--docs-accent)]"
+            className="hidden md:flex items-center gap-2.5 rounded-[10px] px-3 h-9 text-sm transition-colors hover:border-[var(--docs-accent)]"
             style={{
               border: "1px solid var(--docs-border)",
               color: "var(--docs-sub)",
@@ -680,7 +680,7 @@ export default function DocsPage() {
           <button
             onClick={() => setPaletteOpen(true)}
             aria-label="Search"
-            className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center"
+            className="md:hidden w-9 h-9 rounded-[10px] flex items-center justify-center"
             style={{ color: "var(--docs-sub)" }}
           >
             <GlassSearch className="w-4 h-4" />
@@ -689,7 +689,7 @@ export default function DocsPage() {
           <button
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
+            className="w-9 h-9 rounded-[10px] flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
             style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -704,7 +704,7 @@ export default function DocsPage() {
           </Link>
           <Link href="/">
             <button
-              className="hidden sm:flex items-center gap-1.5 px-4 h-9 rounded-lg text-sm font-semibold transition-all hover:opacity-90"
+              className="hidden sm:flex items-center gap-1.5 px-4 h-9 rounded-[10px] text-sm font-semibold transition-all hover:opacity-90"
               style={{ background: "var(--docs-accent)", color: "var(--docs-accent-contrast)" }}
             >
               {isAr ? "ابدأ مجاناً" : "Get started"} <ForwardIcon className="w-3.5 h-3.5" />
@@ -712,7 +712,7 @@ export default function DocsPage() {
           </Link>
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center"
+            className="lg:hidden w-9 h-9 rounded-[10px] flex items-center justify-center"
             style={{ color: "var(--docs-text)" }}
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -757,7 +757,7 @@ export default function DocsPage() {
                   <img src={droxLogo} alt="Drox" className="w-9 h-9 object-contain" />
                   <button
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center"
+                    className="w-8 h-8 rounded-[10px] flex items-center justify-center"
                     style={{ color: "var(--docs-text)" }}
                   >
                     <X className="w-4 h-4" />
@@ -852,7 +852,7 @@ export default function DocsPage() {
                   <button
                     onClick={() => setHelpful("yes")}
                     aria-label={isAr ? "نعم" : "Yes"}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
+                    className="w-8 h-8 rounded-[10px] flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
                     style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
                   >
                     <CheckCircle className="w-4 h-4" />
@@ -860,7 +860,7 @@ export default function DocsPage() {
                   <button
                     onClick={() => setHelpful("no")}
                     aria-label={isAr ? "لا" : "No"}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
+                    className="w-8 h-8 rounded-[10px] flex items-center justify-center transition-colors hover:border-[var(--docs-accent)]"
                     style={{ border: "1px solid var(--docs-border)", color: "var(--docs-sub)" }}
                   >
                     <XCircle className="w-4 h-4" />
@@ -878,7 +878,7 @@ export default function DocsPage() {
               {prev ? (
                 <button
                   onClick={() => goTo(prev.id)}
-                  className="group rounded-xl p-4 text-start border transition-colors duration-200 hover:border-[var(--docs-accent)]"
+                  className="group rounded-[10px] p-4 text-start border transition-colors duration-200 hover:border-[var(--docs-accent)]"
                   style={{ background: "var(--docs-card)", borderColor: "var(--docs-border)" }}
                 >
                   <span
@@ -898,7 +898,7 @@ export default function DocsPage() {
               {next && (
                 <button
                   onClick={() => goTo(next.id)}
-                  className="group rounded-xl p-4 text-end border transition-colors duration-200 hover:border-[var(--docs-accent)]"
+                  className="group rounded-[10px] p-4 text-end border transition-colors duration-200 hover:border-[var(--docs-accent)]"
                   style={{ background: "var(--docs-card)", borderColor: "var(--docs-border)" }}
                 >
                   <span

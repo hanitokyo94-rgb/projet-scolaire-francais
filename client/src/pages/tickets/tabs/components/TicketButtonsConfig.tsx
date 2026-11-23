@@ -144,7 +144,7 @@ export function TicketButtonsConfig() {
                       <button
                         key={styleId}
                         onClick={() => updateBtn("style", styleId)}
-                        className="h-8 rounded-xl text-[10px] font-bold transition-all"
+                        className="h-8 rounded-[10px] text-[10px] font-bold transition-all"
                         style={
                           (btnCfg.style || "Primary") === styleId
                             ? {

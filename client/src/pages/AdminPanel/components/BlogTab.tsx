@@ -230,7 +230,7 @@ export function BlogTab() {
             <Button
               onClick={openCreateModal}
               type="button"
-              className="h-10 px-5 rounded-2xl font-bold text-white bg-orange-600 hover:bg-orange-500 border border-orange-400/30 shadow-lg shadow-orange-500/20 flex items-center gap-2 text-xs cursor-pointer"
+              className="h-10 px-5 rounded-[10px] font-bold text-brand-foreground bg-brand hover:brightness-110 border border-orange-400/30 flex items-center gap-2 text-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>مقال جديد</span>
@@ -363,7 +363,7 @@ export function BlogTab() {
                     onClick={() => openEditModal(post)}
                     type="button"
                     variant="outline"
-                    className="flex-1 h-9 rounded-xl text-xs font-bold border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-zinc-200 cursor-pointer"
+                    className="flex-1 h-9 rounded-[10px] text-xs font-bold border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-zinc-200 cursor-pointer"
                   >
                     <Edit2 className="w-3.5 h-3.5 ml-1" />
                     <span>تعديل</span>
@@ -382,7 +382,7 @@ export function BlogTab() {
                   <button
                     onClick={() => handleDelete(post.id, post.title)}
                     type="button"
-                    className="h-9 w-9 rounded-xl border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 text-red-400 flex items-center justify-center transition-colors cursor-pointer"
+                    className="h-9 w-9 rounded-[10px] border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 text-red-400 flex items-center justify-center transition-colors cursor-pointer"
                     title="حذف المقال"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -531,7 +531,7 @@ export function BlogTab() {
                   <Button
                     type="button"
                     onClick={openStudioForCover}
-                    className="h-8 px-3 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shadow-md shadow-orange-500/20"
+                    className="h-8 px-3 rounded-[10px] bg-brand hover:brightness-110 text-brand-foreground text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>توليد بالأستوديو الشفقي (Shader Studio)</span>
@@ -566,7 +566,7 @@ export function BlogTab() {
                   <Button
                     type="button"
                     onClick={openStudioForBackground}
-                    className="h-8 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-purple-300 border border-purple-400/20 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 px-3 rounded-[10px] bg-white/5 hover:bg-white/10 text-purple-300 border border-purple-400/20 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>توليد خلفية شفقية هادئة</span>
@@ -622,7 +622,7 @@ export function BlogTab() {
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="h-10 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold transition-colors cursor-pointer"
+                className="h-10 px-4 rounded-[10px] bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold transition-colors cursor-pointer"
               >
                 إلغاء
               </button>
@@ -630,7 +630,7 @@ export function BlogTab() {
               <Button
                 type="submit"
                 disabled={saving}
-                className="h-10 px-6 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-lg shadow-orange-500/20 cursor-pointer disabled:opacity-50"
+                className="h-10 px-6 rounded-[10px] bg-brand hover:brightness-110 text-brand-foreground text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {saving ? (
                   <>

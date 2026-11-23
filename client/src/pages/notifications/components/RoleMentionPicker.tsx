@@ -89,7 +89,7 @@ export default function RoleMentionPicker({
         {" "}
         <button
           onClick={() => setOpen((o) => !o)}
-          className="w-full h-9 rounded-xl px-3 text-sm text-left"
+          className="w-full h-9 rounded-[10px] px-3 text-sm text-left"
           style={{
             background: cardBg,
             border: `1px solid ${borderColor}`,

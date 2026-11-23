@@ -216,14 +216,14 @@ export function DiscountCodeModal({
           {" "}
           <button
             onClick={onSave}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#E8380D] text-white text-sm font-semibold hover:bg-[#E8380D]/90 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-[10px] bg-brand text-brand-foreground text-sm font-semibold hover:bg-brand/90 transition-colors"
           >
             {" "}
             <Save size={14} /> Save{" "}
           </button>{" "}
           <button
             onClick={() => setEditingCode(null)}
-            className="px-4 py-2 rounded-lg bg-white/5 text-[var(--ap-text)] text-sm hover:bg-white/10 transition-colors"
+            className="px-4 py-2 rounded-[10px] bg-white/5 text-[var(--ap-text)] text-sm hover:bg-white/10 transition-colors"
           >
             {" "}
             Cancel{" "}

@@ -1046,7 +1046,7 @@ export default function StreakPage() {
               key={k}
               type="button"
               onClick={() => setTab(k)}
-              className="flex-1 min-w-fit h-9 px-3 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0"
+              className="flex-1 min-w-fit h-9 px-3 rounded-[10px] text-xs font-bold transition-all whitespace-nowrap shrink-0"
               style={
                 active
                   ? { background: colors.card, color: colors.text, border: `1px solid ${colors.border}`, boxShadow: "0 1px 5px rgba(0,0,0,0.22)" }
@@ -1079,7 +1079,7 @@ export default function StreakPage() {
                       type="button"
                       disabled={readOnly}
                       onClick={() => set((c) => ({ ...c, activeDay: { ...c.activeDay, [key]: !on } }))}
-                      className="rounded-xl p-3 text-start transition-all disabled:opacity-50"
+                      className="rounded-[10px] p-3 text-start transition-all disabled:opacity-50"
                       style={{
                         background: on ? (isDark ? "rgba(255,255,255,0.09)" : "rgba(0,0,0,0.05)") : isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)",
                         border: on ? (isDark ? "1.5px solid rgba(255,255,255,0.65)" : "1.5px solid rgba(0,0,0,0.55)") : `1px solid ${colors.border}`,
@@ -1373,7 +1373,7 @@ export default function StreakPage() {
                   type="button"
                   disabled={readOnly}
                   onClick={addMilestoneDay}
-                  className="h-10 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0"
+                  className="h-10 px-4 rounded-[10px] text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0"
                   style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
                 >
                   <Plus size={14} />
@@ -1468,7 +1468,7 @@ export default function StreakPage() {
                     }));
                     setRewardDraft({ days: 30, roleId: "" });
                   }}
-                  className="h-10 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0"
+                  className="h-10 px-4 rounded-[10px] text-xs font-bold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0"
                   style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
                 >
                   <Plus size={14} />
@@ -1732,7 +1732,7 @@ export default function StreakPage() {
               <button
                 type="button"
                 onClick={exportLedger}
-                className="h-10 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110"
+                className="h-10 px-4 rounded-[10px] text-xs font-bold flex items-center gap-1.5 transition-all hover:brightness-110"
                 style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
               >
                 <Download size={14} />
@@ -1992,7 +1992,7 @@ export default function StreakPage() {
                       }));
                       setShopDraft({ name: "", description: "", cost: 100, action: "manual" });
                     }}
-                    className="h-10 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0"
+                    className="h-10 px-4 rounded-[10px] text-xs font-bold flex items-center justify-center gap-1.5 transition-all hover:brightness-110 disabled:opacity-40 shrink-0"
                     style={{ background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)", border: `1px solid ${isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)"}`, color: colors.text }}
                   >
                     <Plus size={14} />
@@ -2210,7 +2210,7 @@ export default function StreakPage() {
                   <button
                     type="button"
                     onClick={() => set((c) => ({ ...c, branding: { ...c.branding, emoji: "🔥" } }))}
-                    className="shrink-0 h-8 px-3 rounded-lg text-[11px] font-semibold transition-all active:scale-95"
+                    className="shrink-0 h-8 px-3 rounded-[10px] text-[11px] font-semibold transition-all active:scale-95"
                     style={{ background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)", color: colors.sub }}
                   >
                     {t.panel.iconReset}
@@ -2256,7 +2256,7 @@ export default function StreakPage() {
                   type="button"
                   onClick={deployPanel}
                   disabled={readOnly || deploying || dirty || !config.enabled || !config.panel.channelId}
-                  className="h-10 px-5 rounded-xl text-xs font-bold text-white transition-all disabled:opacity-40"
+                  className="h-10 px-5 rounded-[10px] text-xs font-bold text-white transition-all disabled:opacity-40"
                   style={{ background: "#5865F2", boxShadow: "0 4px 14px rgba(88,101,242,0.28)" }}
                 >
                   {deploying ? t.panel.deploying : `${config.branding?.emoji || "🔥"} ${t.panel.deploy}`}

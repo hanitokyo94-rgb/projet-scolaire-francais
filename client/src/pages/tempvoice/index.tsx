@@ -374,7 +374,7 @@ export default function TempVoicePage() {
             variant="ghost"
             size="icon"
             onClick={() => reload()}
-            className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-[10px]"
           >
             <RefreshCw className="w-4 h-4" />
           </Button>
@@ -411,7 +411,7 @@ export default function TempVoicePage() {
               <Button
                 onClick={() => setIsCreateModalOpen(true)}
                 disabled={readOnly}
-                className="bg-foreground text-background hover:opacity-90 font-medium px-3 sm:px-4 py-2 rounded-xl text-sm flex items-center gap-2"
+                className="bg-foreground text-background hover:opacity-90 font-medium px-3 sm:px-4 py-2 rounded-[10px] text-sm flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
                 Create Channel
@@ -448,7 +448,7 @@ export default function TempVoicePage() {
                           size="icon"
                           disabled={isDeletingChannel || readOnly}
                           onClick={handleDeleteChannel}
-                          className="text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg h-8 w-8"
+                          className="text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-[10px] h-8 w-8"
                           title={isAr ? "حذف الروم المؤقت" : "Delete temporary voice channel"}
                         >
                           {isDeletingChannel ? (
@@ -536,7 +536,7 @@ export default function TempVoicePage() {
                               type="button"
                               onClick={() => handleOpenEditButton(btnDef.key)}
                               disabled={readOnly}
-                              className={`flex min-w-0 items-center justify-center gap-1 px-1.5 sm:px-2 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border select-none ${
+                              className={`flex min-w-0 items-center justify-center gap-1 px-1.5 sm:px-2 py-2 rounded-[10px] text-[10px] sm:text-xs font-semibold border select-none ${
                                 isEnabled
                                   ? "bg-secondary border-border text-secondary-foreground"
                                   : "bg-muted border-border text-muted-foreground opacity-60"
@@ -579,7 +579,7 @@ export default function TempVoicePage() {
                 <Button
                   onClick={handleSendInterface}
                   disabled={sendingPanel || readOnly}
-                  className="w-full bg-foreground text-background hover:opacity-90 font-medium py-2.5 rounded-xl flex items-center justify-center gap-2"
+                  className="w-full bg-foreground text-background hover:opacity-90 font-medium py-2.5 rounded-[10px] flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
                   {sendingPanel ? "Sending..." : "Send"}
@@ -599,7 +599,7 @@ export default function TempVoicePage() {
                 variant="outline"
                 onClick={handleResetPanel}
                 disabled={readOnly}
-                className="w-full border-border bg-secondary hover:bg-muted text-secondary-foreground hover:text-foreground font-medium py-2.5 rounded-xl transition-none"
+                className="w-full border-border bg-secondary hover:bg-muted text-secondary-foreground hover:text-foreground font-medium py-2.5 rounded-[10px] transition-none"
               >
                 Revert to Default
               </Button>
@@ -651,9 +651,9 @@ export default function TempVoicePage() {
                   type="button"
                   disabled={isCreatingChannel}
                   onClick={() => setCategoryMode("new")}
-                  className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                  className={`flex-1 py-1.5 rounded-[10px] text-xs font-medium transition-all ${
                     categoryMode === "new"
-                      ? "bg-card text-foreground shadow-sm font-semibold"
+                      ? "bg-card text-foreground font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -751,7 +751,7 @@ export default function TempVoicePage() {
               variant="ghost"
               disabled={isCreatingChannel}
               onClick={() => setIsCreateModalOpen(false)}
-              className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-[10px]"
             >
               {isAr ? "إلغاء" : "Cancel"}
             </Button>
@@ -763,7 +763,7 @@ export default function TempVoicePage() {
                 (categoryMode === "new" && !newCategoryName.trim()) ||
                 (categoryMode === "existing" && !selectedCategoryId)
               }
-              className="bg-foreground text-background font-medium rounded-xl px-4 sm:px-5 flex items-center gap-2"
+              className="bg-foreground text-background font-medium rounded-[10px] px-4 sm:px-5 flex items-center gap-2"
             >
               {isCreatingChannel && <Loader2 className="w-4 h-4 animate-spin" />}
               {isAr ? "إنشاء القناة في ديسكورد" : "Create Channel"}
@@ -820,7 +820,7 @@ export default function TempVoicePage() {
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className="flex items-center justify-between w-full px-3 py-2.5 rounded-xl border border-border bg-input text-foreground text-sm cursor-pointer"
+                    className="flex items-center justify-between w-full px-3 py-2.5 rounded-[10px] border border-border bg-input text-foreground text-sm cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
                       <div className="w-7 h-7 rounded-lg bg-secondary border border-border flex items-center justify-center">
@@ -876,13 +876,13 @@ export default function TempVoicePage() {
             <Button
               variant="ghost"
               onClick={() => setEditingBtnKey(null)}
-              className="bg-secondary text-secondary-foreground rounded-xl"
+              className="bg-secondary text-secondary-foreground rounded-[10px]"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSaveButtonModal}
-              className="bg-foreground text-background font-medium rounded-xl px-4 sm:px-5"
+              className="bg-foreground text-background font-medium rounded-[10px] px-4 sm:px-5"
             >
               Save
             </Button>

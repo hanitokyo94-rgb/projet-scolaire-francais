@@ -152,7 +152,7 @@ function LogDetailBody({ log }: { log: AuditLogEntry }) {
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); copyJson(); }}
-          className="shrink-0 rounded-md p-1 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+          className="shrink-0 rounded-[10px] p-1 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
           style={{ color: colors.sub }}
           aria-label="Copy"
           title="Copy"
@@ -165,7 +165,7 @@ function LogDetailBody({ log }: { log: AuditLogEntry }) {
             e.stopPropagation();
             document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
           }}
-          className="shrink-0 rounded-md p-1 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+          className="shrink-0 rounded-[10px] p-1 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
           style={{ color: colors.sub }}
           aria-label="Close"
           title="Close"

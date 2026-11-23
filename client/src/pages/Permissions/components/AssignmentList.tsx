@@ -60,7 +60,7 @@ export function AssignmentList({
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg opacity-60 hover:opacity-100 transition-all hover:bg-white/10"
+          className="p-1.5 rounded-[10px] opacity-60 hover:opacity-100 transition-all hover:bg-white/10"
           style={{ color: colors.sub }}
         >
           <X className="w-4 h-4" />
@@ -158,7 +158,7 @@ export function AssignmentList({
                 <button
                   type="button"
                   onClick={async () => await removeAssignment(a.id)}
-                  className="p-2 rounded-xl text-red-400 hover:text-red-500 hover:bg-red-500/10 transition-colors shrink-0"
+                  className="p-2 rounded-[10px] text-red-400 hover:text-red-500 hover:bg-red-500/10 transition-colors shrink-0"
                   title={isAr ? "إلغاء التعيين" : "Remove assignment"}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -180,7 +180,7 @@ export function AssignmentList({
         <button
           type="button"
           onClick={onClose}
-          className="px-5 py-2 rounded-xl text-xs font-semibold border transition-all hover:bg-white/5"
+          className="px-5 py-2 rounded-[10px] text-xs font-semibold border transition-all hover:bg-white/5"
           style={{
             borderColor: colors.border,
             color: colors.text,

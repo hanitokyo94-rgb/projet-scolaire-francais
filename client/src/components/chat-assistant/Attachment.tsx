@@ -128,7 +128,7 @@ export function Attachment({
           {onPreview && (
             <button 
               onClick={onPreview}
-              className="p-1.5 rounded hover:bg-white/20 transition-colors"
+              className="p-1.5 rounded-[10px] hover:bg-white/20 transition-colors"
               title="Preview"
             >
               <Eye className="w-3.5 h-3.5 text-white" />
@@ -148,7 +148,7 @@ export function Attachment({
           {onRemove && (
             <button 
               onClick={onRemove}
-              className="p-1.5 rounded hover:bg-red-500/80 transition-colors"
+              className="p-1.5 rounded-[10px] hover:bg-red-500/80 transition-colors"
               title="Remove"
             >
               <Trash2 className="w-3.5 h-3.5 text-white" />

@@ -10,8 +10,8 @@ export const PERIOD_OPTS = [
 export const GROUP_OPTS = ["يوم", "أسبوع", "شهر"];
 
 export const ACTIVITY_FILTERS = [
-  { key: "all", label: "الكل", color: "#E8380D" },
-  { key: "AI_CHAT", label: "دردشة", color: "#E8380D" },
+  { key: "all", label: "الكل", color: "#F97316" },
+  { key: "AI_CHAT", label: "دردشة", color: "#F97316" },
   { key: "ACTION_EXECUTION", label: "إجراءات", color: "#F97316" },
   { key: "IMAGE_GEN", label: "توليد صور", color: "#FBBF24" },
   { key: "MEMBER_JOIN", label: "دخول", color: "#22c55e" },
@@ -38,10 +38,10 @@ export function formatDate(ts: number) {
 
 export function getActivityColor(type: string) {
   const map: Record<string, string> = {
-    AI_CHAT: "#E8380D", ACTION_EXECUTION: "#F97316", IMAGE_GEN: "#FBBF24",
+    AI_CHAT: "#F97316", ACTION_EXECUTION: "#F97316", IMAGE_GEN: "#FBBF24",
     MEMBER_JOIN: "#22c55e", MEMBER_LEAVE: "#ef4444",
   };
-  return map[type] || "#E8380D";
+  return map[type] || "#F97316";
 }
 
 export function MiniSparkline({ data, color }: { data: number[]; color: string }) {

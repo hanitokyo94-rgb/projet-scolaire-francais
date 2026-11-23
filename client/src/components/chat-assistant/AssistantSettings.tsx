@@ -17,7 +17,7 @@ export function GuildCard({
   return (
     <button
       onClick={onSelect}
-      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-background/50 border border-card-border/20 hover:border-orange-500/30 hover:bg-background/80 transition-all text-left group"
+      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[10px] bg-background/50 border border-card-border/20 hover:border-orange-500/30 hover:bg-background/80 transition-all text-left group"
     >
       {" "}
       {icon ? (
@@ -93,7 +93,7 @@ export function AssistantSettings() {
                 </h3>{" "}
                 <button
                   onClick={() => setSessionsOpen(false)}
-                  className="w-7 h-7 rounded-lg hover:bg-card-border/15 flex items-center justify-center transition-colors"
+                  className="w-7 h-7 rounded-[10px] hover:bg-card-border/15 flex items-center justify-center transition-colors"
                 >
                   {" "}
                   <X className="w-4 h-4 text-muted-foreground" />{" "}
@@ -104,7 +104,7 @@ export function AssistantSettings() {
                   newSession();
                   setSessionsOpen(false);
                 }}
-                className="flex items-center gap-2 mx-3 mt-3 px-3 py-2 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-500 text-sm hover:bg-orange-500/20 transition-all w-[calc(100%-1.5rem)]"
+                className="flex items-center gap-2 mx-3 mt-3 px-3 py-2 rounded-[10px] bg-orange-500/10 border border-orange-500/20 text-orange-500 text-sm hover:bg-orange-500/20 transition-all w-[calc(100%-1.5rem)]"
               >
                 {" "}
                 <Plus className="w-3.5 h-3.5" />{" "}
@@ -170,7 +170,7 @@ export function AssistantSettings() {
                             }
                           } catch {}
                         }}
-                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-red-500/15 transition-all"
+                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-[10px] hover:bg-red-500/15 transition-all"
                       >
                         {" "}
                         <Trash2 className="w-3.5 h-3.5 text-red-400" />{" "}
@@ -217,7 +217,7 @@ export function AssistantSettings() {
                 </h3>{" "}
                 <button
                   onClick={() => setShowGuildPicker(false)}
-                  className="w-7 h-7 rounded-lg hover:bg-card-border/15 flex items-center justify-center transition-colors"
+                  className="w-7 h-7 rounded-[10px] hover:bg-card-border/15 flex items-center justify-center transition-colors"
                 >
                   {" "}
                   <X className="w-4 h-4 text-muted-foreground" />{" "}

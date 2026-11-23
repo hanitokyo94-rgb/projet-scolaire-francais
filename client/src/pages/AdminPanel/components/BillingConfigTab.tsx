@@ -75,7 +75,7 @@ export function BillingConfigTab() {
             <button
               onClick={handleReset}
               disabled={api.updateBillingConfig.isPending}
-              className="px-3 py-2 text-xs font-semibold rounded-lg bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] flex items-center gap-1.5 transition-all"
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-white/5 hover:bg-white/10 text-[var(--ap-muted)] flex items-center gap-1.5 transition-all"
             >
               <RotateCcw size={14} />
               Reset
@@ -84,9 +84,9 @@ export function BillingConfigTab() {
           <button
             onClick={handleSave}
             disabled={!dirty || api.updateBillingConfig.isPending}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg text-white flex items-center gap-2 transition-all ${
+            className={`px-4 py-2 text-xs font-semibold rounded-[10px] text-white flex items-center gap-2 transition-all ${
               dirty
-                ? "bg-amber-600 hover:bg-amber-500 shadow-lg shadow-amber-600/20"
+                ? "bg-amber-600 hover:bg-amber-500 shadow-amber-600/20"
                 : "bg-white/10 opacity-50 cursor-not-allowed"
             }`}
           >

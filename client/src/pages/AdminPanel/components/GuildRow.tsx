@@ -25,12 +25,12 @@ export function GuildRow({
         {" "}
         <div className="flex items-start gap-3.5 min-w-0">
           {" "}
-          <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-[#E8380D]/10 flex items-center justify-center border border-[#E8380D]/20">
+          <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-brand/10 flex items-center justify-center border border-brand/20">
             {" "}
             {g.icon ? (
               <img src={g.icon} alt="" className="w-full h-full object-cover" />
             ) : (
-              <Server size={20} className="text-[#E8380D]" />
+              <Server size={20} className="text-brand" />
             )}{" "}
           </div>{" "}
           <div className="flex-1 min-w-0">
@@ -60,7 +60,7 @@ export function GuildRow({
                   onChange={(e) => setTempNote(e.target.value)}
                 />{" "}
                 <button
-                  className="p-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded cursor-pointer"
+                  className="p-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-[10px] cursor-pointer"
                   onClick={() => handleSaveNote(g.id)}
                 >
                   {" "}
@@ -95,7 +95,7 @@ export function GuildRow({
               PLAN LEVEL
             </span>{" "}
             <button
-              className="ap-input py-1 px-3 bg-[#161822] text-xs font-semibold rounded-lg text-white border border-white/10 cursor-pointer hover:border-[#E8380D]/50 hover:bg-[#E8380D]/10 transition-colors"
+              className="ap-input py-1 px-3 bg-[#161822] text-xs font-semibold rounded-[10px] text-brand-foreground border border-white/10 cursor-pointer hover:border-brand/50 hover:bg-brand/10 transition-colors"
               onClick={() => openGrantDialog(g.id)}
               disabled={api.updateGuildPlan.isPending}
             >
@@ -104,14 +104,14 @@ export function GuildRow({
             </button>{" "}
           </div>{" "}
           <button
-            className={`ap-btn-ghost text-xs hover:border-[#E8380D]/50 hover:text-[#E8380D] flex items-center gap-1 cursor-pointer self-end ${isUsageExpanded ? "border-[#E8380D]/50 text-[#E8380D]" : ""}`}
+            className={`ap-btn-ghost text-xs hover:border-brand/50 hover:text-brand flex items-center gap-1 cursor-pointer self-end ${isUsageExpanded ? "border-brand/50 text-brand" : ""}`}
             onClick={() => toggleUsage(g.id)}
           >
             {" "}
             <BarChart3 size={13} /> Usage{" "}
           </button>{" "}
           <button
-            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors cursor-pointer self-end ${g.botEnabled ? "border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10" : "border-rose-500/50 text-rose-400 hover:bg-rose-500/10"}`}
+            className={`text-xs px-3 py-1.5 rounded-[10px] border transition-colors cursor-pointer self-end ${g.botEnabled ? "border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10" : "border-rose-500/50 text-rose-400 hover:bg-rose-500/10"}`}
             onClick={() => handleToggle(g.id, !g.botEnabled)}
             disabled={api.updateGuildConfig.isPending}
           >
@@ -126,7 +126,7 @@ export function GuildRow({
           {isUsageLoading ? (
             <div className="flex items-center justify-center py-6 gap-2 text-xs text-[var(--ap-muted)]">
               {" "}
-              <Loader2 size={14} className="animate-spin text-[#E8380D]" />{" "}
+              <Loader2 size={14} className="animate-spin text-brand" />{" "}
               Fetching metrics...{" "}
             </div>
           ) : stats ? (
@@ -166,7 +166,7 @@ export function GuildRow({
                   <span className="text-[10px] text-[var(--ap-muted)] block select-none">
                     PLAN LEVEL
                   </span>{" "}
-                  <strong className="text-sm text-[#E8380D] uppercase mt-1 block">
+                  <strong className="text-sm text-brand uppercase mt-1 block">
                     {stats.plan}
                   </strong>{" "}
                 </div>{" "}
@@ -188,7 +188,7 @@ export function GuildRow({
                   <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
                     {" "}
                     <div
-                      className="h-full bg-[#E8380D] transition-all"
+                      className="h-full bg-brand transition-all"
                       style={{
                         width: `${Math.min(100, ((stats.dailyLimit.used || 0) / (stats.dailyLimit.limit || 100)) * 100)}%`,
                       }}
@@ -217,7 +217,7 @@ export function GuildRow({
                     {" "}
                     <div className="flex items-center gap-2 p-2 bg-white/[0.01] border border-white/5 rounded-lg text-xs">
                       {" "}
-                      <Sparkles size={12} className="text-[#E8380D]" />{" "}
+                      <Sparkles size={12} className="text-brand" />{" "}
                       <span className="text-[var(--ap-muted)]">AI Chats:</span>{" "}
                       <strong className="text-white ml-auto">
                         {stats.categoryCounts.aiChat || 0}
@@ -225,7 +225,7 @@ export function GuildRow({
                     </div>{" "}
                     <div className="flex items-center gap-2 p-2 bg-white/[0.01] border border-white/5 rounded-lg text-xs">
                       {" "}
-                      <Image size={12} className="text-[#E8380D]" />{" "}
+                      <Image size={12} className="text-brand" />{" "}
                       <span className="text-[var(--ap-muted)]">Image Gen:</span>{" "}
                       <strong className="text-white ml-auto">
                         {stats.categoryCounts.imageGen || 0}
@@ -233,7 +233,7 @@ export function GuildRow({
                     </div>{" "}
                     <div className="flex items-center gap-2 p-2 bg-white/[0.01] border border-white/5 rounded-lg text-xs">
                       {" "}
-                      <Compass size={12} className="text-[#E8380D]" />{" "}
+                      <Compass size={12} className="text-brand" />{" "}
                       <span className="text-[var(--ap-muted)]">
                         Tool Actions:
                       </span>{" "}

@@ -92,7 +92,7 @@ export function SuccessView({ activatedSub, onBack, isAr, colors }: Props) {
       </div>{" "}
       <button
         onClick={onBack}
-        className="w-full h-10 rounded-xl border text-xs"
+        className="w-full h-10 rounded-[10px] border text-xs"
         style={{ borderColor: colors.border, color: colors.sub }}
       >
         {" "}

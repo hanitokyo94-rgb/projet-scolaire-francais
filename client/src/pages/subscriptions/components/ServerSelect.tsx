@@ -90,7 +90,7 @@ export function ServerSelect({
       <button
         type="button"
         onClick={() => onToggle(!open)}
-        className="w-full h-12 rounded-xl px-3.5 text-sm text-left flex items-center gap-3 transition-all duration-200 group"
+        className="w-full h-12 rounded-[10px] px-3.5 text-sm text-left flex items-center gap-3 transition-all duration-200 group"
         style={{
           border: `1.5px solid ${open ? "hsl(var(--brand))" : "hsl(var(--border))"}`,
           background: open ? "hsl(var(--brand) / 0.04)" : "hsl(var(--background))",

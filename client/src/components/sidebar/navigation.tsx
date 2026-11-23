@@ -147,7 +147,7 @@ export function NavGroup({
     <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger asChild>
         <button
-          className="w-full flex items-center gap-3 px-3 py-[9px] rounded-xl transition-all duration-200 relative group"
+          className="w-full flex items-center gap-3 px-3 py-[9px] rounded-[10px] transition-all duration-200 relative group"
           style={{
             background: "transparent",
             color: anyChildActive ? BRAND : theme.text,
@@ -241,7 +241,7 @@ export function AccordionCategory({
       {/* Category header */}
       <button
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-150 group"
+        className="w-full flex items-center gap-2 px-3 py-1.5 rounded-[10px] transition-all duration-150 group"
         style={{ color: theme.muted }}
         onMouseEnter={(e) => (e.currentTarget.style.color = theme.text)}
         onMouseLeave={(e) => (e.currentTarget.style.color = theme.muted)}

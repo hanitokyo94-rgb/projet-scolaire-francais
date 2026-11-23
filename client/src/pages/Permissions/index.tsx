@@ -259,7 +259,7 @@ export default function PermissionsPage() {
                 <button
                   type="button"
                   onClick={() => setRoleModal("new")}
-                  className="bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-semibold rounded-xl text-xs h-8 px-3.5 flex items-center gap-1.5 transition-all shadow-sm"
+                  className="bg-brand hover:brightness-110 active:scale-95 text-brand-foreground font-semibold rounded-[10px] text-xs h-8 px-3.5 flex items-center gap-1.5 transition-all"
                 >
                   <Plus className="w-3.5 h-3.5" /> {isAr ? "دور جديد" : "New Role"}
                 </button>
@@ -333,7 +333,7 @@ export default function PermissionsPage() {
                           <button
                             type="button"
                             onClick={() => setRoleModal(role)}
-                            className="p-1.5 rounded-lg opacity-60 hover:opacity-100 transition-all hover:bg-white/10"
+                            className="p-1.5 rounded-[10px] opacity-60 hover:opacity-100 transition-all hover:bg-white/10"
                             title={isAr ? "تعديل" : "Edit"}
                           >
                             <Pencil
@@ -344,7 +344,7 @@ export default function PermissionsPage() {
                           <button
                             type="button"
                             onClick={() => deleteRole(role.id)}
-                            className="p-1.5 rounded-lg opacity-60 hover:opacity-100 transition-all hover:bg-red-500/10 text-red-400 hover:text-red-500"
+                            className="p-1.5 rounded-[10px] opacity-60 hover:opacity-100 transition-all hover:bg-red-500/10 text-red-400 hover:text-red-500"
                             title={isAr ? "حذف" : "Delete"}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -421,7 +421,7 @@ export default function PermissionsPage() {
                 type="button"
                 onClick={() => setAssignModal(true)}
                 disabled={roles.length === 0}
-                className="bg-orange-500 hover:bg-orange-600 active:scale-95 disabled:opacity-40 text-white font-semibold rounded-xl text-xs h-8 px-3.5 flex items-center gap-1.5 transition-all shadow-sm"
+                className="bg-brand hover:brightness-110 active:scale-95 disabled:opacity-40 text-brand-foreground font-semibold rounded-[10px] text-xs h-8 px-3.5 flex items-center gap-1.5 transition-all"
               >
                 <Plus className="w-3.5 h-3.5" /> {isAr ? "تعيين جديد" : "Assign Role"}
               </button>
@@ -500,7 +500,7 @@ export default function PermissionsPage() {
                         <button
                           type="button"
                           onClick={() => setManageRoleAssignments(role.id)}
-                          className="text-xs font-semibold px-3.5 py-1.5 rounded-xl border transition-all hover:bg-white/5 shrink-0"
+                          className="text-xs font-semibold px-3.5 py-1.5 rounded-[10px] border transition-all hover:bg-white/5 shrink-0"
                           style={{
                             borderColor: colors.border,
                             color: colors.text,
