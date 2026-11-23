@@ -116,9 +116,9 @@ export function registerUserRoutes(app: Express): void {
         if (key === today) todayCount++;
       }
 
-      // 14-day history oldest → newest for the sparkline
+      // 30-day history oldest → newest — the dashboard chart offers 7D/14D/30D ranges
       const history: { date: string; count: number }[] = [];
-      for (let i = 13; i >= 0; i--) {
+      for (let i = 29; i >= 0; i--) {
         const d = new Date();
         d.setUTCDate(d.getUTCDate() - i);
         const key = dayKey(d);

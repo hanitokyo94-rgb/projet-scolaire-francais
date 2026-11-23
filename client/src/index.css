@@ -877,6 +877,37 @@ button:disabled {
 }
 @keyframes ios-menu-out { to { opacity: 0; } }
 
+/* ─── User Overview v3 — بطاقات الإحصائيات والرسم البياني (مرجع Vetox بروح DROX) ───
+   ov-rise: دخول البطاقات متدرجاً · ov-draw: رسم الخط · ov-area: ظهور التعبئة
+   ov-bar: نمو أشرطة التقدم · ov-pulse: نبضة نقطة "الآن" · ov-glow: توهج الزاوية */
+@keyframes ov-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ov-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes ov-area {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes ov-bar {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes ov-pulse {
+  0%   { transform: scale(1); opacity: 0.7; }
+  70%  { transform: scale(2.6); opacity: 0; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.ov-rise   { animation: ov-rise 0.55s cubic-bezier(0.32,0.72,0,1) both; }
+.ov-draw   { stroke-dasharray: 1; animation: ov-draw 1.15s cubic-bezier(0.4,0,0.2,1) 0.15s both; }
+.ov-area   { animation: ov-area 0.8s ease 0.55s both; }
+.ov-bar    { transform-origin: left center; animation: ov-bar 1s cubic-bezier(0.32,0.72,0,1) both; }
+[dir="rtl"] .ov-bar { transform-origin: right center; }
+.ov-pulse  { transform-box: fill-box; transform-origin: center; animation: ov-pulse 2.2s ease-out infinite; }
+
 /* ─── Overlay: أسود 60% + زجاج blur(20px) ─── */
 .ios-overlay {
   background: rgba(0, 0, 0, 0.6);
