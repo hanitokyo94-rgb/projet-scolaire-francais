@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { Input } from "@/components/ui/input";
 import { PlusCircle, Search, Sparkles, Layers } from "lucide-react";
 import { Trash2, Settings, Ticket, Hash, Shield } from "@/components/ui/glass-icons";

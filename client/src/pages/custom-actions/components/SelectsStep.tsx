@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { Plus, ChevronRight } from "lucide-react";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { List } from "@/components/ui/glass-icons";

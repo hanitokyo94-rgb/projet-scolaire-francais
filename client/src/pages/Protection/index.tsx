@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useParams } from "wouter";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { api } from "@/lib/api";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";

@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { Hash, Users } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 interface Entity {
   id: string;

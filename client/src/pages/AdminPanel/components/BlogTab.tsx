@@ -18,7 +18,7 @@ import {
   X,
   Layers,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import {
   Dialog,
   DialogContent,

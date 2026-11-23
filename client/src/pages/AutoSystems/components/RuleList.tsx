@@ -4,7 +4,7 @@ import { Trash2 } from "@/components/ui/glass-icons";
 import { Layout } from "@/components/ui/glass-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { SectionCard, SettingRow, GoldenDroxBadge } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate, useFreeLimit } from "@/hooks/use-premium-gates";

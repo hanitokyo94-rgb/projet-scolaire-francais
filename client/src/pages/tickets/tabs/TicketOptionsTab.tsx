@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTicketConfig } from "../context/TicketConfigContext";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { Plus } from "lucide-react";
 import { TicketOptionItem } from "./components/TicketOptionItem";
 import { GlobalWelcomeEmbed } from "./components/GlobalWelcomeEmbed";

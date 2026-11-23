@@ -34,7 +34,7 @@ import { TimePicker } from "@/components/date-time";
 import { PageShell, PageHeader, SectionCard, SubTabs, SaveBar, SettingRow } from "@/components/dashboard";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { api } from "@/lib/api";
 import { useGuildData } from "@/hooks/useGuildData";
 import { useToast } from "@/hooks/use-toast";

@@ -16,7 +16,7 @@ import { useGate } from "@/hooks/use-premium-gates";
 import { PageShell, PageHeader, SaveBar, SubTabs, ProLockedArea } from "@/components/dashboard";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { CustomSelect } from "@/components/ui/custom-select";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,

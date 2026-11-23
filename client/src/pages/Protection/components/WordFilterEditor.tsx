@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Plus, X, Search, Check, ShieldAlert, AlertTriangle, ShieldCheck, Sparkles, Filter } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { Badge } from "@/components/ui/badge";
 import type { AppColors } from "@/lib/use-app-theme";
 import {

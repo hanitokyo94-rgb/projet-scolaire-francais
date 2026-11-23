@@ -1,3 +1,3 @@
 export { cn } from "@/lib/utils";
-export { Button } from "@/components/ui/button";
+export { TextureButton as Button } from "@/components/ui/texture-button"
 export { Separator } from "@/components/ui/separator";

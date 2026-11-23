@@ -52,7 +52,7 @@ import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { TimePicker } from "@/components/date-time";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { EmbedModeSelector } from "@/components/embed-editor/EmbedModeSelector";
 import type { IslamicConfig } from "@shared/config/islamic-defaults";
 import {

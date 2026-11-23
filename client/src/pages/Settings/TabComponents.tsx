@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { AtSign, Bell, Calendar, CreditCard, LogOut, Mail, Server, Shield, Tag, User, Volume2 } from "@/components/ui/glass-icons";
+import { TextureButton } from "@/components/ui/texture-button";
 import { getSession, clearSession } from "@/lib/auth";
 import {
   cl,
@@ -381,14 +382,14 @@ export function AccountTab({
       </div>{" "}
       <Divider isDark={isDark} />{" "}
       <SectionLabel title="Actions" isDark={isDark} />{" "}
-      <button
+      <TextureButton
+        variant="destructive"
+        size="lg"
+        className="w-full"
         onClick={handleSignOut}
-        className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-medium text-[15px] transition-all active:scale-[0.98]"
-        style={{ background: "rgba(255,59,48,0.10)", color: "#FF3B30" }}
       >
-        {" "}
-        <LogOut className="w-4 h-4" /> Sign Out{" "}
-      </button>{" "}
+        <LogOut className="w-4 h-4" /> Sign Out
+      </TextureButton>{" "}
     </div>
   );
 }

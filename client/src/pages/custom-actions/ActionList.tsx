@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { Zap } from "@/components/ui/glass-icons";
 import { EmptyState } from "@/components/dashboard";

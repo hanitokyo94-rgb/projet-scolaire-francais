@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { Loader2, ChevronLeft } from "lucide-react";
 import { Sparkles } from "@/components/ui/glass-icons";
 import { api } from "@/lib/api";

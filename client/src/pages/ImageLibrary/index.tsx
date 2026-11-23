@@ -8,7 +8,7 @@ import { PageShell, PageHeader } from "@/components/dashboard";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { Trash2 } from "@/components/ui/glass-icons";
 import { Calendar, Copy, ExternalLink, ImageIcon, Tag } from "@/components/ui/glass-icons";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 export default function ImageLibrary() {
   const { colors, isDark } = useAppTheme();
   const { lang, t } = useTranslation();

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Loader2, CheckCheck, X } from "lucide-react";
 import { AlertTriangle, Ban, Bot, Clock, FileDown, FileUp, Globe, Hash, HeartPulse, LayoutTemplate, ListFilter, MessageSquare, Mic, Play, Radio, Server, ShieldAlert, SlidersHorizontal, Users, XCircle } from "@/components/ui/glass-icons";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { SectionCard, ProLockedArea, ProLockedControl, ProLockedTitle } from "@/components/dashboard";
 import { useGuildPlan } from "@/hooks/useGuildPlan";

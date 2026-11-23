@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Layout, RotateCcw, UserCheck } from "@/components/ui/glass-icons";
 import {

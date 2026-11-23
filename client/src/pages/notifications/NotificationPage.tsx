@@ -3,7 +3,7 @@ import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { Loader2, X, Plus } from "lucide-react";
 import { doneLoading } from "@/components/ui/skeleton";
 import { motion, AnimatePresence } from "framer-motion";

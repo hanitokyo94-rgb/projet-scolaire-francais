@@ -43,4 +43,8 @@ export default defineConfig({
       deny: ["**/.*"],
     },
   },
+  preview: {
+    // Serve built previews through quick tunnels (e.g. *.trycloudflare.com).
+    allowedHosts: ["localhost", "127.0.0.1", ".manus.computer", ".trycloudflare.com"],
+  },
 });

@@ -3,7 +3,7 @@ import { useParams } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { motion, AnimatePresence } from "framer-motion";
 import { PlusCircle, ChevronLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 import { ReadOnlyBanner } from "@/components/permission-gate";
 import { EmojiBadge } from "@/components/ui/discord-emoji";
 import { PageShell, PageHeader, UpgradeRequiredModal, GoldenDroxBadge } from "@/components/dashboard";

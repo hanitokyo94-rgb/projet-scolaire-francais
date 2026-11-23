@@ -3,7 +3,7 @@
 import * as React from "react";
 import { BookmarkIcon } from "@/components/ui/glass-icons";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { TextureButton as Button } from "@/components/ui/texture-button";
 
 /* ─── Checkpoint ────────────────────────────────────────
    Marks a point in the conversation where guild settings were
