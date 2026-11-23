@@ -109,6 +109,47 @@ export function generateSessionToken(): string {
   return crypto.randomBytes(32).toString("hex");
 }
 
+// ── Preview OAuth mock ───────────────────────────────────────────────────────
+// Sandbox/preview environments never have real Discord application credentials
+// (the client secret lives in Vault and is injected by k8s). With OAUTH_MOCK=1
+// the OAuth callbacks skip the token exchange and log in as a deterministic
+// preview identity; everything downstream — user record, redis session,
+// one-time ticket — runs the exact production path. Never set OAUTH_MOCK in a
+// deployment that serves real users.
+
+export function isOAuthMockEnabled(): boolean {
+  return process.env.OAUTH_MOCK === "1";
+}
+
+export function getMockDiscordUser() {
+  return {
+    id: "1268500000000000001",
+    username: "preview-user",
+    global_name: "Preview User",
+    display_name: "Preview User",
+    email: "preview-user@droxbot.online",
+    avatar: null as string | null,
+    banner: null as string | null,
+  };
+}
+
+export async function createMockLogin(): Promise<{ user: User; sessionToken: string }> {
+  const mock = getMockDiscordUser();
+  const user = await createUser(
+    mock.id,
+    mock.username,
+    mock.email,
+    mock.avatar ?? undefined,
+    mock.banner ?? undefined,
+    "mock-access-token",
+    undefined,
+    mock.global_name,
+  );
+  const sessionToken = generateSessionToken();
+  await storeSession(sessionToken, user.discordId, "mock-access-token");
+  return { user, sessionToken };
+}
+
 export async function storeDiscordToken(sessionToken: string, accessToken: string): Promise<void> {
   const existing = await redisGetSession(sessionToken);
   if (existing) {

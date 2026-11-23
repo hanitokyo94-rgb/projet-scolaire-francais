@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import crypto from "crypto";
 import { requireAuth, sanitizeUser, getDiscordToken, DISCORD_API_URL } from "./helpers.js";
 import { isGlobalAdmin } from "../middleware/require-admin.js";
-import { getSessionUser, generateSessionToken, storeSession, createUser } from "../lib/auth.js";
+import { getSessionUser, generateSessionToken, storeSession, createUser, createMockLogin, isOAuthMockEnabled } from "../lib/auth.js";
 import { deleteSession } from "../db/redis/session-store.js";
 import { repos } from "../../shared/repos/registry.js";
 
@@ -192,7 +192,8 @@ export function registerAuthRoutes(app: Express): void {
   // Discord OAuth callback - GET (redirect flow for direct Discord OAuth)
   app.get("/api/auth/discord/callback", async (req: Request, res: Response) => {
     const { code } = req.query;
-    if (!code || typeof code !== "string") {
+    // OAUTH_MOCK allows login without a code at all (one-click preview login).
+    if ((!code || typeof code !== "string") && !isOAuthMockEnabled()) {
       return res.status(400).json({ message: "Missing code parameter" });
     }
 
@@ -206,6 +207,19 @@ export function registerAuthRoutes(app: Express): void {
 
       if (!clientId || !clientSecret) {
         return res.status(500).json({ message: "Discord credentials not configured" });
+      }
+
+      // Preview mode (OAUTH_MOCK=1): skip the Discord token exchange — sandbox
+      // environments have no real credentials — and continue with a mock
+      // identity. The downstream flow (user, session, ticket) is production.
+      if (isOAuthMockEnabled()) {
+        const { user, sessionToken } = await createMockLogin();
+        const siteOrigin = process.env.DISCORD_REDIRECT_URI
+          ? new URL(process.env.DISCORD_REDIRECT_URI).origin
+          : `${req.protocol}://${req.get("host")}`;
+        const ticket = crypto.randomBytes(32).toString("hex");
+        registerAuthTicket(ticket, sessionToken);
+        return res.redirect(`${siteOrigin}/?ticket=${ticket}`);
       }
 
       const tokenResponse = await fetch(`${DISCORD_API_URL}/oauth2/token`, {
@@ -287,6 +301,12 @@ export function registerAuthRoutes(app: Express): void {
         return res.status(500).json({ message: "Discord credentials not configured" });
       }
 
+      // Preview mode (OAUTH_MOCK=1): mock identity instead of a Discord exchange.
+      if (isOAuthMockEnabled()) {
+        const { user, sessionToken } = await createMockLogin();
+        return res.status(200).json({ user: sanitizeUser(user), token: sessionToken });
+      }
+
       const tokenResponse = await fetch(`${DISCORD_API_URL}/oauth2/token`, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -354,6 +374,12 @@ export function registerAuthRoutes(app: Express): void {
 
       if (!clientId || !clientSecret) {
         return res.status(500).json({ message: "Discord credentials not configured" });
+      }
+
+      // Preview mode (OAUTH_MOCK=1): mock identity instead of a Discord exchange.
+      if (isOAuthMockEnabled()) {
+        const { user, sessionToken } = await createMockLogin();
+        return res.status(200).json({ user: sanitizeUser(user), token: sessionToken });
       }
 
       const tokenResponse = await fetch(`${DISCORD_API_URL}/oauth2/token`, {

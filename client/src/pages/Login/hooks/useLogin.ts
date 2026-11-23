@@ -22,7 +22,15 @@ export const useLogin = () => {
 
   const handleLogin = async () => {
     setLoading(true);
-  
+
+    // Preview build (VITE_OAUTH_MOCK=1): skip the Discord hop entirely — the
+    // sandbox server mock-exchanges the code (OAUTH_MOCK=1) and hands back the
+    // one-time ticket, so login works without registered redirect URIs.
+    if (import.meta.env.VITE_OAUTH_MOCK === "1") {
+      window.location.href = "/api/auth/discord/callback";
+      return;
+    }
+
     window.location.href = discordAuthUrl.toString();
   };
 
