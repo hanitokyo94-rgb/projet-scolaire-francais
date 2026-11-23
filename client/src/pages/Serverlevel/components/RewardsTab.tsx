@@ -9,7 +9,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { GoldenDroxBadge } from "@/components/dashboard";
@@ -52,8 +51,8 @@ export function RewardsTab({
           <button
             onClick={addRewardRole}
             disabled={atRewardLimit}
-            className="flex items-center gap-2 px-4 py-2 rounded-[10px] text-xs font-medium text-brand-foreground transition-all hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{ background: BRAND_ORANGE }}
+            className="flex items-center gap-2 px-4 py-2 rounded-[10px] text-xs font-medium text-[hsl(var(--background))] transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{ background: "hsl(var(--foreground))" }}
           >
             {" "}
             <Plus className="w-3.5 h-3.5" /> {t("add_role")}{" "}

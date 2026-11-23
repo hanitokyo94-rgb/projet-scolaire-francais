@@ -216,7 +216,7 @@ export function DiscountCodeModal({
           {" "}
           <button
             onClick={onSave}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-[10px] bg-brand text-brand-foreground text-sm font-semibold hover:bg-brand/90 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-[10px] bg-[hsl(var(--foreground))] text-[hsl(var(--background))] text-sm font-semibold hover:opacity-90 transition-colors"
           >
             {" "}
             <Save size={14} /> Save{" "}

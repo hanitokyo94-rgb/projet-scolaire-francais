@@ -73,7 +73,7 @@ export function DmMessageEditor({
             checked={value.enabled}
             onCheckedChange={(v) => onChange({ ...value, enabled: v })}
             disabled={readOnly}
-            className="data-[state=checked]:bg-brand"
+            className="data-[state=checked]:bg-[hsl(var(--foreground))]"
           />
         </div>
       </div>

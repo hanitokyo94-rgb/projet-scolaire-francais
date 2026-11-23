@@ -1,5 +1,4 @@
 import { Star } from "@/components/ui/glass-icons";
-import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 export function MainTab({
@@ -20,7 +19,7 @@ export function MainTab({
           className={`flex items-center gap-2 mb-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <Star className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
+          <Star className="w-4 h-4" style={{ color: "hsl(var(--foreground))" }} />{" "}
           <span className="font-medium text-sm">{t("quick_stats")}</span>{" "}
         </div>{" "}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -50,7 +49,7 @@ export function MainTab({
               {" "}
               <div
                 className="text-xl font-bold"
-                style={{ color: BRAND_ORANGE }}
+                style={{ color: "hsl(var(--foreground))" }}
               >
                 {stat.value}
               </div>{" "}

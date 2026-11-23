@@ -79,7 +79,7 @@ export function SaveBar({
               aria-label={t("save")}
               title={t("save")}
               className="flex h-9 w-9 items-center justify-center rounded-full active:opacity-50 disabled:opacity-50"
-              style={{ color: "hsl(var(--brand))" }}
+              style={{ color: "hsl(var(--foreground))" }}
             >
               {" "}
               {saving ? (

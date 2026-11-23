@@ -230,7 +230,7 @@ export function BlogTab() {
             <Button
               onClick={openCreateModal}
               type="button"
-              className="h-10 px-5 rounded-[10px] font-bold text-brand-foreground bg-brand hover:brightness-110 border border-orange-400/30 flex items-center gap-2 text-xs cursor-pointer"
+              className="h-10 px-5 rounded-[10px] font-bold text-[hsl(var(--background))] bg-[hsl(var(--foreground))] hover:opacity-90 border border-orange-400/30 flex items-center gap-2 text-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>مقال جديد</span>
@@ -531,7 +531,7 @@ export function BlogTab() {
                   <Button
                     type="button"
                     onClick={openStudioForCover}
-                    className="h-8 px-3 rounded-[10px] bg-brand hover:brightness-110 text-brand-foreground text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 px-3 rounded-[10px] bg-[hsl(var(--foreground))] hover:opacity-90 text-[hsl(var(--background))] text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>توليد بالأستوديو الشفقي (Shader Studio)</span>
@@ -630,7 +630,7 @@ export function BlogTab() {
               <Button
                 type="submit"
                 disabled={saving}
-                className="h-10 px-6 rounded-[10px] bg-brand hover:brightness-110 text-brand-foreground text-xs font-bold cursor-pointer disabled:opacity-50"
+                className="h-10 px-6 rounded-[10px] bg-[hsl(var(--foreground))] hover:opacity-90 text-[hsl(var(--background))] text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {saving ? (
                   <>

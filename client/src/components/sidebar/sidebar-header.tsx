@@ -88,7 +88,7 @@ export function SidebarHeader({
             <div
               className="h-full w-full"
               style={{
-                background: `linear-gradient(135deg, hsl(var(--brand) / 0.13) 0%, transparent 100%)`,
+                background: `linear-gradient(135deg, hsl(var(--foreground) / 0.13) 0%, transparent 100%)`,
               }}
             />
           )}{" "}
@@ -149,8 +149,8 @@ export function SidebarHeader({
               <AvatarFallback
                 className="rounded-xl text-base font-bold text-white"
                 style={{
-                  background: isDiscordMode ? "#5865F2" : "hsl(var(--brand))",
-                  color: isDiscordMode ? "#ffffff" : "hsl(var(--brand-foreground))",
+                  background: isDiscordMode ? "#5865F2" : "hsl(var(--foreground))",
+                  color: isDiscordMode ? "#ffffff" : "hsl(var(--background))",
                 }}
               >
                 {" "}

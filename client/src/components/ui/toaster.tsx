@@ -67,9 +67,9 @@ export function Toaster() {
       };
 
   const brandChip = {
-    color: "hsl(var(--brand))",
-    chipBg: "hsl(var(--brand) / 0.15)",
-    chipBorder: "hsl(var(--brand) / 0.32)",
+    color: "hsl(var(--foreground))",
+    chipBg: "hsl(var(--foreground) / 0.15)",
+    chipBorder: "hsl(var(--foreground) / 0.32)",
   };
 
   // Solid color of the banner body — feeds the isometric plates so the top

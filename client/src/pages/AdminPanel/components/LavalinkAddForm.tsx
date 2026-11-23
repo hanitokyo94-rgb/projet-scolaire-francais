@@ -105,7 +105,7 @@ export function LavalinkAddForm({
         <input
           type="checkbox"
           id="node-secure"
-          className="rounded border-white/10 bg-white/5 text-brand focus:ring-brand"
+          className="rounded border-white/10 bg-white/5 text-foreground focus:ring-[hsl(var(--foreground)/0.3)]"
           checked={secure}
           onChange={(e) => setSecure(e.target.checked)}
         />{" "}
@@ -127,7 +127,7 @@ export function LavalinkAddForm({
         </button>{" "}
         <button
           type="submit"
-          className="px-4 py-2 text-xs font-semibold text-brand-foreground bg-brand hover:brightness-110 rounded-[10px] transition"
+          className="px-4 py-2 text-xs font-semibold text-[hsl(var(--background))] bg-[hsl(var(--foreground))] hover:opacity-90 rounded-[10px] transition"
           disabled={isPending}
         >
           {" "}

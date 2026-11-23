@@ -73,7 +73,7 @@ function StepperNumber({
           const n = parseInt(e.target.value.replace(/\D/g, ""), 10);
           if (!isNaN(n)) onChange(Math.min(max, Math.max(min, n)));
         }}
-        className="w-10 text-center text-sm font-semibold rounded-lg bg-muted/60 border border-border py-1 outline-none focus:border-brand/60"
+        className="w-10 text-center text-sm font-semibold rounded-lg bg-muted/60 border border-border py-1 outline-none focus:border-[hsl(var(--foreground)/0.45)]"
       />
       <button
         type="button"
@@ -185,7 +185,7 @@ export function TimePicker({
                 className={cn(
                   "h-8 rounded-[10px] text-xs font-medium transition-colors",
                   active
-                    ? "bg-brand text-brand-foreground"
+                    ? "bg-[hsl(var(--foreground))] text-[hsl(var(--background))]"
                     : "text-foreground hover:bg-muted"
                 )}
               >
@@ -356,7 +356,7 @@ export function DateTimePicker({
             type="button"
             onClick={confirm}
             aria-label={_("تأكيد", "Confirm", "Confirmer")}
-            className="h-9 flex-1 rounded-[10px] text-xs font-semibold bg-brand text-brand-foreground hover:bg-brand/90 transition-colors flex items-center justify-center gap-1.5"
+            className="h-9 flex-1 rounded-[10px] text-xs font-semibold bg-[hsl(var(--foreground))] text-[hsl(var(--background))] hover:opacity-90 transition-colors flex items-center justify-center gap-1.5"
           >
             <Check size={14} />
             {_("تأكيد", "Confirm", "Confirmer")}

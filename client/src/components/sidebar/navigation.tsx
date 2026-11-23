@@ -27,7 +27,7 @@ export function isSectionActive(
 }
 
 // CSS-var-based brand color — avoids any hardcoded hex
-const BRAND = "hsl(var(--brand))";
+const BRAND = "hsl(var(--foreground))";
 
 export function NavItem({
   icon,

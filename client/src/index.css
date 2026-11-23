@@ -56,7 +56,7 @@
 
   --border: 0 0% 88%;
   --input: 0 0% 100%;
-  --ring: 24 94% 48%;
+  --ring: 0 0% 55%;
 
   --radius: 12px;
 
@@ -135,7 +135,7 @@
 
   --border: 0 0% 12%;
   --input: 0 0% 8%;
-  --ring: 25 95% 55%;
+  --ring: 0 0% 62%;
 
   --chart-1: 25 95% 53%;
   --chart-2: 38 92% 56%;
@@ -146,7 +146,7 @@
   --sidebar: 0 0% 3%;
   --sidebar-foreground: 0 0% 95%;
   --sidebar-border: 0 0% 10%;
-  --sidebar-ring: 25 95% 55%;
+  --sidebar-ring: 0 0% 62%;
   --sidebar-primary: 25 95% 53%;
   --sidebar-primary-foreground: 20 85% 6%;
   --sidebar-accent: 0 0% 10%;
@@ -704,8 +704,8 @@ html[data-font-scale="large"] { font-size: 112.5%; }
    classes on any button always win (lower specificity here).
    ============================================================ */
 :root {
-  --ios-blue: #f97316;
-  --ios-blue-hover: #fb8b3c;
+  --ios-blue: hsl(var(--foreground));
+  --ios-blue-hover: hsl(var(--foreground) / 0.85);
   --ios-red: #ff453a;
   --ios-gray-fill: rgba(120, 120, 128, 0.24);
   --ios-gray-fill-hover: rgba(120, 120, 128, 0.32);
@@ -858,7 +858,7 @@ button:disabled {
   --ios-surface: #1C1C1E;
   --ios-surface-2: #2C2C2E;
   --ios-surface-3: #3A3A3C;
-  --ios-blue: #F97316;
+  --ios-blue: hsl(var(--foreground));
   --ios-gray: #8E8E93;
   --ios-hairline: rgba(255, 255, 255, 0.08);
 }
@@ -1342,7 +1342,7 @@ html[data-app-theme="dark"] .dashboard-ui textarea:focus,
 html[data-app-theme="dark"] .dashboard-ui select:focus {
   outline: none !important;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06),
-              0 0 0 3.5px rgba(249,115,22,0.35) !important;
+              0 0 0 3.5px hsl(var(--foreground) / 0.22) !important;
 }
 
 /* ── 5) ألوان الأزرار — أُزيلت التحويلات القسرية ──
@@ -1363,7 +1363,7 @@ html[data-app-theme="dark"] .dashboard-ui select:focus {
 
 /* ── 7) حلقة التركيز — زرقاء ناعمة بديلة عن outline الرمادي ── */
 .dashboard-ui :focus-visible {
-  outline: 2px solid rgba(249,115,22,0.6) !important;
+  outline: 2px solid hsl(var(--foreground) / 0.5) !important;
   outline-offset: 2px;
 }
 
@@ -1443,8 +1443,8 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
 .dashboard-ui [role="checkbox"][data-state="checked"],
 .dashboard-ui [role="checkbox"][data-state="indeterminate"],
 .dashboard-ui [role="checkbox"][aria-checked="true"] {
-  background-color: #F97316 !important;
-  border-color: #F97316 !important;
+  background-color: hsl(var(--foreground)) !important;
+  border-color: hsl(var(--foreground)) !important;
 }
 .dashboard-ui [role="checkbox"] svg {
   width: 14px !important;
@@ -1455,7 +1455,7 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
 .dashboard-ui [role="checkbox"]:active { transform: scale(0.9); }
 .dashboard-ui [role="checkbox"]:focus-visible {
   outline: none !important;
-  box-shadow: 0 0 0 4px rgba(249,115,22,.35) !important;
+  box-shadow: 0 0 0 4px hsl(var(--foreground) / 0.28) !important;
 }
 
 /* ── Radio — دائرة iOS ── */
@@ -1471,12 +1471,12 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
 }
 .dashboard-ui [role="radio"][data-state="checked"] {
   background-color: #fff !important;
-  border: 7px solid #F97316 !important;
+  border: 7px solid hsl(var(--foreground)) !important;
 }
 .dashboard-ui [role="radio"] svg { display: none !important; }
 .dashboard-ui [role="radio"]:focus-visible {
   outline: none !important;
-  box-shadow: 0 0 0 4px rgba(249,115,22,.35) !important;
+  box-shadow: 0 0 0 4px hsl(var(--foreground) / 0.28) !important;
 }
 
 /* ── Tabs — Segmented Control ── */
@@ -1509,12 +1509,12 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
 }
 .dashboard-ui [role="tab"]:focus-visible {
   outline: none !important;
-  box-shadow: 0 0 0 3px rgba(249,115,22,.4) !important;
+  box-shadow: 0 0 0 3px hsl(var(--foreground) / 0.28) !important;
 }
 
 /* ── Toggle — iOS tinted عند التشغيل ── */
 .dashboard-ui button[data-state="on"]:not([role="switch"]):not([role="tab"]) {
-  background-color: rgba(249,115,22,0.18) !important;
+  background-color: hsl(var(--foreground) / 0.14) !important;
   color: #FB923C !important;
 }
 
@@ -1525,7 +1525,7 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
   overflow: hidden;
 }
 .dashboard-ui [role="progressbar"] > div {
-  background-color: #F97316 !important;
+  background-color: hsl(var(--foreground)) !important;
   border-radius: 999px !important;
 }
 

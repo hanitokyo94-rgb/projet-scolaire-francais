@@ -47,7 +47,7 @@ export function GrantPlanDialog({
                 <button
                   key={p.code}
                   onClick={() => setSelectedPlan(p.code)}
-                  className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedPlan === p.code ? "bg-brand text-brand-foreground border-2 border-brand" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-brand/30"}`}
+                  className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedPlan === p.code ? "bg-[hsl(var(--foreground))] text-[hsl(var(--background))] border-2 border-[hsl(var(--foreground)/0.35)]" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-[hsl(var(--foreground)/0.25)]"}`}
                 >
                   {" "}
                   {p.name}{" "}
@@ -66,7 +66,7 @@ export function GrantPlanDialog({
                 <button
                   key={d.days}
                   onClick={() => setSelectedDuration(d.days)}
-                  className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedDuration === d.days ? "bg-brand text-brand-foreground border-2 border-brand" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-brand/30"}`}
+                  className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedDuration === d.days ? "bg-[hsl(var(--foreground))] text-[hsl(var(--background))] border-2 border-[hsl(var(--foreground)/0.35)]" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-[hsl(var(--foreground)/0.25)]"}`}
                 >
                   {" "}
                   {d.label}{" "}
@@ -86,7 +86,7 @@ export function GrantPlanDialog({
             <button
               onClick={handleGrantPlan}
               disabled={api.updateGuildPlan.isPending}
-              className="flex-1 py-2 px-4 rounded-[10px] text-sm font-semibold bg-brand text-brand-foreground hover:bg-brand/90 transition-colors disabled:opacity-50"
+              className="flex-1 py-2 px-4 rounded-[10px] text-sm font-semibold bg-[hsl(var(--foreground))] text-[hsl(var(--background))] hover:opacity-90 transition-colors disabled:opacity-50"
             >
               {" "}
               {api.updateGuildPlan.isPending

@@ -4,11 +4,10 @@ import { Trash2 } from "@/components/ui/glass-icons";
 import { Bot, CheckCircle2, History, Pencil, XCircle, Zap } from "@/components/ui/glass-icons";
 import { Switch } from "@/components/ui/switch";
 import { Card } from "../../Welcome/components/UI";
-import { BRAND_ORANGE } from "@/lib/brand";
 import type { AppColors } from "@/lib/use-app-theme";
 import type { Task, Schedule } from "../types";
 import { RUN_STATUS, WEEKDAYS_AR, WEEKDAYS_EN } from "../constants";
-const O = BRAND_ORANGE;
+const O = "hsl(var(--foreground))";
 import { useTranslation } from "@/hooks/use-translation";
 export function TaskItem({
   task,

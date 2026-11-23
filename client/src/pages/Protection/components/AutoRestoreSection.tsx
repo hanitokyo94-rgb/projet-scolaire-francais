@@ -2,7 +2,6 @@ import { Switch } from "@/components/ui/switch";
 import type { AppColors } from "@/lib/use-app-theme";
 import { Check } from "lucide-react";
 import { RotateCcw } from "@/components/ui/glass-icons";
-import { BRAND_ORANGE } from "@/lib/brand";
 export function AutoRestoreSection({
   settings,
   onUpdate,
@@ -29,7 +28,7 @@ export function AutoRestoreSection({
             {" "}
             <RotateCcw
               className="w-4 h-4"
-              style={{ color: BRAND_ORANGE }}
+              style={{ color: "hsl(var(--foreground))" }}
             />{" "}
             <h4 className="font-medium text-sm">Auto Restore (AI)</h4>{" "}
           </div>{" "}
@@ -70,7 +69,7 @@ export function AutoRestoreSection({
               <div
                 className="w-5 h-5 rounded-md flex items-center justify-center transition-colors"
                 style={{ background: settings.autoRestore?.restoreChannels
-                    ? BRAND_ORANGE
+                    ? "hsl(var(--foreground))"
                     : selBg }}
                 onClick={() =>
                   onUpdate(
@@ -98,7 +97,7 @@ export function AutoRestoreSection({
               <div
                 className="w-5 h-5 rounded-md flex items-center justify-center transition-colors"
                 style={{ background: settings.autoRestore?.restoreRoles
-                    ? BRAND_ORANGE
+                    ? "hsl(var(--foreground))"
                     : selBg }}
                 onClick={() =>
                   onUpdate(

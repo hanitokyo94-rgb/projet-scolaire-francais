@@ -319,7 +319,7 @@ export function AssignModal({
           type="button"
           onClick={save}
           disabled={saving || !targetId || !dashboardRoleId}
-          className="bg-brand hover:brightness-110 disabled:opacity-40 px-5 py-2 rounded-[10px] text-xs font-semibold text-brand-foreground transition-all active:scale-95 flex items-center gap-2"
+          className="bg-[hsl(var(--foreground))] hover:opacity-90 disabled:opacity-40 px-5 py-2 rounded-[10px] text-xs font-semibold text-[hsl(var(--background))] transition-all active:scale-95 flex items-center gap-2"
         >
           {saving ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />

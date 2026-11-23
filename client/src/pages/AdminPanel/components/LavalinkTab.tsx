@@ -72,14 +72,14 @@ export function LavalinkTab() {
       <div className="flex justify-between items-center flex-wrap gap-3">
         {" "}
         <button
-          className="ap-btn-ghost flex items-center gap-1.5 hover:border-brand/50 hover:text-brand"
+          className="ap-btn-ghost flex items-center gap-1.5 hover:border-[hsl(var(--foreground)/0.4)] hover:text-foreground"
           onClick={() => setShowAddForm(!showAddForm)}
         >
           {" "}
           <Plus size={14} /> Add Node{" "}
         </button>{" "}
         <button
-          className="px-4 py-2 text-xs font-semibold text-brand-foreground bg-brand hover:brightness-110 rounded-[10px] transition flex items-center gap-2"
+          className="px-4 py-2 text-xs font-semibold text-[hsl(var(--background))] bg-[hsl(var(--foreground))] hover:opacity-90 rounded-[10px] transition flex items-center gap-2"
           onClick={handleReload}
           disabled={api.reloadLavalink.isPending}
         >

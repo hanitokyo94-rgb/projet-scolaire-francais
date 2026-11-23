@@ -118,7 +118,7 @@ export function ProvidersTab() {
       <div className="flex justify-between items-center">
         {" "}
         <button
-          className="ap-btn-ghost flex items-center gap-1.5 hover:border-brand/50 hover:text-brand"
+          className="ap-btn-ghost flex items-center gap-1.5 hover:border-[hsl(var(--foreground)/0.4)] hover:text-foreground"
           onClick={() => setShowAddForm(!showAddForm)}
         >
           {" "}

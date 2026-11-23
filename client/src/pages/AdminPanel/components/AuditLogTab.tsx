@@ -42,7 +42,7 @@ export function AuditLogTab() {
       {logs.map((log) => {
         const Icon = actionIcon[log.action] ?? Activity;
         const colorStyle =
-          actionColor[log.action] ?? "text-brand bg-brand/10";
+          actionColor[log.action] ?? "text-foreground bg-[hsl(var(--foreground)/0.08)]";
         const [textCol, bgCol] = colorStyle.split(" ");
         return (
           <div

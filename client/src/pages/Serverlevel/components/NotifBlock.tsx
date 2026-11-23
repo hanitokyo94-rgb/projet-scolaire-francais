@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/select";
 import type { AppColors } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
-import { BRAND_ORANGE } from "@/lib/brand";
 export function NotifBlock({
   title,
   icon: Icon,
@@ -59,7 +58,7 @@ export function NotifBlock({
         className={`flex items-center gap-2.5 ${lang === "ar" ? "flex-row-reverse" : ""}`}
       >
         {" "}
-        <Icon className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
+        <Icon className="w-4 h-4" style={{ color: "hsl(var(--foreground))" }} />{" "}
         <span className="font-medium text-sm">{title}</span>{" "}
       </div>{" "}
       {!noChannel && channelKey && (
@@ -115,7 +114,7 @@ export function NotifBlock({
             className={`flex-1 py-2 text-xs font-medium transition-all`}
             style={{
               background:
-                settings[typeKey] === item ? BRAND_ORANGE : "transparent",
+                settings[typeKey] === item ? "hsl(var(--foreground))" : "transparent",
               color: settings[typeKey] === item ? "white" : colors.sub,
             }}
           >

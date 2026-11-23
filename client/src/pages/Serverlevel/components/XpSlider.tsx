@@ -1,4 +1,3 @@
-import { BRAND_ORANGE } from "@/lib/brand";
 import type { AppColors } from "@/lib/use-app-theme";
 export function XpSlider({
   label,

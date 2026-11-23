@@ -8,7 +8,7 @@ type PillVariant = "default" | "green" | "red" | "muted";
 const PILL_CLASSES: Record<PillVariant, string> = {
   // Brand via CSS variable — never a hardcoded hex.
   default:
-    "bg-[hsl(var(--brand)/0.1)] border-[hsl(var(--brand)/0.25)] text-[hsl(var(--brand))]",
+    "bg-[hsl(var(--foreground)/0.1)] border-[hsl(var(--foreground)/0.25)] text-[hsl(var(--foreground))]",
   green: "bg-emerald-500/10 border-emerald-500/25 text-emerald-400",
   red: "bg-red-500/10 border-red-500/25 text-red-400",
   muted: "bg-secondary border-card-border text-muted-foreground",

@@ -54,7 +54,7 @@ export function CodesTab() {
         </h3>{" "}
         <button
           onClick={() => setCreateDialogOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-[10px] bg-brand text-brand-foreground text-sm font-semibold hover:bg-brand/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[hsl(var(--foreground))] text-[hsl(var(--background))] text-sm font-semibold hover:opacity-90 transition-colors"
         >
           {" "}
           <Plus size={16} /> Create Code{" "}
@@ -75,9 +75,9 @@ export function CodesTab() {
             {" "}
             <div className="flex items-center gap-3 min-w-0 flex-1">
               {" "}
-              <div className="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[hsl(var(--foreground)/0.08)] flex items-center justify-center shrink-0">
                 {" "}
-                <Ticket size={18} className="text-brand" />{" "}
+                <Ticket size={18} className="text-foreground" />{" "}
               </div>{" "}
               <div className="min-w-0 flex-1">
                 {" "}
@@ -155,7 +155,7 @@ export function CodesTab() {
                     <button
                       key={p.code}
                       onClick={() => setSelectedPlan(p.code)}
-                      className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedPlan === p.code ? "bg-brand text-brand-foreground border-2 border-brand" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-brand/30"}`}
+                      className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedPlan === p.code ? "bg-[hsl(var(--foreground))] text-[hsl(var(--background))] border-2 border-[hsl(var(--foreground)/0.35)]" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-[hsl(var(--foreground)/0.25)]"}`}
                     >
                       {" "}
                       {p.name}{" "}
@@ -174,7 +174,7 @@ export function CodesTab() {
                     <button
                       key={d.days}
                       onClick={() => setSelectedDuration(d.days)}
-                      className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedDuration === d.days ? "bg-brand text-brand-foreground border-2 border-brand" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-brand/30"}`}
+                      className={`py-2 px-3 rounded-[10px] text-xs font-semibold transition-all ${selectedDuration === d.days ? "bg-[hsl(var(--foreground))] text-[hsl(var(--background))] border-2 border-[hsl(var(--foreground)/0.35)]" : "bg-[#161822] text-[var(--ap-muted)] border border-white/10 hover:border-[hsl(var(--foreground)/0.25)]"}`}
                     >
                       {" "}
                       {d.label}{" "}
@@ -194,7 +194,7 @@ export function CodesTab() {
                 <button
                   onClick={handleCreateCode}
                   disabled={api.createCode.isPending}
-                  className="flex-1 py-2 px-4 rounded-[10px] text-sm font-semibold bg-brand text-brand-foreground hover:bg-brand/90 transition-colors disabled:opacity-50"
+                  className="flex-1 py-2 px-4 rounded-[10px] text-sm font-semibold bg-[hsl(var(--foreground))] text-[hsl(var(--background))] hover:opacity-90 transition-colors disabled:opacity-50"
                 >
                   {" "}
                   {api.createCode.isPending

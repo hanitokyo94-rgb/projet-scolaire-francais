@@ -68,7 +68,7 @@ export default function SandboxPage() {
             {" "}
             <button
               onClick={toggleTheme}
-              className="w-9 h-9 rounded-[10px] flex items-center justify-center bg-brand/10 text-brand"
+              className="w-9 h-9 rounded-[10px] flex items-center justify-center bg-[hsl(var(--foreground)/0.08)] text-foreground"
             >
               {" "}
               <Sun className="w-4 h-4 dark:hidden" />{" "}
@@ -76,7 +76,7 @@ export default function SandboxPage() {
             </button>{" "}
             <button
               onClick={toggleLang}
-              className="h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-xs font-semibold bg-brand/10 text-brand"
+              className="h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-xs font-semibold bg-[hsl(var(--foreground)/0.08)] text-foreground"
             >
               {" "}
               <Languages className="w-4 h-4" /> {lang.toUpperCase()}{" "}
@@ -119,7 +119,7 @@ export default function SandboxPage() {
             className="relative w-11 h-6 rounded-full transition-all"
             style={{
               background: toggle
-                ? "hsl(var(--brand))"
+                ? "hsl(var(--foreground))"
                 : "rgba(120,120,120,0.3)",
             }}
           >
@@ -138,7 +138,7 @@ export default function SandboxPage() {
         actions={
           <button
             onClick={() => setDirty(true)}
-            className="flex items-center gap-1.5 h-8 rounded-[10px] px-3 text-xs font-semibold bg-brand/10 text-brand"
+            className="flex items-center gap-1.5 h-8 rounded-[10px] px-3 text-xs font-semibold bg-[hsl(var(--foreground)/0.08)] text-foreground"
           >
             <Plus className="w-3.5 h-3.5" />
             {t("add_1")}
@@ -211,7 +211,7 @@ export default function SandboxPage() {
           {" "}
           <button
             onClick={() => setEmojiOpen(true)}
-            className="h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-sm bg-brand/10 text-brand"
+            className="h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-sm bg-[hsl(var(--foreground)/0.08)] text-foreground"
           >
             {" "}
             <Smile className="w-4 h-4" /> {emoji}{" "}

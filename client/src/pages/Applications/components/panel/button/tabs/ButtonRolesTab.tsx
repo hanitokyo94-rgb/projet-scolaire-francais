@@ -58,7 +58,7 @@ export function ButtonRolesTab({ button, patch, roles, readOnly }: ButtonTabProp
                 checked={button.blockAfterAccept}
                 onCheckedChange={(v) => patch("blockAfterAccept", v)}
                 disabled={readOnly}
-                className="data-[state=checked]:bg-brand"
+                className="data-[state=checked]:bg-[hsl(var(--foreground))]"
               />
             </SettingRow>
           </div>
@@ -71,7 +71,7 @@ export function ButtonRolesTab({ button, patch, roles, readOnly }: ButtonTabProp
                 checked={button.blockAfterReject}
                 onCheckedChange={(v) => patch("blockAfterReject", v)}
                 disabled={readOnly}
-                className="data-[state=checked]:bg-brand"
+                className="data-[state=checked]:bg-[hsl(var(--foreground))]"
               />
             </SettingRow>
           </div>

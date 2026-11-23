@@ -72,7 +72,7 @@ export function ButtonMessagesTab({ button, patch, roles, readOnly }: ButtonTabP
               checked={button.voting.enabled}
               onCheckedChange={(v) => patch("voting", { ...button.voting, enabled: v })}
               disabled={readOnly}
-              className="data-[state=checked]:bg-brand"
+              className="data-[state=checked]:bg-[hsl(var(--foreground))]"
             />
           </SettingRow>
 
@@ -129,7 +129,7 @@ export function ButtonMessagesTab({ button, patch, roles, readOnly }: ButtonTabP
               checked={button.autoDeny.enabled}
               onCheckedChange={(v) => patch("autoDeny", { ...button.autoDeny, enabled: v })}
               disabled={readOnly}
-              className="data-[state=checked]:bg-brand"
+              className="data-[state=checked]:bg-[hsl(var(--foreground))]"
             />
           </SettingRow>
 

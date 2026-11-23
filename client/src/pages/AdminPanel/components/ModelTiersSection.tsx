@@ -150,7 +150,7 @@ export function ModelTiersSection({
                       <button
                         onClick={() => handleSave(tier.tier)}
                         disabled={api.updateModelTier.isPending}
-                        className="px-2.5 py-1.5 bg-brand hover:brightness-110 text-brand-foreground rounded-[10px] text-xs font-semibold flex items-center gap-1 transition-all"
+                        className="px-2.5 py-1.5 bg-[hsl(var(--foreground))] hover:opacity-90 text-[hsl(var(--background))] rounded-[10px] text-xs font-semibold flex items-center gap-1 transition-all"
                       >
                         <Save size={13} />
                         Save

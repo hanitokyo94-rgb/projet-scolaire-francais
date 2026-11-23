@@ -2,7 +2,6 @@ import { Bell, Heart, MessageSquare, Mic } from "@/components/ui/glass-icons";
 import { motion } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
 import { NotifBlock } from "./NotifBlock";
-import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { ProLockedArea } from "@/components/dashboard";
@@ -63,7 +62,7 @@ export function MessagesTab({ settings, setNotif, channels, cardStyle }: any) {
             className={`flex items-center gap-2.5 ${lang === "ar" ? "flex-row-reverse text-right" : ""}`}
           >
             {" "}
-            <Bell className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
+            <Bell className="w-4 h-4" style={{ color: "hsl(var(--foreground))" }} />{" "}
             <div>
               {" "}
               <p className="text-sm font-medium">
@@ -103,7 +102,7 @@ export function MessagesTab({ settings, setNotif, channels, cardStyle }: any) {
                   style={{
                     background:
                       settings.notifications.dmType === item
-                        ? BRAND_ORANGE
+                        ? "hsl(var(--foreground))"
                         : "transparent",
                     color:
                       settings.notifications.dmType === item

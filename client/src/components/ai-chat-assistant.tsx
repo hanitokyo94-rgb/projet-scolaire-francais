@@ -480,8 +480,8 @@ function ChatLauncher({
   // Flat brand CTA — solid orange, dark label. The old glassy white/[0.07]
   // pill was nearly invisible on the dark dashboard.
   const shell = dark
-    ? "border border-black/10 bg-brand text-[#1c0b02] shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:brightness-110"
-    : "border border-black/10 bg-brand text-[#1c0b02] shadow-[0_8px_28px_rgba(0,0,0,0.18)] hover:brightness-110";
+    ? "border border-black/10 bg-[hsl(var(--foreground))] text-[hsl(var(--background))] shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:opacity-90"
+    : "border border-black/10 bg-[hsl(var(--foreground))] text-[hsl(var(--background))] shadow-[0_8px_28px_rgba(0,0,0,0.18)] hover:opacity-90";
   return (
     <motion.button
       layout

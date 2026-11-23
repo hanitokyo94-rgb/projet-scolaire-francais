@@ -65,7 +65,7 @@ export function RuleList<T extends RuleBase>({
               <Button
                 onClick={onNew}
                 disabled={atRuleLimit}
-                className="h-9 gap-1.5 rounded-[10px] px-4 bg-brand text-brand-foreground font-semibold cursor-pointer hover:brightness-110 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-9 gap-1.5 rounded-[10px] px-4 bg-[hsl(var(--foreground))] text-[hsl(var(--background))] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4" />
                 {_("إضافة قاعدة جديدة", "New Rule")}

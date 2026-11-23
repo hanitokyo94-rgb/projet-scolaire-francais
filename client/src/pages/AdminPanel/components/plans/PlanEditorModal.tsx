@@ -380,7 +380,7 @@ export function PlanEditorModal({ plan, onClose }: PlanEditorModalProps) {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] bg-brand text-brand-foreground text-sm font-semibold hover:bg-brand/90 transition-colors disabled:opacity-50"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] bg-[hsl(var(--foreground))] text-[hsl(var(--background))] text-sm font-semibold hover:opacity-90 transition-colors disabled:opacity-50"
           >
             {" "}
             <Save size={16} /> {saving ? "Saving..." : "Save Changes"}{" "}

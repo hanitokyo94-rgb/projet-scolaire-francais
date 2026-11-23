@@ -176,7 +176,7 @@ export function InviteRuleModal({
           type="button"
           onClick={handleSave}
           disabled={!code.trim()}
-          className="bg-brand text-brand-foreground hover:brightness-110 disabled:opacity-40 px-5 h-10 rounded-[10px] text-xs font-semibold transition-all active:scale-[0.97] flex items-center gap-2"
+          className="bg-[hsl(var(--foreground))] text-[hsl(var(--background))] hover:opacity-90 disabled:opacity-40 px-5 h-10 rounded-[10px] text-xs font-semibold transition-all active:scale-[0.97] flex items-center gap-2"
         >
           {" "}
           <Plus className="w-3.5 h-3.5" /> {t("save")}{" "}

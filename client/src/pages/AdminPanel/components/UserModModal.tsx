@@ -41,7 +41,7 @@ export function UserModModal({
         </h3>{" "}
         <div className="flex items-center gap-3 bg-white/5 p-3 rounded-xl">
           {" "}
-          <div className="w-10 h-10 rounded-lg overflow-hidden bg-brand/10 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg overflow-hidden bg-[hsl(var(--foreground)/0.08)] flex items-center justify-center shrink-0">
             {" "}
             {selectedUser.avatarUrl ? (
               <img

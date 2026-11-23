@@ -124,7 +124,7 @@ export default function TicketList({
           {!readOnly && (
             <Button
               onClick={onNewPanel}
-              className="rounded-[10px] px-5 h-9 text-xs font-semibold gap-2 transition-transform active:scale-[0.97] bg-brand text-brand-foreground hover:brightness-110"
+              className="rounded-[10px] px-5 h-9 text-xs font-semibold gap-2 transition-transform active:scale-[0.97] bg-[hsl(var(--foreground))] text-[hsl(var(--background))] hover:opacity-90"
             >
               <PlusCircle className="w-4 h-4" />
               {_("إنشاء لوحة", "New Panel", "Nouveau Panneau")}

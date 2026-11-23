@@ -1,5 +1,4 @@
 import { Hash, Users, Volume2 } from "@/components/ui/glass-icons";
-import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 export function ExclusionsTab({
@@ -21,7 +20,7 @@ export function ExclusionsTab({
           className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <Users className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
+          <Users className="w-4 h-4" style={{ color: "hsl(var(--foreground))" }} />{" "}
           <span className="font-medium text-sm">{t("excluded_roles")}</span>{" "}
           <span
             className="text-xs px-2 py-0.5 rounded-full"
@@ -47,7 +46,7 @@ export function ExclusionsTab({
                 className="px-3 py-1.5 rounded-[10px] text-xs font-medium transition-all"
                 style={{
                   background: selected
-                    ? BRAND_ORANGE
+                    ? "hsl(var(--foreground))"
                     : isDark
                       ? "rgba(255,255,255,0.06)"
                       : "#EBEBEB",
@@ -72,7 +71,7 @@ export function ExclusionsTab({
           className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <Hash className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
+          <Hash className="w-4 h-4" style={{ color: "hsl(var(--foreground))" }} />{" "}
           <span className="font-medium text-sm">
             {t("excluded_text_channels")}
           </span>{" "}
@@ -100,7 +99,7 @@ export function ExclusionsTab({
                 className="px-3 py-1.5 rounded-[10px] text-xs font-medium transition-all"
                 style={{
                   background: selected
-                    ? BRAND_ORANGE
+                    ? "hsl(var(--foreground))"
                     : isDark
                       ? "rgba(255,255,255,0.06)"
                       : "#EBEBEB",
@@ -120,7 +119,7 @@ export function ExclusionsTab({
           className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <Volume2 className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
+          <Volume2 className="w-4 h-4" style={{ color: "hsl(var(--foreground))" }} />{" "}
           <span className="font-medium text-sm">
             {t("excluded_voice_channels")}
           </span>{" "}
@@ -148,7 +147,7 @@ export function ExclusionsTab({
                 className="px-3 py-1.5 rounded-[10px] text-xs font-medium transition-all"
                 style={{
                   background: selected
-                    ? BRAND_ORANGE
+                    ? "hsl(var(--foreground))"
                     : isDark
                       ? "rgba(255,255,255,0.06)"
                       : "#EBEBEB",

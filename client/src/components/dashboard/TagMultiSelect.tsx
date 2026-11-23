@@ -41,7 +41,7 @@ export function TagMultiSelect({
       <div
         className="flex flex-wrap gap-1.5 min-h-[40px] p-2.5 rounded-xl"
         style={{
-          background: "hsl(var(--brand) / 0.03)",
+          background: "hsl(var(--foreground) / 0.03)",
           border: `1px solid ${colors.border}`,
         }}
       >
@@ -60,8 +60,8 @@ export function TagMultiSelect({
               key={val}
               className="flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium"
               style={{
-                background: "hsl(var(--brand) / 0.12)",
-                color: "hsl(var(--brand))",
+                background: "hsl(var(--foreground) / 0.12)",
+                color: "hsl(var(--foreground))",
               }}
             >
               {" "}
@@ -96,7 +96,7 @@ export function TagMultiSelect({
             placeholder={placeholder ?? t("type_and_press_enter")}
             className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none"
             style={{
-              background: "hsl(var(--brand) / 0.03)",
+              background: "hsl(var(--foreground) / 0.03)",
               border: `1px solid ${colors.border}`,
               color: colors.text,
             }}

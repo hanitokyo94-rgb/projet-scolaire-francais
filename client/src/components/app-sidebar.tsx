@@ -186,9 +186,9 @@ function ServerSelector({
           onClick={e => e.stopPropagation()}
           className="flex-shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all duration-150 hover:opacity-80"
           style={{
-            background: "hsl(var(--brand) / 0.12)",
-            color: "hsl(var(--brand))",
-            border: "1px solid hsl(var(--brand) / 0.35)",
+            background: "hsl(var(--foreground) / 0.12)",
+            color: "hsl(var(--foreground))",
+            border: "1px solid hsl(var(--foreground) / 0.35)",
             opacity: 1,
           }}
         >
@@ -207,7 +207,7 @@ function ServerSelector({
             <img src={displayBanner} alt="" className="w-full h-full object-cover" />
           ) : (
             <div className="h-full w-full" style={{
-              background: `linear-gradient(135deg, hsl(var(--brand) / 0.25) 0%, rgba(20,20,24,0.9) 100%)`,
+              background: `linear-gradient(135deg, hsl(var(--foreground) / 0.25) 0%, rgba(20,20,24,0.9) 100%)`,
             }} />
           )}
           <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%)' }} />
@@ -245,12 +245,12 @@ function ServerSelector({
                     ? (theme.isDark ? "#ffffff" : "#111111")
                     : isDiscordMode
                       ? "#5865F2"
-                      : "hsl(var(--brand))",
+                      : "hsl(var(--foreground))",
                   color: isAdminMode
                     ? (theme.isDark ? "#111111" : "#ffffff")
                     : isDiscordMode
                       ? undefined
-                      : "hsl(var(--brand-foreground))",
+                      : "hsl(var(--background))",
                 }}
               >
                 {isAdminMode ? (

@@ -8,7 +8,6 @@ import {
 import type { AppColors } from "@/lib/use-app-theme";
 import { X } from "lucide-react";
 import { FileText } from "@/components/ui/glass-icons";
-import { BRAND_ORANGE } from "@/lib/brand";
 export function LogChannelSection({
   settings,
   channels,
@@ -39,7 +38,7 @@ export function LogChannelSection({
         {" "}
         <FileText
           className="w-5 h-5 shrink-0"
-          style={{ color: BRAND_ORANGE }}
+          style={{ color: "hsl(var(--foreground))" }}
         />{" "}
         <div className="text-right flex-1">
           {" "}

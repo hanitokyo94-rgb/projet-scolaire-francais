@@ -85,7 +85,7 @@ export function EmbedModeSelector({
     value: m.id,
     label: isAr ? m.labelAr : m.labelEn,
     icon: (
-      <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[hsl(var(--brand)/0.08)]">
+      <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[hsl(var(--foreground)/0.08)]">
         <NucleoIcon name={m.glassIcon} size={15} />
       </span>
     ),
@@ -97,7 +97,7 @@ export function EmbedModeSelector({
     <div className="w-full min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-[hsl(var(--brand)/0.08)] shrink-0">
+          <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-[hsl(var(--foreground)/0.08)] shrink-0">
             <NucleoIcon name="magic-wand-sparkle" size={16} />
           </span>
           <div className="min-w-0">

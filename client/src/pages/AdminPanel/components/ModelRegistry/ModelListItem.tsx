@@ -40,7 +40,7 @@ export function ModelListItem({
               </span>
             )}{" "}
             {m.accessLevel === "vip" && (
-              <span className="text-[10px] bg-brand/10 text-brand border border-brand/20 px-2 py-0.5 rounded-full font-bold">
+              <span className="text-[10px] bg-[hsl(var(--foreground)/0.08)] text-foreground border border-[hsl(var(--foreground)/0.18)] px-2 py-0.5 rounded-full font-bold">
                 {" "}
                 VIP{" "}
               </span>
@@ -61,7 +61,7 @@ export function ModelListItem({
               {prov ? prov.name : "Direct / Custom"}{" "}
             </span>{" "}
             {" • Key label: "}{" "}
-            <span className="font-mono text-brand"> {m.apiKeyLabel} </span>{" "}
+            <span className="font-mono text-foreground"> {m.apiKeyLabel} </span>{" "}
             {" • RPM limit: "}{" "}
             <span className="font-semibold text-white/85"> {m.rpm} </span>{" "}
           </p>{" "}
@@ -70,7 +70,7 @@ export function ModelListItem({
       <div className="flex items-center gap-2 self-end md:self-auto">
         {" "}
         <button
-          className="ap-btn-ghost text-xs hover:border-brand/50 hover:text-brand"
+          className="ap-btn-ghost text-xs hover:border-[hsl(var(--foreground)/0.4)] hover:text-foreground"
           onClick={() => onEdit(m)}
         >
           {" "}

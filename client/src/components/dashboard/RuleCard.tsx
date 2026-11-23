@@ -80,8 +80,8 @@ export function RuleCard({
             onClick={onEdit}
             className="h-8 px-3 rounded-[10px] text-xs font-semibold flex items-center gap-1.5 transition-colors"
             style={{
-              background: "hsl(var(--brand) / 0.1)",
-              color: "hsl(var(--brand))",
+              background: "hsl(var(--foreground) / 0.1)",
+              color: "hsl(var(--foreground))",
             }}
           >
             {" "}

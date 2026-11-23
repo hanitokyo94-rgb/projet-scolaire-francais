@@ -597,7 +597,7 @@ function NewsSection() {
                       <button
                         type="button"
                         onClick={() => setBannerStudioOpen(true)}
-                        className="px-3.5 py-1.5 rounded-[10px] bg-brand hover:brightness-110 text-brand-foreground text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-[10px] bg-[hsl(var(--foreground))] hover:opacity-90 text-[hsl(var(--background))] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                       >
                         <Wand2 className="w-3.5 h-3.5" />
                         <span>تعديل في الأستوديو</span>

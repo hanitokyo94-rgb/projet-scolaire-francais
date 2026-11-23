@@ -17,7 +17,6 @@ import { PageShell, PageHeader, SaveBar, ProLockedArea } from "@/components/dash
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import { useGate } from "@/hooks/use-premium-gates";
 import { ReadOnlyBanner } from "@/components/permission-gate";
-import { BRAND_ORANGE } from "@/lib/brand";
 import {
   RULES,
   DEFAULT_SETTINGS,
@@ -147,7 +146,7 @@ export default function Protection() {
       >
         {" "}
         <div className="mt-1">
-          <Icon className="w-5 h-5" style={{ color: BRAND_ORANGE }} />
+          <Icon className="w-5 h-5" style={{ color: "hsl(var(--foreground))" }} />
         </div>{" "}
         <div className="space-y-1 text-right">
           <h4 className="font-medium" style={{ color: colors.text }}>
@@ -208,7 +207,7 @@ export default function Protection() {
                   handleSave();
                 }}
                 disabled={readOnly}
-                className="w-full h-14 rounded-full text-lg font-medium transition-all active:scale-[0.98] bg-brand text-brand-foreground"
+                className="w-full h-14 rounded-full text-lg font-medium transition-all active:scale-[0.98] bg-[hsl(var(--foreground))] text-[hsl(var(--background))]"
               >
                 {" "}
                 {t("activate_protection_now")}{" "}

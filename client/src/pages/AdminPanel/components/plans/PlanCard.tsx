@@ -145,7 +145,7 @@ export function PlanCard({ plan, onEdit }: PlanCardProps) {
         </div>{" "}
         <button
           onClick={() => onEdit(plan)}
-          className="px-3 py-1.5 text-xs rounded-[10px] bg-brand/10 text-brand border border-brand/30 hover:bg-brand/20 transition-colors"
+          className="px-3 py-1.5 text-xs rounded-[10px] bg-[hsl(var(--foreground)/0.08)] text-foreground border border-[hsl(var(--foreground)/0.25)] hover:bg-[hsl(var(--foreground)/0.14)] transition-colors"
         >
           {" "}
           Edit{" "}

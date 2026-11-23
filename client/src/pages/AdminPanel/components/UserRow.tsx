@@ -12,7 +12,7 @@ export function UserRow({ u, setSelectedUser, setModType }: any) {
       <div className="flex items-center gap-3 min-w-0">
         {" "}
         <div
-          className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-brand/10 flex items-center justify-center"
+          className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-[hsl(var(--foreground)/0.08)] flex items-center justify-center"
           
         >
           {" "}

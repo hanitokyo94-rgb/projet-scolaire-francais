@@ -26,8 +26,8 @@ function GuildAvatar({ guild, size = 32, selected = false }: { guild: any; size?
         justifyContent: "center",
         fontSize: "11px",
         fontWeight: 700,
-        background: selected ? "hsl(var(--brand-foreground) / 0.2)" : "hsl(var(--brand) / 0.12)",
-        color: selected ? "hsl(var(--brand-foreground))" : "hsl(var(--brand))",
+        background: selected ? "hsl(var(--background) / 0.2)" : "hsl(var(--foreground) / 0.12)",
+        color: selected ? "hsl(var(--background))" : "hsl(var(--foreground))",
       }}
     >
       {guild.name?.[0]?.toUpperCase() ?? "?"}
@@ -92,9 +92,9 @@ export function ServerSelect({
         onClick={() => onToggle(!open)}
         className="w-full h-12 rounded-[10px] px-3.5 text-sm text-left flex items-center gap-3 transition-all duration-200 group"
         style={{
-          border: `1.5px solid ${open ? "hsl(var(--brand))" : "hsl(var(--border))"}`,
-          background: open ? "hsl(var(--brand) / 0.04)" : "hsl(var(--background))",
-          boxShadow: open ? "0 0 0 3px hsl(var(--brand) / 0.12)" : "none",
+          border: `1.5px solid ${open ? "hsl(var(--foreground))" : "hsl(var(--border))"}`,
+          background: open ? "hsl(var(--foreground) / 0.04)" : "hsl(var(--background))",
+          boxShadow: open ? "0 0 0 3px hsl(var(--foreground) / 0.12)" : "none",
         }}
       >
         {selectedGuild ? (
@@ -106,7 +106,7 @@ export function ServerSelect({
             {selectedGuild.hasBot !== false && (
               <span
                 className="text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0"
-                style={{ background: "hsl(var(--brand) / 0.12)", color: "hsl(var(--brand))" }}
+                style={{ background: "hsl(var(--foreground) / 0.12)", color: "hsl(var(--foreground))" }}
               >
                 {isAr ? "مفعّل" : "Active"}
               </span>
@@ -156,7 +156,7 @@ export function ServerSelect({
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={isAr ? "ابحث..." : "Search servers..."}
                   className="flex-1 bg-transparent text-[12px] outline-none"
-                  style={{ color: "hsl(var(--foreground))", caretColor: "hsl(var(--brand))" }}
+                  style={{ color: "hsl(var(--foreground))", caretColor: "hsl(var(--foreground))" }}
                 />
                 {search && (
                   <button onClick={() => setSearch("")} style={{ color: "hsl(var(--muted-foreground))" }}>
@@ -276,9 +276,9 @@ function GuildRow({
             onClick={(e) => e.stopPropagation()}
             className="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all duration-150 hover:opacity-90"
             style={{
-              background: "hsl(var(--brand) / 0.12)",
-              color: "hsl(var(--brand))",
-              border: "1px solid hsl(var(--brand) / 0.3)",
+              background: "hsl(var(--foreground) / 0.12)",
+              color: "hsl(var(--foreground))",
+              border: "1px solid hsl(var(--foreground) / 0.3)",
               opacity: 1,
             }}
           >
@@ -298,9 +298,9 @@ function GuildRow({
       className="w-full flex items-center gap-3 px-3.5 py-2.5 mx-0 transition-all duration-150 relative"
       style={{
         background: selected
-          ? "hsl(var(--brand) / 0.10)"
+          ? "hsl(var(--foreground) / 0.10)"
           : hovered
-            ? "hsl(var(--brand) / 0.05)"
+            ? "hsl(var(--foreground) / 0.05)"
             : "transparent",
       }}
     >
@@ -308,7 +308,7 @@ function GuildRow({
       {selected && (
         <span
           className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[28px] rounded-r-full"
-          style={{ background: "hsl(var(--brand))" }}
+          style={{ background: "hsl(var(--foreground))" }}
         />
       )}
 
@@ -317,7 +317,7 @@ function GuildRow({
       <div className="flex-1 min-w-0 text-left">
         <p
           className="text-[13px] font-semibold truncate"
-          style={{ color: selected ? "hsl(var(--brand))" : "hsl(var(--foreground))" }}
+          style={{ color: selected ? "hsl(var(--foreground))" : "hsl(var(--foreground))" }}
         >
           {guild.name}
         </p>
@@ -329,7 +329,7 @@ function GuildRow({
       {selected && (
         <span
           className="shrink-0 w-5 h-5 rounded-full flex items-center justify-center"
-          style={{ background: "hsl(var(--brand))" }}
+          style={{ background: "hsl(var(--foreground))" }}
         >
           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
             <path d="M20 6L9 17l-5-5" />

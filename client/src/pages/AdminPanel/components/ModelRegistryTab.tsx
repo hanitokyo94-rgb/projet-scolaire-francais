@@ -67,7 +67,7 @@ export function ModelRegistryTab() {
       <div className="flex justify-between items-center flex-wrap gap-3">
         {" "}
         <button
-          className="ap-btn-ghost flex items-center gap-1.5 hover:border-brand/50 hover:text-brand"
+          className="ap-btn-ghost flex items-center gap-1.5 hover:border-[hsl(var(--foreground)/0.4)] hover:text-foreground"
           onClick={openAddForm}
         >
           {" "}

@@ -236,7 +236,7 @@ export default function ServerSetup() {
       label: "MAX ∞",
       styles:
         cfg.plan === "MAX"
-          ? { background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }
+          ? { background: "hsl(var(--foreground))" }
           : undefined,
     },
   ];
@@ -303,7 +303,7 @@ export default function ServerSetup() {
                   key={p.id}
                   onClick={() => onPlanChange(p.id)}
                   disabled={loadingSub || readOnly}
-                  className={`flex-1 py-3 text-sm font-medium transition-all ${active && p.id !== "MAX" ? "bg-muted text-foreground" : ""} ${active && p.id === "MAX" ? "text-white" : ""}`}
+                  className={`flex-1 py-3 text-sm font-medium transition-all ${active && p.id !== "MAX" ? "bg-muted text-foreground" : ""} ${active && p.id === "MAX" ? "text-[hsl(var(--background))]" : ""}`}
                   style={active ? p.styles || {} : { color: colors.sub }}
                 >
                   {" "}
@@ -366,7 +366,7 @@ export default function ServerSetup() {
             {!hasSub && (
               <button
                 onClick={() => setShowProModal(true)}
-                className="text-xs font-semibold px-3 h-8 rounded-[10px] transition-all hover:brightness-110 active:scale-[0.97] bg-brand text-brand-foreground"
+                className="text-xs font-semibold px-3 h-8 rounded-[10px] transition-all hover:opacity-90 active:scale-[0.97] bg-[hsl(var(--foreground))] text-[hsl(var(--background))]"
               >
                 {" "}
                 {tLocal.upgrade}{" "}
@@ -652,7 +652,7 @@ export default function ServerSetup() {
           </div>
           <button
             onClick={() => setIsTransferOpen(true)}
-            className="px-4 h-10 rounded-[10px] text-xs font-semibold transition-all hover:brightness-110 active:scale-[0.97] flex items-center gap-2 shrink-0 bg-brand text-brand-foreground"
+            className="px-4 h-10 rounded-[10px] text-xs font-semibold transition-all hover:opacity-90 active:scale-[0.97] flex items-center gap-2 shrink-0 bg-[hsl(var(--foreground))] text-[hsl(var(--background))]"
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
             <span>{isAr ? "نقل البيانات" : "Transfer Data"}</span>

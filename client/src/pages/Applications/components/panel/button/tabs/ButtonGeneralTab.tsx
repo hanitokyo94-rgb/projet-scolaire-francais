@@ -161,7 +161,7 @@ export function ButtonGeneralTab({
               checked={button.addThread}
               onCheckedChange={(v) => patch("addThread", v)}
               disabled={readOnly}
-              className="data-[state=checked]:bg-brand"
+              className="data-[state=checked]:bg-[hsl(var(--foreground))]"
             />
           </SettingRow>
         </div>

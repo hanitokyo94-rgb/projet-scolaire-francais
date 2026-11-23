@@ -150,9 +150,9 @@ export function ServerSelector({
           onClick={(e) => e.stopPropagation()}
           className="flex-shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all duration-150 hover:opacity-80"
           style={{
-            background: "hsl(var(--brand) / 0.12)",
-            color: "hsl(var(--brand))",
-            border: "1px solid hsl(var(--brand) / 0.35)",
+            background: "hsl(var(--foreground) / 0.12)",
+            color: "hsl(var(--foreground))",
+            border: "1px solid hsl(var(--foreground) / 0.35)",
             opacity: 1,
           }}
         >
@@ -183,7 +183,7 @@ export function ServerSelector({
       >
         <Avatar
           className="w-7 h-7 rounded-lg flex-shrink-0"
-          style={{ border: "1.5px solid hsl(var(--brand) / 0.35)" }}
+          style={{ border: "1.5px solid hsl(var(--foreground) / 0.35)" }}
         >
           {currentIcon ? (
             <AvatarImage
@@ -193,7 +193,7 @@ export function ServerSelector({
           ) : null}
           <AvatarFallback
             className="rounded-lg text-[10px] font-bold"
-            style={{ background: "hsl(var(--brand))", color: "hsl(var(--brand-foreground))" }}
+            style={{ background: "hsl(var(--foreground))", color: "hsl(var(--background))" }}
           >
             {currentInitials}
           </AvatarFallback>
@@ -255,7 +255,7 @@ export function ServerSelector({
             ) : null}
             <AvatarFallback
               className="rounded-xl text-xs font-bold"
-              style={{ background: "hsl(var(--brand))", color: "hsl(var(--brand-foreground))" }}
+              style={{ background: "hsl(var(--foreground))", color: "hsl(var(--background))" }}
             >
               {user ? getInitials(user.username) : "?"}
             </AvatarFallback>
@@ -274,9 +274,9 @@ export function ServerSelector({
           {!selectedGuildId && (
             <span
               className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
-              style={{ background: "hsl(var(--brand))", color: "hsl(var(--brand-foreground))" }}
+              style={{ background: "hsl(var(--foreground))", color: "hsl(var(--background))" }}
             >
-              <Check className="w-3 h-3 text-brand-foreground" />
+              <Check className="w-3 h-3 text-foreground" />
             </span>
           )}
         </button>

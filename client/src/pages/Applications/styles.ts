@@ -12,7 +12,7 @@ export const BRAND = "hsl(var(--brand))";
 export const BRAND_HEX = "#F97316";
 
 /** Brand at partial alpha, e.g. `brandAlpha(0.12)` for a tint background. */
-export const brandAlpha = (a: number) => `hsl(var(--brand) / ${a})`;
+export const brandAlpha = (a: number) => `hsl(var(--foreground) / ${a})`;
 
 /** Semantic status palette. Fixed 3-color scale, not the categorical brand ramp. */
 export const STATUS_COLORS = {
@@ -27,12 +27,12 @@ export const fieldLabel =
 export const textInput =
   "w-full h-10 rounded-[10px] px-3.5 text-sm outline-none transition-all " +
   "border border-card-border bg-secondary text-foreground " +
-  "focus:ring-2 focus:ring-[hsl(var(--brand)/0.2)] focus:border-[hsl(var(--brand)/0.4)]";
+  "focus:ring-2 focus:ring-[hsl(var(--foreground)/0.12)] focus:border-[hsl(var(--border))]";
 
 export const primaryButton =
   "inline-flex items-center gap-2 px-4 h-10 rounded-[10px] text-[13px] font-semibold " +
-  "text-brand-foreground transition-all disabled:opacity-50 disabled:cursor-not-allowed " +
-  "bg-brand hover:brightness-110 active:scale-[0.97]";
+  "text-[hsl(var(--background))] transition-all disabled:opacity-50 disabled:cursor-not-allowed " +
+  "bg-[hsl(var(--foreground))] hover:opacity-90 active:scale-[0.97]";
 
 export const secondaryButton =
   "inline-flex items-center gap-2 px-4 h-10 rounded-[10px] text-[13px] font-semibold " +

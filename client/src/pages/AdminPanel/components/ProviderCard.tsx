@@ -23,7 +23,7 @@ export function ProviderCard({
         {" "}
         <div className="flex items-start gap-3">
           {" "}
-          <div className="p-2.5 text-brand mt-0.5">
+          <div className="p-2.5 text-foreground mt-0.5">
             {" "}
             <Globe size={18} />{" "}
           </div>{" "}
@@ -48,7 +48,7 @@ export function ProviderCard({
         <div className="flex items-center gap-2 self-end md:self-auto">
           {" "}
           <button
-            className="ap-btn-ghost text-xs hover:border-brand/50 hover:text-brand"
+            className="ap-btn-ghost text-xs hover:border-[hsl(var(--foreground)/0.4)] hover:text-foreground"
             onClick={() => handleTestProvider(prov.id)}
             disabled={testResult?.loading}
           >
@@ -107,7 +107,7 @@ export function ProviderCard({
               {" "}
               <div className="flex items-center gap-2 min-w-0">
                 {" "}
-                <span className="text-xs font-semibold text-brand font-mono bg-orange-500/10 px-1.5 py-0.5 rounded shrink-0">
+                <span className="text-xs font-semibold text-foreground font-mono bg-orange-500/10 px-1.5 py-0.5 rounded shrink-0">
                   {" "}
                   {k.label}{" "}
                 </span>{" "}
@@ -157,7 +157,7 @@ export function ProviderCard({
             </button>{" "}
           </div>{" "}
           <button
-            className="px-3 py-1.5 bg-brand hover:brightness-110 text-brand-foreground rounded-[10px] text-xs transition cursor-pointer"
+            className="px-3 py-1.5 bg-[hsl(var(--foreground))] hover:opacity-90 text-[hsl(var(--background))] rounded-[10px] text-xs transition cursor-pointer"
             onClick={() => handleAddKey(prov.id)}
             disabled={
               !newKeyLabel || !newKeyVal || api.addProviderKey.isPending

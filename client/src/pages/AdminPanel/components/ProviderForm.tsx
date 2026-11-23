@@ -62,7 +62,7 @@ export function ProviderForm({
         </button>{" "}
         <button
           type="submit"
-          className="px-4 py-2 text-xs font-semibold text-brand-foreground bg-brand hover:brightness-110 rounded-[10px] transition"
+          className="px-4 py-2 text-xs font-semibold text-[hsl(var(--background))] bg-[hsl(var(--foreground))] hover:opacity-90 rounded-[10px] transition"
           disabled={api.createProvider.isPending}
         >
           {" "}

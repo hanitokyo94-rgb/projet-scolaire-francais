@@ -259,7 +259,7 @@ export default function PermissionsPage() {
                 <button
                   type="button"
                   onClick={() => setRoleModal("new")}
-                  className="bg-brand hover:brightness-110 active:scale-95 text-brand-foreground font-semibold rounded-[10px] text-xs h-8 px-3.5 flex items-center gap-1.5 transition-all"
+                  className="bg-[hsl(var(--foreground))] hover:opacity-90 active:scale-95 text-[hsl(var(--background))] font-semibold rounded-[10px] text-xs h-8 px-3.5 flex items-center gap-1.5 transition-all"
                 >
                   <Plus className="w-3.5 h-3.5" /> {isAr ? "دور جديد" : "New Role"}
                 </button>
@@ -421,7 +421,7 @@ export default function PermissionsPage() {
                 type="button"
                 onClick={() => setAssignModal(true)}
                 disabled={roles.length === 0}
-                className="bg-brand hover:brightness-110 active:scale-95 disabled:opacity-40 text-brand-foreground font-semibold rounded-[10px] text-xs h-8 px-3.5 flex items-center gap-1.5 transition-all"
+                className="bg-[hsl(var(--foreground))] hover:opacity-90 active:scale-95 disabled:opacity-40 text-[hsl(var(--background))] font-semibold rounded-[10px] text-xs h-8 px-3.5 flex items-center gap-1.5 transition-all"
               >
                 <Plus className="w-3.5 h-3.5" /> {isAr ? "تعيين جديد" : "Assign Role"}
               </button>

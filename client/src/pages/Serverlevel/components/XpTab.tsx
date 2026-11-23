@@ -1,6 +1,5 @@
 import { Heart, MessageSquare, Mic } from "@/components/ui/glass-icons";
 import { XpSlider } from "./XpSlider";
-import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { ProLockedArea } from "@/components/dashboard";
@@ -55,7 +54,7 @@ export function XpTab({ settings, setSettings }: any) {
         {" "}
         <p className="text-xs" style={{ color: colors.sub }}>
           {" "}
-          <span style={{ color: BRAND_ORANGE, fontWeight: 600 }}>
+          <span style={{ color: "hsl(var(--foreground))", fontWeight: 600 }}>
             Cooldown
           </span>{" "}
           — {t("the_time_in_seconds")}{" "}

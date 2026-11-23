@@ -1,5 +1,4 @@
 import { useTranslation } from "@/hooks/use-translation";
-import { BRAND, brandAlpha } from "../../styles";
 
 interface UsagePillProps {
   used: number;
@@ -22,9 +21,9 @@ export function UsagePill({ used, limit, className = "" }: UsagePillProps) {
 
   // Brand is a CSS variable, so hex-alpha suffixes (`${color}18`) don't apply to
   // it — each state carries its own explicit fill and border.
-  const color = atLimit ? "#ef4444" : nearLimit ? "#f59e0b" : BRAND;
-  const bg = atLimit ? "#ef444418" : nearLimit ? "#f59e0b18" : brandAlpha(0.12);
-  const border = atLimit ? "#ef444433" : nearLimit ? "#f59e0b33" : brandAlpha(0.2);
+  const color = atLimit ? "#ef4444" : nearLimit ? "#f59e0b" : "hsl(var(--foreground))";
+  const bg = atLimit ? "#ef444418" : nearLimit ? "#f59e0b18" : "hsl(var(--foreground) / 0.08)";
+  const border = atLimit ? "#ef444433" : nearLimit ? "#f59e0b33" : "hsl(var(--foreground) / 0.16)";
 
   return (
     <span

@@ -8,7 +8,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BRAND_ORANGE } from "@/lib/brand";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { ProLockedArea } from "@/components/dashboard";
@@ -49,15 +48,15 @@ export function MultipliersTab({
           className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <Users className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
+          <Users className="w-4 h-4" style={{ color: "hsl(var(--foreground))" }} />{" "}
           <span className="font-medium text-sm">
             {t("role_multipliers")}
           </span>{" "}
         </div>{" "}
         <button
           onClick={addRoleMultiplier}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium text-brand-foreground"
-          style={{ background: BRAND_ORANGE }}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium text-[hsl(var(--background))]"
+          style={{ background: "hsl(var(--foreground))" }}
         >
           {" "}
           <Plus className="w-3 h-3" /> {t("add_1")}{" "}
@@ -147,15 +146,15 @@ export function MultipliersTab({
           className={`flex items-center gap-2 ${lang === "ar" ? "flex-row-reverse" : ""}`}
         >
           {" "}
-          <Hash className="w-4 h-4" style={{ color: BRAND_ORANGE }} />{" "}
+          <Hash className="w-4 h-4" style={{ color: "hsl(var(--foreground))" }} />{" "}
           <span className="font-medium text-sm">
             {t("channel_multipliers")}
           </span>{" "}
         </div>{" "}
         <button
           onClick={addChannelMultiplier}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium text-brand-foreground"
-          style={{ background: BRAND_ORANGE }}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium text-[hsl(var(--background))]"
+          style={{ background: "hsl(var(--foreground))" }}
         >
           {" "}
           <Plus className="w-3 h-3" /> {t("add_1")}{" "}

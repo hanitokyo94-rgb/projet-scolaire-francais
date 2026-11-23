@@ -10,7 +10,6 @@ import { AlertTriangle, ArrowRightLeft, CheckCircle2, Clock, Coins, Crown, Setti
 import { useAppTheme } from "@/lib/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { useBillingApi } from "@/hooks/useBillingApi";
-import { BRAND_ORANGE } from "@/lib/brand";
 import { useToast } from "@/hooks/use-toast";
 
 interface DataTransferModalProps {
@@ -117,9 +116,9 @@ export function DataTransferModal({
           <div className="flex items-center gap-3 mb-1">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: `${BRAND_ORANGE}15` }}
+              style={{ background: "hsl(var(--foreground) / 0.08)" }}
             >
-              <ArrowRightLeft className="w-5 h-5" style={{ color: BRAND_ORANGE }} />
+              <ArrowRightLeft className="w-5 h-5" style={{ color: "hsl(var(--foreground))" }} />
             </div>
             <div>
               <DialogTitle className="text-lg font-bold">
@@ -158,7 +157,7 @@ export function DataTransferModal({
             <div>
               <button
                 onClick={handleClose}
-                className="px-6 h-10 rounded-[10px] text-xs font-semibold transition-all hover:brightness-110 active:scale-[0.97] bg-brand text-brand-foreground"
+                className="px-6 h-10 rounded-[10px] text-xs font-semibold transition-all hover:opacity-90 active:scale-[0.97] bg-[hsl(var(--foreground))] text-[hsl(var(--background))]"
               >
                 {isAr ? "إغلاق" : "Close"}
               </button>
@@ -304,7 +303,7 @@ export function DataTransferModal({
                 type="button"
                 onClick={handleTransfer}
                 disabled={!canTransfer || !confirmed || !toGuildId || isPending}
-                className="px-5 h-10 rounded-[10px] text-xs font-semibold transition-all hover:brightness-110 active:scale-[0.97] flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed bg-brand text-brand-foreground"
+                className="px-5 h-10 rounded-[10px] text-xs font-semibold transition-all hover:opacity-90 active:scale-[0.97] flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed bg-[hsl(var(--foreground))] text-[hsl(var(--background))]"
               >
                 {isPending ? (
                   <>

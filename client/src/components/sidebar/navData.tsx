@@ -57,7 +57,7 @@ interface NavEntry {
   moreGroup?: boolean;
 }
 // Brand color as CSS variable — use in inline styles (div backgrounds, borders, text)
-const BRAND = "hsl(var(--brand))";
+const BRAND = "hsl(var(--foreground))";
 // Keep ORANGE pointing to BRAND for all non-SVG inline style uses
 const ORANGE = BRAND;
 

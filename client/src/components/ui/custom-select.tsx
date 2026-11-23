@@ -146,7 +146,7 @@ export function CustomSelect({
   const surfaceHoverBg = isDark ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.05)";
   const surfaceBg = isDark ? "#1c1c1c" : "#ffffff";
   const optionHoverBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
-  const selectedBg = "hsl(var(--brand) / 0.1)"; // subtle tint — normal text stays fully readable
+  const selectedBg = "hsl(var(--foreground) / 0.1)"; // subtle tint — normal text stays fully readable
   const selectedFg = colors.text; // black in light mode / white in dark — per readability fix
   const brand = isDark ? "#d1d1d6" : "#5f6066";
   const isGhost = variant === "ghost";
