@@ -908,6 +908,20 @@ button:disabled {
 [dir="rtl"] .ov-bar { transform-origin: right center; }
 .ov-pulse  { transform-box: fill-box; transform-origin: center; animation: ov-pulse 2.2s ease-out infinite; }
 
+/* إشارة السحب على الجوال: تلاشٍ خفيف على الحافة المقصوصة لسطر البطاقات
+   (الليم من جهة البداية حسب الاتجاه، وينطفئ على شاشات lg) */
+.ov-rail {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, black 26px);
+  mask-image: linear-gradient(to left, transparent 0, black 26px);
+}
+[dir="rtl"] .ov-rail {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 26px);
+  mask-image: linear-gradient(to right, transparent 0, black 26px);
+}
+@media (min-width: 1024px) {
+  .ov-rail, [dir="rtl"] .ov-rail { -webkit-mask-image: none; mask-image: none; }
+}
+
 /* ─── Overlay: أسود 60% + زجاج blur(20px) ─── */
 .ios-overlay {
   background: rgba(0, 0, 0, 0.6);

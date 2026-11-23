@@ -1,30 +1,32 @@
 import { getSession } from "@/lib/auth";
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "wouter";
 import { useAppTheme } from "@/lib/use-app-theme";
 import { PageShell } from "@/components/dashboard";
 import { doneLoading } from "@/components/ui/skeleton";
 import { usePremiumGates } from "@/hooks/use-premium-gates";
 import EventBanner from "@/components/dashboard/EventBanner";
-import { ChevronRight, Zap, Wallet, TrendingUp } from "lucide-react";
+import { Gauge, Trophy, Flame } from "lucide-react";
 
 interface UserOverviewProps {
   lang: string;
-}
-
-interface Transaction {
-  id: string;
-  userId?: string;
-  type: string;
-  amount: string | number;
-  description?: string;
-  createdAt: string;
 }
 
 interface UsageSummary {
   today: number;
   total: number;
   history: { date: string; count: number }[];
+}
+
+interface LevelSummary {
+  level: number;
+  totalXp: number;
+  textXp: number;
+  voiceXp: number;
+  currentXP: number;
+  maxXP: number;
+  maxed: boolean;
+  rank: number | null;
+  totalTracked: number;
 }
 
 /* ── Count-up: رقم يتصاعد بمنحنى ease-out-cubic عند ظهوره ── */
@@ -84,16 +86,13 @@ const PAD = { l: 34, r: 20, t: 18, b: 34 };
 
 export default function UserOverview({ lang }: UserOverviewProps) {
   const session = getSession();
-  const userAvatar = session?.user?.avatar;
   const userName = session?.user?.username;
   const userId = session?.user?.id;
   const { isDark, colors } = useAppTheme();
-  const [, navigate] = useLocation();
 
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [usage, setUsage] = useState<UsageSummary | null>(null);
+  const [level, setLevel] = useState<LevelSummary | null>(null);
   const [loading, setLoading] = useState(true);
-  const [accountBalance, setAccountBalance] = useState<number | null>(null);
   const [range, setRange] = useState<RangeKey>("14D");
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -110,29 +109,21 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           "Content-Type": "application/json",
         };
 
-        const [balanceRes, usageRes, txRes] = await Promise.all([
-          fetch("/api/me/balance", { headers }),
+        const [usageRes, levelRes] = await Promise.all([
           fetch("/api/me/usage", { headers }),
-          fetch("/api/transactions", { headers }),
+          fetch("/api/customization/my-level", { headers }),
         ]);
 
-        if (balanceRes.ok) {
-          const balanceData = await balanceRes.json();
-          setAccountBalance(typeof balanceData.balance === "number" ? balanceData.balance : 0);
-        }
         if (usageRes.ok) {
           const usageData = await usageRes.json();
           if (usageData && Array.isArray(usageData.history)) setUsage(usageData);
         }
-        if (txRes.ok) {
-          const txData = await txRes.json();
-          const rows: Transaction[] = Array.isArray(txData) ? txData : [];
-          rows.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-          setTransactions(rows.slice(0, 8));
+        if (levelRes.ok) {
+          const levelData = await levelRes.json();
+          if (levelData && typeof levelData.level === "number") setLevel(levelData);
         }
       } catch (error) {
         console.error("Error loading data:", error);
-        setTransactions([]);
       } finally {
         doneLoading(setLoading, loadStart);
       }
@@ -143,135 +134,102 @@ export default function UserOverview({ lang }: UserOverviewProps) {
   const t = {
     en: {
       welcomeBack: "Welcome back",
-      subtitle: "Get a comprehensive overview of all your Drox activity",
-      requestsToday: "Requests Today",
-      peakDay: "peak day",
-      last14: "last 14 days",
-      balance: "Account Balance",
-      moneyIn: "in",
-      moneyOut: "out",
-      activity: "Activity",
-      activeDays: "active days",
-      avgPerDay: "avg / day",
-      activityChart: "Requests Activity",
+      subtitle: "Your level, rank and daily activity — all in one place",
+      levelCard: "Level",
+      rankCard: "Rank",
+      xpCard: "XP",
+      nextLevel: "to level",
+      xpUnit: "XP",
+      membersRanked: "ranked members",
+      topPct: "top",
+      unranked: "Not ranked yet",
+      maxed: "MAX",
+      textXp: "text",
+      voiceXp: "voice",
+      startHint: "Start chatting to earn XP",
+      activityChart: "Daily Activity",
       vsPrev: "vs previous period",
       totalLabel: "Total",
       peakLabel: "Peak",
       avgLabel: "Average",
       requests: "requests",
-      recentTransactions: "Recent Transactions",
-      type: "Type",
-      amount: "Amount",
-      time: "Time",
-      status: "Status",
-      completed: "Completed",
-      pending: "Pending",
-      noTx: "No transactions yet",
-      levelHint: "Keep it up to level your usage",
+      peakOf: "of peak",
     },
     ar: {
       welcomeBack: "أهلا بعودتك",
-      subtitle: "نظرة شاملة على كل نشاطك في Drox",
-      requestsToday: "طلبات اليوم",
-      peakDay: "أعلى يوم",
-      last14: "آخر ١٤ يوم",
-      balance: "رصيد الحساب",
-      moneyIn: "داخل",
-      moneyOut: "خارج",
-      activity: "النشاط",
-      activeDays: "أيام نشطة",
-      avgPerDay: "المعدل / يوم",
-      activityChart: "نشاط الطلبات",
+      subtitle: "مستواك ورتبتك ونشاطك اليومي — في مكان واحد",
+      levelCard: "المستوى",
+      rankCard: "الترتيب",
+      xpCard: "نقاط الخبرة",
+      nextLevel: "للمستوى",
+      xpUnit: "XP",
+      membersRanked: "عضو مترتب",
+      topPct: "ضمن أفضل",
+      unranked: "غير مترتب بعد",
+      maxed: "الأقصى",
+      textXp: "نص",
+      voiceXp: "صوتي",
+      startHint: "ابدأ الدردشة لتجمع XP",
+      activityChart: "النشاط اليومي",
       vsPrev: "مقارنة بالفترة السابقة",
       totalLabel: "الإجمالي",
       peakLabel: "الذروة",
       avgLabel: "المتوسط",
       requests: "طلب",
-      recentTransactions: "التحويلات الأخيرة",
-      type: "النوع",
-      amount: "المبلغ",
-      time: "الوقت",
-      status: "الحالة",
-      completed: "مكتمل",
-      pending: "قيد الانتظار",
-      noTx: "لا توجد تحويلات بعد",
-      levelHint: "واصل النشاط لترفع مستواك",
+      peakOf: "من الذروة",
     },
     fr: {
       welcomeBack: "Bon retour",
-      subtitle: "Un aperçu complet de toute votre activité Drox",
-      requestsToday: "Requêtes Aujourd'hui",
-      peakDay: "jour record",
-      last14: "14 derniers jours",
-      balance: "Solde du Compte",
-      moneyIn: "entrées",
-      moneyOut: "sorties",
-      activity: "Activité",
-      activeDays: "jours actifs",
-      avgPerDay: "moy. / jour",
-      activityChart: "Activité des Requêtes",
+      subtitle: "Votre niveau, rang et activité quotidienne — en un seul endroit",
+      levelCard: "Niveau",
+      rankCard: "Rang",
+      xpCard: "XP",
+      nextLevel: "au niveau",
+      xpUnit: "XP",
+      membersRanked: "membres classés",
+      topPct: "top",
+      unranked: "Pas encore classé",
+      maxed: "MAX",
+      textXp: "texte",
+      voiceXp: "vocal",
+      startHint: "Discutez pour gagner de l'XP",
+      activityChart: "Activité Quotidienne",
       vsPrev: "vs période précédente",
       totalLabel: "Total",
       peakLabel: "Pic",
       avgLabel: "Moyenne",
       requests: "requêtes",
-      recentTransactions: "Transactions Récentes",
-      type: "Type",
-      amount: "Montant",
-      time: "Heure",
-      status: "Statut",
-      completed: "Terminé",
-      pending: "En attente",
-      noTx: "Aucune transaction",
-      levelHint: "Continuez pour progresser",
+      peakOf: "du pic",
     },
   }[(lang as "en" | "ar" | "fr") || "en"] || {
     welcomeBack: "Welcome back",
-    subtitle: "Get a comprehensive overview of all your Drox activity",
-    requestsToday: "Requests Today",
-    peakDay: "peak day",
-    last14: "last 14 days",
-    balance: "Account Balance",
-    moneyIn: "in",
-    moneyOut: "out",
-    activity: "Activity",
-    activeDays: "active days",
-    avgPerDay: "avg / day",
-    activityChart: "Requests Activity",
+    subtitle: "Your level, rank and daily activity — all in one place",
+    levelCard: "Level",
+    rankCard: "Rank",
+    xpCard: "XP",
+    nextLevel: "to level",
+    xpUnit: "XP",
+    membersRanked: "ranked members",
+    topPct: "top",
+    unranked: "Not ranked yet",
+    maxed: "MAX",
+    textXp: "text",
+    voiceXp: "voice",
+    startHint: "Start chatting to earn XP",
+    activityChart: "Daily Activity",
     vsPrev: "vs previous period",
     totalLabel: "Total",
     peakLabel: "Peak",
     avgLabel: "Average",
     requests: "requests",
-    recentTransactions: "Recent Transactions",
-    type: "Type",
-    amount: "Amount",
-    time: "Time",
-    status: "Status",
-    completed: "Completed",
-    pending: "Pending",
-    noTx: "No transactions yet",
-    levelHint: "Keep it up to level your usage",
+    peakOf: "of peak",
   };
 
   const isAr = lang === "ar";
   const locale = isAr ? "ar-SA" : lang === "fr" ? "fr-FR" : "en-US";
 
-  /* ── بيانات مشتقة ── */
+  /* ── بيانات الاستخدام (الرسم البياني) ── */
   const fullHistory = usage?.history ?? [];
-  const requestsToday = usage?.today ?? 0;
-  const last14 = fullHistory.slice(-14);
-  const usageTotal14 = last14.reduce((s, h) => s + h.count, 0);
-  const peakDay = Math.max(0, ...last14.map((h) => h.count));
-  const activeDays = last14.filter((h) => h.count > 0).length;
-  const avg14 = last14.length ? usageTotal14 / last14.length : 0;
-
-  const credits = transactions
-    .filter((tx) => ["credit", "refund", "gift", "redeem"].includes(tx.type))
-    .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
-  const debits = transactions
-    .filter((tx) => !["credit", "refund", "gift", "redeem"].includes(tx.type))
-    .reduce((s, tx) => s + Math.abs(Number(tx.amount) || 0), 0);
 
   /* ── نطاق الرسم البياني ── */
   const rangeDays = Math.min(RANGE_DAYS[range], Math.max(1, fullHistory.length));
@@ -303,8 +261,6 @@ export default function UserOverview({ lang }: UserOverviewProps) {
 
   const fmtDate = (iso: string) =>
     new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, { month: "short", day: "numeric", timeZone: "UTC" });
-  const formatTime = (timestamp: string) =>
-    new Date(timestamp).toLocaleString(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
   /* hover: أقرب نقطة لموضع المؤشر (يعمل باللمس أيضاً) */
   const pointFromClientX = (clientX: number) => {
@@ -325,10 +281,10 @@ export default function UserOverview({ lang }: UserOverviewProps) {
   };
 
   /* ── أرقام متصاعدة ── */
-  const todayCount = useCountUp(requestsToday, 900, 250);
-  const balanceCount = useCountUp(accountBalance ?? 0, 1100, 350);
-  const activityCount = useCountUp(usageTotal14, 1000, 450);
+  const levelCount = useCountUp(level?.level ?? 0, 900, 250);
+  const xpTotalCount = useCountUp(level?.totalXp ?? 0, 1100, 400);
   const rangeCount = useCountUp(rangeTotal, 900, 200);
+  const rankNum = level?.rank ?? null;
 
   /* ── لوحة موحّدة: نفس لغة الـ Card component (حد شعري + توهج دافئ) ── */
   const panel: React.CSSProperties = isDark
@@ -344,12 +300,11 @@ export default function UserOverview({ lang }: UserOverviewProps) {
       };
   const chipBg = isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)";
   const trackBg = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)";
-  const rowBg = isDark ? "rgba(0,0,0,0.2)" : "#F8F8F8";
 
   const barFill = "linear-gradient(90deg,#FDBA74 0%,#F97316 55%,#EA580C 100%)";
   const barFillRtl = "linear-gradient(270deg,#FDBA74 0%,#F97316 55%,#EA580C 100%)";
 
-  /* شريط تقدم متحرك مع نسبة قصوى 100% */
+  /* شريط تقدم متحرك — نسبة قصوى 100% */
   const StatBar = ({ pct, delay }: { pct: number; delay: number }) => (
     <div
       className="h-[6px] rounded-full overflow-hidden"
@@ -359,12 +314,16 @@ export default function UserOverview({ lang }: UserOverviewProps) {
     >
       <div
         className="h-full rounded-full ov-bar"
-        style={{ width: `${Math.min(100, Math.max(pct > 0 ? 4 : 0, pct))}%`, background: isAr ? barFillRtl : barFill, animationDelay: `${delay}ms` }}
+        style={{
+          width: `${Math.min(100, Math.max(pct > 0 ? 4 : 0, pct))}%`,
+          background: isAr ? barFillRtl : barFill,
+          animationDelay: `${delay}ms`,
+        }}
       />
     </div>
   );
 
-  /* بطاقة إحصائية موحّدة: تسمية + رقم كبير + شريط + سطرين معلومات + سهم */
+  /* بطاقة إحصائية موحّدة: أيقونة + تسمية + رقم كبير + شريط + سطران معلومات */
   const StatCard = ({
     testid,
     title,
@@ -374,8 +333,9 @@ export default function UserOverview({ lang }: UserOverviewProps) {
     barDelay,
     meta1,
     meta2,
-    href,
+    chip,
     riseDelay,
+    unit,
   }: {
     testid: string;
     title: string;
@@ -384,18 +344,19 @@ export default function UserOverview({ lang }: UserOverviewProps) {
     barPct: number;
     barDelay: number;
     meta1: string;
-    meta2: string;
-    href: string;
+    meta2?: string;
+    chip?: React.ReactNode;
     riseDelay: number;
+    unit?: string;
   }) => (
-    <button
-      type="button"
-      onClick={() => navigate(href)}
+    <div
       data-testid={testid}
-      className={`group relative text-start p-5 rounded-[18px] snap-start shrink-0 w-[78%] sm:w-[300px] lg:w-auto overflow-hidden ov-rise transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 active:scale-[0.985] ${isAr ? "text-right" : "text-left"}`}
-      style={{ ...panel, animationDelay: `${riseDelay}ms`, borderColor: undefined }}
+      className={`group relative p-5 rounded-[18px] snap-start shrink-0 w-[78%] sm:w-[300px] lg:w-auto overflow-hidden ov-rise transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 active:scale-[0.985] cursor-default select-none ${isAr ? "text-right" : "text-left"}`}
+      style={{ ...panel, animationDelay: `${riseDelay}ms` }}
       onMouseEnter={(e) => (e.currentTarget.style.borderColor = "rgba(249,115,22,0.35)")}
-      onMouseLeave={(e) => (e.currentTarget.style.borderColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)")}
+      onMouseLeave={(e) =>
+        (e.currentTarget.style.borderColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)")
+      }
     >
       {/* توهج برتقالي خافت في الزاوية — يظهر عند التمرير */}
       <span
@@ -413,68 +374,58 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           </span>
           {title}
         </span>
-        <ChevronRight
-          className={`h-4 w-4 shrink-0 opacity-40 transition-[transform,opacity] duration-300 group-hover:opacity-100 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5`}
-          style={{ color: colors.sub }}
-        />
+        {chip}
       </span>
-      <span className={`block mt-2 text-[34px] font-bold tracking-tight tabular-nums ${isAr ? "text-right" : "text-left"}`} style={{ color: colors.text }}>
-        {big}
+      <span className="flex items-baseline gap-1 mt-2 tabular-nums" style={{ color: colors.text }}>
+        <span className="text-[34px] font-bold tracking-tight leading-none">{big}</span>
+        {unit ? (
+          <span className="text-[13px] font-semibold" style={{ color: colors.sub }}>
+            {unit}
+          </span>
+        ) : null}
       </span>
       <span className="block mt-3">
         <StatBar pct={barPct} delay={barDelay} />
       </span>
-      <span className={`flex items-center justify-between gap-2 mt-2 text-[11.5px] ${isAr ? "flex-row-reverse text-right" : "text-left"}`}>
+      <span
+        className={`flex items-center justify-between gap-2 mt-2 text-[11.5px] ${isAr ? "flex-row-reverse text-right" : "text-left"}`}
+      >
         <span style={{ color: colors.sub }}>{meta1}</span>
-        <span style={{ color: isDark ? "#6b7280" : "#9ca3af" }}>{meta2}</span>
+        {meta2 ? <span style={{ color: isDark ? "#6b7280" : "#9ca3af" }}>{meta2}</span> : null}
       </span>
-    </button>
+    </div>
   );
 
   if (loading) {
     return <PageShell loading />;
   }
 
+  const lv = level;
+  const rankPct = rankNum && lv?.totalTracked ? ((lv.totalTracked - rankNum + 1) / lv.totalTracked) * 100 : 0;
+  const topPctLabel = rankNum && lv?.totalTracked ? Math.max(1, Math.round((rankNum / lv.totalTracked) * 100)) : null;
+
   return (
     <div className="space-y-6" dir={isAr ? "rtl" : "ltr"}>
-      {/* ── الترويسة: الصورة + الترحيب ── */}
-      <div className={`flex items-center gap-4 pb-1 flex-wrap min-w-0 ov-rise ${isAr ? "text-right" : "text-left"}`}>
-        {userAvatar ? (
-          <img
-            src={userAvatar}
-            alt={userName || "avatar"}
-            className="h-[52px] w-[52px] shrink-0 rounded-full object-cover"
-            style={{ boxShadow: "0 0 0 2px rgba(249,115,22,0.55), 0 0 0 5px rgba(249,115,22,0.12)" }}
-            draggable={false}
-          />
-        ) : (
-          <span
-            className="h-[52px] w-[52px] shrink-0 rounded-full inline-flex items-center justify-center text-xl font-bold"
-            style={{ background: "linear-gradient(135deg,#F97316,#EA580C)", color: "#1f1003", boxShadow: "0 0 0 2px rgba(249,115,22,0.35), 0 0 0 6px rgba(249,115,22,0.1)" }}
-          >
-            {(userName || "D").slice(0, 1).toUpperCase()}
-          </span>
-        )}
-        <div className="min-w-0">
-          <h1 className="text-[24px] sm:text-[27px] font-bold leading-tight tracking-tight truncate" style={{ color: colors.text }}>
-            {t.welcomeBack}
-            {userName ? (
-              <span
-                className="ms-1.5"
-                style={{
-                  background: "linear-gradient(120deg,#FB923C,#F97316)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                {userName}
-              </span>
-            ) : null}
-          </h1>
-          <p className="text-[13px] mt-1 truncate" style={{ color: colors.sub }}>
-            {t.subtitle}
-          </p>
-        </div>
+      {/* ── الترويسة ── */}
+      <div className={`pb-1 min-w-0 ov-rise ${isAr ? "text-right" : "text-left"}`}>
+        <h1 className="text-[24px] sm:text-[27px] font-bold leading-tight tracking-tight" style={{ color: colors.text }}>
+          {t.welcomeBack}
+          {userName ? (
+            <span
+              className="ms-1.5"
+              style={{
+                background: "linear-gradient(120deg,#FB923C,#F97316)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
+              {userName}
+            </span>
+          ) : null}
+        </h1>
+        <p className="text-[13px] mt-1" style={{ color: colors.sub }}>
+          {t.subtitle}
+        </p>
       </div>
 
       {/* Premium Gates live event */}
@@ -488,45 +439,63 @@ export default function UserOverview({ lang }: UserOverviewProps) {
         />
       )}
 
-      {/* ── بطاقات الإحصائيات الثلاث — سطر قابل للسحب على الجوال ── */}
+      {/* ── بطاقات المستوى والترتيب و XP — سطر قابل للسحب على الجوال ── */}
       <div
-        className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-3 lg:overflow-visible"
+        className="ov-rail flex gap-4 overflow-x-auto snap-x snap-mandatory pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-3 lg:overflow-visible"
         data-testid="stats-rail"
       >
         <StatCard
-          testid="card-requests"
-          title={t.requestsToday}
-          icon={<Zap className="h-3.5 w-3.5" />}
-          big={Math.round(todayCount).toLocaleString()}
-          barPct={peakDay > 0 ? (requestsToday / peakDay) * 100 : 0}
+          testid="card-level"
+          title={t.levelCard}
+          icon={<Gauge className="h-3.5 w-3.5" />}
+          big={Math.round(levelCount).toLocaleString()}
+          barPct={lv && lv.maxXP > 0 ? (lv.currentXP / lv.maxXP) * 100 : 0}
           barDelay={450}
-          meta1={`${peakDay.toLocaleString()} ${t.peakDay}`}
-          meta2={`${usageTotal14.toLocaleString()} ${t.last14}`}
-          href="/usage"
+          meta1={`${Math.round(lv?.currentXP ?? 0).toLocaleString()} / ${Math.round(lv?.maxXP ?? 0).toLocaleString()} ${t.xpUnit}`}
+          meta2={
+            lv?.maxed
+              ? t.maxed
+              : `${Math.max(0, (lv?.maxXP ?? 0) - (lv?.currentXP ?? 0)).toLocaleString()} ${t.xpUnit} ${t.nextLevel} ${(lv?.level ?? 0) + 1}`
+          }
           riseDelay={80}
         />
+
         <StatCard
-          testid="card-balance"
-          title={t.balance}
-          icon={<Wallet className="h-3.5 w-3.5" />}
-          big={`$${balanceCount.toFixed(2)}`}
-          barPct={credits + debits > 0 ? (credits / (credits + debits)) * 100 : 0}
+          testid="card-rank"
+          title={t.rankCard}
+          icon={<Trophy className="h-3.5 w-3.5" />}
+          big={rankNum ? `#${rankNum.toLocaleString()}` : "—"}
+          barPct={rankPct}
           barDelay={600}
-          meta1={`+$${credits.toFixed(2)} ${t.moneyIn}`}
-          meta2={`$${debits.toFixed(2)} ${t.moneyOut}`}
-          href="/membership"
+          meta1={rankNum ? `${t.topPct} ${topPctLabel}%` : t.unranked}
+          meta2={lv?.totalTracked ? `${lv.totalTracked.toLocaleString()} ${t.membersRanked}` : undefined}
+          chip={
+            rankNum && topPctLabel && topPctLabel <= 10 ? (
+              <span
+                className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+                style={{ background: "rgba(249,115,22,0.16)", color: "#FB923C" }}
+              >
+                🏆 {t.topPct} {topPctLabel}%
+              </span>
+            ) : undefined
+          }
           riseDelay={180}
         />
+
         <StatCard
-          testid="card-activity"
-          title={t.activity}
-          icon={<TrendingUp className="h-3.5 w-3.5" />}
-          big={Math.round(activityCount).toLocaleString()}
-          barPct={(activeDays / 14) * 100}
+          testid="card-xp"
+          title={t.xpCard}
+          icon={<Flame className="h-3.5 w-3.5" />}
+          big={Math.round(xpTotalCount).toLocaleString()}
+          unit={t.xpUnit}
+          barPct={
+            lv && lv.totalXp > 0
+              ? Math.min(100, (lv.totalXp / Math.max(1, lv.totalXp + Math.max(0, (lv.maxXP ?? 0) - (lv.currentXP ?? 0)))) * 100)
+              : 0
+          }
           barDelay={750}
-          meta1={`${activeDays}/14 ${t.activeDays}`}
-          meta2={`${Math.round(avg14).toLocaleString()} ${t.avgPerDay}`}
-          href="/usage"
+          meta1={lv?.totalXp ? `${Math.round(lv.textXp).toLocaleString()} ${t.textXp}` : t.startHint}
+          meta2={lv?.totalXp ? `${Math.round(lv.voiceXp).toLocaleString()} ${t.voiceXp}` : undefined}
           riseDelay={280}
         />
       </div>
@@ -551,7 +520,10 @@ export default function UserOverview({ lang }: UserOverviewProps) {
           </p>
           <div
             className="inline-flex items-center gap-1 rounded-full p-1"
-            style={{ background: chipBg, border: `1px solid ${isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.06)"}` }}
+            style={{
+              background: chipBg,
+              border: `1px solid ${isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.06)"}`,
+            }}
             role="tablist"
           >
             {(Object.keys(RANGE_DAYS) as RangeKey[]).map((key) => (
@@ -584,7 +556,10 @@ export default function UserOverview({ lang }: UserOverviewProps) {
 
         {/* الرقم الكبير + شريحة التغير */}
         <div className="relative flex items-end gap-3 flex-wrap mt-3">
-          <p className="text-[40px] sm:text-[46px] font-bold tracking-tight leading-none tabular-nums" style={{ color: colors.text }}>
+          <p
+            className="text-[40px] sm:text-[46px] font-bold tracking-tight leading-none tabular-nums"
+            style={{ color: colors.text }}
+          >
             {Math.round(rangeCount).toLocaleString()}
           </p>
           <div className={`flex items-center gap-2 pb-1.5 ${isAr ? "flex-row-reverse" : ""}`}>
@@ -672,7 +647,14 @@ export default function UserOverview({ lang }: UserOverviewProps) {
             {lastPt && visible[visible.length - 1]?.count > 0 && (
               <g>
                 <circle cx={lastPt.x} cy={lastPt.y} r="9" fill="rgba(249,115,22,0.35)" className="ov-pulse" />
-                <circle cx={lastPt.x} cy={lastPt.y} r="3.5" fill="#F97316" stroke={isDark ? "#111" : "#fff"} strokeWidth="1.5" />
+                <circle
+                  cx={lastPt.x}
+                  cy={lastPt.y}
+                  r="3.5"
+                  fill="#F97316"
+                  stroke={isDark ? "#111" : "#fff"}
+                  strokeWidth="1.5"
+                />
               </g>
             )}
 
@@ -688,7 +670,14 @@ export default function UserOverview({ lang }: UserOverviewProps) {
                   strokeWidth="1"
                   strokeDasharray="4 4"
                 />
-                <circle cx={hoverPoint.x} cy={hoverPoint.y} r="5" fill="#F97316" stroke={isDark ? "#111" : "#fff"} strokeWidth="2" />
+                <circle
+                  cx={hoverPoint.x}
+                  cy={hoverPoint.y}
+                  r="5"
+                  fill="#F97316"
+                  stroke={isDark ? "#111" : "#fff"}
+                  strokeWidth="2"
+                />
               </g>
             )}
 
@@ -738,18 +727,25 @@ export default function UserOverview({ lang }: UserOverviewProps) {
               </p>
               <p className="flex items-center gap-1.5 text-[10.5px] mt-1" style={{ color: colors.sub }}>
                 <span className="inline-block h-2 w-2 rounded-[3px]" style={{ background: "#F97316" }} />
-                {visibleMax > 0 ? Math.round((visible[hoverIdx].count / visibleMax) * 100) : 0}% {t.peakLabel.toLowerCase()}
+                {visibleMax > 0 ? Math.round((visible[hoverIdx].count / visibleMax) * 100) : 0}% {t.peakOf}
               </p>
             </div>
           )}
         </div>
 
         {/* صف الإحصائيات السفلي: إجمالي / ذروة / متوسط */}
-        <div className={`grid grid-cols-3 gap-3 mt-4 pt-4 ${isAr ? "text-right" : "text-left"}`} style={{ borderTop: `1px solid ${isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"}` }}>
+        <div
+          className={`grid grid-cols-3 gap-3 mt-4 pt-4 ${isAr ? "text-right" : "text-left"}`}
+          style={{ borderTop: `1px solid ${isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"}` }}
+        >
           {[
             { label: t.totalLabel, value: rangeTotal.toLocaleString(), dot: "#F97316" },
             { label: t.peakLabel, value: visibleMax.toLocaleString(), dot: "#FDBA74" },
-            { label: t.avgLabel, value: (visible.length ? rangeTotal / visible.length : 0).toFixed(1), dot: isDark ? "#e5e7eb" : "#111827" },
+            {
+              label: t.avgLabel,
+              value: (visible.length ? rangeTotal / visible.length : 0).toFixed(1),
+              dot: isDark ? "#e5e7eb" : "#111827",
+            },
           ].map((s) => (
             <div key={s.label} className="flex flex-col gap-1 min-w-0">
               <span className="flex items-center gap-1.5 text-[11px] font-medium truncate" style={{ color: colors.sub }}>
@@ -762,68 +758,6 @@ export default function UserOverview({ lang }: UserOverviewProps) {
             </div>
           ))}
         </div>
-      </div>
-
-      {/* ── التحويلات الأخيرة ── */}
-      <div
-        className="relative p-5 sm:p-6 rounded-[18px] overflow-hidden ov-rise"
-        style={{ ...panel, animationDelay: "460ms" }}
-        data-testid="card-recent-transactions"
-      >
-        <p className={`text-[13px] font-semibold ${isAr ? "text-right" : "text-left"}`} style={{ color: colors.sub }}>
-          {t.recentTransactions}
-        </p>
-
-        {transactions.length === 0 ? (
-          <p className="text-sm py-8 text-center" style={{ color: colors.sub }}>
-            {t.noTx}
-          </p>
-        ) : (
-          <div className="space-y-2 mt-3">
-            {transactions.map((transaction, i) => {
-              const amountNum = Number(transaction.amount) || 0;
-              const isPositive = ["credit", "refund", "gift", "redeem"].includes(transaction.type);
-              return (
-                <div
-                  key={transaction.id}
-                  className="flex items-center justify-between p-3.5 rounded-xl transition-all ov-rise"
-                  style={{ background: rowBg, border: `1px solid ${colors.border}`, animationDelay: `${500 + i * 60}ms` }}
-                  data-testid={`transaction-row-${transaction.id}`}
-                >
-                  <div className={`flex items-center gap-3 flex-1 min-w-0 ${isAr ? "flex-row-reverse text-right" : "text-left"}`}>
-                    <div
-                      className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-sm font-bold"
-                      style={{
-                        background: isPositive ? "rgba(249,115,22,0.14)" : "rgba(239,68,68,0.1)",
-                        color: isPositive ? "#FB923C" : "#F87171",
-                      }}
-                      aria-hidden
-                    >
-                      {isPositive ? "↑" : "↓"}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium capitalize truncate" style={{ color: colors.text }} data-testid={`transaction-desc-${transaction.id}`}>
-                        {transaction.description || transaction.type}
-                      </p>
-                      <p className="text-[10.5px] mt-0.5" style={{ color: colors.sub }}>
-                        <span data-testid={`transaction-time-${transaction.id}`}>{formatTime(transaction.createdAt)}</span>
-                        <span className="mx-1">•</span>
-                        <span className="capitalize">{transaction.type}</span>
-                      </p>
-                    </div>
-                  </div>
-                  <p
-                    className="text-sm font-bold shrink-0 tabular-nums"
-                    style={{ color: isPositive ? "#FB923C" : "#F87171" }}
-                    data-testid={`transaction-amount-${transaction.id}`}
-                  >
-                    {isPositive ? "+" : "-"}${Math.abs(amountNum).toFixed(2)}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
     </div>
   );
