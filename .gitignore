@@ -46,3 +46,11 @@ discord_bot/data/ai-models-resolved.json
 data/agent-defense.json
 JSON/*.json
 .pgdata-demo/
+
+# Runtime data — never in git (regenerated / downloaded at runtime)
+server/data/generated-images/
+server/data/uploads/
+uploads/
+tools/cloudflared
+tools/tunnel-url.txt
+discord_bot/data/droxy/
