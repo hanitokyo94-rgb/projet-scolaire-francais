@@ -44,8 +44,11 @@ function resolveRequestOrigin(req: Request): string {
     ?.trim();
   // Public hosts are always served over https (the proxy terminates TLS); a
   // proxy that forgets X-Forwarded-Proto would otherwise produce an http://
-  // redirect_uri that can never match the browser's https origin.
-  const proto = forwardedProto || (isLocal ? req.protocol : "https");
+  // redirect_uri that can never match the browser's https origin. A multi-hop
+  // preview chain (edge TLS → Caddy over plain http) actively REWRITES
+  // X-Forwarded-Proto to the hop scheme (http), so for public hosts the
+  // forwarded proto must never downgrade the origin below https.
+  const proto = isLocal ? forwardedProto || req.protocol : "https";
   return `${proto}://${host}`;
 }
 

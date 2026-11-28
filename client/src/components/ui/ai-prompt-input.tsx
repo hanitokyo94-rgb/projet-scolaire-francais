@@ -1738,7 +1738,7 @@ function RotatingPlaceholder({
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={current}
-          className="text-muted-foreground/70 block truncate text-[15px] leading-7 sm:text-base"
+          className="text-muted-foreground/85 block truncate text-[15px] leading-7 sm:text-base"
           {...placeholderPresence(reduceMotion)}
         >
           {current}

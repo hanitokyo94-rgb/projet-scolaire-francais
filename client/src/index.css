@@ -25,11 +25,11 @@
   --ncg-c: #E3E3E5;
   --ncg-d: #BBBBC0;
 
-  --primary: 24 94% 48%;
+  --primary: 340 82% 58%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: #c2410c;
+  --primary-border: #be185d;
 
-  --brand: 24 94% 48%;
+  --brand: 340 82% 58%;
   --brand-foreground: 0 0% 100%;
 
   --secondary: 0 0% 96%;
@@ -104,12 +104,12 @@
   --popover-foreground: 0 0% 95%;
   --popover-border: 0 0% 12%;
 
-  --primary: 25 95% 53%;
-  --primary-foreground: 20 85% 6%;
-  --primary-border: #c2410c;
+  --primary: 335 90% 66%;
+  --primary-foreground: 350 80% 98%;
+  --primary-border: #9d174d;
 
-  --brand: 25 95% 53%;
-  --brand-foreground: 20 85% 6%;
+  --brand: 335 90% 66%;
+  --brand-foreground: 350 80% 98%;
 
   --secondary: 0 0% 12%;
   --secondary-foreground: 0 0% 85%;
@@ -137,8 +137,8 @@
   --input: 0 0% 8%;
   --ring: 0 0% 62%;
 
-  --chart-1: 25 95% 53%;
-  --chart-2: 38 92% 56%;
+  --chart-1: 335 90% 66%;
+  --chart-2: 320 85% 70%;
   --chart-3: 0 0% 90%;
   --chart-4: 20 15% 55%;
   --chart-5: 0 0% 35%;
@@ -1560,4 +1560,155 @@ div.fixed.inset-0 h3, div.fixed.inset-0 h4 {
     inset: -3px;
     border-radius: inherit;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Agent chat polish — a quiet evolution of the transcript + composer:
+   gentle turn entrances, warm user bubbles, hairline step/thinking
+   surfaces, and a floating glass composer wearing layered shadows and
+   an orange focus glow. Structure and layout stay exactly as they were;
+   only the finishes deepen. (Global: applies to /agent, admin agent and
+   the user assistant alike.)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* — turn entrance: one quiet fade-rise for every new transcript row — */
+@keyframes agent-turn-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.agent-turn-in {
+  animation: agent-turn-in 0.26s cubic-bezier(0.2, 0, 0, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-turn-in {
+    animation: none;
+  }
+}
+
+/* — user bubble: warm primary-tinted gradient, hairline ring, soft
+     layered shadow — same rounded-2xl / rounded-ee-md shape as before — */
+.agent-user-bubble {
+  background:
+    linear-gradient(
+      180deg,
+      hsl(var(--primary) / 0.14),
+      hsl(var(--primary) / 0.06) 55%,
+      transparent
+    ),
+    hsl(var(--card));
+  border: 1px solid hsl(var(--primary) / 0.26);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.06),
+    0 10px 24px -12px hsl(var(--primary) / 0.32),
+    0 2px 6px -2px rgb(0 0 0 / 0.22);
+  transition: border-color 0.25s;
+}
+.agent-user-bubble:hover {
+  border-color: hsl(var(--primary) / 0.4);
+}
+
+/* — steps / thinking surfaces: hairline border + faint inner gloss — */
+.agent-surface {
+  border: 1px solid hsl(var(--border) / 0.5);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.04),
+    0 3px 10px -6px rgb(0 0 0 / 0.28);
+}
+
+/* — the bare DROX mark wears a faint warm glow — */
+.agent-mark-glow {
+  filter: drop-shadow(0 2px 8px hsl(var(--primary) / 0.28));
+}
+
+/* — floating glass composer: the pill IS the frame on /agent. The inner
+     bare shell goes fully transparent (framer-motion writes its boxShadow
+     inline, hence !important); border, blur and layered shadow move to
+     the pill, with a glossy top hairline and an orange focus glow. — */
+.agent-composer-float {
+  position: relative;
+  border-radius: 28px;
+  background: hsl(var(--card) / 0.72);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid hsl(var(--border) / 0.55);
+  box-shadow:
+    0 28px 56px -24px rgb(0 0 0 / 0.55),
+    0 10px 24px -14px rgb(0 0 0 / 0.4),
+    inset 0 1px 0 hsl(0 0% 100% / 0.05);
+  transition:
+    border-color 0.3s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+.agent-composer-float::before {
+  content: "";
+  position: absolute;
+  inset-inline: 20px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(0 0% 100% / 0.14),
+    transparent
+  );
+  pointer-events: none;
+}
+.agent-composer-float:focus-within {
+  border-color: hsl(var(--primary) / 0.38);
+  box-shadow:
+    0 28px 56px -24px rgb(0 0 0 / 0.55),
+    0 10px 24px -14px rgb(0 0 0 / 0.4),
+    0 0 0 3px hsl(var(--primary) / 0.1),
+    0 0 36px -10px hsl(var(--primary) / 0.28),
+    inset 0 1px 0 hsl(0 0% 100% / 0.05);
+}
+.agent-composer-float > .agent-composer-bare {
+  padding: 6px;
+}
+.agent-composer-float [data-slot="ai-prompt-input"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* The glass pill IS the field frame on /agent — the textarea inside must
+   stay completely flat. Without this, the global iOS field rules paint it
+   #2C2C2E with a 12px radius + inset border, so the whole composer reads
+   like one giant button (user-reported). */
+.agent-composer-float textarea {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  min-height: 0 !important;
+  padding: 0 4px !important;
+  color: hsl(var(--foreground)) !important;
+  font-size: 15px !important;
+  line-height: 28px !important;
+  transition: none !important;
+}
+div.fixed.inset-0 .agent-composer-float textarea,
+html[data-app-theme="dark"] .dashboard-ui .agent-composer-float textarea {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  min-height: 0 !important;
+  padding: 0 4px !important;
+}
+.agent-composer-float textarea::placeholder {
+  color: transparent !important;
+}
+.agent-composer-float textarea:focus,
+.agent-composer-float textarea:focus-visible {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
 }

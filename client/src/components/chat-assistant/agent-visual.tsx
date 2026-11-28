@@ -2,7 +2,7 @@
    Extracted verbatim from AdminAgentTab so EVERY agent chat surface (the
    /admin agent page AND the dashboard's Dorx AI Assistant sheet) renders
    the exact same design: bare DROX mark turns, borderless layout, the
-   "تنفيذات" collapsible steps, markdown-lite replies, thinking blocks and
+   "executions" collapsible steps, markdown-lite replies, thinking blocks and
    the change/preview/entity/image cards. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -39,64 +39,143 @@ import {
 import { TextShimmer } from "@/components/ui/shimmer-text";
 import { ImageGeneration } from "@/components/ui/image-generation";
 import { Task, TaskTrigger, TaskContent, TaskItem } from "@/components/ai-elements/task";
-import { Image as GeneratedImage } from "@/components/ai-elements/image";
 import type { AgentChange, AgentStep, AgentTurn } from "@/pages/AdminPanel/agent-chats";
 import droxBrandLogo from "@/pages/drox.png";
 
+/* ── Inline markdown ────────────────────────────────────────────────────
+   **bold**, *italic*, `code`, [links](url) — plain spans for the rest.
+   Escaped quotes inside link titles are not supported (models rarely emit
+   them) and fall back to plain text, which stays readable. */
 export function renderInlineMd(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-      <strong key={i} className="font-semibold text-foreground">{part.slice(2, -2)}</strong>
-    ) : (
-      <span key={i}>{part}</span>
-    ),
+  const parts = text.split(
+    /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\[[^\]\n]+\]\([^)\s]+\))/g,
   );
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={i} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={i} className="italic text-foreground/90">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={i}
+          dir="auto"
+          className="rounded-[5px] bg-muted px-1 py-px font-mono text-[0.86em] text-foreground"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    const link = part.match(/^\[([^\]\n]+)\]\(([^)\s]+)\)$/);
+    if (link) {
+      return (
+        <a
+          key={i}
+          href={link[2]}
+          target="_blank"
+          rel="noreferrer"
+          dir="auto"
+          className="break-all text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary"
+        >
+          {link[1]}
+        </a>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
+/** Strip model artifacts that must never render: leaked <thinking> tags. */
+function stripThinking(text: string): string {
+  return text.replace(/<\/?thinking>/gi, "").replace(/<\/?think>/gi, "");
 }
 
 /**
  * Markdown-lite block renderer for agent replies (live + persisted):
- * "### عنوان" → bold heading line, "* نص" / "- نص" → bullet line,
- * "1. نص" / "1) نص" → numbered line, everything else stays a plain line
- * with inline **bold** support.
+ * "### heading" → bold heading line, "> quote" → quoted line,
+ * "* text" / "- text" → bullet line, "1. text" / "1) text" → numbered line,
+ * ``` fences → pre block, everything else stays a plain line with inline
+ * **bold** / *italic* / `code` / [links](url) support.
  */
 export function renderReply(text: string): ReactNode {
-  const lines = text.split("\n");
+  const clean = stripThinking(text);
+  const segments = clean.split(/```/);
   return (
     <>
-      {lines.map((raw, i) => {
-        const heading = raw.match(/^\s*#{1,6}\s+(.*)$/);
-        const bullet = raw.match(/^\s*[*-]\s+(.*)$/);
-        const ordered = raw.match(/^\s*(\d{1,3})[.)]\s+(.*)$/);
-        if (heading) {
+      {segments.map((segment, si) => {
+        if (si % 2 === 1) {
+          const lines = segment.replace(/^\n+|\n+$/g, "").split("\n");
+          const first = lines[0] ?? "";
+          const isLang = /^[a-zA-Z0-9+#-]{1,12}$/.test(first.trim());
+          const body = (isLang ? lines.slice(1) : lines).join("\n");
           return (
-            <span key={i} className="mt-1 block font-semibold text-foreground">
-              {renderInlineMd(heading[1])}
-            </span>
+            <pre
+              key={`code-${si}`}
+              dir="auto"
+              className="agent-chat-clip my-1.5 overflow-x-auto rounded-lg border border-border/50 bg-muted/60 px-3 py-2 font-mono text-[12px] leading-5 text-foreground/90"
+            >
+              {body}
+            </pre>
           );
         }
-        if (ordered) {
-          return (
-            <span key={i} className="flex items-start gap-2">
-              <span className="mt-px min-w-[1.2em] shrink-0 text-end font-medium text-muted-foreground">
-                {ordered[1]}.
+        const lines = segment.split("\n");
+        return lines.map((raw, i) => {
+          const key = `s${si}-l${i}`;
+          const heading = raw.match(/^\s*#{1,6}\s+(.*)$/);
+          const quote = raw.match(/^\s*>\s?(.*)$/);
+          const bullet = raw.match(/^\s*[*-]\s+(.*)$/);
+          const ordered = raw.match(/^\s*(\d{1,3})[.)]\s+(.*)$/);
+          if (heading) {
+            return (
+              <span key={key} className="mt-1 block font-semibold text-foreground">
+                {renderInlineMd(heading[1])}
               </span>
-              <span className="min-w-0 flex-1">{renderInlineMd(ordered[2])}</span>
-            </span>
+            );
+          }
+          if (quote) {
+            return (
+              <span key={key} className="my-0.5 flex items-start gap-2">
+                <span className="mt-1 h-3.5 w-[2px] shrink-0 rounded-full bg-primary/50" />
+                <span className="min-w-0 flex-1 text-foreground/80 italic">
+                  {renderInlineMd(quote[1])}
+                </span>
+              </span>
+            );
+          }
+          if (ordered) {
+            return (
+              <span key={key} className="flex items-start gap-2">
+                <span className="mt-px min-w-[1.2em] shrink-0 text-end font-medium text-primary/80">
+                  {ordered[1]}.
+                </span>
+                <span className="min-w-0 flex-1">{renderInlineMd(ordered[2])}</span>
+              </span>
+            );
+          }
+          if (bullet) {
+            return (
+              <span key={key} className="flex items-start gap-2">
+                <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-primary/60" />
+                <span className="min-w-0 flex-1">{renderInlineMd(bullet[1])}</span>
+              </span>
+            );
+          }
+          return raw.trim() ? (
+            <span key={key} className="block">{renderInlineMd(raw)}</span>
+          ) : (
+            <span key={key} className="block h-2" />
           );
-        }
-        if (bullet) {
-          return (
-            <span key={i} className="flex items-start gap-2">
-              <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-muted-foreground/60" />
-              <span className="min-w-0 flex-1">{renderInlineMd(bullet[1])}</span>
-            </span>
-          );
-        }
-        return raw.trim() ? (
-          <span key={i} className="block">{renderInlineMd(raw)}</span>
-        ) : (
-          <span key={i} className="block h-2" />
-        );
+        });
       })}
     </>
   );
@@ -104,38 +183,38 @@ export function renderReply(text: string): ReactNode {
 
 /* ── Change-card metadata ─────────────────────────────────────────────── */
 export const KIND_META: Partial<Record<AgentChange["kind"], { label: string; icon: LucideIcon }>> = {
-  blog: { label: "مقال /blog", icon: Newspaper },
-  doc: { label: "مستند /docs", icon: BookOpen },
-  plan: { label: "خطة أسعار", icon: CreditCard },
-  topup: { label: "حزمة شحن", icon: Wallet },
-  discount: { label: "كود خصم", icon: BadgePercent },
-  billing: { label: "تكوين الفوترة", icon: Settings2 },
-  image: { label: "صورة مولدة", icon: ImageIcon },
-  guild: { label: "سيرفر ديسكورد", icon: Server },
-  user: { label: "مستخدم ديسكورد", icon: CircleUserRound },
-  subscription: { label: "اشتراك", icon: KeyRound },
-  admin: { label: "مدير اللوحة", icon: ShieldCheck },
-  stats: { label: "إحصائيات المنصة", icon: BarChart3 },
-  audit: { label: "سجل العمليات", icon: ScrollText },
-  ticket: { label: "تذاكر الدعم", icon: Ticket },
-  health: { label: "صحة النظام", icon: Activity },
-  model: { label: "نموذج AI", icon: Cpu },
-  provider: { label: "مزود AI", icon: Cpu },
-  lavalink: { label: "لافالينك", icon: Music },
-  botConfig: { label: "إعدادات البوت", icon: SlidersHorizontal },
-  opCost: { label: "تكلفة استهلاك", icon: Gauge },
-  creditCode: { label: "كود رصيد", icon: Coins },
-  balance: { label: "رصيد سيرفر", icon: Wallet },
-  channel: { label: "قناة ديسكورد", icon: Hash },
-  role: { label: "رول ديسكورد", icon: ShieldCheck },
-  moderation: { label: "إجراء إشرافي", icon: Gavel },
+  blog: { label: "Article /blog", icon: Newspaper },
+  doc: { label: "Document /docs", icon: BookOpen },
+  plan: { label: "Plan tarifaire", icon: CreditCard },
+  topup: { label: "Pack de recharge", icon: Wallet },
+  discount: { label: "Code promo", icon: BadgePercent },
+  billing: { label: "Configuration facturation", icon: Settings2 },
+  image: { label: "Image générée", icon: ImageIcon },
+  guild: { label: "Serveur Discord", icon: Server },
+  user: { label: "Utilisateur Discord", icon: CircleUserRound },
+  subscription: { label: "Abonnement", icon: KeyRound },
+  admin: { label: "Admin du panneau", icon: ShieldCheck },
+  stats: { label: "Statistiques plateforme", icon: BarChart3 },
+  audit: { label: "Journal des opérations", icon: ScrollText },
+  ticket: { label: "Tickets d'assistance", icon: Ticket },
+  health: { label: "Santé du système", icon: Activity },
+  model: { label: "Modèle IA", icon: Cpu },
+  provider: { label: "Fournisseur IA", icon: Cpu },
+  lavalink: { label: "Lavalink", icon: Music },
+  botConfig: { label: "Réglages du bot", icon: SlidersHorizontal },
+  opCost: { label: "Coût d'exploitation", icon: Gauge },
+  creditCode: { label: "Code de crédit", icon: Coins },
+  balance: { label: "Solde serveur", icon: Wallet },
+  channel: { label: "Salon Discord", icon: Hash },
+  role: { label: "Rôle Discord", icon: ShieldCheck },
+  moderation: { label: "Action de modération", icon: Gavel },
 };
 
 export const ACTION_META: Record<AgentChange["action"], { label: string; cls: string }> = {
-  add: { label: "إضافة", cls: "bg-emerald-500/10 text-emerald-500" },
-  update: { label: "تعديل", cls: "bg-amber-500/10 text-amber-500" },
-  delete: { label: "حذف", cls: "bg-red-500/10 text-red-500" },
-  info: { label: "نتيجة", cls: "bg-orange-500/10 text-orange-500" },
+  add: { label: "Ajout", cls: "bg-emerald-500/10 text-emerald-500" },
+  update: { label: "Modification", cls: "bg-sky-500/10 text-sky-400" },
+  delete: { label: "Suppression", cls: "bg-red-500/10 text-red-500" },
+  info: { label: "Résultat", cls: "bg-sky-500/10 text-sky-400" },
 };
 
 /* ── Preview card: blog/doc/article → opens the real page ─────────────── */
@@ -153,7 +232,7 @@ export function AgentPreviewCard({ change }: { change: AgentChange }) {
         target="_blank"
         rel="noreferrer"
         className="flex w-full items-center gap-2 px-3 py-2.5 text-start"
-        title={`فتح المعاينة — ${change.viewUrl}`}
+        title={`Ouvrir l'aperçu — ${change.viewUrl}`}
       >
         <KindIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
         <span className="shrink-0 text-[11px] text-muted-foreground">{meta.label}</span>
@@ -167,7 +246,7 @@ export function AgentPreviewCard({ change }: { change: AgentChange }) {
         >
           {change.title}
         </span>
-        <span className="shrink-0 text-[10.5px] text-muted-foreground/70">معاينة</span>
+        <span className="shrink-0 text-[10.5px] text-muted-foreground/70">Aperçu</span>
         <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
       </a>
       {content && (
@@ -179,7 +258,7 @@ export function AgentPreviewCard({ change }: { change: AgentChange }) {
             aria-expanded={showContent}
           >
             <PenLine className="h-3.5 w-3.5 shrink-0" />
-            <span className="flex-1">المحتوى المكتوب ({content.length} حرفاً)</span>
+            <span className="flex-1">Contenu rédigé ({content.length} caractères)</span>
             <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${showContent ? "rotate-180" : ""}`} />
           </button>
           {showContent && (
@@ -236,7 +315,7 @@ export function AgentChangesCard({ change }: { change: AgentChange }) {
         >
           {change.title}
         </span>
-        <span className="shrink-0 text-[10.5px] text-muted-foreground/70">التغييرات</span>
+        <span className="shrink-0 text-[10.5px] text-muted-foreground/70">Changements</span>
         <ChevronDown
           className={`h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
@@ -248,14 +327,14 @@ export function AgentChangesCard({ change }: { change: AgentChange }) {
             onClick={copyCode}
             dir="ltr"
             className="flex w-full items-center justify-between gap-2 rounded-[10px] border border-border/60 bg-background/60 px-3 py-2 text-start transition-colors hover:bg-background"
-            title="نسخ الكود"
+            title="Copier le code"
           >
             <span className="font-mono text-[14px] font-semibold tracking-wider text-foreground">
               {change.code}
             </span>
             <span className="flex shrink-0 items-center gap-1 text-[10.5px] text-muted-foreground">
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? "تم النسخ" : "نسخ"}
+              {copied ? "Copié" : "Copier"}
             </span>
           </button>
         </div>
@@ -286,7 +365,7 @@ export function AgentEntityCard({ change }: { change: AgentChange }) {
   const FallbackIcon = fallbackIcon;
   const sub = isGuild
     ? change.memberCount
-      ? `${change.memberCount.toLocaleString("en-US")} عضو`
+      ? `${change.memberCount.toLocaleString("en-US")} membres`
       : undefined
     : change.username
       ? `@${change.username}`
@@ -329,7 +408,7 @@ export function AgentEntityCard({ change }: { change: AgentChange }) {
             onClick={() => setOpen((v) => !v)}
             className="shrink-0 text-muted-foreground/60 transition-colors hover:text-muted-foreground"
             aria-expanded={open}
-            title="التفاصيل"
+            title="Détails"
           >
             <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
           </button>
@@ -366,7 +445,7 @@ export function AgentCandidatesCard({
         dir="auto"
         className="flex items-center gap-2 border-b border-border/40 px-3 py-2 text-[11.5px] font-medium text-muted-foreground"
       >
-        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-orange-500/15 text-[9px] font-bold text-orange-500">
+        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">
           {items.length}
         </span>
         {change.title}
@@ -408,13 +487,13 @@ export function AgentCandidatesCard({
                 onClick={() =>
                   onPick(
                     c.type === "guild"
-                      ? `اخترت السيرفر ذا المعرف ${c.id} (${c.name}) — أكمل التنفيذ عليه`
-                      : `اخترت المستخدم ذا المعرف ${c.id} (${c.name}) — أكمل التنفيذ عليه`,
+                      ? `Serveur ${c.id} (${c.name}) sélectionné — continue l'exécution dessus`
+                      : `Utilisateur ${c.id} (${c.name}) sélectionné — continue l'exécution dessus`,
                   )
                 }
                 className="shrink-0 rounded-full bg-foreground/8 px-2.5 py-1 text-[10.5px] font-medium text-foreground transition-colors hover:bg-foreground/15"
               >
-                تحديد
+                Choisir
               </button>
             </li>
           );
@@ -433,48 +512,78 @@ export function AgentImageCard({ change }: { change: AgentChange }) {
       href={change.imageUrl}
       target="_blank"
       rel="noreferrer"
-      className="block w-full overflow-hidden rounded-xl bg-muted/40 transition-colors hover:bg-muted/70"
-      title={change.prompt || "صورة مولدة"}
+      className="block w-full"
+      title={change.prompt || "Image générée"}
     >
-      <div className="w-full">
-        <GeneratedImage
+      <ImageGeneration
+        status="complete"
+        prompt={change.prompt}
+        resolution={size}
+        statusText="Image prête"
+        className="max-w-64"
+        mediaClassName="rounded-xl"
+      >
+        <img
           src={change.imageUrl}
           alt={change.prompt || "Generated image"}
-          className="max-h-80 w-full rounded-b-none object-cover"
+          loading="lazy"
         />
-      </div>
-      <div className="flex items-center gap-2 px-3 py-2">
-        <span className="shrink-0 text-[11px] text-muted-foreground">صورة مولدة</span>
-        <span className={`shrink-0 rounded-full px-1.5 py-px text-[10px] font-medium ${ACTION_META.add.cls}`}>
-          إضافة
-        </span>
-        <span dir="auto" className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">
-          {change.prompt}
-        </span>
-        <span dir="ltr" className="shrink-0 font-mono text-[10px] text-muted-foreground/60">
-          {size}
-        </span>
-      </div>
+      </ImageGeneration>
     </a>
   );
 }
 
-/* ── ONE collapsible: "تنفيذات" — the steps that actually happened ─────── */
+/* ── Live image-generation block: replaces the raw tool chip ────────────
+   While the generate_image tool runs, the only thing on screen is the
+   dither-animation component (no tool row — just the component). The
+   completed image takes over via the change card right after. */
+function AgentImageGenerationLive({
+  step,
+}: {
+  step: { fn: string; status: string; prompt?: string; error?: string };
+}) {
+  if (step.status === "running") {
+    return (
+      <ImageGeneration
+        status="generating"
+        prompt={step.prompt}
+        statusText="Génération de l'image"
+        className="max-w-64"
+        mediaClassName="rounded-xl"
+      />
+    );
+  }
+  if (step.status === "error") {
+    return (
+      <p dir="auto" className="text-[12px] text-destructive">
+        Échec de génération d'image{step.error ? ` : ${step.error}` : ""}
+      </p>
+    );
+  }
+  /* done → the image change card arrives right after and takes over */
+  return null;
+}
+
+/* ── ONE collapsible: "exécutions" — the steps that actually happened ───── */
 export function AgentSteps({ steps }: { steps: AgentStep[] }) {
-  const ok = steps.filter((s) => s.status === "done").length;
-  const failed = steps.filter((s) => s.status === "error").length;
-  const label = steps.length === 1 ? "تنفيذ واحد" : steps.length === 2 ? "تنفيذان" : `${steps.length} تنفيذات`;
+  /* generate_image is shown as the ImageGeneration component itself, not a
+     tool row (user request: no tool chip, just the component). */
+  const list = steps.filter((s) => s.fn !== "generate_image");
+  if (list.length === 0) return null;
+  const ok = list.filter((s) => s.status === "done").length;
+  const failed = list.filter((s) => s.status === "error").length;
+  const label = list.length === 1 ? "1 exécution" : list.length === 2 ? "2 exécutions" : `${list.length} exécutions`;
 
   return (
-    <Task className="border-0 bg-muted/40 backdrop-blur-none">
+    <Task className="agent-surface border-0 bg-muted/40 backdrop-blur-none">
       <TaskTrigger title="">
         {label}
-        {failed > 0 ? ` · ${failed} فشل` : ok > 0 ? ` · ${ok} ناجح` : ""}
+        {failed > 0 ? ` · ${failed} échec(s)` : ok > 0 ? ` · ${ok} réussi(s)` : ""}
       </TaskTrigger>
       <TaskContent className="space-y-0.5">
-        {steps.map((s, j) => (
+        {list.map((s, j) => (
           <TaskItem key={j} status={s.status === "done" ? "completed" : s.status === "error" ? "error" : "pending"}>
-            <span dir="auto">{s.status === "error" ? s.error || "فشل التنفيذ" : s.text || s.fn}</span>
+            <span dir="auto">{s.status === "error" ? s.error || "Échec de l'exécution" : s.text || s.fn}</span>
           </TaskItem>
         ))}
       </TaskContent>
@@ -503,7 +612,7 @@ export function DroxMark({ className }: { className?: string }) {
     <img
       src={droxBrandLogo}
       alt="DROX"
-      className={`mt-0.5 h-7 w-7 shrink-0 ${className ?? ""}`}
+      className={`agent-mark-glow mt-0.5 h-7 w-7 shrink-0 ${className ?? ""}`}
       draggable={false}
     />
   );
@@ -520,9 +629,9 @@ export type ThinkingState = {
 /**
  * AgentThinkingBlock — the agent's visible chain-of-thought, ChatGPT-style.
  * While the model is thinking the block is expanded and the reasoning text
- * streams in word-by-word with a blinking caret under a shimmering "يفكر
- * الآن…" header; as soon as the real answer starts it collapses to a one-
- * line "فكّر لمدة N ثانية" chip the admin can click to re-read the thought.
+ * streams in word-by-word with a blinking caret under a shimmering "Réfléchit…"
+ * header; as soon as the real answer starts it collapses to a one-line
+ * "A réfléchi pendant N s" chip the admin can click to re-read the thought.
  */
 export function AgentThinkingBlock({ state }: { state: ThinkingState }) {
   const [expanded, setExpanded] = useState(state.open);
@@ -541,7 +650,7 @@ export function AgentThinkingBlock({ state }: { state: ThinkingState }) {
   const secs = Math.max(1, Math.round(((state.endedAt ?? Date.now()) - state.startedAt) / 1000));
 
   return (
-    <div className="overflow-hidden rounded-xl bg-muted/30">
+    <div className="agent-surface overflow-hidden rounded-xl bg-muted/30">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
@@ -551,10 +660,10 @@ export function AgentThinkingBlock({ state }: { state: ThinkingState }) {
         <Brain className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
         {state.open ? (
           <TextShimmer as="span" className="text-[11.5px] font-light tracking-tight" duration={2}>
-            يفكر الآن...
+            Réfléchit…
           </TextShimmer>
         ) : (
-          <span className="text-[11.5px] text-muted-foreground">فكّر لمدة {secs} ثانية</span>
+          <span className="text-[11.5px] text-muted-foreground">A réfléchi pendant {secs} s</span>
         )}
         <ChevronDown
           className={`ms-auto h-3.5 w-3.5 shrink-0 text-muted-foreground/70 transition-transform ${expanded ? "rotate-180" : ""}`}
@@ -577,7 +686,7 @@ export function AgentThinkingBlock({ state }: { state: ThinkingState }) {
               )}
             </div>
           ) : (
-            <span className="text-[12px] text-muted-foreground/60">يخطط الخطوات…</span>
+            <span className="text-[12px] text-muted-foreground/60">Planifie les étapes…</span>
           )}
         </div>
       )}
@@ -589,7 +698,7 @@ export function AgentThinkingBlock({ state }: { state: ThinkingState }) {
 export function PersistedReasoning({ text }: { text: string }) {
   const [expanded, setExpanded] = useState(false);
   return (
-    <div className="overflow-hidden rounded-xl bg-muted/30">
+    <div className="agent-surface overflow-hidden rounded-xl bg-muted/30">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
@@ -597,7 +706,7 @@ export function PersistedReasoning({ text }: { text: string }) {
         aria-expanded={expanded}
       >
         <Brain className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        <span className="text-[11.5px] text-muted-foreground">سلسلة التفكير</span>
+        <span className="text-[11.5px] text-muted-foreground">Chaîne de réflexion</span>
         <ChevronDown
           className={`ms-auto h-3.5 w-3.5 shrink-0 text-muted-foreground/70 transition-transform ${expanded ? "rotate-180" : ""}`}
         />
@@ -654,7 +763,7 @@ function LiveEditorCard({ editor }: { editor: LiveEditor }) {
     }
   }, [typed, editor.done]);
 
-  const kindLabel = editor.kind === "blog" ? "مقال /blog" : "مستند /docs";
+  const kindLabel = editor.kind === "blog" ? "Article /blog" : "Document /docs";
   const fileName = editor.kind === "blog" ? "article.md" : `${editor.title.replace(/\s+/g, "-").slice(0, 28)}.md`;
 
   return (
@@ -667,15 +776,15 @@ function LiveEditorCard({ editor }: { editor: LiveEditor }) {
         <span className="min-w-0 flex-1 truncate text-start text-[11px] text-foreground/80" dir="auto">{editor.title}</span>
         {editor.done ? (
           <span className="flex shrink-0 items-center gap-1 text-[10px] text-emerald-500">
-            <Check className="h-3 w-3" /> حُفظ{editor.finalLength != null ? ` · ${editor.finalLength} حرفاً` : ""}
+            <Check className="h-3 w-3" /> Enregistré{editor.finalLength != null ? ` · ${editor.finalLength} caractères` : ""}
           </span>
         ) : (
-          <span className="flex shrink-0 items-center gap-1.5 text-[10px] font-medium text-amber-500">
+          <span className="flex shrink-0 items-center gap-1.5 text-[10px] font-medium text-primary">
             <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-500" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
             </span>
-            يكتب الآن
+            écrit actuellement
           </span>
         )}
       </div>
@@ -686,7 +795,7 @@ function LiveEditorCard({ editor }: { editor: LiveEditor }) {
           className={`overflow-hidden border-b border-border/30 transition-all duration-500 ${typed ? "max-h-16 opacity-50" : "max-h-40"}`}
         >
           <div dir="auto" className="max-h-40 overflow-hidden px-3 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
-            <span className="mb-1 block text-[9.5px] font-medium text-red-400">النسخة السابقة</span>
+            <span className="mb-1 block text-[9.5px] font-medium text-red-400">Version précédente</span>
             <span className="line-clamp-3">{editor.before.slice(0, 400)}{editor.before.length > 400 ? "…" : ""}</span>
           </div>
         </div>
@@ -704,12 +813,12 @@ function LiveEditorCard({ editor }: { editor: LiveEditor }) {
             {!editor.done && (
               <span
                 aria-hidden
-                className="ms-0.5 inline-block h-4 w-[2px] translate-y-[3px] animate-pulse rounded-full bg-emerald-500"
+                className="ms-0.5 inline-block h-4 w-[2px] translate-y-[3px] animate-pulse rounded-full bg-primary"
               />
             )}
           </div>
         ) : (
-          <span className="text-[12px] text-muted-foreground/60">يفتح الملف ويبدأ الكتابة…</span>
+          <span className="text-[12px] text-muted-foreground/60">Ouvre le fichier et commence à écrire…</span>
         )}
       </div>
     </div>
@@ -741,7 +850,7 @@ export function LiveAgentTurn({
   }
 
   return (
-    <div className="flex w-full justify-start gap-3">
+    <div className="agent-turn-in flex w-full justify-start gap-3">
       {/* bare DROX mark — no chip, no background */}
       <DroxMark />
       <div className="min-w-0 w-full space-y-3">
@@ -754,26 +863,42 @@ export function LiveAgentTurn({
           }
 
           if (head.kind === "step") {
+            /* generate_image steps render as the ImageGeneration component
+               itself — no tool chip (user request: only the component). */
+            const igSteps = g.filter(
+              (it): it is Extract<LiveItem, { kind: "step" }> =>
+                it.kind === "step" && it.step.fn === "generate_image",
+            );
+            const otherSteps = g.filter(
+              (it) => !(it.kind === "step" && it.step.fn === "generate_image"),
+            );
             return (
-              <div key={gi} className="space-y-0.5 rounded-xl bg-muted/40 px-3 py-2">
-                {g.map((it, j) =>
-                  it.kind === "step" ? (
-                    <TaskItem
-                      key={j}
-                      status={
-                        it.step.status === "done"
-                          ? "completed"
-                          : it.step.status === "error"
-                            ? "error"
-                            : "pending"
-                      }
-                    >
-                      <span dir="auto" className={it.step.status === "running" ? "text-foreground/90" : undefined}>
-                        {it.step.status === "error" ? it.step.error || "فشل التنفيذ" : it.step.text || it.step.fn}
-                      </span>
-                    </TaskItem>
-                  ) : null,
-                )}
+              <div key={gi} className="space-y-2">
+                {igSteps.map((it, j) => (
+                  <AgentImageGenerationLive key={`ig-${j}`} step={it.step} />
+                ))}
+                {otherSteps.length > 0 ? (
+                  <div className="agent-surface space-y-0.5 rounded-xl bg-muted/40 px-3 py-2">
+                    {otherSteps.map((it, j) =>
+                      it.kind === "step" ? (
+                        <TaskItem
+                          key={j}
+                          status={
+                            it.step.status === "done"
+                              ? "completed"
+                              : it.step.status === "error"
+                                ? "error"
+                                : "pending"
+                          }
+                        >
+                          <span dir="auto" className={it.step.status === "running" ? "text-foreground/90" : undefined}>
+                            {it.step.status === "error" ? it.step.error || "Échec de l'exécution" : it.step.text || it.step.fn}
+                          </span>
+                        </TaskItem>
+                      ) : null,
+                    )}
+                  </div>
+                ) : null}
               </div>
             );
           }
@@ -825,7 +950,7 @@ export function LiveAgentTurn({
             className="text-[14px] font-light tracking-tight"
             duration={2}
           >
-            الوكيل يفكر...
+            L'agent réfléchit…
           </TextShimmer>
         )}
       </div>
@@ -837,10 +962,10 @@ export function LiveAgentTurn({
 export function AgentTurnBubble({ turn, onPick }: { turn: AgentTurn; onPick: (command: string) => void }) {
   if (turn.role === "user") {
     return (
-      <div className="flex justify-end">
+      <div className="agent-turn-in flex justify-end">
         <div
           dir="auto"
-          className="max-w-[85%] rounded-2xl rounded-ee-md border border-border/30 bg-muted/70 px-4 py-2.5 text-[14px] leading-relaxed text-foreground"
+          className="agent-user-bubble max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-ee-md px-4 py-2.5 text-[14px] leading-relaxed text-foreground"
         >
           {turn.text}
         </div>
@@ -849,7 +974,7 @@ export function AgentTurnBubble({ turn, onPick }: { turn: AgentTurn; onPick: (co
   }
   const changes = turn.changes ?? [];
   return (
-    <div className="flex w-full justify-start gap-3">
+    <div className="agent-turn-in flex w-full justify-start gap-3">
       <DroxMark />
       <div className="min-w-0 w-full space-y-3">
         {turn.reasoning?.trim() && <PersistedReasoning text={turn.reasoning.trim()} />}

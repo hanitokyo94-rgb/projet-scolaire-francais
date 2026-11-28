@@ -25,8 +25,9 @@ export function ChatInputArea({
 
   return (
     <div className="shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1">
-      <div className="agent-composer-bare mx-auto max-w-2xl">
-        <AiPromptInput
+      <div className="agent-composer-float mx-auto max-w-2xl">
+        <div className="agent-composer-bare">
+          <AiPromptInput
           ref={inputRef}
           value={input}
           onChange={setInput}
@@ -41,6 +42,7 @@ export function ChatInputArea({
           maxRows={6}
           aria-label="Dorx AI Assistant prompt"
         />
+        </div>
       </div>
     </div>
   );

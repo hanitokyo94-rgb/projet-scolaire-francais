@@ -7,6 +7,8 @@ import {
 } from "../app/guild-access-guard"; // Need to adjust imports
 import PageLoadingFallback from "./page-loading-fallback"; // Need to create
 import { lazy } from "react";
+import { isAuthenticated } from "@/lib/auth";
+import { IS_DEMO, DEMO_LOGIN_REDIRECT } from "@/lib/demo";
 const DashboardPage = lazy(() => import("@/pages/Dashboard"));
 const UsagePage = lazy(() => import("@/pages/Usage"));
 const ServerSetupPage = lazy(() => import("@/pages/server-setup"));
@@ -69,7 +71,8 @@ function SettingsRedirect() {
 function ProfileCustomizationGuildRedirect() {
   return <Redirect to="/profile-customization" replace />;
 }
-export function AppRouter() {
+/* Full production router — kept intact for VITE_DEMO_MODE=0 builds. */
+function ProductionRouter() {
   return (
     <Suspense fallback={<PageLoadingFallback />}>
       {" "}
@@ -312,6 +315,35 @@ export function AppRouter() {
         <Route path="/_sandbox" component={SandboxPage} />{" "}
         <Route component={NotFound} />{" "}
       </Switch>{" "}
+    </Suspense>
+  );
+}
+
+/* ── DEMO ROUTER (the default build) ──────────────────────────────────────
+   The demo narrows the whole app to TWO screens:
+     · /            → the classic lily/orbit landing (demo login, one click)
+     · /agent       → the agent chat — the ONLY page shown after login
+   Every other URL bounces: logged in → /agent, logged out → /. Build with
+   VITE_DEMO_MODE=0 to restore the full production router above. */
+function DemoGate() {
+  return <Redirect to={isAuthenticated() ? DEMO_LOGIN_REDIRECT : "/"} replace />;
+}
+
+export function AppRouter() {
+  if (!IS_DEMO) return <ProductionRouter />;
+  return (
+    <Suspense fallback={<PageLoadingFallback />}>
+      <Switch>
+        <Route path="/" component={LoginPage} />
+        <Route path="/home" component={LoginPage} />
+        <Route path="/login" component={LoginPage} />
+        <Route path="/api/auth/discord/callback" component={AuthCallback} />
+        <Route path="/agent">
+          {" "}
+          <ProtectedRoute component={UserAgentPage} />{" "}
+        </Route>
+        <Route component={DemoGate} />
+      </Switch>
     </Suspense>
   );
 }

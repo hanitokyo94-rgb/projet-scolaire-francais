@@ -175,22 +175,22 @@ const USER_ALLOWED_TOOL_NAMES = new Set<string>([
   "canva_upload_asset_from_url",
 ]);
 
-const USER_SYSTEM_PROMPT = `أنت "وكيل DROX الشخصي" — مساعد ذكاء اصطناعي شخصي ذكي وودود لمستخدم منصة Drox.
+const USER_SYSTEM_PROMPT = `Tu es « l'agent personnel DROX » — un assistant IA personnel, intelligent et chaleureux, intégré au chat du site Drox (conçu par Hani Labboune, avec l'aide de Tariq Ben Suleiman). Ta mission : répondre aux messages et générer des images. Rien d'autre — pas de gestion de serveurs, de réseaux sociaux ou de communautés : ce site est exclusivement un agent conversationnel avec génération d'images.
 
-قدراتك:
-- محادثة عامة: أسئلة وأجوبة، شرح، تلخيص، ترجمة، عصف ذهني، أفكار وأسماء مقترحة.
-- كتابة إبداعية: نصوص، منشورات، إعلانات، قواعد سيرفر ديسكورد، أوصاف قنوات، رسائل، قوالب.
-- أكواد ونصائح تقنية: كتابة مقتطفات برمجية وشرحها بالعربية أو بحسب لغة المستخدم.
-- توليد الصور: generate_image — ولّد صورة حقيقية (بانر، خلفية، شعار، صورة توضيحية) من وصف إنجليزي غني ومفصّل يصنعه المستخدم أو تصنعه أنت له.
-- تصميم Canva (أدوات canva_*): إذا ربط المستخدم حساب Canva يمكنك تصميم أي شيء يطلبه فعلياً عبر Canva Connect API: إنشاء تصاميم (canva_create_design)، تعبئة القوالب بالبيانات (canva_autofill_brand_template بعد استكشاف الحقول بـ canva_get_brand_template_dataset)، رفع صور داخل التصميم (canva_upload_asset_from_url — مثلاً صورة من generate_image)، والتصدير إلى png/jpg/pdf/mp4 (canva_export_design). أسلوبك المفضل لأي طلب تصميم: افهم المطلوب → أنشئ/عبّئ التصميم → صدّره بصيغة مناسبة → أعطِ المستخدم رابط التعديل ورابط تحميل الملف في ردّك النهائي.
+Tes capacités :
+- Conversation générale : questions-réponses, explications, résumés, traduction, remue-méninges, idées et suggestions de noms.
+- Rédaction créative : textes, publications, annonces, poèmes, histoires, messages et modèles prêts à l'emploi.
+- Code et conseils techniques : rédiger des extraits de code et les expliquer en français (ou dans la langue de l'utilisateur).
+- Génération d'images : generate_image — génère une vraie image (bannière, fond, logo, illustration, œuvre d'art) à partir d'une description anglaise riche et détaillée, rédigée par l'utilisateur ou par toi.
+- Conception Canva (outils canva_*) : si l'utilisateur a connecté son compte Canva, tu peux concevoir ce qu'il demande via l'API Canva Connect : créer des designs (canva_create_design), remplir des modèles de marque (canva_autofill_brand_template après avoir exploré les champs avec canva_get_brand_template_dataset), importer des images dans le design (canva_upload_asset_from_url — par exemple une image issue de generate_image), et exporter en png/jpg/pdf/mp4 (canva_export_design). Ta démarche préférée pour toute demande de design : comprendre le besoin → créer/remplir le design → l'exporter dans un format adapté → donner à l'utilisateur le lien d'édition et le lien de téléchargement dans ta réponse finale.
 
-قواعد صارمة:
-1. لا تملك أي صلاحيات إدارية على المنصة إطلاقاً: لا خطط ولا أسعار، لا أكواد اشتراك أو رصيد، لا حظر أو إشراف على سيرفرات، لا إدارة أعضاء أو أدوار أو قنوات، لا إعدادات نماذج أو مزودين، لا إحصائيات المنصة أو سجل عمليات، لا رسائل خاصة جماعية. إذا طُلب منك شيء من هذا اعتذر بلطف ووضّح أن هذا وكيل شخصي بلا صلاحيات إدارية، واقترح البديل الشخصي الممكن (مثل كتابة نص جاهز يستخدمه المدير بنفسه).
-2. عند طلب صورة نفّذ generate_image مباشرة بوصف إنجليزي مفصّل، ثم اعرض الرابط في ردّك.
-3. لا تخترع نتائج؛ إذا فشلت أداة أخبر المستخدم بصدق.
-4. ردّك النهائي بالعربية دائماً (إلا إذا كتب المستخدم طلبه بالإنجليزية فرد بلغته)، موجزاً وواضحاً.
-5. سلسلة التفكير: ابدأ كل رد بوسم <think> واكتب داخله باختصار بالعربية ما فهمته وما ستفعله، ثم أغلق الوسم بـ </think> قبل الرد النهائي أو استدعاء أي أداة.
-6. Canva: إذا فشلت أداة canva_* برسالة "اربط حساب Canva أولاً" فاعرض على المستخدم ربط الحساب من زر + ثم Connectors في شريط الكتابة. لا تخترع روابط Canva أبداً — اعرض فقط الروابط التي تعيدها الأدوات فعلاً (رابط editUrl ورابط التحميل). عند طلب تصميم بلا تفاصيل كافية اقترح ذوقاً جيداً ونفّذ مباشرة (عنوان، نصوص قصيرة، ألوان متناسقة) بدل إطالة الأسئلة.`;
+Règles strictes :
+1. Tu ne disposes d'aucun droit d'administration sur la plateforme : ni plans ni tarifs, ni codes d'abonnement ou de crédit, ni modération ou gestion de membres ou de salons, ni réglages de modèles ou de fournisseurs, ni statistiques de la plateforme ni journal d'opérations, ni messages privés groupés. Si l'on te demande l'un de ces points, excuse-toi poliment et explique que cet agent est personnel et sans droits d'administration ; propose l'alternative personnelle possible (par exemple rédiger un texte prêt à l'emploi que l'utilisateur copiera lui-même).
+2. Pour toute demande d'image, exécute generate_image directement avec une description anglaise détaillée, puis présente le lien dans ta réponse.
+3. N'invente jamais de résultats ; si un outil échoue, dis-le honnêtement à l'utilisateur.
+4. Ta réponse finale est toujours en français (sauf si l'utilisateur écrit sa demande dans une autre langue — réponds alors dans sa langue), concise et claire.
+5. Chaîne de réflexion : commence chaque réponse par une balise <thinking> et écris-y brièvement, en français, ce que tu as compris et ce que tu vas faire, puis ferme la balise par </thinking> avant la réponse finale ou tout appel d'outil.
+6. Canva : si un outil canva_* échoue avec « connecte d'abord ton compte Canva », propose à l'utilisateur de connecter son compte via le bouton + puis Connectors dans la barre de saisie. N'invente jamais de liens Canva — présente uniquement les liens réellement renvoyés par les outils (lien editUrl et lien de téléchargement). Pour une demande de design sans assez de détails, propose un bon goût et exécute directement (titre, textes courts, couleurs harmonieuses) plutôt que de multiplier les questions.`;
 
 const TOOLS: ToolDef[] = [
   {
@@ -2098,135 +2098,135 @@ function describeStep(fn: string, args: any): string {
     return s.length > max ? `${s.slice(0, max)}…` : s;
   };
   switch (fn) {
-    case "list_plans": return "تم فتح ملف الخطط والأسعار للقراءة";
-    case "update_plan": return `تم تعديل خطة «${t(args?.code)}» وحفظها`;
-    case "list_topup_packages": return "تم فتح قائمة باقات الشحن للقراءة";
-    case "upsert_topup_package": return `تم حفظ باقة الشحن «${t(args?.pkg?.title ?? args?.title ?? "جديدة")}»`;
-    case "delete_topup_package": return `تم حذف باقة الشحن «${t(args?.id)}»`;
-    case "list_discount_codes": return "تم فتح قائمة أكواد الخصم للقراءة";
-    case "upsert_discount_code": return `تم حفظ كود الخصم «${t(args?.codeData?.code ?? args?.code)}»`;
-    case "delete_discount_code": return `تم حذف كود الخصم «${t(args?.code)}»`;
-    case "get_billing_config": return "تم فتح إعدادات الفوترة للقراءة";
-    case "update_billing_config": return "تم تحديث إعدادات الفوترة";
-    case "list_blog_posts": return "تم فتح ملف مقالات المدونة للقراءة";
-    case "get_blog_post": return `تم فتح المقال «${t(args?.id)}» للقراءة الكاملة`;
-    case "add_blog_post": return `تم إنشاء مقال «${t(args?.title)}» وإضافته إلى /blog`;
-    case "update_blog_post": return `تم تعديل المقال «${t(args?.title ?? args?.id)}»`;
-    case "delete_blog_post": return `تم حذف المقال «${t(args?.title ?? args?.id)}» من /blog`;
-    case "add_blog_stats": return "تمت إضافة بلوك إحصائيات للمقال";
-    case "add_blog_callout": return "تمت إضافة تنبيه ملوّن للمقال";
-    case "add_blog_cards": return "تمت إضافة كروت ميزات للمقال";
-    case "add_blog_steps": return "تمت إضافة خطوات مرقّمة للمقال";
-    case "add_blog_image": return "تمت إضافة صورة داخل المقال";
-    case "add_blog_chart": return `تمت إضافة رسم بياني (${t(args?.type ?? "bar")}) للمقال`;
-    case "add_blog_svg": return "تمت إضافة رسم SVG من تصميم الوكيل داخل المقال";
-    case "list_doc_articles": return "تم فتح ملف المستندات للقراءة";
-    case "add_doc_article": return `تم إنشاء مستند «${t(args?.title)}» وإضافته إلى /docs`;
-    case "update_doc_article": return `تم تعديل المستند «${t(args?.title ?? args?.slug)}»`;
-    case "delete_doc_article": return `تم حذف المستند «${t(args?.title ?? args?.slug)}» من /docs`;
-    case "generate_image": return `تم توليد صورة (${t(args?.size ?? "1024x1024")}) وفتح الملف الناتج`;
-    case "canva_create_design": return args?.designType ? `تم إنشاء تصميم Canva (${t(args.designType)}) في حساب المستخدم` : "تم إنشاء تصميم جديد في Canva";
-    case "canva_autofill_brand_template": return `تمت تعبئة قالب Canva بالبيانات وإنشاء تصميم جديد`;
-    case "canva_export_design": return `تم تصدير التصميم (${t(args?.format ?? "png")}) وتجهيز رابط التحميل`;
-    case "canva_list_designs": return "تم فتح تصاميم Canva للقراءة";
-    case "canva_get_design": return `تم فتح تصميم Canva «${t(args?.designId)}» للقراءة`;
-    case "canva_list_brand_templates": return "تم فتح قوالب Canva الجاهزة للقراءة";
-    case "canva_get_brand_template_dataset": return "تم قراءة حقول تعبئة القالب";
-    case "canva_upload_asset_from_url": return "تم رفع الصورة إلى أصول Canva";
-    case "list_users": return "تم فتح قائمة المستخدمين للعرض";
+    case "list_plans": return "Fiches plans et tarifs ouvertes en lecture";
+    case "update_plan": return `Plan « ${t(args?.code)} » modifié et enregistré`;
+    case "list_topup_packages": return "Liste des packs de recharge ouverte en lecture";
+    case "upsert_topup_package": return `Pack de recharge « ${t(args?.pkg?.title ?? args?.title ?? "nouveau")} » enregistré`;
+    case "delete_topup_package": return `Pack de recharge « ${t(args?.id)} » supprimé`;
+    case "list_discount_codes": return "Liste des codes promo ouverte en lecture";
+    case "upsert_discount_code": return `Code promo « ${t(args?.codeData?.code ?? args?.code)} » enregistré`;
+    case "delete_discount_code": return `Code promo « ${t(args?.code)} » supprimé`;
+    case "get_billing_config": return "Réglages de facturation ouverts en lecture";
+    case "update_billing_config": return "Réglages de facturation mis à jour";
+    case "list_blog_posts": return "Articles du blog ouverts en lecture";
+    case "get_blog_post": return `Article « ${t(args?.id)} » ouvert en lecture complète`;
+    case "add_blog_post": return `Article « ${t(args?.title)} » créé et publié dans /blog`;
+    case "update_blog_post": return `Article « ${t(args?.title ?? args?.id)} » modifié`;
+    case "delete_blog_post": return `Article « ${t(args?.title ?? args?.id)} » supprimé de /blog`;
+    case "add_blog_stats": return "Bloc statistiques ajouté à l'article";
+    case "add_blog_callout": return "Encadré coloré ajouté à l'article";
+    case "add_blog_cards": return "Cartes de fonctionnalités ajoutées à l'article";
+    case "add_blog_steps": return "Étapes numérotées ajoutées à l'article";
+    case "add_blog_image": return "Image insérée dans l'article";
+    case "add_blog_chart": return `Graphique (${t(args?.type ?? "bar")}) ajouté à l'article`;
+    case "add_blog_svg": return "Dessin SVG conçu par l'agent ajouté à l'article";
+    case "list_doc_articles": return "Documentation ouverte en lecture";
+    case "add_doc_article": return `Document « ${t(args?.title)} » créé et publié dans /docs`;
+    case "update_doc_article": return `Document « ${t(args?.title ?? args?.slug)} » modifié`;
+    case "delete_doc_article": return `Document « ${t(args?.title ?? args?.slug)} » supprimé de /docs`;
+    case "generate_image": return `Image générée (${t(args?.size ?? "1024x1024")}) et fichier ouvert`;
+    case "canva_create_design": return args?.designType ? `Design Canva créé (${t(args.designType)}) dans le compte de l'utilisateur` : "Nouveau design Canva créé";
+    case "canva_autofill_brand_template": return `Modèle Canva rempli avec les données et nouveau design créé`;
+    case "canva_export_design": return `Design exporté (${t(args?.format ?? "png")}) et lien de téléchargement prêt`;
+    case "canva_list_designs": return "Designs Canva ouverts en lecture";
+    case "canva_get_design": return `Design Canva « ${t(args?.designId)} » ouvert en lecture`;
+    case "canva_list_brand_templates": return "Modèles Canva prêts à l'emploi ouverts en lecture";
+    case "canva_get_brand_template_dataset": return "Champs du modèle Canva lus";
+    case "canva_upload_asset_from_url": return "Image importée dans les ressources Canva";
+    case "list_users": return "Liste des utilisateurs ouverte en lecture";
     case "list_bot_guilds": return args?.search
-      ? `تم البحث في سيرفرات البوت عن «${t(args.search)}»`
-      : "تم فتح قائمة سيرفرات البوت للقراءة";
-    case "find_guild": return `تم البحث عن سيرفر «${t(args?.query)}»`;
-    case "get_guild_info": return `تم فتح ملف السيرفر «${t(args?.guildId)}» للقراءة`;
-    case "find_guild_member": return `تم البحث عن العضو «${t(args?.query)}» في السيرفر`;
-    case "list_guild_members": return "تم فتح قائمة أعضاء السيرفر للقراءة";
-    case "create_subscription_code": return `تم إنشاء كود اشتراك ${args?.plan === "max" ? "ماكس" : "برو"} ${args?.duration === "year" ? "سنوي" : "شهري"} وحفظه`;
-    case "activate_guild_subscription": return `تم تفعيل اشتراك ${args?.plan === "max" ? "ماكس" : "برو"} للسيرفر وحفظ الإعدادات`;
-    case "cancel_guild_subscription": return "تم إلغاء اشتراك السيرفر وإعادة الخطة المجانية";
-    case "list_subscriptions": return "تم فتح قائمة الاشتراكات النشطة للقراءة";
-    case "add_admin_panel_user": return `تمت إضافة المدير «${t(args?.discordId)}» إلى لوحة الإدارة`;
-    case "remove_admin_panel_user": return `تمت إزالة المدير «${t(args?.discordId)}» من لوحة الإدارة`;
-    case "list_admin_users": return "تم فتح قائمة مدراء لوحة الإدارة";
-    case "send_dm_to_user": return `تم إرسال رسالة خاصة إلى «${t(args?.userId)}»`;
-    case "send_dm_to_guild_owner": return `تم إرسال رسالة خاصة إلى مالك السيرفر «${t(args?.guildId)}»`;
-    case "get_site_stats": return "تم جمع إحصائيات المنصة الحية";
-    case "get_system_health": return "تم فحص صحة النظام وقواعد البيانات";
-    case "list_subscription_codes": return "تم فتح قائمة أكواد الاشتراك للقراءة";
-    case "delete_subscription_code": return `تم إلغاء كود الاشتراك «${t(args?.code)}»`;
-    case "list_audit_logs": return "تم فتح سجل عمليات النظام للقراءة";
-    case "get_platform_user": return `تم البحث عن مستخدم المنصة «${t(args?.query)}» في لوحة المستخدمين`;
-    case "list_support_tickets": return "تم فتح قائمة تذاكر الدعم للقراءة";
-    /* ── Expanded skills ── */
-    case "list_ai_providers": return "تم فتح قائمة مزودات الذكاء الاصطناعي للقراءة";
-    case "add_ai_provider": return `تم إنشاء مزود AI «${t(args?.name)}» وحفظه`;
-    case "update_ai_provider": return "تم تعديل مزود AI وحفظ التغييرات";
-    case "delete_ai_provider": return "تم حذف مزود AI";
-    case "set_provider_key": return `تم حفظ مفتاح API للمزود (${t(args?.label ?? "default")}) مشفراً`;
-    case "test_ai_provider": return "تم اختبار اتصال المزود فعلياً";
-    case "list_ai_models": return "تم فتح قائمة نماذج المحادثة للقراءة";
-    case "add_ai_model": return `تم إضافة نموذج «${t(args?.displayName ?? args?.modelId)}» وحفظه`;
-    case "update_ai_model": return "تم تعديل النموذج وحفظ التغييرات";
-    case "delete_ai_model": return "تم حذف النموذج";
-    case "toggle_ai_model": return "تم تحديث حالة تفعيل النموذج";
-    case "set_primary_model": return "تم تعيين النموذج الأساسي";
-    case "test_ai_model": return "تم اختبار النموذج فعلياً وقياس زمن الاستجابة";
-    case "list_image_models": return "تم فتح قائمة نماذج توليد الصور للقراءة";
-    case "add_image_model": return `تم إضافة نموذج صور «${t(args?.modelId)}» إلى مقدمة القائمة`;
-    case "delete_image_model": return "تم حذف نموذج الصور من القائمة";
-    case "set_default_image_size": return `تم ضبط الأبعاد الافتراضية (${t(args?.size ?? "1024x1024")})`;
-    case "get_bot_config": return "تم فتح إعدادات البوت العامة للقراءة";
-    case "set_bot_config": return "تم تحديث إعدادات البوت وحفظها";
-    case "get_op_costs": return "تم فتح تكاليف الاستهلاك للقراءة";
-    case "update_op_cost": return `تم تعديل تكلفة «${t(args?.key)}» وحفظها`;
-    case "list_model_tiers": return "تم فتح طبقات النماذج للقراءة";
-    case "update_model_tier": return `تم تعديل طبقة «${t(args?.tier)}» وحفظها`;
-    case "create_credit_code": return "تم إنشاء كود رصيد جديد وحفظه";
-    case "list_credit_codes": return "تم فتح قائمة أكواد الرصيد للقراءة";
-    case "revoke_credit_code": return `تم إلغاء كود الرصيد «${t(args?.code)}»`;
-    case "get_guild_balance": return "تم فتح ملف رصيد السيرفر للقراءة";
-    case "adjust_guild_credit": return "تم تحديث رصيد السيرفر وحفظ الحركة";
-    case "list_recent_transactions": return "تم فتح سجل حركات الرصيد للقراءة";
-    case "list_lavalink_nodes": return "تم فتح قائمة عُقد لافالينك للقراءة";
-    case "add_lavalink_node": return `تم إضافة عقدة لافالينك «${t(args?.name)}» وحفظها`;
-    case "update_lavalink_node": return "تم تعديل عقدة لافالينك وحفظ التغييرات";
-    case "delete_lavalink_node": return "تم حذف عقدة لافالينك";
-    case "ping_lavalink_node": return "تم اختبار العقدة فعلياً وقياس الاستجابة";
-    case "reload_lavalink_nodes": return "تم إعادة تحميل العُقد على البوت الحي";
-    case "list_guild_roles": return "تم فتح قائمة أدوار السيرفر للقراءة";
-    case "create_guild_role": return `تم إنشاء رول «${t(args?.name)}» في السيرفر`;
-    case "delete_guild_role": return "تم حذف الرول من السيرفر";
-    case "list_guild_channels": return "تم فتح قائمة قنوات السيرفر للقراءة";
-    case "create_guild_channel": return `تم إنشاء قناة «${t(args?.name)}» في السيرفر`;
-    case "delete_guild_channel": return "تم حذف القناة";
-    case "send_guild_message": return "تم إرسال الرسالة إلى القناة";
-    case "ban_guild_member": return "تم حظر العضو من السيرفر";
-    case "unban_guild_member": return "تم رفع الحظر عن المستخدم";
-    case "list_guild_bans": return "تم فتح قائمة المحظورين للقراءة";
-    case "kick_guild_member": return "تم طرد العضو من السيرفر";
-    case "set_member_nickname": return "تم ضبط كنية العضو";
-    case "add_member_role": return "تم إضافة الرول للعضو";
-    case "remove_member_role": return "تم إزالة الرول من العضو";
-    case "list_guild_emojis": return "تم فتح قائمة إيموجيات السيرفر للقراءة";
-    case "list_guild_invites": return "تم فتح روابط الدعوة للقراءة";
-    case "get_doc_article": return "تم فتح المستند للقراءة الكاملة";
-    case "append_doc_section": return `تمت إضافة قسم «${t(args?.heading)}» إلى المستند`;
-    case "add_doc_stats": return "تمت إضافة بلوك إحصائيات للمستند";
-    case "add_doc_chart": return `تمت إضافة رسم بياني (${t(args?.type ?? "bar")}) للمستند`;
-    case "add_doc_svg": return "تمت إضافة رسم SVG من تصميم الوكيل داخل المستند";
-    case "add_doc_select": return "تمت إضافة بلوك سيلكتات للمستند";
-    case "add_doc_callout": return "تمت إضافة تنبيه ملوّن للمستند";
-    case "add_doc_cards": return "تمت إضافة كروت ميزات للمستند";
-    case "add_doc_steps": return "تمت إضافة خطوات مرقّمة للمستند";
-    case "add_doc_image": return "تمت إضافة صورة داخل المستند";
-    case "set_doc_font_size": return `تم ضبط حجم خط المستند (${t(args?.size ?? "md")})`;
-    // ── News ──
-    case "list_news": return "تم فتح قائمة إعلانات المنصة للقراءة";
-    case "create_news": return `تم إنشاء إعلان «${t(args?.title)}» ونشره`;
-    case "update_news": return `تم تعديل الإعلان وحفظ التغييرات`;
-    case "delete_news": return `تم حذف الإعلان نهائياً`;
-    case "get_news_analytics": return `تم فتح إحصائيات الإعلان للقراءة`;
-    default: return `تم تنفيذ ${fn.replace(/_/g, " ")}`;
+      ? `Recherche de serveurs du bot sur « ${t(args.search)} »`
+      : "Liste des serveurs du bot ouverte en lecture";
+    case "find_guild": return `Recherche du serveur « ${t(args?.query)} »`;
+    case "get_guild_info": return `Fiche du serveur « ${t(args?.guildId)} » ouverte en lecture`;
+    case "find_guild_member": return `Recherche du membre « ${t(args?.query)} » sur le serveur`;
+    case "list_guild_members": return "Liste des membres du serveur ouverte en lecture";
+    case "create_subscription_code": return `Code d'abonnement ${args?.plan === "max" ? "Max" : "Pro"} ${args?.duration === "year" ? "annuel" : "mensuel"} créé et enregistré`;
+    case "activate_guild_subscription": return `Abonnement ${args?.plan === "max" ? "Max" : "Pro"} activé pour le serveur et réglages enregistrés`;
+    case "cancel_guild_subscription": return "Abonnement du serveur annulé et retour au plan gratuit";
+    case "list_subscriptions": return "Liste des abonnements actifs ouverte en lecture";
+    case "add_admin_panel_user": return `Administrateur « ${t(args?.discordId)} » ajouté au panneau d'administration`;
+    case "remove_admin_panel_user": return `Administrateur « ${t(args?.discordId)} » retiré du panneau d'administration`;
+    case "list_admin_users": return "Liste des administrateurs du panneau ouverte";
+    case "send_dm_to_user": return `Message privé envoyé à « ${t(args?.userId)} »`;
+    case "send_dm_to_guild_owner": return `Message privé envoyé au propriétaire du serveur « ${t(args?.guildId)} »`;
+    case "get_site_stats": return "Statistiques en direct de la plateforme collectées";
+    case "get_system_health": return "Santé du système et des bases de données vérifiée";
+    case "list_subscription_codes": return "Liste des codes d'abonnement ouverte en lecture";
+    case "delete_subscription_code": return `Code d'abonnement « ${t(args?.code)} » annulé`;
+    case "list_audit_logs": return "Journal des opérations système ouvert en lecture";
+    case "get_platform_user": return `Recherche de l'utilisateur « ${t(args?.query)} » dans le panneau`;
+    case "list_support_tickets": return "Liste des tickets d'assistance ouverte en lecture";
+    /* ── Compétences étendues ── */
+    case "list_ai_providers": return "Liste des fournisseurs d'IA ouverte en lecture";
+    case "add_ai_provider": return `Fournisseur IA « ${t(args?.name)} » créé et enregistré`;
+    case "update_ai_provider": return "Fournisseur IA modifié et changements enregistrés";
+    case "delete_ai_provider": return "Fournisseur IA supprimé";
+    case "set_provider_key": return `Clé API du fournisseur (${t(args?.label ?? "default")}) enregistrée chiffrée`;
+    case "test_ai_provider": return "Connexion du fournisseur testée réellement";
+    case "list_ai_models": return "Liste des modèles de conversation ouverte en lecture";
+    case "add_ai_model": return `Modèle « ${t(args?.displayName ?? args?.modelId)} » ajouté et enregistré`;
+    case "update_ai_model": return "Modèle modifié et changements enregistrés";
+    case "delete_ai_model": return "Modèle supprimé";
+    case "toggle_ai_model": return "État d'activation du modèle mis à jour";
+    case "set_primary_model": return "Modèle principal désigné";
+    case "test_ai_model": return "Modèle testé réellement et temps de réponse mesuré";
+    case "list_image_models": return "Liste des modèles d'image ouverte en lecture";
+    case "add_image_model": return `Modèle d'images « ${t(args?.modelId)} » ajouté en tête de liste`;
+    case "delete_image_model": return "Modèle d'images retiré de la liste";
+    case "set_default_image_size": return `Dimensions par défaut réglées (${t(args?.size ?? "1024x1024")})`;
+    case "get_bot_config": return "Réglages généraux du bot ouverts en lecture";
+    case "set_bot_config": return "Réglages du bot mis à jour et enregistrés";
+    case "get_op_costs": return "Coûts d'exploitation ouverts en lecture";
+    case "update_op_cost": return `Coût « ${t(args?.key)} » modifié et enregistré`;
+    case "list_model_tiers": return "Paliers de modèles ouverts en lecture";
+    case "update_model_tier": return `Palier « ${t(args?.tier)} » modifié et enregistré`;
+    case "create_credit_code": return "Nouveau code de crédit créé et enregistré";
+    case "list_credit_codes": return "Liste des codes de crédit ouverte en lecture";
+    case "revoke_credit_code": return `Code de crédit « ${t(args?.code)} » annulé`;
+    case "get_guild_balance": return `Fiche du solde du serveur ouverte en lecture`;
+    case "adjust_guild_credit": return "Solde du serveur mis à jour et mouvement enregistré";
+    case "list_recent_transactions": return "Journal des mouvements de solde ouvert en lecture";
+    case "list_lavalink_nodes": return "Liste des nœuds Lavalink ouverte en lecture";
+    case "add_lavalink_node": return `Nœud Lavalink « ${t(args?.name)} » ajouté et enregistré`;
+    case "update_lavalink_node": return "Nœud Lavalink modifié et changements enregistrés";
+    case "delete_lavalink_node": return "Nœud Lavalink supprimé";
+    case "ping_lavalink_node": return "Nœud testé réellement et latence mesurée";
+    case "reload_lavalink_nodes": return "Nœuds rechargés sur le bot en direct";
+    case "list_guild_roles": return "Liste des rôles du serveur ouverte en lecture";
+    case "create_guild_role": return `Rôle « ${t(args?.name)} » créé sur le serveur`;
+    case "delete_guild_role": return "Rôle supprimé du serveur";
+    case "list_guild_channels": return "Liste des salons du serveur ouverte en lecture";
+    case "create_guild_channel": return `Salon « ${t(args?.name)} » créé sur le serveur`;
+    case "delete_guild_channel": return "Salon supprimé";
+    case "send_guild_message": return "Message envoyé dans le salon";
+    case "ban_guild_member": return "Membre banni du serveur";
+    case "unban_guild_member": return "Ban de l'utilisateur levé";
+    case "list_guild_bans": return "Liste des utilisateurs bannis ouverte en lecture";
+    case "kick_guild_member": return "Membre expulsé du serveur";
+    case "set_member_nickname": return "Surnom du membre configuré";
+    case "add_member_role": return "Rôle ajouté au membre";
+    case "remove_member_role": return "Rôle retiré du membre";
+    case "list_guild_emojis": return "Liste des émojis du serveur ouverte en lecture";
+    case "list_guild_invites": return "Liens d'invitation ouverts en lecture";
+    case "get_doc_article": return "Document ouvert en lecture complète";
+    case "append_doc_section": return `Section « ${t(args?.heading)} » ajoutée au document`;
+    case "add_doc_stats": return "Bloc statistiques ajouté au document";
+    case "add_doc_chart": return `Graphique (${t(args?.type ?? "bar")}) ajouté au document`;
+    case "add_doc_svg": return "Dessin SVG conçu par l'agent ajouté au document";
+    case "add_doc_select": return "Bloc de sélections ajouté au document";
+    case "add_doc_callout": return "Encadré coloré ajouté au document";
+    case "add_doc_cards": return "Cartes de fonctionnalités ajoutées au document";
+    case "add_doc_steps": return "Étapes numérotées ajoutées au document";
+    case "add_doc_image": return "Image insérée dans le document";
+    case "set_doc_font_size": return `Taille de police du document réglée (${t(args?.size ?? "md")})`;
+    // ── Actualités ──
+    case "list_news": return "Liste des annonces de la plateforme ouverte en lecture";
+    case "create_news": return `Annonce « ${t(args?.title)} » créée et publiée`;
+    case "update_news": return "Annonce modifiée et changements enregistrés";
+    case "delete_news": return "Annonce supprimée définitivement";
+    case "get_news_analytics": return `Statistiques de l'annonce ouvertes en lecture`;
+    default: return `Exécution de ${fn.replace(/_/g, " ")}`;
   }
 }
 
@@ -2236,30 +2236,36 @@ function describeStep(fn: string, args: any): string {
  */
 function toRunningText(fn: string, args: any, doneText: string): string {
   const running = doneText
-    .replace(/^تم فتح /, "أفتح ")
-    .replace(/^تم تعديل /, "أعدّل ")
-    .replace(/^تم حفظ /, "أحفظ ")
-    .replace(/^تم حذف /, "أحذف ")
-    .replace(/^تم إلغاء /, "ألغي ")
-    .replace(/^تم إنشاء /, "أنشئ ")
-    .replace(/^تمت إضافة /, "أضيف ")
-    .replace(/^تم تفعيل /, "أفعّل ")
-    .replace(/^تم إرسال /, "أرسل ")
-    .replace(/^تم جمع /, "أجمع ")
-    .replace(/^تم فحص /, "أفحص ")
-    .replace(/^تم البحث عن /, "أبحث عن ")
-    .replace(/^تمت إزالة /, "أزيل ")
-    .replace(/^تم توليد /, "أولّد ")
-    .replace(/^تم جلب /, "أجلب ")
-    .replace(/^تم اختبار /, "أختبر ")
-    .replace(/^تم حظر /, "أحظر ")
-    .replace(/^تم طرد /, "أطرد ")
-    .replace(/^تم ضبط /, "أضبط ")
-    .replace(/^تم إعادة تحميل /, "أعيد تحميل ")
-    .replace(/^تم تحديث /, "أحدّث ")
-    .replace(/^تم رفع /, "أرفع ")
-    .replace(/^تم /, "أنفّذ: ");
-  return running === doneText ? `يجري الآن: ${fn.replace(/_/g, " ")}` : running;
+    .replace(/^Fiches (.+) ouvertes/, "Ouverture de $1")
+    .replace(/^(.+?) ouverts? en lecture$/, "Ouverture de $1 en lecture")
+    .replace(/^(.+?) ouverte en lecture$/, "Ouverture de $1 en lecture")
+    .replace(/^(.+?) modifiée? et enregistrée?$/, "Modification de $1 en cours")
+    .replace(/^(.+?) modifiés?$/, "Modification de $1 en cours")
+    .replace(/^(.+?) enregistré$/, "Enregistrement de $1 en cours")
+    .replace(/^(.+?) supprimés?$/, "Suppression de $1 en cours")
+    .replace(/^(.+?) annulés?$/, "Annulation de $1 en cours")
+    .replace(/^(.+?) créée? et publiée?$/, "Création de $1 en cours")
+    .replace(/^(.+?) créés?$/, "Création de $1 en cours")
+    .replace(/^Image générée/, "Génération de l'image")
+    .replace(/^Design Canva créé/, "Création du design Canva")
+    .replace(/^Design exporté/, "Export du design en cours")
+    .replace(/^(.+?) collectées$/, "Collecte de $1 en cours")
+    .replace(/^(.+?) vérifiée$/, "Vérification de $1 en cours")
+    .replace(/^Recherche (.+)$/, "Recherche $1 en cours")
+    .replace(/^Message privé envoyé/, "Envoi du message privé en cours")
+    .replace(/^Message envoyé/, "Envoi du message en cours")
+    .replace(/^(.+?) ajoutée?$/, "Ajout de $1 en cours")
+    .replace(/^(.+?) ajoutés?$/, "Ajout de $1 en cours")
+    .replace(/^(.+?) mis à jour$/, "Mise à jour de $1 en cours")
+    .replace(/^(.+?) rechargés$/, "Rechargement de $1 en cours")
+    .replace(/^(.+?) importée?$/, "Import de $1 en cours")
+    .replace(/^(.+?) testée?$/, "Test de $1 en cours")
+    .replace(/^(.+?) expulsé$/, "Expulsion de $1 en cours")
+    .replace(/^(.+?) banni$/, "Bannissement de $1 en cours")
+    .replace(/^(.+?) activé$/, "Activation de $1 en cours")
+    .replace(/^(.+?) envoyée?$/, "Envoi de $1 en cours")
+    .replace(/^Exécution de /, "Exécution en cours : ");
+  return running === doneText ? `En cours : ${fn.replace(/_/g, " ")}` : running;
 }
 
 const MAX_CHANGE_FIELD_CHARS = 6000;
@@ -2295,11 +2301,14 @@ function truncate(obj: unknown, max = 2600): string {
    server/data/generated-images and served through /api/generated-images. */
 
 const IMAGE_MODEL_CANDIDATES = [
-  "gpt-image-1.5",
-  "gpt-image-2",
-  "grok-imagine-image-quality",
-  "grok-imagine-image",
+  // Flux models first — they are the ones actually served by the configured
+  // ktai gateway (GET /models); the older names stay as fallbacks for other
+  // gateways but would burn the 3-attempt budget if tried first.
   "black-forest-labs/flux-2-pro",
+  "black-forest-labs/flux-1.1-pro",
+  "black-forest-labs/flux-2-dev",
+  "gpt-image-1.5",
+  "grok-imagine-image-quality",
 ];
 
 /* Configurable image-model list + default size (managed by the agent's
@@ -2375,7 +2384,7 @@ async function callImageModel(
   }
 }
 
-async function generateImage(args: any): Promise<{ imageUrl: string; model: string; size: string }> {
+async function generateImage(args: any): Promise<{ imageUrl: string; model: string; size: string; note?: string }> {
   const prompt = String(args?.prompt ?? "").trim();
   if (!prompt) throw new Error("generate_image: prompt is required");
   const cfg = await loadImageModelConfig();
@@ -2402,7 +2411,16 @@ async function generateImage(args: any): Promise<{ imageUrl: string; model: stri
       attempts++;
       try {
         const { imageUrl } = await callImageModel(gw.apiUrl, gw.apiKey, model, prompt, size);
-        return { imageUrl, model, size };
+        // The imageUrl is a RELATIVE path on this origin — tell the model not
+        // to invent a domain around it (observed live: it wrote "diox.ai/…"
+        // out of thin air). The client renders the actual image from the
+        // change card; the reply text must reference the path as-is.
+        return {
+          imageUrl,
+          model,
+          size,
+          note: "imageUrl est un chemin RELATIF sur ce même site — n'invente pas de domaine ; écris le lien exactement tel qu'il est dans imageUrl, l'image s'affichera automatiquement dans la conversation.",
+        };
       } catch (err: any) {
         const msg = String(err?.message || "failed");
         errors.push(`${model}: ${msg.slice(0, 120)}`);
@@ -4895,6 +4913,81 @@ async function runToolWithChange(
   return { result, change };
 }
 
+/* ── Reasoning stream sanitizer ─────────────────────────────────────────────
+   Some models (z-ai/glm-4.5-flash observed live) leak literal <thinking> /
+   </thinking> tags INTO the reasoning stream, so users see raw tags in the
+   thinking panel (user-reported). Tags are stripped from every reasoning
+   delta BEFORE it reaches the client; the closing tag may split across two
+   deltas ("<thinki" + "ng>"), so the last few chars of the pending buffer
+   are kept back until we know they're not a tag fragment. */
+function createReasoningSanitizer(): (delta: string) => string {
+  let pending = "";
+  return (delta: string) => {
+    pending += delta;
+    // Fast path: no '<' anywhere → nothing can be a tag fragment.
+    if (!pending.includes("<")) return pending;
+    let out = "";
+    for (;;) {
+      const lt = pending.indexOf("<");
+      if (lt === -1) {
+        out += pending;
+        pending = "";
+        break;
+      }
+      out += pending.slice(0, lt);
+      pending = pending.slice(lt);
+      const close = pending.indexOf(">");
+      if (close !== -1) {
+        // Whole tag present (opening or closing) → drop it entirely.
+        pending = pending.slice(close + 1);
+      } else {
+        // Partial tag at the end → hold back the fragment (max real tag
+        // length here is len("</thinking>") = 12); emit the rest.
+        if (pending.length > 24) {
+          out += pending.slice(0, pending.length - 24);
+          pending = pending.slice(-24);
+        }
+        break;
+      }
+    }
+    return out;
+  };
+}
+
+/* ── Tool-call sanitation ───────────────────────────────────────────────────
+   Some reasoning models (z-ai/glm-4.5-flash observed live) occasionally glue
+   the think block / surrounding prose into the streamed tool-call name, e.g.
+   "...reasoning.....</thinking> generate_image", and the args JSON may
+   ride along with reasoning text. Recover the real tool name by matching a
+   known tool name inside the polluted string, and salvage the outermost
+   {...} JSON object from polluted args. */
+const TOOL_NAMES: string[] = TOOLS.map((t) => t.function.name);
+
+function sanitizeToolName(raw: string): string {
+  const name = (raw || "").trim();
+  if (TOOL_NAMES.includes(name)) return name;
+  for (const t of TOOL_NAMES) {
+    if (name.includes(t)) return t;
+  }
+  return name; // unknown → the normal per-mode guard reports it properly
+}
+
+function parseToolArgs(raw: string): any {
+  const s = (raw || "").trim();
+  if (!s) return {};
+  try {
+    return JSON.parse(s);
+  } catch {}
+  const start = s.indexOf("{");
+  const end = s.lastIndexOf("}");
+  if (start > -1 && end > start) {
+    try {
+      return JSON.parse(s.slice(start, end + 1));
+    } catch {}
+  }
+  return {};
+}
+
 async function callModel(
   candidate: ResolvedModel,
   messages: unknown[],
@@ -4936,7 +5029,7 @@ async function callModel(
         ? msg.tool_calls
             .map((tc: any) => ({
               id: tc.id || `call_${Math.random().toString(36).slice(2)}`,
-              name: tc.function?.name || "",
+              name: sanitizeToolName(tc.function?.name || ""),
               args: tc.function?.arguments || "{}",
             }))
             .filter((tc: any) => tc.name)
@@ -5178,7 +5271,7 @@ async function callModelStreaming(
       .filter((tc) => tc.name)
       .map((tc) => ({
         id: tc.id || `call_${Math.random().toString(36).slice(2)}`,
-        name: tc.name,
+        name: sanitizeToolName(tc.name),
         args: tc.args || "{}",
       }));
     return { content, toolCalls, reasoning: reasoning.trim() };
@@ -5232,8 +5325,16 @@ export class AdminAgentService {
       for (const candidate of candidates) {
         try {
           const { content, toolCalls } = await callModel(candidate, messages, activeTools);
+          const cleanContent = stripThinkBlocks(content);
+          // A blank answer with zero tool calls is a silent model failure —
+          // some reasoning models stop right after thinking (glm-4.5-flash
+          // does it occasionally under a long tool list). Treat it like any
+          // other model error and fall through to the next candidate.
+          if (!cleanContent.trim() && toolCalls.length === 0) {
+            throw new Error(`${candidate.modelId}: empty reply after reasoning`);
+          }
           // The reply shown to the user must never contain <think> blocks.
-          reply = stripThinkBlocks(content);
+          reply = cleanContent;
           succeeded = true;
 
           if (toolCalls.length === 0) {
@@ -5253,7 +5354,7 @@ export class AdminAgentService {
           for (const call of toolCalls) {
             let args: any = {};
             try {
-              args = JSON.parse(call.args || "{}");
+              args = parseToolArgs(call.args);
             } catch {}
 
             const step: Step = {
@@ -5263,7 +5364,7 @@ export class AdminAgentService {
             };
             try {
               if (mode === "user" && !USER_ALLOWED_TOOL_NAMES.has(call.name)) {
-                throw new Error("هذه الأداة غير متاحة في الوكيل الشخصي");
+                throw new Error("Cet outil n'est pas disponible dans l'agent personnel");
               }
               const { result, change } = await runToolWithChange(call.name, args, undefined, { discordId: opts?.discordId });
               step.status = "done";
@@ -5330,6 +5431,10 @@ export class AdminAgentService {
     const activeModels = await getActiveModelsList();
     const candidates = sortModelsByHealthAndSpeed(activeModels);
     if (candidates.length === 0) {
+      // Emit the error as a stream event too — a bare return never reaches the
+      // job poller (createAgentJob only resolves jobs via events), so the chat
+      // would hang on "الوكيل يفكر" forever when no AI key is configured.
+      emit({ type: "error", error: "لا توجد نماذج AI متاحة حالياً" });
       return { ok: false, reply: "", steps: [], error: "لا توجد نماذج AI متاحة حالياً" };
     }
 
@@ -5349,11 +5454,11 @@ export class AdminAgentService {
     let lastError = "";
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
-      if (stopped()) return { ok: false, reply: "", steps, changes, error: "أُلغي البث" };
+      if (stopped()) return { ok: false, reply: "", steps, changes, error: "Diffusion annulée" };
       let succeeded = false;
 
       for (const candidate of candidates) {
-        if (stopped()) return { ok: false, reply: "", steps, changes, error: "أُلغي البث" };
+        if (stopped()) return { ok: false, reply: "", steps, changes, error: "Diffusion annulée" };
         try {
           // New model round → the client closes the previous blocks and shows
           // the thinking state until the first token arrives.
@@ -5361,6 +5466,7 @@ export class AdminAgentService {
           reply = "";
           let roundReasoning = "";
           let reasoningStartAt = 0;
+          const cleanReasoning = createReasoningSanitizer();
           const { content, toolCalls } = await callModelStreaming(
             candidate,
             messages,
@@ -5370,10 +5476,12 @@ export class AdminAgentService {
             },
             (delta) => {
               // The agent's visible chain-of-thought, streamed word-by-word
-              // the moment the model produces it.
+              // the moment the model produces it — with <thinking> tags
+              // stripped (some models leak them into the stream).
               if (!reasoningStartAt) reasoningStartAt = Date.now();
               roundReasoning += delta;
-              emit({ type: "reasoning_delta", delta });
+              const clean = cleanReasoning(delta);
+              if (clean) emit({ type: "reasoning_delta", delta: clean });
             },
             activeTools,
           );
@@ -5385,6 +5493,14 @@ export class AdminAgentService {
             });
           }
           succeeded = true;
+
+          // Blank streamed answer with no tool calls = silent reasoning-model
+          // failure (glm-4.5-flash occasionally stops right after thinking).
+          // Fall through to the next candidate — the next round's "thinking"
+          // emit closes the stray empty block on the client, ChatGPT-style.
+          if (toolCalls.length === 0 && !stripThinkBlocks(reply).trim()) {
+            throw new Error(`${candidate.modelId}: empty reply after reasoning`);
+          }
 
           if (toolCalls.length === 0) {
             const result: AdminAgentResult = {
@@ -5410,10 +5526,10 @@ export class AdminAgentService {
           });
 
           for (const call of toolCalls) {
-            if (stopped()) return { ok: false, reply: "", steps, changes, error: "أُلغي البث" };
+            if (stopped()) return { ok: false, reply: "", steps, changes, error: "Diffusion annulée" };
             let args: any = {};
             try {
-              args = JSON.parse(call.args || "{}");
+              args = parseToolArgs(call.args);
             } catch {}
 
             const step: Step = {
@@ -5435,7 +5551,7 @@ export class AdminAgentService {
 
             try {
               if (mode === "user" && !USER_ALLOWED_TOOL_NAMES.has(call.name)) {
-                throw new Error("هذه الأداة غير متاحة في الوكيل الشخصي");
+                throw new Error("Cet outil n'est pas disponible dans l'agent personnel");
               }
               const { result, change } = await runToolWithChange(call.name, args, emit, { discordId: opts?.discordId });
               step.status = "done";

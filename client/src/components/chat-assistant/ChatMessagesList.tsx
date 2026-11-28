@@ -79,10 +79,10 @@ export function ChatMessagesList({
 
           if (msg.role === "user") {
             return (
-              <div key={msg.id} className="flex justify-end">
+              <div key={msg.id} className="agent-turn-in flex justify-end">
                 <div
                   dir="auto"
-                  className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-ee-md border border-border/30 bg-muted/70 px-4 py-2.5 text-[14px] leading-relaxed text-foreground"
+                  className="agent-user-bubble max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-ee-md px-4 py-2.5 text-[14px] leading-relaxed text-foreground"
                 >
                   {msg.content}
                 </div>
@@ -95,14 +95,14 @@ export function ChatMessagesList({
           const liveSteps = streaming ? msg.steps : running;
 
           return (
-            <div key={msg.id} className="flex w-full justify-start gap-3">
+            <div key={msg.id} className="agent-turn-in flex w-full justify-start gap-3">
               {/* bare DROX mark — no chip, no background */}
               <DroxMark />
               <div className="min-w-0 w-full space-y-3">
                 {/* live tool rows — spinner flips to check exactly where the
                     event lands, admin-agent style */}
                 {liveSteps.length > 0 && (
-                  <div className="space-y-0.5 rounded-xl bg-muted/60 px-3 py-2">
+                  <div className="agent-surface space-y-0.5 rounded-xl bg-muted/60 px-3 py-2">
                     {liveSteps.map((s, j) => (
                       <TaskItem
                         key={`${msg.id}-live-${j}`}

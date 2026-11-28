@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { setSession } from "@/lib/auth";
+import { IS_DEMO, DEMO_LOGIN_REDIRECT } from "@/lib/demo";
+
+// Demo build: the ONLY page after login is the agent chat; the full app
+// redirects to /dashboard as before when VITE_DEMO_MODE=0.
+const postLoginTarget = () => (IS_DEMO ? DEMO_LOGIN_REDIRECT : "/dashboard");
 
 export default function AuthCallback() {
   const [, setLocation] = useLocation();
@@ -27,7 +32,7 @@ export default function AuthCallback() {
         })
         .then((session) => {
           setSession(session);
-          setLocation("/dashboard");
+          setLocation(postLoginTarget());
         })
         .catch(() => setError("Failed to process session"));
       return;
@@ -39,7 +44,7 @@ export default function AuthCallback() {
       try {
         const session = JSON.parse(decodeURIComponent(sessionParam));
         setSession(session);
-        setLocation("/dashboard");
+        setLocation(postLoginTarget());
       } catch {
         setError("Failed to process session");
       }
@@ -76,7 +81,7 @@ export default function AuthCallback() {
         setSession(session);
 
         // Redirect to dashboard
-        setLocation("/dashboard");
+        setLocation(postLoginTarget());
       } catch (err) {
         console.error("Auth callback error:", err);
         setError(err instanceof Error ? err.message : "Authentication failed");

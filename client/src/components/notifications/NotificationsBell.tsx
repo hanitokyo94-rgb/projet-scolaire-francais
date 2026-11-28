@@ -172,7 +172,7 @@ export function NotificationsBell() {
         <PopoverTrigger asChild>
           <button
             type="button"
-            className={`relative p-2 rounded-[10px] border border-transparent transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer ${triggerCls}`}
+            className={`relative p-1.5 rounded-[10px] border border-transparent transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer ${triggerCls}`}
             aria-label="الإشعارات والتحديثات"
           >
             <Bell size={20} />

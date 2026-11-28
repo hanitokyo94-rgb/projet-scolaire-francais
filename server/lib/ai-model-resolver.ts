@@ -123,12 +123,20 @@ export function sortModelsByHealthAndSpeed(
 export function getEmergencyFallbackCandidates(): ResolvedModel[] {
   const env = getEnv();
   const apiKey = env.AI_API_KEY || env.KTAI_API_KEY || process.env.OPENROUTER_API_KEY || "";
-  const openRouterKey = process.env.OPENROUTER_API_KEY || env.OPENROUTER_API_KEY || apiKey;
   const baseUrl = env.AI_BASE_URL || "https://ktai.koyeb.app/v1";
 
+  // No key configured → no emergency candidates. The caller reports
+  // "لا توجد نماذج AI متاحة حالياً" instead of hanging on an unauthenticated
+  // fetch to the provider for minutes. Set AI_API_KEY / KTAI_API_KEY in .env.
+  if (!apiKey.trim()) return [];
+
+  // Candidates verified live against the configured provider (GET /models +
+  // sample chat completions): glm-4.5-flash and minimax flash answer reliably
+  // and fast; claude-sonnet-4-5 / gpt-oss are on the provider's list too and
+  // act as higher-quality fallbacks when its upstream recovers.
   const candidates: ResolvedModel[] = [
     {
-      modelId: env.AI_MODEL || "openai/gpt-5.4-nano",
+      modelId: env.AI_MODEL || "z-ai/glm-4.5-flash",
       displayName: "Default Model",
       apiUrl: baseUrl,
       apiKey: apiKey,
@@ -139,9 +147,9 @@ export function getEmergencyFallbackCandidates(): ResolvedModel[] {
       capabilities: ["tools", "streaming"],
     },
     {
-      modelId: "openai/gpt-5.4-nano",
-      displayName: "GPT-5.4 Nano (Backup)",
-      apiUrl: "https://ktai.koyeb.app/v1",
+      modelId: "minimaxai/minimax-m3.1-flash",
+      displayName: "MiniMax M3.1 Flash (Backup)",
+      apiUrl: baseUrl,
       apiKey: apiKey,
       role: "fallback",
       status: "Online",
@@ -150,9 +158,9 @@ export function getEmergencyFallbackCandidates(): ResolvedModel[] {
       capabilities: ["tools", "streaming"],
     },
     {
-      modelId: "google/gemma-4-31b-it",
-      displayName: "Gemma 4 31B (Backup)",
-      apiUrl: "https://ktai.koyeb.app/v1",
+      modelId: "anthropic/claude-sonnet-4-5",
+      displayName: "Claude Sonnet 4.5 (Backup)",
+      apiUrl: baseUrl,
       apiKey: apiKey,
       role: "fallback",
       status: "Online",
@@ -161,9 +169,9 @@ export function getEmergencyFallbackCandidates(): ResolvedModel[] {
       capabilities: ["tools", "streaming"],
     },
     {
-      modelId: "z-ai/glm-5.3",
-      displayName: "GLM-5.3 (Backup)",
-      apiUrl: "https://ktai.koyeb.app/v1",
+      modelId: "openai/gpt-oss-20b",
+      displayName: "GPT-OSS 20B (Backup)",
+      apiUrl: baseUrl,
       apiKey: apiKey,
       role: "fallback",
       status: "Online",
@@ -172,20 +180,6 @@ export function getEmergencyFallbackCandidates(): ResolvedModel[] {
       capabilities: ["tools", "streaming"],
     },
   ];
-
-  if (openRouterKey) {
-    candidates.push({
-      modelId: "openai/gpt-4o-mini",
-      displayName: "GPT-4o Mini (OpenRouter)",
-      apiUrl: "https://openrouter.ai/api/v1",
-      apiKey: openRouterKey,
-      role: "fallback",
-      status: "Online",
-      avgResponseMs: 300,
-      uptimePercent: 99,
-      capabilities: ["tools", "streaming"],
-    });
-  }
 
   return candidates;
 }

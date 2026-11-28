@@ -5,6 +5,7 @@
 // sidebar/TreeNavigation.tsx; permissions filtering is data-driven below.
 import React from "react";
 import { nuc } from "./nucleoIcons";
+import { IS_DEMO } from "@/lib/demo";
 import { listAgentChats } from "@/pages/AdminPanel/agent-chats";
 import {
   listUserAgentChats,
@@ -561,6 +562,16 @@ export function buildNavData(opts: BuildNavDataOpts): {
         ],
       },
     ];
+  // Demo build: the sidebar lists ONLY the AGENT chat category — no other
+  // pages exist in the demo (every route bounces to /agent or /).
+  if (IS_DEMO) {
+    return {
+      discordCategories: [],
+      personalCategories: buildPersonalCategories(opts).filter(
+        (c) => c.category === "AGENT" || c.category === "الوكيل",
+      ),
+    };
+  }
   return {
     discordCategories: rawDiscordCategories,
     personalCategories: buildPersonalCategories(opts),
@@ -640,10 +651,10 @@ export function buildPersonalCategories(opts: BuildNavDataOpts): NavCategory[] {
       // "New chat" entry plus every saved conversation (own localStorage
       // store, /agent?chat=<id>) — visually identical to AGENT ADMIN.
       ...(userDiscordId && USER_AGENT_DISCORD_IDS.includes(userDiscordId) ? [{
-        category: lang === "ar" ? "الوكيل" : "AGENT",
+        category: "AGENT",
         icon: IconUserAgent,
         items: [
-          { title: lang === "ar" ? "محادثة جديدة" : "New chat", url: "/agent", icon: IconAgentNewChat, section: true },
+          { title: "Nouvelle conversation", url: "/agent", icon: IconAgentNewChat, section: true },
           ...listUserAgentChats().map((chat) => ({
             title: chat.title,
             url: `/agent?chat=${chat.id}`,

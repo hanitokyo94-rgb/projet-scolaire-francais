@@ -1,0 +1,821 @@
+:root {
+  --ink: #ffffff;
+  --surface: #161616;
+  --orb-reveal: cubic-bezier(.16, 1, .3, 1);
+  --orb-soft: cubic-bezier(.25, .8, .28, 1);
+}
+
+@font-face {
+  font-family: "Orbit Sans";
+  src: local("Arial"), local("Helvetica"), local("sans-serif");
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Orbit Display";
+  src: local("Times New Roman"), local("Times"), local("serif");
+  font-weight: 400;
+  font-display: block;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Page d'accueil défilante DROX — la rose interactive historique revient,
+   sous elle le texte de présentation, puis : agent → galerie → capacités
+   → footer. Palette rose sobre, aucun orange, tout en français.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.landing-root {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  background: radial-gradient(120% 90% at 70% 0%, #20101a 0%, #120c12 40%, #0e0b10 100%);
+  color: #fff;
+  font-family: "Orbit Sans", Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── En-tête flottant : logo + nav + connexion ── */
+.landing-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(180deg, rgba(14, 11, 16, 0.82), rgba(14, 11, 16, 0));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: none; /* les enfants re-cliquent */
+}
+
+/* ── Brand mark / Drox Logo ── */
+.orbit-brand-mark {
+  position: absolute;
+  top: 10px;
+  left: 3.854167vw;
+  width: clamp(44px, min(4.4vw, 6.4dvh), 66px);
+  height: clamp(44px, min(4.4vw, 6.4dvh), 66px);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.orbit-brand-mark:hover {
+  transform: scale(1.05);
+}
+
+.orbit-brand-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* optical nudge: butterfly sits a touch lower to align with nav text */
+  transform: translateY(9px);
+}
+
+/* ── Primary nav ── */
+.orbit-nav {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.orbit-nav li {
+  position: absolute;
+  top: 22px;
+  margin: 0;
+  padding: 0;
+}
+
+.orbit-nav a,
+.orbit-nav button.nav-btn {
+  pointer-events: auto;
+  color: #fff;
+  text-decoration: none;
+  font-family: "Orbit Sans", Arial, Helvetica, sans-serif;
+  font-size: clamp(13px, min(1.302083vw, 2.05dvh), 16px);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px 2px;
+  transition: color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.orbit-nav a:hover,
+.orbit-nav button.nav-btn:hover {
+  color: #f4a8c8;
+}
+
+.orbit-nav .nav-home { left: 10.104167vw; }
+.orbit-nav .nav-resources { left: 17.526042vw; }
+.orbit-nav .nav-pricing { left: 27.578125vw; }
+.orbit-nav .nav-more { left: 36.171875vw; }
+
+/* ── More Dropdown Menu ── */
+.orbit-more-wrapper {
+  position: relative;
+  pointer-events: auto;
+}
+
+.orbit-more-dropdown {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 0;
+  background: rgba(20, 14, 18, 0.94);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 8px;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  z-index: 50;
+  animation: orb-quiet 0.2s ease;
+}
+
+.orbit-dropdown-item {
+  padding: 9px 14px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+  text-align: left;
+}
+
+.orbit-dropdown-item:hover {
+  background: rgba(244, 168, 200, 0.12);
+  color: #ffffff;
+}
+
+/* ── User & Pill Container ── */
+.orbit-user-wrapper {
+  position: absolute;
+  top: 12px;
+  right: 7.5vw;
+  z-index: 20;
+}
+
+.orbit-pill {
+  height: 40px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #161616;
+  letter-spacing: 0.026923em;
+  font-family: "Orbit Sans", Arial, Helvetica, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 clamp(16px, 1.6vw, 28px);
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+}
+
+.orbit-pill:hover {
+  transform: scale(1.03);
+  background: #f0e9ec;
+}
+
+.orbit-pill:active {
+  transform: scale(0.97);
+}
+
+/* hero CTA variant of the pill — rose, la teinte signature DROX */
+.orbit-pill--hero {
+  height: 46px;
+  padding: 0 24px;
+  font-size: 14px;
+  background: linear-gradient(180deg, #f6b9d2 0%, #e05a9a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #2a0d1a;
+  font-weight: 600;
+}
+
+.orbit-pill--hero:hover {
+  filter: brightness(1.07);
+}
+
+.orbit-nav-dropdown-wrapper {
+  position: relative;
+  pointer-events: auto;
+  display: inline-block;
+}
+
+/* ══════════════════════ SECTION 1 : HERO ══════════════════════ */
+
+.hero-stage {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 4vw 48px;
+  box-sizing: border-box;
+}
+
+/* la zone interactive de la rose — occupe le haut du hero */
+.hero-trail-zone {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* ── La rose (pile de calques interactive restaurée) — taille maîtrisée :
+   la rose occupe environ la moitié haute de l'écran et sa tige retombe
+   DERRIÈRE le wordmark (z-index inférieur au texte). ── */
+.orbit-flower {
+  position: absolute;
+  top: 3dvh;
+  left: 50%;
+  height: min(50dvh, 74vw);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+  display: inline-block;
+}
+
+.orbit-flower__sizer {
+  visibility: hidden;
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+.orbit-flower__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.orbit-flower__layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.orbit-flower__layer--bg {
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+.orbit-flower__layer--top {
+  mask-image: linear-gradient(#0000, #0000);
+  -webkit-mask-image: linear-gradient(#0000, #0000);
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+/* ── Wordmark DROX + texte sous la rose ── */
+.hero-copy {
+  position: relative;
+  z-index: 3;
+  max-width: min(880px, 92vw);
+  text-align: center;
+  margin-top: clamp(180px, 46dvh, 460px);
+  pointer-events: auto;
+}
+
+.orbit-word {
+  font-family: "Orbit Display", "Times New Roman", Times, serif;
+  letter-spacing: 0.033708em;
+  line-height: 0.9;
+  margin: 0 0 18px;
+  padding: 0;
+  pointer-events: none;
+  font-weight: 400;
+  font-size: clamp(56px, min(9vw, 12dvh), 130px);
+}
+
+.orbit-word__mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.05em 0.1em;
+  margin: -0.05em -0.1em;
+}
+
+.orbit-word__inner {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.orbit-word__white {
+  color: #ffffff;
+}
+
+.orbit-word__d {
+  display: inline-block;
+  transform: scaleX(1.06);
+  transform-origin: center center;
+  margin-right: 0.02em;
+}
+
+.orbit-word__pink {
+  background: linear-gradient(180deg, #ffc5dc 0%, #fd86db 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+/* texte de présentation : DROX = agent entraîné… */
+.hero-intro {
+  margin: 0 auto 30px;
+  max-width: 56ch;
+  font-size: clamp(15px, min(1.35vw, 2.2dvh), 19px);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.hero-intro strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hero-intro em {
+  font-style: italic;
+  color: #f4a8c8;
+}
+
+.rose-ctas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rose-ghost {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13.5px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.rose-ghost:hover {
+  color: #f4a8c8;
+}
+
+/* indice de défilement */
+.hero-scroll-hint {
+  margin-top: clamp(28px, 4dvh, 48px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 9px 18px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.hero-scroll-hint:hover {
+  border-color: rgba(244, 168, 200, 0.5);
+  color: #f4a8c8;
+}
+
+.hero-scroll-hint__icon {
+  animation: hint-float 2.2s ease-in-out infinite;
+}
+
+@keyframes hint-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* ── Corner copy (minimal, français) — ne gêne plus le bas du hero ── */
+.orbit-support-copy {
+  position: absolute;
+  bottom: 5.5dvh;
+  font-family: "Orbit Sans", Arial, Helvetica, sans-serif;
+  font-size: clamp(12px, min(1.2vw, 1.8dvh), 22px);
+  color: #f7f7f7;
+  line-height: 1.35;
+  margin: 0;
+  z-index: 3;
+  opacity: 0.55;
+}
+
+.orbit-support-copy--left {
+  left: 3.177083vw;
+  transform: scaleX(1.073);
+  transform-origin: left bottom;
+}
+
+.orbit-support-copy--right {
+  left: 78.28125vw;
+  transform: scaleX(1.058);
+  transform-origin: left bottom;
+  text-align: left;
+}
+
+.orbit-support-copy__inner {
+  display: block;
+  opacity: 0.9;
+}
+
+/* ══════════════════ SECTIONS COMMUNES (agent, galerie) ══════════════════ */
+
+.landing-section {
+  position: relative;
+  padding: clamp(64px, 9dvh, 120px) 4vw;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.landing-section__head {
+  max-width: 640px;
+  margin: 0 auto clamp(36px, 5dvh, 64px);
+  text-align: center;
+}
+
+.landing-section__eyebrow {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: #f4a8c8;
+}
+
+.landing-section__title {
+  margin: 0 0 18px;
+  font-family: "Orbit Display", "Times New Roman", Times, serif;
+  font-size: clamp(28px, 4.6vw, 52px);
+  line-height: 1.08;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.landing-section__sub {
+  margin: 0;
+  font-size: clamp(13.5px, 1.15vw, 15.5px);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.landing-section__body--agent {
+  display: flex;
+  justify-content: center;
+}
+
+/* ── Entrées en scène : fondu + glissement, au passage à l'écran ── */
+@keyframes section-in {
+  from { opacity: 0; transform: translateY(36px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.landing-section,
+.landing-features-anchor {
+  animation: section-in 0.9s var(--orb-soft) both;
+}
+
+/* ════════════════════ SECTION 4 : CAPACITÉS ════════════════════ */
+
+.landing-features-anchor {
+  position: relative;
+  z-index: 1;
+}
+
+/* ════════════════════ Entrance Animations ════════════════════ */
+
+@keyframes orb-word {
+  from { transform: translateY(118%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes orb-subject {
+  from { opacity: 0; transform: translateX(-50%) translateY(3.4dvh); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes orb-quiet {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes orb-dim {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes orb-corner {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.orbit-anim .orbit-brand-mark {
+  animation: orb-quiet 620ms var(--orb-soft) 100ms both;
+}
+
+.orbit-anim .nav-home {
+  animation: orb-dim 550ms var(--orb-soft) 180ms both;
+}
+
+.orbit-anim .nav-resources {
+  animation: orb-dim 550ms var(--orb-soft) 225ms both;
+}
+
+.orbit-anim .nav-pricing {
+  animation: orb-dim 550ms var(--orb-soft) 270ms both;
+}
+
+.orbit-anim .nav-more {
+  animation: orb-dim 550ms var(--orb-soft) 315ms both;
+}
+
+.orbit-anim .orbit-pill {
+  animation: orb-quiet 620ms var(--orb-soft) 340ms both;
+}
+
+.orbit-anim .orbit-word__inner {
+  animation: orb-word 1150ms var(--orb-reveal) 300ms both;
+}
+
+.orbit-anim .orbit-flower {
+  animation: orb-subject 1150ms var(--orb-reveal) 660ms both;
+}
+
+.orbit-anim .hero-intro,
+.orbit-anim .rose-ctas {
+  animation: orb-quiet 720ms var(--orb-soft) 820ms both;
+}
+
+.orbit-anim .hero-scroll-hint {
+  animation: orb-quiet 720ms var(--orb-soft) 1020ms both;
+}
+
+.orbit-anim .orbit-support-copy--left .orbit-support-copy__inner,
+.orbit-anim .orbit-support-copy--right .orbit-support-copy__inner {
+  animation: orb-corner 720ms var(--orb-soft) 980ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-anim .orbit-brand-mark,
+  .orbit-anim .nav-home,
+  .orbit-anim .nav-resources,
+  .orbit-anim .nav-pricing,
+  .orbit-anim .nav-more,
+  .orbit-anim .orbit-pill,
+  .orbit-anim .orbit-word__inner,
+  .orbit-anim .orbit-flower,
+  .orbit-anim .hero-intro,
+  .orbit-anim .rose-ctas,
+  .orbit-anim .hero-scroll-hint,
+  .orbit-anim .orbit-support-copy__inner {
+    animation: orb-dim 280ms ease both !important;
+  }
+  .hero-scroll-hint__icon { animation: none; }
+  .landing-section,
+  .landing-features-anchor { animation: none; }
+}
+
+/* ════════════════════ Mobile menu ════════════════════ */
+
+.orbit-mobile-burger {
+  display: none;
+  position: fixed;
+  top: 12px;
+  right: 4vw;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+  cursor: pointer;
+  z-index: 42;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+  transition: transform 0.2s ease;
+}
+
+.orbit-mobile-burger:active {
+  transform: scale(0.95);
+}
+
+.orbit-mobile-burger span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: #161616;
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.orbit-mobile-burger.open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.orbit-mobile-burger.open span:nth-child(2) {
+  opacity: 0;
+}
+.orbit-mobile-burger.open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.orbit-mobile-scrim {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 39;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.orbit-mobile-scrim.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.orbit-mobile-sheet {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(85vw, 360px);
+  background: rgba(20, 14, 18, 0.96);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 41;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 96px 32px 40px;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.orbit-mobile-sheet.open {
+  transform: translateX(0);
+}
+
+.orbit-mobile-links {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.orbit-mobile-links a,
+.orbit-mobile-links button {
+  color: #fff;
+  font-size: 20px;
+  text-decoration: none;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: "Orbit Sans", Arial, Helvetica, sans-serif;
+}
+
+/* ════════════════════ Responsive breakpoints ════════════════════ */
+
+@media (max-width: 900px), (max-aspect-ratio: 4 / 5) {
+  .orbit-nav {
+    display: none;
+  }
+  .orbit-mobile-burger,
+  .orbit-mobile-scrim,
+  .orbit-mobile-sheet {
+    display: flex;
+  }
+
+  .orbit-mobile-burger {
+    right: 4vw;
+    width: 40px;
+    height: 40px;
+    top: 12px;
+  }
+
+  .orbit-user-wrapper {
+    right: calc(4vw + 40px + 10px);
+    top: 14px;
+  }
+
+  .orbit-pill {
+    height: 40px;
+    font-size: 13px;
+    padding: 0 16px;
+  }
+
+  .orbit-brand-mark {
+    left: 4vw;
+    width: 38px;
+    height: 38px;
+    top: 12px;
+  }
+
+  .landing-header {
+    height: 64px;
+  }
+}
+
+/* Écrans étroits : la rose devient plus haute que large, texte centré */
+@media (max-aspect-ratio: 4 / 5), (max-width: 900px) {
+  .orbit-flower {
+    height: min(44dvh, 88vw);
+    top: 7dvh;
+  }
+  .hero-copy {
+    margin-top: clamp(120px, 42dvh, 300px);
+  }
+  .orbit-support-copy {
+    font-size: clamp(11px, 3vw, 15px);
+    line-height: 1.4;
+  }
+  .orbit-support-copy--left,
+  .orbit-support-copy--right {
+    position: absolute;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 5vw;
+    transform: none;
+    text-align: center;
+  }
+  .orbit-support-copy--left {
+    bottom: 13dvh;
+  }
+  .orbit-support-copy--right {
+    bottom: 7dvh;
+  }
+  .hero-scroll-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .orbit-word {
+    font-size: clamp(52px, 17vw, 84px);
+  }
+  .hero-intro {
+    font-size: 14.5px;
+  }
+  .orbit-support-copy--left { display: none; }
+  .orbit-support-copy--right { display: none; }
+  .hero-copy { margin-top: clamp(110px, 44dvh, 280px); }
+  .landing-section { padding: 56px 6vw; }
+}
+
+/* Téléphones en paysage */
+@media (max-height: 520px) and (max-width: 900px) and (orientation: landscape) {
+  .orbit-support-copy {
+    display: none;
+  }
+  .orbit-flower {
+    height: min(62dvh, 42vw);
+    top: 6dvh;
+  }
+  .hero-copy {
+    margin-top: clamp(90px, 34dvh, 240px);
+  }
+}

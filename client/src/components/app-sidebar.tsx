@@ -1,7 +1,5 @@
 import { useLocation, useSearch, Link } from "wouter";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getSession, clearSession } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -12,8 +10,6 @@ import { useUiPrefs } from "@/lib/ui-prefs";
 import { useGuildPlan } from "@/hooks/useGuildPlan";
 import type { PageBadgeConfig, GateMode } from "@/lib/premium-gates-types";
 import { ChevronDown, Check } from "lucide-react";
-import { SlidersHorizontal } from "@/components/ui/glass-icons";
-import SettingsPage from "@/pages/Settings";
 import { usePermissions } from "@/hooks/use-permissions";
 
 import { TreeNavigation } from "./sidebar/TreeNavigation";
@@ -66,8 +62,8 @@ function useSidebarTheme() {
 
 
 /* ── Server Selector ───────────────────────────── */
-const BOT_INVITE_URL = (_guildId?: string) =>
-  `https://invite.droxbot.online/`;
+/* (retooled: agent-only site — no Discord servers, no invite, no settings) */
+const SIDEBAR_BANNER = "/images/sidebar-banner.png";
 
 function ServerSelector({
   guilds,
@@ -83,7 +79,6 @@ function ServerSelector({
   displayAvatar,
   displayName,
   displayTag,
-  onOpenSettings,
 }: {
   guilds: any[];
   selectedGuildId?: string;
@@ -98,23 +93,11 @@ function ServerSelector({
   displayAvatar?: string;
   displayName: string;
   displayTag: string;
-  onOpenSettings: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   const selected = guilds.find(g => g.id === selectedGuildId);
-
-  // Sort: guilds with bot on top, guilds without bot at bottom
-  const sortedGuilds = [...guilds].sort((a, b) => {
-    const aHas = a.hasBot !== false;
-    const bHas = b.hasBot !== false;
-    if (aHas === bHas) return 0;
-    return aHas ? -1 : 1;
-  });
-
-  const withBot    = sortedGuilds.filter(g => g.hasBot !== false);
-  const withoutBot = sortedGuilds.filter(g => g.hasBot === false);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -127,102 +110,18 @@ function ServerSelector({
   const getInitials = (name: string) =>
     name?.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2) || "?";
 
-  const guildIcon = (g: any) =>
-    g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : undefined;
-
   const userAvatar =
     user?.avatar && user?.discordId
       ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
       : undefined;
-
-  const renderGuildRow = (guild: any, hasBot: boolean) => {
-    if (hasBot) {
-      return (
-        <button
-          key={guild.id}
-          onClick={() => { onSelect(guild.id); setOpen(false); }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 transition-all duration-150 cursor-pointer"
-          onMouseEnter={e => (e.currentTarget.style.background = theme.hoverBg)}
-          onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
-        >
-          <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
-            {guildIcon(guild) ? <AvatarImage src={guildIcon(guild)!} className="rounded-xl object-cover" /> : null}
-            <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: "#5865F2" }}>
-              {getInitials(guild.name)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 text-left rtl:text-right min-w-0">
-            <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>{guild.name}</p>
-          </div>
-          {selectedGuildId === guild.id && (
-            <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
-              <Check className="w-3 h-3 text-white" />
-            </span>
-          )}
-        </button>
-      );
-    }
-
-    // Guild without bot — grayed out row + invite button
-    return (
-      <div
-        key={guild.id}
-        className="w-full flex items-center gap-2.5 px-3 py-2"
-        style={{ opacity: 0.55 }}
-      >
-        <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
-          {guildIcon(guild) ? <AvatarImage src={guildIcon(guild)!} className="rounded-xl object-cover" /> : null}
-          <AvatarFallback className="rounded-xl text-xs font-bold text-white" style={{ background: "#4e5058" }}>
-            {getInitials(guild.name)}
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex-1 text-left rtl:text-right min-w-0">
-          <p className="text-[13px] font-semibold truncate" style={{ color: theme.muted }}>{guild.name}</p>
-        </div>
-        <a
-          href={BOT_INVITE_URL(guild.id)}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={e => e.stopPropagation()}
-          className="flex-shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all duration-150 hover:opacity-80"
-          style={{
-            background: "hsl(var(--foreground) / 0.12)",
-            color: "hsl(var(--foreground))",
-            border: "1px solid hsl(var(--foreground) / 0.35)",
-            opacity: 1,
-          }}
-        >
-          {lang === "ar" ? "+ دعوة" : "+ Invite"}
-        </a>
-      </div>
-    );
-  };
 
   return (
     <div ref={ref} className="relative flex-shrink-0">
       {/* ── Banner + Overlapping Avatar ── */}
       <div className="relative">
         <div className="h-20 w-full overflow-hidden relative">
-          {displayBanner ? (
-            <img src={displayBanner} alt="" className="w-full h-full object-cover" />
-          ) : (
-            <div className="h-full w-full" style={{
-              background: `linear-gradient(135deg, hsl(var(--foreground) / 0.25) 0%, rgba(20,20,24,0.9) 100%)`,
-            }} />
-          )}
+          <img src={SIDEBAR_BANNER} alt="" className="w-full h-full object-cover" />
           <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%)' }} />
-          
-          {/* Settings button on top right of banner */}
-          <div className="absolute top-2.5 right-2.5 rtl:right-auto rtl:left-2.5 flex gap-1 z-20 items-center">
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              className="w-7 h-7 rounded-full flex items-center justify-center transition-all bg-black/35 hover:bg-black/60 text-white/90 hover:text-white cursor-pointer backdrop-blur-md border border-white/10"
-              title={lang === "ar" ? "الإعدادات" : "Settings"}
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-            </button>
-          </div>
         </div>
 
         {/* Crisp Floating Avatar */}
@@ -241,26 +140,11 @@ function ServerSelector({
               <AvatarFallback
                 className="rounded-xl text-sm font-bold text-white"
                 style={{
-                  background: isAdminMode
-                    ? (theme.isDark ? "#ffffff" : "#111111")
-                    : isDiscordMode
-                      ? "#5865F2"
-                      : "hsl(var(--foreground))",
-                  color: isAdminMode
-                    ? (theme.isDark ? "#111111" : "#ffffff")
-                    : isDiscordMode
-                      ? undefined
-                      : "hsl(var(--background))",
+                  background: "hsl(var(--foreground))",
+                  color: "hsl(var(--background))",
                 }}
               >
-                {isAdminMode ? (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <path d="M9 12l2 2 4-4" />
-                  </svg>
-                ) : (
-                  getInitials(displayName)
-                )}
+                {getInitials(displayName)}
               </AvatarFallback>
             </Avatar>
           </div>
@@ -306,7 +190,7 @@ function ServerSelector({
           </div>
         </button>
 
-        {/* Dropdown */}
+        {/* Dropdown — compte personnel uniquement (site 100% agent) */}
         <div
           className="absolute left-3 right-3 mt-1.5 rounded-2xl overflow-hidden z-50 transition-all duration-200 origin-top"
           style={{
@@ -321,7 +205,7 @@ function ServerSelector({
         >
           <div className="px-3 pt-3 pb-1.5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-left rtl:text-right" style={{ color: theme.muted }}>
-              {lang === "ar" ? "اختر حساب" : "Switch Account"}
+              {lang === "ar" ? "اختر حساب" : "Mon compte"}
             </p>
           </div>
 
@@ -340,7 +224,7 @@ function ServerSelector({
             </Avatar>
             <div className="flex-1 text-left rtl:text-right min-w-0">
               <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>{user?.username || "User"}</p>
-              <p className="text-[10px]" style={{ color: theme.muted }}>{lang === "ar" ? "الملف الشخصي" : "Personal Profile"}</p>
+              <p className="text-[10px]" style={{ color: theme.muted }}>{lang === "ar" ? "الملف الشخصي" : "Profil personnel"}</p>
             </div>
             {!selectedGuildId && !isAdminMode && (
               <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
@@ -348,75 +232,6 @@ function ServerSelector({
               </span>
             )}
           </button>
-
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => { onSelect("admin"); setOpen(false); }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 transition-all duration-150 cursor-pointer"
-              onMouseEnter={e => (e.currentTarget.style.background = theme.hoverBg)}
-              onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
-            >
-              <Avatar className="w-8 h-8 rounded-xl flex-shrink-0">
-                <AvatarFallback
-                  className="rounded-xl text-xs font-bold text-white"
-                  style={{ background: theme.isDark ? "#ffffff" : "#111111" }}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <path d="M9 12l2 2 4-4" />
-                  </svg>
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1 text-left rtl:text-right min-w-0">
-                <p className="text-[13px] font-semibold truncate" style={{ color: theme.text }}>
-                  {lang === "ar" ? "لوحة الأدمن" : "Admin Panel"}
-                </p>
-                <p className="text-[10px]" style={{ color: theme.muted }}>
-                  {lang === "ar" ? "صلاحيات إدارية عليا" : "Global administration"}
-                </p>
-              </div>
-              {isAdminMode && (
-                <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: ORANGE }}>
-                  <Check className="w-3 h-3 text-white" />
-                </span>
-              )}
-            </button>
-          )}
-
-          {guilds.length > 0 && (
-            <>
-              <div className="mx-3 my-1" style={{ borderTop: `1px solid ${theme.divider}` }} />
-
-              {/* Bot-present guilds */}
-              {withBot.length > 0 && (
-                <>
-                  <div className="px-3 pb-1">
-                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1 text-left rtl:text-right" style={{ color: theme.muted }}>
-                      {lang === "ar" ? "السيرفرات" : "Servers"}
-                    </p>
-                  </div>
-                  <div className="max-h-44 overflow-y-auto pb-1">
-                    {withBot.map(guild => renderGuildRow(guild, true))}
-                  </div>
-                </>
-              )}
-
-              {withoutBot.length > 0 && (
-                <>
-                  <div className="mx-3 my-1" style={{ borderTop: `1px solid ${theme.divider}` }} />
-                  <div className="px-3 pb-1">
-                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1 text-left rtl:text-right" style={{ color: theme.muted }}>
-                      {lang === "ar" ? "سيرفرات بدون البوت" : "Add Bot to Server"}
-                    </p>
-                  </div>
-                  <div className="max-h-36 overflow-y-auto pb-2">
-                    {withoutBot.map(guild => renderGuildRow(guild, false))}
-                  </div>
-                </>
-              )}
-            </>
-          )}
         </div>
       </div>
     </div>
@@ -436,7 +251,6 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
   const [location, setLocation] = useLocation();
   const search = useSearch();
   const [renderTick, setRenderTick] = useState(0);
-  const [showSettings, setShowSettings] = useState(false);
 
   // Initialize guilds from localStorage cache immediately — no flash of empty state
   const [guilds, setGuilds] = useState<any[]>(() => {
@@ -825,16 +639,8 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
   const displayBanner = isDiscordMode ? (selectedGuildBanner || bannerGuildIcon) : userBanner;
   const displayAvatar = isDiscordMode ? bannerGuildIcon : avatarSrc;
 
-  const displayName = isDiscordMode && selectedGuild
-    ? selectedGuild.name
-    : isAdminMode
-      ? (lang === "ar" ? "لوحة الأدمن" : "Admin Panel")
-      : user?.username || "User";
-  const displayTag = isDiscordMode && selectedGuild
-    ? lang === "ar" ? "سيرفر Discord" : "Discord Server"
-    : isAdminMode
-      ? lang === "ar" ? "صلاحيات إدارية" : "Global administration"
-      : lang === "ar" ? "حسابك الشخصي" : "Personal Account";
+  const displayName = user?.username || "Utilisateur";
+  const displayTag = lang === "ar" ? "حسابك الشخصي" : "Agent DROX — chat & images";
 
   const categories = isDiscordMode ? discordCategories : personalCategories;
 
@@ -855,7 +661,7 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
       }}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
-      {/* ── Unified Server / Account Selector Header ── */}
+      {/* ── Account / Agent Selector Header ── */}
       <ServerSelector
         guilds={guilds}
         selectedGuildId={guildId || undefined}
@@ -870,7 +676,6 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
         displayAvatar={displayAvatar}
         displayName={displayName}
         displayTag={displayTag}
-        onOpenSettings={() => { setShowSettings(true); onCloseSidebar?.(); }}
       />
 
       {/* ── Glassmorphism Divider ── */}
@@ -945,57 +750,11 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
             <IconLogout />
           </span>
           <span className="text-[13px] font-semibold">
-            {lang === "ar" ? "تسجيل الخروج" : "Sign out"}
+            {lang === "ar" ? "تسجيل الخروج" : "Se déconnecter"}
           </span>
         </button>
       </div>
     </aside>
-
-    {createPortal(
-      <AnimatePresence>
-        {showSettings && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.12 }}
-            /* z-[9996]: sits ABOVE the mobile drawer (z-[9995]) so the sheet
-               never flashes behind the sliding-out sidebar when opened from
-               the gear — that stacking conflict was the visible "glitch".
-               Still below the tour (9998) and toasts (10010). */
-            className="fixed inset-0 z-[9996] flex items-end justify-center"
-            style={{ background: "rgba(0,0,0,0.5)" }}
-            onClick={(e) => { if (e.target === e.currentTarget) setShowSettings(false); }}
-          >
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{
-                y: "100%",
-                transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] },
-              }}
-              transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-              className="w-full sm:max-w-[420px] h-[70vh] shadow-2xl flex flex-col"
-              style={{
-                background: "hsl(var(--card))",
-                borderTopLeftRadius: 20,
-                borderTopRightRadius: 20,
-                boxShadow: "0 -8px 40px rgba(0,0,0,0.1)",
-              }}
-              onClick={e => e.stopPropagation()}
-            >
-              <div className="flex justify-center pt-3 pb-1 shrink-0">
-                <div className="w-9 h-1 rounded-full" style={{ background: "hsl(var(--card-border))" }} />
-              </div>
-              <div className="flex-1 min-h-0">
-                <SettingsPage onClose={() => setShowSettings(false)} />
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>,
-      document.body
-    )}
     </>
   );
 }

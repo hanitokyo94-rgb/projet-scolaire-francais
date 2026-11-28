@@ -38,16 +38,26 @@ import droxBrandLogo from "@/pages/drox.png";
      page additionally renders a locked state for direct-URL visits. */
 
 const PLACEHOLDERS = [
-  "Describe what you want to build or paste...",
-  "ولّد لي صورة بانر نيون لسيرفر قيمنق",
-  "اكتب لي قواعد سيرفر ديسكورد جاهزة للنشر",
-  "اقترح لي 10 أسماء جذابة لقناة يوتيوب عن الرايد",
-  "لخّص لي هذا المقال في 5 نقاط وترجمه للإنجليزية",
-  "اكتب لي إعلاناً جاذباً لفعالية أمسية على سيرفري",
-  "صمّم لي وصفاً لقناة ديسكورد وبوت تفاعلي بأفكار ممتعة",
-  "ساعدني أكتب سكربت فيديو قصير عن فوائد البوت",
-  "أعطني أفكار مسابقات ممتعة لأعضاء السيرفر مع صورها",
-  "اكتب لي رسالة ترحيب دافئة للأعضاء الجدد",
+  "Décris ce que tu veux créer…",
+  "Dessine-moi une bannière néon aux couleurs du couchant",
+  "Génère une illustration de forêt enchantée avec brume rose",
+  "Écris un poème court sur les étoiles",
+  "Résume un sujet complexe en 5 points",
+  "Traduis ce texte en anglais, garde le ton",
+  "Propose 10 noms accrocheurs pour un projet créatif",
+  "Dessine un logo minimaliste en forme de papillon",
+  "Génère un fond d'écran abstrait or-rose",
+  "Aide-moi à structurer une présentation en 3 parties",
+  "Crée une image de citation inspirante à partager",
+] as const;
+
+/* Quick-start suggestions on the empty landing — one tap fills the
+   composer so a first-time visitor always has somewhere to begin. */
+const SUGGESTIONS = [
+  "Dessine une bannière néon pour ma chaîne",
+  "Génère une image de forêt enchantée",
+  "Écris un haïku sur la pluie",
+  "Résume-moi un sujet en 5 points",
 ] as const;
 
 export default function UserAgentPage() {
@@ -85,10 +95,10 @@ export default function UserAgentPage() {
     const reason = params.get("reason");
     setCanvaToast(
       v === "connected"
-        ? "تم ربط Canva بنجاح — اطلب أي تصميم والوكيل ينشئه ويصدّره لك"
+        ? "Canva connecté — demande n'importe quel design, l'agent le crée et l'exporte"
         : reason === "access_denied"
-          ? "تم إلغاء ربط Canva"
-          : "فشل ربط Canva — تأكد من مفاتيح التطبيق وحاول مجدداً",
+          ? "Connexion Canva annulée"
+          : "Échec de connexion Canva — vérifie les clés de l'application et réessaie",
     );
     params.delete("canva");
     params.delete("reason");
@@ -167,8 +177,8 @@ export default function UserAgentPage() {
           body: JSON.stringify({ name: attachment.name, dataUrl: attachment.dataUrl }),
         });
         const j = await res.json().catch(() => ({}));
-        if (!res.ok || !j?.url) throw new Error(j?.error || `فشل رفع الصورة (HTTP ${res.status})`);
-        command = `${command}\n\n[أرفقتُ صورة من جهازي وهي متاحة الآن على الرابط: ${j.url} — إذا كان طلبي يتعلق بصورة في مقال/مستند استخدم هذا الرابط في حقل image أو داخل المحتوى]`;
+        if (!res.ok || !j?.url) throw new Error(j?.error || `Échec de l'envoi de l'image (HTTP ${res.status})`);
+        command = `${command}\n\n[J'ai joint une image depuis mon appareil, disponible ici : ${j.url} — si ma demande concerne une image dans un article/document, utilise ce lien dans le champ image ou dans le contenu]`;
       } catch {
         // Upload failed — continue without the attachment rather than
         // blocking the command; the agent will reply without the image.
@@ -271,11 +281,15 @@ export default function UserAgentPage() {
             }));
           } else if (evt.type === "reasoning_delta") {
             // The agent's chain-of-thought, streamed word-by-word into the
-            // live thinking block (like ChatGPT's "Thinking…" pane).
+            // live thinking block (like ChatGPT's "Thinking…" pane). Leaked
+            // <thinking> tags are stripped as a client-side belt to the
+            // server sanitizer (a tag split across deltas can slip through).
+            const rawDelta = String(evt.delta ?? "").replace(/<\/?t(?:hink|hinking)>/gi, "");
+            if (!rawDelta) continue;
             apply((s) => {
               const items = [...s.items];
               const lastIt = items[items.length - 1];
-              const delta = String(evt.delta ?? "");
+              const delta = rawDelta;
               if (lastIt && lastIt.kind === "reasoning" && lastIt.open) {
                 items[items.length - 1] = { ...lastIt, text: lastIt.text + delta };
                 return { ...s, thinking: false, items };
@@ -369,7 +383,7 @@ export default function UserAgentPage() {
                   editor: {
                     key: String(evt.key ?? ""),
                     kind: evt.kind === "blog" ? "blog" as const : "doc" as const,
-                    title: String(evt.title ?? "مستند"),
+                    title: String(evt.title ?? "document"),
                     action: evt.action === "update" ? "update" as const : "add" as const,
                     ...(evt.before ? { before: String(evt.before) } : {}),
                     text: "",
@@ -414,7 +428,7 @@ export default function UserAgentPage() {
               .trim();
             persistAgentTurn({
               role: "agent",
-              text: liveText || r.reply || r.error || "تم.",
+              text: liveText || r.reply || r.error || "Terminé.",
               steps: (Array.isArray(r.steps) ? r.steps : []).map((st: any) => ({
                 fn: String(st.fn ?? ""),
                 text: String(st.text ?? ""),
@@ -423,7 +437,7 @@ export default function UserAgentPage() {
               })),
               changes: Array.isArray(r.changes) ? r.changes : [],
               ...(liveReasoning ? { reasoning: liveReasoning } : {}),
-              error: r.ok ? undefined : r.error || "فشل التنفيذ",
+              error: r.ok ? undefined : r.error || "Échec de l'exécution",
               at: Date.now(),
             });
             setLive(null);
@@ -438,7 +452,7 @@ export default function UserAgentPage() {
               .trim();
             persistAgentTurn({
               role: "agent",
-              text: String(evt.error ?? "فشل التنفيذ"),
+              text: String(evt.error ?? "Échec de l'exécution"),
               steps: snapshot.items
                 .flatMap((it) => (it.kind === "step" ? [{ ...it.step }] : []))
                 .map((st) => ({
@@ -447,7 +461,7 @@ export default function UserAgentPage() {
                 })),
               changes: snapshot.items.flatMap((it) => (it.kind === "change" ? [it.change] : [])),
               ...(liveReasoning ? { reasoning: liveReasoning } : {}),
-              error: String(evt.error ?? "فشل التنفيذ"),
+              error: String(evt.error ?? "Échec de l'exécution"),
               at: Date.now(),
             });
             setLive(null);
@@ -472,7 +486,7 @@ export default function UserAgentPage() {
           .trim();
         persistAgentTurn({
           role: "agent",
-          text: liveText || "انقطع البث قبل اكتمال التنفيذ.",
+          text: liveText || "La diffusion s'est interrompue avant la fin.",
           steps: snapshot.items
             .flatMap((it) => (it.kind === "step" ? [{ ...it.step }] : []))
             .map((st) => ({
@@ -481,7 +495,7 @@ export default function UserAgentPage() {
             })),
           changes: snapshot.items.flatMap((it) => (it.kind === "change" ? [it.change] : [])),
           ...(liveReasoning ? { reasoning: liveReasoning } : {}),
-          error: liveText ? undefined : "انقطع البث",
+          error: liveText ? undefined : "Diffusion interrompue",
           at: Date.now(),
         });
         setLive(null);
@@ -511,11 +525,11 @@ export default function UserAgentPage() {
   const composer = (minRows: number, maxRows: number, className?: string) => (
     <div className="space-y-2">
       {attachment && (
-        <div className="flex items-center gap-2 rounded-xl bg-muted/40 px-2.5 py-2">
+        <div className="agent-surface flex items-center gap-2 rounded-xl bg-muted/40 px-2.5 py-2">
           <img
             src={attachment.previewUrl}
             alt={attachment.name}
-            className="h-9 w-9 shrink-0 rounded-lg object-cover"
+            className="h-9 w-9 shrink-0 rounded-lg object-cover shadow-sm"
             draggable={false}
           />
           <span className="min-w-0 flex-1 truncate text-[12px] text-foreground/85" dir="ltr">
@@ -525,26 +539,28 @@ export default function UserAgentPage() {
             type="button"
             onClick={() => setAttachment(null)}
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground/8 text-muted-foreground transition-colors hover:bg-foreground/15 hover:text-foreground"
-            title="إزالة الصورة"
+            title="Retirer l'image"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
-      <div className="agent-composer-bare">
-        <AiPromptInput
-          value={value}
-          onChange={setValue}
-          onSubmit={(v) => send(v)}
-          status={status}
-          placeholders={PLACEHOLDERS}
-          minRows={minRows}
-          maxRows={maxRows}
-          onUploadFile={onPickFile}
-          onDraw={() => setDrawOpen(true)}
-          aria-label="User agent prompt"
-          textareaClassName={className}
-        />
+      <div className="agent-composer-float">
+        <div className="agent-composer-bare">
+          <AiPromptInput
+            value={value}
+            onChange={setValue}
+            onSubmit={(v) => send(v)}
+            status={status}
+            placeholders={PLACEHOLDERS}
+            minRows={minRows}
+            maxRows={maxRows}
+            onUploadFile={onPickFile}
+            onDraw={() => setDrawOpen(true)}
+            aria-label="User agent prompt"
+            textareaClassName={className}
+          />
+        </div>
       </div>
       <input
         ref={fileInputRef}
@@ -587,7 +603,7 @@ export default function UserAgentPage() {
             <button
               type="button"
               onClick={() => setCanvaToast(null)}
-              aria-label="إغلاق"
+              aria-label="Fermer"
               className="ml-1 text-muted-foreground transition-colors hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />
@@ -596,18 +612,46 @@ export default function UserAgentPage() {
         </div>
       ) : null}
       {isEmpty ? (
-        /* ── Landing: DROX mark + framed composer, nothing else ── */
+        /* ── Landing: DROX mark + welcome line + suggestion chips + the
+           framed composer — a first-time visitor lands on a page that
+           invites them instead of a bare logo floating in the dark. ── */
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 sm:px-6">
           <div className="w-full max-w-3xl">
-            <div className="mb-7 flex justify-center">
+            <div className="mb-4 flex flex-col items-center gap-3">
               <img
                 src={droxBrandLogo}
                 alt="DROX"
-                className="h-11 w-11"
+                className="agent-mark-glow h-11 w-11"
                 draggable={false}
               />
+              <p className="text-[15px] font-light tracking-tight text-muted-foreground">
+                L'agent <span className="font-medium text-foreground">DROX</span> — parle-lui, il répond ; décris, il dessine.
+              </p>
             </div>
             {composer(2, 10, "text-[15px] sm:text-base")}
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    setValue(s);
+                    window.setTimeout(
+                      () =>
+                        document
+                          .querySelector<HTMLTextAreaElement>(
+                            ".agent-composer-float textarea",
+                          )
+                          ?.focus(),
+                      0,
+                    );
+                  }}
+                  className="rounded-full border border-border/60 bg-muted/30 px-3.5 py-1.5 text-[12.5px] text-muted-foreground transition-colors duration-200 hover:border-primary/40 hover:bg-muted/60 hover:text-foreground"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       ) : (
@@ -623,7 +667,7 @@ export default function UserAgentPage() {
 
               {busy && live && <LiveAgentTurn live={live} onPick={send} />}
               {busy && !live && (
-                <div className="flex justify-start gap-3">
+                <div className="agent-turn-in flex justify-start gap-3">
                   <img
                     src={droxBrandLogo}
                     alt="DROX"
@@ -635,7 +679,7 @@ export default function UserAgentPage() {
                     className="pt-1 text-[14px] font-light tracking-tight"
                     duration={2}
                   >
-                    الوكيل يفكر...
+                    L'agent réfléchit…
                   </TextShimmer>
                 </div>
               )}

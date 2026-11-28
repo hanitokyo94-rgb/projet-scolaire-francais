@@ -43,7 +43,11 @@ export const useUserAgentChatsVersion = userAgentChats.useAgentChatsVersion;
 // drives the client-side hidden state + the locked empty state when someone
 // types /agent directly.
 export const USER_AGENT_DISCORD_IDS: readonly string[] = (
-  (import.meta as any).env?.VITE_USER_AGENT_DISCORD_IDS ?? "1170686818224705607"
+  // 1268500000000000001 = the deterministic demo identity (OAUTH_MOCK preview
+  // user, server/lib/auth.ts getMockDiscordUser) — allowed so the demo login
+  // can open /agent without touching the production allowlist.
+  (import.meta as any).env?.VITE_USER_AGENT_DISCORD_IDS ??
+    "1170686818224705607,1268500000000000001"
 )
   .split(",")
   .map((s) => s.trim())

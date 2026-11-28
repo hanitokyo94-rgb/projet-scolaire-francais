@@ -45,3 +45,4 @@ data/premium-gates.json
 discord_bot/data/ai-models-resolved.json
 data/agent-defense.json
 JSON/*.json
+.pgdata-demo/

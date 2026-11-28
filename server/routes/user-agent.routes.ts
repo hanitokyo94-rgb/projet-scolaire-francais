@@ -21,7 +21,11 @@ import type { AdminAgentHistoryTurn } from "../services/admin-agent.service.js";
    even a global admin NOT on the list — gets 403. */
 
 const USER_AGENT_DISCORD_IDS = new Set(
-  (process.env.USER_AGENT_DISCORD_IDS ?? "1170686818224705607")
+  // 1268500000000000001 = the deterministic demo identity (OAUTH_MOCK preview
+  // user, lib/auth.ts getMockDiscordUser) — allowed so the demo build's
+  // one-click login can open /agent. Production allowlist is unchanged.
+  (process.env.USER_AGENT_DISCORD_IDS ??
+    "1170686818224705607,1268500000000000001")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean),
@@ -33,7 +37,7 @@ function requireAgentUser(req: any, res: any, next: () => void): void {
     console.warn(
       `[UserAgent] blocked request from discordId=${discordId ?? "anonymous"} (allowlist: ${[...USER_AGENT_DISCORD_IDS].join(",")})`,
     );
-    res.status(403).json({ ok: false, error: "هذا الوكيل متاح لمستخدم محدد فقط" });
+    res.status(403).json({ ok: false, error: "Cet agent est réservé à un utilisateur spécifique" });
     return;
   }
   next();
@@ -104,12 +108,12 @@ export function registerUserAgentRoutes(app: Express): void {
         const dataUrl = String(req.body?.dataUrl ?? "");
         const m = /^data:(image\/(png|jpe?g|webp|gif));base64,(.+)$/i.exec(dataUrl);
         if (!m) {
-          return res.status(400).json({ ok: false, error: "الملف يجب أن يكون صورة (png/jpg/webp/gif) بصيغة dataURL" });
+          return res.status(400).json({ ok: false, error: "Le fichier doit être une image (png/jpg/webp/gif) au format dataURL" });
         }
         const base64 = m[3];
         const sizeBytes = Math.floor((base64.length * 3) / 4);
         if (sizeBytes > 8 * 1024 * 1024) {
-          return res.status(413).json({ ok: false, error: "حجم الصورة يتجاوز 8MB" });
+          return res.status(413).json({ ok: false, error: "L'image dépasse 8 Mo" });
         }
         const ext = m[1].toLowerCase() === "image/jpeg" ? "jpg"
           : m[1].toLowerCase() === "image/webp" ? "webp"
