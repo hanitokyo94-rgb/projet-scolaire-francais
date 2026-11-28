@@ -1,22 +1,37 @@
 "use client";
 /* ─────────────────────────────────────────────────────────────────────────
- * DroxBloomScreen — l'écran de chargement du login.
+ * DroxBloomScreen — l'écran de chargement du login (GLOBAL).
  *
- * Un plein écran noir dans lequel, lettre après lettre, « DROX » s'allume
- * en rose (D doré, R rose vif, O pâle, X framboise), pendant qu'une rose
- * éclate en dessous : elle démarre en tout petit bouton fermé puis s'ouvre
- * en grand — pétales SVG animés, halo rose qui respire, particules qui
- * montent. La scène reste affichée tant que le navigateur traverse la
- * redirection d'authentification (le drapeau est en sessionStorage).
+ * Posé UNE fois à la racine de l'App (App.tsx) : il survit à la navigation
+ * (landing → /agent), donc l'utilisateur voit TOUTE la séquence pendant
+ * que la session s'échange et que le chat se charge dessous.
+ *
+ * Séquence (~6 s, voulue longue pour bien voir le chargement) :
+ *   · « DROX » s'allume lettre après lettre en rose (D doré, R rose vif,
+ *     O pâle, X framboise)
+ *   · une rose éclate dessous : bouton fermé → pétales en éventail → cœur
+ *   · particules roses qui montent + phrases de statut qui tournent
+ *   · fondu de sortie, puis l'écran se retire (drapeau sessionStorage
+ *     drox_bloom posé par le bouton « Connexion » avant la redirection).
  * ───────────────────────────────────────────────────────────────────────── */
 
 import { useEffect, useState } from "react";
+/* CSS embarqué avec le composant : chargé sur TOUTES les pages (l'écran est
+   monté dans App.tsx, y compris /agent où orbit.css du landing n'existe pas). */
+import "./droxbloom.css";
 
 const LETTERS = [
-  { ch: "D", color: "#e8b4a6", delay: 0.15 },
-  { ch: "R", color: "#f4a8c8", delay: 0.75 },
-  { ch: "O", color: "#e05a9a", delay: 1.35 },
-  { ch: "X", color: "#c23e7c", delay: 1.95 },
+  { ch: "D", color: "#e8b4a6", delay: 0.3 },
+  { ch: "R", color: "#f4a8c8", delay: 1.1 },
+  { ch: "O", color: "#e05a9a", delay: 1.9 },
+  { ch: "X", color: "#c23e7c", delay: 2.7 },
+];
+
+const PHRASES = [
+  "Connexion en cours…",
+  "Réveil de l'agent…",
+  "Ouverture de la rose…",
+  "Préparation de votre espace…",
 ];
 
 /** Petits points qui montent autour de la rose pendant la floraison. */
@@ -55,7 +70,7 @@ function BloomRose() {
             className="drox-bloom__petal drox-bloom__petal--outer"
             style={{
               transform: `rotate(${i * 45}deg) translateY(-34px)`,
-              animationDelay: `${0.9 + (i % 4) * 0.12}s`,
+              animationDelay: `${1.1 + (i % 4) * 0.18}s`,
             }}
           />
         ))}
@@ -68,7 +83,7 @@ function BloomRose() {
             className="drox-bloom__petal drox-bloom__petal--inner"
             style={{
               transform: `rotate(${i * 72 + 36}deg) translateY(-18px)`,
-              animationDelay: `${1.25 + (i % 3) * 0.15}s`,
+              animationDelay: `${1.7 + (i % 3) * 0.2}s`,
             }}
           />
         ))}
@@ -79,41 +94,53 @@ function BloomRose() {
   );
 }
 
+/* Chronologie : animation complète 5.6 s → fondu 0.8 s → retrait. */
+const HOLD_MS = 5600;
+const EXIT_MS = 800;
+
 export function DroxBloomScreen() {
+  const [active, setActive] = useState(false);
+  const [exiting, setExiting] = useState(false);
   const [sub, setSub] = useState(0);
-  const [gone, setGone] = useState(false);
 
-  // La phrase de statut tourne : préparation → connexion → agent.
+  /* Montage : l'écran ne s'affiche que si le drapeau est posé. */
   useEffect(() => {
-    const phrases = [
-      "Connexion en cours…",
-      "Réveil de l'agent…",
-      "Ouverture de la rose…",
-    ];
-    const t = window.setInterval(() => {
-      setSub((s) => (s + 1) % phrases.length);
-    }, 1900);
-    return () => window.clearInterval(t);
+    try {
+      if (sessionStorage.getItem("drox_bloom") === "1") setActive(true);
+    } catch {}
   }, []);
 
-  // Filet de sécurité : si la redirection n'aboutit pas (retour au
-  // landing sans ticket), l'écran s'efface tout seul au bout de 12 s.
+  /* Cycle de vie une fois actif : phrases qui tournent, puis sortie. */
   useEffect(() => {
-    const failsafe = window.setTimeout(() => setGone(true), 12000);
-    const onSession = () => setGone(true);
-    window.addEventListener("login_success", onSession);
-    window.addEventListener("session_ready", onSession);
+    if (!active) return;
+
+    const rotate = window.setInterval(() => {
+      setSub((s) => (s + 1) % PHRASES.length);
+    }, 1650);
+
+    const exit = window.setTimeout(() => setExiting(true), HOLD_MS);
+    const done = window.setTimeout(() => {
+      try {
+        sessionStorage.removeItem("drox_bloom");
+      } catch {}
+      setActive(false);
+    }, HOLD_MS + EXIT_MS);
+
     return () => {
-      window.clearTimeout(failsafe);
-      window.removeEventListener("login_success", onSession);
-      window.removeEventListener("session_ready", onSession);
+      window.clearInterval(rotate);
+      window.clearTimeout(exit);
+      window.clearTimeout(done);
     };
-  }, []);
+  }, [active]);
 
-  if (gone) return null;
+  if (!active) return null;
 
   return (
-    <div className="drox-bloom" role="status" aria-label="Connexion à DROX">
+    <div
+      className={`drox-bloom ${exiting ? "drox-bloom--exit" : ""}`}
+      role="status"
+      aria-label="Connexion à DROX"
+    >
       <div className="drox-bloom__inner">
         <h1 className="drox-bloom__word" aria-hidden="true">
           {LETTERS.map((l, i) => (
@@ -131,7 +158,7 @@ export function DroxBloomScreen() {
         <Sparks />
 
         <p className="drox-bloom__status" key={sub}>
-          {["Connexion en cours…", "Réveil de l'agent…", "Ouverture de la rose…"][sub]}
+          {PHRASES[sub]}
         </p>
       </div>
     </div>

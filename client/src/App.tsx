@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { NavigationProvider } from "./hooks/use-navigation";
 import { AppContent } from "./components/app/app-content";
+import { DroxBloomScreen } from "@/components/brand/DroxBloomScreen";
 import { queryClient } from "./lib/queryClient";
 import { setSession, refreshSessionUser } from "@/lib/auth";
 
@@ -120,6 +121,9 @@ export default function App() {
           {" "}
           <AppContent />
         </NavigationProvider>{" "}
+        {/* Écran « DROX fleurit » : posé à la racine pour survivre à la
+            navigation (landing → /agent) pendant l'échange de session. */}
+        <DroxBloomScreen />
         <Toaster />{" "}
       </TooltipProvider>{" "}
     </QueryClientProvider>

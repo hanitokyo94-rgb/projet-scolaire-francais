@@ -5,6 +5,7 @@
    "executions" collapsible steps, markdown-lite replies, thinking blocks and
    the change/preview/entity/image cards. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   Activity,
   BadgePercent,
@@ -38,6 +39,8 @@ import {
 } from "lucide-react";
 import { TextShimmer } from "@/components/ui/shimmer-text";
 import { ImageGeneration } from "@/components/ui/image-generation";
+import { AnimatePresence, motion } from "framer-motion";
+import { Download, X } from "lucide-react";
 import { Task, TaskTrigger, TaskContent, TaskItem } from "@/components/ai-elements/task";
 import type { AgentChange, AgentStep, AgentTurn } from "@/pages/AdminPanel/agent-chats";
 import droxBrandLogo from "@/pages/drox.png";
@@ -503,33 +506,173 @@ export function AgentCandidatesCard({
   );
 }
 
+/* ── Lightbox DANS le chat : la générée s'ouvre sur place, en grand ──────
+   Clic sur l'image → voile sombre flouté, l'image grandit avec un ressort,
+   cadre lumineux rose DROX, légende (prompt + résolution), boutons
+   Télécharger / Fermer. Échap ou clic sur le voile = retour au chat. */
+function AgentImageLightbox({
+  imageUrl,
+  prompt,
+  size,
+  onClose,
+}: {
+  imageUrl: string;
+  prompt?: string;
+  size: string;
+  onClose: () => void;
+}) {
+  /* Échap ferme, et on gèle le scroll du chat derrière le voile. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  const download = async () => {
+    try {
+      const res = await fetch(imageUrl);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "drox-image.png";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      window.open(imageUrl, "_blank", "noopener");
+    }
+  };
+
+  return (
+    <motion.div
+      dir="ltr"
+      /* PAS de classe items-center : le système « iOS sheet » global index.css
+         (div.fixed.inset-0.items-center) prendrait le contrôle du voile et
+         transformerait le contenu en sheet solide — on centre en inline. */
+      className="fixed inset-0 z-[90] flex justify-center p-4 sm:p-8"
+      style={{
+        alignItems: "center",
+        background: "rgba(10,5,12,0.86)",
+        backdropFilter: "blur(16px)",
+        WebkitBackdropFilter: "blur(16px)",
+      }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22 }}
+      onClick={onClose}
+    >
+      <motion.div
+        className="flex max-h-full flex-col items-center gap-4"
+        initial={{ scale: 0.8, opacity: 0, y: 28 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.88, opacity: 0, y: 14 }}
+        transition={{ type: "spring", stiffness: 260, damping: 24 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* cadre lumineux rose autour de l'image */}
+        <div
+          className="rounded-2xl p-[2px]"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(244,168,200,0.95), rgba(224,90,154,0.6), rgba(244,168,200,0.95))",
+            boxShadow: "0 0 70px rgba(224,90,154,0.4), 0 24px 60px rgba(0,0,0,0.5)",
+          }}
+        >
+          <img
+            src={imageUrl}
+            alt={prompt || "Image générée par DROX"}
+            className="max-h-[68vh] max-w-[86vw] rounded-2xl bg-black/40 object-contain sm:max-w-[70vw]"
+          />
+        </div>
+
+        {/* légende + actions */}
+        <div className="flex w-full max-w-[86vw] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 text-left">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#f4a8c8]">
+              DROX · {size}
+            </p>
+            {prompt && (
+              <p dir="auto" className="mt-1 max-w-md truncate text-[13px] text-white/70">
+                {prompt}
+              </p>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={download}
+              className="flex items-center gap-2 rounded-full bg-[#f4a8c8] px-4 py-2 text-[13px] font-semibold text-[#1b0d15] transition-transform hover:scale-[1.03] active:scale-95"
+            >
+              <Download size={15} /> Télécharger
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-2 text-[13px] font-medium text-white/85 transition-colors hover:bg-white/15"
+            >
+              <X size={15} /> Fermer
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 /* ── Generated image card: renders the actual image ───────────────────── */
 export function AgentImageCard({ change }: { change: AgentChange }) {
   const size = change.size?.replace("x", " × ") ?? "1024 × 1024";
+  const [zoom, setZoom] = useState(false);
   if (!change.imageUrl) return null;
   return (
-    <a
-      href={change.imageUrl}
-      target="_blank"
-      rel="noreferrer"
-      className="block w-full"
-      title={change.prompt || "Image générée"}
-    >
-      <ImageGeneration
-        status="complete"
-        prompt={change.prompt}
-        resolution={size}
-        statusText="Image prête"
-        className="max-w-64"
-        mediaClassName="rounded-xl"
+    <>
+      {/* Clic → la lightbox s'ouvre À L'INTÉRIEUR du chat (plus de _blank) */}
+      <button
+        type="button"
+        onClick={() => setZoom(true)}
+        className="block w-full cursor-zoom-in text-left"
+        title="Agrandir l'image dans le chat"
       >
-        <img
-          src={change.imageUrl}
-          alt={change.prompt || "Generated image"}
-          loading="lazy"
-        />
-      </ImageGeneration>
-    </a>
+        <ImageGeneration
+          status="complete"
+          prompt={change.prompt}
+          resolution={size}
+          statusText="Image prête"
+          className="max-w-64"
+          mediaClassName="rounded-xl"
+        >
+          <img
+            src={change.imageUrl}
+            alt={change.prompt || "Generated image"}
+            loading="lazy"
+          />
+        </ImageGeneration>
+      </button>
+      {/* Portal vers document.body : un ancêtre animé (framer-motion,
+          .agent-turn-in) transforme l'ancêtre et « piègerait » le
+          position:fixed du voile dans la rangée du message. */}
+      {createPortal(
+        <AnimatePresence>
+          {zoom && (
+            <AgentImageLightbox
+              imageUrl={change.imageUrl}
+              prompt={change.prompt}
+              size={size}
+              onClose={() => setZoom(false)}
+            />
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
+    </>
   );
 }
 
@@ -834,10 +977,6 @@ export function LiveAgentTurn({
 }) {
   const items = live.items;
   const last = items[items.length - 1];
-  const igEntry = items.find(
-    (i) => i.kind === "step" && i.step.status === "running" && i.step.fn === "generate_image",
-  );
-  const igStep = igEntry?.kind === "step" ? igEntry.step : undefined;
 
   /* Consecutive step items collapse into one compact box; text / editor /
      change blocks break the group — everything stays in true event order
@@ -932,14 +1071,9 @@ export function LiveAgentTurn({
           );
         })}
 
-        {igStep && (
-          <div className="min-w-0 pt-1">
-            <ImageGeneration
-              prompt={igStep.prompt || igStep.text || "the user's image request"}
-              resolution="1024 × 1024"
-            />
-          </div>
-        )}
+        {/* generate_image est déjà rendu DANS son groupe (AgentImageGeneration
+            Live) — aucun bloc « épinglé » ici : c'était la cause du doublon
+            « Génération de l'image » affiché deux fois. */}
 
         {live.thinking &&
           !(
