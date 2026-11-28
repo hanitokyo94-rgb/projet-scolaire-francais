@@ -5,7 +5,6 @@ import { IS_DEMO, DEMO_LOGIN_REDIRECT } from "@/lib/demo";
 import { ChevronDown, ArrowDown } from "lucide-react";
 import { BookOpen, LayoutDashboard, MessageSquare, Users } from "@/components/ui/glass-icons";
 import { UserMenu } from "@/components/brand/UserMenu";
-import { ChatShowcase } from "@/components/brand/ChatShowcase";
 import { RoseTrail } from "@/components/brand/RoseTrail";
 import { CurvedGallery } from "@/components/brand/CurvedGallery";
 import { SiteFooter } from "@/components/brand/SiteFooter";
@@ -17,8 +16,7 @@ import "./orbit.css";
  * Page d'accueil DROX — la ROSE interactive historique est de retour,
  * dans une landing défilante entièrement en française :
  *   1. Hero : rose + wordmark DROX + texte de présentation
- *   2. Agent : la vitrine de conversation (ChatShowcase, ImageGeneration réel)
- *   3. Galerie : images générées, courbées façon Apple (CurvedGallery)
+ *   2. Galerie : images générées, courbées façon Apple (CurvedGallery)
  *   4. Capacités : section interactive au roulement (FeaturesSection)
  *   5. Footer professionnel — Hani Labboune, aidé de Tariq Ben Suleiman
  * Le site présente l'agent et son seul univers : répondre aux messages et
@@ -154,15 +152,15 @@ export default function LoginPage() {
               {resourcesDropdownOpen && (
                 <div className="orbit-more-dropdown">
                   <a
-                    href="#agent"
+                    href="#galerie"
                     className="orbit-dropdown-item"
                     onClick={(e) => {
                       e.preventDefault();
                       setResourcesDropdownOpen(false);
-                      scrollToId("agent");
+                      scrollToId("galerie");
                     }}
                   >
-                    <span>Démo de l'agent</span>
+                    <span>Galerie d'images</span>
                     <MessageSquare size={13} opacity={0.6} />
                   </a>
                   <a
@@ -311,10 +309,10 @@ export default function LoginPage() {
             </button>
             <a
               className="rose-ghost"
-              href="#agent"
+              href="#galerie"
               onClick={(e) => {
                 e.preventDefault();
-                scrollToId("agent");
+                scrollToId("galerie");
               }}
             >
               Voir la démonstration →
@@ -323,10 +321,10 @@ export default function LoginPage() {
 
           <button
             className="hero-scroll-hint"
-            onClick={() => scrollToId("agent")}
-            aria-label="Découvrir l'agent"
+            onClick={() => scrollToId("galerie")}
+            aria-label="Découvrir la galerie"
           >
-            <span>Découvrir l'agent</span>
+            <span>Découvrir la galerie</span>
             <ArrowDown size={14} className="hero-scroll-hint__icon" />
           </button>
         </div>
@@ -349,39 +347,19 @@ export default function LoginPage() {
         </div>
       </section>
 
-      {/* ════════════════════ SECTION 2 : L'AGENT ════════════════════ */}
-      <section className="landing-section" id="agent">
-        <div className="landing-section__head">
-          <p className="landing-section__eyebrow">Conversation en direct</p>
-          <h2 className="landing-section__title">
-            Un agent qui répond,
-            <br />
-            et qui dessine.
-          </h2>
-          <p className="landing-section__sub">
-            DROX réfléchit, rédige la réponse et, quand vous lui demandez une
-            image, la génère sous vos yeux — le vrai composant de génération
-            est utilisé ici, en direct.
-          </p>
-        </div>
-        <div className="landing-section__body landing-section__body--agent">
-          <ChatShowcase />
-        </div>
-      </section>
-
-      {/* ════════════════════ SECTION 3 : GALERIE ════════════════════ */}
+      {/* ════════════════════ SECTION 2 : GALERIE ════════════════════ */}
       <div id="galerie">
         <CurvedGallery />
       </div>
 
-      {/* ══════════════════ SECTION 4 : CAPACITÉS ══════════════════ */}
+      {/* ══════════════════ SECTION 3 : CAPACITÉS ══════════════════ */}
       <div id="capacites" className="landing-features-anchor">
         <FeaturesSection
           onCta={() => scrollToId("galerie")}
         />
       </div>
 
-      {/* ══════════════════════ SECTION 5 : FOOTER ══════════════════════ */}
+      {/* ══════════════════════ SECTION 4 : FOOTER ══════════════════════ */}
       <SiteFooter />
 
       {/* ── Mobile chrome ── */}
@@ -411,16 +389,6 @@ export default function LoginPage() {
             }}
           >
             Accueil
-          </a>
-          <a
-            href="#agent"
-            onClick={(e) => {
-              e.preventDefault();
-              setMobileMenuOpen(false);
-              scrollToId("agent");
-            }}
-          >
-            L'agent
           </a>
           <a
             href="#galerie"

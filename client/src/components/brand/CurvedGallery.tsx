@@ -93,7 +93,7 @@ export function CurvedGallery() {
 
       {/* Piste : images courbées sur les bords, plane au centre */}
       <div
-        className="relative mt-10 flex h-[clamp(220px,32dvh,330px)] w-full items-center justify-center"
+        className="gallery-track relative mt-10 flex h-[clamp(220px,32dvh,330px)] w-full items-center justify-center"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >

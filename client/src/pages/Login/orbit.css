@@ -29,6 +29,7 @@
   position: relative;
   width: 100%;
   min-height: 100dvh;
+  overflow-x: clip;
   background: radial-gradient(120% 90% at 70% 0%, #20101a 0%, #120c12 40%, #0e0b10 100%);
   color: #fff;
   font-family: "Orbit Sans", Arial, Helvetica, sans-serif;

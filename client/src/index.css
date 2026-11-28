@@ -1712,3 +1712,9 @@ html[data-app-theme="dark"] .dashboard-ui .agent-composer-float textarea {
   box-shadow: none !important;
   outline: none !important;
 }
+
+/* Galerie courbée : les cartes latérales débordent sur mobile — on les
+   rogne localement au lieu d'étirer toute la page. */
+.gallery-track {
+  overflow-x: clip;
+}
