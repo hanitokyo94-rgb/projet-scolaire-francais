@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getSession, clearSession, type User } from "@/lib/auth";
+import { resolveAvatarUrl } from "@/components/chat-assistant/chat-utils";
 
 /* ── UserMenu ────────────────────────────────────────────────────────
    ReUI c-dropdown-menu-5 inspired avatar menu, re-imagined as a quiet
@@ -83,12 +84,8 @@ export function UserMenu({ navigate, className }: Props) {
     const s = getSession();
     const u = s?.user ?? null;
     setUser(u);
-    const id = u?.discordId || u?.id || "0";
-    setAvatar(
-      u?.avatar
-        ? `https://cdn.discordapp.com/avatars/${id}/${u.avatar}.png?size=64`
-        : `https://cdn.discordapp.com/embed/avatars/${parseInt(id, 10) % 5 || 0}.png`,
-    );
+    // Rose dédiée du compte de démo (« local:* ») ou avatar Discord réel.
+    setAvatar(resolveAvatarUrl(u));
   }, []);
 
   /* ── physical anchoring: always under the avatar, never off-screen ── */

@@ -6,6 +6,8 @@ import { ChevronDown, ArrowDown } from "lucide-react";
 import { BookOpen, LayoutDashboard, MessageSquare, Users } from "@/components/ui/glass-icons";
 import { UserMenu } from "@/components/brand/UserMenu";
 import { RoseTrail } from "@/components/brand/RoseTrail";
+import { DroxBloomScreen } from "@/components/brand/DroxBloomScreen";
+import { resolveAvatarUrl } from "@/components/chat-assistant/chat-utils";
 import { CurvedGallery } from "@/components/brand/CurvedGallery";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { FeaturesSection } from "@/components/ui/interactive-feature-section-1";
@@ -28,14 +30,36 @@ export default function LoginPage() {
   const { navigate, loading, handleLogin } = useLogin();
   const session = getSession();
   const user = session?.user;
-  const mobileAvatarUrl = user?.avatar
-    ? `https://cdn.discordapp.com/avatars/${user.discordId || user.id}/${user.avatar}.png`
-    : `https://cdn.discordapp.com/embed/avatars/${parseInt(user?.discordId || user?.id || "0", 10) % 5}.png`;
+  // Avatar : la rose dédiée du compte de démo, ou l'avatar Discord réel.
+  const mobileAvatarUrl = resolveAvatarUrl(user);
 
   const [isAnim, setIsAnim] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resourcesDropdownOpen, setResourcesDropdownOpen] = useState(false);
   const [moreDropdownOpen, setMoreDropdownOpen] = useState(false);
+
+  /* Écran de floraison : le drapeau est posé par le bouton « Connexion »
+     juste avant la redirection d'authentification ; au retour sur le
+     landing (avec ticket), il est encore là et l'écran reste affiché
+     jusqu'à ce que la session soit échangée (login_success). */
+  const [bloom, setBloom] = useState(false);
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("drox_bloom") === "1") setBloom(true);
+    } catch {}
+    const onSession = () => {
+      try {
+        sessionStorage.removeItem("drox_bloom");
+      } catch {}
+      setBloom(false);
+    };
+    window.addEventListener("login_success", onSession);
+    window.addEventListener("session_ready", onSession);
+    return () => {
+      window.removeEventListener("login_success", onSession);
+      window.removeEventListener("session_ready", onSession);
+    };
+  }, []);
 
   const resourcesDropdownRef = useRef<HTMLDivElement>(null);
   const moreDropdownRef = useRef<HTMLDivElement>(null);
@@ -103,6 +127,9 @@ export default function LoginPage() {
 
   return (
     <div className={`landing-root ${isAnim ? "orbit-anim" : ""}`}>
+      {/* Écran noir « DROX fleurit » pendant la redirection de connexion */}
+      {bloom && <DroxBloomScreen />}
+
       {/* ═════════ En-tête flottant (nav + logo + connexion) ═════════ */}
       <header className="landing-header">
         <div
@@ -434,7 +461,7 @@ export default function LoginPage() {
                   style={{ width: "32px", height: "32px", borderRadius: "50%", objectFit: "cover" }}
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src =
-                      "https://cdn.discordapp.com/embed/avatars/0.png";
+                      "/avatar-preview-rose.png";
                   }}
                 />
                 <span style={{ fontSize: "14px", fontWeight: "600", color: "#fff" }}>{user.username}</span>

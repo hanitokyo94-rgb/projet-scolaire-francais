@@ -109,9 +109,25 @@ export function guildIconUrl(guild: any): string | null {
 
 export function userAvatarUrl(): string | null {
   const user = getSessionUser();
-  if (user?.avatar && user?.discordId)
+  if (!user?.avatar) return null;
+  // Rose dédiée du compte de démo : servie par nous, pas par le CDN Discord.
+  if (user.avatar.startsWith("local:"))
+    return `/avatar-${user.avatar.slice("local:".length)}.png`;
+  if (user.discordId)
     return `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`;
   return null;
+}
+
+/** Résout l'URL d'avatar depuis un objet session/user complet. */
+export function resolveAvatarUrl(
+  user: { id?: string; discordId?: string; avatar?: string | null } | null | undefined,
+): string {
+  if (user?.avatar) {
+    if (user.avatar.startsWith("local:"))
+      return `/avatar-${user.avatar.slice("local:".length)}.png`;
+    return `https://cdn.discordapp.com/avatars/${user.discordId || user.id}/${user.avatar}.png`;
+  }
+  return `https://cdn.discordapp.com/embed/avatars/${parseInt(user?.discordId || user?.id || "0", 10) % 5}.png`;
 }
 
 export function newSessionId(): string { return `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }

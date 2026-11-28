@@ -112,7 +112,7 @@ function ServerSelector({
 
   const userAvatar =
     user?.avatar && user?.discordId
-      ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
+      ? user.avatar.startsWith("local:") ? `/avatar-${user.avatar.slice("local:".length)}.png` : `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
       : undefined;
 
   return (
@@ -618,7 +618,7 @@ export function AppSidebar({ onOpenChat, onCloseSidebar }: AppSidebarProps) {
 
   const avatarSrc =
     user?.avatar && user?.discordId
-      ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
+      ? user.avatar.startsWith("local:") ? `/avatar-${user.avatar.slice("local:".length)}.png` : `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
       : undefined;
 
   const userBanner =

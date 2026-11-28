@@ -128,7 +128,10 @@ export function getMockDiscordUser() {
     global_name: "Preview User",
     display_name: "Preview User",
     email: "preview-user@droxbot.online",
-    avatar: null as string | null,
+    // Avatar « locale » : la clé locale:preview-rose est résolue côté client
+    // vers /avatar-preview-rose.png (la rose dédiée du compte de démo) au
+    // lieu d'un hash CDN Discord.
+    avatar: "local:preview-rose" as string | null,
     banner: null as string | null,
   };
 }

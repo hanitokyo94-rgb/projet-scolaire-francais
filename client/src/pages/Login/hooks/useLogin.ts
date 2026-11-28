@@ -24,6 +24,14 @@ export const useLogin = () => {
   const handleLogin = async () => {
     setLoading(true);
 
+    // Avant de quitter la page, on pose le drapeau « DROX fleurit » :
+    // au retour (avec le ticket), le landing affiche l'écran noir où
+    // DROX s'allume en rose pendant que la rose s'ouvre — jusqu'à ce
+    // que la session soit échangée (événement login_success).
+    try {
+      sessionStorage.setItem("drox_bloom", "1");
+    } catch {}
+
     // Demo entry is the DEFAULT: one-click mock login — the server
     // (OAUTH_MOCK=1) mock-exchanges the "code", creates the demo session and
     // hands back a one-time ticket. No Discord hop, no registered redirect.

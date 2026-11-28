@@ -165,10 +165,14 @@ export function Header({ onToggleSidebar, scrollingDown = false, sidebarOpen = f
         cancel: "Cancel",
         confirm: "Delete",
       };
-  const userAvatar =
-    user?.avatar && user?.discordId
-      ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
-      : undefined;
+  // Avatar partagé : rose locale du compte démo ou vrai avatar Discord.
+  const userAvatar = user?.avatar
+    ? user.avatar.startsWith("local:")
+      ? `/avatar-${user.avatar.slice("local:".length)}.png`
+      : user?.discordId
+        ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`
+        : undefined
+    : undefined;
   const userInitials =
     user?.username
       ?.split(" ")
